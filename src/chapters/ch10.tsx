@@ -584,7 +584,6 @@ const ch10: Chapter = {
     'render と redirect_to の違いを、ステータスコードと次の要求の有無から読み取れる',
     '要求をまたいでログイン状態を参照できる理由を Cookie とセッションで説明できる',
     'テンプレートの選択や例外の処理を経て、どの応答が返ったかをログで追える',
-    '一覧を取得するときに、preload と eager_load のどちらを使うかを条件から選べる',
   ],
   prerequisites: [5, 6, 9],
   sections: [
@@ -1200,55 +1199,6 @@ end
           <p>
             たとえば公開アクションにタグ登録、公開日時の更新、通知、サイドバー用の記事検索が並んでいたら、それぞれの処理を、ほかにどの画面や処理が必要とするかを1つずつ調べます。公開条件と日時の確定は記事の操作（この節の最初の例の publish! のような、Article のメソッド）へ移します。一覧の検索条件はスコープ（モデルに名前を付けて定義した検索条件。<ChapterLink n={12} section="scope-design" />）へ、公開後の通知はコミット後の処理（データベースへの保存が確定した後に呼ばれる after_commit。<ChapterLink n={14} section="after-commit" />）へ移します。サイドバーだけの取得は表示するアクションに限ると、共通の before_action から不要な SQL が発生するのを防げます。
           </p>
-        </>
-      ),
-    },
-    {
-      id: 'preload-eager-load',
-      title: '一覧を取得するときの preload と eager_load',
-      body: (
-        <>
-          <p>
-            一覧の画面で記事と著者名を並べるとき、記事だけを取得してビューで <code>article.author</code> を読むと、記事の件数だけ著者を取得する SQL が実行されます（N+1 問題）。記事を読む時点で著者も読み込んでおけば、この追加の SQL は不要になります（<ChapterLink n={13} section="n-plus-one" />）。読み込み方には <code>preload</code> と <code>eager_load</code> があり、生成される SQL が違うため、表示する項目と絞り込みの条件から選びます。<Ref n={21} />
-          </p>
-          <Code
-            lang="ruby"
-            title="index アクションでの読み込み方"
-            code={`
-# 記事だけを取得する（ビューで著者名を出すと、記事ごとに著者を読む SQL が実行される）
-@articles = Article.order(:id).limit(20)
-
-# preload：記事と著者を別々の SELECT で読む
-@articles = Article.order(:id).limit(20).preload(:author)
-
-# eager_load：LEFT OUTER JOIN の1回で読む
-@articles = Article.order(:id).limit(20).eager_load(:author)
-`}
-          />
-          <p>
-            <code>preload(:author)</code> は、記事の SELECT の後に、記事の <code>author_id</code> を集めて <code>WHERE authors.id IN (...)</code> で著者をまとめて読みます。関連ごとに SELECT が分かれるので、<code>has_many</code> の関連を読んでも記事の行は増えません。一方、関連先のテーブルを JOIN しないため、<code>where(authors: {'{ name: "著者3" }'})</code> のように関連先の列で記事を絞り込むと SQL のエラーになります。記事の件数が多くなると IN に入る値も増えるので、一覧の件数には上限を置きます。
-          </p>
-          <p>
-            <code>eager_load(:author)</code> は、記事と著者を LEFT OUTER JOIN で1回の SELECT にまとめます。関連先の列を <code>where</code> や <code>order</code> に使えるので、関連先の値で絞り込む場合や並べ替える場合はこちらを選びます。<code>belongs_to</code> や <code>has_one</code> のように相手が1件なら、JOIN しても記事の行数は変わらないため、1回の SELECT で読める分だけ <code>preload</code> より効率がよくなります。<Ref n={22} />
-          </p>
-          <p>
-            <code>has_many</code> の関連を eager_load すると、記事1件に対して相手の件数だけ行ができます。Rails は同じ記事の行を1つのレコードにまとめますが、<code>limit</code> を付けたときは行の数と記事の数が一致しないため、SQL が2回に分かれることがあります（<ChapterLink n={13} section="eager-load" />）。
-          </p>
-          <p>
-            <code>includes</code> は、関連先の列で絞り込んでいるか、<code>joins</code> や <code>references</code> を併用しているかによって、preload と eager_load のどちらの SQL になるかが変わります。条件がなければ preload と同じく別の SELECT になり、関連先の列を条件に使うと JOIN する eager_load になります（<ChapterLink n={13} section="includes" />）。コードを読んだときにどちらの SQL になるか分かるようにしたい場合は、<code>includes</code> ではなく <code>preload</code> か <code>eager_load</code> を明示します。
-          </p>
-          <p>使い分けの目安は次のとおりです。</p>
-          <ul>
-            <li>関連先の列で絞り込む、または並べ替える場合は <code>eager_load</code></li>
-            <li><code>belongs_to</code> や <code>has_one</code> の関連を1回の SELECT で読む場合は <code>eager_load</code>（行数が増えない）</li>
-            <li><code>has_many</code> や複数の関連を読む場合は <code>preload</code>（SELECT を分け、記事の行を増やさない）</li>
-            <li>SQL の形をコードから決めたい場合は <code>includes</code> ではなく <code>preload</code> か <code>eager_load</code></li>
-          </ul>
-          <Callout kind="note">
-            <p>
-              SQL の回数だけを小さくすればよいわけではありません。不要な関連まで読み込むと、取得する行数とメモリー使用量が増えます。表示に必要な関連だけを読み込み、一覧の件数にも上限を置いて、SQL の回数と取得量の両方をログで確認します。
-            </p>
-          </Callout>
         </>
       ),
     },
@@ -2345,8 +2295,6 @@ set-cookie: _demo_session=oKbhi2j91UHJi9RL01Jh…; path=/; secure; httponly; sam
     { title: "ActionController::Redirecting", publisher: "Rails API", url: "https://api.rubyonrails.org/v8.1.0/classes/ActionController/Redirecting.html", accessed: "2026-11-20", version: "Rails 8.1", note: "リダイレクトの HTTP ステータスと url_from。" },
     { title: "Layouts and Rendering in Rails", publisher: "Ruby on Rails Guides", url: "https://guides.rubyonrails.org/v8.1/layouts_and_rendering.html", accessed: "2026-11-20", version: "Rails 8.1", note: "render、リダイレクト、描画形式、レイアウト。" },
     { title: "ActionDispatch::Flash::FlashHash", publisher: "Rails API", url: "https://api.rubyonrails.org/v8.1.0/classes/ActionDispatch/Flash/FlashHash.html", accessed: "2026-11-20", version: "Rails 8.1", note: "flash.now と flash.keep の適用範囲。" },
-    { title: "preload、eager_load、includesの挙動を理解して使い分ける", publisher: "スタメン テックブログ", url: "https://tech.stmn.co.jp/entry/2020/11/30/145159", accessed: "2026-12-01", note: "preload が関連ごとに別の SELECT を発行して IN で読むこと、関連先の条件を指定するとエラーになること、eager_load が LEFT OUTER JOIN で読むこと、has_many と belongs_to での使い分け。" },
-    { title: "Active Record Query Interface — Eager Loading Associations", publisher: "Ruby on Rails Guides", url: "https://guides.rubyonrails.org/v8.1/active_record_querying.html#eager-loading-associations", accessed: "2026-12-01", version: "Rails 8.1", note: "preload・eager_load・includes の違いと、関連先の列で絞り込むときの JOIN。" },
   ],
 }
 

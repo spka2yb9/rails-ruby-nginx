@@ -1422,6 +1422,59 @@ Article.includes(:author).order("authors.name").eager_loading?                # 
       ),
     },
     {
+      id: 'loading-choice',
+      title: 'preload と eager_load の使い分け',
+      body: (
+        <>
+          <p>
+            preload と eager_load は、どちらも一覧の表示で関連を先に読みますが、生成される SQL の形が違います。どちらを選ぶかは、関連先の列で絞り込むかどうかと、関連が1件か複数かで決まります。<Ref n={16} />
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>場面</th>
+                  <th>選ぶメソッド</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>関連先の列で絞り込む、または並べ替える</td>
+                  <td><code>eager_load</code></td>
+                </tr>
+                <tr>
+                  <td><code>belongs_to</code> や <code>has_one</code> の関連を1回の SELECT で読む</td>
+                  <td><code>eager_load</code></td>
+                </tr>
+                <tr>
+                  <td><code>has_many</code> や複数の関連を読む</td>
+                  <td><code>preload</code></td>
+                </tr>
+                <tr>
+                  <td>SQL の形をコードから決めたい</td>
+                  <td><code>preload</code> か <code>eager_load</code> を明示する</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <code>preload</code> は関連ごとに SELECT を分けるため、<code>has_many</code> の関連を読んでも記事の行は増えず、複数の関連を指定しても SELECT が分かれます。関連先のテーブルを JOIN しないので、関連先の列で記事を絞り込むことはできません。記事の件数が多いと <code>IN</code> に入る値が増えるため、一覧の件数には上限を置きます。
+          </p>
+          <p>
+            <code>eager_load</code> は <code>belongs_to</code> や <code>has_one</code> のように相手が1件なら、JOIN しても記事の行数は変わらないため、1回の SELECT で読める分だけ <code>preload</code> より効率がよくなります。<code>has_many</code> の関連では、記事1件に対して相手の件数だけ行ができ、<code>limit</code> を付けたときは SQL が2回に分かれることがあります。
+          </p>
+          <p>
+            <code>includes</code> は、関連先の列で絞り込んでいるか、<code>joins</code> や <code>references</code> を併用しているかで、preload と eager_load のどちらかになります。コードを読んだときにどちらの SQL になるか分かるようにしたい場合は、<code>includes</code> ではなく <code>preload</code> か <code>eager_load</code> を明示します。
+          </p>
+          <Callout kind="note">
+            <p>
+              SQL の回数だけを小さくすればよいわけではありません。不要な関連まで読み込むと、取得する行数とメモリー使用量が増えます。表示に必要な関連だけを読み込み、一覧の件数にも上限を置いて、SQL の回数と取得量の両方をログで確認します。
+            </p>
+          </Callout>
+        </>
+      ),
+    },
+    {
       id: 'joins',
       title: 'joins との違い',
       body: (
@@ -1667,6 +1720,7 @@ Article.strict_loading.first.author
     { title: 'Active Record Query Interface（Joining Tables・pluck）', publisher: 'Ruby on Rails Guides', url: 'https://guides.rubyonrails.org/v8.1/active_record_querying.html#joining-tables', accessed: '2026-11-16', version: 'Rails 8.1', note: 'joins が INNER JOIN、left_outer_joins が LEFT OUTER JOIN の SQL を作ること。pluck が指定した列の値を取り出すこと。実行例は Rails 8.1.4.1 で実測。' },
     { title: "Active Record Migrations", publisher: "Ruby on Rails Guides", url: "https://guides.rubyonrails.org/v8.1/active_record_migrations.html", accessed: "2026-11-20", version: "Rails 8.1", note: "DB 制約と変更・スキーマの管理。" },
     { title: "Active Record Querying", publisher: "Ruby on Rails Guides", url: "https://guides.rubyonrails.org/v8.1/active_record_querying.html", accessed: "2026-11-20", version: "Rails 8.1", note: "Relation、スコープ、バッチ、一覧と集計の問い合わせ。" },
+    { title: "preload、eager_load、includesの挙動を理解して使い分ける", publisher: "スタメン テックブログ", url: "https://tech.stmn.co.jp/entry/2020/11/30/145159", accessed: "2026-12-01", note: "preload が関連ごとに別の SELECT を発行して IN で読むこと、関連先の条件を指定するとエラーになること、eager_load が LEFT OUTER JOIN で読むこと、has_many と belongs_to での使い分け。" },
   ],
 }
 
