@@ -57,7 +57,7 @@ export const courses: Course[] = [
       step(99, '環境ごとの設定と依存ライブラリを管理する。'),
       optional(6, 'Rack のミドルウェアが要求を受け取り、Action Dispatch がコントローラーへ渡す流れを知る。'),
       step(9, 'URL と HTTP メソッドをアクションに割り当てる。', ['routing-role', 'resources', 'path-helpers', 'resource-design']),
-      step(10, '入力を受け取り、表示とリダイレクトを選ぶ。', ['controller-role', 'render-redirect', 'cookie-session', 'before-action', 'flash-and-hooks', 'controller-practice', 'params', 'response-formats', 'exceptions']),
+      step(10, '入力を受け取り、表示とリダイレクトを選ぶ。', ['controller-role', 'render-redirect', 'cookie-session', 'before-action', 'flash-and-hooks', 'controller-practice', 'preload-eager-load', 'params', 'response-formats', 'exceptions']),
       step(35, 'SELECT・INSERT・UPDATE・DELETE を SQL と Rails で対照する。'),
       step(36, '関連する表を結合し、集計と正規化を学ぶ。'),
       step(37, '検索に合う索引を選び、実行計画を読む。'),
