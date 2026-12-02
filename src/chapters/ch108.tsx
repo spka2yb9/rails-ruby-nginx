@@ -757,7 +757,7 @@ const chapter: Chapter = {
             <li>インフラストラクチャ層：DB への保存、メッセージの送信、外部 API との通信など、技術的な仕組みを提供します。</li>
           </ul>
           <p>Fowler は2015年の記事で、表示・ドメイン・データの3つに分ける形を基本として説明し、依存はプレゼンテーションからドメイン、ドメインからデータソースへ向くと書いています<Ref n={3} />。アプリケーション層を独立させて4層にするか、3層のままドメイン層に手順も入れるかは、設計の選択です。層は論理的な分け方で、サーバーを分けることとは別の話です。</p>
-          <p>層に分けると、規則を直す人は規則の層だけを読めば済み、HTTP の応答の形を変える人は規則のコードを開かずに済みます。その代わりに、層をまたぐたびに呼び出しと受け渡しのコードが増えます。検索して一覧表示するだけの画面では、層ごとに分けても分ける対象の処理がほとんどありません。どこまで分けるかは、この章の後半で実際に増えたファイルの数から判断します。</p>
+          <p>層に分ける利点は変更のときに読む範囲が狭くなることですが、その代わりに層をまたぐたびに呼び出しと受け渡しのコードが増えます。検索して一覧表示するだけの画面では、層ごとに分けても分ける対象の処理がほとんどありません。どこまで分けるかは、この章の後半で実際に増えたファイルの数から判断します。</p>
         </>
       ),
     },
@@ -774,7 +774,7 @@ const chapter: Chapter = {
           <Figure n={figure(2)} title="Rails の部品と4つの層の対応" caption="Rails の標準の構成を4つの層に当てはめた模式図。数値はこの章の最小アプリでの実測。">
             <RailsMappingFigure />
           </Figure>
-          <p>図 {figure(2)} のように、Active Record のモデルが2つの層にまたがるのは、Rails が意図して選んだ形です。Rails Doctrine は「No one paradigm」の項で、一つの設計の考え方の純粋さにこだわらないと述べています（<ChapterLink n={31} section="doctrine" />）。規則と保存を1つのクラスに置くと、検証、関連、スコープ、フォームとの連携を規約どおりに使え、書くコードが少なくなります。一方で、規則だけを DB なしで動かす、規則のクラスから保存の操作を呼べなくする、といった要求には、そのままでは応えられません。次の節から、この2つの要求に応える方法とその費用を見ていきます。</p>
+          <p>この形は Rails が意図して選んだものです。Rails Doctrine は「No one paradigm」の項で、一つの設計の考え方の純粋さにこだわらないと述べています（<ChapterLink n={31} section="doctrine" />）。規則と保存を1つのクラスに置くと、検証、関連、スコープ、フォームとの連携を規約どおりに使え、書くコードが少なくなります。一方で、規則だけを DB なしで動かす、規則のクラスから保存の操作を呼べなくする、といった要求には、そのままでは応えられません。次の節から、この2つの要求に応える方法とその費用を見ていきます。</p>
         </>
       ),
     },
@@ -789,7 +789,7 @@ const chapter: Chapter = {
           <Figure n={figure(3)} title="呼び出しの向きとソースコードの依存の向き" caption="この章の注文の確定を、伝統的なレイヤードと Clean Architecture で比べた模式図。右の「orders の取り決め」は Ruby ではクラスとして書かず、メソッドの名前と戻り値の約束で表す。">
             <DependencyFigure />
           </Figure>
-          <p>図 {figure(3)} の右側で、確定のユースケースは <code>find</code> と <code>save</code> を呼ぶだけで、<code>OrderRecord</code> の名前を書きません。保存の実装 <code>Persistence::OrderRepository</code> は内側の <code>Ordering::Order</code> を作って返すので、内側の名前を知っています。こうして最下段の破線だけが逆向きになります。Ruby にはインターフェースを宣言する構文がないので、取り決めはコメントとテストで表します（Java などではインターフェースの型として内側に置きます）。</p>
+          <p>図 {figure(3)} の右側では、確定のユースケースが <code>OrderRecord</code> の名前を書かず、保存の実装だけが内側の名前を知るので、最下段の破線だけが逆向きになります。Ruby にはインターフェースを宣言する構文がないので、取り決めはコメントとテストで表します（Java などではインターフェースの型として内側に置きます）。</p>
           <p>記事は境界を越えるデータを単純なデータ構造にし、エンティティや DB の行をそのまま渡さないようにとも書いています<Ref n={1} />。Rails に当てはめると、Active Record のオブジェクトを内側に渡さないということです。渡すと、内側のコードが <code>update!</code> を呼べてしまい、ソースコードに定数が出てこなくても Active Record の仕様に依存します。この点は「モジュールの境界を検査する」の節で、検査で見つけられるかどうかを確かめます。</p>
           <Ref n={2} />
         </>
@@ -805,7 +805,7 @@ const chapter: Chapter = {
           <Figure n={figure(4)} title="注文の確定のポートとアダプター" caption="この章のコードを Hexagonal Architecture の図に当てはめた模式図。rake タスクはこの章では作っていない。">
             <HexagonFigure />
           </Figure>
-          <p>図 {figure(4)} の左のコントローラーと RSpec は、どちらも <code>ConfirmOrder#call</code> を呼んで中心を動かします。右の <code>orders</code> と <code>payments</code> は中心が使うポートで、それぞれに本番用とテスト用のアダプターがあります。Clean Architecture と Hexagonal Architecture は、内側が外側を知らないという点で同じ目的を持ち、Martin の記事も同じ目的を持つ構成の1つとして Hexagonal を挙げています<Ref n={1} />。違いは描き方で、Clean Architecture は同心円の層の数と名前（エンティティ、ユースケース、インターフェースアダプター、フレームワーク）まで示し、Hexagonal が示すのは内と外の2つとポートだけです。この章のコードは両方の考え方で同じように説明できます。</p>
+          <p>図 {figure(4)} のとおり、左右のアダプターは中心を動かすか、中心が使うポートを実装するかで分かれます。Clean Architecture と Hexagonal Architecture は、内側が外側を知らないという点で同じ目的を持ち、Martin の記事も同じ目的を持つ構成の1つとして Hexagonal を挙げています<Ref n={1} />。違いは描き方で、Clean Architecture は同心円の層の数と名前（エンティティ、ユースケース、インターフェースアダプター、フレームワーク）まで示し、Hexagonal が示すのは内と外の2つとポートだけです。この章のコードは両方の考え方で同じように説明できます。</p>
           <p>この構成で解決したい課題は2つに整理できます。1つは業務の規則と手順を HTTP や DB を用意せずに動かして確かめること、もう1つは保存先や外部サービスを差し替えても中心のコードを変えずに済むことです。反対に、規則がほとんどなく、画面の入力をそのまま保存するだけの機能では、中心に置くコードがなく、アダプターの変換だけが残ります。</p>
         </>
       ),
@@ -823,7 +823,7 @@ const chapter: Chapter = {
           <p>中心のテストは Rails を読み込みません。<code>spec_helper</code> だけを読み、メモリー上の保存先と、配列で答える支払いの問い合わせ先を渡します。支払いの判定を差し替えて、確定する条件を比べます。</p>
           <Code lang="ruby" title="spec/core/ordering/confirm_order_spec.rb と、テスト用の保存先" code={useCaseSpec} />
           <Code lang="text" title="実行結果（Ruby 4.0.9、RSpec 3.13、Docker の ruby:4.0 イメージ）" code={useCaseOutput} />
-          <p><code>FakePayments.new([])</code> を渡すと結果は <code>:unpaid</code> で、保存先の注文は <code>pending</code> のままでした。<code>["pay_1"]</code> を渡すと確定し、保存先を読み直しても <code>confirmed</code> でした。<code>MemoryOrderRepository</code> は読み出しと保存のたびに注文を複製するので、<code>save</code> を呼び忘れると読み直した状態が変わらず、テストで見つけられます。同じアプリで Rails を読み込む仕様（モデル、要求、リポジトリ）も含めた全体の 22 例も通りました。</p>
+          <p>出力のとおり、支払いが確認できなければ <code>:unpaid</code> で保存先は <code>pending</code> のまま、支払い済みなら読み直しても <code>confirmed</code> です。<code>MemoryOrderRepository</code> は読み出しと保存のたびに注文を複製するので、<code>save</code> を呼び忘れると読み直した状態が変わらず、テストで見つけられます。同じアプリで Rails を読み込む仕様（モデル、要求、リポジトリ）も含めた全体の 22 例も通りました。</p>
           <Figure n={figure(5)} title="POST /clean/orders/1/confirm の処理を段階で追う" caption="この章のコードの実行順をまとめた概念モデル。ボタンで段階を切り替えると、その段階でどの層のコードが動き、境界を何が越えるかを表示する。">
             <Stepper steps={traceSteps} />
           </Figure>
@@ -879,7 +879,7 @@ const chapter: Chapter = {
           <p>ポートの取り決めは「<code>captured?(payment_id)</code> は true か false を返し、問い合わせられなければ <code>Payments::Unavailable</code> を投げる」です。<code>HttpPaymentStatus</code> は HTTP の状態コード、JSON の形、タイムアウトを、この3つの結果に変換します。<code>Order</code> は Rails Way のまま変えていません。コントローラーは問い合わせ先を設定（<code>config.x</code>）から受け取り、<code>Unavailable</code> を 503 の応答に変えます。</p>
           <Code lang="ruby" title="2つのアダプターに同じ取り決めのテストを当てる" code={partialSpec} />
           <Code lang="text" title="実行結果（契約テストと要求のテスト）" code={partialOutput} />
-          <p><code>HttpPaymentStatus</code> のテストでは、同じプロセスで Puma を起動して JSON を返し、本物の HTTP 通信を通しています。503 を返すと <code>Payments::Unavailable</code> になることも確かめました。要求のテストでは、未払いが 422、決済サービスの停止が 503 と、別の応答になっています。Rails Way の <code>PaymentApi</code> は、通信に失敗すると <code>Net::HTTP</code> の例外がそのままコントローラーまで届き、決済サービスが 503 を返したときは未払いと同じ false を返していました。</p>
+          <p><code>HttpPaymentStatus</code> のテストでは、同じプロセスで Puma を起動して JSON を返し、本物の HTTP 通信を通しています。503 を返すと <code>Payments::Unavailable</code> になり、要求のテストでも未払いと決済サービスの停止が別の応答になることを確かめました。Rails Way の <code>PaymentApi</code> は、通信に失敗すると <code>Net::HTTP</code> の例外がそのままコントローラーまで届き、決済サービスが 503 を返したときは未払いと同じ false を返していました。</p>
           <p>この部分採用で増えたのは、本番のコードで 2 ファイル（アダプター2つ）と初期化ファイル1つ、テストで 2 ファイルでした（図 {figure(6)}）。注文のモデル、検証、関連、フォームは Rails の規約どおりに使えます。外部サービスのアダプターの設計（複数の決済サービスの違いの吸収）は<ChapterLink n={42} />、外部 API の呼び出しのタイムアウトと再試行は<ChapterLink n={101} />と<ChapterLink n={54} />で扱っています。</p>
           <p>Ruby ではテストのために必ずしもポートを作る必要はありません。Rails Way のテストでは <code>allow(PaymentApi).to receive(:captured?)</code> でクラスメソッドを差し替えて動かしました。差し替えの手段がある言語で、それでもポートを置く理由はテストのしやすさよりも「失敗をどう分類するか」をアプリの言葉で1か所に書くことにあります。決済サービスを1社だけ使い、失敗の分類も要らないなら、<code>PaymentApi</code> のクラスメソッドのままでも構いません。</p>
         </>
@@ -905,7 +905,7 @@ const chapter: Chapter = {
           <Figure n={figure(7)} title="Packwerk のパッケージと検査の結果" caption="この章のアプリで宣言したパッケージと、検査の結果をまとめた図。">
             <PackwerkFigure />
           </Figure>
-          <p><code>packwerk check</code> は、<code>app/core</code> が宣言していない <code>app/adapters</code> の定数を参照した行を、ファイル名と行番号つきで報告しました。<code>packwerk update-todo</code> は今ある違反を <code>package_todo.yml</code> に記録し、それ以後は記録にない新しい違反だけを報告します。既存のアプリに後から境界を引くときは、まず今の違反を記録し、新しい違反を増やさないようにしてから、記録を少しずつ減らす進め方ができます。また、<code>app/core</code> の <code>dependencies</code> に <code>app/adapters</code> を書くと、<code>packwerk validate</code> が循環した依存として失敗しました（図 {figure(7)}）。</p>
+          <p>出力のとおり、<code>packwerk check</code> は違反をファイル名と行番号つきで報告し、<code>packwerk update-todo</code> は今ある違反を <code>package_todo.yml</code> に記録して、それ以後は記録にない新しい違反だけを報告します。既存のアプリに後から境界を引くときは、まず今の違反を記録し、新しい違反を増やさないようにしてから、記録を少しずつ減らす進め方ができます。また、<code>app/core</code> の <code>dependencies</code> に <code>app/adapters</code> を書くと、<code>packwerk validate</code> が循環した依存として失敗しました（図 {figure(7)}）。</p>
           <p>Packwerk の README は限界も書いています。Zeitwerk のオートローダーで読み込まれる定数の参照しか解決できないこと、メソッドの呼び出しや受け渡されるオブジェクトは見ないこと、Zeitwerk のディレクトリの折りたたみ（collapse）などの独自設定では誤検知が出ることです<Ref n={8} />。上の Prism の検査と同じく、定数を書かない依存は見つけられません。パッケージの中で公開してよい定数を絞る検査は、Packwerk 本体から packwerk-extensions という別の gem に移されています<Ref n={8} />。</p>
           <p>ほかに、Rails エンジン（<code>Rails::Engine</code>）でパッケージごとに gem の形にして境界を作る方法もあります。エンジンにすると読み込みの範囲を分けられる一方で、マイグレーションやルーティングの扱いも分かれるので、変更の手間が大きくなります。依存の宣言と検査だけが目的なら、Packwerk か上のような RSpec の検査から始めるほうが変更は小さく済みます。安定依存の原則と Packwerk の関係は<ChapterLink n={119} />、疎結合と、定数の参照を数える方法は<ChapterLink n={117} />にあります。</p>
         </>

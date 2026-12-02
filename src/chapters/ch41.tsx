@@ -5,7 +5,7 @@ import { Arrow, Box, Svg, T } from '../components/diagram'
 const GH = 'https://github.com/rails/rails/blob/v8.0.0'
 const PUNDIT = 'https://github.com/varvet/pundit/blob/v2.5.2'
 
-/* ---------- 図 66-1 条件分岐の木と戦略の一覧 ---------- */
+/* ---------- 図 65-1 条件分岐の木と戦略の一覧 ---------- */
 function TreeVsTableFigure() {
   const node = (x: number, y: number, w: number, text: string, fs = 12) => <Box x={x} y={y} w={w} h={28} lines={text} fs={fs} />
   const rows: [string, string[], string[]][] = [
@@ -21,7 +21,7 @@ function TreeVsTableFigure() {
   ]
   return (
     <Svg
-      id="66-1"
+      id="65-1"
       w={780}
       h={430}
       label="適用前の Order#shipping_fee は、配送方法で分岐した後、通常便ではキャンペーン中か、ゴールド会員か、5,000円以上か、沖縄・離島かを順にたどり、お急ぎ便では沖縄・離島か、2kg超かをたどり、クール便では離島か、10kg超かをたどる。クール便の送料は通常便の計算を書き写していて、選べる条件は CheckoutsHelper にも別に書いている。適用後は、standard・express・store_pickup・cool の4行が、id・選べる条件・送料の計算を持つ一覧になる。キャンペーン中は standard を CampaignStandard に替える。配送方法を足すときは一覧に1行足し、画面の選択肢も同じ一覧から作る"
@@ -87,12 +87,12 @@ function TreeVsTableFigure() {
   )
 }
 
-/* ---------- 図 66-2 Strategy の構造 ---------- */
+/* ---------- 図 65-2 Strategy の構造 ---------- */
 function StructureFigure() {
   const strategies = ['Standard', 'Express', 'StorePickup', 'Cool', 'CampaignStandard']
   return (
     <Svg
-      id="66-2"
+      id="65-2"
       w={780}
       h={320}
       label="CheckoutsHelper と Order#shipping_fee が Shipping を呼ぶ。Shipping は methods_at で一覧を選び、options と fee で戦略を呼ぶ。一覧は id から戦略を引く Hash の METHODS。戦略が守る取り決めは id・label・available?(order)・fee(order) で、Standard・Express・StorePickup・Cool・CampaignStandard の5つのクラスがそれを満たす。クール便やキャンペーン中の通常便は、一覧に足すだけで使える"
@@ -128,11 +128,11 @@ function StructureFigure() {
   )
 }
 
-/* ---------- 図 66-3 戦略を選ぶ処理と実行する処理 ---------- */
+/* ---------- 図 65-3 戦略を選ぶ処理と実行する処理 ---------- */
 function SelectAndRunFigure() {
   return (
     <Svg
-      id="66-3"
+      id="65-3"
       w={780}
       h={210}
       label="Shipping.fee は order・method_id・at を受け取り、① methods_at(at) でその時点の一覧を選び、② 一覧から method_id で戦略を選び、③ 戦略の available?(order) で選べるかを確かめ、④ 戦略の fee(order) で計算する。①と②は使う側だけで行う選ぶ処理、③は戦略への問い合わせ、④は戦略が行う実行する処理。②で見つからないか③で選べなければ Shipping::Unavailable を投げる"
@@ -168,11 +168,11 @@ function SelectAndRunFigure() {
   )
 }
 
-/* ---------- 図 66-4 編集を許可するルールの組み合わせ ---------- */
+/* ---------- 図 65-4 編集を許可するルールの組み合わせ ---------- */
 function RuleTreeFigure() {
   return (
     <Svg
-      id="66-4"
+      id="65-4"
       w={760}
       h={320}
       label="update?（編集）は、active? かつ、admin? または（editor? かつ same_department?）という組み合わせ。publish?（公開）は update? かつ価格があること。destroy?（削除）は active? かつ admin? かつ下書きであること"
@@ -203,7 +203,7 @@ function RuleTreeFigure() {
   )
 }
 
-/* ---------- 図 66-5 利用者と操作の判断表 ---------- */
+/* ---------- 図 65-5 利用者と操作の判断表 ---------- */
 const decisionRows: [string, string[]][] = [
   ['管理者', ['○', '○', '○（価格が必要）', '○（下書きのみ）']],
   ['編集者（同じ部署）', ['○', '○', '○（価格が必要）', '×']],
@@ -224,7 +224,7 @@ function DecisionTableFigure() {
   const colW = 135
   return (
     <Svg
-      id="66-5"
+      id="65-5"
       w={760}
       h={262}
       label={`利用者と操作の判断表。○は許可、×は拒否。${decisionRows.map(([u, c]) => `${u}：閲覧${c[0]}、編集${c[1]}、公開${c[2]}、削除${c[3]}`).join('。')}`}
@@ -609,21 +609,21 @@ PaymentFee.for(Order.new(subtotal: 3000), "Kernel")            # => KeyError: ke
           </p>
           <h3>構造</h3>
           <p>
-            図 66-1 は、適用前と適用後で送料のルールがどう表されるかを比べたものです。適用前のルールは、分岐の中にさらに分岐がある入れ子の条件分岐で、図では枝分かれする木の形で描いています。配送方法を足すには、この木のどこかに枝を足し、ヘルパーの選択肢も別に直します。適用後は、配送方法ごとの行が並んだ一覧になり、配送方法を足すには行を1つ足します。
+            図 65-1 は、適用前の入れ子の条件分岐と、適用後の戦略の一覧を比べたものです。
           </p>
-          <Figure n="66-1" title="条件分岐の木と戦略の一覧" caption="模式図。適用後の表の1行が、1つの戦略（取り決めを満たすオブジェクト）に当たる。">
+          <Figure n="65-1" title="条件分岐の木と戦略の一覧" caption="模式図。適用後の表の1行が、1つの戦略（取り決めを満たすオブジェクト）に当たる。">
             <TreeVsTableFigure />
           </Figure>
           <p>
-            図 66-2 は適用後の構造です。Shipping.options と Shipping.fee は、METHODS の Hash から戦略を取り出し、各戦略の available? と fee を呼ぶだけです。個々の配送方法がどう送料を計算するかは知りません。後から足したクール便も、キャンペーン中の通常便も、既存の戦略と Shipping のメソッドを変えずに、一覧に足すだけで使えます。
+            図 65-2 は適用後の構造です。Shipping.options と Shipping.fee は、METHODS の Hash から戦略を取り出し、各戦略の available? と fee を呼ぶだけです。個々の配送方法がどう送料を計算するかは知りません。
           </p>
-          <Figure n="66-2" title="Strategy の構造" caption="破線の箱は Ruby では宣言しない取り決め。破線の矢印は、戦略が取り決めを満たすことと、Shipping が一覧を参照することを表す。">
+          <Figure n="65-2" title="Strategy の構造" caption="破線の箱は Ruby では宣言しない取り決め。破線の矢印は、戦略が取り決めを満たすことと、Shipping が一覧を参照することを表す。">
             <StructureFigure />
           </Figure>
           <p>
-            図 66-3 は、送料を求めるときの処理の順序です。①でその時点の一覧を選び、②で id から戦略を選び、③でその注文に使えるかを確かめ、④で計算します。①と②は Shipping だけで行う選ぶ処理です。③と④は Shipping が戦略のメソッドを呼びますが、条件と計算の中身は戦略の側にだけ書かれています。②で見つからないか、③で選べなければ、Shipping::Unavailable を投げます。
+            図 65-3 は、送料を求めるときの処理の順序です。①と②の選ぶ処理は Shipping だけで行い、③と④は戦略のメソッドを呼びます。条件と計算の中身は戦略の側にだけ書かれています。②で見つからないか、③で選べなければ、Shipping::Unavailable を投げます。
           </p>
-          <Figure n="66-3" title="戦略を選ぶ処理と実行する処理" caption="Shipping.fee の処理の順序。">
+          <Figure n="65-3" title="戦略を選ぶ処理と実行する処理" caption="Shipping.fee の処理の順序。">
             <SelectAndRunFigure />
           </Figure>
         </>
@@ -750,7 +750,7 @@ end
             どの戦略も <code>id</code>・<code>label</code>・<code>available?</code>・<code>fee</code> に応答するという取り決めを守ります。Ruby ではこの取り決めを型として宣言せず、同じ名前のメソッドを持つことで満たします。この書き方を<Term en="duck typing">ダックタイピング</Term>と呼びます。<code>def id = "standard"</code> は、1行で書くメソッドの定義です。
           </p>
           <p>
-            選べる条件（available?）と送料の計算（fee）が同じクラスにあるので、クール便の「離島では選べない」という規則は Cool の1か所にだけ書かれます。クール便の送料は、通常便の計算を書き写さずに Standard の fee を呼んでいます。キャンペーン中の通常便は、Standard を書き換えずに、別の戦略 CampaignStandard として足しました。
+            選べる条件（available?）と送料の計算（fee）が同じクラスにあるので、クール便の「離島では選べない」という規則は Cool の1か所にだけ書かれます。クール便の送料は、通常便の計算を書き写さずに Standard の fee を呼んでいます。
           </p>
           <h3>戦略を選んで使う側</h3>
           <Code
@@ -796,7 +796,7 @@ end
             <code>index_by(&amp;:id)</code> は Active Support のメソッドで、配列の要素を id をキーにした Hash に変えます。METHODS は <code>{'{ "standard" => Standard のインスタンス, "express" => …, … }'}</code> になり、<code>methods_at(at)[method_id]</code> で id から戦略を選べます。戦略は状態を持たないので、インスタンスを1つずつ作って使い回し、<code>freeze</code> で一覧を書き換えられないようにしています。
           </p>
           <p>
-            キャンペーン中かどうかは、選ぶ処理（methods_at）だけが判断します。期間中は <code>merge</code> で standard の行だけを CampaignStandard に替えた一覧を返し、期間外は METHODS をそのまま返します。戦略の側は時刻を知らないので、戦略のテストに時刻は要りません。現在時刻は <code>at:</code> の引数で受け取り、既定値を <code>Time.current</code> にしています。<ChapterLink n={40} section="idea" />（Dependency Injection）の引数注入と既定値の書き方です。
+            キャンペーン中かどうかは、選ぶ処理（methods_at）だけが判断します。戦略の側は時刻を知らないので、戦略のテストに時刻は要りません。現在時刻は <code>at:</code> の引数で受け取り、既定値を <code>Time.current</code> にしています。<ChapterLink n={40} section="idea" />（Dependency Injection）の引数注入と既定値の書き方です。
           </p>
           <h3>モデルとヘルパーから使う</h3>
           <Code
@@ -891,15 +891,15 @@ end
 `}
           />
           <p>
-            小さなルール（active?・admin?・editor?・same_department?）を private メソッドにし、操作ごとのメソッドでそれを組み合わせています。publish? は update? の結果に「価格がある」という条件を加え、destroy? は「管理者で、下書きの商品」に限ります。図 66-4 は update? の組み合わせを木の形で描いたものです。
+            小さなルール（active?・admin?・editor?・same_department?）を private メソッドにし、操作ごとのメソッドでそれを組み合わせています。publish? は update? に「価格がある」を加え、destroy? は「管理者で、下書きの商品」に限ります。図 65-4 は update? の組み合わせを木の形で描いたものです。
           </p>
-          <Figure n="66-4" title="編集を許可するルールの組み合わせ" caption="葉が小さなルール（ProductPolicy の private メソッド）、枝分かれの箱が組み合わせ方。">
+          <Figure n="65-4" title="編集を許可するルールの組み合わせ" caption="葉が小さなルール（ProductPolicy の private メソッド）、枝分かれの箱が組み合わせ方。">
             <RuleTreeFigure />
           </Figure>
           <p>
-            このルールを利用者の種類と操作の組み合わせごとに展開すると、図 66-5 の判断表になります。Policy のテストはこの表のマス（利用者と操作の組み合わせ）に対応させて書きます（「テストと動作の確認」の節）。仕様を決める人と表で合意しておくと、ルールを変えるときに、どのマスが変わるかを先に確かめられます。
+            このルールを利用者の種類と操作の組み合わせごとに展開すると、図 65-5 の判断表になります。Policy のテストはこの表のマス（利用者と操作の組み合わせ）に対応させて書きます（「テストと動作の確認」の節）。仕様を決める人と表で合意しておくと、ルールを変えるときに、どのマスが変わるかを先に確かめられます。
           </p>
-          <Figure n="66-5" title="利用者と操作の判断表" caption="○は許可、×は拒否。停止中の利用者は役割にかかわらずすべて拒否する。">
+          <Figure n="65-5" title="利用者と操作の判断表" caption="○は許可、×は拒否。停止中の利用者は役割にかかわらずすべて拒否する。">
             <DecisionTableFigure />
           </Figure>
           <h3>コントローラーで authorize を呼ぶ</h3>
@@ -1034,11 +1034,11 @@ end
 `}
           />
           <p>
-            例外は起きましたが、価格は 1,500 円に変わっています。after_action はアクションの後で実行されるので、例外が起きた時点で更新はもう確定しています。verify_authorized は書き忘れをテストや開発中に見つけるためのもので、本番で不正な更新を止めることはできません。認可のテストは、許可しない利用者で実際にリクエストを送り、データが変わらないことまで確かめます。
+            例外は起きましたが、価格は 1,500 円に変わっています。after_action はアクションの後で実行されるので、例外が起きた時点で更新はもう確定しています。認可のテストは、許可しない利用者で実際にリクエストを送り、データが変わらないことまで確かめます。
           </p>
           <h3>認可を直していく順序</h3>
           <ol>
-            <li>判断表を作ってテストにする：図 66-5 の表を、画面と API の両方に同じリクエストを送る request spec にします。適用前のコードでは、食い違うマスが失敗します。</li>
+            <li>判断表を作ってテストにする：図 65-5 の表を、画面と API の両方に同じリクエストを送る request spec にします。適用前のコードでは、食い違うマスが失敗します。</li>
             <li>ポリシーを作る：<code>bin/rails g pundit:install</code> の後で ProductPolicy を書き、小さなルールを private メソッドに取り出して、操作ごとのメソッドで組み合わせます。判断表の各マスを policy spec で確かめます。</li>
             <li>コントローラーを1つずつ置き換える：独自の if を <code>authorize</code> に替え、拒否の応答を rescue_from にまとめます。after_action :verify_authorized を加えて、置き換え忘れのアクションを見つけます。</li>
             <li>ビューの条件を置き換える：ボタンを出す条件を <code>policy(product).update?</code> に替えます。</li>
@@ -1131,7 +1131,7 @@ RSpec.describe ProductPolicy do
 
   def user(**attrs) = User.new(role: "editor", department: "food", active: true, **attrs)
 
-  # 判断表（図 66-5）の行：利用者 => [属性, show?, update?, publish?, destroy?]
+  # 判断表（図 65-5）の行：利用者 => [属性, show?, update?, publish?, destroy?]
   {
     "管理者" => [{ role: "admin", department: "books" }, true, true, true, true],
     "同じ部署の編集者" => [{}, true, true, true, false],
@@ -1294,7 +1294,7 @@ Finished in 0.21428 seconds (files took 1.69 seconds to load)
           </ul>
           <h3>保守性とテストのしやすさへの影響</h3>
           <p>
-            ルールが頻繁に増える場合には、保守性が大きく上がります。逆に、ルールがほとんど変わらない場合は、部品が増えた分だけ読む手間が増えます。テストについては、戦略やポリシーを単独でテストできることに加えて、使う側のテストで本物の代わりに単純な戦略を渡せるようになります。認可は、ポリシーの単体テストで判断表のすべてのマスを確かめ、request spec では経路ごとに代表的なマスと、拒否したときにデータが変わらないことを確かめる、という分担にできます。
+            ルールが頻繁に増える場合には、保守性が大きく上がります。逆に、ルールがほとんど変わらない場合は、部品が増えた分だけ読む手間が増えます。認可は、ポリシーの単体テストで判断表のすべてのマスを確かめ、request spec では経路ごとに代表的なマスと、拒否したときにデータが変わらないことを確かめる、という分担にできます。
           </p>
         </>
       ),
@@ -1496,8 +1496,7 @@ Shipping.fee(order, false, true, false) # 呼ぶ側から、どの配送方法�
           <li>Rails では、戦略を app/models の下の普通の Ruby のクラスにし、id をキーにした Hash の一覧から選びます。戦略が1つの計算だけなら lambda の Hash で足ります。</li>
           <li>画面の選択肢と送料の計算を同じ戦略から作ると、選べるのに計算できない選択肢が生まれません。</li>
           <li>Pundit では、ポリシーのクラスに操作ごとの判断を書き、コントローラーの authorize、ビューの policy、一覧の policy_scope で同じ判断を使います。画面と API の認可が1か所にまとまります。</li>
-          <li>verify_authorized は authorize の書き忘れを知らせるだけで、アクションの処理の後で動きます。拒否した利用者でデータが変わらないことを request spec で確かめます。</li>
-          <li>Policy のテストは、利用者と操作の判断表のマスに対応させて書きます。</li>
+          <li>verify_authorized は authorize の書き忘れを知らせるだけで、アクションの処理の後で動きます。拒否した利用者でデータが変わらないことを request spec で確かめ、Policy のテストは利用者と操作の判断表のマスに対応させて書きます。</li>
           <li>分岐が少なく増えないなら case 文のまま、違いが数値だけなら料金表のデータで表します。</li>
         </ul>
       ),

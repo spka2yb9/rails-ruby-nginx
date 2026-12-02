@@ -228,7 +228,7 @@ export const courses: Course[] = [
     groups: [
       [30, 'Rails の責務分割'],
       [57, '基本のプログラミング原則'],
-      [93, '原則の組み合わせと注文設計'],
+      [34, '注文処理を段階的に育てる設計'],
       [39, 'MSDP の採用判断・構造と依存関係'],
       [44, '業務ロジックと状態'],
       [48, 'データと整合性'],
@@ -248,7 +248,7 @@ export const courses: Course[] = [
       step(119, 'OCP・DIP・Composition over Inheritance・Explicit over Implicit を使い、拡張点と依存の向きを決める。'),
       step(120, 'DRY・WET・AHA を使い、共通化する時期と範囲を見極める。'),
       step(121, 'Fail Fast・Functional Core・Illegal States・Single Source of Truth を使い、失敗と状態の扱いを決める。'),
-      step(93, '複数の原則が異なる結論を示すときの判断材料を整理する。'),
+
       step(34, '注文処理を段階的に分ける理由を、実装の変化から読む。'),
       step(39, 'MSDP の4カテゴリと、パターンを導入する条件を確認する。'),
       ...[40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55]

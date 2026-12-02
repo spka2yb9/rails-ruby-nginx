@@ -4,7 +4,7 @@ import { Arrow, Box, Svg, T } from '../components/diagram'
 
 const GH = 'https://github.com/rails/rails/blob/v8.1.4.1'
 
-/* ---------- 図 67-1 2社の SDK とアプリの取り決めの対応 ---------- */
+/* ---------- 図 66-1 2社の SDK とアプリの取り決めの対応 ---------- */
 const mappingRows: { label: string; a: string[]; b: string[]; app: string[] }[] = [
   { label: '呼び出し', a: ['create_charge(…)'], b: ['authorize_and_capture(…)'], app: ['charge(…)'] },
   { label: '金額', a: ['amount: 3000', '（最小単位の整数）'], b: ['amount: "30.00"', '（小数の文字列）'], app: ['amount_cents: 3000'] },
@@ -34,7 +34,7 @@ function MappingFigure() {
   }
   return (
     <Svg
-      id="67-1"
+      id="66-1"
       w={780}
       h={y + 8}
       label={`30.00 米ドルの注文を例に、A社の SDK、B社の SDK、アプリの取り決めで同じ項目がどう表されるかを並べた表。${mappingRows.map((r) => `${r.label}：A社は ${r.a.join(' ')}、B社は ${r.b.join(' ')}、取り決めは ${r.app.join(' ')}`).join('。')}`}
@@ -54,11 +54,11 @@ function MappingFigure() {
   )
 }
 
-/* ---------- 図 67-2 Adapter の構造 ---------- */
+/* ---------- 図 66-2 Adapter の構造 ---------- */
 function StructureFigure() {
   return (
     <Svg
-      id="67-2"
+      id="66-2"
       w={780}
       h={436}
       label="アプリのコード（app）の中で、PaymentsController が Order#pay! を呼び、Order#pay! は Payments の取り決め（charge と、結果の Succeeded・Declined・Unavailable）だけを使う。Payments::PayAAdapter と Payments::PayBAdapter が取り決めを満たし、それぞれ外部の PayA::Client と PayB::GatewayClient を呼ぶ。Payments.gateway は config.x.payments.provider と credentials から、どちらかの Adapter を作る。アプリと外部の間の矢印はすべて外部に向かい、SDK はアプリの取り決めを知らない"
@@ -122,13 +122,13 @@ function StructureFigure() {
   )
 }
 
-/* ---------- 図 67-3 B社で残高不足になったときのシーケンス ---------- */
+/* ---------- 図 66-3 B社で残高不足になったときのシーケンス ---------- */
 function SequenceFigure() {
   const xs = [80, 340, 545, 705]
   const names = ['Order#pay!', 'PayBAdapter', 'PayB::GatewayClient', 'B社の API']
   return (
     <Svg
-      id="67-3"
+      id="66-3"
       w={780}
       h={430}
       label="30.00 米ドルの注文で、B社が残高不足を返したときの流れ。Order#pay! が PayBAdapter の charge を amount_cents 3000、currency USD で呼ぶ。PayBAdapter は金額を文字列 30.00、通貨を 840 に変換して、B社の SDK の authorize_and_capture を呼ぶ。SDK は B社の API に HTTPS で送り、result_code 1001 の応答を受け取ってハッシュで返す。PayBAdapter は 1001 を insufficient_funds に変換し、Declined を返す。Order#pay! は payment_failed を保存し、コントローラーは残高が不足していることを伝える"
@@ -176,11 +176,11 @@ function SequenceFigure() {
   )
 }
 
-/* ---------- 図 67-4 Adapter と似た考え方の範囲 ---------- */
+/* ---------- 図 66-4 Adapter と似た考え方の範囲 ---------- */
 function ScopeFigure() {
   return (
     <Svg
-      id="67-4"
+      id="66-4"
       w={780}
       h={276}
       label="範囲の関係を入れ子で示した図。いちばん外側の Ports and Adapters はアプリケーション全体の構成の考え方で、内側に取り決め（ポート）を置き、利用者・テスト・DB・外部サービスごとにアダプターを用意する。その中の腐敗防止層は、外部のモデルを自分たちのモデルの言葉に変換する層で、Adapter と Facade を部品として使う。Adapter は1つの外部のインターフェースを使う側が決めた取り決めに合わせ、Facade は複数の部品をまとめて単純なインターフェースを新しく作る。この章の Payments の取り決めはポートに、PayAAdapter と PayBAdapter はアダプターに当たる"
@@ -461,13 +461,13 @@ end
             </table>
           </div>
           <p>
-            最も重要なのは、取り決めをアプリの側に置き、アプリの言葉で書くことです。A社の SDK の形をそのまま取り決めにすると、B社を足すときに取り決めごと変えることになります。取り決めには、注文の処理が決済に求めること（注文の番号・金額・通貨・カードのトークンを渡し、成功なら決済の ID と日時、拒否なら理由を受け取る）だけを書きます。
+            最も重要なのは、取り決めをアプリの側に置き、アプリの言葉で書くことです。A社の SDK の形をそのまま取り決めにすると、B社を足すときに取り決めごと変えることになります。取り決めには、注文の処理が決済に求めることだけを書きます。
           </p>
-          <Figure n="67-1" title="2社の SDK とアプリの取り決めの対応" caption="30.00 米ドルの注文を例にした。A社とB社は本書の架空のサービスで、名前は vendor/sdks の SDK のもの。">
+          <Figure n="66-1" title="2社の SDK とアプリの取り決めの対応" caption="30.00 米ドルの注文を例にした。A社とB社は本書の架空のサービスで、名前は vendor/sdks の SDK のもの。">
             <MappingFigure />
           </Figure>
           <p>
-            図 67-1 は、同じ意味の項目が、2社の SDK とアプリの取り決めでそれぞれどう表されるかを並べたものです。Adapter は、左の2列の形式と右端の列の形式の間で変換します。変換するものは次の4種類です。
+            図 66-1 は、同じ意味の項目を2社の SDK とアプリの取り決めで並べたものです。Adapter は両者の間で変換します。変換するものは次の4種類です。
           </p>
           <ul>
             <li>
@@ -483,17 +483,17 @@ end
             GoF は Adapter の作り方として、外部のクラスを継承する方法（クラスアダプター）と、外部のオブジェクトを持って呼び出す方法（オブジェクトアダプター）の2つを挙げています<Ref n={1} />。この章では、SDK のクライアントのオブジェクトを <code>initialize</code> で受け取って呼び出すオブジェクトアダプターを使います。SDK のクラスの内部が変わっても影響を受けにくく、テストでクライアントを代役に替えられるからです（引数で受け取る設計は <ChapterLink n={40} section="idea" />）。
           </p>
           <h3>構造</h3>
-          <Figure n="67-2" title="Adapter の構造" caption="この章の Rails のアプリのクラスで描いた。破線の枠はディレクトリの区分、破線の矢印は「取り決めを満たす」関係を表す。">
+          <Figure n="66-2" title="Adapter の構造" caption="この章の Rails のアプリのクラスで描いた。破線の枠はディレクトリの区分、破線の矢印は「取り決めを満たす」関係を表す。">
             <StructureFigure />
           </Figure>
           <p>
-            図 67-2 は Adapter を入れた後のクラスの関係です。上の枠がアプリのコードで、<code>Order#pay!</code> は <code>Payments</code> の取り決めだけを使います。2つの Adapter は取り決めを満たし、それぞれ下の枠の SDK を呼びます。アプリと外部の間の矢印はすべてアプリの側から外部に向かっていて、外部から向かう矢印はありません。SDK はアプリの取り決めを知らず、取り決めを変えても SDK に影響しません。左の <code>Payments.gateway</code> は設定を読んで、どちらか一方の Adapter を作ります。
+            図 66-2 は Adapter を入れた後のクラスの関係です。<code>Order#pay!</code> は <code>Payments</code> の取り決めだけを使います。SDK はアプリの取り決めを知らず、取り決めを変えても SDK に影響しません。<code>Payments.gateway</code> は設定を読んで、どちらか一方の Adapter を作ります。
           </p>
-          <Figure n="67-3" title="B社で残高不足になったときのシーケンス" caption="縦に時間、列にオブジェクトを並べた。色の付いた箱は Adapter の中で行う変換。">
+          <Figure n="66-3" title="B社で残高不足になったときのシーケンス" caption="縦に時間、列にオブジェクトを並べた。色の付いた箱は Adapter の中で行う変換。">
             <SequenceFigure />
           </Figure>
           <p>
-            図 67-3 は、30.00 ドルの注文で B社が残高不足を返したときの流れです。PayBAdapter は SDK を呼ぶ前に金額と通貨を B社の形（<code>"30.00"</code> と <code>840</code>）に変え、SDK から戻った <code>"1001"</code> を <code>:insufficient_funds</code> に変えます。<code>Order#pay!</code> は B社のコードの意味を知らずに、拒否の理由を保存できます。
+            図 66-3 は、30.00 ドルの注文で B社が残高不足を返したときの流れです。<code>Order#pay!</code> は B社のコードの意味を知らずに、拒否の理由を保存できます。
           </p>
         </>
       ),
@@ -571,7 +571,7 @@ end
             取り決めは、コメントに書いたメソッドの約束と、結果を表す2つのクラスと、1つの例外のクラスです。<code>Data.define</code> は、指定した属性を持ち、作った後に属性を変えられないクラスを作ります。属性の値が同じなら <code>==</code> で等しくなるので、テストで <code>eq(Payments::Declined.new(reason: :insufficient_funds))</code> と比べられます（Data の性質は <ChapterLink n={33} section="value-objects" />）。
           </p>
           <p>
-            拒否を戻り値にしたのは、カードの残高不足や有効期限切れは、決済サービスが正常に動いた結果として起こる業務の結果だからです。使う側は拒否の理由を保存し、利用者に別のカードを求めます。一方、障害のときは処理を先へ進められないので、例外の <code>Unavailable</code> にします。使う側は再試行するか、利用者に時間をおくよう案内します。取り決めの外にある失敗（引数の誤りなど）は、変換せずに元の例外のまま発生させ、バグとして直します。
+            拒否を戻り値にしたのは、カードの残高不足や有効期限切れは、決済サービスが正常に動いた結果として起こる業務の結果だからです。使う側は拒否の理由を保存して利用者に別のカードを求め、障害のときは処理を先へ進められないので <code>Unavailable</code> を投げて、再試行するか利用者に時間をおくよう案内します。取り決めの外にある失敗（引数の誤りなど）は、変換せずに元の例外のまま発生させ、バグとして直します。
           </p>
           <h3>A社の Adapter</h3>
           <Code
@@ -808,7 +808,7 @@ end
 `}
           />
           <p>
-            米ドルの注文は <code>"30.00"</code> で送られ、B社の日時は日本時間の 10:00 で保存されました。タイムアウトとシステム停止中は 503 になり、注文は <code>pending</code> のまま残っています。利用者は時間をおいて同じカードで支払いをやり直せます。
+            単位と日時の誤りは直っています。障害のときは注文が <code>pending</code> のまま残ります。利用者は時間をおいて同じカードで支払いをやり直せます。
           </p>
         </>
       ),
@@ -836,7 +836,7 @@ Rails.root.glob('spec/support/**/*.rb').sort_by(&:to_s).each { |f| require f }
 `}
           />
           <p>
-            <Term en="WebMock">WebMock</Term> は、テストの中で HTTP のリクエストを途中で受け取り、決めておいた応答を返す gem です。<code>require 'webmock/rspec'</code> で RSpec に組み込むと、<code>stub_request</code> で決めていない外部への通信はエラーになり、決めた応答は例ごとに消えます。Net::HTTP と、Net::HTTP を使うライブラリに対応しています<Ref n={9} />。この章の SDK は Net::HTTP で通信するので、SDK の中の通信も WebMock が受け取ります。外部への通信をテストで止める考え方は <ChapterLink n={20} section="test-fixture-boundaries" /> で扱いました。最後の行は <code>spec/support</code> に置いた共通のテストを読み込むためのものです。
+            <Term en="WebMock">WebMock</Term> は、テストの中で HTTP のリクエストを途中で受け取り、決めておいた応答を返す gem です。<code>require 'webmock/rspec'</code> で RSpec に組み込むと、<code>stub_request</code> で決めていない外部への通信はエラーになり、決めた応答は例ごとに消えます。Net::HTTP と、Net::HTTP を使うライブラリに対応しています<Ref n={9} />。この章の SDK は Net::HTTP で通信するので、SDK の中の通信も WebMock が受け取ります。外部への通信をテストで止める考え方は <ChapterLink n={20} section="test-fixture-boundaries" /> で扱いました。
           </p>
           <h3>取り決めのテストを shared_examples に書く</h3>
           <Code
@@ -883,7 +883,7 @@ end
             <Term en="shared examples">shared_examples</Term> は、複数の describe で使う例（<code>it</code>）のまとまりを名前を付けて登録する RSpec の機能です。登録しただけでは実行されず、<code>it_behaves_like "名前"</code> を書いた describe の中に、入れ子のグループとして組み込まれて実行されます<Ref n={10} />。<code>described_class</code> は組み込んだ側の describe に渡したクラス（PayAAdapter か PayBAdapter）を指し、<code>client</code> と <code>stub_provider</code> は組み込んだ側で定義します。
           </p>
           <p>
-            Ruby では取り決めを型で宣言しないので、この共通のテストが、取り決めを実行できる形で書いたものになります。逆に言えば、テストに書いていない振る舞いは、取り決めとして確かめられていません。たとえばこのテストは B社の <code>"1099"</code> や、表に無い拒否のコードの変換を確かめていないので、その変換を誤っても見つけられません。取り決めに含める場面は、共通のテストに漏れなく書きます。
+            この共通のテストが、取り決めを実行できる形で書いたものになります。逆に言えば、テストに書いていない振る舞いは、取り決めとして確かめられていません。たとえばこのテストは B社の <code>"1099"</code> や、表に無い拒否のコードの変換を確かめていないので、その変換を誤っても見つけられません。取り決めに含める場面は、共通のテストに漏れなく書きます。
           </p>
           <h3>Adapter ごとの spec</h3>
           <Code
@@ -1001,7 +1001,7 @@ end
 `}
           />
           <p>
-            <code>Order#pay!</code> のテストは取り決めの結果（<code>Succeeded</code>・<code>Declined</code>・<code>Unavailable</code>）を返す代役を渡すだけで書けます。A社もB社も、HTTP の応答も出てきません。代役が取り決めに合っていることは、本物の2つの Adapter が共通のテストを通ることで間接的に保たれます。
+            <code>Order#pay!</code> のテストは取り決めの結果（<code>Succeeded</code>・<code>Declined</code>・<code>Unavailable</code>）を返す代役を渡すだけで書けます。A社もB社も、HTTP の応答も出てきません。
           </p>
           <Code
             lang="ruby"
@@ -1071,7 +1071,7 @@ Finished in 0.25747 seconds (files took 1.01 seconds to load)
 `}
           />
           <p>
-            <code>behaves like 決済の取り決めを満たす</code> の下に、同じ5つの例が A社と B社の両方で実行されています。新しい会社の Adapter を足すときも、<code>it_behaves_like</code> の1行と <code>stub_provider</code> を書けば、同じ確認の一覧が実行されます。
+            新しい会社の Adapter を足すときも、<code>it_behaves_like</code> の1行と <code>stub_provider</code> を書けば、同じ5つの確認が実行されます。
           </p>
           <h3>共通のテストが見つける誤り</h3>
           <p>
@@ -1101,7 +1101,7 @@ Failures:
 `}
           />
           <p>
-            タイムアウトは SDK の例外のまま外へ出て、<code>"9001"</code> は例外にならず拒否として返りました。前の節でコントローラーの if で起きた2つの誤りと同じものを、共通のテストが B社の Adapter を足した時点で見つけています。失敗の表示の <code>Shared Example Group: ... called from</code> は、どの spec から組み込んだ共通のテストが失敗したかを示します。
+            前の節でコントローラーの if で起きた2つの誤りと同じものを、共通のテストが B社の Adapter を足した時点で見つけています。失敗の表示の <code>Shared Example Group: ... called from</code> は、どの spec から組み込んだ共通のテストが失敗したかを示します。
           </p>
         </>
       ),
@@ -1329,7 +1329,7 @@ ActiveJob::QueueAdapters::TestAdapter
             development では Sidekiq のアダプターが使われ、その <code>enqueue</code> は Rails ではなく sidekiq の gem のファイルで定義されていました。sidekiq の gem は、Rails に組み込まれた SidekiqAdapter を <code>remove_const</code> で取り除き、同じ名前で自分のアダプターを定義します<Ref n={15} />。Rails 8.1 は組み込みの Sidekiq アダプターを非推奨にし、組み込みの SuckerPunch アダプターを gem 側のアダプターに任せて削除しました<Ref n={16} />。Rails が取り決め（AbstractAdapter）を持ち、外部の gem がそれに合わせた Adapter を提供する形です。test の環境では、ジョブを実行せずに記録する TestAdapter が選ばれています（<ChapterLink n={20} section="jobs-mail" />）。
           </p>
           <p>
-            Active Storage は、アップロードされたファイルの保存先を <code>config/storage.yml</code> にサービスとして宣言し、環境ごとに <code>config.active_storage.service</code> でどのサービスを使うかを選びます<Ref n={17} />。<code>service: Disk</code> と書くと、Rails は <code>active_storage/service/disk_service</code> を読み込んで <code>ActiveStorage::Service::DiskService</code> を使います<Ref n={18} />。アプリのコードは、保存先がローカルのディスクか Amazon S3 かを知りません。Rails 8.1 の Active Storage にあるサービスは Disk・S3・GCS・Mirror です。
+            Active Storage は、アップロードされたファイルの保存先を <code>config/storage.yml</code> にサービスとして宣言し、環境ごとに <code>config.active_storage.service</code> でどのサービスを使うかを選びます<Ref n={17} />。<code>service: Disk</code> と書くと、Rails は <code>active_storage/service/disk_service</code> を読み込んで <code>ActiveStorage::Service::DiskService</code> を使います<Ref n={18} />。アプリのコードは、保存先がローカルのディスクか Amazon S3 かを知りません。
           </p>
           <p>
             DB のアダプターは、<code>database.yml</code> の <code>adapter: mysql2</code> から <code>Mysql2Adapter</code> を選びます<Ref n={20} />。DB ごとのエラーを Active Record の例外に変える処理も、アダプターが受け持ちます。MySQL のアダプターは、エラー番号 1062（一意制約の違反）を <code>ActiveRecord::RecordNotUnique</code> に、1213（デッドロック）を <code>ActiveRecord::Deadlocked</code> に変えます<Ref n={21} />。PostgreSQL のアダプターも一意制約の違反を同じ <code>RecordNotUnique</code> に変えるので、アプリの <code>rescue ActiveRecord::RecordNotUnique</code> は DB の種類に依存しません。
@@ -1377,11 +1377,11 @@ ActiveJob::QueueAdapters::TestAdapter
             </p>
           </Callout>
           <h3>似た考え方との違い</h3>
-          <Figure n="67-4" title="Adapter と似た考え方の範囲" caption="範囲の関係を単純にした模式図。外側の枠ほど扱う範囲が広い。">
+          <Figure n="66-4" title="Adapter と似た考え方の範囲" caption="範囲の関係を単純にした模式図。外側の枠ほど扱う範囲が広い。">
             <ScopeFigure />
           </Figure>
           <p>
-            図 67-4 は、Adapter と似た考え方の関係を入れ子で示したものです。外側の枠ほど扱う範囲が広く、腐敗防止層の枠の中の Adapter と Facade は、腐敗防止層を作るときの部品になることを表しています。
+            図 66-4 は、Adapter と似た考え方の関係を入れ子で示したものです。外側の枠ほど扱う範囲が広く、腐敗防止層の枠の中の Adapter と Facade は、腐敗防止層を作るときの部品になることを表しています。
           </p>
           <ul>
             <li>

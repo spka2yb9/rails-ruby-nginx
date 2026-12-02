@@ -2,7 +2,7 @@ import type { Chapter } from '../content/types'
 import { Callout, ChapterLink, Code, Figure, Ref, Term } from '../components/content'
 import { Arrow, Box, Svg, T, TextBg } from '../components/diagram'
 
-/* ---------- 図 78-1 DB の更新とジョブの投入の、片方だけが成功する ---------- */
+/* ---------- 図 77-1 DB の更新とジョブの投入の、片方だけが成功する ---------- */
 type Step =
   | { kind: 'msg'; from: number; to: number; text: string; lost?: string }
   | { kind: 'note'; at: number; lines: string[]; tone?: 'danger' | 'acc' }
@@ -74,7 +74,7 @@ function PartialFailureFigure() {
   const lanes = ['Rails', 'MySQL', 'Redis']
   return (
     <Svg
-      id="78-1"
+      id="77-1"
       w={780}
       h={350}
       label="左の A は after_save でジョブを積む場合。Rails は BEGIN の後に members を UPDATE し、その時点で CrmSyncJob を Redis に積む。続く profile の検証で失敗して ROLLBACK するので、DB のメールアドレスは古いままだが、Redis には新しいメールアドレスのジョブが残る。右の B は after_save_commit で積む場合。Rails は members を UPDATE して COMMIT した後にジョブを積もうとするが、Redis に接続できないかプロセスが止まると、ジョブは積まれない。DB は新しいメールアドレスに変わったのに、CRM に知らせるジョブがない"
@@ -109,11 +109,11 @@ function PartialFailureFigure() {
   )
 }
 
-/* ---------- 図 78-2 Transactional Outbox の構成 ---------- */
+/* ---------- 図 77-2 Transactional Outbox の構成 ---------- */
 function OutboxFigure() {
   return (
     <Svg
-      id="78-2"
+      id="77-2"
       w={780}
       h={300}
       label="MembersController と ChangeMemberEmail は、1つのトランザクションで members を UPDATE し、outbox_messages に送るメッセージを INSERT する。中継のジョブ RelayOutboxJob は定期実行され、outbox_messages から未送信の行を FOR UPDATE SKIP LOCKED で書いた順に取り出し、CRM に送り、送れたら sent_at を記録する。CRM は event_id で重複を捨てる"
@@ -148,7 +148,7 @@ function OutboxFigure() {
   )
 }
 
-/* ---------- 図 78-3 重複した配信と、受け取る側での重複排除 ---------- */
+/* ---------- 図 77-3 重複した配信と、受け取る側での重複排除 ---------- */
 const DUP_ROWS: ({ kind: 'msg'; from: 0 | 1; text: string; lost?: boolean; acc?: boolean } | { kind: 'note'; at: 0 | 1; lines: string[]; acc?: boolean })[] = [
   { kind: 'msg', from: 0, text: 'ev-1 を送る' },
   { kind: 'note', at: 1, lines: ['ev-1 を処理し、', '処理済みの ID に記録する'] },
@@ -171,7 +171,7 @@ function DuplicateFigure() {
   const h = y + 10
   return (
     <Svg
-      id="78-3"
+      id="77-3"
       w={780}
       h={h}
       label="中継のジョブがイベント ev-1 を CRM に送る。CRM は ev-1 を処理して処理済みの ID に記録するが、応答が中継に届かずタイムアウトする。中継は失敗とみなして sent_at を記録しない。次の回に ev-1 をもう一度送ると、CRM は処理済みの ID だと分かるので何もせずに成功を返す。中継は sent_at を記録する"
@@ -217,7 +217,7 @@ function DuplicateFigure() {
   )
 }
 
-/* ---------- 図 78-4 中継の方式の比較 ---------- */
+/* ---------- 図 77-4 中継の方式の比較 ---------- */
 function RelayMethodsFigure() {
   const rows: { y: number; title: string; boxes: { lines: string[]; fill: 'box' | 'box4' | 'box5'; w: number }[]; pros: string; cons: string }[] = [
     {
@@ -258,7 +258,7 @@ function RelayMethodsFigure() {
   ]
   return (
     <Svg
-      id="78-4"
+      id="77-4"
       w={780}
       h={400}
       label="中継の3つの方式。ポーリングは、RelayOutboxJob が outbox_messages を数秒ごとに SELECT して CRM に送る。SQL と Active Job だけで作れるが、間隔だけ遅れ、問い合わせが増え、複数の中継では順序が崩れうる。トランザクションログを読む方式（CDC）は、Debezium が MySQL の binlog から outbox_messages への INSERT を読み、Kafka を経て受け取る側に届ける。遅れが小さく表を問い合わせないが、Debezium と Kafka の運用が要り、重複は防げない。同じ DB のジョブキューは、業務と同じ DB にある Solid Queue のジョブの表にジョブを積み、ワーカーが CRM に送る。ジョブを積むことが同じトランザクションに入るが、同じ DB に置く場合だけ成り立つ"
@@ -395,7 +395,7 @@ Redis の crm_sync キュー: 1件 CrmSyncJob[1, "new@example.com"]
 `}
           />
           <p>
-            <code>after_save</code> はトランザクションの中で動くので、UPDATE の直後、COMMIT の前にジョブが Redis に入りました。続くニックネームの検証で失敗して ROLLBACK し、DB のメールアドレスは old@example.com に戻りましたが、Redis には new@example.com を知らせるジョブが残っています。Sidekiq がこのジョブを実行すると、CRM だけが保存されなかったメールアドレスになります。Redis は MySQL のトランザクションとは関係がないので、ROLLBACK してもジョブは消えません。トランザクションの中で <code>perform_later</code> を呼ぶとすぐに Redis に入ることは、<ChapterLink n={18} section="transaction" />でも確かめました。
+            <code>after_save</code> はトランザクションの中で動くので、ニックネームの検証で失敗して ROLLBACK しても、ジョブは Redis に残ります。Sidekiq がこのジョブを実行すると、CRM だけが保存されなかったメールアドレスになります。Redis は MySQL のトランザクションとは関係がないので、ROLLBACK してもジョブは消えません。トランザクションの中で <code>perform_later</code> を呼ぶとすぐに Redis に入ることは、<ChapterLink n={18} section="transaction" />でも確かめました。
           </p>
           <h3>B：コミットしたのに、ジョブが積まれない</h3>
           <p>
@@ -432,16 +432,15 @@ Redis の crm_sync キュー: 0件
           <p>
             COMMIT の後に積もうとしたジョブは、Redis に接続できずに失敗しました。リクエストには 500 が返りますが、DB のメールアドレスはすでに new@example.com に変わっています。CRM に知らせるジョブはどこにもなく、知らせるべきだったという記録も残っていません。COMMIT の直後にプロセスが止まった場合（配備での再起動、メモリー不足で強制終了されるなど）も、同じ状態になります。
           </p>
-          <Figure n="78-1" title="DB の更新とジョブの投入の、片方だけが成功する" caption="上の2つの実行結果を、関係者ごとの列に並べた図。上から下へ時間が進む。× は失敗した投入。">
+          <Figure n="77-1" title="DB の更新とジョブの投入の、片方だけが成功する" caption="上の2つの実行結果を、関係者ごとの列に並べた図。上から下へ時間が進む。× は失敗した投入。">
             <PartialFailureFigure />
           </Figure>
           <p>
-            図 78-1 の左（A）はトランザクションの中でジョブを積む場合で、DB の変更は取り消されたのにジョブが残ります。右（B）は COMMIT の後に積む場合で、DB の変更は確定したのにジョブがありません。ジョブを積む時点をどちらにしても、DB と Redis の片方だけが変わる場合が残ります。Sidekiq のジョブの代わりにリクエストの中で CRM の API を直接呼んでも同じで、トランザクションの中で呼べば A と同じく CRM だけが変わることがあり、COMMIT の後に呼べば B と同じく CRM に届かないことがあります。
+            図 77-1 のとおり、ジョブを積む時点をどちらにしても、DB と Redis の片方だけが変わる場合が残ります。Sidekiq のジョブの代わりにリクエストの中で CRM の API を直接呼んでも同じで、トランザクションの中で呼べば A と同じく CRM だけが変わることがあり、COMMIT の後に呼べば B と同じく CRM に届かないことがあります。
           </p>
           <h3>このコードの問題</h3>
           <ul>
-            <li>トランザクションの中で積むと、ROLLBACK してもジョブが残り、CRM だけが保存されなかった値になる（A）。</li>
-            <li>COMMIT の後に積むと、積む前に Redis が止まるかプロセスが止まったときに、CRM に届かない。送るべきだった記録も残らないので、後から送り直せない（B）。</li>
+            <li>トランザクションの中で積む A と、COMMIT の後に積む B の、どちらの時点でも、DB と Redis の片方だけが変わる。B では送るべきだった記録も残らないので、後から送り直せない。</li>
             <li>CRM への送信に失敗したとき、どの会員の変更が届いていないのかを DB から調べられない。</li>
           </ul>
           <p>運用中のアプリでは、次のような兆候からこの問題に気づきます。</p>
@@ -463,7 +462,7 @@ Redis の crm_sync キュー: 0件
             <Term>Transactional Outbox</Term> は、DB の更新と、それを外部に知らせるメッセージの送信の、片方だけが起きることがないようにするパターンです。送るメッセージを、業務のデータを更新するのと同じトランザクションで、DB の <Term>outbox</Term>（送信を待つメッセージを入れる表）に INSERT します。実際にメッセージを送るのは、outbox の表を読んで送る別の処理で、この章ではこの処理を<Term en="message relay">中継</Term>と呼びます。
           </p>
           <p>
-            Chris Richardson の microservices.io は、このパターンを次の状況への解決として説明しています。DB の更新とメッセージの送信は、両方起きるか、どちらも起きないかにする必要があります。しかし、DB とメッセージの送り先にまたがる2相コミット（後で説明します）は使えません<Ref n={1} />。図 78-1 の A と B は、どちらもこの条件を満たしていませんでした。
+            Chris Richardson の microservices.io は、このパターンを次の状況への解決として説明しています。DB の更新とメッセージの送信は、両方起きるか、どちらも起きないかにする必要があります。しかし、DB とメッセージの送り先にまたがる2相コミット（後で説明します）は使えません<Ref n={1} />。図 77-1 の A と B は、どちらもこの条件を満たしていませんでした。
           </p>
           <p>
             <ChapterLink n={34} section="external-boundaries" />では、注文の受付で課金の依頼を OutboxEvent として保存し、配送役のジョブがリースを取ってから課金のジョブを積む実装を示しました。この章では、その仕組みを1つのパターンとして取り出し、表の設計、中継の作り方、重複・順序・失敗し続ける行・掃除と監視までを扱います。
@@ -483,13 +482,13 @@ Redis の crm_sync キュー: 0件
           </ul>
           <h3>解決方法：outbox の表に同じトランザクションで書き、中継が送る</h3>
           <p>
-            メールアドレスを変える処理は、CRM に送らず、ジョブも積みません。代わりに、送るメッセージを outbox_messages の表に INSERT します。members の UPDATE と outbox_messages の INSERT は同じ MySQL のトランザクションなので、両方が確定するか、両方が取り消されます。図 78-1 の A のように取り消されたのにメッセージが残ることはなく、B のように確定したのに記録がないこともありません。送れなかった場合も、送る必要があるという記録が業務のデータと一緒に outbox に残っているので、後で送り直せます。
+            メールアドレスを変える処理は、CRM に送らず、ジョブも積みません。代わりに、送るメッセージを outbox_messages の表に INSERT します。members の UPDATE と outbox_messages の INSERT は同じ MySQL のトランザクションなので、両方が確定するか、両方が取り消されます。図 77-1 の A のように取り消されたのにメッセージが残ることはなく、B のように確定したのに記録がないこともありません。送れなかった場合も、送る必要があるという記録が業務のデータと一緒に outbox に残っているので、後で送り直せます。
           </p>
-          <Figure n="78-2" title="Transactional Outbox の構成" caption="この章の Rails のクラスとテーブルの関係。破線の枠は1つの DB トランザクション。①〜③は中継のジョブが行う順番。">
+          <Figure n="77-2" title="Transactional Outbox の構成" caption="この章の Rails のクラスとテーブルの関係。破線の枠は1つの DB トランザクション。①〜③は中継のジョブが行う順番。">
             <OutboxFigure />
           </Figure>
           <p>
-            図 78-2 の左の枠が業務の処理のトランザクションで、members の更新と outbox_messages への INSERT を一緒に確定します。右の中継のジョブ（RelayOutboxJob）は定期的に動き、未送信の行を書いた順に取り出して CRM に送り（①②）、送れたら送信した日時（<code>sent_at</code>）を記録します（③）。送信に失敗したら記録せずに残し、次の回に送り直します。
+            図 77-2 のとおり、業務の処理は members の更新と outbox_messages への INSERT を1つのトランザクションで確定し、中継のジョブ（RelayOutboxJob）が未送信の行を書いた順に取り出して送り、送れたら <code>sent_at</code> を記録します。送信に失敗した行は記録せずに残し、次の回に送り直します。
           </p>
           <p>
             中継を作る方法として、microservices.io は、outbox の表を定期的に問い合わせる方法（Polling publisher）と、DB のトランザクションログを読む方法（Transaction log tailing）の2つを挙げています<Ref n={1} />。この章のコードは前者で、後者は alternatives の節で比べます。
@@ -498,11 +497,11 @@ Redis の crm_sync キュー: 0件
           <p>
             中継は送った後、<code>sent_at</code> を記録する前に止まることがあります。CRM が受け取って処理したのに、応答が届かずタイムアウトすることもあります。どちらの場合も行は未送信のまま残るので、次の回に同じメッセージがもう一度送られます。
           </p>
-          <Figure n="78-3" title="重複した配信と、受け取る側での重複排除" caption="上から下へ時間が進む。破線の矢印は応答、× は届かなかった応答。青い枠と矢印は、2回目の配信を受け取る側が捨てる流れ。">
+          <Figure n="77-3" title="重複した配信と、受け取る側での重複排除" caption="上から下へ時間が進む。破線の矢印は応答、× は届かなかった応答。青い枠と矢印は、2回目の配信を受け取る側が捨てる流れ。">
             <DuplicateFigure />
           </Figure>
           <p>
-            図 78-3 では、ev-1 が CRM に2回届いています。outbox のメッセージは失われませんが、2回以上届くことがあります。この性質を少なくとも1回の配信と呼び、配信の保証の3種類は<ChapterLink n={52} section="delivery-guarantees" />で扱いました。microservices.io も、中継が送った後、送ったことを記録する前に止まると、再起動後に同じメッセージをもう一度送ると書いており、受け取る側は処理済みのメッセージの ID を記録するなどして、同じメッセージを2回処理しても結果が変わらないようにする必要があるとしています<Ref n={1} />。AWS の説明も同じ注意をしています<Ref n={4} />。この章のメッセージは、受け取る側が重複を見分けられるように、メッセージの ID（<code>event_id</code>）を持ちます。受け取る側の作り方は、<ChapterLink n={52} section="webhook" />の Webhook の受け手と同じです。
+            図 77-3 のように、outbox のメッセージは失われませんが、2回以上届くことがあります。この性質を少なくとも1回の配信と呼び、配信の保証の3種類は<ChapterLink n={52} section="delivery-guarantees" />で扱いました。microservices.io も、中継が送った後、送ったことを記録する前に止まると、再起動後に同じメッセージをもう一度送ると書いており、受け取る側は処理済みのメッセージの ID を記録するなどして、同じメッセージを2回処理しても結果が変わらないようにする必要があるとしています<Ref n={1} />。AWS の説明も同じ注意をしています<Ref n={4} />。この章のメッセージは、受け取る側が重複を見分けられるように、メッセージの ID（<code>event_id</code>）を持ちます。受け取る側の作り方は、<ChapterLink n={52} section="webhook" />の Webhook の受け手と同じです。
           </p>
           <h3>構造</h3>
           <div className="table-wrap">
@@ -708,7 +707,7 @@ end
 `}
           />
           <p>
-            中継のジョブは未送信の行を <code>FOR UPDATE SKIP LOCKED</code> で id の順に最大10件取り出し、1件ずつ CRM に送ります。送れたら <code>mark_sent!</code> で <code>sent_at</code> を記録し、一時的な障害では <code>mark_deferred!</code> で最後のエラーを記録し、失敗の上限を消費せずに次回を待ちます。その他の送信エラーは <code>mark_failed!</code> で回数とエラーを記録します。どちらもその回の残りの送信は止めます。<code>do … end</code> のブロックの中に直接 <code>rescue</code> を書くと、その回の繰り返しで起きた例外だけを rescue します。
+            1回に最大10件を取り出して1件ずつ送り、送れたら <code>mark_sent!</code> で <code>sent_at</code> を記録し、一時的な障害では <code>mark_deferred!</code> で最後のエラーを記録し、失敗の上限を消費せずに次回を待ちます。その他の送信エラーは <code>mark_failed!</code> で回数とエラーを記録します。どちらもその回の残りの送信は止めます。<code>do … end</code> のブロックの中に直接 <code>rescue</code> を書くと、その回の繰り返しで起きた例外だけを rescue します。
           </p>
           <p>
             <code>lock("FOR UPDATE SKIP LOCKED")</code> は、SELECT の末尾に <code>FOR UPDATE SKIP LOCKED</code> を付けます。<code>FOR UPDATE</code> は読んだ行に排他ロックを取り（<ChapterLink n={15} section="pessimistic" />）、<code>SKIP LOCKED</code> はほかのトランザクションがロックしている行を待たずに結果から除きます。MySQL では 8.0 から使えます。MySQL のマニュアルは、ロックされた行を飛ばすとデータの一貫しない見え方になるので一般のトランザクションの処理には向かないが、キューのように使う表を複数のセッションが読むときにロックの競合を避けるために使えると説明しています<Ref n={5} />。中継を2つ以上動かしても、片方がロックした行はもう片方が飛ばすので、同じ行を同時に送ることはありません。
@@ -736,7 +735,7 @@ B: [4, 5, 6] をロックした（A がロックしている行は待たずに�
 `}
           />
           <p>
-            EXPLAIN の Extra に Using filesort がないので、索引の順に読んでいます。A が 1〜3 の行をロックしたまま待っている間に、B は同じ SELECT で 4〜6 を受け取りました。中継のジョブは取り出した行を1件ずつ送り、<code>sent_at</code> の UPDATE と一緒に COMMIT しています。
+            EXPLAIN の Extra に Using filesort がないので、索引の順に読んでいます。A が 1〜3 の行をロックしたまま待っている間に、B は同じ SELECT で 4〜6 を受け取りました。
           </p>
           <p>
             このジョブは CRM に送っている間も行のロックとトランザクションを持ち続けます。CrmClient のタイムアウト（接続 2 秒、応答 5 秒）を短くしているのはこのためで、送り先が遅いとロックを持つ時間とトランザクションが長くなります。送り先が遅い場合は、<ChapterLink n={34} section="external-boundaries" />の OutboxDispatchJob のように、条件付きの UPDATE で期限付きの担当（リース）を取ってトランザクションを終えてから送る方式にします。
@@ -801,7 +800,7 @@ end
 `}
           />
           <p>
-            1回目は、outbox_messages への INSERT が members の UPDATE と同じトランザクションに入り、ROLLBACK で両方が取り消されました。2回目は両方が一緒に COMMIT され、未送信（<code>sent_at</code> が nil）の行が1件残りました。この行は、次に中継のジョブが動いたときに送られます。Redis が止まっていても、メールアドレスの変更は受け付けられます。
+            1回目は ROLLBACK で members の UPDATE と outbox の INSERT が両方取り消され、2回目は両方が一緒に COMMIT されました。残った未送信の行は、次に中継のジョブが動いたときに送られます。Redis が止まっていても、メールアドレスの変更は受け付けられます。
           </p>
           <h3>中継のジョブを動かす</h3>
           <p>
@@ -933,7 +932,7 @@ end
 `}
           />
           <p>
-            代役は CrmClient と同じ <code>deliver</code> を持ち、中継のジョブには <code>perform_now(crm:)</code> で渡します。<code>Set#add?</code> は、要素を加えたら self を、すでにあれば nil を返すので、初めての <code>event_id</code> のときだけ会員のメールアドレスを反映します。<code>timeout_times</code> を設定すると、受け取って処理した後で例外を投げ、図 78-3 の状態を作れます。
+            代役は CrmClient と同じ <code>deliver</code> を持ち、中継のジョブには <code>perform_now(crm:)</code> で渡します。<code>Set#add?</code> は、要素を加えたら self を、すでにあれば nil を返すので、初めての <code>event_id</code> のときだけ会員のメールアドレスを反映します。<code>timeout_times</code> を設定すると、受け取って処理した後で例外を投げ、図 77-3 の状態を作れます。
           </p>
           <h3>同じトランザクションで書かれることのテスト</h3>
           <Code
@@ -1042,7 +1041,7 @@ end
 `}
           />
           <p>
-            <code>perform_now</code> はジョブをキューに入れずにその場で実行し、<code>perform</code> の戻り値（送った件数）を返します。3つ目の例は、図 78-3 の流れをそのまま再現しています。CRM には同じ <code>event_id</code> が2回届き、メールアドレスは1回だけ反映されました。
+            <code>perform_now</code> はジョブをキューに入れずにその場で実行し、<code>perform</code> の戻り値（送った件数）を返します。3つ目の例は、図 77-3 の流れをそのまま再現しています。
           </p>
           <h3>2つの中継を同時に動かすテスト</h3>
           <Code
@@ -1079,7 +1078,7 @@ end
 `}
           />
           <p>
-            20件のメッセージを、2つのスレッドの中継が3件ずつ取り出して送り、どちらも送る行がなくなるまで繰り返します。各スレッドは <code>with_connection</code> で別の接続を使い（<ChapterLink n={15} section="pool" />）、テストのトランザクションは使いません（<code>use_transactional_tests = false</code>）。2つの中継が送った件数の合計が20件で、CRM に届いた <code>event_id</code> にも重複がないので、どの行も1回ずつ送られました。<code>SKIP LOCKED</code> を外すと、後から SELECT した中継は、先の中継がロックした行の COMMIT を待つので、同時には1つの中継しか送れません<Ref n={5} />。
+            各スレッドは <code>with_connection</code> で別の接続を使い（<ChapterLink n={15} section="pool" />）、テストのトランザクションは使いません（<code>use_transactional_tests = false</code>）。送った件数の合計が20件で、CRM に届いた <code>event_id</code> にも重複がないので、どの行も1回ずつ送られました。<code>SKIP LOCKED</code> を外すと、後から SELECT した中継は、先の中継がロックした行の COMMIT を待つので、同時には1つの中継しか送れません<Ref n={5} />。
           </p>
           <h3>Adapter のテスト</h3>
           <Code
@@ -1164,7 +1163,7 @@ Finished in 0.51772 seconds (files took 2.59 seconds to load)
           </ul>
           <h3>保守性とテストのしやすさ</h3>
           <p>
-            業務の処理のテストは outbox に正しい行が書かれたかを確かめるだけで済み、送り先の代役はいりません。中継のジョブは、送り先の代役を引数で渡して、失敗・重複・順序をテストできます。送り先を増やすときは、<code>event_type</code> ごとに送り先を選ぶ処理を中継のジョブに足すか、送り先ごとに中継のジョブを分けます。
+            中継のジョブは、送り先の代役を引数で渡して、失敗・重複・順序をテストできます。送り先を増やすときは、<code>event_type</code> ごとに送り先を選ぶ処理を中継のジョブに足すか、送り先ごとに中継のジョブを分けます。
           </p>
         </>
       ),
@@ -1241,7 +1240,7 @@ OutboxMessage.create!(event_type: "member.updated", aggregate_id: member.id.to_s
         <>
           <h3>より単純な方法</h3>
           <ul>
-            <li>COMMIT の後に送る、またはジョブを積む：食い違いがまれで、食い違っても困らない（後で手作業で直せる、次の変更で上書きされる）なら、図 78-1 の B の書き方で足ります。</li>
+            <li>COMMIT の後に送る、またはジョブを積む：食い違いがまれで、食い違っても困らない（後で手作業で直せる、次の変更で上書きされる）なら、図 77-1 の B の書き方で足ります。</li>
             <li>送り先から取りに来てもらう：送るのではなく、外部のサービスが変更の一覧を API で定期的に取りに来る形にできれば、送信の失敗を考えずに済みます。</li>
           </ul>
           <h3>after_commit で直接ジョブを積む方法と、その限界</h3>
@@ -1249,17 +1248,17 @@ OutboxMessage.create!(event_type: "member.updated", aggregate_id: member.id.to_s
             Rails では、COMMIT の後にジョブを積む方法がいくつかあります。<code>after_commit</code> のコールバック（<ChapterLink n={14} section="after-commit" />）、<code>ActiveRecord.after_all_transactions_commit</code>、ジョブのクラスに書く <code>self.enqueue_after_transaction_commit = true</code>（<ChapterLink n={18} section="transaction" />）です。Sidekiq にも、ジョブを積む処理を COMMIT の後に回す <code>Sidekiq.transactional_push!</code> があり、Sidekiq 8.1.7 のソースでは Active Record 7.2 以降なら <code>ActiveRecord.after_all_transactions_commit</code> で積んでいます<Ref n={12} />。
           </p>
           <p>
-            どれも図 78-1 の A（ROLLBACK したのにジョブが残る）は防げますが、B（COMMIT した後に積めない）は防げません。送るべきだという記録が業務のデータと同じトランザクションで DB に残るかどうかが、outbox との違いです。Rails のガイドは Solid Queue を別の DB に置く場合の方法として <code>enqueue_after_transaction_commit</code> を勧めていますが<Ref n={9} />、COMMIT の直後にプロセスが止まった場合の投入の欠落は、outbox か同じ DB のジョブキューでなければ防げません。
+            どれも図 77-1 の A（ROLLBACK したのにジョブが残る）は防げますが、B（COMMIT した後に積めない）は防げません。送るべきだという記録が業務のデータと同じトランザクションで DB に残るかどうかが、outbox との違いです。Rails のガイドは Solid Queue を別の DB に置く場合の方法として <code>enqueue_after_transaction_commit</code> を勧めていますが<Ref n={9} />、COMMIT の直後にプロセスが止まった場合の投入の欠落は、outbox か同じ DB のジョブキューでなければ防げません。
           </p>
           <h3>トランザクションログを読む中継（CDC）</h3>
           <p>
             DB の変更を、DB が書くトランザクションログから取り出して外部に送る方法を <Term en="change data capture">CDC</Term> と呼びます。MySQL の binlog（バイナリログ）は、DB に COMMIT された順にすべての操作を記録し、レプリケーションと復旧に使われます。Debezium（DB の変更を取り出して Kafka などに送るオープンソースのソフトウェア）の MySQL コネクターは、この binlog を読んで行の変更をイベントにします<Ref n={7} />。Debezium には outbox の表への INSERT を取り出して送る仕組み（Outbox Event Router）もあります<Ref n={8} />。microservices.io は、この方法の短所として、DB ごとの仕組みが必要になることと、重複して送るのを避けにくいことを挙げています<Ref n={3} />。
           </p>
-          <Figure n="78-4" title="中継の方式の比較" caption="上から、この章のポーリング、トランザクションログを読む方式（CDC）、業務と同じ DB のジョブキュー。青い文字は長所、赤い文字は短所。">
+          <Figure n="77-4" title="中継の方式の比較" caption="上から、この章のポーリング、トランザクションログを読む方式（CDC）、業務と同じ DB のジョブキュー。青い文字は長所、赤い文字は短所。">
             <RelayMethodsFigure />
           </Figure>
           <p>
-            図 78-4 の1行目がこの章の方式で、SQL と Active Job だけで作れます。microservices.io は、ポーリングはどの SQL データベースでも動くが、順序を守って送るのが難しいとしています<Ref n={2} />。2行目の CDC は遅れが小さく、binlog は COMMIT の順に並ぶので、送り先が Kafka なら採用を考えます。そのときも受け取る側の重複排除は必要です。3行目は、Solid Queue を業務と同じ DB に置く場合で、rails-impl の節で説明した前提が必要です。
+            図 77-4 の1行目がこの章の方式で、SQL と Active Job だけで作れます。microservices.io は、ポーリングはどの SQL データベースでも動くが、順序を守って送るのが難しいとしています<Ref n={2} />。2行目の CDC は binlog が COMMIT の順に並ぶので、送り先が Kafka なら採用を考えます。そのときも受け取る側の重複排除は必要です。3行目は、Solid Queue を業務と同じ DB に置く場合で、rails-impl の節で説明した前提が必要です。
           </p>
           <h3>Rails の標準機能・gem との使い分け</h3>
           <ul>
@@ -1319,11 +1318,9 @@ OutboxMessage.create!(event_type: "member.updated", aggregate_id: member.id.to_s
       body: (
         <ul>
           <li>DB の更新の後に Sidekiq のジョブを積む書き方では、トランザクションの中で積めば ROLLBACK してもジョブが残り、COMMIT の後に積めば積む前に止まったときにジョブがなくなります。Redis は MySQL のトランザクションに入りません。</li>
-          <li>Transactional Outbox は、送るメッセージを業務のデータと同じトランザクションで outbox の表に書き、別の中継が送るパターンです。両方が確定するか、両方が取り消されます。</li>
-          <li>中継のジョブは、未送信の行を <code>lock("FOR UPDATE SKIP LOCKED")</code> で id の順に取り出し、送れたら <code>sent_at</code> を記録します。失敗したら回数とエラーを記録して残し、次の回に送り直します。</li>
+          <li>Transactional Outbox は、送るメッセージを業務のデータと同じトランザクションで outbox の表に書き、別の中継が送るパターンです。両方が確定するか、両方が取り消されます。中継のジョブは、未送信の行を <code>lock("FOR UPDATE SKIP LOCKED")</code> で id の順に取り出し、送れたら <code>sent_at</code> を記録します。失敗したら回数とエラーを記録して残し、次の回に送り直します。</li>
           <li>MySQL には部分インデックスがないので、<code>(sent_at, failed_at)</code> の索引で未送信の行を id の順に読みます。SKIP LOCKED は MySQL 8.0 から使えます。</li>
-          <li>メッセージは少なくとも1回送られ、2回送られることもあります。受け取る側はメッセージの ID で重複を捨てます。</li>
-          <li>id の順と COMMIT の順は一致しないことがあり、中継を複数動かすと順序が崩れます。順序が必要なら、中継の数と受け持ちを決めます。</li>
+          <li>メッセージは少なくとも1回送られ、2回送られることもあります。受け取る側はメッセージの ID で重複を捨てます。id の順と COMMIT の順は一致しないことがあり、中継を複数動かすと順序が崩れます。順序が必要なら、中継の数と受け持ちを決めます。</li>
           <li>失敗し続ける行は送る対象から外して人が調べ、送り終えた行は期間を置いて消し、未送信の件数と古さを監視します。2相コミットは使いません。</li>
           <li>after_commit や <code>enqueue_after_transaction_commit</code> は ROLLBACK 後のジョブを防ぎますが、COMMIT 後の欠落は防げません。Solid Queue を同じ DB に置けばジョブの行が outbox の代わりになりますが、その前提を保つ必要があります。</li>
         </ul>

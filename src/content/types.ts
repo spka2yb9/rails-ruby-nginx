@@ -55,7 +55,7 @@ export const PARTS: Part[] = [
   { number: 5, title: '本番構成と運用', description: '本番で記事の要求がどのサーバーを通るかをログで確かめます。更新したコードの配備、稼働中の DB の変更、不具合の調査までを扱います。' },
   { number: 6, title: 'Railsエンジニアのためのサーバ運用', description: 'ブラウザの練習用サーバーでRailsアプリの場所、設定、ログを順に調べます。入門のあとは、LinuxやAWSで起きる障害の調査と復旧を練習できます。' },
   { number: 7, title: 'Rails の設計原則と DHH の思想', description: '責務分割とモデルの設計、Service・Form・Query・Value Object、注文処理を段階的に育てる設計、DHH の思想' },
-  { number: 8, title: 'プログラミングの原則を Rails で実践する', description: 'KISS・YAGNI・DRY から SRP・SoC・DIP、カプセル化、Fail Fast、状態設計まで20の原則を、基本の章と5つのテーマ章で扱う。原則に反した Rails のコードを動かして問題を確かめ、直したコードと、当てはめすぎたときの判断を示す。最後に原則同士のトレードオフを比べる' },
+  { number: 8, title: 'プログラミングの原則を Rails で実践する', description: 'KISS・YAGNI・DRY から SRP・SoC・DIP、カプセル化、Fail Fast、状態設計まで20の原則を、基本の章と5つのテーマ章で扱う。原則に反した Rails のコードを動かして問題を確かめ、直したコードと、当てはめすぎたときの判断を示す' },
   { number: 9, title: 'MSDP の設計パターンを Rails で実装する', description: '設計パターンのカタログ MSDP の15のパターンを、Rails のコードで確かめます。構造と依存関係、業務ロジックと状態、データと整合性、イベントと信頼性の4つに分けて扱います。' },
   { number: 10, title: '性能とシステム全体', description: '応答時間と処理件数を測り、CPU・I/O・接続プールのどこで待ち時間が生じるかを調べます。' },
   { number: 11, title: '実務の判断事例', description: 'SQL・同時実行・クラス設計の事例で、改善策を選ぶ条件と導入した後にかかる費用を比べます。' },

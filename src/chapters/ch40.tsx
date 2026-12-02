@@ -4,11 +4,11 @@ import { Arrow, Box, Svg, T } from '../components/diagram'
 
 const GH = 'https://github.com/rails/rails/blob/v8.1.4.1'
 
-/* ---------- 図 65-1 適用前と適用後の依存の向き ---------- */
+/* ---------- 図 64-1 適用前と適用後の依存の向き ---------- */
 function DependenciesFigure() {
   return (
     <Svg
-      id="65-1"
+      id="64-1"
       w={760}
       h={450}
       label="適用前は Product#price_label が Net::HTTP（為替 API）、ENV（API キー）、Time.current（現在時刻）を中で直接使っていて、テストで差し替えられない。適用後の PriceLabel は rates と clock を受け取り、usd_to_jpy に応答して ExchangeRate を返すという取り決めと、now に応答して現在時刻を返すという取り決めだけを使う。HttpRateSource と Time.zone がそれぞれの取り決めを満たす。為替 API と通信するのは HttpRateSource だけで、組み立てる場所の config/initializers/rate_source.rb が HttpRateSource を作って config.x に入れる"
@@ -74,7 +74,7 @@ function DependenciesFigure() {
   )
 }
 
-/* ---------- 図 65-2 価格を表示するときのシーケンス ---------- */
+/* ---------- 図 64-2 価格を表示するときのシーケンス ---------- */
 function SequenceFigure() {
   const xs = [80, 235, 395, 555, 705]
   const names = ['ProductsController', 'PriceLabel', 'HttpRateSource', '為替 API', 'Time.zone']
@@ -90,7 +90,7 @@ function SequenceFigure() {
   ]
   return (
     <Svg
-      id="65-2"
+      id="64-2"
       w={780}
       h={430}
       label="ProductsController が PriceLabel の render(1999) を呼ぶ。PriceLabel は HttpRateSource の usd_to_jpy を呼び、HttpRateSource は為替 API に GET を送ってレートと時点の JSON を受け取り、ExchangeRate に変換して返す。次に PriceLabel は Time.zone の now を呼んで現在時刻を受け取る。レートが1時間以内か確かめて円に換算し、古ければ StaleRateError を投げる。換算した表示用の文字列をコントローラーに返す"
@@ -121,7 +121,7 @@ function SequenceFigure() {
   )
 }
 
-/* ---------- 図 65-3 本番とテストの組み立て ---------- */
+/* ---------- 図 64-3 本番とテストの組み立て ---------- */
 function CompositionFigure() {
   const cols: {
     head: string
@@ -159,7 +159,7 @@ function CompositionFigure() {
   ]
   return (
     <Svg
-      id="65-3"
+      id="64-3"
       w={780}
       h={356}
       label="本番と開発では、config/initializers/rate_source.rb の to_prepare が HttpRateSource を作って config.x に入れ、PriceLabel は引数を省略して既定値で HttpRateSource と Time.zone を使う。HttpRateSource は為替 API と通信する。単体テストでは price_label_spec.rb が instance_double で作った HttpRateSource の代役と、now だけを返す時計の代役を引数で渡し、通信も実際の時刻も使わない。request spec では本番と同じ組み立てを使い、為替 API への通信を WebMock に登録した応答に、現在時刻を travel_to で置き換える。どの場合も PriceLabel のコードは同じ"
@@ -198,7 +198,7 @@ function CompositionFigure() {
   )
 }
 
-/* ---------- 図 65-4 テストダブルの種類 ---------- */
+/* ---------- 図 64-4 テストダブルの種類 ---------- */
 const doubleRows: [string, string[], string[], string[]][] = [
   ['Dummy（ダミー）', ['引数を埋めるために渡すだけ', '呼ばれない'], ['double("使われない")'], ['使っていない']],
   ['Stub（スタブ）', ['呼ばれたら決まった値を返す'], ['instance_double(HttpRateSource,', '  usd_to_jpy: rate)'], ['レートと時刻の代役']],
@@ -217,7 +217,7 @@ function TestDoublesFigure() {
   const rowH = 58
   return (
     <Svg
-      id="65-4"
+      id="64-4"
       w={780}
       h={340}
       label={`テストダブルの5つの種類。${doubleRows.map(([k, a, b, c]) => `${k}：${a.join('')}。RSpec では ${b.join('')}。この章の例は${c.join('・')}`).join('。')}`}
@@ -240,11 +240,11 @@ function TestDoublesFigure() {
   )
 }
 
-/* ---------- 図 65-5 Dependency Injection と Service Locator ---------- */
+/* ---------- 図 64-5 Dependency Injection と Service Locator ---------- */
 function ServiceLocatorFigure() {
   return (
     <Svg
-      id="65-5"
+      id="64-5"
       w={760}
       h={250}
       label="Dependency Injection では、組み立てる場所が依存先を作り、PriceLabel は initialize の引数（既定値）で受け取る。依存先は initialize の引数でわかり、parameters は rates・clock・max_age を返す。Service Locator では、LocatorPriceLabel が render の中から Rails.configuration.x に依存先を問い合わせる。依存先はメソッドの中を読まないとわからず、parameters は空の配列を返す"
@@ -372,7 +372,7 @@ end
 `}
           />
           <p>
-            <code>price_label</code> は為替 API の URL を組み立て、環境変数から API キーを読み、<code>Net::HTTP</code> で GET を送ります。応答の JSON からレートと時点を取り出し、<code>Time.current</code>（アプリに設定したタイムゾーンでの現在時刻）と比べて60分より古ければ例外を投げ、古くなければ円に換算します。<code>to_fs(:delimited)</code> は、数値を3桁ごとにカンマで区切る Active Support のメソッドです。
+            <code>Time.current</code> は、アプリに設定したタイムゾーンでの現在時刻を返します。<code>to_fs(:delimited)</code> は、数値を3桁ごとにカンマで区切る Active Support のメソッドです。
           </p>
           <p>
             このメソッドに対して、次のテストを書きました。1つ目は、テストを書いた時点で為替 API が返したレート（150円・11/20 10:00 時点）を見て期待値を決めています。2つ目は、<code>travel_to</code>（テストの間だけ現在時刻を指定した時刻に置き換える Rails のテスト用のメソッド）で現在時刻を2時間進め、古いレートを表示しないことを確かめるつもりの例です。
@@ -435,7 +435,7 @@ Finished in 1.44 seconds (files took 0.80385 seconds to load)
 `}
           />
           <p>
-            2回とも、1つ目の例が失敗しました。円の金額はレートが変わるたびに変わり、時点の表示も10分ごとに変わるので、期待値を固定した例はほとんどの場合に失敗します。2つ目の例は通りましたが、これは travel_to で進めた現在時刻と、サーバーが返した時点との差が60分を超えたからです。サーバーの記録が示すとおり、2つの例はどちらも為替 API に接続しており、2つの例で 1.44 秒かかっています。
+            2回とも、1つ目の例が失敗しました。円の金額はレートが変わるたびに変わり、時点の表示も10分ごとに変わるので、期待値を固定した例はほとんどの場合に失敗します。2つ目の例は通りましたが、これは travel_to で進めた現在時刻と、サーバーが返した時点との差が60分を超えたからです。
           </p>
           <p>
             次に、API キーを設定しない場合と、為替 API に接続できない場合を実行しました。後者は <code>RATES_BASE_URL</code> を外し、既定の api.rates.example の名前を解決できない環境で実行しています。
@@ -455,7 +455,7 @@ Finished in 1.44 seconds (files took 0.80385 seconds to load)
 2 examples, 2 failures
 `}
           />
-          <p>どちらも2つの例が両方とも失敗しました。テストの結果が、環境変数の有無と外部へ接続できるかどうかで決まっています。</p>
+          <p>テストの結果が、環境変数の有無と外部へ接続できるかどうかで決まっています。</p>
           <p>API キーを設定し忘れたときに困るのは、テストだけではありません。開発環境で API キーを設定せずに起動し、商品の円の目安を作りました。</p>
           <Code
             lang="text"
@@ -488,24 +488,13 @@ Finished in 1.44 seconds (files took 0.80385 seconds to load)
             クラスやメソッドが処理に使う別のオブジェクト（HTTP クライアント、DB への接続、時計など）を、そのクラスの<Term en="dependency">依存先</Term>と呼びます。適用前の price_label の依存先は、<code>Net::HTTP</code>、環境変数を読む <code>ENV</code>、現在時刻を返す <code>Time.current</code> です。<Term en="Dependency Injection">Dependency Injection</Term>（依存性の注入、以下 DI）は、依存先を使う側の中で作らずに、外から受け取るようにするパターンです。どの実装をどの設定で作るかを決める処理（依存先の生成）と、受け取った依存先を使って仕事をする処理（依存先の利用）を、別の場所に分けます。
           </p>
           <p>
-            「注入」という言葉は特別な仕組みのように聞こえますが、やることは依存先をコンストラクター（Ruby では <code>initialize</code>）やメソッドの引数で渡すことです。この名前は Martin Fowler が2004年の記事で付けたものです。当時、依存先を作って渡す処理を受け持つライブラリは「Inversion of Control コンテナ」と呼ばれていて、Fowler はその支持者たちとの議論を経て、このパターンを Dependency Injection と名付けました<Ref n={1} />。Fowler は同じ記事で、重要なのはサービスの構成（どの実装を使うかの設定）をサービスの利用から分けることだと述べています<Ref n={1} />。ここでのサービスは、クラスが使う依存先のことです。
+            「注入」という言葉は特別な仕組みのように聞こえますが、やることは依存先をコンストラクター（Ruby では <code>initialize</code>）やメソッドの引数で渡すことです。この名前は Martin Fowler が2004年の記事で付けました。当時、依存先を作って渡す処理を受け持つライブラリは「Inversion of Control コンテナ」と呼ばれ、Fowler はその支持者たちとの議論を経て、このパターンを Dependency Injection と名付けました<Ref n={1} />。同じ記事で、重要なのはサービスの構成（どの実装を使うかの設定）をサービスの利用から分けることだと述べています<Ref n={1} />。ここでのサービスは、クラスが使う依存先のことです。
           </p>
-          <p>DI を使う理由は次の3つです。</p>
-          <ul>
-            <li>テストで依存先を代役に替えられます。外部に接続せず、実際の時刻にも左右されないテストを書けます。</li>
-            <li>依存先の実装を替えても、使う側のコードを変えずに済みます。為替 API の提供元を替えるときに、価格を表示するクラスを直さなくてよくなります。</li>
-            <li>どの実装を使うか、どの設定（URL・API キー）で作るかを1か所にまとめられます。設定の誤りをアプリの起動時に見つけられます。</li>
-          </ul>
+          <p>DI を使う理由は3つあります。テストで依存先を代役に替えられます。依存先の実装を替えても使う側を変えずに済みます。どの実装をどの設定で作るかを1か所にまとめられます。</p>
           <h3>使う場面</h3>
           <p>
-            DI を使うのは、クラスが自分の外にあるもの（外部の API、メールの送信、ファイル、時計、乱数、環境変数）を使う場合です。これらはテストと本番で、あるいは環境ごとに差し替えたいものです。典型的な使い方は次のとおりです。
+            DI を使うのは、クラスが自分の外にあるもの（外部の API、メールの送信、ファイル、時計、乱数、環境変数）を使う場合です。これらはテストと本番で、あるいは環境ごとに差し替えたいものです。Rails のコードに次の兆候があれば、DI が必要になっているかもしれません。
           </p>
-          <ul>
-            <li>外部の API の HTTP クライアントを、テストでは決まった応答を返す代役に替える</li>
-            <li>現在時刻を、テストでは固定した時刻に替える</li>
-            <li>全文検索のエンジンを、開発環境では簡易な実装に替える</li>
-          </ul>
-          <p>Rails のコードに次の兆候があれば、DI が必要になっているかもしれません。</p>
           <ul>
             <li>モデルやサービスの中で、<code>Net::HTTP</code> や <code>Faraday.new</code> を直接呼んでいる</li>
             <li>業務の判断に使う <code>Time.current</code>・<code>Date.current</code>・<code>SecureRandom</code>・<code>ENV</code> を、メソッドの中で直接読んでいる</li>
@@ -580,21 +569,21 @@ Finished in 1.44 seconds (files took 0.80385 seconds to load)
           </p>
           <h3>構造</h3>
           <p>
-            図 65-1 は適用前と適用後の依存の向きです。適用前の Product#price_label は、Net::HTTP・ENV・Time.current を中で直接使っています。適用後の PriceLabel が使うのは2つの取り決めだけで、為替 API を知っているのは HttpRateSource だけです。組み立てる場所が HttpRateSource を作り、PriceLabel は引数の既定値でそれを受け取ります。
+            図 64-1 は適用前と適用後の依存の向きです。適用前の Product#price_label は、Net::HTTP・ENV・Time.current を中で直接使っています。適用後の PriceLabel が使うのは2つの取り決めだけで、為替 API を知っているのは HttpRateSource だけです。組み立てる場所が HttpRateSource を作り、PriceLabel は引数の既定値でそれを受け取ります。
           </p>
-          <Figure n="65-1" title="適用前と適用後の依存の向き" caption="破線の箱は Ruby では宣言しない取り決め（応答するメソッド）。破線の矢印は、実装が取り決めを満たすことを表す。">
+          <Figure n="64-1" title="適用前と適用後の依存の向き" caption="破線の箱は Ruby では宣言しない取り決め（応答するメソッド）。破線の矢印は、実装が取り決めを満たすことを表す。">
             <DependenciesFigure />
           </Figure>
           <p>
-            図 65-2 は商品のページで円の目安を作るときの処理の流れです。PriceLabel は rates から ExchangeRate（レートと時点）を受け取り、clock から現在時刻を受け取って、レートが1時間以内かを確かめてから円に換算します。PriceLabel は、レートが為替 API から来たのか、テストの代役から来たのかを区別しません。
+            図 64-2 は商品のページで円の目安を作るときの処理の流れです。PriceLabel は rates から ExchangeRate（レートと時点）を受け取り、clock から現在時刻を受け取って、レートが1時間以内かを確かめてから円に換算します。PriceLabel は、レートが為替 API から来たのか、テストの代役から来たのかを区別しません。
           </p>
-          <Figure n="65-2" title="価格を表示するときのシーケンス" caption="破線の矢印は戻り値。">
+          <Figure n="64-2" title="価格を表示するときのシーケンス" caption="破線の矢印は戻り値。">
             <SequenceFigure />
           </Figure>
           <p>
-            図 65-3 は本番とテストでの組み立ての違いです。本番では、組み立てる場所が HttpRateSource を作り、PriceLabel は既定値でそれと Time.zone を使います。単体テストでは、テストのコードが代役を引数で渡します。request spec（HTTP のリクエストを送り、コントローラーからビューまでを通すテスト）では、本番と同じ組み立てを使い、外部への HTTP の通信と現在時刻だけを置き換えます。どの場合も PriceLabel のコードは同じです。
+            図 64-3 は本番とテストでの組み立ての違いです。本番では、組み立てる場所が HttpRateSource を作り、PriceLabel は既定値でそれと Time.zone を使います。単体テストでは、テストのコードが代役を引数で渡します。request spec（HTTP のリクエストを送り、コントローラーからビューまでを通すテスト）では、本番と同じ組み立てを使い、外部への HTTP の通信と現在時刻だけを置き換えます。どの場合も PriceLabel のコードは同じです。
           </p>
-          <Figure n="65-3" title="本番とテストの組み立て" caption="模式図。破線の箱は代役、または WebMock が返す応答。">
+          <Figure n="64-3" title="本番とテストの組み立て" caption="模式図。破線の箱は代役、または WebMock が返す応答。">
             <CompositionFigure />
           </Figure>
         </>
@@ -645,7 +634,7 @@ class ExchangeRate::Unavailable < StandardError; end
             ExchangeRate は1米ドルあたりの円（<code>jpy_per_usd</code>）と、そのレートの時点（<code>as_of</code>）の組です。Ruby の <code>Data.define</code> は、指定した名前の値を持ち、作った後に値を変えられないクラスを作ります。同じ値を持つ2つの ExchangeRate は <code>==</code> で等しくなるので、テストで期待値と比べられます。値を表すクラスの設計は<ChapterLink n={46} section="idea" />（Value Object）で扱います。
           </p>
           <p>
-            <code>ExchangeRate::Unavailable</code> は、レートの取得元がレートを取得できないときに投げる例外です。この例外を ExchangeRate の下に置いたので、PriceLabel やコントローラーは HttpRateSource を知らずにこの例外を rescue できます。
+            <code>ExchangeRate::Unavailable</code> を ExchangeRate の下に置いたので、PriceLabel やコントローラーは HttpRateSource を知らずにこの例外を rescue できます。
           </p>
           <h3>為替 API との通信</h3>
           <Code
@@ -678,7 +667,7 @@ end
 `}
           />
           <p>
-            為替 API の URL・API キーの渡し方・応答の形を知っているのは、このクラスだけです。応答を ExchangeRate に変換し、HTTP のエラーと、接続・タイムアウトの失敗（<code>Timeout::Error</code>・<code>SocketError</code>・<code>SystemCallError</code>）を <code>ExchangeRate::Unavailable</code> に変えます。
+            応答を ExchangeRate に変換し、HTTP のエラー・接続の失敗・タイムアウトを <code>ExchangeRate::Unavailable</code> にそろえます。呼び出す側は為替 API の失敗の種類を知らずに扱えます。
           </p>
           <p>
             Net::HTTP の接続と読み取りの待ち時間は、既定ではどちらも60秒です。また、GET のような冪等なリクエストが読み取りのタイムアウトなどで失敗すると、既定で1回だけ自動で再送します（<code>max_retries</code> の既定値は 1）<Ref n={18} /><Ref n={19} />。応答に4秒かかる検証用のサーバーに対して測ると、<code>read_timeout: 3</code> だけを指定したときは失敗とわかるまでに 6.0 秒かかり、<code>max_retries: 0</code> も指定すると 3.0 秒でした。円の目安のために商品のページの表示が何秒も止まらないよう、両方を指定しています。タイムアウトの決め方は<ChapterLink n={25} section="timeouts" />で扱いました。
@@ -712,18 +701,11 @@ class PriceLabel
 end
 `}
           />
-          <p>PriceLabel は initialize のキーワード引数で、レートの取得元 <code>rates</code> と時計 <code>clock</code> を受け取ります。どちらも既定値を持つので、コントローラーからは <code>PriceLabel.new</code> と書くだけで使えます。</p>
-          <ul>
-            <li><code>rates</code> の既定値は、組み立てる場所で作った <code>Rails.configuration.x.rate_source</code> です。</li>
-            <li>
-              <code>clock</code> の既定値は <code>Time.zone</code> です。Time.zone は、アプリに設定したタイムゾーン（この章では Tokyo）を表す ActiveSupport::TimeZone のオブジェクトで、<code>now</code> に応答してそのタイムゾーンの現在時刻を返します。
-            </li>
-            <li>
-              キーワード引数の既定値は、クラスを定義したときではなく、メソッドを呼び出すたびに評価されます<Ref n={16} />。<code>PriceLabel.new</code> のたびに、その時点の config.x.rate_source と Time.zone を読みます。
-            </li>
-          </ul>
           <p>
-            Ruby では取り決めをインターフェースとして宣言しません。<code>rates</code> は <code>usd_to_jpy</code> に応答して ExchangeRate を返すオブジェクトなら何でもよく、<code>clock</code> は <code>now</code> に応答するオブジェクトなら何でもよい、という取り決めをコメントで示しています。PriceLabel の中には、Net::HTTP・ENV・HttpRateSource の名前がありません。
+            <code>rates</code> と <code>clock</code> は既定値を持つので、コントローラーからは <code>PriceLabel.new</code> と書くだけで使えます。既定値は呼び出しのたびに評価され<Ref n={16} />、<code>rates</code> は組み立てる場所で作った <code>Rails.configuration.x.rate_source</code>、<code>clock</code> はアプリのタイムゾーンを表す <code>ActiveSupport::TimeZone</code> のオブジェクト <code>Time.zone</code> です。Time.zone は <code>now</code> に応答してそのタイムゾーンの現在時刻を返します。
+          </p>
+          <p>
+            Ruby では取り決めをインターフェースとして宣言しないため、<code>rates</code> は <code>usd_to_jpy</code> に応答して ExchangeRate を返すオブジェクトなら何でもよく、<code>clock</code> は <code>now</code> に応答するオブジェクトなら何でもよい、という取り決めをコメントで示しています。PriceLabel の中には、Net::HTTP・ENV・HttpRateSource の名前はありません。
           </p>
           <p>
             換算には Float を使っています。ここで作るのは「約」を付けた表示用の目安なので、端数の扱いを厳密に決めていません。請求する金額のように端数の扱いが決まっている計算では、金額を最小単位の整数で持ちます（<ChapterLink n={46} section="money" />）。
@@ -772,7 +754,7 @@ Rails.configuration.x.rate_source = HttpRateSource.new(
 `}
           />
           <p>
-            Rails Guides は、initializer は起動時に1回しか実行されないので、再読み込みされるクラスを使うと編集が反映されない古いクラスを持ち続けることになり、そのため初期化の間に参照することを禁止していると説明しています。Rails 7 からは、この参照は NameError になります<Ref n={9} />。to_prepare のブロックは、起動時と、開発環境でコードを再読み込みするたびに実行されます<Ref n={8} />。再読み込みのたびに HttpRateSource を作り直すので、config.x.rate_source が古いクラスのオブジェクトを持ち続けることはありません。なお Rails Guides は、to_prepare のブロックは2回実行される場合があるので、中の処理は何回実行しても同じ結果になるように書くよう求めています<Ref n={9} />。この initializer は config.x に代入するだけなので、2回実行されても結果は変わりません。
+            initializer は起動時に1回しか実行されないため、再読み込みされる app/ のクラスを直接参照すると、古いクラスを持ち続けます。Rails 7 からはこの参照は NameError になります<Ref n={9} />。to_prepare のブロックは起動時と、開発環境でコードを再読み込みするたびに実行されるので、その中で HttpRateSource を作り直せば、config.x.rate_source が古いクラスを持ち続けることはありません<Ref n={8} />。to_prepare は2回実行される場合があるため、中の処理は何度実行しても同じ結果になるようにします<Ref n={9} />。この initializer は config.x に代入するだけなので、2回実行されても結果は変わりません。
           </p>
           <p>
             本番の環境では、API キーがなければ ENV.fetch が KeyError を投げます。to_prepare のブロックは起動の手順の中で一度実行されるので（railties の finisher.rb の <code>run_prepare_callbacks</code><Ref n={10} />）、設定の漏れは起動の時点で見つかります。production の環境で rails runner を実行しました。
@@ -818,7 +800,7 @@ end
 `}
           />
           <p>
-            コントローラーは、依存先を指定せずに <code>PriceLabel.new</code> で使います。レートが古い場合と取得できない場合は、ログに残して円の目安を表示せず、商品のページそのものは表示します。円の目安は補足の情報なので、為替 API の障害で商品のページまでエラーにしないためです。
+            レートが古い場合と取得できない場合は、ログに残して円の目安を表示せず、商品のページそのものは表示します。円の目安は補足の情報なので、為替 API の障害で商品のページまでエラーにしないためです。
           </p>
           <h3>Rails で依存先を組み立てる場所</h3>
           <p>
@@ -880,9 +862,9 @@ end
         <>
           <h3>5種類のテストダブル</h3>
           <p>
-            テストで依存先の代わりに渡すオブジェクトを<Term en="test double">テストダブル</Term>（テスト用の代役）と呼びます。Fowler は Gerard Meszaros の分類に従って、テストダブルを Dummy・Stub・Spy・Mock・Fake の5種類に分けています<Ref n={2} /><Ref n={4} />。図 65-4 は、それぞれの働きと、RSpec での書き方、この章のテストでの例をまとめたものです。
+            テストで依存先の代わりに渡すオブジェクトを<Term en="test double">テストダブル</Term>（テスト用の代役）と呼びます。Fowler は Gerard Meszaros の分類に従って、テストダブルを Dummy・Stub・Spy・Mock・Fake の5種類に分けています<Ref n={2} /><Ref n={4} />。図 64-4 は、それぞれの働きと、RSpec での書き方、この章のテストでの例をまとめたものです。
           </p>
-          <Figure n="65-4" title="テストダブルの種類" caption="Fowler の TestDouble の説明をもとに、RSpec の書き方とこの章の例を加えた。">
+          <Figure n="64-4" title="テストダブルの種類" caption="Fowler の TestDouble の説明をもとに、RSpec の書き方とこの章の例を加えた。">
             <TestDoublesFigure />
           </Figure>
           <p>
@@ -1017,7 +999,7 @@ end
       body: (
         <>
           <h3>テストの層と差し替えるもの</h3>
-          <p>図 65-3 で示したとおり、この章では3つの層でテストを書き、層ごとに差し替えるものを変えます。</p>
+          <p>図 64-3 で示したとおり、この章では3つの層でテストを書き、層ごとに差し替えるものを変えます。</p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -1112,7 +1094,7 @@ end
 `}
           />
           <p>
-            <code>clock_at</code> は、<code>instance_double(ActiveSupport::TimeZone, now: …)</code> で時計の代役を作ります。既定の clock の Time.zone は ActiveSupport::TimeZone のインスタンスなので、代役に設定した now が本物にもあることを instance_double が確かめます。境界は、11:00:00（ちょうど1時間前のレート）なら表示し、11:00:01 なら StaleRateError を投げることで確かめています。4つ目の例は clock を渡さず、travel_to で Time.zone.now を固定しています。clock を引数にしても、travel_to を使う書き方をそのまま使えます。
+            <code>clock_at</code> は、<code>instance_double(ActiveSupport::TimeZone, now: …)</code> で時計の代役を作ります。既定の clock の Time.zone は ActiveSupport::TimeZone のインスタンスなので、instance_double は now が本物にあることも確かめます。4つ目の例は clock を渡さず、travel_to で Time.zone.now を固定しています。clock を引数にしても、travel_to を使う書き方をそのまま使えます。
           </p>
           <h3>HttpRateSource のテスト</h3>
           <Code
@@ -1258,7 +1240,7 @@ Finished in 0.11418 seconds (files took 1.06 seconds to load)
           </ul>
           <h3>保守性とテストのしやすさへの影響</h3>
           <p>
-            DI の効果が最も大きいのはテストのしやすさです。外部とのやり取りを代役に替えられるので、テストが速くなり、結果が安定します。保守性の面では、外部の API の仕様が変わったときに直すのが HttpRateSource だけになります。一方で、依存先を受け取るだけの小さなクラスが増えるので、コードを読む人は「どこで組み立てているか」を追う手間が増えます。組み立てる場所を config/initializers の1つのファイルにまとめるのは、この手間を減らすためです。
+            依存先を受け取るだけの小さなクラスが増えるので、コードを読む人は「どこで組み立てているか」を追う手間が増えます。組み立てる場所を config/initializers の1つのファイルにまとめるのは、この手間を減らすためです。
           </p>
           <p>
             代役を使うテストは、本物との食い違いを見つけられません。instance_double でメソッドの名前と引数を確かめ、HttpRateSource のテストで応答の形を確かめ、request spec で組み立てを確かめるように、層を分けて食い違いを見つけます。テストをどの層に置くかは<ChapterLink n={20} section="test-strategy" />でも扱いました。
@@ -1301,11 +1283,11 @@ LocatorPriceLabel => []
           <p>
             PriceLabel が rates・clock・max_age を受け取ることは、引数からわかります。LocatorPriceLabel の引数は空で、為替 API と現在時刻を使うことはコードを読まないとわかりません。テストで代役を使うには、Rails.configuration.x.rate_source をテストの間だけ書き換えて元に戻す必要があり、戻し忘れると後のテストに影響します。
           </p>
-          <Figure n="65-5" title="Dependency Injection と Service Locator" caption="模式図。parameters は initialize の引数を rails runner で表示した結果。">
+          <Figure n="64-5" title="Dependency Injection と Service Locator" caption="模式図。parameters は initialize の引数を rails runner で表示した結果。">
             <ServiceLocatorFigure />
           </Figure>
           <p>
-            図 65-5 は2つの形を並べたものです。Fowler は、1つのアプリの中で使うクラスなら両者はほぼ同等で Service Locator がわずかに有利だとしつつ、複数のアプリで使うクラスなら DI の方がよいと述べています<Ref n={1} />。Seemann は、Service Locator はクラスの依存先を隠し、依存先の設定漏れのような誤りが、コンパイルの時点ではなく実行した時点で初めてわかるようになるとして、アンチパターンとしています<Ref n={6} />。
+            図 64-5 は2つの形を並べたものです。Fowler は、1つのアプリの中で使うクラスなら両者はほぼ同等で Service Locator がわずかに有利だとしつつ、複数のアプリで使うクラスなら DI の方がよいと述べています<Ref n={1} />。Seemann は、Service Locator はクラスの依存先を隠し、依存先の設定漏れのような誤りが、コンパイルの時点ではなく実行した時点で初めてわかるようになるとして、アンチパターンとしています<Ref n={6} />。
           </p>
           <p>
             この章の PriceLabel も、既定値の中で Rails.configuration.x を読んでいます。これは DI と Service Locator の中間の書き方です。依存先が initialize の引数として見え、テストでは引数で差し替えられるので、この章では採用しました。ただし、既定値の中で依存先を一覧から取り出していることに変わりはありません。Rails の外でも使うクラスや、依存先をすべて明示したいクラスでは、既定値を付けず、組み立てる場所から必ず渡します。
@@ -1483,43 +1465,10 @@ p PriceLabel.instance_method(:initialize).parameters
 `}
           />
           <p>
-            WebMock は登録していない接続を例外にし、その接続を登録するための stub_request の書き方を表示します。外部への接続が残っているテストを見つけるために、DI を使うかどうかにかかわらず、rails_helper で読み込んでおくと便利です。
+            WebMock は登録していない接続をすべて例外にし、その接続を登録するための stub_request の書き方を表示します。外部への接続が残っているテストを見つけるために、DI を使うかどうかにかかわらず、rails_helper で読み込んでおくと便利です。
           </p>
-          <h3>travel_to・WebMock・DI の使い分け</h3>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">方法</th>
-                  <th scope="col">置き換えるもの</th>
-                  <th scope="col">向いている場面</th>
-                  <th scope="col">注意すること</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">引数で代役を渡す（DI）</th>
-                  <td>依存先のオブジェクト</td>
-                  <td>業務の規則の単体テスト。外部の API や時刻を使うクラスを新しく書くとき</td>
-                  <td>本物との食い違いは見つけられない。instance_double を使い、通信のテストを別に書く</td>
-                </tr>
-                <tr>
-                  <th scope="row">travel_to</th>
-                  <td>プロセス全体の現在時刻</td>
-                  <td>時刻を使うモデルのメソッドやスコープ、request spec</td>
-                  <td>依存が引数に表れない。マイクロ秒は切り捨てられる。ブロックの入れ子は例外になる</td>
-                </tr>
-                <tr>
-                  <th scope="row">WebMock</th>
-                  <td>HTTP の通信</td>
-                  <td>通信を受け持つクラス（HttpRateSource）のテスト、request spec、引数で受け取れない既存のコード</td>
-                  <td>URL と応答の形をテストに書く。登録していない接続はすべて失敗する</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
           <p>
-            3つはどれか1つを選ぶものではありません。この章のテストのように、規則は引数で渡す代役で、通信は WebMock で、画面の確認は WebMock と travel_to で、と層ごとに組み合わせます。
+            3つはどれか1つを選ぶものではありません。時刻だけなら travel_to、HTTP の通信だけなら WebMock、新しく書くクラスなら引数で代役を渡す DI、引数で受け取れない既存のコードなら allow や stub_const を使います。この章のテストのように、層ごとに組み合わせます。
           </p>
           <h3>ほかのパターンとの違い</h3>
           <ul>
@@ -1533,12 +1482,6 @@ p PriceLabel.instance_method(:initialize).parameters
             <li>
               <ChapterLink n={45} section="idea" />（Functional Core, Imperative Shell）：依存先を差し替えるのではなく、依存先を持たない計算の部分を分けてテストします。換算と60分の判定を、レートと現在時刻を引数で受け取るメソッドにすれば、代役なしでテストできます。DI と組み合わせて使えます。
             </li>
-          </ul>
-          <h3>Rails の標準機能と gem</h3>
-          <ul>
-            <li>Rails は、Active Job の queue_adapter や Action Mailer の delivery_method のように、使う実装を設定で選ぶ仕組みを持っています。アプリのクラスでも、config/initializers と config.x で同じように実装を選べます。</li>
-            <li>dry-auto_inject や dry-system は、依存先の登録と自動の注入を提供します<Ref n={17} />。組み立てる対象が多く、登録を1か所で管理したいアプリで検討します。</li>
-            <li>テストでは、rspec-mocks の instance_double・class_double、WebMock、travel_to を組み合わせれば、DI 用の gem を入れずに代役を渡せます。</li>
           </ul>
           <h3>採用する条件</h3>
           <ul>
@@ -1570,12 +1513,10 @@ p PriceLabel.instance_method(:initialize).parameters
       title: 'まとめ',
       body: (
         <ul>
-          <li>為替 API と現在時刻をクラスの中で直接使うと、テストの結果が API の応答と時刻で変わり、テストのたびに外部に接続し、設定の漏れが最初の表示まで見つかりません。</li>
-          <li>DI は、依存先を使う側で作らずに引数で受け取り、依存先の生成と利用を分けるパターンです。必ず必要な依存先は initialize で、呼び出しごとに変わるものはメソッドの引数で受け取ります。</li>
-          <li>Ruby ではキーワード引数の既定値で本物を使い、テストで差し替える書き方がよく使われます。既定値は呼び出しのたびに評価されます。</li>
+          <li>依存先をクラスの中で直接使うと、テストの結果が外部の応答と時刻で変わり、設定の漏れも最初の表示まで見つかりません。</li>
+          <li>DI は、依存先を使う側で作らずに引数で受け取り、依存先の生成と利用を分けるパターンです。必ず必要な依存先は initialize で、呼び出しごとに変わるものはメソッドの引数で受け取ります。Ruby ではキーワード引数の既定値で本物を使い、既定値は呼び出しのたびに評価されます。</li>
           <li>Rails で依存先を組み立てる場所は config/initializers です。app/ のクラスは to_prepare の中で作って config.x に入れ、本番では設定の漏れを起動時に KeyError で止めます。</li>
-          <li>テストダブルは Dummy・Stub・Spy・Mock・Fake の5種類です。RSpec では instance_double で本物にあるメソッドかを確かめ、振る舞いの検証（have_received・expect().to receive）は呼び出し方そのものが仕様の場合に限ります。</li>
-          <li>規則は引数で渡す代役で、通信は WebMock で、画面の確認は WebMock と travel_to で、と層ごとに置き換えるものを変えます。</li>
+          <li>テストでは、規則は引数で渡す代役、通信は WebMock、画面は WebMock と travel_to で置き換え、層ごとに確かめます。instance_double で本物にあるメソッドかを確かめ、振る舞いの検証は呼び出し方そのものが仕様の場合に限ります。</li>
           <li>Service Locator、外部とやり取りしない計算の注入、テストのためだけの書き換え、最初からの DI コンテナの導入は避けます。</li>
         </ul>
       ),

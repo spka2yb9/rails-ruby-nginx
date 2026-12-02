@@ -20,7 +20,7 @@ function Msg({ x, y, children, tone, mono }: { x: number; y: number; children: s
   )
 }
 
-/* ---------- 図 69-1 処理の置き場所 ---------- */
+/* ---------- 図 68-1 処理の置き場所 ---------- */
 function PlacementFigure() {
   const cols = ['画面', 'API', 'CSV 取り込み']
   const rows: [string, [string, Tone?][]][] = [
@@ -33,7 +33,7 @@ function PlacementFigure() {
   const colX = [124, 218, 312]
   return (
     <Svg
-      id="69-1"
+      id="68-1"
       w={780}
       h={290}
       label="適用前と適用後の処理の置き場所。適用前は画面・API・CSV 取り込みの3つのコントローラーが、締め切り・申し込み済み・定員の確認、保存、確認メールをそれぞれ書いている。API には定員の確認がなく、CSV には締め切りの確認がなく、CSV はトランザクションの中でメールを投入する。適用後は3つの呼び出し元が RegisterForEvent を呼び、RegisterForEvent がトランザクション・lock!・結果の形を受け持ち、規則は Event、重複の防止は Registration の一意索引、メールはコミットの後に RegistrationMailer で投入する"
@@ -96,11 +96,11 @@ function PlacementFigure() {
   )
 }
 
-/* ---------- 図 69-2 ユースケースの構造 ---------- */
+/* ---------- 図 68-2 ユースケースの構造 ---------- */
 function StructureFigure() {
   return (
     <Svg
-      id="69-2"
+      id="68-2"
       w={780}
       h={372}
       label="ユースケースの構造。3つのコントローラーが RegisterForEvent の call を呼び、Result を受け取る。RegisterForEvent は、ApplicationRecord.transaction と lock! で MySQL の events の行をロックし、Event の register! に規則の確認と保存を任せる。Event は Registration を保存し、断るときは RegistrationRejected を投げる。RegisterForEvent は ActiveRecord.after_all_transactions_commit に RegistrationMailer の deliver_later を登録し、コミットの後に Sidekiq のキューにジョブが入る。RegisterForEvent は HTTP のステータスコードやフラッシュを扱わない"
@@ -153,14 +153,14 @@ function StructureFigure() {
   )
 }
 
-/* ---------- 図 69-3 申し込みのシーケンス ---------- */
+/* ---------- 図 68-3 申し込みのシーケンス ---------- */
 function SequenceFigure() {
   const xs = [70, 220, 380, 540, 690]
   const names = ['コントローラー', 'RegisterForEvent', 'MySQL（接続）', 'Event', 'Sidekiq（Redis）']
   const fills: ('box' | 'box4' | 'box5')[] = ['box', 'box5', 'box4', 'box', 'box4']
   return (
     <Svg
-      id="69-3"
+      id="68-3"
       w={780}
       h={440}
       label="申し込みのシーケンス。コントローラーが RegisterForEvent の call を呼ぶ。RegisterForEvent は BEGIN を送り、lock! で events の行を SELECT FOR UPDATE で読み直してロックする。Event の register! が、申し込み済みかを確かめる SELECT、定員を確かめる COUNT、registrations への INSERT を送り、registration を返す。RegisterForEvent が COMMIT を送るとロックが外れる。コミットの後で deliver_later によりメールのジョブを Sidekiq に投入し、Result.ok をコントローラーに返す。断るときは RegistrationRejected で ROLLBACK し、Result.failure を返す"
@@ -226,11 +226,11 @@ function SequenceFigure() {
   )
 }
 
-/* ---------- 図 69-4 メールを送るタイミング ---------- */
+/* ---------- 図 68-4 メールを送るタイミング ---------- */
 function MailTimingFigure() {
   return (
     <Svg
-      id="69-4"
+      id="68-4"
       w={780}
       h={300}
       label="左は、トランザクションの中で deliver_later を呼ぶ場合。Rails 8.1 の既定ではジョブがすぐにキューに入り、その後の例外でロールバックしても、ワーカーがメールを送る。右は、after_all_transactions_commit にブロックを登録する場合。コミットされたらジョブを投入し、ロールバックされたらブロックを捨てる"
@@ -279,7 +279,7 @@ function MailTimingFigure() {
   )
 }
 
-/* ---------- 図 69-5（段階送り）同時の申し込みと lock! の位置 ---------- */
+/* ---------- 図 68-5（段階送り）同時の申し込みと lock! の位置 ---------- */
 function RaceFigure({ step }: { step: number }) {
   const now = 40 + step * 30
   type Cell = [number, 0 | 1, string, Tone?]
@@ -647,7 +647,7 @@ APIから 高橋 → 201 {"id":32}
           </ul>
           <h3>使う場面</h3>
           <p>
-            Rails では、業務操作の処理を最初にコントローラーのアクションに書くことがよくあります。操作が単純なうちはこれで足ります。規則が増え、メールや外部のサービスとの連携が加わると、アクションが長くなります。その処理をモデルのメソッドやコールバックに移すと、今度はモデルが長くなり、保存のたびにどこで何が起きるかを追いにくくなります。
+            Rails では、業務操作の処理を最初にコントローラーのアクションに書くことがよくあります。操作が単純なうちはこれで足ります。規則が増え、メールや外部のサービスとの連携が加わると、アクションが長くなります。その処理をモデルのメソッドやコールバックに移すと、今度はモデルが長くなります。
           </p>
           <p>
             前の節のように、同じ業務操作を複数の呼び出し元（画面・API・管理画面・バッチ処理）から実行する場合は、手順の重複が問題になります。次のような兆候があれば、ユースケースのクラスが必要になっている可能性があります。
@@ -709,12 +709,10 @@ APIから 高橋 → 201 {"id":32}
             MSDP のカタログの例では、ユースケースが使う保存先を <Term en="Repository">リポジトリ</Term>
             （EventRepository など）として分け、メール・トランザクション・時計も差し替えられる取り決めにしています。Rails では Active Record のモデルが読み込みと保存を受け持つので、この章ではリポジトリを作りません。その理由と、それでも分ける場合は次の節で扱います。
           </p>
-          <Figure n="69-1" title="処理の置き場所" caption="左は前の節のコードで、呼び出し元ごとに確かめていることを並べた。右はユースケースにまとめた後の分担。">
+          <Figure n="68-1" title="処理の置き場所" caption="左は前の節のコードで、呼び出し元ごとに確かめていることを並べた。右はユースケースにまとめた後の分担。">
             <PlacementFigure />
           </Figure>
-          <p>
-            図 69-1 の左は、前の節の3つのコントローラーがそれぞれ何を確かめているかを並べたものです。赤い欄が食い違いです。右では、3つの呼び出し元が同じ RegisterForEvent を呼び、規則は Event、重複の最終的な防止は一意索引、メールはコミットの後の投入に分かれています。
-          </p>
+          <p>図 68-1 の赤い欄が、前の節の3つのコントローラーの食い違いです。</p>
           <p>ユースケースを書くときは、次の規則に従います。</p>
           <ul>
             <li>1つのクラスは1つの業務操作だけを扱い、「イベントに申し込む」のように動詞で名前を付ける。</li>
@@ -733,23 +731,21 @@ APIから 高橋 → 201 {"id":32}
             </p>
           </Callout>
           <h3>構造</h3>
-          <Figure n="69-2" title="ユースケースの構造" caption="実線の矢印は呼び出し、破線の矢印は戻り値。Sidekiq と MySQL はアプリの外のサービス。">
+          <Figure n="68-2" title="ユースケースの構造" caption="実線の矢印は呼び出し、破線の矢印は戻り値。Sidekiq と MySQL はアプリの外のサービス。">
             <StructureFigure />
           </Figure>
           <p>
-            図 69-2 は適用後のクラスの関係です。3つのコントローラーは RegisterForEvent の <code>call</code> だけを呼び、Result を受け取ります。RegisterForEvent は、トランザクションとロック、Event の <code>register!</code>、コミットの後のメールの投入の3つを順に使います。RegisterForEvent が知らないものも図の下に書きました。HTTP のステータスコード、フラッシュ、CSV の行番号は呼び出し元が扱います。
+            図 68-2 は適用後のクラスの関係です。HTTP のステータスコード、フラッシュ、CSV の行番号は RegisterForEvent が扱わず、呼び出し元が扱います。
           </p>
-          <Figure n="69-3" title="申し込みのシーケンス" caption="薄い色の範囲がトランザクションの中。①〜③はトランザクションの中、④はコミットの後。">
+          <Figure n="68-3" title="申し込みのシーケンス" caption="薄い色の範囲がトランザクションの中。①〜③はトランザクションの中、④はコミットの後。">
             <SequenceFigure />
           </Figure>
-          <p>
-            図 69-3 は1件の申し込みで送られる SQL とジョブの投入の順序です。① で events の行をロックしてから、② の規則の確認と保存を行い、③ のコミットでロックを外します。④ のメールの投入はコミットの後です。断る場合は ② で例外が起きてロールバックし、④ は行いません。
-          </p>
-          <Figure n="69-4" title="メールを送るタイミング" caption="左は前の節の CSV の取り込み、右はこの章の RegisterForEvent。">
+          <p>図 68-3 は1件の申し込みで送られる SQL とジョブの投入の順序です。</p>
+          <Figure n="68-4" title="メールを送るタイミング" caption="左は前の節の CSV の取り込み、右はこの章の RegisterForEvent。">
             <MailTimingFigure />
           </Figure>
           <p>
-            図 69-4 はメールのジョブをトランザクションの中で投入する場合と、コミットの後で投入する場合の違いです。左では、ジョブがすぐにキューに入るので、その後でロールバックしても、ワーカーはメールを送ります。右では、コミットされたときだけ投入し、ロールバックされたら投入しません。ただし、コミットの直後にプロセスが止まると、申し込みは残ってもジョブは投入されません。この取りこぼしを防ぐ方法は<ChapterLink n={53} section="idea" />の Transactional Outbox で扱います。
+            図 68-4 の左ではロールバックしてもメールが届き、右ではコミットされたときだけ投入します。コミットの直後にプロセスが止まる取りこぼしを防ぐ方法は<ChapterLink n={53} section="idea" />の Transactional Outbox で扱います。
           </p>
         </>
       ),
@@ -970,11 +966,11 @@ end
 `}
           />
           <p>
-            <code>call</code> はトランザクションの中でイベントの行をロックし、Event に規則の確認と保存を任せます。トランザクションを抜けた後で、メールのジョブの投入を予約し、成功の結果を返します。<code>RegistrationRejected</code> はメソッドの <code>rescue</code> で捕まえるので、結果に変える時点でロールバックは終わっています。
+            <code>RegistrationRejected</code> をトランザクションの外の <code>rescue</code> で捕まえるので、結果に変える時点でロールバックは終わっています。
           </p>
           <h3>戻り値の形をほかの章とそろえる</h3>
           <p>
-            戻り値の形は<ChapterLink n={33} section="service-contract" />と<ChapterLink n={34} section="workflow-contracts" />で決めた契約にそろえています。<code>Data.define</code> で作った読み取り専用の Result を返し、<code>code</code> が <code>:ok</code> のときに <code>success?</code> が true になります。<code>ok</code> と <code>failure</code> からだけ作るので、成功なのに registration が nil の結果は作れません。業務の失敗は例外でロールバックさせ、トランザクションの外で結果に変えます。
+            戻り値の形は<ChapterLink n={33} section="service-contract" />と<ChapterLink n={34} section="workflow-contracts" />で決めた契約にそろえています。<code>Data.define</code> で作った読み取り専用の Result を返し、<code>code</code> が <code>:ok</code> のときに <code>success?</code> が true になります。<code>ok</code> と <code>failure</code> からだけ作るので、成功なのに registration が nil の結果は作れません。
           </p>
           <div className="table-wrap">
             <table>
@@ -1124,11 +1120,11 @@ RegisterForEvent（最初に lock!）: [:ok, :full] 申し込み=1件（定員 1
           <p>
             2行目は lock! を使っているのに定員を超えました。原因は MySQL の分離レベルです。MySQL 8.4 の InnoDB の既定の分離レベル REPEATABLE READ では、トランザクションの中の普通の SELECT（ロックを取らない読み取り）は、そのトランザクションで最初に行った普通の SELECT の時点のスナップショットを読みます<Ref n={10} />。<code>SELECT … FOR UPDATE</code> はロックを取る読み取りなので、最新の値を読みます。2行目の書き方では、接続 B は最初の <code>Event.find</code> で読む時点が決まり、その後でロックを待ちます。接続 A がコミットした後にロックを取っても、COUNT は A の申し込みを含まない古いスナップショットから数えるので、0 件になります。
           </p>
-          <Figure n="69-5" title="同時の申し込みと lock! の位置（段階送り）" caption="上の実行の2行目（左）と4行目（右）を、2つの接続の時間の流れで並べた概念モデルです。縦が時間で、時刻を進めると、その時刻までの処理を濃く表示し、その時刻の処理を枠で囲みます。左右は別々の実行で、同じ高さが同じ時刻を表すわけではありません。実際の実行では規則の確認と保存の間に 0.3 秒の待ちを入れて、この順序を毎回起こしています。">
+          <Figure n="68-5" title="同時の申し込みと lock! の位置（段階送り）" caption="上の実行の2行目（左）と4行目（右）を、2つの接続の時間の流れで並べた概念モデルです。縦が時間で、時刻を進めると、その時刻までの処理を濃く表示し、その時刻の処理を枠で囲みます。左右は別々の実行で、同じ高さが同じ時刻を表すわけではありません。実際の実行では規則の確認と保存の間に 0.3 秒の待ちを入れて、この順序を毎回起こしています。">
             <Stepper steps={raceSteps} />
           </Figure>
           <p>
-            図 69-5 の左では、B の COUNT が B の最初の SELECT（A がロックを取る前）の時点のスナップショットを読んでいます。右では、B の最初の読み取りが <code>FOR UPDATE</code> なのでスナップショットはまだ決まらず、ロックを取った後の COUNT が初めての普通の SELECT になり、A の申し込みが見えます。READ COMMITTED では普通の SELECT ごとに新しいスナップショットを読むので、3行目も定員を守りました。MSDP のカタログの Rails の例は PostgreSQL で動かしており、PostgreSQL の既定の分離レベルは READ COMMITTED です<Ref n={11} />。同じ順序のコードでも、MySQL では結果が変わります。スナップショットの仕組みは<ChapterLink n={38} section="mvcc" />で扱いました。
+            図 68-5 の右では、B の最初の読み取りが <code>FOR UPDATE</code> なのでスナップショットはまだ決まらず、ロックを取った後の COUNT が初めての普通の SELECT になり、A の申し込みが見えます。READ COMMITTED では普通の SELECT ごとに新しいスナップショットを読むので、3行目も定員を守りました。MSDP のカタログの Rails の例は PostgreSQL で動かしており、PostgreSQL の既定の分離レベルは READ COMMITTED です<Ref n={11} />。同じ順序のコードでも、MySQL では結果が変わります。スナップショットの仕組みは<ChapterLink n={38} section="mvcc" />で扱いました。
           </p>
           <p>
             この章のコードでは <code>lock!</code> をトランザクションの最初の読み取りにしています。イベントと会員は呼び出し元がトランザクションの外で読み、ユースケースのトランザクションは <code>lock!</code> から始まります。ロックの前にトランザクションの中で読む必要があるなら、<code>Event.lock.find(id)</code> のように最初の読み取りでロックを取ります。
@@ -1161,7 +1157,7 @@ ActionMailer::MailDeliveryJob.superclass                  = ActiveJob::Base
             RegisterForEvent では、<code>ActiveRecord.after_all_transactions_commit</code> に渡したブロックの中で <code>deliver_later</code> を呼んでいます。このメソッドは、開いているトランザクションがなければブロックをすぐに実行し、開いていればすべてのトランザクションのコミットを待って実行します。どれかがロールバックされた場合は実行しません<Ref n={14} />。3 の結果のように、RegisterForEvent を外側のトランザクションの中で呼んでロールバックした場合も、ジョブは投入されません。ジョブのクラスの設定に頼らず、ユースケースのコードを読めばメールを投入する時点が分かります。
           </p>
           <p>
-            コミットの後でメールのジョブの実行が失敗しても、申し込みは保存済みで、利用者には成功の応答が返っています。ジョブは Sidekiq の再試行で送り直します（<ChapterLink n={18} section="retry" />）。投入そのものが失われる場合の対策は、図 69-4 で触れた Transactional Outbox です。
+            コミットの後でメールのジョブの実行が失敗しても、申し込みは保存済みで、利用者には成功の応答が返っています。ジョブは Sidekiq の再試行で送り直します（<ChapterLink n={18} section="retry" />）。投入そのものが失われる場合の対策は、図 68-4 で触れた Transactional Outbox です。
           </p>
           <Callout kind="v72">
             <p>
@@ -1262,7 +1258,7 @@ APIから 佐藤 → 409 {"error":"already_registered"}
 `}
           />
           <p>
-            API も満席を 409 で断るようになり、CSV では受け付けた2行だけにメールのジョブが投入されました。CSV にも締め切りの確認が入ったので、管理者に締め切りの後の追加を許す必要があるなら、それを Event の規則として明示します（たとえば <code>register!</code> に、締め切りの確認を省く理由を表す引数を加える）。
+            CSV では受け付けた2行だけにメールのジョブが投入されました。CSV にも締め切りの確認が入ったので、管理者に締め切りの後の追加を許す必要があるなら、それを Event の規則として明示します（たとえば <code>register!</code> に、締め切りの確認を省く理由を表す引数を加える）。
           </p>
           <Callout kind="v72">
             <p>
@@ -1414,7 +1410,7 @@ end
 `}
           />
           <p>
-            最後の例は、ユースケースが外側のトランザクションに加わった場合を確かめています。RSpec の例を包むテスト用のトランザクションは、<code>after_all_transactions_commit</code> が待つ対象に入りません。このメソッドは、ほかのトランザクションが加われる（joinable な）トランザクションだけを数え、テスト用のトランザクションは加われない設定で開始されるためです<Ref n={14} />。そのため、1つ目の例のようにトランザクションの外で呼んだ場合は、すぐにジョブが投入されます。
+            最後の例は、ユースケースが外側のトランザクションに加わった場合を確かめています。RSpec の例を包むテスト用のトランザクションは、<code>after_all_transactions_commit</code> が待つ対象に入りません。このメソッドは、ほかのトランザクションが加われる（joinable な）トランザクションだけを数え、テスト用のトランザクションは加われない設定で開始されるためです<Ref n={14} />。
           </p>
           <p>
             ロールバックの後の確かめ方にも注意が要ります。<code>expect(event.registrations).to be_empty</code> と書くと、このテストは失敗しました。<code>registrations.create!</code> で作ったオブジェクトが、ロールバックの後も関連のメモリー上の配列に残り（ID は nil に戻る）、<code>empty?</code> が false を返したためです。DB に残った行は <code>Registration.count</code> のように新しく問い合わせて確かめます。
@@ -1563,7 +1559,7 @@ Finished in 1.17 seconds (files took 0.91527 seconds to load)
 `}
           />
           <p>
-            MSDP のカタログの例では、ユースケースのテストにメモリー上のリポジトリと、送ったメールを記録するオブジェクトを渡し、DB なしで手順を確かめていました。この章では本物の MySQL を使っています。定員の超過とロールバック後のメールは、どちらも DB のトランザクションとロックの振る舞いから起きる問題なので、DB を使うテストでなければ見つかりません。
+            この章では本物の MySQL を使っています。定員の超過とロールバック後のメールは、どちらも DB のトランザクションとロックの振る舞いから起きる問題なので、DB を使うテストでなければ見つかりません。
           </p>
         </>
       ),
@@ -1591,7 +1587,7 @@ Finished in 1.17 seconds (files took 0.91527 seconds to load)
           </ul>
           <h3>保守性とテストのしやすさへの影響</h3>
           <p>
-            業務操作が多く、同じ操作を複数の呼び出し元から実行するアプリでは、手順はユースケースに、規則はモデルにまとまるので、変更の理由ごとに直すファイルが決まります。一方、ユースケースが規則まで持つと、ユースケースどうしで規則が重複し、規則を1つ変えるたびに複数のユースケースを直すことになります。テストは、規則・手順・出力の3つの層に分けられ、HTTP を通すテストは呼び出し元ごとの少数で済みます。同時実行とロールバックの振る舞いは、DB を使うテストで確かめる必要があります。
+            ユースケースが規則まで持つと、ユースケースどうしで規則が重複し、規則を1つ変えるたびに複数のユースケースを直すことになります。テストは、規則・手順・出力の3つの層に分けられ、同時実行とロールバックの振る舞いは、DB を使うテストで確かめる必要があります。
           </p>
         </>
       ),
@@ -1626,7 +1622,7 @@ class AddAttendeeByAdmin # 管理者が参加者を追加するユースケー�
 `}
           />
           <p>
-            モデルがデータを持つだけになり、規則がユースケースに書かれると、「申し込み」と「管理者による追加」のように同じ規則を使うユースケースごとに規則が重複します。scene の節で3つのコントローラーに起きたことが、ユースケースの間で起きます。Fowler はこの状態をドメインモデル貧血症と呼んでいます<Ref n={2} />。規則は Event の <code>rejection_reason_for</code> のようにモデルのメソッドにし、ユースケースはそれを呼びます。
+            モデルがデータを持つだけになり、規則がユースケースに書かれると、「申し込み」と「管理者による追加」のように同じ規則を使うユースケースごとに規則が重複します。scene の節で3つのコントローラーに起きたことが、ユースケースの間で起きます。規則は Event の <code>rejection_reason_for</code> のようにモデルのメソッドにし、ユースケースはそれを呼びます。
           </p>
           <h3>何でも入るサービスのクラス</h3>
           <Code

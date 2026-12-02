@@ -503,7 +503,7 @@ const chapter: Chapter = {
         <>
           <p><Term en="Domain-Driven Design">ドメイン駆動設計（DDD）</Term>は、ソフトウェアが扱う業務（ドメイン）を、業務の専門家と開発者が一緒に理解し、その理解をモデルとしてコードに表す設計の方法です。Eric Evans が2003年の書籍でまとめ、2015年にパターンの要約を DDD Reference として公開しています<Ref n={1} />。DDD にはシステムをどこで区切るかを決める戦略的設計と、区切った中のクラスをどう組み立てるかを決める戦術的設計の2つの面があります。</p>
           <p>まず戦略的設計の1つ目、<Term en="Ubiquitous Language">ユビキタス言語</Term>から始めます。これは、会話、仕様書、画面、コードで同じ言葉を同じ意味で使うという取り決めです。ネットショップで、受注担当が「注文を確定する」と言うとき、それは明細と支払いがそろった注文を受け付けることを指します。ところが、コードでは状態の値が <code>"fixed"</code>、画面では「受付完了」、仕様書では「注文確認」となっていると、どの言葉が同じ状態を指すのかを人が毎回対応づけることになります。新しい状態「保留」を足す依頼が来たとき、その対応づけを誤ると、画面とコードで違う状態を扱ってしまいます。</p>
-          <p>この章のコードは業務の言葉をそのまま使っています。受注の注文は <code>Order</code>、明細は <code>OrderLine</code>、状態は <code>draft</code>（作成中）と <code>confirmed</code>（確定）で、明細を足す操作は <code>add_line!</code>、確定は <code>confirm!</code> です。言葉を揃える作業は名前を付け直すだけでは終わりません。「確定した後に明細を足せるか」のように、言葉に結びつく規則を業務の担当者に確かめ、その答えをメソッドの振る舞いとテストに書きます。</p>
+          <p>この章のコードは業務の言葉をそのまま使っています。主な対応は次の表のとおりです。言葉を揃える作業は名前を付け直すだけでは終わりません。「確定した後に明細を足せるか」のように、言葉に結びつく規則を業務の担当者に確かめ、その答えをメソッドの振る舞いとテストに書きます。</p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -537,7 +537,7 @@ const chapter: Chapter = {
           <Figure n={figure(1)} title="同じ「注文」が2つのコンテキストで違う意味を持つ" caption="この章のコードの受注と出荷を、境界づけられたコンテキストとして描いた模式図。出荷の packed・shipped はこの章のコードでは作っていない。">
             <TwoContextsFigure />
           </Figure>
-          <p>図 {figure(1)} のように、出荷側は <code>Shipping::Shipment</code> という別のモデルを持ち、受注の <code>Order</code> を直接参照しません。受注から出荷へは、出荷側が決めた形の値（出荷依頼）を渡します。Rails では、コンテキストを名前空間（<code>Shipping::</code>）として分けるのが小さく始める方法です。同じ DB、同じプロセスのままでも、モデルと言葉の境界は分けられます。別のアプリケーションやサービスに分けるかどうかは、配備やチームの都合で決める別の判断です（<ChapterLink n={31} section="monolith" />）。</p>
+          <p>図 {figure(1)} のとおり、出荷側は受注の <code>Order</code> を直接参照せず、出荷側が決めた形の値（出荷依頼）を受け取ります。Rails では、コンテキストを名前空間（<code>Shipping::</code>）として分けるのが小さく始める方法です。同じ DB、同じプロセスのままでも、モデルと言葉の境界は分けられます。別のアプリケーションやサービスに分けるかどうかは、配備やチームの都合で決める別の判断です（<ChapterLink n={31} section="monolith" />）。</p>
           <p>コンテキストどうしの関係を図にしたものを<Term en="Context Map">コンテキストマップ</Term>と呼びます。Fowler は、コンテキストどうしの関係を描くにはコンテキストマップがたいてい役に立つと書いています<Ref n={4} />。図 {figure(2)} には、この章の受注・出荷・在庫と、外部の決済サービスの関係を描きました。</p>
           <Figure n={figure(2)} title="コンテキストマップの例" caption="この章の例の関係を描いた模式図。DDD Reference は関係の種類（顧客と供給者、変換層など）に名前を付けているが、この図では名前を省いて情報の向きだけを示した。">
             <ContextMapFigure />
@@ -579,7 +579,7 @@ const chapter: Chapter = {
           <Code lang="ruby" title="注文の集約（Active Record）" code={orderModel} />
           <p>ルートの <code>add_line!</code> は、作成中でなければ <code>Order::Closed</code> を投げます。では、ルートを通らずに明細を足すとどうなるかを試しました。注文を作って明細を1つ足し、確定してから、4つの経路で明細を足しています。</p>
           <Code lang="text" title="実行結果（明細の検証を足す前）" code={bypassRun} />
-          <p>止まったのは <code>add_line!</code> だけでした。<code>OrderLine.create!</code>、関連を通した <code>order.lines.create!</code>、一括挿入の <code>insert_all</code> は例外なく実行され、確定済みの注文に明細が4つ並び、合計が 1,200 円から 2,600 円に変わりました。Ruby には、あるクラスを特定のクラスからしか使わせない仕組みがないので、規則をルートのメソッドに書いただけでは、ほかの経路を止められません。</p>
+          <p>出力のとおり、止まったのは <code>add_line!</code> だけで、<code>OrderLine.create!</code>、<code>order.lines.create!</code>、一括挿入の <code>insert_all</code> はいずれも例外なく実行され、確定済みの注文に明細が増えました。Ruby には、あるクラスを特定のクラスからしか使わせない仕組みがないので、規則をルートのメソッドに書いただけでは、ほかの経路を止められません。</p>
           <p>そこで、明細の側にも同じ規則の検証を足しました。</p>
           <Code lang="ruby" title="明細の作成時に、注文の状態を確かめる" code={guardCode} />
           <Code lang="text" title="実行結果（RSpec。後の節の仕様も含む）" code={aggregateSpecOutput} />
@@ -626,12 +626,12 @@ const chapter: Chapter = {
       title: "Repository で包むと変わること",
       body: (
         <>
-          <p>前の節の B は呼び出し側から書き換えの手段を取り上げ、読み込み方を1か所に決めました。その代わりに、呼び出し側が自由に使えた機能も使えなくなっています。図 {figure(5)} に、2つの書き方で呼び出し側にできることを並べました。</p>
+          <p>前の節の B は、呼び出し側から書き換えの手段を奪う代わりに、読み込み方を1か所に決めました。図 {figure(5)} に、2つの書き方で呼び出し側にできることを並べました。</p>
           <Figure n={figure(5)} title="Active Record をそのまま使う場合と Repository で包む場合" caption="前の節の実行結果をまとめた図。SQL の回数は確定済みの注文4件での値。">
             <CompareFigure />
           </Figure>
           <p>たとえば、出荷指示の画面に「50件ずつ表示する」という要件が加わったとします。A なら呼び出し側で <code>.limit(50).offset(...)</code> を足せば済みます。B では Repository の <code>awaiting_shipment</code> に <code>limit:</code> と <code>offset:</code> の引数を足すか、ページ送り用のメソッドを新しく作ります。「重い注文を先に」「特定の SKU を含むものだけ」と条件が増えるたびに、Repository のメソッドか引数が増えます。行ロックをかけて読みたい場合も、<code>lock</code> を足したメソッドを別に用意します。</p>
-          <p>反対に、B の利点は、呼び出し側が何十か所あっても読み込み方と返す形が1か所で決まることです。明細を読む <code>includes</code> を書き忘れる N+1 は B では起きませんでした。返す値を変更できないので、出荷指示を作る処理が誤って注文の状態を書き換えることもありません。Jimmy Bogard は Microsoft の解説への意見として、Repository は永続化の仕組みが持つ重要な詳細を隠してしまうので好まない、本物の DB を使う結合テストはどのみち必要だ、と述べています<Ref n={7} />。同じ解説は、Repository は役に立つことがあるが、集約やリッチなドメインモデルほど DDD の設計に欠かせないものではないと結んでいます<Ref n={7} />。</p>
+          <p>反対に、B の利点は、呼び出し側が何十か所あっても読み込み方と返す形が1か所で決まることです。Jimmy Bogard は Microsoft の解説への意見として、Repository は永続化の仕組みが持つ重要な詳細を隠してしまうので好まない、本物の DB を使う結合テストはどのみち必要だ、と述べています<Ref n={7} />。同じ解説は、Repository は役に立つことがあるが、集約やリッチなドメインモデルほど DDD の設計に欠かせないものではないと結んでいます<Ref n={7} />。</p>
           <p>Repository で包むと、呼び出し側の自由と引き換えに、読み込み方と書き換えの経路を1か所で管理できるようになります。この交換が得になるのは、呼び出し側が多く、読み込み方の誤りや意図しない書き換えが実際に起きている場合です。呼び出し側が1つか2つで、画面ごとに検索の条件が違うなら、スコープや Query Object（<ChapterLink n={33} section="query-objects" />）のほうが変更は小さく済みます。</p>
         </>
       ),
@@ -646,7 +646,7 @@ const chapter: Chapter = {
           <p>直近の注文は DB に置き、1年より前の注文は DB から外してファイル（実際の運用ではオブジェクトストレージなど）に移すとします。注文履歴の画面では、注文がどちらにあるかを気にせずに読めれば、呼び出し側のコードが増えません。次の <code>OrderHistory</code> は DB を探してなければ JSON ファイルを探し、どちらから読んだ場合も同じ <code>Entry</code> の値を返します。</p>
           <Code lang="ruby" title="DB とファイルの2か所から読む Repository" code={historyCode} />
           <Code lang="text" title="実行結果" code={historyRun} />
-          <p>注文 7 は、移す前は DB から（<code>source=:db</code>）、移した後はファイルから（<code>source=:archive</code>）読まれ、呼び出し側のコードは同じ <code>find(7)</code> のままでした。Active Record のモデルは1つの DB のテーブルと対応するので、保存先が2つになると、どちらを探すかの判断を呼び出し側に書くことになります。この判断を1か所に置けることが、この場合の Repository の役目です。</p>
+          <p>出力のとおり、注文 7 は移す前は DB から、移した後はファイルから読まれ、呼び出し側のコードは同じ <code>find(7)</code> のままでした。Active Record のモデルは1つの DB のテーブルと対応するので、保存先が2つになると、どちらを探すかの判断を呼び出し側に書くことになります。この判断を1か所に置けることが、この場合の Repository の役目です。</p>
           <h3>2. 集約の単位でしか保存させたくない</h3>
           <p>前の節の図 {figure(4)} では、明細の検証を足しても <code>insert_all</code> が通りました。明細の行のクラスを外から参照できなくすれば、この経路も減らせます。Microsoft の解説は、集約のルートごとに1つの Repository を作り、データベースのテーブルごとに Repository を作ってはいけないと書いています<Ref n={7} />。次の <code>Sales::OrderStore</code> は、明細の行のクラス <code>LineRecord</code> を Ruby の <code>private_constant</code> で隠し、注文の単位でだけ読み書きします<Ref n={10} />。ルートの <code>Sales::Order</code> は Active Record を継承しない普通のクラスで、明細は <code>Data</code> の値です。</p>
           <Code lang="ruby" title="集約のルートの単位でだけ保存する Repository" code={storeCode} />

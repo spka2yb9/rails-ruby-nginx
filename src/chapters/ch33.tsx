@@ -414,7 +414,7 @@ end
             <ClassMapFigure />
           </Figure>
           <p>
-            図 48-1 は、この章で扱うクラスが注文の確定と一覧の検索でどう呼ばれるかを一枚にしたものです。上の段を左から読むと、コントローラーがフォームで入力を検証し、Service Object が手順を進めます。Service Object はモデルに状態の変更を依頼し、割引の計算は Domain Service に、外部の決済は Adapter に任せます。左の Query Object は、一覧画面でコントローラーが直接使います。どのクラスも下の段だけを呼び、下の段のクラスはコントローラーやフォームを知りません。
+            図 48-1 は、この章で扱うクラスが注文の確定と一覧の検索でどう呼ばれるかを一枚にしたものです。どのクラスも下の段だけを呼び、下の段のクラスはコントローラーやフォームを知りません。
           </p>
           <p>
             なお、37signals は Service という層を設けず、モデルが業務の操作をメソッドとして公開し、コントローラーがそれを呼ぶ書き方を基本にしています。複雑な処理は <code>app/models</code> の中の PORO に分けています。<Ref n={1} /> ディレクトリを分けるかはチームの方針ですが、どちらでも、クラスを作る理由と呼び出し元との約束を決める点は同じです。DHH の考え方は <ChapterLink n={31} section="doctrine" /> で扱います。
@@ -611,14 +611,14 @@ Place:                success?=false code=out_of_stock  注文の status(DB)=dra
 `}
           />
           <p>
-            どちらも同じ失敗の結果を返しましたが、前者では注文が <code>placed</code> になり、商品 A の在庫も3に減ったまま確定しました。Rails 8.1.4.1 のトランザクションは、ブロックから例外が出たときだけロールバックし、それ以外の抜け方ではコミットします。<code>return</code>・<code>break</code>・<code>throw</code> で抜けたときにロールバックしていた古い動作は、Rails 7.2 で削除されました。<Ref n={5} />
+            失敗の結果は同じでも、前者では注文と商品 A の在庫の変更が確定しました。Rails 8.1.4.1 のトランザクションは、ブロックから例外が出たときだけロールバックし、それ以外の抜け方ではコミットします。<code>return</code>・<code>break</code>・<code>throw</code> で抜けたときにロールバックしていた古い動作は、Rails 7.2 で削除されました。<Ref n={5} />
             <Ref n={6} /> 途中まで保存した後の業務の失敗は、専用の例外でロールバックさせ、外側で Result に変えます。
           </p>
           <Figure n="48-2" title="トランザクションの中で return した場合と、例外を外で結果に変えた場合" caption="上の実行で DB に送られた操作の順を並べた模式図。">
             <TxResultFigure />
           </Figure>
           <p>
-            図 48-2 は2つの実行で DB に送られた操作を順に並べたものです。左は失敗を見つけた後にブロックを抜けたためコミットされ、右は例外でロールバックしてから結果を作っています。戻り値は同じなので、テストでは戻り値だけでなく DB に残った行も確かめます。
+            図 48-2 は2つの実行で DB に送られた操作を順に並べたものです。戻り値は同じなので、テストでは戻り値だけでなく DB に残った行も確かめます。
           </p>
           <p>
             図 48-3 ではブロックの抜け方と商品 B の在庫を選び、SQL を1つ送るごとに確定した値と未確定の変更がどう変わるかを確かめられます。在庫が足りる場合はどちらの書き方も同じ順で COMMIT し、違いが出るのは途中で失敗を見つけたときだけです。
@@ -744,7 +744,7 @@ Duplicate entry 'a@example.com' for key 'users.index_users_on_email'
             <FormMapFigure />
           </Figure>
           <p>
-            図 48-4 は4つの入力がどのテーブルの列に保存されるかを示したものです。左の入力の単位は画面で、右の保存の単位はテーブルの設計で決まります。規約への同意のように、検証にだけ使う入力もあります。下の破線は保存の失敗を入力欄のエラーに戻す流れで、<code>FIELDS</code> の対応表がこれを受け持ちます。
+            図 48-4 は4つの入力がどのテーブルの列に保存されるかを示したものです。下の破線は保存の失敗を入力欄のエラーに戻す流れで、<code>FIELDS</code> の対応表がこれを受け持ちます。
           </p>
           <h3>フォームの表示と送信先</h3>
           <p>
@@ -886,7 +886,7 @@ rel.to_a.order(:id)                  # => NoMethodError（Array に order は無
             戻り値は Relation なので、呼び出し元が <code>order</code> と <code>limit</code> を足し、最後に1回の SQL として実行されました（<ChapterLink n={12} section="lazy" />）。<code>organization_id = 1</code> の条件は呼び出し元が渡した <code>org.users</code> から来たもので、別の組織の会員3は含まれていません。MySQL のアダプターは <code>?</code> に渡した数値を <code>'2'</code> のように文字列で埋め込みますが、MySQL が数値に変換して比べるので結果は同じです。<code>users.id</code> が主キーなので、既定の <code>ONLY_FULL_GROUP_BY</code> の下でもこの SQL はエラーになりませんでした。
           </p>
           <p>
-            group を含む Relation の <code>count</code> は、グループのキー（会員の ID）と行数の Hash を返します。この例では会員1の注文が3行なので <code>{'{1 => 3}'}</code> でした。会員の人数として使うと誤ります。
+            group を含む Relation の <code>count</code> は、グループのキー（会員の ID）と行数の Hash を返すので、会員の人数として使うと誤ります。
           </p>
           <h3>検索を置く場所の比較</h3>
           <div className="table-wrap">
@@ -973,7 +973,7 @@ rel.to_a.order(:id)                  # => NoMethodError（Array に order は無
             <RelationArrayFigure />
           </Figure>
           <p>
-            図 48-5 は Relation を返す場合と、中で <code>to_a</code> を呼んで配列を返す場合を、SQL が実行される時点で比べたものです。上の段では、呼び出し元が足した並び順と件数の制限まで含めて SQL が1回実行されます。下の段では Query Object の中で条件に合う行がすべて読み込まれ、その後の並び替えは Ruby で行われるので索引を使えません。呼び出し元がページングするなら、最後まで Relation を返します。集計表を返す場合は、0件の期間を含めるか、集計の単位と並び順を結果の仕様として決めます。
+            図 48-5 は Relation を返す場合と配列を返す場合を、SQL が実行される時点で比べたものです。配列を返すと条件に合う行がすべて読み込まれ、その後の並び替えは Ruby で行われて索引を使えません。呼び出し元がページングするなら、最後まで Relation を返します。集計表を返す場合は、0件の期間を含めるか、集計の単位と並び順を結果の仕様として決めます。
           </p>
           <p>
             Query Object に分けても、N+1 問題や遅い SQL は自動では直りません。SQL とその回数、実行計画、索引を確かめます（<ChapterLink n={13} section="n-plus-one" />、<ChapterLink n={12} section="explain" />）。また、中で <code>User.unscoped</code> から始め直すと、呼び出し元が付けた組織の条件は失われます。
@@ -1041,9 +1041,6 @@ a.with(cents: 1.5)                         # => ArgumentError: cents must be an 
             </li>
             <li>
               <code>with</code> は一部のメンバーを替えた新しいオブジェクトを返します。Ruby 4.0.9 では <code>with</code> も <code>initialize</code> を通るので、<code>+</code> の結果も同じ検証を通ります。
-            </li>
-            <li>
-              インスタンスは凍結されていて、<code>instance_variable_set</code> でも書き換えられません。
             </li>
             <li>
               <code>==</code> はメンバーを <code>==</code> で、<code>eql?</code> は <code>eql?</code> で比べます。<code>Data.define(:amount, :unit)</code> で試すと、<code>M[1, "km"] == M[1.0, "km"]</code> は <code>true</code>、<code>eql?</code> は <code>false</code> でした。Hash のキーは <code>eql?</code> で比べるので、金額を Integer に限定して混在を避けています。<Ref n={8} />
@@ -1449,7 +1446,7 @@ CancelOrder.new(order_id: order.id, actor_id: u.id).call      # => Order::Invali
             <code>Order.build_from_cart</code> は <Term>Factory</Term> の例で、買い物かごの所有者を確かめてから注文と明細を組み立てるだけで、保存はしません。価格と在庫は注文を確定するときにもう一度確かめます。Factory の中で保存や課金まで行うと、候補を作るつもりで呼んだ側が予想しない副作用を受けます。
           </p>
           <p>
-            <code>CancelOrder</code> は <Term>Command</Term> の例で、ID だけを持ち、<code>call</code> のときに実行者の注文の範囲から注文を取り直します。別の利用者の ID では <code>RecordNotFound</code>、2回目の取り消しは <code>Order::InvalidTransition</code> になりました。Command にしただけでは冪等性も取り消しの機能も付きません。ジョブで後から実行するなら、その間に実行者が権限を失う、注文の状態が変わる、再試行で2回実行される、といった場合を考えます（<ChapterLink n={18} section="idempotency" />）。返金は課金の逆の計算ではなく、記録を残す別の業務の操作です。
+            <code>CancelOrder</code> は <Term>Command</Term> の例で、ID だけを持ち、<code>call</code> のときに実行者の注文の範囲から注文を取り直します。Command にしただけでは冪等性も取り消しの機能も付きません。ジョブで後から実行するなら、その間に実行者が権限を失う、注文の状態が変わる、再試行で2回実行される、といった場合を考えます（<ChapterLink n={18} section="idempotency" />）。返金は課金の逆の計算ではなく、記録を残す別の業務の操作です。
           </p>
           <p>
             Observer・Event に当たる Rails の通知の仕組み（<code>ActiveSupport::Notifications</code> と <code>Rails.event</code>）は、次の「イベントの通知：計測と業務の配信を分ける」の節で扱います。
@@ -1526,7 +1523,7 @@ end
 `}
           />
           <p>
-            <code>Checkout</code> は、課金の依頼先と、現在時刻を返すラムダを受け取ります。本番では既定値の <code>Payments::Gateway</code> と <code>Time.current</code> が使われ、テストでは決まった結果を返すオブジェクトと固定の時刻を渡します。結果が不明な場合や冪等性キーまで含めた課金の全体は <ChapterLink n={34} section="external-boundaries" /> で扱います。
+            本番では既定値の <code>Payments::Gateway</code> と <code>Time.current</code> が使われ、テストでは決まった結果を返すオブジェクトと固定の時刻を渡します。結果が不明な場合や冪等性キーまで含めた課金の全体は <ChapterLink n={34} section="external-boundaries" /> で扱います。
           </p>
           <Code
             lang="ruby"
@@ -1559,7 +1556,7 @@ end
 `}
           />
           <p>
-            期限の1分前なら結果が返り、期限ちょうどでは <code>expired</code> になりました。最後の例は clock を渡さず、Rails のテスト用の <code>travel_to</code> で <code>Time.current</code> を固定したものです。<Ref n={18} /> <code>travel_to</code> で足りるなら、すべてのクラスに clock の引数を加える必要はありません。時刻を引数にするのは、一つの処理の中で同じ「現在」を使い続けたい場合などです。
+            最後の例は clock を渡さず、Rails のテスト用の <code>travel_to</code> で <code>Time.current</code> を固定したものです。<Ref n={18} /> <code>travel_to</code> で足りるなら、すべてのクラスに clock の引数を加える必要はありません。時刻を引数にするのは、一つの処理の中で同じ「現在」を使い続けたい場合などです。
           </p>
           <div className="table-wrap">
             <table>
@@ -1679,7 +1676,7 @@ Payments::Gateway::Unavailable: boom
             <AdapterFigure />
           </Figure>
           <p>
-            図 48-6 は前の節の <code>Checkout</code> とこの節の Gateway を、本番とテストで並べたものです。2つのクラスのコードは同じで、Gateway に渡す provider だけが替わります。Gateway が返すのはどちらも <code>ChargeResult</code> か <code>Unavailable</code> なので、外部サービスにつながずに、成功・拒否・保留・結果不明での動きを試せます。
+            図 48-6 は前の節の <code>Checkout</code> とこの節の Gateway を、本番とテストで並べたものです。外部サービスにつながずに、成功・拒否・保留・結果不明での動きを試せます。
           </p>
           <h3>Adapter が決めないこと</h3>
           <p>
