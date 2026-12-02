@@ -892,7 +892,7 @@ pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
             config/puma.rb の <code>preload_app!</code> は、マスターがアプリを読み込んでからワーカーを fork します。fork 直後のワーカーは<Term en="copy-on-write">コピーオンライト</Term>によりマスターのメモリーを共有し、書き換えたページだけを複製します。
           </p>
           <p>
-            Puma 8 では、ワーカーが2つ以上、<code>prune_bundler</code>（「Puma のコマンドと再起動方式」の節）を指定しない、fork が使える、の3条件を満たすと書かなくても有効です
+            Puma 8 では、ワーカーが2つ以上、<code>prune_bundler</code>（ワーカーがリリースごとの gem を自分で読み込む設定。「Puma のコマンドと再起動方式」の節）を指定しない、fork が使える、の3条件を満たすと書かなくても有効です
             <Ref n={4} />。8.0.2 で確かめると、ワーカー2つに <code>prune_bundler</code> を加えた場合とワーカー1つの場合は既定で無効でした。
           </p>
           <p>デモで、preload_app! がある場合とない場合について、20回要求した後の各プロセスのメモリー（プロセスのメモリーの使用量をまとめた /proc の smaps_rollup）を比べました。</p>
@@ -1191,7 +1191,7 @@ bundle exec pumactl -S tmp/pids/puma.state phased-restart
 `}
           />
           <p>
-            <strong>Hot restart</strong> は OS の <code>exec</code> で Puma を同じ PID のまま起動し直し、Puma 本体やマスターが読む設定の更新に使えます。Linux 上の CRuby では待受ソケットを閉じずに引き継ぐため、再起動中の新規接続は OS の待ち行列に入り（<ChapterLink n={104} section="backlog" />）、Rails の起動が終わるまで待ちます。待ち時間が Nginx や ALB の待ち時間を超えると、利用者にはエラーになります
+            <strong>Hot restart</strong> は OS の <code>exec</code> で Puma を同じ PID のまま起動し直し、Puma 本体やマスターが読む設定の更新に使えます。<code>exec</code> は実行中のプロセスを別のプログラムに置き換える OS の機能で、PID は変わりません。Linux 上の CRuby では待受ソケットを閉じずに引き継ぐため、再起動中の新規接続は OS の待ち行列に入り（<ChapterLink n={104} section="backlog" />）、Rails の起動が終わるまで待ちます。待ち時間が Nginx や ALB の待ち時間を超えると、利用者にはエラーになります
             <Ref n={6} /><Ref n={12} />（<ChapterLink n={25} section="timeouts" />）。
           </p>
           <p>
@@ -1258,7 +1258,7 @@ bundle exec pumactl -S tmp/pids/puma.state phased-restart
           </p>
           <p>
             Puma 8.0.2 の hot restart は既定で <code>Gem.ruby</code>（動いている Ruby の実行ファイルのパス）で起動し直します。rbenv（Ruby をバージョン別ディレクトリで切り替えるツール）では、端末で{' '}
-            <code>ruby -v</code> が新版でも Puma は元の版のパスで起動します。<code>restart_command</code> で起動コマンドを指定でき、新しい Ruby の Puma
+            <code>ruby -v</code> が新版でも Puma は元の版のパスで起動します。<code>restart_command</code>（hot restart で使う起動コマンド）で起動コマンドを指定でき、新しい Ruby の Puma
             を別に起動してから送り先を切り替えれば、確認まで旧版に任せられます
             <Ref n={4} /><Ref n={12} /><Ref n={14} />。
           </p>

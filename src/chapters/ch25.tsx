@@ -711,7 +711,7 @@ HTTP_X_FORWARDED_FOR="172.29.0.1, 172.29.0.12"
                 <tr>
                   <td>504 Gateway Timeout</td>
                   <td>転送先から時間内に応答が無かった</td>
-                  <td>転送先の処理が遅い、転送先に接続できない</td>
+                  <td>転送先の処理が遅い、転送先への接続が時間内に終わらない</td>
                 </tr>
               </tbody>
             </table>
@@ -928,7 +928,7 @@ server {
       body: (
         <>
           <p>
-            Rails を <code>force_ssl = true</code>、<code>assume_ssl = false</code> にし、後段の Nginx は <ChapterLink n={24} /> の設定のまま（<code>X-Forwarded-Proto $scheme</code>）にしました。assume_ssl は後半で扱います。curl の{' '}
+            Rails を <code>force_ssl = true</code>、<code>assume_ssl = false</code> にし、後段の Nginx は <ChapterLink n={24} /> の設定のまま（<code>X-Forwarded-Proto $scheme</code>）にしました。assume_ssl は、届いた要求を https として扱う設定で、後半で詳しく扱います。curl の{' '}
             <code>-L</code> はリダイレクト先を開き直し、<code>--max-redirs 4</code> は4回までに限ります。
           </p>
           <Code
@@ -1393,7 +1393,7 @@ upstream timed out (110: Connection timed out) while reading response header fro
             <li>原因の調査より先に影響を止めます。転送先を前の版に戻す、問題のある機能を止めるなど、今のデータと構成で実行できる手段を選び、操作後にエラー率や応答時間が戻ったか確かめます。複数人が変更するとどの操作が効いたかわからなくなるため、変更する人を決めて記録します。</li>
             <li>復旧後は、何がいつ起きたかを時刻順に並べ、気づきや復旧が遅れた理由を調べます。再発を減らす対策は担当者と期限を決めて実施します。誰の失敗かを問うのではなく、変更の手順や検知の仕組みがどう働いたかを振り返ります。<Ref n={18} /><Ref n={21} /></li>
           </ul>
-          <p>障害のときに原因をたどれるように、ログ・メトリクス・トレースを残す考え方は、この章で原則として扱います。</p>
+          <p>この章では、障害のときに原因をたどれるように、ログ・メトリクス・トレースを残す考え方を原則として扱います。トレースは、1件の要求が複数の処理を通る流れを記録したものです。</p>
         </>
       ),
     },

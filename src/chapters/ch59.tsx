@@ -416,7 +416,7 @@ const chapter: Chapter = {
             <li>商品ページ：1個あたりの税込み価格を表示する</li>
             <li>カートと決済：注文の合計を計算し、その金額で決済する</li>
             <li>注文の確認メール：明細と合計を利用者に送る</li>
-            <li>経理の売上 CSV：月末に管理画面からダウンロードし、経理の担当者が会計の処理に使う</li>
+            <li>経理の売上 CSV（カンマで区切った表の形式）：月末に管理画面からダウンロードし、経理の担当者が会計の処理に使う</li>
           </ul>
           <p>4か所のコードは、別の時期に別の開発者が書きました。</p>
           <h3>テーブルとモデル</h3>
@@ -875,6 +875,7 @@ app/models/sales_csv.rb:5:  TAX_RATES = { "standard" => BigDecimal("0.10"), "red
             <li>確認メールと CSV を、モデルのメソッドに向ける</li>
             <li>grep で、税率と丸め方がほかに残っていないことを確かめる</li>
           </ol>
+          <p>手順1のテストは前の節で作った consistency_spec.rb です。実行すると3つの例が失敗し、4か所の金額がそろっていないことを確かめられます。</p>
           <h3>手順2：基準にする計算を決める</h3>
           <p>
             基準にするのは、決済に使っている計算（単価の1円未満を切り捨て、税込みの単価に数量を掛け、明細を足す）にしました。利用者が実際に支払った金額なので、ほかの計算に合わせると過去の決済と合わなくなります。経理とは次の規則で合意しました。
@@ -1062,7 +1063,7 @@ Finished in 0.28645 seconds (files took 0.93575 seconds to load)
 `}
           />
           <p>
-            consistency_spec.rb を含む9つの例がすべて通り、4か所の金額が1,238円にそろいました。手順7として、税率と丸め方を grep で探しました。
+            consistency_spec.rb を含む9つの例がすべて通り、4か所の金額が1,238円にそろいました。手順7として、税率と丸め方を grep（ファイルの中の文字列を検索するコマンド）で探しました。
           </p>
           <Code
             lang="text"
@@ -1159,7 +1160,7 @@ end
           </p>
           <h3>領収書に税率ごとの消費税額を載せる</h3>
           <p>
-            このサイトは適格請求書発行事業者に登録していて、小売業なので、レシートや領収書として<Term en="simplified qualified invoice">適格簡易請求書</Term>を交付できます。適格簡易請求書には税率ごとに分けた合計と、税率ごとの消費税額（または適用税率）を載せます<Ref n={12} />。経理から、確認メールに付ける領収書に税率ごとの消費税額を載せてほしいと頼まれました。
+            このサイトは適格請求書発行事業者（インボイス制度で請求書を発行できる事業者）に登録していて、小売業なので、レシートや領収書として<Term en="simplified qualified invoice">適格簡易請求書</Term>を交付できます。適格簡易請求書には税率ごとに分けた合計と、税率ごとの消費税額（または適用税率）を載せます<Ref n={12} />。経理から、確認メールに付ける領収書に税率ごとの消費税額を載せてほしいと頼まれました。
           </p>
           <p>
             国税庁の Q&amp;A は、適格請求書の消費税額の1円未満の端数は「一の適格請求書につき、税率ごとに1回」処理すると答えています。端数の処理の方法（切り上げ・切り捨て・四捨五入）は任意ですが、商品ごとに消費税額を計算して端数を処理し、その合計を消費税額とすることは認められないと書かれています。同じ Q&amp;A の記載例では税込みの合計から 10/110 や 8/108 を掛けて消費税額を求めています<Ref n={13} />。
@@ -1335,7 +1336,7 @@ Finished in 0.58516 seconds (files took 1.71 seconds to load)
         <>
           <h3>Rails Guides と Rails Doctrine での DRY</h3>
           <p>
-            Rails Guides の「Getting Started with Rails」は、Rails の考え方の2つの指針として DRY と Convention over Configuration（設定より規約）を挙げ、DRY を『The Pragmatic Programmer』の定義で紹介しています<Ref n={6} />。同じガイドは show・edit・update の3つのアクションに書かれた <code>Product.find(params[:id])</code> を <code>before_action :set_product</code> に移す例を、DRY の例として示しています。
+            Rails Guides の「Getting Started with Rails」は、Rails の考え方の2つの指針として DRY と Convention over Configuration（設定より規約）を挙げ、DRY を『The Pragmatic Programmer』の定義で紹介しています<Ref n={6} />。同じガイドは show・edit・update の3つのアクションに書かれた <code>Product.find(params[:id])</code> を、アクションの前に共通処理を実行する <code>before_action :set_product</code> に移す例を、DRY の例として示しています。
           </p>
           <p>
             Rails Doctrine（Rails の設計思想をまとめた文書）の「Convention over Configuration」は、Web アプリを作るたびに出てくる判断の多くは1回だけ決めれば足りるものであり、それを規約として Rails が決めると述べています<Ref n={7} />。主キーの列名を id にする、Person クラスを people テーブルに対応させる、といった判断を、アプリごとに設定ファイルへ書く必要がありません。同じ文書の「Value integrated systems」は、統合されたシステムでは層の間の重複（サーバーとクライアントの両方にあるテンプレートなど）を減らせると書いています。
@@ -1396,7 +1397,7 @@ save! の例外:    ActiveRecord::NotNullViolation: Mysql2::Error: Column 'name'
             図 57-7 の concern は <code>ActiveSupport::Concern</code> を使ったモジュールで、複数のモデルに共通のメソッド・関連・コールバックを1か所に書きます<Ref n={15} />。この章では、価格と税区分を持つのが Product だけなので、concern にしていません。たとえばギフトの包装料のように、税区分を持つ別のモデルが増え、そのモデルの税込みの価格も同じ規則で求めるなら、そのときに <code>price_with_tax</code> を concern に移します。DHH が concern をどう使っているかは<ChapterLink n={31} section="concern" />で扱いました。
           </p>
           <p>
-            Value Object（値オブジェクト）も知識を1か所にする方法です。金額を通貨とあわせて持ち、丸め方を引数で指定させる Money の基本は <ChapterLink n={33} section="value-objects" />、丸め方を含む実装は <ChapterLink n={46} section="money" /> で扱います。この章の店は円だけを扱い、計算も税率を掛けて丸めるだけなので、モジュールの関数で足りると判断しました。
+            Value Object（値そのものを表すクラス）も知識を1か所にする方法です。金額を通貨とあわせて持ち、丸め方を引数で指定させる Money の基本は <ChapterLink n={33} section="value-objects" />、丸め方を含む実装は <ChapterLink n={46} section="money" /> で扱います。この章の店は円だけを扱い、計算も税率を掛けて丸めるだけなので、モジュールの関数で足りると判断しました。
           </p>
           <h3>Rails でも残す重複</h3>
           <p>

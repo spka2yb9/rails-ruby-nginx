@@ -320,7 +320,7 @@ const chapter: Chapter = {
             </table>
           </div>
           <h3>モデルとヘルパーに書いた送料</h3>
-          <p>注文は orders テーブルに保存し、地域と会員ランクを <code>enum</code> で表しています。送料は Order のメソッドに配送方法ごとの case で書いています。</p>
+          <p>注文は orders テーブルに保存し、地域と会員ランクを <code>enum</code>（列の値を決まった選択肢に限定し、<code>mainland?</code> のような判定メソッドを作る Rails の機能）で表しています。送料は Order のメソッドに配送方法ごとの case で書いています。</p>
           <Code
             lang="ruby"
             title="app/models/order.rb（適用前）"
@@ -601,7 +601,7 @@ PaymentFee.for(Order.new(subtotal: 3000), "Kernel")            # => KeyError: ke
 `}
           />
           <p>
-            この章の配送方法は id・画面に出す名前・選べるかどうかの判断・送料の計算の4つを持つので、クラスにまとめます。どちらの書き方でも、戦略は Hash の一覧から、アプリが決めたキーで選びます。画面から送られた文字列を <code>constantize</code> でクラスに変えると、利用者が意図しないクラスを作らせることができるので、一覧にないキーは <code>KeyError</code> などで拒否します。
+            この章の配送方法は id・画面に出す名前・選べるかどうかの判断・送料の計算の4つを持つので、クラスにまとめます。どちらの書き方でも、戦略は Hash の一覧から、アプリが決めたキーで選びます。画面から送られた文字列を <code>constantize</code>（文字列をクラスに変える Rails のメソッド）でクラスに変えると、利用者が意図しないクラスを作らせることができるので、一覧にないキーは <code>KeyError</code> などで拒否します。
           </p>
           <h3>Policy：小さなルールを組み合わせる</h3>
           <p>
@@ -856,7 +856,7 @@ end
         <>
           <h3>Pundit とは</h3>
           <p>
-            <Term en="Pundit">Pundit</Term> は、Rails の認可を、モデルごとの普通の Ruby のクラス（ポリシー）にまとめる gem です。ポリシーは <code>initialize(user, record)</code> で利用者と対象を受け取り、<code>update?</code> のようにアクション名に <code>?</code> を付けたメソッドで、許可するかどうかを真偽値で返します<Ref n={6} />。<ChapterLink n={21} section="object-authorization" />では、利用者が渡した ID で他人の行を操作できる IDOR を防ぐために、関連から探す書き方と Pundit を紹介しました。この節では、画面と API で食い違っていた判断を1つのポリシーにまとめ、ルールの組み合わせと判断表に対応させます。
+            <Term en="Pundit">Pundit</Term> は、Rails の認可を、モデルごとの普通の Ruby のクラス（ポリシー）にまとめる gem です。ポリシーは <code>initialize(user, record)</code> で利用者と対象を受け取り、<code>update?</code> のようにアクション名に <code>?</code> を付けたメソッドで、許可するかどうかを真偽値で返します<Ref n={6} />。<ChapterLink n={21} section="object-authorization" />では、利用者が渡した ID で他人の行を操作できる IDOR（他人のデータを ID の指定だけで操作できてしまう脆弱性）を防ぐために、関連から探す書き方と Pundit を紹介しました。この節では、画面と API で食い違っていた判断を1つのポリシーにまとめ、ルールの組み合わせと判断表に対応させます。
           </p>
           <p>
             <code>bin/rails g pundit:install</code> を実行すると、app/policies/application_policy.rb が作られます。ApplicationPolicy は <code>user</code> と <code>record</code> を持ち、<code>index?</code>・<code>show?</code>・<code>update?</code> などがすべて false を返す基本のクラスです。<code>edit?</code> は <code>update?</code> を、<code>new?</code> は <code>create?</code> を呼びます。各モデルのポリシーはこれを継承し、許可する操作だけを上書きします。
@@ -1419,7 +1419,7 @@ Shipping.fee(order, false, true, false) # 呼ぶ側から、どの配送方法�
             </li>
             <li>Specification：条件を満たすかを判断するオブジェクトを組み合わせるパターンです<Ref n={5} />。ProductPolicy の小さなルールの組み合わせは、この考え方をメソッドと論理演算子で書いたものです。</li>
             <li>
-              継承によるポリモーフィズム：種類ごとにサブクラスを作り、メソッドを上書きする方法です。Rails の単一テーブル継承（STI）のように、種類そのものがデータのモデルである場合に使います。種類と計算方法を別々に選びたい場合は、Strategy の方が組み合わせやすくなります。
+              継承によるポリモーフィズム：種類ごとにサブクラスを作り、メソッドを上書きする方法です。Rails の単一テーブル継承（STI。1つのテーブルに複数のクラスの行を保存する仕組み）のように、種類そのものがデータのモデルである場合に使います。種類と計算方法を別々に選びたい場合は、Strategy の方が組み合わせやすくなります。
             </li>
           </ul>
           <h3>認可の gem との使い分け</h3>

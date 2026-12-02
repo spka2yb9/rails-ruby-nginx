@@ -516,7 +516,7 @@ true.class                    # => TrueClass
           />
           <p>
             呼べないメソッドを呼ぶと、Ruby は NoMethodError という<Term en="exception">例外</Term>を発生させます。例外は処理を続けられないことを知らせるオブジェクトで、種類ごとにクラスがあります。rescue で受け止めなければ、プログラムはその行で止まり、メッセージを表示します
-            <Ref n={16} />。「for an instance of Integer」は「Integer のオブジェクトに対して」という意味です（インスタンスは次の節で説明します）。
+            <Ref n={16} />。「for an instance of Integer」は「Integer のオブジェクトに対して」という意味です（インスタンスはクラスから作ったオブジェクトのことです。次の節で説明します）。
           </p>
           <p>メソッドの戻り値もオブジェクトなので、続けてメソッドを呼べます。</p>
           <Code
@@ -1210,7 +1210,7 @@ a.method(:title).owner           # => Article
           </Figure>
           <p>
             <code>a.title</code> を呼ぶと、Ruby は <code>a</code> のクラス <code>Article</code> から <code>title</code> を探し、見つかったメソッドを <code>a</code> に対して実行します。メソッド内の{' '}
-            メソッド内の <code>@title</code> は「いま対象になっているオブジェクトのインスタンス変数」なので、<code>a.title</code> と <code>b.title</code>{' '}
+            <code>@title</code> は「いま対象になっているオブジェクトのインスタンス変数」なので、<code>a.title</code> と <code>b.title</code>{' '}
             は同じメソッドで別の値を返します。インスタンス変数は代入時に作られ、クラス側で宣言する必要はありません。
           </p>
           <p>
@@ -1521,7 +1521,7 @@ r.method(:frozen?).owner  # => Kernel
             <code>ArticlesController.instance_method(:require_login).owner</code> で見つかるクラスを調べられます。
           </p>
           <p>
-            次の図は、<ChapterLink n={3} />で扱うモジュールの組み込み方で探索順がどう変わるかを示します。Base は Article の親クラス、Labels はモジュール（クラスに組み込むメソッドのまとまり）で、Article・Base・Labels の3つが同じ名前の label を定義しています。include したモジュールはクラスの直後、prepend したモジュールはクラスより前に探されます。extend はモジュールのメソッドをクラスメソッドとして加え、Article.label の探索はクラスメソッドの置かれる特異クラスから始まります。
+            <ChapterLink n={3} />で扱うモジュールの組み込み方によって、探索順は次のように変わります。Base は Article の親クラス、Labels はモジュール（クラスに組み込むメソッドのまとまり）で、Article・Base・Labels の3つが同じ名前の label を定義しています。include したモジュールはクラスの直後、prepend したモジュールはクラスより前に探されます。extend はモジュールのメソッドをクラスメソッドとして加え、Article.label の探索はクラスメソッドの置かれる特異クラスから始まります。
           </p>
         </>
       ),

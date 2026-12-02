@@ -789,7 +789,7 @@ end
           </p>
           <p>これらは理解のために SELECT を分解して実行し直した表示で、DB が実際に処理する順番や回数（実行計画）ではありません。次の制限があります。</p>
           <p>
-            表示上限は実行結果200行、段階表示40行、JOIN の対応30行です。グループ図は先頭200行から最大20グループ・各6行を抜き出しますが、COUNT などの集計値は DB が全件から計算します。段階表示は基本の SELECT が対象で、WITH（CTE）・UNION・ウィンドウ関数は最終結果だけを表示します（本文では使いません）。MySQL の文法で解析できない SQL も SQLite で実行され、結果は表示されます。
+            表示上限は実行結果200行、段階表示40行、JOIN の対応30行です。グループ図は先頭200行から最大20グループ・各6行を抜き出しますが、COUNT などの集計値は DB が全件から計算します。段階表示は基本の SELECT が対象で、WITH（CTE、共通テーブル式）・UNION・ウィンドウ関数は最終結果だけを表示します（本文では使いません）。MySQL の文法で解析できない SQL も SQLite で実行され、結果は表示されます。
           </p>
           <p>
             複数の SQL では最後の SELECT を全実行後の DB で可視化し、RANDOM() などは再実行で値が変わることがあります。SQL はブラウザーのメインスレッドで中断できず、大きな CROSS JOIN は画面を長く止めます。サンプル DB は同じページで共有し、本文と違うときは「サンプルDB初期化」で戻します。列と先頭30行は「Index と実行計画・Table / Schema の一覧」で確認できます（実行計画は
@@ -829,7 +829,7 @@ FROM users u INNER JOIN orders o ON u.id = o.user_id;
           </ul>
           <p>どの JOIN でも、結果の行は組み合わせの数だけできます。1人に注文が2件あれば、その人は結果に2行現れます。</p>
           <p>
-            図 18-1 のデータで、users の行ごとに ON の条件 <code>u.id = o.user_id</code> に合う orders の行を探すと、次の表になります。右の2列は、その users の行から作られる結果の行の数です。
+            図 18-1 のデータで、users の行ごとに ON の条件 <code>u.id = o.user_id</code> に合う orders の行を探すと、注文の数だけ結果の行ができます。
           </p>
           <p>
             Alice と Eve は注文2件で INNER・LEFT とも2行、Bob と Carol は1行、注文の無い Dave・Frank・Grace・Hana は INNER 0行・LEFT 1行（orders の列は NULL）です。合計は INNER 6行、LEFT 10行になります。
@@ -985,7 +985,7 @@ User.joins("CROSS JOIN departments").count
           <h3>注意点</h3>
           <ul>
             <li>
-              has_many を joins すると User のレコードが注文の数だけ重複します。<code>User.joins(:orders).count</code> は 6 で、<code>distinct</code> を付けると 4 です（Ref、下のコード）。IN や EXISTS でも重複を避けられます。
+              has_many を joins すると User のレコードが注文の数だけ重複します。<code>User.joins(:orders).count</code> は 6 で、<code>distinct</code> を付けると 4 です（下のコード）。IN や EXISTS でも重複を避けられます。
             </li>
             <li>LEFT JOIN の右側の表の条件を where に書くと、INNER JOIN と同じ結果になることがあります。相手の無い行も残すなら、条件を ON に入れます。</li>
             <li>JOIN の結果の順序は ORDER BY を書かない限り決まりません。</li>
@@ -1246,7 +1246,7 @@ MySQL 8.4.13：
 `}
           />
           <p>
-            SQLite は bare column の値をグループ内の任意の行から取ります<Ref n={1} />。MySQL 8.4 では sql_mode の <code>ONLY_FULL_GROUP_BY</code> が既定で有効で、集約しない列が GROUP BY の列から一意に決まるかを確かめます<Ref n={5} />。Department の例が通ったのは、<code>departments.id</code> が主キーで部署名も一意に決まるからです。
+            SQLite は bare column（集約関数で包まず GROUP BY にも無い列）の値をグループ内の任意の行から取ります<Ref n={1} />。MySQL 8.4 では sql_mode の <code>ONLY_FULL_GROUP_BY</code> が既定で有効で、集約しない列が GROUP BY の列から一意に決まるかを確かめます<Ref n={5} />。Department の例が通ったのは、<code>departments.id</code> が主キーで部署名も一意に決まるからです。
           </p>
           <p>ERROR 1055 が出たら、エラーに書かれた列（上の例では name）でグループから何を取り出したいかを決めて、SQL を直します。</p>
           <ul>

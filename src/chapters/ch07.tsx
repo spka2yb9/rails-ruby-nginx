@@ -699,7 +699,7 @@ report("initialize!（初期化）")
 `}
           />
           <p>
-            config/boot.rb では Bundler が使う gem を確かめ、config/application.rb では Rails 本体と Gemfile の gem を読み込みます（約1000個増える最大の段階）。<code>Rails.application.initialize!</code>{' '}
+            config/boot.rb では Bundler（gem とバージョンをそろえる仕組み）が、アプリケーションで使う gem を確かめ、config/application.rb では Rails 本体と Gemfile の gem を読み込みます（約1000個増える最大の段階）。<code>Rails.application.initialize!</code>{' '}
             は読み込んだ機能を設定に沿って使える状態にし、ログの出力先、ミドルウェアの並び、環境別設定、初期化ファイルをここで決めます（図 13-1）。この後 Puma が起動します。
           </p>
           <Figure n="13-1" title="起動から要求の受け付けまで" caption="上の2つの実行結果をもとにした図。秒と個数は開発環境での実測値。">
@@ -975,7 +975,7 @@ Rails.application.configure do
       body: (
         <>
           <p>
-            このように Puma を直接起動すると、Puma は設定ファイルを読んだ後に <code>config.ru</code> を評価（Ruby のコードとして実行）します（<ChapterLink n={6} />
+            <code>puma</code> コマンドで Puma を直接起動すると、Puma は設定ファイルを読んだ後に <code>config.ru</code> を評価（Ruby のコードとして実行）します（<ChapterLink n={6} />
             ）。そこから Rails のファイルが図 13-4 の順に読み込まれます。
           </p>
           <Figure n="13-4" title="起動時のファイルの読み込み順" caption="Rails 8.1.4.1 の rails new が生成するファイルに沿った順。1と9は Puma が評価する config.ru の中、8が初期化処理の本体。">
@@ -1050,7 +1050,7 @@ end
             は検索結果やコンパイル結果をキャッシュ（一度求めた結果を保存して使い回すこと）して起動を速くします。
           </p>
           <p>
-            application.rb は boot.rb の後に、ActiveRecord（DB を扱う）や ActionController（コントローラーを動かす）など、Rails を機能ごとに分けた gem を読み込みます（<ChapterLink n={1} section="gems" />
+            application.rb は boot.rb の後に、ActiveRecord（データベースを扱う）や ActionController（コントローラーを動かす）など、Rails を機能ごとに分けた gem を読み込みます（<ChapterLink n={1} section="gems" />
             ）。<code>require "rails/all"</code> は、ActiveRecord・ActiveStorage・ActionController・ActionView・ActionMailer・ActiveJob・ActionCable
             などの Railtie や Engine を定義するファイルを順に <code>require</code> します
             <Ref n={2} />。デモのアプリケーションはフレームワークの一部を外して作ったので（<ChapterLink n={1} section="versions" />
@@ -1762,7 +1762,7 @@ list.size # => 184
       body: (
         <>
           <p>
-            <code>ActiveSupport.on_load(:active_record) {'{ ... }'}</code> は、ActiveRecord::Base の読み込み後にブロックを実行する予約です。config/initializers や gem の導入手順でよく見ます。すべてのモデルにモジュールを include する例で、直接参照する書き方と比べます。
+            ActiveRecord::Base はモデルが継承するクラスです。<code>ActiveSupport.on_load(:active_record) {'{ ... }'}</code> は、ActiveRecord::Base の読み込み後にブロックを実行する予約です。config/initializers や gem の導入手順でよく見ます。すべてのモデルにモジュールを include する例で、直接参照する書き方と比べます。
           </p>
           <Code
             lang="ruby"

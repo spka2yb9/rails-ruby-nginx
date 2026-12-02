@@ -303,8 +303,8 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            ログインでは、入力されたパスワードが登録時と一致するかを確かめます。登録時はパスワードを計算にかけたハッシュ値を保存し、ログイン時は入力から同じ手順で計算して照合します。Rails の <code>has_secure_password</code> は bcrypt を使い、照合に必要な情報を <code>password_digest</code> 列に保存します
-            <Ref n={3} />。bcrypt は計算に時間がかかるようコストを決められ、利用者ごとに異なるソルトを混ぜます。
+            ログインでは、入力されたパスワードが登録時と一致するかを確かめます。登録時はパスワードを一方向の計算にかけたハッシュ値（元の値に戻せない計算結果）を保存し、ログイン時は入力から同じ手順で計算して照合します。Rails の <code>has_secure_password</code> は bcrypt を使い、照合に必要な情報を <code>password_digest</code> 列に保存します
+            <Ref n={3} />。bcrypt は計算に時間がかかるようコストを決められ、利用者ごとに異なるソルト（パスワードごとに変えるランダムな値）を混ぜます。
           </p>
           <Code
             lang="ruby"
@@ -510,7 +510,7 @@ DELETE /session 303 http://localhost:3000/session/new
             ログイン前に <code>/drafts/1</code> を開くと、<code>request_authentication</code> が URL をセッションに記録してログイン画面へ移動し、成功後に <code>/drafts/1</code> へ戻しました。sessions 表には <code>[2, 2, "127.0.0.1", "curl/8.14.1"]</code>（id・user_id・ip_address・user_agent）の行ができました。この表で「ログイン中の端末」を並べ、端末ごとにログアウトさせられます。
           </p>
           <p>
-            <code>session_id</code> の Cookie は <code>--</code> の前後で、前半を Base64 で読むと <code>{'{"_rails":{"message":"Mg==","exp":"2046-11-27T12:31:17.531Z","pur":"cookie.session_id"}}'}</code> で、<code>Mg==</code> は Session の id "2" です。値は暗号化されておらず誰でも読めますが、後半は <code>secret_key_base</code> による署名で、書き換えると <code>cookies.signed[:session_id]</code> は nil になります。<code>permanent</code> により有効期限は20年後です。
+            <code>session_id</code> の Cookie は <code>--</code> の前後で、前半を Base64 で読むと <code>{'{"_rails":{"message":"Mg==","exp":"2046-11-27T12:31:17.531Z","pur":"cookie.session_id"}}'}</code> で、<code>Mg==</code> は Session の id "2" です。値は暗号化されておらず誰でも読めますが、後半は <code>secret_key_base</code>（アプリの署名に使う秘密の値）による署名で、書き換えると <code>cookies.signed[:session_id]</code> は nil になります。<code>permanent</code> により有効期限は20年後です。
           </p>
           <p>
             ログアウトでは <code>terminate_session</code> が sessions の行を削除するため、古い Cookie の署名が正しくても対応する行がなく、利用者を確認できません。このデモではログイン画面へ移動しました。
@@ -560,7 +560,7 @@ Try again later.
             <Ref n={6} />。
           </p>
           <p>
-            件数はキャッシュストアに記録します。開発環境の <code>:memory_store</code> はプロセスごとなので、Puma のワーカーが複数あると件数が分かれます。本番で全ワーカーが同じ上限を使うには Solid Cache や Redis など共有できる保存先を選び、<code>rate_limit</code> の <code>store:</code> で制限専用の保存先も渡せます
+            件数はキャッシュストア（一時的な値を保存しておく場所）に記録します。開発環境の <code>:memory_store</code> はプロセスごとなので、Puma のワーカーが複数あると件数が分かれます。本番で全ワーカーが同じ上限を使うには Solid Cache や Redis など共有できる保存先を選び、<code>rate_limit</code> の <code>store:</code> で制限専用の保存先も渡せます
             <Ref n={6} />。
           </p>
           <p>
@@ -579,7 +579,7 @@ Try again later.
             <Ref n={5} />。HTTPS で送り、URL のクエリやログに記録しません。
           </p>
           <p>
-            このアプリは十分に長いランダムなトークンを一度だけ渡し、<code>api_tokens</code> 表には SHA-256 のダイジェストだけを保存します。ランダム値は候補を絞りにくいので bcrypt は不要で、要求時は同じ計算をして索引で一致行を探します。
+            このアプリは十分に長いランダムなトークンを一度だけ渡し、<code>api_tokens</code> 表には SHA-256 のダイジェスト（一方向のハッシュ値）だけを保存します。ランダム値は候補を絞りにくいので bcrypt は不要で、要求時は同じ計算をして索引で一致行を探します。
           </p>
           <Code
             lang="ruby"
@@ -695,7 +695,7 @@ travel(16.minutes) { User.find_by_token_for(:email_confirmation, t) }  # => nil�
       body: (
         <>
           <p>
-            複数のサービスが同じトークンを受け付ける構成では、各サービスが署名と内容を確認できます。JWT（JSON Web Token）はヘッダー・ペイロード・署名を <code>.</code> でつないだ形式で、ペイロードに利用者番号・権限・期限などを入れます。受け取る側は署名に加えて発行者・宛先・有効期限を確認し、発行元 DB の検索を減らせます。構造と失効は <ChapterLink n={21} section="mfa-and-federation" />でも扱い、ここでは jwt gem 3.3.1 の検証結果を比べます
+            複数のサービスが同じトークンを受け付ける構成では、各サービスが署名と内容を確認できます。JWT（JSON Web Token）はヘッダー・ペイロード・署名を <code>.</code> でつないだ形式で、ペイロードに利用者番号・権限・期限などを入れます。署名はヘッダーとペイロード、鍵から作る値で、内容が書き換えられていないかを確かめられます。受け取る側は署名に加えて発行者・宛先・有効期限を確認し、発行元 DB の検索を減らせます。構造と失効は <ChapterLink n={21} section="mfa-and-federation" />でも扱い、ここでは jwt gem 3.3.1 の検証結果を比べます
             <Ref n={14} />。
           </p>
           <Code

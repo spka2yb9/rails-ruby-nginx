@@ -473,7 +473,7 @@ $ curl -sk -o /dev/null -w '%{http_code} %{size_download} bytes %{time_total}s\\
             <li>Rails 8.1.4.1・MySQL 8.4（ログを debug にして SQL と描画の行も出す）</li>
           </ul>
           <p>
-            try_files と proxy_pass の意味は、次の節のログを読むときに確認します。<Ref n={10} />
+            try_files はファイルの有無を順に確かめて転送先を決める設定です。proxy_pass は転送先を指定する設定です（<ChapterLink n={24} section="location" />）。次の節のログを読むときに、実際の動きを確認します。<Ref n={10} />
           </p>
           <p>
             記事のページは記事を読み、最新コメント2件をパーシャルで描画します。ブラウザーは HTML の後でアセットを取得し、更新通知のため Action Cable に接続します。段階は図 44-2 のとおりです。
@@ -706,7 +706,7 @@ activerecord/lib/active_record/connection_adapters/abstract/query_cache.rb:275:i
 `}
           />
           <p>
-            <code>Article.find(1)</code> は、検索条件の形を再利用する <code>StatementCache</code> を通ります。<code>find(2)</code> でも「記事を ID で1件探す」形は同じです。Active Record は Arel の構造を初回に用意し、次から ID を差し替えます。<Ref n={12} />この経路はコメント取得の <code>Relation#load</code> と <code>exec_queries</code> を通りませんが、どちらも最後は <code>select_all</code> に届きます（<ChapterLink n={12} section="finders" />）。
+            <code>Article.find(1)</code> は、検索条件の形を再利用する <code>StatementCache</code> を通ります。<code>find(2)</code> でも「記事を ID で1件探す」形は同じです。Active Record は Arel（SQL を組み立てる部品）の構造を初回に用意し、次から ID を差し替えます。<Ref n={12} />この経路はコメント取得の <code>Relation#load</code> と <code>exec_queries</code> を通りませんが、どちらも最後は <code>select_all</code> に届きます（<ChapterLink n={12} section="finders" />）。
           </p>
           <p>
             Rails の <code>Completed</code> の 5ms は、Instrumentation の <code>process_action</code> が測った時間です。図 44-3 でその段より上にあるルート照合などは <code>urt</code> に入り、<code>Completed</code> には含まれません。
@@ -754,7 +754,7 @@ X-Served-By: lb                                           ← デモのロード
       title: 'コメントの POST とバックグラウンドジョブ',
       body: (
         <>
-          <p>次に、フォームから記事1へコメントを投稿します。<code>POST /articles/1/comments</code> も Nginx と Puma を経て Rails に届きます。コントローラーは CSRF トークンと投稿権限を確認し、Strong Parameters で保存する項目を選びます（<ChapterLink n={10} section="params" />、<ChapterLink n={21} section="csrf" />）。</p>
+          <p>次に、フォームから記事1へコメントを投稿します。<code>POST /articles/1/comments</code> も Nginx と Puma を経て Rails に届きます。コントローラーは CSRF トークンと投稿権限を確認し、Strong Parameters（送信された値のうち保存してよい項目だけを選ぶ仕組み）で保存する項目を選びます（<ChapterLink n={10} section="params" />、<ChapterLink n={21} section="csrf" />）。</p>
           <ol>
             <li>コントローラーが関連を通じてコメントを保存します。Active Record は接続を借り、MySQL に INSERT を送り、トランザクションを確定します。入力が不正なら 422 の応答にエラー付きのフォームを返します。</li>
             <li>メールで知らせる場合は、保存を確定した後に送信ジョブをキューへ登録し、別のワーカーが取り出して送ります（<ChapterLink n={18} />）。通知の登録を失えない場合は、コメントの保存と一緒に送信用の記録を同じトランザクションで保存します（<ChapterLink n={53} />）。</li>

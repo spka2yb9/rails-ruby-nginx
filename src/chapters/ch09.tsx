@@ -546,7 +546,7 @@ $ curl -s -v -o /dev/null 'http://127.0.0.1:3300/articles/1?preview=true'
           </p>
           <p>
             Rails のアプリケーションは要求を受け取ると、メソッドとパスの組み合わせから、どのコントローラーのどのアクションで処理するかを決めます。この仕組みを<Term en="routing">ルーティング</Term>
-            と呼びます。コントローラーは要求を処理するクラス（ArticlesController など）で、アクションはそのクラスの public メソッド（show など）です。コントローラーの中で何をするかは
+            と呼びます。コントローラーは要求を処理するクラス（ArticlesController など）で、アクションはそのクラスの public メソッド（クラスの外から呼べるメソッド。show など）です。コントローラーの中で何をするかは
             <ChapterLink n={10} />で扱います。
           </p>
           <p>
@@ -678,8 +678,8 @@ get "articles/:id" => "articles#show", as: :article
 `}
           />
           <p>
-            2つの書き方が同じルートを作ることは、次のように確かめました。2行を別の RouteSet（ルートの一覧を持つ Rails のオブジェクト）に登録し、両方のルートを <code>bin/rails routes</code>{' '}
-            と同じ形式で表示すると、表示が一致しました。
+            2つの書き方が同じルートを作ることは、2行を別の RouteSet（ルートの一覧を持つ Rails のオブジェクト）に登録し、両方のルートを <code>bin/rails routes</code>{' '}
+            と同じ形式で表示して確かめました。結果は一致しました。
           </p>
           <p>
             <code>resources</code> のブロックの中に <code>resources</code> を書くと、ルートが入れ子になります。コメントは記事に属します。コメントを作るときは、どの記事へのコメントかが分からなければならないので、パスの前に記事のパスが付き、記事の id がパスに入ります。
@@ -1317,7 +1317,7 @@ end
             </li>
           </ul>
           <p>
-            <code>recognize</code> は、<code>filter_routes</code> で状態遷移表から通常ルートの候補を取り、<code>custom_routes</code> を <code>match?</code> で加え、<code>matches?</code> で HTTP メソッドと constraints を確かめ（HEAD は GET のルートでも探す）、precedence の小さい順に並べます
+            <code>recognize</code> は、<code>filter_routes</code> で状態遷移表から通常ルートの候補を取ります。次に <code>custom_routes</code> を <code>match?</code> で加え、<code>matches?</code> で HTTP メソッドと constraints を確かめます（HEAD は GET のルートでも探します）。最後に precedence の小さい順に並べます
             <Ref n={4} />。
           </p>
           <p>
@@ -1620,7 +1620,7 @@ Rails.application.routes.named_routes.path_helpers_module.instance_method(:artic
 `}
           />
           <p>
-            <code>to:</code> は routes.rb の <code>to:</code> の値、<code>respond_to?(:action)</code> は action メソッドを持つかの確認です。コントローラーのクラスそのものを渡した場合は <code>StaticDispatcher</code>（渡されたクラスを使う Dispatcher のサブクラス。69〜77 行目）、lambda などの Rack アプリを渡した場合は <code>Constraints::CALL</code>（内側の <code>call(env)</code> を呼ぶ）、通常の <code>"articles#show"</code> に constraints を付けた場合は <code>Constraints::SERVE</code>（内側の <code>serve(req)</code> を呼ぶ）、それ以外は Dispatcher をそのまま使います。
+            <code>to:</code> は routes.rb の <code>to:</code> の値、<code>respond_to?(:action)</code> は action メソッドを持つかの確認です。コントローラーのクラスそのものを渡した場合は <code>StaticDispatcher</code>（渡されたクラスを使う Dispatcher のサブクラス。69〜77 行目）を使います。lambda などの Rack アプリを渡した場合は <code>Constraints::CALL</code> になり、内側の <code>call(env)</code> を呼びます。通常の <code>"articles#show"</code> に constraints を付けた場合は <code>Constraints::SERVE</code> になり、内側の <code>serve(req)</code> を呼びます。それ以外は Dispatcher をそのまま使います。
           </p>
           <p>
             <code>to:</code> に <code>call</code> を持つオブジェクト（Rack アプリ）を渡すと、そのオブジェクトの <code>call</code> を呼ぶ Constraints になります。<code>blocks</code>{' '}

@@ -885,10 +885,10 @@ const chapter: Chapter = {
       title: "カーネル・ユーザー空間・プロセス",
       body: (
         <>
-          <p>本番で <code>bundle exec puma</code> を実行すると、Linux が Ruby を読み込んで動かします。Puma が要求を受け、ログを書き、DB に問い合わせる処理も Linux を経由します。Permission denied や Too many open files、終了コード 137 の原因を絞るには、Linux の仕組みが役立ちます。</p>
+          <p>本番で <code>bundle exec puma</code> を実行すると、Linux が Ruby を読み込んで動かします。Puma（Rack アプリに HTTP の要求を渡すアプリケーションサーバー）が要求を受け、ログを書き、DB に問い合わせる処理も Linux を経由します。Permission denied や Too many open files、終了コード 137 の原因を絞るには、Linux の仕組みが役立ちます。</p>
           <p>この章では Rails の代わりに小さな Rack アプリを Puma で動かします。Rack アプリは要求の情報を受け取り、ステータス・ヘッダー・本文を返す Ruby プログラムで、Rails も Puma からはこの形で呼ばれます。動かしながら、Linux が Puma に CPU・メモリー・ファイル・ソケットをどう与えるかを、<code>/proc</code> と strace で観察します。</p>
-          <p>検証には Docker のコンテナ（Debian 13、Ruby 4.0.9、Puma 8.0.2）を使いました。ホストは WSL2 の Linux 5.15 で、CPU は 4 個、Docker Engine は 20.10.17 です。PID などの番号や時刻は、実行するたびに変わります。</p>
-          <p>プログラムを実行すると、OS が実行に必要な状態を用意します。実行中のプログラムと、その状態（仮想アドレス空間、開いているファイル、ユーザー ID、カレントディレクトリなど）をまとめた単位を<Term en="process">プロセス</Term>と呼びます。同じ ruby を2回起動すれば2プロセスになり、OS は PID で区別します。</p>
+          <p>検証には Docker（アプリをコンテナとして動かすツール）のコンテナ（Debian 13、Ruby 4.0.9、Puma 8.0.2）を使いました。ホストは WSL2（Windows 上で Linux を動かす仕組み）の Linux 5.15 で、CPU は 4 個、Docker Engine は 20.10.17 です。PID などの番号や時刻は、実行するたびに変わります。</p>
+          <p>プログラムを実行すると、OS が実行に必要な状態を用意します。実行中のプログラムと、その状態をまとめた単位を<Term en="process">プロセス</Term>と呼びます。状態には、仮想アドレス空間（プロセスが使うメモリーの番地の範囲）、開いているファイル、ユーザー ID、カレントディレクトリなどがあります。同じ ruby を2回起動すれば2プロセスになり、OS は PID で区別します。</p>
           <p>次の config.ru のアプリを Puma で起動し、そのプロセスの状態を ps と <code>/proc</code> で読みました。</p>
           <Code lang="ruby" title="config.ru（記事の一覧の代わりに文字列を返す Rack アプリ）" code={String.raw`
 run ->(env) {
@@ -977,7 +977,7 @@ run ->(env) {
           <Figure n={figure(3)} title="スレッドと fork で共有するもの" caption="clone に渡す指定の違いを、共有するものと別々に持つものに分けて示した図です。fork の子の PID は上の strace の値です。">
             <ShareFigure />
           </Figure>
-          <p>共有範囲が違うので問題の起き方も違います。同じプロセスのスレッドは同じ Ruby オブジェクトを読み書きするため、Puma の3本が同じハッシュを更新すると順序で結果が変わります（<ChapterLink n={23} section="thread-safety" />）。Ruby は GVL で Ruby コードを同時実行できるスレッドを1本に限るので、DB 待ちの間は他が動いても、計算処理はスレッドを増やしても並行には進みません（<ChapterLink n={98} section="gvl" />）。プロセスはメモリーを共有しないため、1ワーカーが異常終了しても他は動きますが、Rails を読み込んだメモリーをワーカーごとに持ちます。次の節で fork 後の共有量を測ります。</p>
+          <p>共有範囲が違うので問題の起き方も違います。同じプロセスのスレッドは同じ Ruby オブジェクトを読み書きするため、Puma の3本が同じハッシュを更新すると順序で結果が変わります（<ChapterLink n={23} section="thread-safety" />）。Ruby は GVL（Global VM Lock。Ruby コードを同時に実行できるスレッドを1本に限る仕組み）を持つので、DB 待ちの間は他が動いても、計算処理はスレッドを増やしても並行には進みません（<ChapterLink n={98} section="gvl" />）。プロセスはメモリーを共有しないため、1ワーカーが異常終了しても他は動きますが、Rails を読み込んだメモリーをワーカーごとに持ちます。次の節で fork 後の共有量を測ります。</p>
         </>
       ),
     },
@@ -987,7 +987,7 @@ run ->(env) {
       body: (
         <>
           <p>fork の直後、子は親と同じ内容のメモリーで始まります。Rails を読み込んだプロセスを毎回全部複製すると時間もメモリーもかかるため、カーネルは fork 時には複製せず、親か子が書き込んだ部分だけを後から複製します。これが<Term en="copy-on-write">コピーオンライト</Term>です <Ref n={9} />。</p>
-          <p>複製はページ（メモリー管理の単位。この環境では <code>getconf PAGESIZE</code> で 4,096 バイト）ごとです。仮想アドレスはページ表で物理ページに対応づけられ、fork 直後は親子のページ表が同じ物理ページを指して書き込み禁止になります。どちらかが書き込むと CPU が止めてカーネルに移り、これを<Term en="page fault">ページフォルト</Term>と呼びます。カーネルはそのページだけ複製して書き込みを続けさせます（図 {figure(4)}）<Ref n={2} />。</p>
+          <p>複製はページ（メモリー管理の単位。この環境では <code>getconf PAGESIZE</code> で 4,096 バイト）ごとです。カーネルは仮想アドレスと物理ページの対応をページ表に記録し、fork 直後は親子のページ表が同じ物理ページを指して書き込み禁止になります。どちらかが書き込むと CPU が止めてカーネルに移り、これを<Term en="page fault">ページフォルト</Term>と呼びます。カーネルはそのページだけ複製して書き込みを続けさせます（図 {figure(4)}）<Ref n={2} />。</p>
           <Figure n={figure(4)} title="コピーオンライトで1つのページを複製する" caption="2つのページだけに注目した模式図です。実際のページ表は多段の表で、カーネルは書き込み禁止の印を使って複製の時点を決めます。破線の矢印は書き込みを禁止した参照、実線は書き込みできる参照を表します。">
             <CowFigure />
           </Figure>
@@ -1058,7 +1058,7 @@ run ->(env) {
           <Figure n={figure(7)} title="パーミッションの読み方" caption="ls -l や stat の1列目の読み方を示した図です。root は通常この判定を受けません。ACL などの追加の仕組みを使う場合は判定が変わります。">
             <PermFigure />
           </Figure>
-          <p>Rails のファイルを root で配置し、Puma を app ユーザーで動かす構成を想定して、ログに追記できるかを試しました。Ruby がファイルを開くときに、カーネルがこの判定を行います。</p>
+          <p>Rails のファイルを root で配置し、Puma を app ユーザーで動かす構成を想定して、ログに追記できるかを試しました。Ruby がファイルを開くときに、カーネルがこの判定をします。</p>
           <Code lang="bash" title="app ユーザーの Ruby からログに追記する（Debian 13）" code={permOut} />
           <p>production.log の所有者は root で、パーミッションは rw-r--r-- です。app は所有者でもグループでもないので、その他の r-- が使われ、追記のための open が Errno::EACCES で失敗しました。所有者を app に変えると成功しました。最後の例では、ファイル自体は app が所有していますが、親のディレクトリ <code>/srv/shop/log</code> からその他の x を外したため、パスをたどれずに同じエラーになりました。ディレクトリの x は中の名前を使ってファイルに到達するための許可です <Ref n={19} />。</p>
           <p>strace で見ると、この失敗はカーネルが openat に -1 EACCES を返したものです。Ruby の Errno::EACCES はこのエラー番号を例外にしたものです。</p>
@@ -1102,6 +1102,7 @@ run ->(env) {
         <>
           <p><Term en="signal">シグナル</Term>は、カーネルがプロセスに送る短い通知です。たとえばデプロイで古い Puma を止めるとき、systemd や ECS（AWS でコンテナを動かすサービス）は、まず SIGTERM というシグナルを送って終了を依頼します。シグナルは kill コマンド（kill システムコール）で送るほか、端末で Ctrl-C を押したとき（SIGINT）や子プロセスが終了したとき（SIGCHLD）にもカーネルが送ります。fork の strace の最後にあった <code>--- SIGCHLD ---</code> の行は、子が終了したことを親に知らせたシグナルです。</p>
           <p>シグナルを受けたプロセスは種類ごとに決まった既定の動作（終了、無視、停止など）をします。プログラムはほとんどのシグナルについて、既定の動作の代わりに自分の処理を登録できます。SIGKILL と SIGSTOP だけは処理を登録できず、無視もできません <Ref n={17} />。</p>
+          <p>停止の依頼では、SIGTERM を送ってから SIGKILL を送るまでに待つ時間を猶予時間と呼びます。</p>
           <div className="table-wrap">
             <table>
               <caption>Rails の運用でよく見るシグナル（番号は x86 の Linux）</caption>

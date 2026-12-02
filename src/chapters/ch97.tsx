@@ -317,7 +317,7 @@ const chapter: Chapter = {
   prerequisites: [95, 2, 4],
   sections: [
     { id: 'iseq', title: 'ソースコードを命令列に変える', body: <>
-      <p><code>ruby app.rb</code> と打つと Ruby の処理系が起動し、ファイルを読みます。JRuby や TruffleRuby もありますが、rails new のアプリを普通に動かすのは C で書かれた <Term en="CRuby">CRuby</Term> です。この章では CRuby 4.0.9 を扱います。</p>
+      <p>Rails アプリを動かす CRuby が、ソースコードをどのように実行し、メモリーをどこに置くかを、実際の命令列と計測で確かめます。<code>ruby app.rb</code> と打つと Ruby の処理系が起動し、ファイルを読みます。JRuby や TruffleRuby もありますが、rails new のアプリを普通に動かすのは C で書かれた <Term en="CRuby">CRuby</Term> です。この章では CRuby 4.0.9 を扱います。</p>
       <p>ソースは人が読む文字列なので、CRuby は読み込み時に1回だけ実行しやすい形へ作り変えます。実行のたびに文法を読み直さずに済むからです。</p>
       <p>CRuby はプログラムを次の3段階で実行します（図 {figureNumber(97, 1)}）。<Ref n={1} /></p>
       <ol>
@@ -654,7 +654,7 @@ p GC.stat.slice(:old_objects, :old_objects_limit, :heap_live_slots, :heap_free_s
 {old_objects: 525289, old_objects_limit: 893500, heap_live_slots: 1108715, heap_free_slots: 58024, time: 399, marking_time: 254, sweeping_time: 145}`} />
       <p>どちらも約200万個を割り当てました（式展開の結果と <code>i</code> の文字列で1回に2個）。短命な場合は GC 308回がすべて minor GC で、使用中のスロットはほとんど増えません。残し続ける場合は GC 22回のうち major GC が5回起き、古い世代が約50万個増えました。若いオブジェクトが多いほど minor GC が増え、古い世代が増えると major GC が起きます。major GC は、古い世代が上限を超えたときや、スイープしても空きが足りないときにも起きます。<code>old_objects_limit</code> は次の GC を major にする上限です。</p>
       <h3>書き込みバリア</h3>
-      <p>これを防ぐのが<Term en="write barrier">書き込みバリア</Term>です。minor GC が古いオブジェクトの中を調べないと、後から入れた若い文字列を見落とし、まだ使えるのに回収してしまいます。C で書かれた配列やハッシュの更新処理は、参照を書き込むときに <code>RB_OBJ_WRITE</code> などで GC に知らせます。古いオブジェクトが若いオブジェクトを参照したら、その古いオブジェクトを「覚えておく集合」（remembered set）に入れ、minor GC はそこからもたどります。<Ref n={4} /></p>
+      <p>古いオブジェクトが若いオブジェクトを参照したときに、minor GC が見落とさないようにする仕組みが<Term en="write barrier">書き込みバリア</Term>です。minor GC が古いオブジェクトの中を調べないと、後から入れた若い文字列を見落とし、まだ使えるのに回収してしまいます。C で書かれた配列やハッシュの更新処理は、参照を書き込むときに <code>RB_OBJ_WRITE</code> などで GC に知らせます。古いオブジェクトが若いオブジェクトを参照したら、その古いオブジェクトを「覚えておく集合」（remembered set）に入れ、minor GC はそこからもたどります。<Ref n={4} /></p>
       <Code lang="text" title="gc/default/default.c（6031〜6052行目から抜粋）" href={`${RB}/gc/default/default.c#L6031-L6052`} code={`gc_writebarrier_generational(VALUE a, VALUE b, rb_objspace_t *objspace)
 {
     /* mark \`a' and remember (default behavior) */
@@ -811,7 +811,7 @@ puts ObjectSpace.dump(kept.first[:title])`} />
 {TOTAL: 32021, FREE: 8501, T_OBJECT: 247, T_STRING: 13786, T_ARRAY: 1491, T_HASH: 116}
 {"address":"0x7fa8e85e9dc0", "type":"STRING", "shape_id":0, "slot_size":40, "class":"0x7fa8ea4cec40", "embedded":true, "bytesize":9, "value":"Article 0", "encoding":"UTF-8", "coderange":"unknown", "file":"diag3.rb", "line":3, "method":"build_rows", "generation":3, "memsize":40, "flags":{"wb_protected":true, "age":2}}`} />
       <p>GC 後も残る文字列のうち、このファイルで作ったものは3行目の3個でした。<code>ObjectSpace.count_objects</code> は種類ごとのスロット数、<code>ObjectSpace.dump</code> は1個の詳細を JSON で返します。<code>slot_size</code>、<code>embedded</code>、<code>age</code> はスロットの大きさ、埋め込み、世代に対応します。<code>dump_all</code> はヒープ全体を書き出しますが、大きなプロセスでは時間とディスクを使うので検証環境で試します。</p>
-      <p>Rails で測るときは、起動直後ではなく同じ要求を何度か送った後の値を比べます。最初の数回はクラス読み込みやキャッシュ作成で値が動くためです。要求ごとに <code>GC.start</code> を呼ぶと GC 時間が応答時間に入るので、応答時間の計測と保持の調査は分けます。プロファイラーは <ChapterLink n={112} />で扱います。</p>
+      <p>Rails で測るときは、起動直後ではなく同じ要求を何度か送った後の値を比べます。最初の数回はクラス読み込みやキャッシュ作成で値が動くためです。要求ごとに <code>GC.start</code> を呼ぶと GC 時間が応答時間に入るので、応答時間の計測と保持の調査は分けます。プログラムのどこに時間がかかっているかを調べるプロファイラーは <ChapterLink n={112} />で扱います。</p>
     </> },
     { id: 'process-memory', title: 'Rails のプロセスでメモリーが増える理由', body: <>
       <p>RSS は、プロセスが使うメモリーのうち物理メモリー（RAM）に載っている量です。Puma のワーカー1つが1プロセスです。RSS は OS が物理メモリーを割り当てた量で、Ruby のヒープ使用量とは一致しません。PSS は共有メモリーを共有プロセス数で按分した値です。ここまでの <code>GC.stat</code> は Ruby のヒープ内だけを数えており、RSS には次のものも入ります。</p>

@@ -348,7 +348,7 @@ ENV['TZ']=UTC  config.time_zone=Tokyo
 `}
           />
           <p>
-            日本時間の10時に変えると666円でしたが、同じ日の8時に変えると733円を請求しました。<code>Date.today</code> はプロセスのタイムゾーン（ここでは UTC）の今日を返すので、日本時間の0時から9時の前までは前日の日付になり、残りの日数が1日多く数えられたためです。12月2日に変えた場合は、期間を過ぎているのに計算を続け、-67円を決済に送りました。月の初めに次の請求期間へ進める処理が遅れていると、この状態が起きます。
+            日本時間の10時に変えると666円でしたが、同じ日の8時に変えると733円を請求しました。<code>Date.today</code> はプロセスのタイムゾーン（ここでは UTC）の今日を返すので、日本時間の0時から8時59分までは前日の日付になり、残りの日数が1日多く数えられたためです。12月2日に変えた場合は、期間を過ぎているのに計算を続け、-67円を決済に送りました。月の初めに次の請求期間へ進める処理が遅れていると、この状態が起きます。
           </p>
           <h3>テストを書く</h3>
           <p>日割りの額を確かめるテストを、このメソッドに対して書くと次のようになります。</p>
@@ -552,7 +552,7 @@ spec/
 `}
           />
           <p>
-            コアは Active Record を継承しない普通の Ruby のモジュール（PORO：Plain Old Ruby Object）として app/models に置きます。app/models は DB のテーブルを持つクラスだけの場所ではなく、業務の概念を表すクラスを置く場所として扱います（<ChapterLink n={33} section="domain-application-service" />）。
+            コアは Active Record を継承しない普通の Ruby のモジュールとして app/models に置きます。フレームワークに依存しない普通のクラスやモジュールを PORO（Plain Old Ruby Object）と呼びます。app/models は DB のテーブルを持つクラスだけの場所ではなく、業務の概念を表すクラスを置く場所として扱います（<ChapterLink n={33} section="domain-application-service" />）。
           </p>
           <h3>コア：判断を Data で返す</h3>
           <Code
@@ -747,7 +747,7 @@ end
           </Callout>
           <Callout kind="note" title="FCIS が解決しないこと">
             <p>
-              シェルは、契約を読み込んでから書き込むまでの間に、別のリクエストが同じ契約を変えることを防ぎません。プランの変更が同時に起きうるなら、読み込みの前に <code>subscription.lock!</code> で行をロックするか（<ChapterLink n={15} section="pessimistic" />）、<code>lock_version</code> の列で書き込みの時点に検出します（<ChapterLink n={49} section="idea" />）。また、このシェルは保存をコミットした後で決済を呼ぶので、決済が失敗するとプランは変わったまま請求だけが残ります。外部の決済と保存の順序、結果が不明なときの扱いは<ChapterLink n={34} section="external-boundaries" />で扱いました。どちらも2つの副作用の間の問題なので、コアの書き方では解決しません。
+              シェルは、契約を読み込んでから書き込むまでの間に、別のリクエストが同じ契約を変えることを防ぎません。プランの変更が同時に起きうるなら、読み込みの前に <code>subscription.lock!</code> で行をロックするか（<ChapterLink n={15} section="pessimistic" />）、<code>lock_version</code> の列で書き込みの時点に検出します（<ChapterLink n={49} section="idea" />）。また、このシェルは保存をコミットした後で決済を呼ぶので、決済が失敗するとプランは変わったまま、charges の行だけが残ります。外部の決済と保存の順序、結果が不明なときの扱いは<ChapterLink n={34} section="external-boundaries" />で扱いました。どちらも2つの副作用の間の問題なので、コアの書き方では解決しません。
             </p>
           </Callout>
           <h3>直していく順序</h3>

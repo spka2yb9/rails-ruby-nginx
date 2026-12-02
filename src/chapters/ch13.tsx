@@ -609,7 +609,7 @@ Article.joins(:comments).where(id: [5, 6, 7]).pluck("articles.id", "comments.id"
 `}
           />
           <p>
-            コードには ON の条件を書いていませんが、SQL には <code>ON `comments`.`article_id` = `articles`.`id`</code> が入りました。外部キーの article_id は名前の規約で決まり、<code>has_many :comments</code> なら Article に _id を付けた名前です。記事5はコメントの数だけ3回現れ、コメントの無い記事7は結果に出ません。相手の無い行も残す LEFT OUTER JOIN は <code>left_outer_joins(:comments)</code>{' '}
+            コードには ON の条件を書いていませんが、SQL には <code>ON `comments`.`article_id` = `articles`.`id`</code> が入りました。外部キーの列名は名前の規約で決まり、<code>has_many :comments</code> の相手である Comment が持つ列は、宣言した側のモデル Article の名前を小文字にした article に _id を付けた article_id です。記事5はコメントの数だけ3回現れ、コメントの無い記事7は結果に出ません。相手の無い行も残す LEFT OUTER JOIN は <code>left_outer_joins(:comments)</code>{' '}
             で作り、ON の条件は同じです。
           </p>
 
@@ -795,7 +795,10 @@ author.destroy
           <p>
             この節のクラス名はアプリのコードには書かず、調査のとき目にします。コンソールで <code>article.comments.class</code> を調べると CollectionProxy
             を含む名前が返り、関連の読み込み中の例外ではバックトレース（例外が起きるまでに呼ばれたメソッドの一覧）に <code>associations/association.rb</code>{' '}
-            の行が並びます。関連の定義を表す<Term en="reflection">リフレクション</Term>、レコードごとの読み込み状態を表す Association、has_many の <code>a.comments</code> が返す CollectionProxy の3種類が関わります（a は記事のレコード）。
+            の行が並びます。
+          </p>
+          <p>
+            関連の定義を表す<Term en="reflection">リフレクション</Term>、レコードごとの読み込み状態を表す Association、has_many の <code>a.comments</code> が返す CollectionProxy の3種類が関わります（a は記事のレコード）。
           </p>
           <p>
             リフレクションは関連の定義（関連名、相手のモデル、外部キーの列名）を持ち、モデルのクラスに関連1つにつき1つ作られます。Association は1件のレコードの関連の状態（持ち主、読み込んだ相手、読み込み済みかどうか）を持ち、レコード1件につき1つ、初めて使うときに作られます。CollectionProxy は <code>a.comments</code> が返すオブジェクトで、<code>where</code> などを続けられ、相手の読み込みは Association に任せます。
@@ -919,7 +922,13 @@ a.comments.to_sql  # => "SELECT \`comments\`.* FROM \`comments\` WHERE \`comment
             ）。<code>scope</code> はこの関連の相手を読む Relation で、上の <code>a.comments.to_sql</code> が返した <code>WHERE `comments`.`article_id` = 1</code> の付いた SELECT に当たります。
           </p>
           <p>
-            <code>skip_statement_cache?(scope)</code> は、<code>has_many :comments, -&gt; {'{ order(:id) }'}</code> のように関連に条件や並び順を付けた場合に真になり、<code>scope.to_a</code> で通常の Relation と同じ手順で SQL を作って実行します（<code>async</code> は <code>load_async</code> から呼ぶときの引数で通常は false）。それ以外では、<code>reflection.association_scope_cache</code> が値を差し替えられる SQL の文（ステートメントキャッシュ）を関連ごとに1回だけ作り、<code>binds</code>（comments なら記事の id、author なら記事の author_id）を当てはめて実行します。<code>sc.execute</code> は結果の行から作ったレコードを1件ずつブロックに渡します（<code>c</code> は <code>with_connection</code> が渡す接続です）。<code>set_inverse_instance</code> で逆向きの関連（
+            <code>skip_statement_cache?(scope)</code> は、<code>has_many :comments, -&gt; {'{ order(:id) }'}</code> のように関連に条件や並び順を付けた場合に真になり、<code>scope.to_a</code> で通常の Relation と同じ手順で SQL を作って実行します（<code>async</code> は <code>load_async</code> から呼ぶときの引数で通常は false）。
+          </p>
+          <p>
+            それ以外では、<code>reflection.association_scope_cache</code> が値を差し替えられる SQL の文（ステートメントキャッシュ）を関連ごとに1回だけ作り、<code>binds</code>（comments なら記事の id、author なら記事の author_id）を当てはめて実行します。<code>sc.execute</code> は結果の行から作ったレコードを1件ずつブロックに渡します（<code>c</code> は <code>with_connection</code> が渡す接続です）。ここで <code>klass</code> は関連の相手のモデル（author なら Author）です。
+          </p>
+          <p>
+            <code>set_inverse_instance</code> で逆向きの関連（
             <ChapterLink n={13} section="counter-inverse">
               inverse_of の節
             </ChapterLink>
@@ -982,8 +991,15 @@ end
           </p>
           <p>
             主な指定は、子ごとに <code>destroy</code> を呼ぶ <code>:destroy</code>、子をまとめて削除する <code>:delete_all</code>、子を残して外部キーを <code>NULL</code> にする <code>:nullify</code>、子があれば親にエラーを付けて削除を中止する <code>:restrict_with_error</code> です。
-            選ぶときは、子のコールバックや孫の削除が必要か、子のコールバックを実行しなくてよいか、孫のテーブルの外部キー制約で失敗しないか、DB が <code>NULL</code> を許可するか、利用者に残っている理由を示せるかを確かめます。
           </p>
+          <p>選ぶときは、次の点を確かめます。</p>
+          <ul>
+            <li>子のコールバックを実行する必要があるか、実行しなくてよいか。</li>
+            <li>孫の削除が必要か。</li>
+            <li>孫のテーブルの外部キー制約で失敗しないか。</li>
+            <li>DB が <code>NULL</code> を許可するか。</li>
+            <li>利用者に残っている理由を示せるか。</li>
+          </ul>
           <p>
             子が親なしで意味を持つかで選びます。親を消したら子も不要なら <code>:destroy</code> や <code>:delete_all</code>、記事を残すなら <code>:nullify</code> や <code>:restrict_with_error</code> です。
             <code>dependent</code> は親側に書きます。

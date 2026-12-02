@@ -640,7 +640,7 @@ true
             ）。こうした呼び出しは、前の節で見たとおり、クラス本体やファイルを読み込むときに実行されます。
           </p>
           <p>
-            <code>validates :body, presence: true</code> は本文が空でないか検査する設定を、<code>before_action :set_article</code> はアクションの前に <code>set_article</code> を呼ぶことを登録します。決まった時点で呼ばれる処理をコールバックと呼びます。次の実行例で両方を表示します。
+            <code>validates :body, presence: true</code> は本文が空でないか検査する設定を、<code>before_action :set_article</code> はアクションの前に <code>set_article</code> を呼ぶことを登録します。<code>before_action</code> のように、決まった時点で呼ばれる処理をコールバックと呼びます。次の実行例で両方を表示します。
           </p>
           <Code
             lang="ruby"
@@ -674,7 +674,7 @@ end
             より後ろだけを取り出します。
           </p>
           <p>
-            3行目からは ArticlesController のコールバックを1つずつ表示しています。<code>c.kind</code> は :before、:after、:around
+            続く行からは ArticlesController のコールバックを1つずつ表示しています。<code>c.kind</code> は :before、:after、:around
             のどれかで実行時点を表し、<code>c.filter</code> は登録された処理です。メソッド名で登録した場合はシンボル、ブロックや lambda なら
             Proc（ブロックをオブジェクトにしたもの。
             <ChapterLink n={4} section="block-to-proc" />
@@ -1085,7 +1085,7 @@ Base.settings                  # => {timeout: 5}（親は変わらない）
 `}
           />
           <p>
-            3行目の <code>Child.settings.merge(timeout: 10)</code> は新しいハッシュを作るので、Child には Base とは別のハッシュが入ります。
+            <code>Child.settings = Child.settings.merge(timeout: 10)</code> は新しいハッシュを作って Child に代入するので、Child には Base とは別のハッシュが入ります。
           </p>
           <h3>実装：特異クラスにメソッドを定義し直す</h3>
           <p>
@@ -1366,7 +1366,7 @@ Commentable.instance_variable_get(:@_dependencies) # => [Taggable]
             <code>Commentable</code> の定義中に <code>include Taggable</code> を呼ぶと、Concern は <code>Taggable</code> を依存先として <code>@_dependencies</code> に記録します。<code>Note</code> が <code>Commentable</code> を取り込む段階で <code>Taggable</code> も <code>Note</code> に取り込まれます。出力の <code>self=Note</code> は、<code>included</code> ブロックが <code>Note</code> に設定を足していることを示します。
           </p>
           <p>
-            # の2行は <code>include Commentable</code> を実行したときの出力、最後の3行は結果の確認です。ancestors には Note に書いていない Taggable
+            コードの末尾にある <code>#</code> で始まる2行は <code>include Commentable</code> を実行したときの出力、最後の3行は結果の確認です。ancestors には Note に書いていない Taggable
             も入っています。<code>tagged_with</code> は Taggable の class_methods に書いたメソッドで、Note のクラスメソッドとして呼べました（<code>name</code>{' '}
             はクラス名を返します）。<code>instance_variable_get</code> は名前を指定してインスタンス変数を読むメソッドで、Commentable の @_dependencies に Taggable
             が入っていると分かります。
@@ -1695,8 +1695,7 @@ HaltDoc.new.save
 `}
           />
           <p>
-            <code>terminator</code> は「before コールバックを実行した後、<code>performed?</code>（レスポンスがすでに作られたか）が真なら中断する」という判定です。before_action の中で{' '}
-            <code>before_action</code> で <code>redirect_to</code> や <code>render</code> を呼ぶとアクションが実行されないのはこの判定によるものです。<code>skip_after_callbacks_if_terminated: true</code>{' '}
+            <code>terminator</code> は「before コールバックを実行した後、<code>performed?</code>（レスポンスがすでに作られたか）が真なら中断する」という判定です。<code>before_action</code> の中で <code>redirect_to</code> や <code>render</code> を呼ぶとアクションが実行されないのはこの判定によるものです。<code>skip_after_callbacks_if_terminated: true</code>{' '}
             により、中断したときは after_action も実行されません。
           </p>
           <p>

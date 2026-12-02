@@ -507,7 +507,7 @@ $ docker exec http-lab curl -v http://127.0.0.1:3000/articles
 `} />
         <Callout kind="warn" title="最初の実行で POST がすべて 422 になった">
           <p>最初は <code>DemoApp.initialize!</code> を <code>config.ru</code> に書き、コントローラー定義の後に初期化していたため、題名を入れた POST も 422 になり、ログに <code>ActionController::InvalidAuthenticityToken</code> が出ました。</p>
-          <p>原因は CSRF の検査（<ChapterLink n={21} section="csrf" />）です。Rails が発行した確認用の値を含まない POST を拒否する仕組みで、curl は値を送らないため、実験用に <code>skip_forgery_protection</code> で外しています。</p>
+          <p>原因は CSRF（利用者のブラウザーから意図しない要求を送らせる攻撃）の検査（<ChapterLink n={21} section="csrf" />）です。Rails が発行した確認用の値を含まない POST を拒否する仕組みで、curl は値を送らないため、実験用に <code>skip_forgery_protection</code> で外しています。</p>
           <p><code>load_defaults 8.1</code> では初期化の途中で <code>ActionController::Base</code> に CSRF 検査が加わります<Ref n={14} />。親クラスへのコールバックは定義済みのサブクラスにも及ぶため、先に書いた skip が効かなくなりました。初期化をコントローラー定義より前に移すと、POST は期待どおりに処理されました。422 では検証失敗と決めつけず、ログで例外の名前を確かめます。</p>
         </Callout>
       </>,
@@ -550,7 +550,7 @@ HTTP basics
         </Figure>
         <p>ヘッダー名は大文字と小文字を区別しません<Ref n={1} />。curl の <code>Host</code> と Rails の小文字の <code>content-type</code> はどちらも規約どおりです。Rack 3 はアプリが返すヘッダー名を小文字とするため、Rails の応答は小文字で届きます。プログラムで読むときは大文字小文字を区別しない方法で探します。</p>
         <h3>同じ URL から HTML と JSON を受け取る</h3>
-        <p>HTML はブラウザー表示用の形式です。スマートフォンのアプリや JavaScript は、HTML から値を取り出すより、値だけを並べた <Term>JSON</Term> のほうが扱いやすくなります。記事1件なら <code>{'{"id":1,"title":"Rails basics"}'}</code> です。JSON の値の種類は <ChapterLink n={94} section="json" />で扱います。</p>
+        <p>HTML はブラウザー表示用の形式です。スマートフォンのアプリや JavaScript は、HTML から値を取り出すより、値だけを並べた <Term>JSON</Term>（値を文字で表すデータ形式）のほうが扱いやすくなります。記事1件なら <code>{'{"id":1,"title":"Rails basics"}'}</code> です。JSON の値の種類は <ChapterLink n={94} section="json" />で扱います。</p>
         <p>クライアントは受け取りたい形式を要求の <code>Accept</code> ヘッダーで伝えます。同じ記事一覧を、<code>Accept: application/json</code> を付けて要求しました。実験用のアプリの <code>index</code> アクションは、<code>respond_to</code> の中に HTML と JSON の2つの形式を書いています。<code>respond_to</code> は要求の <code>Accept</code> ヘッダーや URL の拡張子から形式を選び、対応するブロックだけを実行します<Ref n={5} />。</p>
         <Code lang="text" title="Accept を変えたときの応答（共通のヘッダーを省略）" code={`
 $ curl -v -H 'Accept: application/json' http://127.0.0.1:3000/articles
@@ -620,7 +620,7 @@ HTTP basics
         <Figure n={figureNumber(94, 4)} title="TLS で暗号化される範囲と、経路から分かること" caption="TLS 1.3（RFC 8446）をもとにした模式図。TLS を終端するロードバランサーや Nginx は暗号化を解くので、HTTP のメッセージ全体を読めます。">
           <TlsFigure />
         </Figure>
-        <p>TLS が暗号化するのは HTTP メッセージ全体で、パス、クエリ、Cookie、本文は経路から読めません。一方、IP アドレスとポート、通信量と時刻は分かります。ECH（Encrypted Client Hello）を使わない通常の接続では、SNI のホスト名も暗号化されません（<ChapterLink n={105} section="sni" />）。トークンをクエリに入れた URL は経路では隠れますが、サーバーのアクセスログやブラウザーの履歴には残るため、秘密の値はヘッダーや本文で送ります。</p>
+        <p>TLS が暗号化するのは HTTP メッセージ全体で、パス、クエリ、Cookie、本文は経路から読めません。一方、IP アドレスとポート、通信量と時刻は分かります。ECH（Encrypted Client Hello、接続先のホスト名を暗号化する TLS の拡張）を使わない通常の接続では、SNI（接続先のホスト名を TLS の開始時に伝える仕組み）のホスト名も暗号化されません（<ChapterLink n={105} section="sni" />）。トークンをクエリに入れた URL は経路では隠れますが、サーバーのアクセスログやブラウザーの履歴には残るため、秘密の値はヘッダーや本文で送ります。</p>
         <p>ロードバランサーで TLS を終端すると、ブラウザーとは HTTPS、ロードバランサーから Rails とは HTTP になることがあります。Rails は元のスキームを判断できないため、ロードバランサーが <code>X-Forwarded-Proto</code> ヘッダーで伝えます。<code>config.force_ssl</code> による HTTPS への移動や Cookie の <code>Secure</code> 属性はこの値を使います（<ChapterLink n={21} section="host-ssl-csp" />、<ChapterLink n={105} section="termination" />）。</p>
         <p>ブラウザーとサーバーのどちらが失敗したかは、HTTP ステータスが届いたかで切り分けます。TLS の検証で止まるとステータスもヘッダーもなく、Rails のログにも出ません。届いていれば接続と TLS は成功しており、エラーはアプリか手前のプロキシ（Nginx など）が返しています。</p>
       </>,
@@ -639,7 +639,7 @@ HTTP basics
           <li><code>DELETE</code>：対象を削除します。RFC 9110 の定義では、対象とそれに結び付いた現在の機能との関連を取り除く要求です。</li>
         </ul>
         <p>Rails の <code>resources</code> がメソッドとパスの組をどのアクションに割り当てるかは <ChapterLink n={9} section="resources" />で確認できます。</p>
-        <p>RFC 9110 はメソッドの性質として「安全」と「冪等」を定義しています<Ref n={1} />。<dfn>安全</dfn>なメソッドとは、定義上、クライアントがサーバーの状態の変更を要求せず、期待もしないメソッドです。GET、HEAD、OPTIONS、TRACE が該当します。アクセスログの記録やアクセス数の集計のように、要求の結果としてサーバー側で行われる処理はあり得ます。区別するのはクライアントが変更を求めたかどうかで、クライアントは求めていない変更の責任を問われません。</p>
+        <p>RFC 9110 はメソッドの性質として「安全」と「冪等」を定義しています<Ref n={1} />。<dfn>安全</dfn>なメソッドとは、定義上、クライアントがサーバーの状態の変更を要求せず、期待もしないメソッドです。GET、HEAD、OPTIONS、TRACE が該当します。OPTIONS は利用できるメソッドを問い合わせ、TRACE は要求をそのまま返させるメソッドです。アクセスログの記録やアクセス数の集計のように、要求の結果としてサーバー側で行われる処理はあり得ます。区別するのはクライアントが変更を求めたかどうかで、クライアントは求めていない変更の責任を問われません。</p>
         <p>検索エンジンの巡回プログラム（リンクを自動でたどるプログラム）やブラウザーの先読みは、安全を前提に GET を自由に送ります。<code>GET /articles/4/delete</code> のようなリンクで記事を削除する設計では、クリックしなくても巡回プログラムが記事を消し得ます。RFC 9110 も、GET などの安全なメソッドで状態を変える動作が起きるリソースでは、その動作を無効にするよう求めています。</p>
         <p>同じ要求を何回送っても、サーバーに対して意図した効果が1回送った場合と同じであることを<dfn>冪等</dfn>と呼びます。PUT、DELETE と、安全なメソッドのすべてが冪等です。冪等は応答の中身が同じという意味ではありません。DELETE の2回目の応答が 404 でも、対象が存在しないという結果が同じなら、冪等の性質に当てはまります。</p>
         <Figure n={figureNumber(94, 5)} title="RFC 9110 のメソッドの性質と Rails での主な使い方" caption="PATCH は RFC 5789 で定義され、安全でも冪等でもないメソッドとして扱われます。送る内容によっては冪等な使い方もできます。">
@@ -861,7 +861,7 @@ visits=2
       id: 'rest',
       title: 'リソースと表現から API を設計する',
       body: <>
-        <p>記事そのものを<Term>リソース</Term>と考えると、<code>/articles/42</code> はその記事を指します。返される HTML や JSON は同じ記事を異なる形式で表した<Term>表現</Term>です。パスで対象、メソッドで操作を指定すれば、<code>GET /articles/42</code> と <code>DELETE /articles/42</code> は同じ記事への別の要求と読めます。実験用アプリも <code>/articles</code> と <code>/articles/:id</code> の2種類のパスに、GET・POST・DELETE を組み合わせていました。</p>
+        <p>ここでの API は、アプリケーションの機能をほかのプログラムから呼び出せる形で公開したものを指します。記事そのものを<Term>リソース</Term>と考えると、<code>/articles/42</code> はその記事を指します。返される HTML や JSON は同じ記事を異なる形式で表した<Term>表現</Term>です。パスで対象、メソッドで操作を指定すれば、<code>GET /articles/42</code> と <code>DELETE /articles/42</code> は同じ記事への別の要求と読めます。実験用アプリも <code>/articles</code> と <code>/articles/:id</code> の2種類のパスに、GET・POST・DELETE を組み合わせていました。</p>
         <p><Term>REST</Term> は Roy Fielding が博士論文で示したアーキテクチャスタイルです<Ref n={3} />。アーキテクチャスタイルとは、システムの構成要素に課す制約の組です。REST の制約と、この章の実験で見たことの対応を表にまとめます。</p>
         <Figure n={figureNumber(94, 12)} title="REST の制約と、この章の実験で見たこと" caption="Fielding の博士論文で REST を定義した章をもとにした表。コードを送ってクライアントで実行する制約（Code-On-Demand）は任意のため省いています。">
           <div className="table-wrap"><table><thead><tr><th scope="col">制約</th><th scope="col">内容</th><th scope="col">この章の実験で見たこと</th></tr></thead>
@@ -874,7 +874,7 @@ visits=2
           </tbody></table></div>
         </Figure>
         <p>ステートレスはログイン状態を持てないという意味ではありません。サーバーが要求間の会話状態を保持せず、各要求が自分で必要な情報を運ぶ制約です。Cookie で毎回セッション値を送る方式はこれに沿います。ただしその値でサーバー側の <code>sessions</code> テーブルを引く設計は、状態を置く設計でもあります。どこまで従うかは、失効のしやすさなどとの比較で決めます。</p>
-        <p>Rails のリソースルーティングはメソッドとパスを7つのアクションに整理する機能ですが、採用だけでアプリ全体が REST を満たすわけではありません。特に、応答内のリンクから次の操作を選ぶハイパーメディアの制約は、多くの JSON API が満たしていません。Fielding もハイパーテキストを使わない API を REST と呼ぶことに否定的です<Ref n={15} />。この本では、URL でリソースを識別し、メソッドとステータスを RFC 9110 の意味どおりに使う API を「RESTful な API」と呼び、REST と区別します。</p>
+        <p>Rails のリソースルーティングはメソッドとパスを7つのアクションに整理する機能ですが、採用だけでアプリ全体が REST を満たすわけではありません。特に、応答内のリンクから次の操作を選ぶハイパーメディア（応答に次の操作へのリンクを含める考え方）の制約は、多くの JSON API が満たしていません。Fielding もハイパーテキストを使わない API を REST と呼ぶことに否定的です<Ref n={15} />。この本では、URL でリソースを識別し、メソッドとステータスを RFC 9110 の意味どおりに使う API を「RESTful な API」と呼び、REST と区別します。</p>
         <p>RESTful な API を設計するときは、次の点を決めます。パスには対象を表す名詞を使います（<code>POST /articles/42/publish</code> より、公開を表すリソースへの <code>POST /articles/42/publication</code>）。作成には 201 と <code>Location</code>、削除には 204 を返し、入力の誤りには 422 と誤りの一覧を返します。一覧は件数が増えるので、ページの指定をクエリで受け取ります。</p>
         <p>管理者が記事を公開する処理は、状態を <code>PATCH</code> で変える方法と、公開という操作を独立したリソースとして <code>POST</code> する方法を比べられます。後者は公開時刻や実行者を履歴にしたいときに説明しやすくなります。どちらも認可、同じ要求を受けたときの扱い、結果のステータスをクライアントとの契約（要求と応答の形と意味の取り決め）に含めます。ルートの書き方は <ChapterLink n={9} section="resource-design" />で扱います。</p>
       </>,
@@ -923,7 +923,7 @@ nil
 false
 {"at":"2026-11-27T20:00:00.000+09:00","price":"12.5","sym":"draft"}
 `} />
-        <p>オブジェクトは <code>Hash</code>、配列は <code>Array</code>、<code>null</code> は <code>nil</code>、小数点のある数値は <code>Float</code> になりました。<code>12.50</code> は <code>12.5</code> となり末尾の0は残りません。Float は小数を2進数で近似するため、金額の計算に誤差が出ます。金額は整数の最小単位（円や銭）か文字列で受け渡す契約にします。Rails の <code>to_json</code> は <code>BigDecimal</code> を <code>"12.5"</code> という文字列にしました。</p>
+        <p>オブジェクトは <code>Hash</code>、配列は <code>Array</code>、<code>null</code> は <code>nil</code>、小数点のある数値は <code>Float</code> になりました。<code>12.50</code> は <code>12.5</code> となり末尾の0は残りません。Float は小数を2進数で近似するため、金額の計算に誤差が出ます。金額は整数の最小単位（円や銭）か文字列で受け渡す契約にします。Rails の <code>to_json</code> は、10進の小数を正確に扱う <code>BigDecimal</code> を <code>"12.5"</code> という文字列にしました。</p>
         <p>大きな整数はクライアントによって正しく扱えません。Ruby は <code>9007199254740993</code> をそのまま読みましたが、Node.js 26.13.1 の <code>JSON.parse</code> では <code>9007199254740992</code> になりました。JavaScript の数値は倍精度浮動小数点数で、正確に表せる整数の上限が 2<sup>53</sup> − 1 だからです。RFC 8259 もこの範囲を超える数値の相互運用性を保証していません<Ref n={2} />。外部に公開する長い ID は文字列として契約できます。</p>
         <p>JSON に日時の型はありません。Rails の <code>to_json</code> は <code>ActiveSupport::TimeWithZone</code> を、時差とミリ秒を含む ISO 8601（日時の国際規格）の <code>"2026-11-27T20:00:00.000+09:00"</code> にしました<Ref n={16} />。Ruby 標準の <code>Time#to_s</code>（<code>2026-11-27 20:00:00 +0900</code>）と違うため、契約に書式とタイムゾーンを明記します。シンボル（Ruby で名前を表す値）の <code>:draft</code> は文字列 <code>"draft"</code> になり、受け取った側で区別できません。</p>
         <p><code>published_at</code> は項目として存在し値が <code>null</code> です。<code>h["published_at"]</code> と存在しない <code>h["missing"]</code> はどちらも <code>nil</code> を返し、<code>key?</code> なら <code>true</code> と <code>false</code> で区別できます。省略と <code>null</code> を同じ意味にするかは契約で決めます。更新では、省略は「その項目を変更しない」、<code>null</code> は「現在の値を消す」と決めることがあります。区別する実装では項目の有無も確かめます。</p>

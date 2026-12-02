@@ -230,7 +230,7 @@ SELECT COUNT(*) FROM articles WHERE published_at IS NULL;              -- 3989
 SELECT COUNT(*) FROM articles WHERE published_at = NULL;               -- 0`} />
       <p>
         IN は並べた値のどれかに一致する行、BETWEEN 100 AND 200 は100以上200以下の行を選びます。LIKE は文字列の形で選ぶ条件で、% は0文字以上の任意の文字列なので、'記事1%' は「記事1」で始まる title に合います。
-        OR はどちらかに合う行を選びます。
+        OR はどちらかに合う行を選びます。or を使った条件はこの節の表で確かめます。
       </p>
       <p>
         published_at = NULL に合う行が0件なのは、= で NULL と比べた結果が真にも偽にもならないためです。NULL との比較と、where に nil を渡すと IS NULL になることは

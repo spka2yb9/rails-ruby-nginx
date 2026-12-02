@@ -465,7 +465,7 @@ end
         <>
           <h3>目的</h3>
           <p>
-            <Term en="Unit of Work">Unit of Work</Term> は、1つの業務の操作の間に、DB に影響する変更（新しいオブジェクトの追加、既存のオブジェクトの変更、削除）を記録しておき、操作の最後にまとめて書き込むパターンです。Fowler は、業務のトランザクションが影響したオブジェクトの一覧を持ち、変更の書き込みと同時実行の問題の解決を取りまとめるもの、と定義しています<Ref n={1} />。ここでの「業務のトランザクション」は DB のトランザクションではなく、「請求書を編集して保存する」のような、利用者から見た1回の操作を指します。
+            <Term en="Unit of Work">Unit of Work</Term> は、1つの業務の操作の間に、DB に影響する変更（新しいオブジェクトの追加、既存のオブジェクトの変更、削除）を記録しておき、操作の最後にまとめて書き込むパターンです。Fowler は、業務のトランザクションが影響したオブジェクトの一覧を持ち、変更の書き込みと、同時実行の問題の解決（同じ行を2人が同時に変えたときに、どちらの変更を残すかを決めること）を取りまとめるもの、と定義しています<Ref n={1} />。ここでの「業務のトランザクション」は DB のトランザクションではなく、「請求書を編集して保存する」のような、利用者から見た1回の操作を指します。
           </p>
           <p>
             業務のコードは、オブジェクトのメソッドを呼んで明細を足したり数量を変えたりするだけで、SQL を書きません。操作が終わったら <code>commit</code> を1回呼びます。Unit of Work は、作業が終わった時点で DB を変えるために必要なことを割り出し<Ref n={1} />、INSERT・UPDATE・DELETE を1つのトランザクションで実行します。
@@ -623,7 +623,7 @@ end
               MSDP の例のように SQL を直接送ると、モデルの検証・コールバック・<code>updated_at</code> の更新・楽観的ロックを通りません。かといって Unit of Work が各モデルの <code>save!</code> を呼ぶなら、それは次に示す autosave とトランザクションで書けます。自作すると、書き込みの順序、Identity Map の範囲、関連の扱いを自分で決めて保守することになります。
             </li>
             <li>
-              「すべて保存するか、何も保存しないか」は、1つの集約の中なら has_many の <code>autosave: true</code> と親の <code>save!</code> で、複数の集約なら <code>ActiveRecord::Base.transaction</code> で満たせます。
+              「すべて保存するか、何も保存しないか」は、1つの集約（一緒に保存するまとまり。次の節で扱います）の中なら has_many の <code>autosave: true</code> と親の <code>save!</code> で、複数の集約なら <code>ActiveRecord::Base.transaction</code> で満たせます。
             </li>
           </ul>
           <p>
@@ -1198,7 +1198,7 @@ to.save!
           </ol>
           <Callout kind="v72">
             <p>
-              autosave で保存する子を選ぶ処理（<code>save_collection_association</code>・<code>associated_records_to_validate_or_save</code>）、<code>accepts_nested_attributes_for</code> が autosave を有効にする処理、関連の配列から探す条件（<code>find_from_target?</code>）は、Rails 7.2.2.2 のソースと同じです。違うのは次の点です。<code>params.expect</code> は Rails 8.0 で加わったメソッドで<Ref n={16} />、7.2 では <code>params.require(:invoice).permit(:customer, lines_attributes: [:id, :description, :quantity, :unit_price, :_destroy])</code> と書きます。CHECK 制約の違反は 8.1 で加わった <code>ActiveRecord::CheckViolation</code> になり、7.2 では <code>ActiveRecord::StatementInvalid</code> です。ブロックの <code>it</code> は Ruby 3.4 からで（<ChapterLink n={4} section="block-to-proc" />）、それより前の Ruby では <code>{'{'} |line| line.id == line_id {'}'}</code> と書きます。
+              autosave で保存する子を選ぶ処理（<code>save_collection_association</code>・<code>associated_records_to_validate_or_save</code>）、<code>accepts_nested_attributes_for</code> が autosave を有効にする処理、関連の配列から探す条件（<code>find_from_target?</code>）は、Rails 7.2.2.2 のソースと同じです。違うのは次の点です。<code>params.expect</code> は Rails 8.0 で加わったメソッドです<Ref n={16} />。7.2 では <code>params.require(:invoice).permit(:customer, lines_attributes: [:id, :description, :quantity, :unit_price, :_destroy])</code> と書きます。CHECK 制約の違反は 8.1 で加わった <code>ActiveRecord::CheckViolation</code> になり、7.2 では <code>ActiveRecord::StatementInvalid</code> です。ブロックの <code>it</code> は Ruby 3.4 からで（<ChapterLink n={4} section="block-to-proc" />）、それより前の Ruby では <code>{'{'} |line| line.id == line_id {'}'}</code> と書きます。
             </p>
           </Callout>
         </>

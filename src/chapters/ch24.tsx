@@ -676,7 +676,7 @@ $ docker logs ch24-web
           </p>
           <p>
             Puma の README はリバースプロキシなしでも運用できると書いています
-            <Ref n={9} />。Rails 8.1 の Dockerfile は Nginx ではなく Thruster を Puma の前に置きます（<ChapterLink n={29} section="kamal-thruster" />
+            <Ref n={9} />。Rails 8.1 の Dockerfile は Nginx ではなく Thruster（Puma の前で要求を受けるプロキシ）を置きます（<ChapterLink n={29} section="kamal-thruster" />
             ）。この章で Nginx を置くのは、次のことを任せるためです。
           </p>
           <ul>
@@ -979,7 +979,7 @@ HTTP_HOST="app"         HTTP_X_FORWARDED_FOR="172.29.0.1"   HTTP_X_FORWARDED_PRO
             </li>
             <li>正規表現が1つも一致しなければ、覚えておいた接頭辞の location を使う</li>
           </ul>
-          <p>図 40-5 はこの順を上から並べ、左の列で「はい」になった所の location に決まります。</p>
+          <p>下の図はこの順を上から並べたもので、「はい」の矢印の先に示した location に決まります。パスごとの段階は図 40-5 で確かめられます。</p>
           <Figure title="location を探す順" caption="Nginx の説明書の手順をもとにした模式図。太い青の矢印は、デモの設定で /assets/application-8b441ae0.css を要求したときの経路です。">
             <LocationSearchFigure />
           </Figure>
@@ -1288,7 +1288,7 @@ $ curl -X POST --data-binary @2mb.bin http://127.0.0.1:8080/lab/headers
       body: (
         <>
           <p>
-            この切り替えには HTTP/1.1 の Upgrade を使います。Upgrade と Connection は1本の接続の両端（ここではブラウザーと Nginx）の間だけで意味を持つヘッダーで、
+            HTTP から WebSocket への切り替えには、HTTP/1.1 の Upgrade を使います。Upgrade と Connection は1本の接続の両端（ここではブラウザーと Nginx）の間だけで意味を持つヘッダーで、
             <Term en="hop-by-hop header">ホップバイホップのヘッダー</Term>と呼びます。そのため Nginx はこの2つを Puma への接続に写さず、説明書のとおり proxy_set_header で明示的に設定します
             <Ref n={7} />。
           </p>
@@ -1308,7 +1308,7 @@ location /chat/ {
             <code>$http_upgrade</code> はブラウザーが送った Upgrade の値です。$http_ に続けてヘッダー名（小文字、- は _）を書くとその値になります<Ref n={3} />。コメントの行は、1.29.7 より前の Nginx では <code>proxy_http_version 1.1;</code> も必要だったことを表します。
           </p>
           <p>
-            本番設定の Puma の前に Nginx を置き、Chrome から /cable への接続を3通りで確かめました。Upgrade と Connection を送って Host を $host にした設定、Host を $http_host にした設定、Upgrade と Connection を送らない設定です。判断に使うログを抜粋し、socketerror と ws← はブラウザー側の結果です。
+            本番設定の Puma の前に Nginx を置き、Chrome から /cable への接続を3通りで確かめました。Upgrade と Connection を送って Host を $host にした設定、Host を $http_host にした設定、Upgrade と Connection を送らない設定です。判断に使うログを抜粋し、socketerror と ws← はブラウザー側の結果です。ws← はブラウザーが受け取った WebSocket のメッセージを表します。
           </p>
           <Code
             lang="text"

@@ -300,7 +300,7 @@ const chapter: Chapter = {
             </table>
           </div>
           <p>
-            No one paradigm は、Active Record がデータベースとのやり取りと業務のロジックを一つのクラスに混ぜることを、純粋さを重んじる人が嫌うと認めたうえで選んでいます。Provide sharp knives は Concern を誤用もできる道具の例に挙げ、一つのクラスに、関係しながら別々に理解できる複数の関心事を収める仕組みだと説明しています。<Ref n={5} />
+            Active Record は、データベースとのやり取りと業務のロジックを一つのクラスに置きます。No one paradigm は、この混ぜ方を純粋さを重んじる人が嫌うと認めたうえで、それでも選んでいます。Provide sharp knives は Concern を、誤用もできる道具の例に挙げています。Concern は、一つのクラスに、関係しながら別々に理解できる複数の関心事を収める仕組みだと説明しています。<Ref n={5} />
           </p>
           <h3>規約と omakase で判断の数を減らす</h3>
           <p>
@@ -341,7 +341,7 @@ end
 `}
           />
           <p>
-            ルート、コントローラー、テンプレート、パーシャルの名前の規約がつながっているので（<ChapterLink n={16} section="layout-partial">レイアウトとパーシャル</ChapterLink>）、「どのクラスがどのテンプレートを呼ぶか」を設定せずに、認可の範囲（<code>Current.user.articles</code>）と並び順に集中できます。パーシャルの選び方はテンプレートの言語の外にある規約なので、Slim で書いても変わりません。本章の検証では Rails 8.1.4.1 の1ファイルのアプリでこの3つのファイルを使い、ログインした利用者の記事だけが表示されることを確かめました。
+            ルート、コントローラー、テンプレート、パーシャルの名前の規約がつながっているので（<ChapterLink n={16} section="layout-partial">レイアウトとパーシャル</ChapterLink>）、「どのクラスがどのテンプレートを呼ぶか」を設定せずに、認可の範囲（<code>Current.user.articles</code>）と並び順に集中できます。パーシャルの選び方はテンプレートの言語の外にある規約なので、Slim で書いても変わりません。本章の検証では Rails 8.1.4.1 の1ファイルのアプリで、ルート・コントローラー・ビュー・パーシャルを使い、ログインした利用者の記事だけが表示されることを確かめました。
           </p>
           <p>
             一方、組織ごとの公開件数を比べるダッシュボードのように検索の条件が複雑になったら、Query Object を候補にします（<ChapterLink n={33} section="query-objects">Query Object</ChapterLink>）。規約に従うことは、業務に固有の複雑さをコントローラーに詰める理由にはなりません。
@@ -749,7 +749,7 @@ app/models/publication.rb             公開の履歴を保存するモデル（
       body: (
         <>
           <p>
-            DHH は 2006 年に Rails 1.2 のリリース候補を紹介した記事で、15 個のアクションを持つコントローラーを、それぞれ一つのリソースを CRUD で扱う2〜3個のコントローラーに変えることを勧め、コントローラーの設計がはっきりして複雑さが減ることを理由に挙げています。<Ref n={10} />
+            REST は、URL で表したリソースに対して HTTP のメソッドで操作する設計の考え方です。リソースの作成・読み取り・更新・削除を CRUD と呼びます。DHH は 2006 年に Rails 1.2 のリリース候補を紹介した記事で、15 個のアクションを持つコントローラーを、それぞれ一つのリソースを CRUD で扱う2〜3個のコントローラーに変えることを勧め、コントローラーの設計がはっきりして複雑さが減ることを理由に挙げています。<Ref n={10} />
             REST はコントローラーの責務を考える道具でもあります。
           </p>
           <p>
@@ -988,7 +988,7 @@ ActiveSupport::CurrentAttributes.clear_all → インスタンスが作り直さ
           </p>
           <h3>公開という振る舞いを直接確かめる</h3>
           <p>
-            Concern の節の <code>publish!</code> を、保存した記事で確かめます。rails_helper.rb で <code>config.include ActiveSupport::Testing::TimeHelpers</code> を設定している前提です（rspec-rails 8.1.0 は自動では include しません）。
+            Concern の節の <code>publish!</code> を、保存した記事で確かめます。rails_helper.rb で <code>config.include ActiveSupport::Testing::TimeHelpers</code> を設定している前提です（rspec-rails 8.1.0 は自動では include しません）。この設定で <code>freeze_time</code> と <code>travel</code> を使えます。
           </p>
           <Code
             lang="ruby"
@@ -1291,7 +1291,7 @@ end
             <code>Article::Approval</code> のテーブル名は親のテーブル名の単数形を前に付けた article_approvals になります。本章の検証（SQLite）では、同じ改訂への承認を直接作ると <code>ActiveRecord::RecordNotUnique</code>、revision を 0 にすると CHECK 制約の違反になり、別の記事の承認を指す Publication は「Approval が公開する改訂と一致しません」の検証エラーになりました。
           </p>
           <h3>編集・承認・公開で同じ記事をロックする</h3>
-          <p>編集のたびに改訂番号を進めるので、承認の後に本文が変わったことを判定できます。次は既存の関連と enum に加える実装です。</p>
+          <p>編集のたびに改訂番号を進めるので、承認の後に本文が変わったことを判定できます。次は既存の関連と enum に加える実装です。3つの操作がどれも <code>with_lock</code> で同じ記事の行をロックすることに注目します。公開では、公開の記録と状態の更新を同じトランザクションで行います。</p>
           <Code
             lang="ruby"
             title="app/models/article.rb、article/approvable.rb、article/publishable.rb"

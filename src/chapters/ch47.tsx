@@ -477,7 +477,7 @@ submit                                  => 200 ○ − − −
         <>
           <h3>目的</h3>
           <p>
-            とりうる状態の一覧と、「どの状態で、どの出来事を受けたら、どの状態に移るか」という規則によって振る舞いを定義したものを<Term en="state machine">状態機械</Term>と呼びます。状態を移すきっかけになる出来事を<Term en="event">イベント</Term>、状態が移ることを<Term en="transition">遷移</Term>と呼びます。経費申請では、draft・submitted・approved・rejected・paid の5つが状態で、submit（申請する）・withdraw（取り下げる）・approve（承認する）・reject（差し戻す）・revise（直すために下書きに戻す）・pay（精算する）の6つがイベントです。
+            とりうる状態の一覧と、「どの状態で、どの出来事を受けたら、どの状態に移るか」という規則によって振る舞いを定義したものを<Term en="state machine">状態機械</Term>と呼びます。状態を移すきっかけになる出来事を<Term en="event">イベント</Term>、状態が移ることを<Term en="transition">遷移</Term>と呼びます。経費申請では、draft・submitted・approved・rejected・paid の5つが状態です。submit（申請する）・withdraw（取り下げる）・approve（承認する）・reject（差し戻す）・revise（直すために下書きに戻す）・pay（精算する）の6つがイベントです。
           </p>
           <p>
             ここでのイベントは状態機械の用語で、遷移を起こす操作の名前なので、submit や approve のような動詞で書きます。Domain Events（<ChapterLink n={51} section="idea" />）のイベントは既に起きた事実を表し、ExpenseApproved（承認された）のように過去形で名前を付けます。同じ「イベント」という言葉でも、指すものが違います。
@@ -580,7 +580,7 @@ submit                                  => 200 ○ − − −
             <StateDiagramFigure />
           </Figure>
           <p>
-            図 71-2 のとおり、draft から submit・approve・pay と進むのが通常の流れです。
+            図 71-2 のとおり、draft で submit を受け、submitted で approve、approved で pay と進むのが通常の流れです。
           </p>
           <h3>遷移表</h3>
           <p>
@@ -877,7 +877,7 @@ ExpenseReport.where(id: b.id).update_all(reject_reason: "古い理由")   # b �
             a では2人とも成功し、申請者に「承認されました」が2通届き、承認者は後から保存した課長で上書きされました。どちらの承認も、読み込んだ時点では正しい遷移だったからです。b では、先に UPDATE した部長の遷移だけが成功しました。課長の UPDATE は、部長の UPDATE がコミットされた後の行に対して <code>status = 'submitted'</code> を評価し、一致する行がないので 0 行を更新しました。MySQL の既定の分離レベル REPEATABLE READ でも、UPDATE はほかのトランザクションが確定した最新の行に対して働きます<Ref n={10} />。0 行のとき <code>fire!</code> は StaleState を投げるので、通知は投入されません。
           </p>
           <p>
-            この方法は状態そのものを楽観的ロックのバージョンのように使うものです。行のロック（<code>with_lock</code>）を取って読み直してから判断する方法は<ChapterLink n={30} section="state-management" />の Order#ship! で、lock_version で同時の編集全般を検出する方法は<ChapterLink n={49} section="idea" />で扱います。条件付きの UPDATE は、状態以外の列（金額など）の同時の編集までは検出しません。
+            この方法は、状態そのものを楽観的ロックの版番号のように使うものです。楽観的ロックは、保存するときに、読んだときから版番号が変わっていないかを確かめる方法です。行のロック（<code>with_lock</code>）を取って読み直してから判断する方法は<ChapterLink n={30} section="state-management" />の Order#ship! で、lock_version で同時の編集全般を検出する方法は<ChapterLink n={49} section="idea" />で扱います。条件付きの UPDATE は、状態以外の列（金額など）の同時の編集までは検出しません。
           </p>
           <h3>呼び出す側：保存してから通知する</h3>
           <Code

@@ -511,7 +511,7 @@ Failures:
             Rails を使っていると、意識しないうちにパターンを使っています。Rails のモデルの仕組みである Active Record の名前は、Martin Fowler が『Patterns of Enterprise Application Architecture』（PoEAA）で名付けたパターンから来ています。Rails Guides は、Active Record パターンを「DB のテーブルやビューの1行を包み、DB へのアクセスを閉じ込め、そのデータに業務の処理を加えるオブジェクト」という Fowler の定義で説明しています
             <Ref n={9} />
             <Ref n={7} />
-            。この部で扱うパターンにも、Rack ミドルウェア（Middleware Chain）や lock_version（Optimistic Locking）のように、Rails がすでに実装しているものがあります。どのパターンを Rails の機能で済ませ、どれを自分で書くかは、後の節の表にまとめます。
+            。この部で扱うパターンにも、Rack ミドルウェア（要求の前後に動く部品。Middleware Chain）や lock_version（更新の衝突を検出する列。Optimistic Locking）のように、Rails がすでに実装しているものがあります。どのパターンを Rails の機能で済ませ、どれを自分で書くかは、後の節の表にまとめます。
           </p>
           <Callout title="MSDP というカタログの位置付け">
             <p>
@@ -637,11 +637,11 @@ Failures:
           </p>
           <h3>Rails の機能と組み合わせて書くもの</h3>
           <p>
-            残りの多くは、Rails に専用の機能がなく、Ruby のクラスと Rails の機能を組み合わせて書きます。たとえば Adapter は、Rails 自身が使っているパターンです。Active Job は Sidekiq や Resque などのキューのライブラリを同じ perform_later で使えるように、ライブラリごとのキューアダプターで違いを吸収し（Sidekiq 8 では Sidekiq の gem が自分のアダプターを持っています）
+            残りの多くは、Rails に専用の機能がなく、Ruby のクラスと Rails の機能を組み合わせて書きます。たとえば Adapter は、Rails 自身が使っているパターンです。Active Job は Sidekiq や Resque などのキューのライブラリを同じ perform_later で使えるように、ライブラリごとのキューアダプターで違いを吸収します（Sidekiq 8 では Sidekiq の gem が自分のアダプターを持っています）
             <Ref n={12} />
-            、Active Storage は Disk・S3・GCS のサービスを1つのクラスの形にそろえ
+            。Active Storage は Disk・S3・GCS のサービスを1つのクラスの形にそろえます
             <Ref n={13} />
-            、Action Mailer は smtp・sendmail・file・test の送信方法を delivery_method で切り替えます
+            。Action Mailer は smtp・sendmail・file・test の送信方法を delivery_method で切り替えます
             <Ref n={18} />
             。しかし、アプリケーションが使う決済サービスの Adapter は自分で書きます。Domain Events に使える ActiveSupport::Notifications や Rails 8.1 の Rails.event
             <Ref n={20} />
@@ -928,7 +928,7 @@ docker run --rm -i --network rbdemo -e RAILS_ENV=test -e TZ=UTC \\
       title: 'Rails のクラスとパターンを対応づける',
       body: (
         <>
-          <p>モデル、コントローラー、ジョブは Rails が決める置き場所と役割です。MSDP は、そこで起きる設計上の問題に対する選択肢を示します。同じ Service Object という名前でも、業務の手順をまとめる場合と、外部サービスとの通信に絞る場合とでは役割が異なります。</p>
+          <p>モデル、コントローラー、ジョブは Rails が決める置き場所と役割です。MSDP は、そこで起きる設計上の問題に対する選択肢を示します。Service Object は、コントローラーから呼ぶ業務の処理をまとめたクラスの呼び名です。同じ Service Object という名前でも、業務の手順をまとめる場合と、外部サービスとの通信に絞る場合とでは役割が異なります。</p>
           <Figure title="Rails の処理をパターンが補う箇所" caption="申し込みを受け付けて、確定後に通知する場合の一例です。">
             <ol className="study-flow">
               <li className="study-card">Controller<br />リクエストを受け付ける。</li>
@@ -936,7 +936,7 @@ docker run --rm -i --network rbdemo -e RAILS_ENV=test -e TZ=UTC \\
               <li className="study-card"><ChapterLink n={42} section="idea">Adapter</ChapterLink><br />ジョブが呼ぶ通知サービスの仕様をアプリ内の取り決めへ変換する。</li>
             </ol>
           </Figure>
-          <p>一つのモデルの更新で済む画面なら、別の Use Case や Repository を足す利点は限られます。更新と外部への通知の両方が必要になったら、どの失敗を考慮するかを先に決めます。<ChapterLink n={33} section="msdp-connections" />、<ChapterLink n={109} section="repository" />。</p>
+          <p>一つのモデルの更新で済む画面なら、Use Case や Repository を足すとファイルと組み立てのコードが増えるため、利点は限られます。更新と外部への通知の両方が必要になったら、どの失敗を考慮するかを先に決めます。<ChapterLink n={33} section="msdp-connections" />、<ChapterLink n={109} section="repository" />。</p>
         </>
       ),
     },

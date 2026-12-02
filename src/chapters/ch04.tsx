@@ -521,8 +521,8 @@ p result
 `}
           />
           <p>
-            BEGIN はトランザクションを始める SQL、COMMIT は確定する SQL です。transaction はブロックをすぐに1回実行し、ブロック中の2つの SQL は BEGIN と COMMIT の間に入りました。BEGIN
-            はブロックの1行目より後、最初の SQL の直前に出ています。戻り値はブロックの最後の式の値（ここでは <code>[first, second]</code>）です。
+            BEGIN はトランザクションを始める SQL、COMMIT は確定する SQL です。transaction はブロックをすぐに1回実行し、ブロック中の2つの SQL は BEGIN と COMMIT の間に入りました。この例では、BEGIN
+            はブロックの1行目より後、最初の SQL の直前に出ています。ブロックに入った時点ではなく、最初の SQL を送る直前にトランザクションが始まっています。戻り値はブロックの最後の式の値（ここでは <code>[first, second]</code>）です。
           </p>
           <h3>respond_to</h3>
           <p>
@@ -822,7 +822,7 @@ words.map(&uppercase) # => ["A", "B"]
           </p>
           <h3>map(&:upcase) を分解する</h3>
           <p>
-            <code>:upcase</code> は upcase という名前を表すシンボルです。<code>to_proc</code> を呼ぶと「受け取ったオブジェクトの upcase を呼ぶ Proc」が得られ、その時点では変換しません。次の <code>call("a")</code> で <code>"a".upcase</code> が実行されます<Ref n={10} />。
+            <code>:upcase</code> は upcase という名前を表すシンボルです。<code>to_proc</code> を呼ぶと「受け取ったオブジェクトの upcase を呼ぶ Proc」が得られます。この時点では upcase はまだ呼ばれません。次の <code>call("a")</code> で <code>"a".upcase</code> が実行されます<Ref n={10} />。
           </p>
           <Code
             lang="ruby"
@@ -905,7 +905,7 @@ read_name.call("田中", "佐藤") # => "田中"
 `}
           />
           <p>
-            lambda は必要な引数が足りないと処理を実行せず、<code>ArgumentError</code>（引数の渡し方が不正なことを示す例外）になります。次の例は名前を渡し忘れた時点で分かります。
+            lambda は必要な引数が足りないと処理を実行せず、<code>ArgumentError</code>（引数の渡し方が不正なことを示す例外）になります。次の例では、名前を渡し忘れた呼び出しでエラーになります。
           </p>
           <Code
             lang="ruby"

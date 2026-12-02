@@ -431,7 +431,7 @@ name なし: ActiveRecord::NotNullViolation
             重複や更新漏れを減らすため役割ごとにテーブルを分けることを<Term>正規化</Term>と呼びます。毎回数えると遅いリアクション数を記事に保存する場合は、どの記録を元に数え、どの操作で集計値を更新するかを決めます（<ChapterLink n={13} section="counter-inverse">カウンターキャッシュ</ChapterLink>）。
           </p>
           <p>
-            <code>t.references :author, null: false, foreign_key: true</code> は必須の <code>author_id</code> を追加し、存在する著者だけを許します。<code>taggings</code> には記事とタグの ID を置き、同じ記事に同じタグを2回付けないなら2列の組に複合一意索引を作ります。著者の削除後も記事を残すかなどに合わせ、空欄や削除の規則を決めます（<ChapterLink n={13} section="association-lifecycle">関連と削除</ChapterLink>）。<Ref n={1} />
+            <code>t.references :author, null: false, foreign_key: true</code> は必須の <code>author_id</code> を追加し、存在する著者だけを許します。<code>taggings</code> には記事とタグの ID を置き、同じ記事に同じタグを2回付けないなら2列の組に複合一意索引（2列の組み合わせで一意にする索引）を作ります。著者の削除後も記事を残すかなどに合わせ、空欄や削除の規則を決めます（<ChapterLink n={13} section="association-lifecycle">関連と削除</ChapterLink>）。<Ref n={1} />
           </p>
           <p>
             アプリの検証は入力を直すメッセージを返せます。DB の <code>NOT NULL</code>、一意索引、外部キー、<code>CHECK</code> は一括更新などモデルを経由しない経路にも効きます。注文数の下限は <code>add_check_constraint :order_items, "quantity &gt; 0", name: "positive_order_item_quantity"</code> で表せます。制約を追加する前に既存行が満たすか検査します。<Ref n={1} /><Ref n={14} />
@@ -445,7 +445,7 @@ name なし: ActiveRecord::NotNullViolation
       body: (
         <>
           <p>
-            記事が下書き、公開済み、保存済みの状態を取る例です。整数列を <code>enum :status, &#123; draft: 0, published: 1, archived: 2 &#125;, default: :draft, validate: true</code> と指定すると、DB の <code>1</code> を Ruby では <code>published</code> として扱えます。配列で候補を指定すると途中に足したとき保存済みの番号の意味が変わるため、番号を明示して既存の番号を保ちます。
+            記事が下書き、公開済み、アーカイブ済みの状態を取る例です。整数列を <code>enum :status, &#123; draft: 0, published: 1, archived: 2 &#125;, default: :draft, validate: true</code> と指定すると、DB の <code>1</code> を Ruby では <code>published</code> として扱えます。配列で候補を指定すると、途中に足したとき既存の番号の意味が変わるため、番号を明示して元の番号を保ちます。
           </p>
           <p>
             <code>validate: true</code> は候補にない値を検証エラーにします。「下書きは編集者が公開できる」のような状態遷移の規則は、アプリの操作や制約として定めます。<Ref n={15} />
@@ -742,7 +742,7 @@ Time  State                            Info
           <Figure n="46-3" title="動いているアプリケーションとテーブルの変更" caption="デモのコピー（Rails 8.1.4.1・MySQL 8.4）での実測をもとにした模式図。">
             <LiveChangeFigure />
           </Figure>
-          <p>古いコードと新しいコードが同時に動いても壊れないように変更する考え方は、この章で後方互換性の原則として扱います。</p>
+          <p>この章では、古いコードと新しいコードが同時に動いても壊れないように変更する考え方を、後方互換性の原則として扱います。</p>
         </>
       ),
     },
@@ -876,7 +876,7 @@ end
       body: (
         <>
           <p>
-            DB 固有の関数、トリガー、ビューも再現するなら、<code>config.active_record.schema_format = :sql</code> で <code>structure.sql</code> を保存できます。採用するほうをコミットし、別の環境で同じ構造を作れるか確かめます。<code>db:prepare</code> は未準備の DB を初期化し、必要なマイグレーションも適用します。<Ref n={1} />
+            DB 固有の関数、トリガー、ビューも再現するなら、<code>config.active_record.schema_format = :sql</code> で <code>structure.sql</code> を保存できます。トリガーは表への変更をきっかけに DB 側で処理を実行する仕組みです。ビューは問い合わせに名前を付けたものです。採用するほうをコミットし、別の環境で同じ構造を作れるか確かめます。<code>db:prepare</code> は未準備の DB を初期化し、必要なマイグレーションも適用します。<Ref n={1} />
           </p>
           <p>
             既存データの補完を長期に再実行するなら、スキーマ変更とは別のバッチやタスクにします。対象件数を先に確認し、少量ずつ更新して進捗を記録し、更新済みの行は条件で外して再実行に備えます。現在のモデルを呼ぶマイグレーションは後から動作が変わるため、依存する列と条件を固定します（<ChapterLink n={27} section="backfill">既存データの補完</ChapterLink>）。<Ref n={1} />

@@ -655,7 +655,7 @@ const chapter: Chapter = {
         <>
           <p>dig は指定した DNS サーバーに質問を送り、返ってきたメッセージをほぼそのまま表示するコマンドです <Ref n={9} />。フルリゾルバー（1.1.1.1）に www.example.com の A を聞いた全体の出力を読みます。</p>
           <Code lang="text" title="dig の全体の出力（dig 9.20.30）" code={digFull} />
-          <p>status の NOERROR は名前が存在して答えを返せたこと、NXDOMAIN は名前がないこと、SERVFAIL はサーバーが答えを出せないことを表します。flags の qr は応答、rd は再帰を頼んだこと、ra は再帰に応じられることを表します。ad は、答えが書き換えられていないことを DNSSEC で確かめ済みである印です。QUESTION SECTION が質問、ANSWER SECTION が答えで、2列目の 183 が TTL（秒）です。Query time は 19 ms で、SERVER 行から UDP で 1.1.1.1 に聞いたことが分かります <Ref n={7} />。</p>
+          <p>status の NOERROR は名前が存在して答えを返せたこと、NXDOMAIN は名前がないこと、SERVFAIL はサーバーが答えを出せないことを表します。flags の qr は応答、rd は再帰を頼んだこと、ra は再帰に応じられることを表します。ad は、答えが書き換えられていないことを DNSSEC（DNS の応答に署名を付けて検証する仕組み）で確かめ済みである印です。QUESTION SECTION が質問、ANSWER SECTION が答えで、2列目の 183 が TTL（秒）です。Query time は 19 ms で、SERVER 行から UDP で 1.1.1.1 に聞いたことが分かります <Ref n={7} />。</p>
           <p>同じ質問を権威サーバーに直接送ったときと、フルリゾルバーに続けて送ったときを比べました。</p>
           <Code lang="bash" title="権威サーバーとフルリゾルバーの答えの違い" code={digAuth} />
           <p>権威サーバーの答えには aa（authoritative answer）の印があり、TTL は 300 でした。フルリゾルバーの答えには aa がなく、TTL は 225、5 秒後に 220 でした。フルリゾルバーはキャッシュから返すとき TTL を残り秒数に減らします。300 から 225 を引くと 75 なので、1.1.1.1 は少なくとも 75 秒前に権威サーバーから答えを得たと考えられます。</p>
@@ -694,9 +694,9 @@ const chapter: Chapter = {
           <p>2つ目は署名です。<Term en="public key">公開鍵</Term>と<Term en="private key">秘密鍵</Term>は対になる2つの値で、公開鍵は見せてよく、秘密鍵は持ち主だけが保管します。秘密鍵でデータから作った値を<Term en="signature">署名</Term>と呼びます。署名は対になる公開鍵で誰でも確かめられますが、秘密鍵がなければ正しい署名は作れません。サーバーはこの署名で、証明書に書かれた公開鍵の持ち主であることを示します。</p>
           <p>検証用に、Nginx 1.30.6 のコンテナで HTTPS サーバーを動かしました。証明書は次の節で作る3段のもの（ルート CA、中間 CA、shop.test のサーバー証明書）です。例は TCP 上の TLS 1.3 で初めて接続する場合で、前の接続の情報やクライアント証明書は使いません <Ref n={2} />。openssl s_client は TLS のクライアントとして接続し、<code>-msg</code> を付けるとハンドシェイクのメッセージを表示します <Ref n={12} />。</p>
           <Code lang="bash" title="TLS 1.3 のハンドシェイクのメッセージ（OpenSSL 3.5.7、Nginx 1.30.6）" code={tlsMsg} />
-          <p>行頭の &gt;&gt;&gt; はクライアントが送ったメッセージ、&lt;&lt;&lt; はクライアントが受け取ったメッセージです。TCP の接続後、クライアントは最初に ClientHello を送ります。ClientHello には、使える暗号方式、鍵交換の方式の候補と鍵の材料（key_share）、接続したいホスト名（SNI）が入ります。サーバーは ServerHello で選んだ方式と自分の鍵の材料を返し、この時点で両端は共有する秘密を計算できます。</p>
+          <p>行頭の &gt;&gt;&gt; はクライアントが送ったメッセージ、&lt;&lt;&lt; はクライアントが受け取ったメッセージです。TCP の接続後、クライアントは最初に ClientHello を送ります。ClientHello には、使える暗号方式、鍵交換の方式の候補と鍵の材料（key_share）、接続したいホスト名（SNI。サーバーが返す証明書を選ぶためのホスト名）が入ります。サーバーは ServerHello で選んだ方式と自分の鍵の材料を返し、この時点で両端は共有する秘密を計算できます。</p>
           <p>この実験で選ばれた鍵交換の方式は X25519MLKEM768 でした。従来の X25519 と、量子コンピューターへの対策として標準化された ML-KEM を組み合わせた方式です。ClientHello が 0x060a（1,546）バイトと大きいのは、この方式の鍵の材料が大きいためです。</p>
-          <p>ServerHello より後は暗号化されます。サーバーは4つを続けて送ります。EncryptedExtensions は追加の設定、Certificate は証明書のチェーン（サーバー証明書と、それに署名した CA の証明書の並び。次の節で説明します）、CertificateVerify はここまでのやり取りに秘密鍵で付けた署名、Finished は途中で書き換えられていないことを確かめる値です。クライアントも Finished を返せば HTTP の要求を送れます。そのため TLS 1.3 の初回は、TCP の1往復に TLS の1往復を加えた時間で済みます（図 {figure(4)}）。</p>
+          <p>ServerHello より後は暗号化されます。サーバーは4つを続けて送ります。EncryptedExtensions は追加の設定、Certificate は証明書のチェーン（サーバー証明書と、それに署名した CA（認証局）の証明書の並び。次の節で説明します）、CertificateVerify はここまでのやり取りに秘密鍵で付けた署名、Finished は途中で書き換えられていないことを確かめる値です。クライアントも Finished を返せば HTTP の要求を送れます。そのため TLS 1.3 の初回は、TCP の1往復に TLS の1往復を加えた時間で済みます（図 {figure(4)}）。</p>
           <Figure n={figure(4)} title="TCP 上の TLS 1.3 の初回の接続" caption="上の s_client の出力を矢印で並べた図で、斜めの矢印の長さは実際の時間と比例しません。接続を再開する場合や HelloRetryRequest が入る場合は手順が変わります。">
             <TlsFigure />
           </Figure>

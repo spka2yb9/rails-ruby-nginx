@@ -308,7 +308,7 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            この章では商品の外貨建ての価格に円の目安を添えて表示する処理を例に、Dependency Injection を扱います。<ChapterLink n={33} section="dependency-injection" />では、課金の依頼先と現在時刻を引数で受け取る Checkout を例に、書き方を短く紹介しました。この章ではその続きとして、依存先を作って渡すコードを Rails のどこに置くか、テストで渡す代役をどう選ぶか、travel_to や WebMock とどう使い分けるか、どんな使い方が誤用になるかを、動かしたコードで確かめます。
+            商品の外貨建ての価格に円の目安を添えて表示する処理を例に、Dependency Injection を扱います。<ChapterLink n={33} section="dependency-injection" />では、課金の依頼先と現在時刻を引数で受け取る Checkout を例に、書き方を短く紹介しました。この章ではその続きとして、依存先を作って渡すコードを Rails のどこに置くか、テストで渡す代役をどう選ぶか、travel_to や WebMock とどう使い分けるか、どんな使い方が誤用になるかを、動かしたコードで確かめます。
           </p>
           <h3>そもそも何を表示するのか</h3>
           <p>
@@ -548,7 +548,7 @@ Finished in 1.44 seconds (files took 0.80385 seconds to load)
             依存の向きにも注目します。適用前は、価格を表示する Product が為替 API との通信という細部に直接依存していました。適用後は、PriceLabel も HttpRateSource も「<code>usd_to_jpy</code> に応答して ExchangeRate を返す」という取り決めに依存します。Robert C. Martin は1996年に、この形を<Term en="Dependency Inversion Principle">依存性逆転の原則</Term>として「上位のモジュールは下位のモジュールに依存してはならない。どちらも抽象に依存すべきである」とまとめました<Ref n={7} />。この章の例では、上位のモジュールが PriceLabel、下位のモジュールが為替 API と通信する HttpRateSource、抽象が取り決めです。DI はこの原則に沿った構造を作る具体的な方法の1つです。
           </p>
           <h3>依存先の渡し方</h3>
-          <p>Fowler は依存先の渡し方として、コンストラクター注入・セッター注入・インターフェース注入の3つを挙げています<Ref n={1} />。この章では次の3つを使い分けます。</p>
+          <p>Fowler は依存先の渡し方として、コンストラクター注入・セッター注入・インターフェース注入の3つを挙げています<Ref n={1} />。この章では、コンストラクター注入と引数注入、キーワード引数の既定値を使った注入の3つを使い分けます。</p>
           <ul>
             <li>
               <Term en="constructor injection">コンストラクター注入</Term>：initialize の引数で受け取ります。オブジェクトが動くのに必ず必要な依存先に使います。作った時点ですべてそろうので、使える状態のオブジェクトだけが存在します。この章の基本の方法です。
@@ -670,7 +670,7 @@ end
             応答を ExchangeRate に変換し、HTTP のエラー・接続の失敗・タイムアウトを <code>ExchangeRate::Unavailable</code> にそろえます。呼び出す側は為替 API の失敗の種類を知らずに扱えます。
           </p>
           <p>
-            Net::HTTP の接続と読み取りの待ち時間は、既定ではどちらも60秒です。また、GET のような冪等なリクエストが読み取りのタイムアウトなどで失敗すると、既定で1回だけ自動で再送します（<code>max_retries</code> の既定値は 1）<Ref n={18} /><Ref n={19} />。応答に4秒かかる検証用のサーバーに対して測ると、<code>read_timeout: 3</code> だけを指定したときは失敗とわかるまでに 6.0 秒かかり、<code>max_retries: 0</code> も指定すると 3.0 秒でした。円の目安のために商品のページの表示が何秒も止まらないよう、両方を指定しています。タイムアウトの決め方は<ChapterLink n={25} section="timeouts" />で扱いました。
+            Net::HTTP の接続と読み取りの待ち時間は、既定ではどちらも60秒です。また、GET のような冪等なリクエスト（同じリクエストを繰り返しても結果が変わらないリクエスト）が読み取りのタイムアウトなどで失敗すると、既定で1回だけ自動で再送します（<code>max_retries</code> の既定値は 1）<Ref n={18} /><Ref n={19} />。応答に4秒かかる検証用のサーバーに対して測ると、<code>read_timeout: 3</code> だけを指定したときは失敗とわかるまでに 6.0 秒かかり、<code>max_retries: 0</code> も指定すると 3.0 秒でした。円の目安のために商品のページの表示が何秒も止まらないよう、両方を指定しています。タイムアウトの決め方は<ChapterLink n={25} section="timeouts" />で扱いました。
           </p>
           <p>
             MSDP の Ruby の例では、HttpRateSource も <code>http:</code> の引数で Net::HTTP を受け取り、テストで <code>class_double</code> に替えています。この章では受け取りません。HttpRateSource のテストは、HTTP の通信そのものを置き換える WebMock で書けるからです（「テストと動作の確認」の節）。依存先を引数で受け取るかどうかは、差し替える理由が実際にあるかで決めます。
@@ -1468,7 +1468,7 @@ p PriceLabel.instance_method(:initialize).parameters
             WebMock は登録していない接続をすべて例外にし、その接続を登録するための stub_request の書き方を表示します。外部への接続が残っているテストを見つけるために、DI を使うかどうかにかかわらず、rails_helper で読み込んでおくと便利です。
           </p>
           <p>
-            3つはどれか1つを選ぶものではありません。時刻だけなら travel_to、HTTP の通信だけなら WebMock、新しく書くクラスなら引数で代役を渡す DI、引数で受け取れない既存のコードなら allow や stub_const を使います。この章のテストのように、層ごとに組み合わせます。
+            これらはどれか1つを選ぶものではありません。時刻だけなら travel_to、HTTP の通信だけなら WebMock、新しく書くクラスなら引数で代役を渡す DI、引数で受け取れない既存のコードなら allow や stub_const を使います。この章のテストのように、層ごとに組み合わせます。
           </p>
           <h3>ほかのパターンとの違い</h3>
           <ul>

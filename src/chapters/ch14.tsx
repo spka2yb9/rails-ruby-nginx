@@ -707,10 +707,12 @@ _create_record:
           <p>
             検証に通らなければ、Persistence の <code>save</code> を呼ばずに false を返します。通れば <code>create_or_update</code> が新規なら <code>_create_record</code>、既存なら{' '}
             <code>_update_record</code> を呼びます
-            <Ref n={2} />。引用の中の次の4か所が、save の動作を決めています。
+            <Ref n={2} />。引用の中で、save の動作を決めるのは次の4か所です。
           </p>
           <p>
             <code>perform_validations(options) ? super : false</code> は、<code>perform_validations</code> が真なら Persistence の <code>save</code> を呼び、偽なら false を返します。<code>perform_validations</code> は <code>valid?</code> を呼び、<code>save(validate: false)</code> のときだけ検証せずに真を返します。
+          </p>
+          <p>
             Persistence の <code>save</code> は、<code>create_or_update</code> で RecordInvalid が起きたら false を返します（コールバックの中で別レコードの <code>save!</code> が失敗した場合など）。<code>create_or_update</code> は、まだ INSERT していないレコードで真になる <code>new_record?</code> で <code>_create_record</code> か <code>_update_record</code> を選び、<code>result != false</code> で結果を true か false に直します。<code>_create_record</code> は id、<code>_update_record</code> は更新行数を返すため、false 以外は true になり、<code>save</code> は id ではなく true を返します。
           </p>
           <p>
@@ -836,7 +838,7 @@ _create_record:
             だけが実行されて false が返り、SQL は1つも送られませんでした。<code>errors.full_messages</code> は <code>["Title can't be blank"]</code> でした。
           </p>
           <p>
-            検証の中には SQL を実行するものがあります。<code>belongs_to</code> の関連は、既定で相手の存在を検証します。外部キーだけが設定されていると、相手を読み込んで確かめます。
+            検証の中には SQL を実行するものがあります。<code>belongs_to</code> の関連は、既定で相手の存在を検証します。関連のオブジェクトではなく外部キーの値だけが設定されていると、Rails は相手を読み込んで確かめます。
           </p>
           <p>
             この既定を決めるのが <code>belongs_to_required_by_default</code> で、config/application.rb の <code>load_defaults</code>{' '}
@@ -1101,7 +1103,7 @@ c.save!   # => ActiveRecord::RecordNotSaved: Failed to save the record
             は空の配列です。save が false を返したときは、次の順に確かめます。
           </p>
           <p>
-            <code>errors.full_messages</code> に文があれば検証の失敗で、属性の値と <code>validates</code> の規則を確かめます。空なら、before のコールバックの <code>throw :abort</code> か、コールバック内で別レコードの <code>save!</code> や <code>create!</code> が RecordInvalid を投げた場合です。前者はモデルと include したモジュールの <code>throw :abort</code>、後者は <code>save!</code> の例外メッセージとバックトレースを確かめます。
+            <code>errors.full_messages</code> に文があれば検証の失敗なので、属性の値と <code>validates</code> の規則を確かめます。空なら、before のコールバックの <code>throw :abort</code> か、コールバック内で別レコードの <code>save!</code> や <code>create!</code> が RecordInvalid を投げた場合です。<code>throw :abort</code> ならモデルと include したモジュールを、RecordInvalid なら <code>save!</code> の例外メッセージとバックトレースを確かめます。
           </p>
           <p>
             <code>errors</code> が空なら <code>save!</code> に変えると、例外のクラスで理由を区別できます。before_save・before_create・before_update
@@ -1179,6 +1181,8 @@ Article._save_callbacks.select { |cb| cb.kind == :before }.map(&:filter)
             デモの INSERT には、値を代入していない列も含めてすべての列が入っていました。<code>load_defaults 7.0</code>（どのバージョンの Rails の既定の設定を使うかを決める config/application.rb の指定）以降は <code>partial_inserts</code>{' '}
             が false で、新規作成では列を絞らないためです（デモでも <code>Article.partial_inserts?</code> は false、<code>partial_updates?</code> は true）
             <Ref n={6} />。MySQL は INSERT の RETURNING（INSERT した行の列の値を結果として返す SQL の指定）に対応していないので（Rails の MySQL アダプターでは MariaDB 10.5 以上だけが対応）、主キーの値は接続が返す最後の挿入 ID（AUTO_INCREMENT の列に MySQL が割り当てた値）から設定されます。
+          </p>
+          <p>
             <code>created_at</code>・<code>updated_at</code> は、Timestamp モジュールの <code>_create_record</code> がこの前に設定しています。UPDATE で変更した列だけが送られる仕組みは
             <ChapterLink n={11} />で見たとおりです。
           </p>
@@ -1192,7 +1196,7 @@ Article._save_callbacks.select { |cb| cb.kind == :before }.map(&:filter)
         <>
           <p>
             Rails ガイドは、コールバックを実行しないメソッドとして <code>update_column</code>・<code>update_columns</code>・<code>update_all</code>・<code>insert_all</code>・
-            <code>upsert_all</code>・<code>delete</code>・<code>delete_all</code>・<code>increment!</code>・<code>touch_all</code> などを、検証を実行しないメソッドとして同様のものと{' '}
+            <code>upsert_all</code>・<code>delete</code>・<code>delete_all</code>・<code>increment!</code>・<code>touch_all</code> などを挙げています。検証を実行しないメソッドとしても、同様のものと{' '}
             <code>save(validate: false)</code> などを挙げています
             <Ref n={4} />
             <Ref n={5} />。デモでの SQL は次のとおりです。
@@ -1265,7 +1269,7 @@ end
       body: (
         <>
           <p>
-            保存のたびに必要な正規化なら、<code>normalizes :email, with: -&gt;(value) &#123; value.strip.downcase &#125;</code> のような属性の宣言や、必要に応じて <code>before_validation</code> に置けます。公開や承認のように、実行者・許可・日時の意味を持つ操作には <code>publish!(actor:)</code> のようなメソッドを用意すると、呼び出し側から何が起こるかを読めます。複数モデルの更新をコールバックで連鎖させる構成では、直接保存する経路と一括 SQL の経路で作用がずれることにも注意します。<Ref n={11} />
+            保存のたびに必要な正規化なら、<code>normalizes :email, with: -&gt;(value) &#123; value.strip.downcase &#125;</code> のような属性の宣言や、必要に応じて <code>before_validation</code> に置けます。保存のコールバックは、保存という出来事に結び付いた処理です。公開や承認のように、実行者・許可・日時の意味を持つ操作には <code>publish!(actor:)</code> のようなメソッドを用意すると、呼び出し側から何が起こるかを読めます。複数モデルの更新をコールバックで連鎖させる構成では、直接保存する経路と一括 SQL の経路で作用がずれることにも注意します。<Ref n={11} />
           </p>
           <p>
             <code>after_create_commit</code>、<code>after_update_commit</code>、<code>after_destroy_commit</code> は確定した操作の種類を絞るために使えます。コミット後のジョブへ通知を移した場合も、確定とジョブ投入の間の失敗はあり得ます。通知の記録まで確実に残す設計は <ChapterLink n={34} section="external-boundaries">外部決済・部分失敗・再実行の設計</ChapterLink>で扱います。<Ref n={11} />

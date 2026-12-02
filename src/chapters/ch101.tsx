@@ -395,7 +395,7 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            実際の配送業者に試験のたびの遅延や 500 を頼むことはできません。そこで遅延や失敗を返す試験用 API を Docker で動かし、別コンテナのクライアントから要求を送ります。Puma で動かす Rack アプリで、Rack は Web サーバーとアプリの間の決まり、<code>call(env)</code> がステータス・ヘッダー・本文の配列を返します
+            実際の配送業者に試験のたびの遅延や 500 を頼むことはできません。そこで遅延や失敗を返す試験用 API を Docker で動かし、別コンテナのクライアントから要求を送ります。Puma で動かす Rack アプリです。Rack は Web サーバーとアプリの間の決まりで、アプリの <code>call(env)</code> がステータス・ヘッダー・本文の配列を返します
             <Ref n={14} />。
           </p>
           <Code
@@ -422,6 +422,9 @@ end
 run app
 `}
           />
+          <p>
+            この抜粋では、排他制御に使う <code>LOCK</code> と、JSON を返す <code>json</code> メソッドの定義を省略しています。コードの <code>in</code> は Ruby のパターンマッチで、メソッドとパスの組が一致した分岐を選びます。
+          </p>
           <Code
             lang="bash"
             title="偽の API とクライアントを起動する"
@@ -456,7 +459,7 @@ docker run --rm --network rbdemo -v "$GEMS":/usr/local/bundle:ro -v "$PWD":/work
             <Ref n={3} />。画面の要求で外部 API を呼ぶと、相手が止まっている間、利用者は最大で数分待ちます。
           </p>
           <p>
-            次のクラスは配送状況の取得と登録を受け持ちます。接続先は設定から固定し、受け取った値は配送番号としてクエリ文字列に符号化します。接続先を利用者の入力から組み立てないことで、意図しないネットワークへの要求を減らせます。
+            次のクラスは配送状況の取得と登録を受け持ちます。接続先は設定から固定し、受け取った値は配送番号としてクエリ文字列に符号化します。接続先を利用者の入力から組み立てないことで、意図しないネットワークへの要求を減らせます。このコードでは、例外の分類、タイムアウトの設定、応答の分類に注目します。
           </p>
           <Code
             lang="ruby"
@@ -622,7 +625,7 @@ write_timeout 1、読まない相手に 20MB       1.09 秒  Net::WriteTimeout
             <PhaseFigure />
           </Figure>
           <p>
-            閉じたポートでは <code>Errno::ECONNREFUSED</code> が 0.00 秒で発生し、応答のない IP では指定した <code>open_timeout</code> の 2 秒後に <code>Net::OpenTimeout</code> になりました。既定値は 60 秒です。
+            閉じたポートでは <code>Errno::ECONNREFUSED</code> が 0.00 秒で発生し、応答のない IP では指定した <code>open_timeout</code> の 2 秒後に <code>Net::OpenTimeout</code> になりました。既定値は 60 秒です。名前解決には専用の設定がなく、この実験では解決できない名前が 0.03 秒で <code>Socket::ResolutionError</code> になりました。
           </p>
           <p>
             接続を受け付けてもデータを読まないポート 9393 に 20MB を送ると、送信バッファーがいっぱいになり、約 1 秒後に <code>Net::WriteTimeout</code> が発生しました。
@@ -899,7 +902,7 @@ GET /slow（read_timeout 3、max 3）           16.16 秒  Faraday::TimeoutError
       body: (
         <>
           <p>
-            画面の要求で外部 API を呼ぶと、応答を待つ間 Puma のスレッドが待ち続け、遅くなると無関係な画面の要求まで待ちます（<ChapterLink n={23} section="thread" />）。配送状況のように少し古くてもよい値は、ジョブで定期的に取得して DB に保存し、画面は値と最終取得時刻を表示する方法があります。
+            画面の要求で外部 API を呼ぶと、応答を待つ間 Puma のスレッドが待ち続け、遅くなると無関係な画面の要求まで待ちます（<ChapterLink n={23} section="thread" />）。配送状況のように少し古くてもよい値は、ジョブ（画面の要求とは別に、バックグラウンドで実行する処理）で定期的に取得して DB に保存し、画面は値と最終取得時刻を表示する方法があります。
           </p>
           <Code
             lang="ruby"
@@ -924,6 +927,9 @@ end
             <code>retry_on</code> は指定した例外で待ち時間を決めてジョブを登録し直し、<code>:polynomially_longer</code> は「実行回数の4乗 + 2 秒」にばらつき（jitter）を加えた値です（Active Job 8.1.4.1 の <code>exceptions.rb</code> の 171〜190 行目）
             <Ref n={9} />。<code>discard_on</code> は指定した例外でジョブを捨てます
             <Ref n={8} />。
+          </p>
+          <p>
+            <code>RateLimited</code> は相手が指定した <code>Retry-After</code> の秒数だけ待って再実行したいため、<code>rescue_from</code> で例外を受け取り、<code>retry_job</code> で待ち時間を指定して登録し直します。<code>executions</code> はこのジョブの実行回数で、5 回に達したら例外を上げて再試行を止めます。
           </p>
           <Code
             lang="text"

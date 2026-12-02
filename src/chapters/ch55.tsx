@@ -356,7 +356,7 @@ const chapter: Chapter = {
             <StagesFigure />
           </Figure>
           <p>
-            図 79-1 の左から順に、段階1は Use Case と Value Object だけで決済が1つのトランザクションの中にあり、段階2でトランザクションを2つに分けて決済をその間に置き、段階3で<Term en="double submission">二重送信</Term>（ボタンの二度押しや通信の再送で、同じ注文が2回届くこと）と、途中で止まった注文の再開に備えます。各列の下の赤い文字が、その段階で残る問題で、次の段階はその問題だけを解決します。
+            図 79-1 の左から順に、段階1は Use Case と Value Object だけで、決済が1つのトランザクションの中にあります。段階2ではトランザクションを2つに分け、決済をその間に置きます。段階3では、<Term en="double submission">二重送信</Term>（ボタンの二度押しや通信の再送で、同じ注文が2回届くこと）と、途中で止まった注文の再開に備えます。各列の下の赤い文字が、その段階で残る問題で、次の段階はその問題だけを解決します。
           </p>
           <h3>使う表と、決済サービスの取り決め</h3>
           <p>
@@ -642,7 +642,7 @@ end
             決済サービスが 503 を返したりタイムアウトしたりした場合は、<ChapterLink n={54} />の <code>RetryWithBackoff::Retrier</code> で再試行します。最初の1回を含めて3回まで、待ち時間は 0.2 秒から倍にして Full Jitter をかけ、利用者を待たせるので全体で3秒までにします。再試行するのは <code>PaymentUnavailableError</code> だけで、拒否（<code>Declined</code>）は戻り値なので再試行の対象になりません。1回ごとのタイムアウトは決済サービスを呼ぶ Adapter の側で付けます（<ChapterLink n={54} section="rails-impl" />）。
           </p>
           <p>
-            Retrier は期限までの残り秒数をブロックに渡しますが、この章の <code>charge</code> の取り決めは MSDP の終章に合わせて残り時間を受け取らないので、ブロックでは使っていません。そのため3秒の期限が止めるのは次の試行を始めることだけで、試行の途中で3秒を過ぎることはあります。画面の応答時間を厳密に抑えるなら、<code>charge</code> に <code>timeout:</code> を加え、<ChapterLink n={54} /> の <code>CarrierClient#status</code> と同じように残り時間を1回ごとのタイムアウトに使います。
+            Retrier は期限までの残り秒数をブロックに渡します。ただし、この章の <code>charge</code> の取り決めは MSDP の終章に合わせて残り時間を受け取らないので、ブロックでは使っていません。そのため3秒の期限が止めるのは次の試行を始めることだけで、試行の途中で3秒を過ぎることはあります。画面の応答時間を厳密に抑えるなら、<code>charge</code> に <code>timeout:</code> を加え、<ChapterLink n={54} /> の <code>CarrierClient#status</code> と同じように残り時間を1回ごとのタイムアウトに使います。
           </p>
           <Code lang="ruby" title="app/services/place_order.rb（決済と結果の記録）" code={`
 # ユースケース「注文を確定する」。DB のトランザクションを2つに分け、外部の決済はその間で呼ぶ

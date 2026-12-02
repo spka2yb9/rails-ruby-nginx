@@ -312,6 +312,7 @@ export const explanation27: Explanations = {
   sections: {
     basics: cite => <>
       <p>
+        ここまでの節で見た変更を、用語と適用の単位から整理します。
         Rails は環境（development・test・production）ごとに別の DB を使います。
         <code>bin/rails db:migrate</code> は指定が無ければ development に適用し、別の環境なら <code>bin/rails db:migrate RAILS_ENV=production</code> のように環境変数 RAILS_ENV で指定します。
         開発環境で適用しても本番の列は増えず、適用済みの記録も DB ごとに別です。{cite}
@@ -389,7 +390,7 @@ export const explanation28: Explanations = {
     </>,
     debug: cite => <>
       <p>
-        binding.break で止めて p・bt・c を使いました。
+        前の節では、p と binding.break で値と型を確認しました。ここでは、業務アプリで使う debug の操作を確かめます。
         bt の #0・#1 の各行は呼び出し1回分の状態で、これをフレームと呼びます。frame・up・down でフレームを選ぶと、p はそのフレームの変数を表示します。{cite}
       </p>
     </>,

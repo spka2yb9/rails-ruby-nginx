@@ -775,6 +775,7 @@ const chapter: Chapter = {
             <StorageFigure />
           </Figure>
           <p>Rails アプリをコンテナで動かすときは、アプリが書き込むファイルを次の3つに分けて考えます。</p>
+          <p>この章で出てくる AWS のサービスは、RDS と Aurora が AWS の運用を代行する DB、S3 がオブジェクトストレージ、CloudWatch がログとメトリクスの管理、ECR がコンテナイメージの保管場所です。詳しくは後の節で扱います。</p>
           <ul>
             <li>
               消えてよいもの：<code>tmp/pids</code> や <code>tmp/cache</code> などです。コンテナを作り直すたびに空から始まっても動作は変わりません。
@@ -806,7 +807,7 @@ const chapter: Chapter = {
             本書の検証環境では、Rails のコンテナと MySQL のコンテナを <code>rbdemo</code> という同じネットワークにつなぎ、Rails の設定では DB のホスト名を <code>rbdemo-mysql</code> と書いています。ホストの外からコンテナのポートに接続するには、<code>-p 8107:80</code> のようにホストのポートとコンテナのポートを対応づけます。名前解決と TCP 接続のしくみは<ChapterLink n={105} section="dns" />と<ChapterLink n={104} section="tcp" />で扱っています。
           </p>
           <p>
-            ECS の Fargate では、ネットワークの形が Docker のブリッジとは違います。Fargate のタスクは <code>awsvpc</code> というネットワークモードで動き、タスクごとに VPC のサブネットの ENI（Elastic Network Interface。仮想的なネットワークインターフェース）とプライベート IP アドレスを1つ受け取ります。同じタスクの中のコンテナ同士は <code>localhost</code> で通信します<Ref n={24} />。タスクが VPC の中の1台のマシンのように IP アドレスを持つので、後で扱うセキュリティグループもタスクの ENI に付けます。ALB のターゲットグループも、EC2 のインスタンスではなくタスクの IP アドレスを登録する <code>ip</code> 型にします。
+            ECS（AWS のコンテナ管理サービス）の Fargate（サーバーを管理せずにコンテナを動かす仕組み）では、ネットワークの形が Docker のブリッジとは違います。Fargate のタスクは <code>awsvpc</code> というネットワークモードで動き、タスクごとに VPC のサブネットの ENI（Elastic Network Interface。仮想的なネットワークインターフェース）とプライベート IP アドレスを1つ受け取ります。同じタスクの中のコンテナ同士は <code>localhost</code> で通信します<Ref n={24} />。タスクが VPC の中の1台のマシンのように IP アドレスを持つので、後で扱うセキュリティグループもタスクの ENI に付けます。ALB（Application Load Balancer。AWS のロードバランサー）のターゲットグループも、EC2 のインスタンスではなくタスクの IP アドレスを登録する <code>ip</code> 型にします。
           </p>
         </>
       ),
@@ -821,7 +822,7 @@ const chapter: Chapter = {
           </p>
           <Code lang="text" title="Dockerfile（10〜28行目：base ステージ）" href={`${TPL}/Dockerfile.tt`} code={dockerfileBase} />
           <p>
-            <p>base ステージは他の2つの元になります。<code>ruby:4.0.9-slim</code> は Debian に Ruby を入れた小さめのイメージで、実行時に必要なパッケージを追加します。<code>curl</code> はヘルスチェック、<code>default-mysql-client</code> は mysql コマンド、<code>libjemalloc2</code> はメモリー割り当ての jemalloc 化、<code>libvips</code> は Active Storage の画像変換に使います。<code>rm -rf /var/lib/apt/lists …</code> を同じ <code>RUN</code> で実行するのは、パッケージ一覧を層に残さないためです。別の <code>RUN</code> で消しても前の層に残ります（「秘密情報」の節で確かめます）。<code>ENV</code> の <code>BUNDLE_WITHOUT="development"</code> は development グループの gem を入れない指定です。</p>
+            <p>base ステージは他の2つの元になります。<code>ruby:4.0.9-slim</code> は Debian に Ruby を入れた小さめのイメージで、実行時に必要なパッケージを追加します。<code>curl</code> はヘルスチェック、<code>default-mysql-client</code> は mysql コマンド、<code>libjemalloc2</code> はメモリー割り当てのライブラリ jemalloc を使うためのパッケージ、<code>libvips</code> は Active Storage の画像変換に使います。<code>rm -rf /var/lib/apt/lists …</code> を同じ <code>RUN</code> で実行するのは、パッケージ一覧を層に残さないためです。別の <code>RUN</code> で消しても前の層に残ります（「秘密情報」の節で確かめます）。<code>ENV</code> の <code>BUNDLE_WITHOUT="development"</code> は development グループの gem を入れない指定です。</p>
           </p>
           <Code lang="text" title="Dockerfile（30〜55行目：build ステージ）" href={`${TPL}/Dockerfile.tt`} code={dockerfileBuild} />
           <p>
@@ -883,7 +884,7 @@ const chapter: Chapter = {
               ビルドに送るファイルから外す：<code>docker build</code> はカレントディレクトリをビルドコンテキストとして送ります。rails new の <code>.dockerignore</code> には <code>/config/master.key</code>、<code>/config/credentials/*.key</code>、<code>/.env*</code> があり、<code>COPY . .</code> でも写されません <Ref n={12} />。
             </li>
             <li>
-              ビルド中にだけ使う値は、BuildKit のシークレットとして渡す：<code>RUN --mount=type=secret</code> で、その <code>RUN</code> の間だけ <code>/run/secrets/</code> にファイルとして見せられます<Ref n={9} />。
+              ビルド中にだけ使う値は、BuildKit（Docker のイメージビルドの仕組み）のシークレットとして渡す：<code>RUN --mount=type=secret</code> で、その <code>RUN</code> の間だけ <code>/run/secrets/</code> にファイルとして見せられます<Ref n={9} />。
             </li>
             <li>実行時に必要な値は、コンテナを起動するときに環境変数などで渡す：イメージは環境ごとに同じものを使い、本番の鍵は本番で起動するときだけ渡します。</li>
           </ul>
@@ -892,7 +893,7 @@ const chapter: Chapter = {
             ビルド中には値を読めた（長さ 12）一方で、<code>history</code> にはコマンドの文字列しか残らず、値は表示されませんでした。
           </p>
           <p>
-            <p>ECS では、タスク定義の <code>secrets</code> に Secrets Manager か Parameter Store の値を指定すると、起動時に取り出して環境変数として渡します <Ref n={25} />。取り出すのはタスク実行ロール（イメージ取得やログ送信に使う IAM ロール）です。次は指定例です（ARN は例）。</p>
+            <p>ECS では、タスク定義の <code>secrets</code> に Secrets Manager か Parameter Store の値を指定すると、起動時に取り出して環境変数として渡します <Ref n={25} />。Secrets Manager と Parameter Store は AWS の秘密情報の保管サービスです。取り出すのはタスク実行ロール（イメージ取得やログ送信に使う IAM ロール）です。次は指定例です（ARN は例）。</p>
           </p>
           <Code lang="json" title="タスク定義の例（抜粋。実行していない設定例）" code={ecsSecrets} />
           <p>
@@ -910,7 +911,7 @@ const chapter: Chapter = {
             <p>AWS のデータセンターは地域ごとの<Term en="Region">リージョン</Term>（例：東京の ap-northeast-1）にまとまり、互いに独立しています。1つのリージョンには隔離された複数の<Term en="Availability Zone">アベイラビリティーゾーン</Term>（AZ。例：ap-northeast-1a）があります。AWS のドキュメントは、EC2 を複数 AZ に分ければリージョン内の1か所の障害からアプリを守れると説明しています <Ref n={13} />。</p>
           </p>
           <p>
-            <p><Term en="Virtual Private Cloud">VPC</Term> はリージョン内に作る専用の仮想ネットワークで、<code>10.0.0.0/16</code> のように IP 範囲を決めます。VPC 内は AZ ごとの<Term en="subnet">サブネット</Term>（IP 範囲を分けたもの）に区切り、サブネットは1つの AZ に収まってまたげません <Ref n={14} />。EC2、Fargate のタスク、RDS、ALB のノードは、いずれかのサブネットに IP を持ちます。</p>
+            <p><Term en="Virtual Private Cloud">VPC</Term> はリージョン内に作る専用の仮想ネットワークで、<code>10.0.0.0/16</code> のように IP 範囲を決めます。<code>/16</code> や <code>/24</code> の数字は、IP アドレスのうち何ビットをネットワークの識別に使うかを表し、数字が大きいほど範囲は狭くなります。VPC 内は AZ ごとの<Term en="subnet">サブネット</Term>（IP 範囲を分けたもの）に区切り、サブネットは1つの AZ に収まってまたげません <Ref n={14} />。EC2、Fargate のタスク、RDS、ALB のノードは、いずれかのサブネットに IP を持ちます。</p>
           </p>
           <p>
             <p>サブネットから出る通信の行き先は、対応づけた<Term en="route table">ルートテーブル</Term>が決めます。各行は送信先の範囲とターゲットの組で、すべてに VPC 内への <code>local</code> 経路があります。複数の行が当てはまるときは、範囲が最も狭い行（最長一致）を使います <Ref n={15} />。</p>
@@ -1048,7 +1049,7 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            <p>EC2 に Nginx・Puma・Sidekiq を入れて Capistrano で配備する構成と、イメージを ECS Fargate で動かす構成を比べます。EC2 ではサーバーに入ってリリースとプロセスを調べ（<a href="#/linux/case13">「currentがどのreleaseを向いているか確認する」</a>、<a href="#/linux/case14">「古いPuma processが残っていないか確認する」</a>、<a href="#/linux/case20">「メンテナンスページを出してロールバックする」</a>など）、ECS では AWS CLI でサービスとタスクを調べます（<a href="#/linux/case33">「ECS上の本番で、どのコードが動いているか確かめる」</a>から<a href="#/linux/case39">「デプロイのあと、処理中だったジョブが消えた」</a>までの演習）。</p>
+            <p>EC2 に Nginx・Puma・Sidekiq を入れて Capistrano（SSH でサーバーにアプリを配備するツール）で配備する構成と、イメージを ECS Fargate で動かす構成を比べます。EC2 ではサーバーに入ってリリースとプロセスを調べ（<a href="#/linux/case13">「currentがどのreleaseを向いているか確認する」</a>、<a href="#/linux/case14">「古いPuma processが残っていないか確認する」</a>、<a href="#/linux/case20">「メンテナンスページを出してロールバックする」</a>など）、ECS では AWS CLI でサービスとタスクを調べます（<a href="#/linux/case33">「ECS上の本番で、どのコードが動いているか確かめる」</a>から<a href="#/linux/case39">「デプロイのあと、処理中だったジョブが消えた」</a>までの演習）。</p>
           </p>
           <Figure n={figure(9)} title="EC2＋Capistrano と ECS on Fargate の構成" caption="同じ Rails アプリを2つの方法で動かした場合の模式図。DB・キャッシュ・S3 などは両方に共通なので省略した。">
             <PlacementFigure />

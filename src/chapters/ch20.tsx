@@ -507,7 +507,7 @@ rspec ./short_title_spec.rb:8 # short_title 10文字より長いタイトルは1
             Rails は目的に合わせた設定で動かし、その区別を環境と呼びます。標準は <code>development</code>・<code>test</code>・<code>production</code> の3つです。
           </p>
           <p>
-            <code>RAILS_ENV</code> は外から環境名を指定する値です。テストは <code>test</code> 環境で動かします。設定は <code>config/environments/</code> の development.rb・test.rb・production.rb に置き、DB の接続先は <code>config/database.yml</code> で環境ごとに指定します。<Ref n={2} />
+            <code>RAILS_ENV</code> は外から環境名を指定する環境変数です。テストは <code>test</code> 環境で動かします。設定は <code>config/environments/</code> の development.rb・test.rb・production.rb に置き、DB の接続先は <code>config/database.yml</code> で環境ごとに指定します。<Ref n={2} />
             <code>rails new demo -d mysql</code> が作る設定で、<code>development:</code> と <code>test:</code> の <code>database:</code> を比べてください。
           </p>
           <Code
@@ -634,7 +634,7 @@ Finished in 0.19226 seconds (files took 1.73 seconds to load)
       body: (
         <>
           <p>
-            第21章「基本操作と使い分け」の <code>Article</code> の検証をテストします。タイトル入りと空の記事を1件ずつ作り、<code>valid?</code> の結果と空のときのエラーを確認します。
+            <ChapterLink n={11} section="crud" /> の <code>Article</code> の検証をテストします。タイトル入りと空の記事を1件ずつ作り、<code>valid?</code> の結果と空のときのエラーを確認します。
           </p>
           <h3>準備</h3>
           <p>
@@ -810,6 +810,9 @@ end
       title: 'RSpec の DSL をクラスとメソッドとして読む',
       body: (
         <>
+          <p>
+            RSpec の <code>describe</code>・<code>it</code>・<code>let</code> が実行時に何を作るかを、クラスとインスタンスの関係から確かめます。
+          </p>
           <p>
             次のテストでは、<code>describe</code> の中にもう一つ <code>describe</code> を置きます。出力の <code>self.class.superclass</code> で内側のグループが継承するクラスが分かり、<code>object_id</code> で各例が同じインスタンスを使うかを確かめられます。
           </p>
@@ -1013,7 +1016,7 @@ end
       body: (
         <>
           <p>
-            <code>rails_helper.rb</code> の <code>config.use_transactional_fixtures = true</code> は、各例の前にトランザクションを始め、例の後に変更を取り消す設定です。下のログでは <code>BEGIN</code> が3回あり、最初は共通の著者データ（フィクスチャー）を確定し、残り2回は各例の開始で <code>ROLLBACK</code> します。
+            前の節で例ごとに記事の数が0件に戻ったのは、<code>rails_helper.rb</code> の <code>config.use_transactional_fixtures = true</code> によるものです。この設定は、各例の前にトランザクションを始め、例の後に変更を取り消します。下のログでは <code>BEGIN</code> が3回あり、最初は共通の著者データ（フィクスチャー）を確定し、残り2回は各例の開始の <code>BEGIN</code> で、それぞれの例の終わりに <code>ROLLBACK</code> します。
           </p>
           <Code
             lang="text"

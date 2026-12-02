@@ -743,10 +743,10 @@ const chapter: Chapter = {
       title: "そもそもレイヤードアーキテクチャとは",
       body: (
         <>
-          <p>注文を確定する機能を、Rails の標準の書き方で作るところから始めます。ネットショップの注文は決済サービスで支払いが確定（captured）していれば「確定済み」にでき、まだなら保留のままです。次のコードはこの章で Rails Way（Rails の規約どおりにコントローラーとモデルで組み立てる書き方）と呼ぶ版です。<code>orders</code> テーブルには <code>state</code>（初期値 <code>"pending"</code>）、<code>total_cents</code>、<code>payment_id</code>、<code>confirmed_at</code> の列があります。</p>
+          <p><Term en="layered architecture">レイヤードアーキテクチャ</Term>は、変わる理由が同じ処理を層（レイヤー）にまとめ、層の間で呼び出してよい向きを決める設計の方法です。まず、層に分けない書き方で注文を確定する機能を作り、どんな性質の処理が混ざるかを見ます。ネットショップの注文は決済サービスで支払いが確定（captured）していれば「確定済み」にでき、まだなら保留のままです。次のコードはこの章で Rails Way（Rails の規約どおりにコントローラーとモデルで組み立てる書き方）と呼ぶ版です。<code>orders</code> テーブルには <code>state</code>（初期値 <code>"pending"</code>）、<code>total_cents</code>、<code>payment_id</code>、<code>confirmed_at</code> の列があります。</p>
           <Code lang="ruby" title="Rails Way の注文の確定（3つのファイル）" code={railsWayCode} />
           <p>この3つのファイルの中には、性質の違う処理が混ざっています。<code>params[:id]</code> を読んで JSON と状態コードを返す処理は HTTP の都合で、「注文を読み、支払いを問い合わせ、確定して保存する」という順序はこの機能の手順です。「支払い済みで保留中の注文だけを確定できる」は業務の規則に当たり、<code>update!</code> の SQL と決済サービスへの GET は外部のシステムとの通信に当たります。</p>
-          <p>この4つは、変更の依頼が来る理由が違います。応答を JSON から HTML に変える依頼では HTTP の処理だけを、確定の条件に「在庫の引き当て済み」を加える依頼では規則だけを直せれば、変更後に確かめる範囲が狭く済みます。<Term en="layered architecture">レイヤードアーキテクチャ</Term>は、変わる理由が同じ処理を1つの層（レイヤー）にまとめ、層の間で呼び出してよい向きを決める設計の方法です。図 {figure(1)} には、よく使われる4つの層と、注文の確定でそれぞれが受け持つ処理を並べました。</p>
+          <p>この4つは、変更の依頼が来る理由が違います。応答を JSON から HTML に変える依頼では HTTP の処理だけを、確定の条件に「在庫の引き当て済み」を加える依頼では規則だけを直せれば、変更後に確かめる範囲が狭く済みます。この4つを変わる理由ごとにまとめる方法が、冒頭で述べたレイヤードアーキテクチャです。図 {figure(1)} には、よく使われる4つの層と、注文の確定でそれぞれが受け持つ処理を並べました。</p>
           <Figure n={figure(1)} title="4つの層と、注文の確定で各層が受け持つ処理" caption="一般的な4層の分け方を、この章の例に当てはめた模式図。矢印は伝統的なレイヤードで上の層が下の層を呼ぶ向き。層の名前と数は資料によって違う。">
             <LayersFigure />
           </Figure>
@@ -767,8 +767,8 @@ const chapter: Chapter = {
       body: (
         <>
           <p>Rails は MVC（Model・View・Controller）の構成をとります。4つの層と対応させると、ルーティング、コントローラー、ビューがプレゼンテーション層に当たります。ドメイン層に当たるのは Active Record のモデルです。注意が要るのは残りの2つの層です。</p>
-          <p>まず、アプリケーション層の置き場所を Rails は決めていません。上の例では手順がコントローラーのアクションに書かれています。手順が長くなったときにモデルのメソッドへ移すか、<code>app/services</code> のような独自のディレクトリにクラスを作るかは、チームが決めることです。この選択は<ChapterLink n={33} section="domain-application-service" />と<ChapterLink n={44} />で扱っています。</p>
-          <p>次に、Active Record のモデルはドメイン層とインフラストラクチャ層の両方にまたがります。Fowler の PoEAA は Active Record パターンを、DB のテーブルの1行を包み、DB へのアクセスを隠し、そのデータに業務のロジックを加えるオブジェクトと定義しています<Ref n={6} />。<code>Order#confirm!</code> は業務の規則を判断し、同じメソッドの中で <code>update!</code> を呼んで保存します。この章の最小アプリ（Ruby 4.0.9、Rails 8.1.4.1、SQLite）で、モデルがどれだけ Rails の部品を取り込んでいるかを数えました。比べる相手は後の節で作る <code>Ordering::Order</code> で、Rails を使わない注文のクラスです。</p>
+          <p>まず、アプリケーション層の置き場所を Rails は決めていません。前の節の Rails Way の例では、手順がコントローラーのアクションに書かれています。手順が長くなったときにモデルのメソッドへ移すか、<code>app/services</code> のような独自のディレクトリにクラスを作るかは、チームが決めることです。この選択は<ChapterLink n={33} section="domain-application-service" />と<ChapterLink n={44} />で扱っています。</p>
+          <p>次に、Active Record のモデルはドメイン層とインフラストラクチャ層の両方にまたがります。Fowler の『Patterns of Enterprise Application Architecture』（PoEAA）は Active Record パターンを、DB のテーブルの1行を包み、DB へのアクセスを隠し、そのデータに業務のロジックを加えるオブジェクトと定義しています<Ref n={6} />。<code>Order#confirm!</code> は業務の規則を判断し、同じメソッドの中で <code>update!</code> を呼んで保存します。この章の最小アプリ（Ruby 4.0.9、Rails 8.1.4.1、SQLite）で、モデルがどれだけ Rails の部品を取り込んでいるかを数えました。比べる相手は後の節で作る <code>Ordering::Order</code> で、Rails を使わない注文のクラスです。</p>
           <Code lang="text" title="実行結果（bin/rails runner で Order の祖先とメソッドを数えた）" code={ancestorsOutput} />
           <p><code>Order</code> の祖先（継承とインクルードでたどれるクラスとモジュール）は 75 個で、そのうち 61 個が ActiveRecord と ActiveModel のモジュールでした。公開メソッドは 519 個あり、Ruby の <code>Object</code> の 74 個に比べて 445 個多くなっています。<code>Ordering::Order</code> は 81 個で、<code>Object</code> の 74 個に自分で定義した 7 個を足した数です。<code>Order</code> のオブジェクトを受け取ったコードは、<code>update!</code>、<code>destroy</code>、<code>lock!</code> など、DB を操作する数百のメソッドを呼べます。</p>
           <Figure n={figure(2)} title="Rails の部品と4つの層の対応" caption="Rails の標準の構成を4つの層に当てはめた模式図。数値はこの章の最小アプリでの実測。">
@@ -890,7 +890,7 @@ const chapter: Chapter = {
       title: "モジュールの境界を検査する",
       body: (
         <>
-          <p>「<code>app/core</code> は Rails を参照しない」という取り決めは、守られているかをレビューで毎回確かめるのでは漏れが出ます。ここでは2つの方法で、取り決めに反するコードを自動で見つけます。1つは Ruby の構文解析器 Prism で定数の参照を集めるテスト、もう1つは Shopify が公開している Packwerk です。</p>
+          <p>「<code>app/core</code> は Rails を参照しない」という取り決めは、レビューで毎回守られているかを確かめるのでは漏れが出ます。ここでは2つの方法で、取り決めに反するコードを自動で見つけます。1つは Ruby の構文解析器 Prism で定数の参照を集めるテスト、もう1つは Shopify が公開している Packwerk です。</p>
           <p>Prism は Ruby に同梱されている構文解析器のライブラリで、<code>Prism.parse_file</code> でファイルを構文木にできます<Ref n={10} />。次のテストは <code>app/core</code> の各ファイルの構文木から定数の参照を集め、Rails や外側の名前空間に属する名前がないことを確かめます。</p>
           <Code lang="ruby" title="spec/architecture/core_dependencies_spec.rb" code={archSpec} />
           <p>通常の状態では2つのファイルとも通ります。確かめるために、<code>ConfirmOrder#call</code> に <code>Persistence::OrderRecord</code> を使う行を足して実行しました。</p>
@@ -917,7 +917,7 @@ const chapter: Chapter = {
       body: (
         <>
           <p>Rails は Convention over Configuration（設定より規約）を掲げ、ファイルの置き場所と名前の決まりで、設定を書かずに部品をつなぎます（<ChapterLink n={31} section="doctrine" />）<Ref n={12} />。<code>app/models/order.rb</code> に <code>Order</code> を書けば <code>orders</code> テーブルと対応し、<code>OrdersController</code> はルーティングとビューの場所が決まります。全面採用の構成はこの規約の外に独自の規約を作ります。<code>OrderRecord</code> には <code>self.table_name</code> の設定が要り、ユースケースの組み立てには初期化ファイルが要りました。新しく加わった開発者は Rails の規約に加えて、そのアプリだけの規約を覚えます。</p>
-          <p>DHH は2014年の「Test-induced design damage」で、Rails に Hexagonal Architecture を当てはめる主な理由が、DB に触れない速いテストと、コントローラーを単体でテストすることにある点を批判しました<Ref n={11} />。コントローラーが Active Record を直接呼ばず、Repository やコマンドのオブジェクトを通す設計は、テストのための間接参照を増やして設計を分かりにくくする、という主張です。そのうえで、複雑なロジックを持つモデルは DB を使ってテストし、コントローラーは結合テストで確かめることを勧めています<Ref n={11} />。DB を使うテストを速くする Rails の仕組み（例ごとのトランザクションのロールバック）は<ChapterLink n={20} section="transaction" />で扱っています。</p>
+          <p>Rails の作者 David Heinemeier Hansson（DHH）は2014年の「Test-induced design damage」で、Rails に Hexagonal Architecture を当てはめる主な理由が、DB に触れない速いテストと、コントローラーを単体でテストすることにある点を批判しました<Ref n={11} />。コントローラーが Active Record を直接呼ばず、Repository やコマンドのオブジェクトを通す設計は、テストのための間接参照を増やして設計を分かりにくくする、という主張です。そのうえで、複雑なロジックを持つモデルは DB を使ってテストし、コントローラーは結合テストで確かめることを勧めています<Ref n={11} />。DB を使うテストを速くする Rails の仕組み（例ごとのトランザクションのロールバック）は<ChapterLink n={20} section="transaction" />で扱っています。</p>
           <p>一方で、Cockburn の記事が挙げる目的は、テストの速さだけではなく、自動テストやバッチからも同じアプリケーションを動かせることでした<Ref n={5} />。Fowler は、層に分けるのは比較的小さな単位にとどめ、層が大きくなったら最上位をドメインごとのモジュールに分けて、その中で層に分けるよう勧めています<Ref n={3} />。この章では、これらを異なる条件のもとでの判断として読みます。テストの速さだけが理由なら DHH の指摘が当てはまり、規則を複数の経路から使う必要や、外部の失敗を分類する必要があるなら、ポートを置く理由になります。</p>
           <p>Rails の考え方に沿ったまま、規則を整理する手段もあります。モデルのメソッドで業務の操作に名前を付ける（<ChapterLink n={31} section="model-api" />）、Concern でモデルの中を意味ごとに分ける（<ChapterLink n={31} section="concern" />）、複数のモデルにまたがる手順だけを Service に分ける（<ChapterLink n={33} />）、の順に試すと、規約の外に出る範囲を小さくできます。</p>
         </>

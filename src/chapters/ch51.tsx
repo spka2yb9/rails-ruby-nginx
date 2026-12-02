@@ -548,7 +548,7 @@ notifications: NotifyStaffJob [{"event_id" => "fe366f3e-…", "occurred_at" => {
 `}
           />
           <p>
-            ジョブの引数は、Active Job が JSON にできる形に変えて保存します。Active Job のガイドが挙げる型（文字列・数値・Date・Time・TimeWithZone・ハッシュ・配列など）は渡せますが<Ref n={10} />、Data.define で作ったイベントをそのまま渡すと <code>ActiveJob::SerializationError: Unsupported argument type: MemberRegistered</code> になりました。この章では、イベントを <code>to_h</code> でハッシュにして渡し、ジョブの中でイベントを作り直します。
+            ジョブの引数は、Active Job が JSON にできる形に変えて保存します。Active Job のガイドが挙げる型（文字列・数値・Date・Time・TimeWithZone・ハッシュ・配列など）は渡せます<Ref n={10} />。一方、Data.define で作ったイベントをそのまま渡すと <code>ActiveJob::SerializationError: Unsupported argument type: MemberRegistered</code> になりました。この章では、イベントを <code>to_h</code> でハッシュにして渡し、ジョブの中でイベントを作り直します。
           </p>
           <h3>Redis に積んだジョブは、DB のトランザクションの外にある</h3>
           <p>
@@ -581,7 +581,7 @@ after_all_transactions_commit・ロールバックの後: Redis のジョブ 0 �
 `}
           />
           <p>
-            このアプリ（<code>config.load_defaults 8.1</code>）では <code>enqueue_after_transaction_commit</code> が false なので、トランザクションの中の <code>deliver_later</code> は、その場で Redis にジョブを積み、ロールバックの後も残りました。<code>ActiveRecord.after_all_transactions_commit</code> に渡したブロックは、開いているトランザクションがすべてコミットされた後に呼ばれ、ロールバックされると呼ばれません<Ref n={9} />。ジョブのクラスで <code>self.enqueue_after_transaction_commit = true</code> にすると、トランザクションの中で <code>perform_later</code> を呼んでも、積むのをコミットの後まで遅らせます。Active Job のガイドは、どちらに頼っているか分からなければ、ApplicationJob で有効にするのが最も安全な既定だとしています<Ref n={10} />。トランザクションとジョブを積む時刻の関係は<ChapterLink n={18} section="transaction" />でも扱いました。
+            このアプリ（<code>config.load_defaults 8.1</code>）では <code>enqueue_after_transaction_commit</code> が false です。そのため、トランザクションの中の <code>deliver_later</code> は、その場で Redis にジョブを積み、ロールバックの後も残りました。<code>ActiveRecord.after_all_transactions_commit</code> に渡したブロックは、開いているトランザクションがすべてコミットされた後に呼ばれ、ロールバックされると呼ばれません<Ref n={9} />。ジョブのクラスで <code>self.enqueue_after_transaction_commit = true</code> にすると、トランザクションの中で <code>perform_later</code> を呼んでも、積むのをコミットの後まで遅らせます。Active Job のガイドは、どちらに頼っているか分からなければ、ApplicationJob で有効にするのが最も安全な既定だとしています<Ref n={10} />。トランザクションとジョブを積む時刻の関係は<ChapterLink n={18} section="transaction" />でも扱いました。
           </p>
           <Callout kind="v72">
             <p>
@@ -899,7 +899,7 @@ raise_on_error=false: 受け取ったイベント 1 件、エラーレポータ�
 `}
           />
           <p>
-            <code>Rails.event</code> のイベントは、名前・値・タグ・コンテキスト・時刻・呼び出した場所を持つハッシュで、ログや監視のサービスに後から処理しやすい形で送るための仕組みです。本番の環境では購読者の例外を報告して処理を続けるので、ポイントの付与のように、失敗したら登録ごと取り消したい処理には向きません。イベントを保存して再送する仕組みもありません。この章では、業務の後の処理を動かすためには <code>ActiveSupport::Notifications</code> を使い、<code>Rails.event</code> は「会員が登録された」ことをログや分析に出す用途に限ります。Service Object の章での扱いは<ChapterLink n={33} section="event-notifications" />にもあります。
+            <code>Rails.event</code> のイベントは、名前・値・タグ・コンテキスト・時刻・呼び出した場所を持つハッシュです。<code>Rails.event</code> は、このハッシュをログや監視のサービスに後から処理しやすい形で送るための仕組みです。本番の環境では購読者の例外を報告して処理を続けるので、ポイントの付与のように、失敗したら登録ごと取り消したい処理には向きません。イベントを保存して再送する仕組みもありません。この章では、業務の後の処理を動かすためには <code>ActiveSupport::Notifications</code> を使い、<code>Rails.event</code> は「会員が登録された」ことをログや分析に出す用途に限ります。Service Object の章での扱いは<ChapterLink n={33} section="event-notifications" />にもあります。
           </p>
           <h3>リファクタリングの順序</h3>
           <ol>

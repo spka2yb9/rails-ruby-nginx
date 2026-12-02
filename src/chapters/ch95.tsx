@@ -209,7 +209,7 @@ const chapter: Chapter = {
   prerequisites: [],
   sections: [
     { id: 'values', title: '値と変数', body: <>
-      <p>Ruby のプログラムはファイルに書き、<code>ruby ファイル名</code> で実行します。1行ずつなら irb も使えます。この章の出力は Docker の <code>ruby:4.0</code> イメージ（Ruby 4.0.9）で実行したものです<Ref n={1} />。</p>
+      <p>Ruby のプログラムはファイルに書き、<code>ruby ファイル名</code> で実行します。1行ずつ対話的に実行する irb も使えます。この章の出力は Docker の <code>ruby:4.0</code> イメージ（Ruby 4.0.9）で実行したものです<Ref n={1} />。</p>
       <Code lang="bash" title="この章の例の実行方法" code={`
 $ docker run --rm -v "$PWD":/work -w /work ruby:4.0 ruby values.rb
 `} />
@@ -364,7 +364,7 @@ true
       <p><code>BigDecimal("0.57") * 100</code> は十進の <code>0.57e2</code>、<code>to_i</code> は 57 です<Ref n={11} />。<code>0.57e2</code> は <code>p</code> の表示で、<code>to_s("F")</code> なら <code>"57.0"</code> です。</p>
       <p>BigDecimal は文字列から作ります。<code>0.57</code> と書くと Float になり誤差を含むためです。<code>"0.57".to_d</code> も使えますが、Float から変換しても既存の誤差は消えません。</p>
       <p>BigDecimal でも割り切れない割り算は有限の桁で丸め、<code>BigDecimal("1") / 3 * 3</code> は <code>0.999…</code> です。<code>round</code> の既定は四捨五入で 2178.5 は 2179、<code>:half_even</code>（銀行丸め）なら 2178 です。端数処理は仕様として決めます。</p>
-      <p>bigdecimal は Ruby 3.4 から bundled gem です<Ref n={8} />。Rails では Active Support が依存するため Gemfile.lock に入り、decimal 列の値は Active Model の型変換で BigDecimal になります<Ref n={18} />。列の型は <ChapterLink n={11} section="types" />、値オブジェクトは <ChapterLink n={33} section="value-objects" />で扱います。</p>
+      <p>bigdecimal は Ruby 3.4 から bundled gem（Ruby と一緒に配られるが、Gemfile に書いて使う gem）です<Ref n={8} />。Rails では Active Support が依存するため Gemfile.lock に入り、decimal 列の値は Active Model の型変換で BigDecimal になります<Ref n={18} />。列の型は <ChapterLink n={11} section="types" />、値オブジェクトは <ChapterLink n={33} section="value-objects" />で扱います。</p>
       <p>円のように小数部がない通貨では整数でも持てます。1980円の10%は198、1999円の8%は159.92ですが整数除算で159です。<code>div</code> は <code>/</code> と同じく小さいほうへ丸めます。</p>
       <Code lang="ruby" title="円単位の整数で計算する（結果は # => の後ろ）" code={`
 price = 1980
@@ -549,7 +549,7 @@ true     真
 "false"  真
 0.0      真
 `} />
-      <p><code>if title</code> では空文字列も真になるため、空でないかは <code>empty?</code> で調べます。<code>blank?</code> と <code>present?</code> は Active Support が追加し<Ref n={17} />、<code>blank?</code> は nil、false、空文字列、空白だけの文字列、空の配列とハッシュで true、<code>present?</code> はその逆です（図 {figureNumber(95, 7)}）。</p>
+      <p><code>if title</code> では空文字列も真になるため、空でないかは <code>empty?</code> で調べます。<code>blank?</code> と <code>present?</code> は Rails の部品である Active Support が追加し<Ref n={17} />、<code>blank?</code> は nil、false、空文字列、空白だけの文字列、空の配列とハッシュで true、<code>present?</code> はその逆です（図 {figureNumber(95, 7)}）。</p>
       <p><code>"".presence</code> は nil、<code>"Ruby".presence</code> は <code>"Ruby"</code> です。そのため <code>params[:q].presence || "すべて"</code> で既定値を使えます（<code>||</code> は左辺が nil か false なら右辺）。nil（未送信）と空文字列（空欄）を区別するかは仕様で決めます。</p>
       <Figure n={figureNumber(95, 7)} title="if・nil?・blank? の判定の違い" caption="truthy.rb と、Active Support 8.1.4.1 を読み込んで blank? を呼んだ結果をまとめた。">
         <TruthFigure />
@@ -688,7 +688,7 @@ nil
     </> },
     { id: 'nil-safety', title: 'nil を扱う書き方：&. と ||=', body: <>
       <p>Rails では値がないことを nil で表します。<code>find_by</code> は見つからなければ nil、任意の著者を返す <code>article.author</code> も nil になり得ます。nil にメソッドを呼ぶと NoMethodError になるため、短い書き方があります。</p>
-      <p>nilsafe.rb は記事と著者を <code>Struct</code> で表します。<code>a1</code> は著者佐藤、<code>a2</code> は著者 nil です。行末の <code>rescue</code> はその行の例外を捕まえ、<code>$!</code> は発生した例外です。</p>
+      <p>nilsafe.rb は記事と著者を、決まった属性を持つ小さなクラスを作る <code>Struct</code> で表します。<code>a1</code> は著者佐藤、<code>a2</code> は著者 nil です。行末の <code>rescue</code> はその行の例外を捕まえ、<code>$!</code> は発生した例外です。</p>
       <Code lang="ruby" title="nilsafe.rb" code={`
 Author = Struct.new(:name)
 Article = Struct.new(:title, :author)
@@ -826,7 +826,7 @@ p page_number("101")     # => nil
 `} />
       <p><code>page_number</code> は文字列だけを対象に、1〜100 の整数なら返し、それ以外は nil です。<code>number if …</code> は条件が真なら number、偽なら nil を返します。</p>
       <p><code>Integer</code> が受け付ける書き方は入力規則と一致しないため、半角数字だけなら変換前に書式も確かめます。page がない場合と不正な場合が同じ nil なので、区別が必要なら戻り値を分けます。</p>
-      <p><code>Article.find(params[:id])</code> は文字列のままで動きます。Active Record が列の型に合わせて変換し、<code>Article.find("42")</code> の SQL は <code>WHERE `articles`.`id` = 42 LIMIT 1</code> になるためです。integer 型の <code>views</code> に <code>"15"</code> を代入しても Integer の 15 になります（図 {figureNumber(95, 10)}）。計算に使う値は自分で変換し、Active Record には列の型変換を任せます。</p>
+      <p><code>Article.find(params[:id])</code> は文字列のままで動きます。Rails で DB の表を扱う Active Record が列の型に合わせて変換し、<code>Article.find("42")</code> の SQL は <code>WHERE `articles`.`id` = 42 LIMIT 1</code> になるためです。integer 型の <code>views</code> に <code>"15"</code> を代入しても Integer の 15 になります（図 {figureNumber(95, 10)}）。計算に使う値は自分で変換し、Active Record には列の型変換を任せます。</p>
       <Figure n={figureNumber(95, 10)} title="URL から届いた値の型が変わる場所" caption="params.rb と MySQL 8.4.13 での Article.find(&quot;42&quot;) の実行結果をもとにした流れ図。ルーティングと params の作られ方は簡略化している。">
         <ParamsFigure />
       </Figure>

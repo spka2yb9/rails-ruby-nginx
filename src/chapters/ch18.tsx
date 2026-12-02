@@ -430,6 +430,7 @@ class Notice18Job < ApplicationJob
 end
 `}
           />
+          <p><code>queue_as :default</code> は、このジョブを入れるキューの名前を default にする指定です。</p>
           <p>
             このジョブを、その場で実行する <code>perform_now</code> と、キュー（実行を待つ仕事を順に並べる置き場所。次の節）に入れるだけの <code>perform_later</code> で呼び、戻るまでの時間を測りました。ジョブをキューに入れることを投入と呼びます。
           </p>
@@ -665,7 +666,10 @@ $ redis-cli LLEN queue:basics18
       body: (
         <>
           <p>
-            ジョブを保存して実行する仕組みを、キューのバックエンドと呼びます。デモのバックエンドは Redis と Sidekiq です。ActiveJob が決めるのはジョブの書き方と投入の仕方で、保存先と実行するプロセスはバックエンドが決めます。投入されたジョブをバックエンドの形式に変換して渡す部品をアダプターと呼びます。
+            ジョブを保存して実行する仕組みを、キューのバックエンドと呼びます。デモのバックエンドは Redis と Sidekiq です。ActiveJob が決めるのはジョブの書き方と投入の仕方で、保存先と実行するプロセスはバックエンドが決めます。
+          </p>
+          <p>
+            ActiveJob は、投入されたジョブをバックエンドの形式に変換して渡します。この変換を担当する部品をアダプターと呼びます。
           </p>
           <p>
             使うアダプターは <code>config.active_job.queue_adapter</code> の設定で選びます（次の図）。デモでは開発環境に <code>:sidekiq</code> を書き、Redis 8.10 と Sidekiq 8.1.7 を Docker
@@ -735,11 +739,16 @@ end
     end
 `}
           />
-          <p>
-             Hash のキーのうち、ログや調査で目にするのは次のとおりです。<code>job_class</code> はクラス名で、実行する側はこの名前からクラスを探します。キューにジョブが残っているうちにクラス名を変えると、<code>ActiveJob::UnknownJobClassError</code>{' '}
-            になります。<code>arguments</code> は引数を JSON に変換したもの、<code>executions</code> は実行回数（投入時は 0）です。<code>locale</code> と{' '}
-            <code>timezone</code> は投入時の設定で、実行する側は切り替えてから perform を呼びます。<code>enqueued_at</code> は投入時刻で、<code>iso8601(9)</code> により小数点以下9桁までの文字列になります。<code>job_id</code> と <code>queue_name</code> は Job ID とキューの名前です。
-          </p>
+          <p>Hash のキーのうち、ログや調査で目にするのは次のとおりです。</p>
+          <ul>
+            <li>
+              <code>job_class</code> はクラス名で、実行する側はこの名前からクラスを探します。キューにジョブが残っているうちにクラス名を変えると、<code>ActiveJob::UnknownJobClassError</code> になります。
+            </li>
+            <li><code>arguments</code> は引数を JSON に変換したもの、<code>executions</code> は実行回数（投入時は 0）です。</li>
+            <li><code>locale</code> と <code>timezone</code> は投入時の設定で、実行する側は切り替えてから perform を呼びます。</li>
+            <li><code>enqueued_at</code> は投入時刻で、<code>iso8601(9)</code> により小数点以下9桁までの文字列になります。</li>
+            <li><code>job_id</code> と <code>queue_name</code> は Job ID とキューの名前です。</li>
+          </ul>
           <p>
             前の節の <code>ArticleNoteJob.perform_later(article, note: "メモ", tags: [:urgent])</code> では、<code>arguments</code> は次のようになりました。配列の1つ目が article、2つ目がキーワード引数の Hash です。
           </p>
@@ -929,7 +938,7 @@ app/jobs/flaky_job.rb:5:in 'FlakyJob#perform'
           </p>
           <p>
             待ち時間は (再試行の回数の4乗 + 15) 秒に、揺らぎ（jitter）を足したものです。揺らぎは毎回変わる乱数の秒数で、同時に失敗したジョブでも再実行の時刻がずれます。最初の再試行は回数0なので、15秒に0〜9
-            秒の揺らぎを足した後です。回数が増えるほど長くなり、既定の25回を使い切るまでに約3週間かかります。使い切ったジョブは Dead（Redis のキー <code>dead</code>）に入り、6か月後か10,000件を超えたときに消えます
+            秒の揺らぎを足した時間です。回数が増えるほど長くなり、既定の25回を使い切るまでに約3週間かかります。使い切ったジョブは Dead（Redis のキー <code>dead</code>）に入り、6か月後か10,000件を超えたときに消えます
             <Ref n={5} />。計算は次のコードのとおりです。
           </p>
           <Code
@@ -1054,7 +1063,7 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
       body: (
         <>
           <p>
-            1つ目の問題をデモで確かめました。1つのトランザクションで記事を2件作り、それぞれを読むジョブを <code>perform_later</code> で投入しました。ArticleNoteJob には設定せず、AfterCommitNoteJob
+            冒頭で挙げた2つの問題のうち、1つ目の問題（COMMIT の前にジョブが実行されると記事が見つからない）をデモで確かめました。1つのトランザクションで記事を2件作り、それぞれを読むジョブを <code>perform_later</code> で投入しました。ArticleNoteJob には設定せず、AfterCommitNoteJob
             だけに「COMMIT の後で投入する」設定を付けています。Rails 側で2秒待ってから COMMIT すると、Sidekiq 側では次の結果になりました。
           </p>
           <Code

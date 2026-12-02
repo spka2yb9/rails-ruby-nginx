@@ -276,7 +276,7 @@ COMMIT;               -- 取り消すときは ROLLBACK;
 `}
           />
           <p>
-            4つの性質を ACID と呼び、この節では原子性を確かめます。Atomicity は送金の両方の更新を確定・取消しのどちらかにそろえ、Consistency は CHECK などの制約を満たす状態を保ちます。Isolation は送金中に別の処理が読む値の時点を分離レベルで決め、Durability は確定した変更がサーバー停止後も残ることを指します（ストレージへ確実に書く設定が前提）
+            4つの性質を ACID と呼びます。Atomicity（原子性）は、送金の両方の更新を確定・取消しのどちらかにそろえる性質です。Consistency（一貫性）は、CHECK などの制約を満たす状態を保つ性質です。Isolation（分離性）は、送金中に別の処理が読む値の時点を分離レベルで決める性質です。Durability（永続性）は、確定した変更がサーバー停止後も残る性質です（ストレージへ確実に書く設定が前提）。この節では原子性を確かめます。
             <Ref n={3} />。
           </p>
 
@@ -1175,7 +1175,7 @@ end
           <h3>SQL の構文と考え方</h3>
           <p>
             A が残高 10000 を読んだ後で B が 5000 に変更して確定しました。REPEATABLE READ の A がもう一度 10000 を読めるのは、InnoDB が変更前の値を復元できるためです。
-            InnoDB は行を更新するとき、元に戻すための情報を undo ログに残します<Ref n={12} />。この情報をたどれば、1つの行を変更前と変更後の複数の版として扱えます。トランザクションごとに読める版を使い分ける方法を<Term en="Multi-Version Concurrency Control">MVCC</Term>と呼びます。
+            InnoDB は行を更新するとき、元に戻すための情報を undo ログに残します<Ref n={12} />。この情報をたどれば、1つの行を変更前と変更後の複数の版として扱えます。トランザクションごとに読める版を使い分ける方法を<Term en="Multi-Version Concurrency Control">MVCC</Term>と呼びます。InnoDB は、どの版まで見えるかを read view という情報で決めます。
           </p>
           <p>
             READ COMMITTED と REPEATABLE READ の通常の <code>SELECT</code> は、別のトランザクションについて、ある時点までに確定したデータを読みます。この時点の状態がスナップショットです。この読み方を<Term en="consistent read">一貫性読み取り</Term>と呼び、データ行をロックしないため、読み取り中も別のトランザクションが行を変更できます<Ref n={10} />。
@@ -1415,7 +1415,7 @@ b = thread("B", 0.1) { transfer(2, 1, 500) }
             時刻順では、0.04s に A が口座1、0.11s に B が口座2の X ロックを取り、0.34s ごろ A が口座2、0.41s に B が口座1を要求して循環します。0.41〜0.42s に InnoDB が B をロールバックして A の口座2の更新が終わり、0.42〜0.43s に A が COMMIT、B は Rails の ROLLBACK で Deadlocked を外へ出します。
           </p>
           <p>
-            B の2つ目の UPDATE でデッドロックになり、Rails は MySQL のエラー 1213 を <code>ActiveRecord::Deadlocked</code> に変換しました。B は ROLLBACK され、A はロックを得て COMMIT したので、残高は A の送金だけが反映された 9000 と 11000 です。直後の SHOW ENGINE INNODB STATUS の LATEST DETECTED DEADLOCK には、両者が持つロックと待つロック、ロールバックしたトランザクションが出ます。保持は HOLDS THE LOCK(S)、待機は WAITING FOR THIS LOCK TO BE GRANTED で読み、待ちが循環していることを確かめられます（Ref）。全件をエラーログに残すには innodb_print_all_deadlocks を有効にします。本番で Deadlocked が記録されたら、この欄の2つの SQL の送信元を探し、ロックの順序が逆になっていないか比べます。
+            B の2つ目の UPDATE でデッドロックになり、Rails は MySQL のエラー 1213 を <code>ActiveRecord::Deadlocked</code> に変換しました。B は ROLLBACK され、A はロックを得て COMMIT したので、残高は A の送金だけが反映された 9000 と 11000 です。直後の SHOW ENGINE INNODB STATUS の LATEST DETECTED DEADLOCK には、両者が持つロックと待つロック、ロールバックしたトランザクションが出ます。保持は HOLDS THE LOCK(S)、待機は WAITING FOR THIS LOCK TO BE GRANTED で読み、待ちが循環していることを確かめられます。全件をエラーログに残すには innodb_print_all_deadlocks を有効にします。本番で Deadlocked が記録されたら、この欄の2つの SQL の送信元を探し、ロックの順序が逆になっていないか比べます。
           </p>
           <p>デッドロックでトランザクション全体が取り消されることを、SQL を直接送って確かめました。犠牲になった B は ROLLBACK を送る前に、最初に変更した口座2を読みます。</p>
           <Code

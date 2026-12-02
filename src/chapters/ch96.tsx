@@ -576,7 +576,7 @@ p articles.filter_map { |a| a.fetch(:title) if a.fetch(:views) > 10 } # => ["Rub
       <p><code>select</code> のブロックの戻り値は、要素を残すかの判定にだけ使われ、結果の配列には入りません。題名を返しても元のハッシュ全体が残ります。題名だけなら <code>select</code> の後に <code>map</code>、または <code>filter_map</code> を使います。</p>
     </> },
     { id: 'aggregation', title: '複数の値から集計結果を作る', body: <>
-      <p>集計では記事を4つの属性を持つ <code>Struct.new(:title, :category, :views, :published)</code> で表し、<code>a.views</code> で属性を読みます。</p>
+      <p>集計では記事を、決まった属性を持つ小さなクラスを作る <code>Struct.new(:title, :category, :views, :published)</code> で表し、<code>a.views</code> で属性を読みます。</p>
       <Code lang="ruby" title="aggregate.rb" code={`
 Article = Struct.new(:title, :category, :views, :published)
 articles = [
@@ -775,7 +775,7 @@ Array
         <tr><td>全件を順に処理</td><td><code>find_each</code>（バッチごとに SQL）</td><td><code>each</code>（1回の SQL で全行）</td></tr>
       </tbody></table></div></Figure>
       <p>最後の <code>find_each(batch_size: 2)</code> は主キー順に2行ずつ読み、2回目の SQL は <code>id &gt; 3</code> から続きます<Ref n={12} />。<code>each</code> は1回の SQL で全モデルを作るため、件数が多いとメモリーを使います。<code>find_each</code> は <code>batch_size</code>（既定1000）件までにします。バッチの決め方は <ChapterLink n={100} section="batches" />で扱います。</p>
-      <p>SQL で書ける条件・並べ替え・集計は SQL で行い、文字列加工や外部データとの突き合わせだけを Ruby で行います。列や行の絞り方は <ChapterLink n={100} section="projection">取得する列や行を絞る節</ChapterLink>、N+1 は <ChapterLink n={13} section="n-plus-one" />で扱います。</p>
+      <p>SQL で書ける条件・並べ替え・集計は SQL で行い、文字列加工や外部データとの突き合わせだけを Ruby で行います。列や行の絞り方は <ChapterLink n={100} section="projection">取得する列や行を絞る節</ChapterLink>、N+1（関連を1件ずつ読むことで問い合わせが増える問題）は <ChapterLink n={13} section="n-plus-one" />で扱います。</p>
     </> },
     { id: 'exceptions', title: '例外を捕捉して後片付けをする', body: <>
       <p>ファイルがない、JSON を解釈できないなど、メソッドは<dfn>例外</dfn>を起こせます。例外は処理を続けられないことを知らせるオブジェクトで、種類ごとにクラスがあります（<ChapterLink n={95} section="objects" />）。起きると Ruby は処理を中断し、呼び出し元へ <code>rescue</code> を探します。<code>rescue</code> で受け止めることを<Term>捕捉</Term>すると言い、復旧できる例外だけを捕捉して処理を続けられます<Ref n={3} />。</p>
@@ -1145,7 +1145,7 @@ GET    /reversed/1    500 {"error":"internal"}
         <tr><td><code>GET /reversed/1</code></td><td>ActiveRecord::RecordNotFound</td><td>後に書いた <code>rescue_from StandardError</code></td><td>500</td></tr>
       </tbody></table></div></Figure>
       <p><code>rescue_from</code> は登録した例外で <code>with:</code> のメソッドかブロックを呼び、<code>render</code> した内容が応答になります。ApplicationController の登録は全コントローラーで有効です。ParameterMissing と AlreadyShipped は rescue_responses の対応で 400 と 409 になりました。409 Conflict は形式は正しいが現在の状態と食い違うことを表します。</p>
-      <p>rescue_responses には ParameterMissing 400、RecordNotFound 404、RecordInvalid 422、StaleObjectError 409 が登録済みです<Ref n={17} /><Ref n={18} />。RecordInvalid は <code>save!</code> の検証失敗、StaleObjectError は楽観的ロックの衝突（<ChapterLink n={15} section="optimistic" />）です。未登録の RuntimeError は 500 です。</p>
+      <p>rescue_responses には ParameterMissing 400、RecordNotFound 404、RecordInvalid 422、StaleObjectError 409 が登録済みです<Ref n={17} /><Ref n={18} />。RecordInvalid は <code>save!</code> の検証失敗、StaleObjectError は楽観的ロック（更新前に読んだ値が変わっていないかを確かめる方式）の衝突（<ChapterLink n={15} section="optimistic" />）です。未登録の RuntimeError は 500 です。</p>
       <p>最後の行は RecordNotFound なのに 500 になりました。ReversedController は RecordNotFound の後に <code>rescue_from StandardError</code> を書いています。<code>rescue_from</code> は登録を末尾に追加し、後から登録したものから照合するため<Ref n={14} />、StandardError が先に一致しました。<code>begin</code>/<code>rescue</code> とは逆に、広い型を先、細かい型を後に書きます。</p>
       <Code lang="ruby" title="activesupport/lib/active_support/rescuable.rb（124〜133行目）" href={`${GH}/activesupport/lib/active_support/rescuable.rb#L124-L133`} code={`
         def find_rescue_handler(exception)
@@ -1166,7 +1166,7 @@ GET    /reversed/1    500 {"error":"internal"}
     </> },
     { id: 'boundaries', title: 'どこで失敗を結果に変換するか', body: <>
       <p>同じ JSON::ParserError でも、利用者の入力なら 400 で送り直しを求め、外部サービスの応答なら原因が入力とは限らず説明もログも変わります。JSON を解釈するメソッドは失敗の種類までを返し、ステータスはデータの出所を知るコントローラーが決める分担にできます。</p>
-      <p>保存は <code>save</code> の false と <code>save!</code> の RecordInvalid を使い分けます。フォームは <code>save</code> で検証エラーを表示し、複数保存を全部取り消す処理は <code>save!</code> の例外をトランザクション外へ伝えます（<ChapterLink n={15} section="transaction" />）。<code>rescue =&gt; e</code> で広く捕捉すると接続断まで入力の誤りとして表示するため、型と範囲を確かめます。</p>
+      <p>保存は <code>save</code> の false と <code>save!</code> の RecordInvalid を使い分けます。フォームは <code>save</code> で検証エラーを表示し、複数保存を全部取り消す処理は <code>save!</code> の例外をトランザクション（複数の DB 更新をまとめて成功か失敗にする仕組み）の外へ伝えます（<ChapterLink n={15} section="transaction" />）。<code>rescue =&gt; e</code> で広く捕捉すると接続断まで入力の誤りとして表示するため、型と範囲を確かめます。</p>
       <p><code>rescue</code> と、ファイルや接続を閉じる <code>ensure</code>（またはブロック付きの <code>File.open</code>）は分けます。閉じる処理を特定の <code>rescue</code> にだけ書くと、成功時や別の例外で閉じられず、資源が増えます。外部通信の復旧条件は <ChapterLink n={101} section="failures">外部 API の失敗の分類</ChapterLink>で扱います。</p>
       <p>やり直す前に、どこまで変更が済んだかを確認します。DB の更新が取り消されても送信済みメールは戻らず、同じメールが2通届くことがあります。再試行してよいかは副作用の有無で決まります。</p>
       <p>呼び出し元が対処できない失敗を既定値にすると、全体が成功したように見えます。配送状況だけ取得できなくても画面を出せるなら例外を捕捉して部分的な失敗を表示できますが、注文を保存できなければ成功にはできません。失敗後も提供できる機能の範囲で決めます。</p>

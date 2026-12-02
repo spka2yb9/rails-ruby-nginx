@@ -953,7 +953,7 @@ Completed 200 OK in 7ms (Views: 5.0ms | ActiveRecord: 0.5ms (1 query, 0 cached) 
           />
           <p>
             Started は要求を受け取ったこと、Processing by ArticlesController#index はルーティングで決まったアクションの実行開始を表します。
-            Rendering でビューの処理が始まり、Article Load で SQL が実行され、<code>↳</code> の行はそれを実行させたのが index.html.erb
+            Rendering でビューの処理が始まり、Article Load で SQL が実行され、<code>↳</code> の行は、その SQL を実行させたファイルが index.html.erb であることを示します。
             SQL がコントローラーではなくビューの途中で実行されたのは、「モデルと SQL」で述べた、記事のデータが必要になったときに SQL を実行する動きです。
             Rendered collection は _article.html.erb を3回使ったこと、Completed 200 OK in 7ms はステータス 200 の応答を7ミリ秒で作り終えたことを表します。
           </p>
@@ -970,7 +970,7 @@ Completed 200 OK in 7ms (Views: 5.0ms | ActiveRecord: 0.5ms (1 query, 0 cached) 
           <p>ログのほかの部分は次のように読みます。</p>
           <ul>
             <li>
-              Puma から渡された要求はルーティングの前に、応答は Puma に戻る前に、それぞれミドルウェアと呼ぶいくつかの処理を通ります。Started はその1つが出力しています（<ChapterLink n={6} />）。
+              Puma から渡された要求は、ルーティングの前にミドルウェアと呼ぶいくつかの処理を通ります。応答も、Puma に戻る前にミドルウェアを通ります。Started はその1つが出力しています（<ChapterLink n={6} />）。
             </li>
             <li>
               1行目の <code>for 172.29.0.1</code> は要求を送った側のアドレスです。デモは Docker のコンテナ（分けた実行環境）で動くため、外で実行した curl
@@ -1222,7 +1222,7 @@ Completed 200 OK in 7ms (Views: 5.0ms | ActiveRecord: 0.5ms (1 query, 0 cached) 
             「1つの要求を処理する順番」の節では、routes.rb・コントローラー・ビュー・モデル・テーブルが名前の決まりだけで結び付きました（設定より規約）。開発者は名前の対応を設定に書かずに済み、アプリ固有の判断に集中できます。別の Rails アプリでも同じ決まりで部品を探せます。<Ref n={23} />
           </p>
           <p>
-            規約と標準の部品（ディレクトリ構成、Active Record、resources のルーティングなど）に沿う進め方を、Rails Way と呼ぶことがあります。作者 DHH が Rails Doctrine にまとめています（<ChapterLink n={31} section="doctrine" />）。
+            規約と標準の部品（ディレクトリ構成、Active Record、resources のルーティングなど）に沿う進め方を、Rails Way と呼ぶことがあります。作者の David Heinemeier Hansson（DHH）が Rails Doctrine にまとめています（<ChapterLink n={31} section="doctrine" />）。
           </p>
           <p>
             規約は変えられます。既存の DB のテーブル名が blog_posts のときは、Article モデルでテーブル名を指定します。

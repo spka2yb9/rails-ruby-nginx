@@ -731,7 +731,7 @@ const chapter: Chapter = {
       title: "max_connections と Rails の接続プール",
       body: (
         <>
-          <p>Rails 8.1 の config/database.yml の <code>max_connections</code> と MySQL の <code>max_connections</code> は、名前が同じでも別の上限です。Rails の値は1プロセスの接続プールが開ける数、MySQL の値はサーバー全体で受け付ける数で、8.4 の既定は 151 です。Puma のワーカーごと、Sidekiq のプロセスごとにプールがあるため、MySQL への接続は各プールの上限を足した数まで増え得ます。見積もりは<ChapterLink n={23} section="sizing" />と<ChapterLink n={113} section="capacity" />にあります。ここでは合計が MySQL の上限を超えたときの挙動を確かめます。<Ref n={14} /></p>
+          <p>Rails 8.1 の config/database.yml の <code>max_connections</code> と MySQL の <code>max_connections</code> は、名前が同じでも別の上限です。Rails の値は1プロセスの接続プールが開ける数、MySQL の値はサーバー全体で受け付ける数で、8.4 の既定は 151 です。Puma のワーカーごと、Sidekiq（Redis を使ってジョブを処理する仕組み）のプロセスごとにプールがあるため、MySQL への接続は各プールの上限を足した数まで増え得ます。見積もりは<ChapterLink n={23} section="sizing" />と<ChapterLink n={113} section="capacity" />にあります。ここでは合計が MySQL の上限を超えたときの挙動を確かめます。<Ref n={14} /></p>
           <p>MySQL を <code>--max-connections=10</code> で起動し、管理権限のないユーザー app を作りました。Puma のワーカー3つの代わりに子プロセスを3つ作り、それぞれプールの上限を 4 にして、4本のスレッドから同時に2秒かかる SQL を送ります。合計の上限は 3 × 4 = 12 本で、MySQL の 10 を超えます。</p>
           <Code lang="ruby" title="pool.rb（Active Record 8.1.4.1）" code={poolRb} />
           <Code lang="text" title="実行結果（並べ替えて一部をまとめた）" code={poolOut} />
@@ -789,7 +789,7 @@ const chapter: Chapter = {
           <h3>binlog に記録される内容</h3>
           <p>1行を UPDATE して、binlog のイベントを表示しました。</p>
           <Code lang="text" title="SHOW BINLOG EVENTS の実行結果（Log_name の列を省略）" code={binlogOut} />
-          <p>1つのトランザクションは BEGIN、表の定義（Table_map）、変更した行（Update_rows）、COMMIT（Xid）のイベントとして並びます。Xid はトランザクション番号で、クラッシュ復旧に使います。MySQL 8.4 は binlog と InnoDB の両方に同じトランザクションを記録するため、内部で2相コミットを行います。起動時には binlog の最後のファイルから xid を集め、prepare 済みのトランザクションを InnoDB で commit し、それ以外はロールバックします。次の図で、止まった時点ごとの結果を確かめてください。binlog を読んで変更を外部に送る CDC は<ChapterLink n={53} section="alternatives" />、Aurora で特定の時点に戻す手順は第6部の演習<a href="#/linux/case41">「消してしまった下書きを、特定時点への復元で戻す」</a>にあります。<Ref n={8} /></p>
+          <p>1つのトランザクションは BEGIN、表の定義（Table_map）、変更した行（Update_rows）、COMMIT（Xid）のイベントとして並びます。Xid はトランザクション番号で、クラッシュ復旧に使います。MySQL 8.4 は binlog と InnoDB の両方に同じトランザクションを記録するため、内部で2相コミット（prepare と commit の2段階で確定する手順）を行います。起動時には binlog の最後のファイルから xid を集め、prepare 済みのトランザクションを InnoDB で commit し、それ以外はロールバックします。次の図で、止まった時点ごとの結果を確かめてください。binlog を読んで変更を外部に送る CDC（変更を継続的に外部へ送る仕組み）は<ChapterLink n={53} section="alternatives" />、Aurora（AWS の MySQL 互換 DB）で特定の時点に戻す手順は第6部の演習<a href="#/linux/case41">「消してしまった下書きを、特定時点への復元で戻す」</a>にあります。<Ref n={8} /></p>
           <Figure n={figure(5)} title="クラッシュした時点ごとに残るもの" caption={<>図 {figure(4)} の番号の直後に MySQL のサーバーが止まった場合の概念モデル。マニュアルの説明をもとにしたもので、この章ではクラッシュを起こす実験はしていない。</>}>
             <Stepper steps={crashSteps} />
           </Figure>
@@ -920,7 +920,7 @@ const chapter: Chapter = {
       body: (
         <>
           <p>キャッシュとジョブのキューでは、Redis に求める設定が逆になります。キャッシュは上限で古いキーを追い出して書き込みを続けたいので allkeys-lru が合い、永続化は不要な場合が多いです。ジョブは1つも失いたくないので noeviction が合い、AOF などで永続化します。1つの Redis では <code>maxmemory-policy</code> を1つしか選べないため、両立できません。</p>
-          <p>同じ Redis に置くと、設定以外も共有します。コマンド実行は1スレッドなので、キャッシュの大きな値や遅いコマンドが続くと Sidekiq の取り出しも待ちます。メモリー上限も分け合います。<code>redis://…/0</code> と <code>/1</code> のように論理 DB を分けても、同じプロセスなのでスレッド、メモリー、ポリシー、障害は分かれません。ElastiCache でもキャッシュ用とキュー用でクラスターを分ければ、それぞれに合った設定と大きさを選べます。</p>
+          <p>同じ Redis に置くと、設定以外も共有します。コマンド実行は1スレッドなので、キャッシュの大きな値や遅いコマンドが続くと Sidekiq の取り出しも待ちます。メモリー上限も分け合います。<code>redis://…/0</code> と <code>/1</code> のように論理 DB（1つの Redis の中で番号で分けるデータの置き場所）を分けても、同じプロセスなのでスレッド、メモリー、ポリシー、障害は分かれません。ElastiCache（AWS が管理する Redis 互換のキャッシュサービス）でもキャッシュ用とキュー用でクラスターを分ければ、それぞれに合った設定と大きさを選べます。</p>
           <p>1つにまとめるなら、すべてのキャッシュに <code>expires_in</code> を付けて volatile-lru にし、ジョブの最大量とキャッシュ量の合計より <code>maxmemory</code> を十分大きくし、<code>evicted_keys</code> と使用量を監視します。サービスを増やさない代わりに、TTL の付け忘れや想定外のジョブ増加で上の実験と同じ状況になる条件付きの構成です。</p>
           <p>Redis のデータは MySQL のトランザクションに含まれません。注文保存のトランザクション内でジョブを登録すると、ロールバックしてもジョブは残り、存在しない注文に対して動くことがあります。逆にコミット後に登録して Redis が失敗すると、注文はあるのにジョブがありません。登録の時点と失敗時の扱いは<ChapterLink n={18} section="transaction" />、DB に送る予定を記録する方法は<ChapterLink n={53} />で扱っています。</p>
         </>
@@ -948,7 +948,7 @@ const chapter: Chapter = {
             </table>
           </div>
           <p>追い出しが増えなくても、未登録や期限切れのキーの読み取りはミスになります。Redis のカウンターはサーバー全体の集計で、Sidekiq などほかの用途も含みます。特定の一覧を調べるときは Rails 側で読み取りと結果を記録します（<ChapterLink n={22} section="notifications" />）。</p>
-          <p>本番では、再起動をまたがない同じ時間帯の差分で、一覧のリクエスト数、キャッシュミス数、MySQL の <code>Questions</code> や digest の SQL 実行回数を比べます。ミスと SQL 回数が同じ時間帯に増えれば、DB の混雑はキャッシュ減少から来ている可能性が高いです。SQL 回数が変わらず1回の時間だけ延びるなら、ロック待ちやバッファープールにないページの読み込みなど MySQL 内を調べます。</p>
+          <p>本番では、再起動をまたがない同じ時間帯の差分で、一覧のリクエスト数、キャッシュミス数、MySQL の <code>Questions</code>（受け付けた SQL の回数）や digest の SQL 実行回数を比べます。ミスと SQL 回数が同じ時間帯に増えれば、DB の混雑はキャッシュ減少から来ている可能性が高いです。SQL 回数が変わらず1回の時間だけ延びるなら、ロック待ちやバッファープールにないページの読み込みなど MySQL 内を調べます。</p>
           <p>MySQL のバッファープールにもよく読むページが残ります。Redis を失ってもページがプールにあればディスク読み込みは急に増えないことがありますが、SQL 実行、結果転送、Rails の組み立ての CPU は増えます。キャッシュ増設と SQL 改善を比べるときは、どちらの負荷を下げるために何が減るか対応づけます。</p>
           <Ref n={4} />
         </>
@@ -970,7 +970,7 @@ const chapter: Chapter = {
           </ul>
           <p>関連する章と演習：<ChapterLink n={15} section="pool" />、<ChapterLink n={23} section="sizing" />、<ChapterLink n={113} />、<ChapterLink n={37} />、<ChapterLink n={38} />、<ChapterLink n={22} section="rails-cache" />、<ChapterLink n={18} section="sidekiq" />、<ChapterLink n={107} />。第6部では、<a href="#/linux/case07">「Sidekiqがジョブを処理していない原因を探す」</a>、<a href="#/linux/case08">「Redisへの接続エラーを調査する」</a>、<a href="#/linux/case24">「遅いページの原因をDB側から突き止める」</a>、<a href="#/linux/case40">「ときどき Too many connections が出る」</a>、<a href="#/linux/case49">「予約した公開のジョブが、まとめて消えた」</a>で、この章の内容を本番に近い状態で調べられます。</p>
           <Callout kind="note" title="RDS・Aurora・ElastiCache の場合">
-            <p>AWS のマネージドサービスでは、<code>max_connections</code>、<code>innodb_flush_log_at_trx_commit</code>、<code>maxmemory-policy</code> などをパラメーターグループで設定し、OS のファイルやプロセスには直接触れません。Aurora はストレージの仕組みが通常の MySQL と違い、redo とページの書き出しの流れもこの章の図とは異なります。この章の内容は、設定の意味とカウンターの読み方として使ってください。構成の全体は<ChapterLink n={107} section="managed-services" />にあります。</p>
+            <p>RDS（AWS のマネージド DB）などのマネージドサービスでは、<code>max_connections</code>、<code>innodb_flush_log_at_trx_commit</code>、<code>maxmemory-policy</code> などをパラメーターグループで設定し、OS のファイルやプロセスには直接触れません。Aurora はストレージの仕組みが通常の MySQL と違い、redo とページの書き出しの流れもこの章の図とは異なります。この章の内容は、設定の意味とカウンターの読み方として使ってください。構成の全体は<ChapterLink n={107} section="managed-services" />にあります。</p>
           </Callout>
         </>
       ),

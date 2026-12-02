@@ -517,7 +517,7 @@ const chapter: Chapter = {
                 <tr><th scope="row">注文を確定する</th><td><code>Order#confirm!</code></td><td>確定後は明細を足さない</td></tr>
                 <tr><th scope="row">明細を足す</th><td><code>Order#add_line!</code></td><td>作成中の注文にだけ足せる</td></tr>
                 <tr><th scope="row">出荷待ち</th><td><code>Order.awaiting_shipment</code></td><td>確定した注文</td></tr>
-                <tr><th scope="row">出荷依頼</th><td><code>Shipping::Intake::Request</code></td><td>出荷に渡すのは SKU と数量だけ</td></tr>
+                <tr><th scope="row">出荷依頼</th><td><code>Shipping::Intake::Request</code></td><td>出荷に渡すのは SKU（商品を識別するコード）と数量だけ</td></tr>
                 <tr><th scope="row">引き当てる倉庫</th><td><code>Inventory::Allocation.warehouse_for</code></td><td>明細をすべて1か所から出せる倉庫</td></tr>
               </tbody>
             </table>
@@ -596,7 +596,7 @@ const chapter: Chapter = {
       title: "Active Record と Repository の責務の重なり",
       body: (
         <>
-          <p><Term en="Repository">リポジトリ</Term>は、業務のオブジェクトの読み込みと保存を、オブジェクトの集まりを扱うような操作で提供する部品です。Fowler の PoEAA は、業務のモデルとデータの対応付けの間を取り持つ部品として説明しています<Ref n={2} />。一方、Rails のモデルは Active Record パターンで作られていて、1つのクラスが行の読み込み、保存、業務の規則を持っています<Ref n={8} />。そのため、Repository が提供する操作の多くは、Active Record にすでにあります。</p>
+          <p><Term en="Repository">リポジトリ</Term>は、業務のオブジェクトの読み込みと保存を、オブジェクトの集まりを扱うような操作で提供する部品です。Fowler の『Patterns of Enterprise Application Architecture』（PoEAA）は、業務のモデルとデータの対応付けの間を取り持つ部品として説明しています<Ref n={2} />。一方、Rails のモデルは Active Record パターンで作られていて、1つのクラスが行の読み込み、保存、業務の規則を持っています<Ref n={8} />。そのため、Repository が提供する操作の多くは、Active Record にすでにあります。</p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -665,7 +665,7 @@ const chapter: Chapter = {
         <>
           <p>次のような状況では、Repository を足しても変わる理由が減らず、読む箇所だけが増えます。</p>
           <ul>
-            <li>Active Record のオブジェクトをそのまま返す：<code>OrderRepository#find</code> が <code>Order.find</code> を呼んで返すだけなら、呼び出し側は <code>order.lines.create!</code> も <code>update!</code> も使えます。図 {figure(4)} のルートを通らない経路はすべて残り、Repository とモデルの2つの API を保守することになります。DHH の思想を扱う<ChapterLink n={31} section="monolith" />でも、取得を中継するだけの Repository を全モデルに作ることを、読む箇所が増えるだけの設計として退けています。</li>
+            <li>Active Record のオブジェクトをそのまま返す：<code>OrderRepository#find</code> が <code>Order.find</code> を呼んで返すだけなら、呼び出し側は <code>order.lines.create!</code> も <code>update!</code> も使えます。図 {figure(4)} のルートを通らない経路はすべて残り、Repository とモデルの2つの API を保守することになります。Rails の作者 David Heinemeier Hansson（DHH）の思想を扱う<ChapterLink n={31} section="monolith" />でも、取得を中継するだけの Repository を全モデルに作ることを、読む箇所が増えるだけの設計として退けています。</li>
             <li>テーブルごとに Repository を作る：<code>OrderRepository</code> と <code>OrderLineRepository</code> を別々に作ると、明細だけを保存する経路ができ、集約の規則を守らせる目的と逆になります<Ref n={7} />。</li>
             <li>汎用の Repository：<code>Repository.new(Order).where(...)</code> のように Active Record の操作をそのまま転送するクラスは、業務の言葉を持たず、隠すべき詳細も隠しません。</li>
             <li>画面の入力をそのまま保存する CRUD：管理画面の商品マスタの編集のように、検証と保存だけで済む機能では、<code>form_with model:</code> と <code>save</code> の組み合わせがもっとも少ないコードで済みます。</li>

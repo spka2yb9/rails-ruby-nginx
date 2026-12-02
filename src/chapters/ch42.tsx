@@ -279,7 +279,7 @@ end
             注文は orders テーブルに保存します。金額は最小単位の整数で <code>total_cents</code> 列に持ち、通貨は <code>currency</code> 列（<code>"JPY"</code>・<code>"USD"</code>）に持ちます。円の注文なら <code>total_cents</code> は円の額です。ほかに状態（<code>pending</code>・<code>paid</code>・<code>payment_failed</code>）、決済サービスが付けた ID、決済した日時、拒否の理由の列があります。
           </p>
           <h3>会社ごとに if で分けたコントローラー</h3>
-          <p>B社を足したとき、最初は支払いのアクションの中で、設定の値を見て会社ごとに処理を分けました。</p>
+          <p>B社を足したとき、最初は支払いのアクションの中で、設定の値を見て会社ごとに処理を分けました。次のコードは、設定が <code>pay_a</code> なら A社、それ以外なら B社の SDK を呼びます。</p>
           <Code
             lang="ruby"
             title="app/controllers/payments_controller.rb（パターンを使う前）"
@@ -467,7 +467,7 @@ end
             <MappingFigure />
           </Figure>
           <p>
-            図 66-1 は、同じ意味の項目を2社の SDK とアプリの取り決めで並べたものです。Adapter は両者の間で変換します。変換するものは次の4種類です。
+            図 66-1 は、同じ意味の項目を2社の SDK とアプリの取り決めで並べたものです。左の2列が各社の SDK の形、右の列がアプリの取り決めです。Adapter は両者の間で変換します。変換するものは次の4種類です。
           </p>
           <ul>
             <li>
@@ -1438,7 +1438,7 @@ ActiveJob::QueueAdapters::TestAdapter
       title: '決済の仕様差と選択条件を分ける',
       body: (
         <>
-          <p>A 社は円で、B 社は通貨の最小単位で受け付けるとします。金額や応答を共通の形式に変換するのが Adapter の仕事です。どの決済会社を選ぶかが注文の条件で変わる場合は、その選択に <ChapterLink n={41} section="idea">Strategy / Policy</ChapterLink> を使えます。両者は併用できます。</p>
+          <p>A 社は金額を最小単位の整数で、B 社は小数の文字列で受け付けるとします。金額や応答を共通の形式に変換するのが Adapter の仕事です。Adapter は外部の仕様をアプリの取り決めに合わせる部品で、Strategy は複数の取り決めを条件で選ぶ部品です。どの決済会社を選ぶかが注文の条件で変わる場合は、その選択に <ChapterLink n={41} section="idea">Strategy / Policy</ChapterLink> を使えます。両者は併用できます。</p>
           <p>テストだけで決済会社を差し替えたい場合は、既存のクライアントを <ChapterLink n={40} section="idea">Dependency Injection</ChapterLink> で渡す方法があります。アプリ内の仕様に変換する必要が生じた時点で Adapter を追加できます。</p>
         </>
       ),

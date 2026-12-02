@@ -740,7 +740,7 @@ SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;
 `}
           />
           <p>
-            結果は id・parent・notused・detail の4列です。計画は親と子の段階からなる木の形をしていて、各行が1つの段階を表します。parent は親の段階の id、notused は使われていない列で、読むのは detail です
+            結果は id・parent・notused・detail の4列です。計画は親と子の段階からなる木の形をしていて、各行が1つの段階を表します。parent は親の段階の id、notused は過去との互換性のために残された列で、読むのは detail です
             <Ref n={1} />。detail に出る主な語は次のとおりです。
           </p>
           <div className="table-wrap">
@@ -1130,12 +1130,12 @@ end
           </div>
           <ul>
             <li>
-              列に関数をかけるとインデックスは使われません。インデックスは email の値を持ち、LOWER(email) の値を持たないためです。MySQL 8.4 の関数インデックスを同じ式で作れば <code>ref</code> になります
+              列に関数をかけるとインデックスは使われません。インデックスは email の値を持ち、LOWER(email) の値を持たないためです。MySQL 8.4 の関数インデックス（式の結果に索引を作る仕組み）を同じ式で作れば <code>ref</code> になります
               <Ref n={13} />。
             </li>
             <li>照合順序 utf8mb4_0900_ai_ci は大文字小文字を区別しないので、<code>ALICE@example.com</code> でも <code>ref</code> でした。SQLite の <code>=</code> は区別し、同じ条件で0行でした。</li>
             <li>
-              LIKE は先頭が % や _ でなければ範囲で読め、先頭 % は全件走査です
+              LIKE は先頭が % や _ でなければ範囲で読め、先頭 % は全件走査です（% は0文字以上の任意の文字列、_ は任意の1文字に合う記号です）
               <Ref n={6} />。SQLite の LIKE は既定で区別しないため、通常のインデックスは <code>alice%</code> にも使われず <code>SCAN users</code> でした
               <Ref n={3} />。
             </li>
@@ -1143,7 +1143,7 @@ end
               文字列の列を数値と比べると変換が要り、<code>email = 0</code> は key が NULL でした。Rails の <code>where(email: 0)</code> は型変換するので、主に SQL 文字列で起きます
               <Ref n={4} />。
             </li>
-            <li>OR の片方にインデックスが無いと全表走査です。両方にあれば <code>index_merge</code> を選ぶことがあります<Ref n={6} />。</li>
+            <li>OR の片方にインデックスが無いと全表走査です。両方にあれば <code>index_merge</code>（複数のインデックスを組み合わせて読む方法）を選ぶことがあります<Ref n={6} />。</li>
             <li>一致行が大部分なら全件走査です。age が 18 以上は ALL、66 以上は range で、ALL でも possible_keys に候補が出ます<Ref n={6} />
               <Ref n={11} />。</li>
           </ul>
@@ -1212,7 +1212,7 @@ ANALYZE;                                    -- 統計を作る
 `}
           />
           <p>
-            ANALYZE を実行すると、計画欄は Before に <code>SCAN users</code>、After に <code>SEARCH users USING INDEX idx_users_age_name (ANY(age) AND name=?)</code> を表示します。CREATE INDEX と SELECT を一度に実行すると計画欄が切り替わらないことがあるため、1文ずつ実行します。age が51種類でほとんどの値に約200行ある統計から、SQLite は skip-scan を選びました（Ref）。統計は初期化で消えます。
+            ANALYZE を実行すると、計画欄は Before に <code>SCAN users</code>、After に <code>SEARCH users USING INDEX idx_users_age_name (ANY(age) AND name=?)</code> を表示します。CREATE INDEX と SELECT を一度に実行すると計画欄が切り替わらないことがあるため、1文ずつ実行します。age が51種類でほとんどの値に約200行ある統計から、SQLite は skip-scan を選びました。統計は初期化で消えます。
           </p>
           <h3>学習用の範囲と制限</h3>
           <ul>

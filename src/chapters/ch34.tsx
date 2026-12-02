@@ -385,7 +385,7 @@ end
             Rails のトランザクションはモデルごとではなく DB の接続ごとに働きます。Order と Product のように異なるモデルでも、同じ接続で書き込めば1つのトランザクションに入ります<Ref n={1} />。別の DB への書き込みや、外部の API の呼び出しは取り消せません。BEGIN・COMMIT・ROLLBACK の動きは<ChapterLink n={38} section="transaction" />で、Rails が BEGIN を送る仕組みと入れ子にしたときの動きは<ChapterLink n={15} section="transaction" />と「入れ子のトランザクション」で扱いました。
           </p>
           <p>
-            トランザクションの中で <code>ActiveRecord::StatementInvalid</code> を rescue して、処理を続けないようにします。Rails の API ドキュメントは、一意制約の違反のような DB のエラーの後では、PostgreSQL などではトランザクションを最初からやり直すまで使えなくなると警告しています<Ref n={1} />。この章で使う <code>RecordNotUnique</code> や <code>CheckViolation</code> も StatementInvalid のサブクラスなので、トランザクションを抜けた後で rescue します。
+            トランザクションの中で <code>ActiveRecord::StatementInvalid</code> を rescue しないようにします。rescue して処理を続けると、DB のエラーを無視して処理を続けることになります。Rails の API ドキュメントは、一意制約の違反のような DB のエラーの後では、PostgreSQL などではトランザクションを最初からやり直すまで使えなくなると警告しています<Ref n={1} />。この章で使う <code>RecordNotUnique</code> や <code>CheckViolation</code> も StatementInvalid のサブクラスなので、トランザクションを抜けた後で rescue します。
           </p>
           <Callout kind="v72">
             <p>
@@ -564,6 +564,7 @@ db/migrate/   # 外部キー・NOT NULL・CHECK・一意索引
 `}
           />
           <h3>コントローラー</h3>
+          <p>このコントローラーは、注文の組み立て、クーポンの取得、place! の呼び出し、失敗の種類ごとの応答だけを受け持ちます。</p>
           <Code
             lang="ruby"
             title="app/controllers/orders_controller.rb（Stage 1）"
@@ -599,6 +600,7 @@ end
             クーポンは <code>current_user.coupons</code> から探すので、他人のクーポンの ID を指定すると <code>RecordNotFound</code> になり、Rails は 404 を返します。許可するパラメーターは商品 ID と数量だけで、フォームから <code>unit_price_cents</code> や <code>user_id</code> が送られても <code>params.expect</code> が取り除きます。rescue では、検証エラー、在庫不足、クーポンが使えない場合を、フォームを再表示する 422 にしています。
           </p>
           <h3>注文のモデル</h3>
+          <p>place! が1つのトランザクションの中で、明細の準備からメールの投入までを順に進めることに注目します。</p>
           <Code
             lang="ruby"
             title="app/models/order.rb（Stage 1）"
@@ -1021,7 +1023,7 @@ orders=1 stock=1 投入されたメール=["OrderMailer#confirmation"]
       body: (
         <>
           <p>
-            外部の決済サービスで課金するようになると、課金の成否を DB のトランザクションの中で確定できなくなります。そこで課金の前と後で処理を分け、どこまで進んだかを DB の行として保存します。このためにアプリ全体へ DDD のレイヤーや Repository を入れる必要はありません。使うのは Stage 2 の進行役とモデルの操作、外部との通信を受け持つ Adapter（<ChapterLink n={33} section="adapters" />）、ジョブです。
+            外部の決済サービスで課金するようになると、課金の成否を DB のトランザクションの中で確定できなくなります。そこで課金の前と後で処理を分け、どこまで進んだかを DB の行として保存します。このためにアプリ全体へ DDD（ドメイン駆動設計）のレイヤーや Repository（データの保存と取得をモデルの外に切り出すクラス）を入れる必要はありません。使うのは Stage 2 の進行役とモデルの操作、外部との通信を受け持つ Adapter（<ChapterLink n={33} section="adapters" />）、ジョブです。
           </p>
           <Code
             lang="text"

@@ -664,8 +664,14 @@ Greeting
 `}
           />
           <p>
-            前の節で owner に出た MimeResponds と Cookies がここで include されています。base.rb のこの部分は <code>module ActionController</code> の中なので <code>ActionController::</code> を省略できます（「モジュールの2つの用途」で説明します）。ArticlesController のインスタンスで respond_to を呼ぶと、Ruby は ArticlesController、ApplicationController、ActionController::Base
-            の順に探し、後ろのモジュールで MimeResponds の respond_to を見つけます。ActiveRecord::Base も、保存、バリデーション（保存前の値の検査）、コールバック（保存などの前後に自動で呼ばれる処理）を
+            前の節で owner に出た MimeResponds と Cookies がここで include されています。base.rb のこの部分は <code>module ActionController</code> の中なので <code>ActionController::</code> を省略できます（「モジュールの2つの用途」で説明します）。
+          </p>
+          <p>
+            ArticlesController のインスタンスで respond_to を呼ぶと、Ruby は ArticlesController、ApplicationController、ActionController::Base
+            の順に探し、後ろのモジュールで MimeResponds の respond_to を見つけます。
+          </p>
+          <p>
+            ActiveRecord::Base も、保存、バリデーション（保存前の値の検査）、コールバック（保存などの前後に自動で呼ばれる処理）を
             Persistence・Validations・Callbacks に分けて include しています
             <Ref n={12} />。
           </p>
@@ -752,9 +758,7 @@ Article.new.respond_to?(:has_many) # => false
             <code>#&lt;Class:Article (...)&gt;</code> と表示されました。これは Article のためだけに Ruby が用意するクラスで、特異クラスと呼びます。<code>#&lt;Class:名前&gt;</code> は「その名前のクラスの特異クラス」と読みます。Article の後ろの括弧は Rails
             がモデルの表示に付ける部分で、ここでは <code>(...)</code> と省略しています。クラスメソッドが特異クラスに定義される仕組みは「特異メソッドと特異クラス」と「クラスメソッドの実体」で説明します。
           </p>
-          <p>
-            最初に、モジュールの2つの用途を整理します。
-          </p>
+
         </>
       ),
     },
@@ -922,7 +926,7 @@ Draft.instance_method(:save).super_method.owner # => Draft（Logging の super �
           />
           <p>
             この引用は <code>deprecate_methods(target_module, *method_names)</code> の後半です。target_module は対象のクラスかモジュール、method_name
-            は対象メソッド名（シンボル）です。target_module にそのメソッドがまだ無い場合の分岐で、既にある場合は手前の43〜51行が、警告を出して元の処理を呼ぶメソッドに定義し直します。
+            は対象メソッド名（シンボル）です。引用は、target_module にそのメソッドがまだ無いときの分岐です。既にある場合は手前の43〜51行で、警告を出して元の処理を呼ぶメソッドに定義し直します。
           </p>
           <ul>
             <li>

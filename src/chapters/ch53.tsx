@@ -501,7 +501,7 @@ Redis の crm_sync キュー: 0件
             <DuplicateFigure />
           </Figure>
           <p>
-            図 77-3 のように、outbox のメッセージは失われませんが、2回以上届くことがあります。この性質を少なくとも1回の配信と呼び、配信の保証の3種類は<ChapterLink n={52} section="delivery-guarantees" />で扱いました。microservices.io も、中継が送った後、送ったことを記録する前に止まると、再起動後に同じメッセージをもう一度送ると書いており、受け取る側は処理済みのメッセージの ID を記録するなどして、同じメッセージを2回処理しても結果が変わらないようにする必要があるとしています<Ref n={1} />。AWS の説明も同じ注意をしています<Ref n={4} />。この章のメッセージは、受け取る側が重複を見分けられるように、メッセージの ID（<code>event_id</code>）を持ちます。受け取る側の作り方は、<ChapterLink n={52} section="webhook" />の Webhook の受け手と同じです。
+            図 77-3 のように、outbox のメッセージは失われませんが、2回以上届くことがあります。この性質を少なくとも1回の配信と呼び、配信の保証の3種類は<ChapterLink n={52} section="delivery-guarantees" />で扱いました。microservices.io も、中継が送った後、送ったことを記録する前に止まると、再起動後に同じメッセージをもう一度送ると書いています。受け取る側は、処理済みのメッセージの ID を記録するなどして、同じメッセージを2回処理しても結果が変わらないようにする必要があります<Ref n={1} />。AWS の説明も同じ注意をしています<Ref n={4} />。この章のメッセージは、受け取る側が重複を見分けられるように、メッセージの ID（<code>event_id</code>）を持ちます。受け取る側の作り方は、<ChapterLink n={52} section="webhook" />の Webhook の受け手と同じです。
           </p>
           <h3>構造</h3>
           <div className="table-wrap">
@@ -595,7 +595,7 @@ end
 `}
           />
           <p>
-            <code>id</code>（AUTO_INCREMENT）は書いた順の番号で、送る順に使います。<code>event_id</code> は受け取る側が重複を見分けるための ID で、一意索引を付けます。<code>aggregate_id</code> は対象の会員を識別します。ID が同じでも、中継だけでは配信順を保証できません。どの範囲の変更を一緒に扱うかの考え方は<ChapterLink n={48} section="aggregate" />で扱いました。
+            <code>id</code>（AUTO_INCREMENT）は書いた順の番号で、送る順に使います。<code>event_id</code> は受け取る側が重複を見分けるための ID で、一意索引を付けます。<code>aggregate_id</code> は対象の会員を識別します。同じ会員のメッセージでも、中継だけでは配信順を保証できません。どの範囲の変更を一緒に扱うかの考え方は<ChapterLink n={48} section="aggregate" />で扱いました。
           </p>
           <p>
             MSDP の元の例は PostgreSQL の部分インデックス（<code>WHERE sent_at IS NULL</code> の行だけの索引）で未送信の行を探していました。MySQL には部分インデックスがないので、<code>(sent_at, failed_at)</code> の索引を付けました。InnoDB の索引の各項目には主キーも入っているので、<code>sent_at IS NULL AND failed_at IS NULL</code> の項目は id の順に並びます。後の EXPLAIN のとおり、MySQL は並べ替え（filesort）をせずにこの索引で未送信の行を id の順に読みます。送信済みの行は掃除で消すので、索引も大きくなり続けません。
@@ -840,10 +840,10 @@ end
           </p>
           <h3>Solid Queue を同じ DB に置く場合</h3>
           <p>
-            Solid Queue はジョブを DB の表に保存します（<ChapterLink n={18} section="solid-queue" />）。Rails のガイドは、Solid Queue がアプリケーションと同じ DB を使う場合、ジョブを積むことが周りの Active Record の操作と同じトランザクションに入り、トランザクションがロールバックされればジョブは積まれず、ジョブを積めなければトランザクションも COMMIT されないと説明しています<Ref n={9} />。この場合、CrmSyncJob を ChangeMemberEmail のトランザクションの中で積めば、ジョブの行が outbox の行と同じ働きをします。
+            Solid Queue はジョブを DB の表に保存します（<ChapterLink n={18} section="solid-queue" />）。Rails のガイドは、Solid Queue がアプリケーションと同じ DB を使う場合、ジョブを積むことが周りの Active Record の操作と同じトランザクションに入ると説明しています。トランザクションがロールバックされればジョブは積まれず、ジョブを積めなければトランザクションも COMMIT されません<Ref n={9} />。この場合、CrmSyncJob を ChangeMemberEmail のトランザクションの中で積めば、ジョブの行が outbox の行と同じ働きをします。
           </p>
           <p>
-            ただし、同じガイドは、Rails 8 が Solid Queue を既定で別の DB に置くのはこの性質に暗黙に頼らないためで、この性質に頼った作りは、後で Solid Queue を別の DB に移したり別のバックエンドに替えたりしたときに、気づかないうちに成り立たなくなると注意しています<Ref n={9} />。この性質に頼るなら、その前提を設計の文書とテストに書いておきます。この本の環境は Sidekiq（Redis）なので、outbox の表を使います。
+            ただし、同じガイドは、Rails 8 が Solid Queue を既定で別の DB に置くのは、この性質に暗黙に頼らないためだとしています。この性質に頼った作りは、後で Solid Queue を別の DB に移したり別のバックエンドに替えたりしたときに、気づかないうちに成り立たなくなると注意しています<Ref n={9} />。この性質に頼るなら、その前提を設計の文書とテストに書いておきます。この本の環境は Sidekiq（Redis）なので、outbox の表を使います。
           </p>
           <h3>パターンを使っていないコードから直していく順序</h3>
           <ol>
@@ -1248,7 +1248,7 @@ OutboxMessage.create!(event_type: "member.updated", aggregate_id: member.id.to_s
             Rails では、COMMIT の後にジョブを積む方法がいくつかあります。<code>after_commit</code> のコールバック（<ChapterLink n={14} section="after-commit" />）、<code>ActiveRecord.after_all_transactions_commit</code>、ジョブのクラスに書く <code>self.enqueue_after_transaction_commit = true</code>（<ChapterLink n={18} section="transaction" />）です。Sidekiq にも、ジョブを積む処理を COMMIT の後に回す <code>Sidekiq.transactional_push!</code> があり、Sidekiq 8.1.7 のソースでは Active Record 7.2 以降なら <code>ActiveRecord.after_all_transactions_commit</code> で積んでいます<Ref n={12} />。
           </p>
           <p>
-            どれも図 77-1 の A（ROLLBACK したのにジョブが残る）は防げますが、B（COMMIT した後に積めない）は防げません。送るべきだという記録が業務のデータと同じトランザクションで DB に残るかどうかが、outbox との違いです。Rails のガイドは Solid Queue を別の DB に置く場合の方法として <code>enqueue_after_transaction_commit</code> を勧めていますが<Ref n={9} />、COMMIT の直後にプロセスが止まった場合の投入の欠落は、outbox か同じ DB のジョブキューでなければ防げません。
+            どれも図 77-1 の A（ROLLBACK したのにジョブが残る）は防げますが、B（COMMIT した後に積めない）は防げません。送るべきだという記録が業務のデータと同じトランザクションで DB に残るかどうかが、outbox との違いです。Rails のガイドは、Solid Queue を別の DB に置く場合の方法として <code>enqueue_after_transaction_commit</code> を勧めています<Ref n={9} />。ただし、COMMIT の直後にプロセスが止まった場合の投入の欠落は、outbox か同じ DB のジョブキューでなければ防げません。
           </p>
           <h3>トランザクションログを読む中継（CDC）</h3>
           <p>
@@ -1307,8 +1307,12 @@ OutboxMessage.create!(event_type: "member.updated", aggregate_id: member.id.to_s
       title: '通知が欠けた場合の影響から方式を選ぶ',
       body: (
         <>
-          <p>再生成できる表示用キャッシュの更新まで Outbox に入れると、テーブルが増え、未送信行の監視や掃除が必要になります。たとえば、期限が過ぎた値を再取得できる場合は、期限とキャッシュキーの更新で対処できます。</p>
-          <p>契約先へ必ず知らせる必要があり、通知を取り出し直せることが条件なら、更新と同じ DB に送信予定を残します。このとき、古い通知を適用してもよいか、順番が必要か、失敗行を誰が調べるかを、重複検出とあわせて決めます。</p>
+          <p>
+            Outbox を使うかどうかは、通知が欠けたときに業務が困るかで決めます。再生成できる表示用キャッシュの更新まで Outbox に入れると、テーブルが増え、未送信行の監視や掃除が必要になります。たとえば、期限が過ぎた値を再取得できる場合は、期限とキャッシュキーの更新で対処できます。この章の CRM への通知のように、欠けると利用者へのお知らせが届かなくなる処理は、Outbox の対象です。
+          </p>
+          <p>
+            契約先へ必ず知らせる必要があり、通知を取り出し直せることが条件なら、更新と同じ DB に送信予定を残します。このとき、古い通知を適用してもよいか、順番が必要か、失敗行を誰が調べるかを、重複検出とあわせて決めます。この章の実装では、未送信の行を id の順に送り、失敗し続ける行は <code>failed_at</code> で送る対象から外し、未送信の件数と古さを監視します。順番が必要な範囲と、失敗した行の扱いは、送り先の業務の決め方に合わせます。
+          </p>
         </>
       ),
     },

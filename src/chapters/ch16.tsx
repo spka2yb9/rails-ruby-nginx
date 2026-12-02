@@ -631,7 +631,9 @@ const ch16: Chapter = {
             <Term en="template">テンプレート</Term>と呼び、app/views の下に置きます。記事の show アクションのテンプレートなら app/views/articles/show.html.erb のように、コントローラーの名前のディレクトリに、アクションの名前のファイルを置きます。拡張子の
             .erb は ERB という書き方で Ruby のコードを埋め込んだファイルであることを表します。
           </p>
-          <p>ERB の3種類のタグを使ったテンプレートを、デモのアプリケーションに置きました。</p>
+          <p>
+            ERB の3種類のタグを使ったテンプレートを、デモのアプリケーションに置きました。テンプレートの中の <code>@article</code> は、描画するときに渡された記事のオブジェクトです。
+          </p>
           <Code
             lang="erb"
             title="app/views/basics16/erb_demo.html.erb（デモ）"
@@ -1119,7 +1121,7 @@ Searched in:
       body: (
         <>
           <p>
-            変換するのは拡張子ごとのハンドラー（「テンプレートの探索」の節の handlers）で、ERB は Erubi という gem（Ruby のライブラリを配布する単位）を使います。次のコードは、HTML の部分（<code>add_text</code>）と <code>{'<%= %>'}</code> の部分（<code>add_expression</code>）の変換規則です。
+            この変換を行うのは拡張子ごとのハンドラー（「テンプレートの探索」の節の handlers）で、ERB は Erubi という gem（Ruby のライブラリを配布する単位）を使います。次のコードは、HTML の部分（<code>add_text</code>）と <code>{'<%= %>'}</code> の部分（<code>add_expression</code>）の変換規則です。
           </p>
           <Code
             lang="ruby"
@@ -1162,7 +1164,9 @@ Searched in:
 <li id="<%= dom_id(article) %>"><%= article_counter %>: <%= article.title %></li>
 `}
           />
-          <p>Template の <code>compiled_source</code> が返した文字列です（開発環境でファイル名の注釈を付ける設定は外しています）。</p>
+          <p>
+            Template の <code>compiled_source</code> が返した文字列です（開発環境でファイル名の注釈を付ける設定は外しています）。次の長い行が、上のパーシャルから作られたメソッドの定義で、HTML の部分が <code>safe_append=</code>、<code>{'<%= %>'}</code> の部分が <code>append=</code> の呼び出しになっています。
+          </p>
           <Code
             lang="ruby"
             code={`

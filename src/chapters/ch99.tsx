@@ -393,8 +393,8 @@ config.eager_load is set to nil. Please update your config/environments/*.rb fil
         <li><code>config/environments/環境名.rb</code>：その環境だけ。現在の環境名のファイルだけが読まれ、<code>application.rb</code> と同じ項目はこちらの値が残ります。</li>
         <li><code>config/initializers/*.rb</code>：<Term>initializer</Term> と呼ぶファイル。初期化の途中で1回実行され、すべての環境で動きます。gem ごとの設定などを分けて置きます。</li>
       </ul>
-      <p>同じ項目を複数のファイルに書いたとき、どの値が残るかは実行順で決まります。確かめるため、デモの各ファイルに <code>config.x.greeting</code> へ代入して表示する行を足しました。<code>config.x.greeting</code> はアプリが自分で名前を決めて値を入れられる設定です（次の節で扱います）。</p>
-      <p>あわせて、初期化の時点でブロックを実行する3つのメソッドを使いました。<code>before_initialize</code> は initializer より前、<code>after_initialize</code> は初期化がすべて終わった後、<code>to_prepare</code> は起動時と development でコードを読み込み直すたびに実行されます。</p>
+      <p>同じ項目を複数のファイルに書いたとき、どの値が残るかは実行順で決まります。確かめるため、デモの application.rb のクラス本体、development.rb の <code>Rails.application.configure do ... end</code> の中、initializer に <code>config.x.greeting</code> へ代入して表示する行を足しました。<code>config.x.greeting</code> はアプリが自分で名前を決めて値を入れられる設定です（次の節で扱います）。</p>
+      <p>あわせて、初期化の時点でブロックを実行する3つのメソッドを使いました。<code>before_initialize</code> は initializer より前に実行されます。<code>after_initialize</code> は初期化がすべて終わった後に実行されます。<code>to_prepare</code> は起動時と、development でコードを読み込み直すたびに実行されます。</p>
       <p>最後に initializer で <code>config.log_level</code> に <code>:warn</code>（警告以上だけを書き出す）を代入し、起動後の設定値とロガーのレベルを表示しました。ログを書き出すオブジェクトを<Term>ロガー</Term>と呼び、<code>Rails.logger</code> で取り出せます。レベルは数値で、0 が最も詳しい debug、2 が warn です。</p>
       <Code lang="ruby" title="足した行（config/application.rb のクラス本体、development.rb、initializers/greeting.rb）" code={`
 # config/application.rb
@@ -603,7 +603,7 @@ group :development, :test do
 end
 `} />
       <p><code>gem</code> の後ろは名前とバージョンの条件です。条件のない <code>propshaft</code> はどのバージョンでもよいという意味です。<code>platforms:</code> は Ruby の実装（MRI や JRuby）や OS を絞り、<code>tzinfo-data</code> はタイムゾーン情報を持たない Windows などでだけ使います。<code>group</code> は用途で分け、debug は development と test のグループです。<code>require:</code> は <code>Bundler.require</code> が読み込むファイル名で、<code>Bundler.require</code> は <code>config/application.rb</code> で呼ばれ、起動時に Gemfile の gem をまとめて読み込みます。</p>
-      <p><code>Gemfile</code> は6個ですが、<code>Gemfile.lock</code> には依存を含めて90行の gem が並びました。</p>
+      <p><code>Gemfile</code> は6個ですが、<code>Gemfile.lock</code> には、依存を含めて90行にわたって gem が並びました。</p>
       <Code lang="text" title="Gemfile.lock（抜粋）" code={`
 GEM
   remote: https://rubygems.org/

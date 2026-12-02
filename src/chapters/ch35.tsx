@@ -65,6 +65,9 @@ const ch35: Chapter = {
           </p>
           <Code lang="sql" code={`SELECT name, age FROM users WHERE age >= 20;`} />
           <p>
+            この文は、サンプル DB では age が 20 以上の6行を返します。
+          </p>
+          <p>
             SELECT・FROM・WHERE は SQL で意味の決まった語（キーワード）で、その後ろに列の名前、テーブルの名前、条件を書きます。キーワードとその後ろに書いた内容をまとめて
             <Term en="clause">句</Term>と呼びます。この文は SELECT 句（<code>SELECT name, age</code>）、FROM 句（<code>FROM users</code>）、WHERE 句（<code>WHERE age &gt;= 20</code>
             ）の3つの句でできていて、「users テーブルから、age が 20 以上の行の name と age を取り出す」という意味です。
@@ -410,7 +413,7 @@ User.all.map(&:name)
           />
           <p>
             <code>User.all</code> は、どのテーブルからどの条件で読むかを覚えた Relation を返します。Relation は作っただけでは SQL を送らず、<code>map</code> や <code>to_a</code> で使うときに SELECT を送り、8行を8つの User にします（<ChapterLink n={96} section="relation" />、
-            <ChapterLink n={12} section="chain" />）。ログ先頭の User Load は Active Record が付けた SQL の名前で、pluck では User Pluck、create! では User Create に変わります。
+            <ChapterLink n={12} section="chain" />）。<code>map(&amp;:name)</code> は各 User の name を集める書き方です。ログ先頭の User Load は Active Record が付けた SQL の名前で、pluck では User Pluck、create! では User Create に変わります。
           </p>
           <p>
             列を絞るときは <code>select</code> を、列の値だけが必要なときは <code>pluck</code> を使います。
@@ -798,7 +801,7 @@ SELECT * FROM users WHERE name = 'Iris';
 `}
           />
           <p>
-            「追加して確認」では結果1が「変更行数 1」、結果2が Iris の行です。id は 9、created_at は既定値の 2026-01-01 になります。もう一度実行すると id 10 の Iris が増え、結果2は2行になります。
+            「追加して確認」では結果1が「変更行数 1」、結果2が Iris の行です。id は 9、created_at は既定値の 2026-01-01 になります（サンプル DB の users には、この既定値が設定されています）。もう一度実行すると id 10 の Iris が増え、結果2は2行になります。
           </p>
           <SqlLab lesson="INSERT" title="SQL を実行する：INSERT" />
           <p>

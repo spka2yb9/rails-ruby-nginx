@@ -1004,7 +1004,7 @@ Completed 302 Found in 548ms (ActiveRecord: 87.6ms (2 queries, 0 cached) | GC: 0
           </Figure>
           <p>
             params・render・redirect_to・session・before_action は、ArticlesController にも ApplicationController にも定義していません。ApplicationController が継承する ActionController::Base と、Base が取り込むモジュールのメソッドです。定義場所と、params の作成からアクションの呼び出し、応答の返却までは
-            <ChapterLink n={10} section="hierarchy" /> からの節で Rails のソースを追います。内部の仕組みに進む人向けなので、Rails 基礎知識コースでは読み飛ばしてかまいません。
+            <ChapterLink n={10} section="hierarchy" /> からの節で Rails のソースを追います。
           </p>
         </>
       ),
@@ -1037,7 +1037,7 @@ end
       body: (
         <>
           <p>
-            ここまでの create は、params から値を取り出し、save を呼び、結果に応じて redirect_to か render を選んでいました。アクションが増えると条件や検索が1か所に集まり、どこを直すか読み取りにくくなります。この節では、どの処理をどこに書くかを見ます。
+            ここまでの create は、params から値を取り出し、save を呼び、結果に応じて redirect_to か render を選んでいました。アクションが増えると条件や検索が1つのコントローラーに集まり、どこを直すか読み取りにくくなります。この節では、どの処理をどこに書くかを見ます。
           </p>
           <p>
             公開ボタンを押した場合を考えます。コントローラーは要求から対象の記事を選び、モデルの <code>@article.publish!</code> を呼びます。コントローラーは処理の結果を受け取り、表示やリダイレクトなどの HTTP の応答に変えます。画面に載せる値は、ビューや、ビューから呼ぶメソッドを置くヘルパーで整えられます（<ChapterLink n={16} section="helpers" />、<ChapterLink n={30} section="architecture-boundaries">境界の決め方</ChapterLink>）。<Ref n={17} />
@@ -1226,13 +1226,13 @@ ActionController::Base::MODULES.size  # => 36
             祖先の72個の大半はこれらのモジュールです。<ChapterLink n={1} />の図 2-6 の <code>process_action</code> の7つの定義も、ParamsWrapper、Instrumentation、Rescue、Callbacks などのモジュールにあります。
           </p>
           <p>
-            ここまでの節で使ったメソッドが、どのクラスやモジュールに定義されているかを表にします。ファイルの場所は actionpack/lib からのパスです（rescue_from だけは activesupport/lib からのパス）。
+            ここまでの節で使ったメソッドが、どのクラスやモジュールに定義されているかを順に挙げます。ファイルの場所は actionpack/lib からのパスです（rescue_from だけは activesupport/lib からのパス）。
           </p>
           <p>
-            params は ActionController::StrongParameters（action_controller/metal/strong_parameters.rb）、render は AbstractController::Rendering と ActionController::Rendering（abstract_controller/rendering.rb、action_controller/metal/rendering.rb）、redirect_to は ActionController::Redirecting（action_controller/metal/redirecting.rb）、session と reset_session は ActionController::Metal（action_controller/metal.rb）、cookies は ActionController::Cookies（action_controller/metal/cookies.rb）、before_action は AbstractController::Callbacks（abstract_controller/callbacks.rb）、rescue_from は ActiveSupport::Rescuable（active_support/rescuable.rb）です。
+            params は ActionController::StrongParameters（action_controller/metal/strong_parameters.rb）です。render は AbstractController::Rendering と ActionController::Rendering（abstract_controller/rendering.rb、action_controller/metal/rendering.rb）、redirect_to は ActionController::Redirecting（action_controller/metal/redirecting.rb）です。session と reset_session は ActionController::Metal（action_controller/metal.rb）、cookies は ActionController::Cookies（action_controller/metal/cookies.rb）です。before_action は AbstractController::Callbacks（abstract_controller/callbacks.rb）、rescue_from は ActiveSupport::Rescuable（active_support/rescuable.rb）です。
           </p>
           <p>
-            Rails のソースのファイル名は、モジュール名を小文字と下線に直したものです（StrongParameters なら strong_parameters.rb）。表に無いメソッドの定義場所は、<ChapterLink n={1} section="find-source" />の <code>owner</code> と <code>source_location</code> で調べられます。
+            Rails のソースのファイル名は、モジュール名を小文字と下線に直したものです（StrongParameters なら strong_parameters.rb）。ここに無いメソッドの定義場所は、<ChapterLink n={1} section="find-source" />の <code>owner</code> と <code>source_location</code> で調べられます。
           </p>
           <Code
             lang="ruby"
@@ -1645,7 +1645,7 @@ params => {"title":"from_path","b":"1","q":"1","controller":"probe","action":"ec
             </li>
           </ul>
           <p>
-            アクションから戻った時点で応答の本文が決まっていなければ（<code>performed?</code> が偽なら）<code>default_render</code> を呼びます。ActionController::Base では ImplicitRender の <code>default_render</code> が使われ、次の4つの条件を上から順に調べます。要求の形式に合うアクション名のテンプレートがあれば <code>render</code> し、その形式のテンプレートが無く同じアクションの別形式だけなら <code>ActionController::UnknownFormat</code>（406、<code>missing a template for this request format and variant.</code>）、テンプレートが1つも無くブラウザーの GET（HTML を求め、X-Requested-With が XMLHttpRequest でない）なら <code>ActionController::MissingExactTemplate</code>（406、<code>missing a template for request formats: text/html</code>）、それ以外は <code>head :no_content</code>（204、<code>No template found ... rendering head :no_content</code> のログ）です（<code>implicit_render.rb</code> の 37〜54 行目）
+            アクションから戻った時点で応答の本文が決まっていなければ（<code>performed?</code> が偽なら）<code>default_render</code> を呼びます。ActionController::Base では ImplicitRender の <code>default_render</code> が使われ、次の4つの条件を上から順に調べます。要求の形式に合うアクション名のテンプレートがあれば <code>render</code> します。その形式のテンプレートが無く同じアクションの別形式だけなら、<code>ActionController::UnknownFormat</code>（406、<code>missing a template for this request format and variant.</code>）になります。テンプレートが1つも無くブラウザーの GET（HTML を求め、X-Requested-With が XMLHttpRequest でない）なら、<code>ActionController::MissingExactTemplate</code>（406、<code>missing a template for request formats: text/html</code>）になります。それ以外は <code>head :no_content</code>（204、<code>No template found ... rendering head :no_content</code> のログ）です（<code>implicit_render.rb</code> の 37〜54 行目）
             <Ref n={6} />。
           </p>
           <p>
@@ -1751,7 +1751,7 @@ end
       body: (
         <>
           <p>
-            次のコードでは <code>ActionController::Rescue</code> がこの分岐を担当します。
+            コントローラーの中で起きた例外を <code>rescue_from</code> のハンドラで処理するか、外側のミドルウェアまで伝えるかは、<code>ActionController::Rescue</code> の <code>process_action</code> が分岐します。次のコードで、その分岐を確かめます。
           </p>
           <Code
             lang="ruby"

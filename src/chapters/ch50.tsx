@@ -759,7 +759,7 @@ TIMESTAMP('2026-11-12 23:30:00') + INTERVAL 9 HOUR      => 2026-11-13 08:30:00
             <TimeZoneFigure />
           </Figure>
           <p>
-            図 74-5 の下の枠のとおり、日付で注文を絞る WHERE には関数を使わず、日本時間の日付の範囲を UTC の日時の範囲に直して比べます。Rails の <code>Date#in_time_zone</code> は <code>config.time_zone</code>（この章のアプリは Tokyo）の 0 時を返し、SQL では UTC に直されるので、<code>where(ordered_at: from.in_time_zone...(to + 1).in_time_zone)</code> と書けます。<code>WHERE DATE(CONVERT_TZ(ordered_at, …)) = '2026-11-13'</code> のように列に関数を使うと、<code>ordered_at</code> のインデックスを使えません（<ChapterLink n={37} section="index-not-used" />）。
+            図 74-5 の下の枠のとおり、日付で注文を絞る WHERE には関数を使わず、日本時間の日付の範囲を UTC の日時の範囲に直して比べます。Rails の <code>Date#in_time_zone</code> は <code>config.time_zone</code>（この章のアプリは Tokyo）の 0 時を返します。この値は SQL では UTC に直されるので、<code>where(ordered_at: from.in_time_zone...(to + 1).in_time_zone)</code> と書けます。<code>WHERE DATE(CONVERT_TZ(ordered_at, …)) = '2026-11-13'</code> のように列に関数を使うと、<code>ordered_at</code> のインデックスを使えません（<ChapterLink n={37} section="index-not-used" />）。
           </p>
         </>
       ),
@@ -1322,7 +1322,7 @@ end
           </p>
           <Callout kind="v72">
             <p>
-              Rails 7.2 では、テスト用のトランザクションの中で <code>transaction(isolation: :read_committed)</code> を呼ぶと、入れ子のトランザクション（セーブポイント）に分離レベルを指定したことになり、<code>ActiveRecord::TransactionIsolationError</code>（cannot set transaction isolation in a nested transaction）になります<Ref n={18} />。7.2 でこの章の rebuild をテストするには、その spec だけ <code>self.use_transactional_tests = false</code> にしてデータを自分で消すか、テストの環境では isolation を渡さないようにします。
+              Rails 7.2 では、テスト用のトランザクションの中で <code>transaction(isolation: :read_committed)</code> を呼ぶと、入れ子のトランザクション（セーブポイント）に分離レベルを指定したことになります。その結果、<code>ActiveRecord::TransactionIsolationError</code>（cannot set transaction isolation in a nested transaction）になります<Ref n={18} />。7.2 でこの章の rebuild をテストするには、その spec だけ <code>self.use_transactional_tests = false</code> にしてデータを自分で消すか、テストの環境では isolation を渡さないようにします。
             </p>
           </Callout>
           <p>ジョブを積むきっかけと、ジョブを実行したときの反映を確かめます。</p>

@@ -1059,7 +1059,7 @@ nil
             </li>
           </ul>
           <p>
-            このメソッドは、ファイルなら拡張子を除いた名前を定数名に変え、そのファイルのパスで autoload を設定します。ディレクトリは名前空間のモジュール（admin/ なら Admin）になるので、そのモジュールの定数にも autoload を設定します。同じ名前の .rb ファイルでまだ autoload が無ければ、ディレクトリのパスそのもので設定します（<code>visit_subdir</code>）。<code>Cref</code> は「どのモジュールの、どの名前の定数か」を表す内部クラスで、その <code>autoload</code> は Module#autoload を <code>@mod.autoload(@cname, abspath)</code> の形で呼びます
+            このメソッドは、ファイルなら拡張子を除いた名前を定数名に変え、そのファイルのパスで autoload を設定します。ディレクトリは名前空間のモジュール（admin/ なら Admin）として扱い、そのモジュール名の autoload をディレクトリのパスで設定します。中のファイルの autoload は、そのモジュールが作られた後に設定します。同じ名前の .rb ファイルでまだ autoload が無ければ、ディレクトリのパスそのもので設定します（<code>visit_subdir</code>）。<code>Cref</code> は「どのモジュールの、どの名前の定数か」を表す内部クラスで、その <code>autoload</code> は Module#autoload を <code>@mod.autoload(@cname, abspath)</code> の形で呼びます
             <Ref n={4} />。
           </p>
           <p>
@@ -1078,7 +1078,7 @@ Zeitwerk@rails.main: autoload set for Shop, to be loaded from app/models/shop.rb
 `}
           />
           <p>
-            ログの1行目は Article に article.rb のパス、2行目は Admin にディレクトリのパスで設定したことを示します。autovivify は参照時にモジュールを自動で作る用語です。3行目は Shop のディレクトリ設定を取り消し、shop.rb のパスで設定し直したことを表します。
+            ログの1行目は Admin にディレクトリのパス、2行目は Article に article.rb のパスで設定したことを示します。autovivify は参照時にモジュールを自動で作る用語です。3行目から5行目は、Shop のディレクトリ設定を取り消し、shop.rb のパスで設定し直したことを表します。
           </p>
           <p>
             手元のアプリケーションで同じログを見るには、config/application.rb の <code>load_defaults</code> の行より後に <code>Rails.autoloaders.log!</code>{' '}
@@ -1525,6 +1525,9 @@ a.class.name                         # => "Article"
 `}
           />
           <ul>
+            <li>
+              <code>old = Article</code>：再読み込み前のクラスを変数に保存しています。この変数は、再読み込みの後も古いクラスを指し続けます。
+            </li>
             <li>
               <code>a = Article.new</code>：再読み込み前のクラスからインスタンスを作ります。
             </li>

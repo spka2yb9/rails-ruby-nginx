@@ -597,7 +597,7 @@ r1.to_sql     # => "SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\
             は SQL を実行して結果を受け取ったかを返し、受け取る前は nil、後は true でした。<code>r3.map(&amp;:title)</code>{' '}
             では SQL は送られず、<code>r1.to_sql</code> も WHERE だけのままで、order や limit は元の r1 を書き換えていません。
           </p>
-          <p>メソッドによって、戻り値と SQL を送る時点が違います。</p>
+          <p>メソッドによって、戻り値と SQL を送る時点が違います。次のコードでは、条件の無い Relation を返す <code>all</code> と、Article に定義済みの <code>scope</code> である <code>recent</code> も使います。</p>
           <Code
             lang="text"
             title="bin/rails runner で実行（ログの一部を省略）"
@@ -1269,7 +1269,7 @@ ActiveRecord::Relation#load  relation.rb:1207
             perform_query は mysql2 のドライバー（MySQL と通信する Ruby のライブラリ）で SQL を送ります。log は perform_query を囲み、終わったところで sql.active_record という通知を出します（[sql.active_record] の行）。この通知は ActiveSupport::Notifications の仕組みで、SQL を実行したことを購読者に知らせ、ログの Article Load もこれをもとに書かれます。exec_main_query から戻った exec_queries は instantiate_records で行からインスタンスを作ります。
           </p>
           <p>
-            このデモは Rails の要求の外で実行したので、クエリキャッシュは無効でした。要求を処理している間はクエリキャッシュが有効になり、QueryCache の select_all が先に SQL の文字列を作って、同じ SQL の結果が保存されていないかを調べます（「クエリキャッシュ」の節）。1件の要求の中でこの呼び出しがどこから始まるかは、<ChapterLink n={26} section="call-order" /> で確かめられます。
+            このデモは Rails の要求の外で実行したので、クエリキャッシュ（同じ SELECT の結果を要求の間だけ保存する仕組み）は無効でした。要求を処理している間はクエリキャッシュが有効になり、QueryCache の select_all が先に SQL の文字列を作って、同じ SQL の結果が保存されていないかを調べます（「クエリキャッシュ」の節）。1件の要求の中でこの呼び出しがどこから始まるかは、<ChapterLink n={26} section="call-order" /> で確かめられます。
           </p>
           <p>ここまでの流れを、段ごとに送って確かめられるようにしたのが図 {figure(4)} です。</p>
           <Figure
@@ -1358,6 +1358,9 @@ ActiveRecord::Relation#load  relation.rb:1207
               </tbody>
             </table>
           </div>
+          <p>
+            <code>or</code> は2つの条件のどちらかに合う行を選びます。表では <code>where(status: :draft).or(where(views_count: 0))</code> が、2つの条件を括弧で囲んだ OR の条件を作っています。
+          </p>
           <p>
             表の <code>where.not</code> が作る <code>!=</code> の条件では、列の値が NULL の行は返りません。NULL を入れてよい列で否定の条件を使うときの注意は{' '}
             <ChapterLink n={36} section="not-and-null" /> で扱いました。

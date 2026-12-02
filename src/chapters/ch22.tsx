@@ -509,7 +509,7 @@ end
           <Figure n="34-2" title="時間のかかる場所の違い" caption="デモの開発環境で、3つの要求を処理したときの Completed の行（/lab/cpu は 546ms の回）をもとにした図。">
             <SlowPartsFigure />
           </Figure>
-          <p>直す前に測って遅い場所を確かめる考え方は、この章で原則として扱います。</p>
+          <p>この章では、直す前に測って遅い場所を確かめる考え方を繰り返し扱います。</p>
         </>
       ),
     },
@@ -528,7 +528,7 @@ Completed 200 OK in 5ms (Views: 2.9ms | ActiveRecord: 1.1ms (2 queries, 0 cached
 `}
           />
           <p>
-            下の記録の左端は要求からの経過時間、隣はその処理の時間です。たとえば <code>+1.61ms　0.52ms</code> は、1.61ms 時点で記事を読む SQL が始まり、0.52ms かかった意味です。Rails が処理ごとに出す通知（<Term>ActiveSupport::Notifications</Term> のイベント）を同じ要求の間だけ記録しました。<code>!</code> で始まる内部イベントは除いています。
+            Completed の各行がどの処理でできているかを、Rails が発行するイベントの記録で確かめます。下の記録の左端は要求からの経過時間、隣はその処理の時間です。たとえば <code>+1.61ms　0.52ms</code> は、1.61ms 時点で記事を読む SQL が始まり、0.52ms かかった意味です。Rails が処理ごとに出す通知（<Term>ActiveSupport::Notifications</Term> のイベント）を同じ要求の間だけ記録しました。<code>!</code> で始まる内部イベントは除いています。
           </p>
           <Code
             lang="text"
@@ -550,7 +550,10 @@ Completed 200 OK in 5ms (Views: 2.9ms | ActiveRecord: 1.1ms (2 queries, 0 cached
 `}
           />
           <p>
-            コメントを読む SQL は、テンプレートの描画中（+4.21ms）に実行されています。ビューで関連をたどると、そこで初めて SQL が送られるからです（<ChapterLink n={12} section="lazy" />）。render_template などの時間にはこの SQL も含まれますが、ログの Views は描画時間から描画中の SQL を引いた値で、引いた分は ActiveRecord に加えられます（activerecord の controller_runtime.rb の <code>cleanup_view_runtime</code>）。デモの ActiveRecord 1.1ms も2つの SQL（0.52ms と 0.61ms）の合計でした（図 34-3）。Views と ActiveRecord は重ならないため、どちらが長いかで描画と SQL のどちらが重いか判断できます。
+            コメントを読む SQL は、テンプレートの描画中（+4.21ms）に実行されています。ビューで関連をたどると、そこで初めて SQL が送られるからです（<ChapterLink n={12} section="lazy" />）。
+          </p>
+          <p>
+            render_template などの時間にはこの SQL も含まれますが、ログの Views は描画時間から描画中の SQL を引いた値で、引いた分は ActiveRecord に加えられます（activerecord の controller_runtime.rb の <code>cleanup_view_runtime</code>）。デモの ActiveRecord 1.1ms も2つの SQL（0.52ms と 0.61ms）の合計でした（図 34-3）。Views と ActiveRecord は重ならないため、どちらが長いかで描画と SQL のどちらが重いか判断できます。
           </p>
           <p>
             Server-Timing は、開発環境の <code>config.server_timing = true</code> で入る ActionDispatch::ServerTiming ミドルウェアが付ける、イベント名ごとの合計時間のヘッダーです<Ref n={1} />。ブラウザーの開発者ツールのネットワーク画面に、サーバー側の内訳として表示されます。
@@ -722,7 +725,7 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
             1回目はミスで約 530ms、2回目と3回目はヒットで 0.1ms 以下、期限切れの4回目は再びブロックを実行しました（図 34-4）。有効期限は古い値を使う時間を区切り、データ変更時にキーを変える方法は「フラグメントキャッシュ」で扱います。保存先をキャッシュストアと呼び、開発環境は MemoryStore です（「Rails.cache とキャッシュストア」の節）。
           </p>
           <p>
-            キャッシュはブラウザー、その間のサーバー、Rails 内に置けます（図 34-5）。ブラウザーに近いほど後ろの処理を省けます。
+            キャッシュはブラウザー、その間のサーバー、Rails 内に置けます（「HTTP キャッシュ」の節の図 34-5）。ブラウザーに近いほど後ろの処理を省けます。
           </p>
           <Figure n="34-4" title="キャッシュのヒットとミス" caption="デモでの Rails.cache.fetch（MemoryStore、有効期限1秒）の実測をもとにした模式図。">
             <CacheFigure />
@@ -802,7 +805,7 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
       title: 'フラグメントキャッシュ',
       body: (
         <>
-          <p>2つの書き方を試しました。</p>
+          <p>ページの一部を描画した HTML を保存するフラグメントキャッシュを、show と index の2つの書き方で試しました。</p>
           <Code
             lang="erb"
             title="app/views/cached_articles/show.html.erb と index.html.erb（デモ）"

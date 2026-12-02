@@ -693,7 +693,10 @@ C: .
             という規格のヘッダーです。メールの元の形式は英数字と記号だけの本文を1つ持つものでした。MIME は、その形式のまま日本語、HTML、複数の部分、添付ファイルを送るための決まりです。
           </p>
           <p>
-            日本語の件名と本文は、MIME の決まりで英数字と記号だけの形式に変換されます。base64 はバイト列を64種類の文字で表す形式、quoted-printable は英数字以外のバイトを「=」と2桁の16進数で表す形式です。件名の <code>=?UTF-8?Q?…?=</code> も、UTF-8 のバイトを quoted-printable に似た形で表したものです。HTML の <code>href=3D</code> の <code>=3D</code> は「=」そのものを表します。受信者のメールソフトはこれらを元の文字に戻します
+            日本語の件名と本文は、MIME の決まりで英数字と記号だけの形式に変換されます。base64 はバイト列を64種類の文字で表す形式、quoted-printable は英数字以外のバイトを「=」と2桁の16進数で表す形式です。
+          </p>
+          <p>
+            件名の <code>=?UTF-8?Q?…?=</code> も、UTF-8 のバイトを quoted-printable に似た形で表したものです。HTML の <code>href=3D</code> の <code>=3D</code> は「=」そのものを表します。受信者のメールソフトはこれらを元の文字に戻します
             <Ref n={10} />
             <Ref n={11} />。
           </p>
@@ -1207,7 +1210,7 @@ POST /rails/active_storage/direct_uploads  {"blob":{"filename":"photo.png","byte
 `}
           />
           <p>
-            応答のうち、次の PUT に使うのが <code>direct_upload.url</code> です。デモでは <code>/rails/active_storage/disk/…</code> で Rails が受け取って保存し、S3 なら S3 の URL になります。ブラウザーはページの JavaScript から別ドメインへの要求を制限しており、送り先が許可していれば送れます。この仕組みを{' '}
+            応答のうち、次の PUT に使うのが <code>direct_upload.url</code> です。ブラウザーは、返された URL にファイルの中身を PUT で送ります。デモでは <code>/rails/active_storage/disk/…</code> で Rails が受け取って保存し、S3 なら S3 の URL になります。ブラウザーはページの JavaScript から別ドメインへの要求を制限しており、送り先が許可していれば送れます。この仕組みを{' '}
             <Term en="Cross-Origin Resource Sharing">CORS</Term> と呼び、S3 側で許可する送信元（アプリのドメイン）とメソッド（PUT）を設定します。<Ref n={4} /><Ref n={22} />
           </p>
           <p>
@@ -1316,14 +1319,22 @@ variant_records: 1 blobs: 2
         <>
           <h3>Action Cable でコメントの追加を通知する</h3>
           <p>
-            記事を開いている間にほかの利用者がコメントを書いても、HTTP ではサーバーが要求に応答するだけなので、ブラウザーが次に要求を送るまで新しいコメントを表示できません。利用者が再読み込みするまでコメントは表示されません。
+            記事を開いている間にほかの利用者がコメントを書いても、HTTP ではサーバーが要求に応答するだけなので、利用者が再読み込みするまで新しいコメントは表示されません。
           </p>
           <p>
             <Term>WebSocket</Term> は、接続を開いたままにして、どちらからでもメッセージを送れる通信方式です（<ChapterLink n={24} section="websocket" />）。Action Cable は Rails で WebSocket を扱う機能で、ブラウザーが接続してチャンネルを購読すると、サーバーから通知を送れます。<Ref n={23} />
           </p>
-          <p>
-            部品は4つです。接続（connection）はページ1つが張る WebSocket で、<code>/cable</code> への HTTP 要求を Upgrade で切り替えて作り、ApplicationCable::Connection の <code>connect</code> が利用者を確かめて <code>identified_by</code> で結び付けます。チャンネル（channel）は通知の種類ごとのクラス、サブスクリプション（subscription）は1本の接続上でブラウザーがチャンネルを購読したもので、<code>subscribed</code> が受け入れを決め、<code>stream_for</code> で配信先を登録します。broadcast は配信先の名前を指定して送るメッセージで、その配信先を登録した購読すべてに届きます。<Ref n={23} />
-          </p>
+          <p>部品は4つです。</p>
+          <ul>
+            <li>
+              接続（connection）はページ1つが張る WebSocket です。<code>/cable</code> への HTTP 要求を Upgrade で切り替えて作り、ApplicationCable::Connection の <code>connect</code> が利用者を確かめて <code>identified_by</code> で結び付けます。
+            </li>
+            <li>チャンネル（channel）は通知の種類ごとのクラスです。</li>
+            <li>
+              サブスクリプション（subscription）は1本の接続上でブラウザーがチャンネルを購読したものです。<code>subscribed</code> が受け入れを決め、<code>stream_for</code> で配信先を登録します。
+            </li>
+            <li>broadcast は配信先の名前を指定して送るメッセージで、その配信先を登録した購読すべてに届きます。<Ref n={23} /></li>
+          </ul>
           <p>
             デモでは、記事を閲覧できる利用者にだけ購読を許可し、コメントの保存を確定した後に記事のチャンネルへ通知を送ります。接続時に利用者を認証し、購読時に記事ごとに認可します。
           </p>

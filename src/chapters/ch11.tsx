@@ -484,7 +484,7 @@ mysql> SHOW TABLES;
 `}
           />
           <p>
-            articles は記事、authors は著者、comments はコメントのテーブルです。schema_migrations と ar_internal_metadata は Rails が管理に使うテーブルで、「マイグレーションでテーブルを作る」の節で扱います。articles の先頭3件だけを表示しました（SELECT の書き方は <ChapterLink n={35} section="select" />）。
+            articles は記事、authors は著者、comments はコメントのテーブルです。schema_migrations と ar_internal_metadata は Rails が管理に使うテーブルです。schema_migrations は「マイグレーションでテーブルを作る」の節で扱います。articles の先頭3件だけを表示しました（SELECT の書き方は <ChapterLink n={35} section="select" />）。
           </p>
           <Code
             lang="text"
@@ -759,8 +759,8 @@ end
             <code>Article</code> のオブジェクトを作ります。プログラムを書く人は SQL を書かずに Ruby のメソッドでデータを読み書きできます。
           </p>
           <p>
-            その代わり、どんな SQL が何回送られたかはコードからは見えません。関連したテーブルの読み込みや複数行の集計では、ログに出る SQL を確かめます。
-            検証をせずに保存するメソッドもあるため（<ChapterLink n={14} section="skip" />）、値の重複や存在しない行を指す ID は、モデルの検証に加えてデータベースの制約でも防ぎます
+            SQL を書かずに済む代わりに、どんな SQL が何回送られたかはコードからは見えません。関連したテーブルの読み込みや複数行の集計では、ログに出る SQL を確かめます。
+            保存前に値を確かめる検証をせずに保存するメソッドもあるため（<ChapterLink n={14} section="skip" />）、値の重複や存在しない行を指す ID は、モデルの検証に加えてデータベースの制約でも防ぎます
             <Ref n={13} />。
           </p>
           <p>
@@ -1127,6 +1127,7 @@ a.update(title: "x")    # FrozenError: can't modify frozen attributes
       body: (
         <>
           <p>
+            ここまでの節では、列の値が <code>article.title</code> のように Ruby の値として読めることを見ました。その値を支えるクラス側とインスタンス側の持ち物を整理します。
             属性の型は、MySQL の列の型（tinyint(1) など）とは別で、ActiveModel::Type::Boolean のように、データベースの値を Ruby の値に変換する規則を持つ Rails のオブジェクトです（「列の型と型変換」の節）。
           </p>
           <p>Rails のソースでの名前を使って、クラスとインスタンスが持つものを整理すると次のようになります（図 21-4）。</p>
@@ -1324,6 +1325,9 @@ Article.method_defined?(:title)   # => true
             最初の <code>if</code> は、代入などでその属性の Attribute のオブジェクト（名前・値・型を持つ）がすでに作られている場合です。データベースから読んだだけの属性は、続く <code>@casted_values.fetch</code> のブロックに進みます。
           </p>
           <p>
+            <code>additional_types</code> には、問い合わせの結果と一緒に渡された列の型が入り、<code>types</code> の型より優先されます。<code>types</code> はモデルの属性ごとの型です。行に値が無い属性では、<code>default_attribute</code> が既定値を持つ Attribute を作ります。
+          </p>
+          <p>
             id が 3 の記事で <code>article.published</code> を初めて読むと、<code>name</code> は <code>"published"</code>、<code>value</code> は DB から届いた 0 です。
             <code>type.deserialize(value)</code> が 0 を <code>false</code> に変えて <code>@casted_values</code> に記録し、2回目からは変換せずにその値を返します。<Ref n={5} />
           </p>
@@ -1507,6 +1511,9 @@ status      = "archived"          -> "archived"
 status      = "unknown"           -> ArgumentError: 'unknown' is not a valid status
 `}
           />
+          <p>
+            BigDecimal は小数を誤差なく扱うクラスで、0.7682e3 は 0.7682 × 10³ を表します。status の 1 が <code>"published"</code> になるのは、enum という宣言で整数に名前を付けたためです（「attribute API と enum」の節）。
+          </p>
           <p>Boolean の変換規則は次のとおりです。</p>
           <Code
             lang="ruby"
@@ -1715,10 +1722,8 @@ a.changes.keys        # => ["body"]（その場での書き換えも検出され
           <li>DESCRIBE は列ごとの型、NULL を入れられるか、既定値、主キーや索引の有無を表示します。NULL を入れられず既定値も無い列を省いて INSERT すると、デモの MySQL ではエラーになります。</li>
           <li>Rails はマイグレーションでテーブルを作り、db:migrate が CREATE TABLE などを送って、実行したバージョンを schema_migrations に記録します。</li>
           <li>モデルのクラスは1つのテーブルに対応します。Article.first は SELECT を送り、返ってきた行の値を属性として持つインスタンスを返します。</li>
-          <li>
-            <li>new は SQL を実行せず、save・update・destroy がトランザクションの中で INSERT・UPDATE・DELETE を実行します。検証に失敗すると save と update は false、! 付きは例外を投げ、create
+          <li>new は SQL を実行せず、save・update・destroy がトランザクションの中で INSERT・UPDATE・DELETE を実行します。検証に失敗すると save と update は false、! 付きは例外を投げ、create
             は未保存のオブジェクトを返します。</li>
-          </li>
           <li>find は見つからなければ RecordNotFound（コントローラーでは 404）、find_by は nil、where は Relation を返して中身を使うときに SQL を実行します。</li>
           <li>クラスは列の情報・属性の型・初期値・属性メソッドのモジュールを、インスタンスは @attributes と状態を持ちます。</li>
           <li>列の情報は最初に必要になったときに SHOW FULL FIELDS で読み込まれ、属性メソッドも GeneratedAttributeMethods に定義されます。</li>

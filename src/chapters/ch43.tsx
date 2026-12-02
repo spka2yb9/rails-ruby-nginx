@@ -552,7 +552,7 @@ spec/
             ミドルウェアは <code>lib/middleware</code> に置き、<code>config.autoload_lib(ignore: %w[assets tasks middleware])</code> でオートロードの対象から外して、<code>config/application.rb</code> で <code>require</code> します。Rails のガイドも、ミドルウェアのクラスは再読み込みできないので、<code>lib/middleware</code> に置いて <code>require</code> で読み込む書き方を挙げています<Ref n={8} />。Rails は起動時にミドルウェアのオブジェクトを1回だけ作るので（<ChapterLink n={6} section="build" />）、コードを書き換えて再読み込みしても、動いているミドルウェアは古いクラスのままだからです。
           </p>
           <p>
-            1回だけ作られるということは、1つのミドルウェアのオブジェクトを、すべてのリクエストと、Puma のすべてのスレッドが共有するということです。リクエストごとの値をインスタンス変数（<code>@started</code> など）に入れると、別のスレッドのリクエストの値で上書きされます。リクエストごとの値は、<code>call</code> の中のローカル変数か env に置きます。
+            1回だけ作られるということは、1つのミドルウェアのオブジェクトを、すべてのリクエストと、Puma（Rails のアプリを動かす Web サーバー）のすべてのスレッドが共有するということです。リクエストごとの値をインスタンス変数（<code>@started</code> など）に入れると、別のスレッドのリクエストの値で上書きされます。リクエストごとの値は、<code>call</code> の中のローカル変数か env に置きます。
           </p>
           <h3>Rails がすでに持っている段を使う</h3>
           <p>
@@ -1357,7 +1357,7 @@ end
           <Figure n="67-5" title="Chain of Responsibility と Middleware Chain" caption="模式図。処理役は Chain of Responsibility で要求を受け取って処理するオブジェクト。">
             <CorFigure />
           </Figure>
-          <p>図 67-5 はGoF の Chain of Responsibility と Middleware Chain の動き方の違いです。</p>
+          <p>図 67-5 は GoF の Chain of Responsibility と Middleware Chain の動き方の違いです。</p>
           <ul>
             <li>Chain of Responsibility：要求を処理できる処理役が1つ見つかったところで終わります（idea の節の注記）。画面の操作のイベントを、処理できる部品が見つかるまで順に渡す場面などに向いています。</li>
             <li>
@@ -1370,7 +1370,7 @@ end
           </ul>
           <h3>gem とフレームワークの機能</h3>
           <p>
-            Rack::Attack は、リクエストの回数の制限（throttle）や遮断（blocklist）を行う Rack のミドルウェアの gem です。Rails のアプリでは gem を入れるだけで並びに加わり、規則を書くまでは何も遮断しません。規則は <code>config/initializers/rack_attack.rb</code> に書き、制限を超えたリクエストには既定で 429 を返します<Ref n={17} />。gem の Railtie は <code>app.middleware.use(Rack::Attack)</code> で並びの末尾に加えます<Ref n={18} />。次は README の書き方に沿った例で、この章の検証用のアプリには gem を入れていないので実行していません。
+            Rack::Attack は、リクエストの回数の制限（throttle）や遮断（blocklist）を行う Rack のミドルウェアの gem です。Rails のアプリでは gem を入れるだけで並びに加わり、規則を書くまでは何も遮断しません。規則は <code>config/initializers/rack_attack.rb</code> に書き、制限を超えたリクエストには既定で 429（リクエストが多すぎることを表すステータスコード）を返します<Ref n={17} />。gem の Railtie は <code>app.middleware.use(Rack::Attack)</code> で並びの末尾に加えます<Ref n={18} />。次は README の書き方に沿った例で、この章の検証用のアプリには gem を入れていないので実行していません。
           </p>
           <Code
             lang="ruby"

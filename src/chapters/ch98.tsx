@@ -474,7 +474,7 @@ decrement_safe: 残り 0（正しくは 0）`} />
       <p>CRuby（標準の Ruby の実装）には <Term en="Global VM Lock">GVL</Term> というロックがあります。スレッドは Ruby のコードを実行する前に GVL を取り、GVL を持っている間だけ Ruby のコードを実行できます。GVL は1つのプロセス（正確には、この章の後半で扱う Ractor ごと）に1つしかないので、Ruby のコードを実行できるスレッドは同時に1本だけです。そのため、VM の内部のデータを複数のスレッドが同時に書き換えることは起きません。</p>
       <p>スレッドは、待っている間は GVL を手放します。ファイルやネットワークの応答（データベースの応答を含む）を待つときや、<code>sleep</code> の間は、別のスレッドが GVL を取って Ruby のコードを実行できます。Puma の1本のスレッドがデータベースの応答を待つ間に、別のスレッドが別の要求を処理できるのはこのためです。</p>
       <p>Ruby のメソッドの中には、C で書かれたもの（<ChapterLink n={97} section="gc" />の C 拡張など）もあります。C の処理は、Ruby のオブジェクトに触らない間だけ GVL を手放せます。手放すには <code>rb_thread_call_without_gvl</code> という関数を使います（thread.c の 1738〜1742 行目で <code>rb_nogvl</code> を呼ぶ）。GVL を手放すかどうかは C の処理ごとに異なります。<Ref n={5} /></p>
-      <p>同じ処理を4回順番に実行した場合と4本のスレッドで実行した場合を比べました。処理は Ruby のループ、SHA256、Zlib の圧縮、<code>sleep</code> の4種類です。経過時間と CPU 時間を測り、CPU÷経過で平均何コアが同時に計算したかが分かります。</p>
+      <p>同じ処理を4回順番に実行した場合と4本のスレッドで実行した場合を比べました。処理は Ruby のループ、SHA256（データの指紋を計算するハッシュ関数）、Zlib の圧縮、<code>sleep</code> の4種類です。経過時間と CPU 時間を測り、CPU÷経過で平均何コアが同時に計算したかが分かります。</p>
       <Code lang="ruby" title="gvl.rb" code={`require "digest"
 require "zlib"
 
@@ -661,7 +661,7 @@ p ids.next, ids.next, ids.take(3)`} />
     </> },
     { id: 'scheduler', title: 'Fiber スケジューラーが I/O を待つ', body: <>
       <p>Fiber はスレッドの中で処理を止めて再開できる単位です（<ChapterLink n={98} section="fiber">Fiber の節</ChapterLink>）。軽いので I/O 待ちを多数並べられますが、<code>resume</code> と <code>Fiber.yield</code> の位置でしか交代しません。待つたびに切り替えるコードを自分で書くのは現実的ではありません。</p>
-      <p>Fiber スケジューラーは、Fiber が I/O や <code>sleep</code> で待ち始めたときに、別の Fiber へ自動で切り替えるオブジェクトです。<code>Fiber.set_scheduler</code> でスレッドにスケジューラーを設定すると、そのスレッドの Fiber が <code>IO#read</code> や <code>sleep</code> で待つとき、CRuby はスレッドを止める代わりに、スケジューラーの <code>io_wait</code> や <code>kernel_sleep</code> などのメソッドを呼びます。このように決まった場面で自動で呼ばれるメソッドをフックと呼びます。スケジューラーは待ち始めた Fiber を止めておき、データが届くなどして再開できる状態になった Fiber から再開します。<Ref n={3} /></p>
+      <p>Fiber スケジューラーは、Fiber が I/O（ファイルやネットワークの入出力）や <code>sleep</code> で待ち始めたときに、別の Fiber へ自動で切り替えるオブジェクトです。<code>Fiber.set_scheduler</code> でスレッドにスケジューラーを設定すると、そのスレッドの Fiber が <code>IO#read</code> や <code>sleep</code> で待つとき、CRuby はスレッドを止める代わりに、スケジューラーの <code>io_wait</code> や <code>kernel_sleep</code> などのメソッドを呼びます。このように決まった場面で自動で呼ばれるメソッドをフックと呼びます。スケジューラーは待ち始めた Fiber を止めておき、データが届くなどして再開できる状態になった Fiber から再開します。<Ref n={3} /></p>
       <p>対象はブロックしない Fiber（<code>Fiber.new(blocking: false)</code> の Fiber）です。この「ブロックする」は待つ間スレッド全体を止めることを指し、Ruby のブロック（<code>do</code> 〜 <code>end</code>）とは別の意味です。</p>
       <p>Ruby が決めているのは、スケジューラーが備えるメソッドの名前と引数（インターフェース）だけで、実装は gem が提供します。ここでは async gem（2.46.0）を使いました。async では1つの Fiber で実行する処理をタスクと呼びます。<Ref n={16} /></p>
       <p>次のコードは、スケジューラーなしで <code>sleep 0.3</code> を3回実行し、次に3つのパイプ read と1つの sleep を1本のスレッドの4タスクで待ちます。パイプは外部サービスの応答の代わりで、<code>io_wait</code> フックの回数も数えます。最後に、一方が Ruby の計算を続ける場合を試します。</p>
@@ -751,7 +751,7 @@ p switches`} />
     { id: 'ractor', title: 'Ractor：GVL を分けて並列に計算する', body: <>
       <p>ここまでで見たように、同じプロセスのスレッドは GVL のために Ruby の計算を並列に進められません。プロセスを増やせば並列に計算できますが、プロセスごとにメモリーを使います。<Term>Ractor</Term> は1つのプロセスの中で Ruby の計算を並列に実行するための単位です。GVL は Ractor ごとにあるので、別々の Ractor のスレッドは同時に Ruby のコードを実行できます。</p>
       <p>その代わり、Ractor の間では原則としてオブジェクトを共有できません。同時に動く Ractor が同じオブジェクトを書き換えられると、競合状態の節で見た更新の消失が起きるからです。値は引数やメッセージとしてコピーして渡します。共有するなら、freeze して変更できなくした値にします。中のオブジェクトまで含めて freeze し、共有できる値にするのが <code>Ractor.make_shareable</code> です。<Ref n={13} /></p>
-      <p>Ruby 4.0.0 の NEWS によると、4.0 では Ractor の間で値をやり取りする <code>Ractor::Port</code> が入り、<code>Ractor.yield</code> と <code>Ractor#take</code> は削除されました。終了を待つ <code>Ractor#join</code> と <code>Ractor#value</code> も加わっています。NEWS は安定性と性能の改善によって実験的な扱いから外れる段階に近づいたとしていますが、4.0.9 でも <code>Ractor.new</code> を呼ぶと「Ractor API は実験的」という警告が出ます。<Ref n={6} /></p>
+      <p>Ruby 4.0.0 の NEWS によると、4.0 では Ractor の間で値をやり取りする <code>Ractor::Port</code>（Ractor に値を送り、受け取る窓口）が入り、<code>Ractor.yield</code> と <code>Ractor#take</code> は削除されました。終了を待つ <code>Ractor#join</code> と <code>Ractor#value</code> も加わっています。NEWS は安定性と性能の改善によって実験的な扱いから外れる段階に近づいたとしていますが、4.0.9 でも <code>Ractor.new</code> を呼ぶと「Ractor API は実験的」という警告が出ます。<Ref n={6} /></p>
       <Code lang="ruby" title="ractor.rb" code={`def work(n) = (x = 0; i = 0; while i < n; x += i; i += 1; end; x)
 def measure
   w = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -837,7 +837,7 @@ p ApplicationService.locale           # => "fr"（すべてのスレッドで共
 "fr"`} />
       <p>クラス変数 <code>@@last_user</code> は親クラスとすべてのサブクラスで1つの値を共有します。<code>class_attribute</code> はサブクラスごとに別の値を持てますが（<ChapterLink n={5} />）、スレッドごとには分かれません。どちらも起動時に一度だけ決める設定には使えますが、要求ごとの値を入れると別の要求に混ざります。Puma で混ざる様子は<ChapterLink n={23} section="thread-safety" />で再現します。</p>
       <h3>CurrentAttributes の値はどこに置かれるか</h3>
-      <p>要求ごとの値は <code>ActiveSupport::CurrentAttributes</code> を継承した <code>Current</code> に置きます。コントローラーで <code>Current.user</code> に利用者を入れると、同じ要求のモデルやビューから引数なしで読め、要求ごとに別の値を返します。</p>
+      <p>要求ごとの値は、要求の間だけ値を保持する <code>ActiveSupport::CurrentAttributes</code> を継承した <code>Current</code> に置きます。コントローラーで <code>Current.user</code> に利用者を入れると、同じ要求のモデルやビューから引数なしで読め、要求ごとに別の値を返します。</p>
       <p>別の値を返せるのは、値をスレッドごと（設定によっては Fiber ごと）の置き場所に入れているからです。<code>Current.user</code> は <code>Current.instance</code> に委ね、<code>Current.instance</code> は <code>ExecutionContext.current_attributes_instances</code> のハッシュからインスタンスを探して作ります。このハッシュの置き場所を決めるのが <code>IsolatedExecutionState</code> です（図 {figureNumber(98, 8)}）。<code>@scope</code> に入れた Thread か Fiber の <code>current</code> にハッシュを付けます。<Ref n={15} /></p>
       <Code lang="ruby" title="activesupport/lib/active_support/isolated_execution_state.rb（13〜40行目と74行目から抜粋）" href={`${GH}/activesupport/lib/active_support/isolated_execution_state.rb#L13-L40`} code={`      def isolation_level=(level)
         ...
@@ -894,7 +894,7 @@ end`} />
       <p>クラスのレベルで <code>@cache ||= 計算</code> とメモ化する書き方も、最初の数回は複数のスレッドが同時に計算する可能性があります。結果が同じ値なら害はありませんが、ハッシュに少しずつ追加する場合は Mutex で囲むか、起動時に作り終えて freeze します。</p>
     </> },
     { id: 'rails', title: 'Puma の同時実行を負荷に合わせる', body: <>
-      <p>Rails アプリが時間の大半を DB や外部 API の待ちに使う場合、待つ間は GVL が手放されるので（<ChapterLink n={98} section="gvl">GVL の節</ChapterLink>）、スレッドを増やすと同時に処理できる要求が増えます。ただし各要求は接続プールから接続を借りるため、スレッド数が接続数より多いと待ちます。<ChapterLink n={15} section="pool">接続プール</ChapterLink>の上限を確認してから変えます。</p>
+      <p>Rails アプリが時間の大半を DB や外部 API の待ちに使う場合、待つ間は GVL が手放されるので（<ChapterLink n={98} section="gvl">GVL の節</ChapterLink>）、スレッドを増やすと同時に処理できる要求が増えます。ただし各要求は接続プール（DB への接続を使い回すためのたまり）から接続を借りるため、スレッド数が接続数より多いと待ちます。<ChapterLink n={15} section="pool">接続プール</ChapterLink>の上限を確認してから変えます。</p>
       <p>応答を作る Ruby の計算が多いなら、スレッドより Puma のワーカー（プロセス）を複数にして、別のコアで計算できるようにする構成が候補です。同じプロセスのスレッドは GVL を交代で使うので、増やしても計算は速くならず、1件ごとの応答が遅くなるだけです。ただしプロセスごとに VM と接続プールのメモリーが必要で、すべてのコアが埋まっていれば追加しても速くならず、OS の交代の手間が増えます。</p>
       <p>負荷を測るときは、同じ要求でスレッド数とワーカー数を1つずつ変え、処理件数、待ち時間、CPU 使用率、DB の接続待ちを比べます。待ち時間が伸びたら、Puma のスレッド待ちと処理開始後の時間を分けます。ワーカー構成は <ChapterLink n={23} section="cluster">ワーカー構成</ChapterLink>、見積もりは <ChapterLink n={113} />で扱います。</p>
       <p>画像の変換は、受付の要求でジョブを登録して応答を返し、別プロセスで変換すると Web のスレッドを占有しません。変換の CPU 時間はかかり続けるので、ジョブのプロセス数と Web との CPU 共有を決めてから変えます。</p>

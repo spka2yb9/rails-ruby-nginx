@@ -399,14 +399,14 @@ const chapter: Chapter = {
             <li>Rails が受け取った行から Ruby のオブジェクトを作った数</li>
           </ol>
           <p>
-            2つ目を<Term en="rows examined">読んだ行</Term>、3つ目の行数を<Term en="rows sent">返した行</Term>と呼びます。公開済みの記事を1件返す SQL でも、見つかるまでに非公開の記事を100行調べたなら、読んだ行は 101、返した行は 1 です。後の節のスロークエリログにも同じ意味の Rows_examined と Rows_sent が記録されます。
+            2つ目の行数を<Term en="rows examined">読んだ行</Term>、3つ目の行数を<Term en="rows sent">返した行</Term>と呼びます。公開済みの記事を1件返す SQL でも、見つかるまでに非公開の記事を100行調べたなら、読んだ行は 101、返した行は 1 です。後の節のスロークエリログにも同じ意味の Rows_examined と Rows_sent が記録されます。
           </p>
           <h3>実験に使うデータと測り方</h3>
           <p>
             計測には MySQL 8.4.13（Docker）、Ruby 4.0.9、Active Record 8.1.4.1 を使い、Rails を起動せず Active Record だけを読み込んだスクリプトから SQL を送りました。表は authors（1,000 行）、articles（100,000 行。公開済み 90,012 行、本文約 230 文字）、comments（200,000 行）です。articles の索引は主キーと author_id だけで、索引の実験は後の節です。
           </p>
           <p>
-            マシンは Core i7-1270P（4 CPU）の WSL2 上の Docker で、ほかの作業も動いていたため、同じ SQL でも時間は回によって2〜3倍ぶれました。時間は同じ回の中で交互に何度も実行した中央値で比べ、変わらない SQL の回数・読んだ行・返した行・転送量・割り当てオブジェクト数も見ます。
+            マシンは Core i7-1270P（4 CPU）の WSL2 上の Docker で、ほかの作業も動いていたため、同じ SQL でも時間は回によって2〜3倍ぶれました。時間は同じ回の中で交互に何度も実行した中央値で比べ、変わらない SQL の回数・読んだ行・返した行・転送量・割り当てオブジェクト数も見ます。このコードでは、SQL の回数を通知から数える部分と、MySQL のカウンターの前後の差を取る部分に注目します。
           </p>
           <Code
             lang="ruby"
@@ -440,6 +440,9 @@ def counts
 end
 `}
           />
+          <p>
+            <code>PS_CURRENT_THREAD_ID()</code> は、この接続のスレッド ID を返す MySQL の関数です。performance_schema の集計を、ほかの接続と混ざらないようにこの ID で絞ります。
+          </p>
           <p>
             Active Record がデータを取得すると <code>sql.active_record</code> という通知が出ます。通知の <code>payload</code> に SQL の文字列や処理の名前が入ります<Ref n={9} />。今回は表の構造を調べる <code>SCHEMA</code> と、保存済みの結果を返すクエリキャッシュ（<code>cached</code> が真）を省き、記事取得の SQL を比べます。
           </p>
@@ -569,7 +572,7 @@ article.body
       body: (
         <>
           <p>
-            一覧に「公開記事 90,012 件」と出すには条件に合う行をすべて数え、「まだ記事がありません」を決めるだけなら1件見つかれば十分です。読み取り条件を持つ <code>Relation</code> を、記事を読み込んでいない状態で用意し、7つのメソッドを比べました。
+            一覧に「公開記事 90,012 件」と出すには条件に合う行をすべて数え、「まだ記事がありません」を決めるだけなら1件見つかれば十分です。読み取り条件を持つ <code>Relation</code>（SQL をまだ送っていない検索条件のまとまり）を、記事を読み込んでいない状態で用意し、7つのメソッドを比べました。Relation の詳しい動きは<ChapterLink n={12} section="lazy" />で扱いました。
           </p>
           <Code
             lang="text"
@@ -674,10 +677,10 @@ in_batches_pluck   SQL 182 | 読んだ行 190012 | 返した行 180024 | 転送 
 `}
           />
           <p>
-            <code>each</code> はメモリー最大値が 301MB まで増えました。<code>find_each</code> は 1,000 件ずつ読み、前のバッチが次の処理までに不要になるので 63MB で済みますが、SQL は 91 回です。90 回目までは 1,000 件、91 回目は 12 件返り、Rails はそれ以上ないと判断しました。この回は <code>find_each</code> のほうが遅く（1,016 ミリ秒対 2,832 ミリ秒）、バッチ分割で減るのはメモリーの最大値で時間は短くなるとは限りません。
+            <code>each</code> はメモリー最大値が 301MB まで増えました。<code>find_each</code> は 1,000 件ずつ読み、同時にメモリーに置くのは1バッチ分のモデルだけなので 63MB で済みますが、SQL は 91 回です。90 回目までは 1,000 件、91 回目は 12 件返り、Rails はそれ以上ないと判断しました。この回は <code>find_each</code> のほうが遅く（1,016 ミリ秒対 2,832 ミリ秒）、バッチ分割で減るのはメモリーの最大値で時間は短くなるとは限りません。
           </p>
           <p>
-            <code>find_each</code> は <code>find_in_batches</code> を、<code>find_in_batches</code> は <code>in_batches(load: true)</code> を呼びます（<code>batches.rb</code> の 171 行目）
+            <code>find_each</code> は <code>find_in_batches</code> を呼び、<code>find_in_batches</code> は <code>in_batches(load: true)</code> を呼びます（<code>batches.rb</code> の 171 行目）
             <Ref n={6} />。2回目以降の <code>id &gt; 1111</code> は前のバッチの最後の id で、後の節のキーセットと同じ考え方です。<code>OFFSET</code> を使わないので後ろのバッチでも読む行は増えません。
           </p>
           <h3>in_batches は2回ずつ SQL を送ることがある</h3>
@@ -748,7 +751,7 @@ Tag.insert_all(rows)                                      # 1回
             </div>
           </Figure>
           <p>
-            差が大きく出た理由の一つは確定の回数です。<code>innodb_flush_log_at_trx_commit</code> が既定値 1 のため、MySQL は <code>COMMIT</code> ごとにログをディスクへ書き出して同期します<Ref n={16} />。<code>INSERT</code> 5,000 回のままトランザクションをまとめて <code>COMMIT</code> を1回にすると、時間は約24分の1になりました。<code>insert_all</code> は 5,000 行を1文にまとめ、モデルも作りません（この回で 618 ミリ秒）。確定時の待ち時間はディスクの性能や負荷で変わります。
+            差が大きく出た理由の一つは COMMIT の回数です。<code>innodb_flush_log_at_trx_commit</code> が既定値 1 のため、MySQL は <code>COMMIT</code> ごとにログをディスクへ書き出して同期します<Ref n={16} />。<code>INSERT</code> 5,000 回のままトランザクションをまとめて <code>COMMIT</code> を1回にすると、時間は約24分の1になりました。<code>insert_all</code> は 5,000 行を1文にまとめ、モデルも作りません（この回で 618 ミリ秒）。確定時の待ち時間はディスクの性能や負荷で変わります。
           </p>
           <h3>insert_all が通らないもの</h3>
           <Code
@@ -1259,7 +1262,7 @@ ORDER BY SUM_TIMER_WAIT DESC LIMIT 3;
       body: (
         <>
           <p>
-            一覧が遅いとき、列を減らすと転送量と Ruby 側の処理を抑えられ、行を絞れる索引を足すと MySQL の探索を減らせます。索引が増えると書き込みも増えるため、表から計測で時間のかかった箇所に対応する手法を選びます。
+            一覧が遅いとき、列を減らすと転送量と Ruby 側の処理を抑えられ、行を絞れる索引を足すと MySQL の探索を減らせます。索引が増えると書き込みも増えるため、この章の計測結果から、時間のかかった箇所に対応する手法を選びます。
           </p>
           <Figure n={figureNumber(100, 12)} title="手法ごとに減るものと、代わりに生じるもの" caption="この章の実測（MySQL 8.4.13、articles 100,000 行）に基づく整理。">
             <div className="table-wrap">

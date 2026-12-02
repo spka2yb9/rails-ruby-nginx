@@ -1391,7 +1391,7 @@ end
 `}
           />
           <p>
-            <code>FlatShipping</code> と <code>FreeOverThresholdShipping</code> は同じ <code>fee_cents(subtotal_cents:)</code> を持つので、呼び出し元はどの方針かを知らずに送料を求められます。これが <Term>Strategy</Term> です。方針は、アプリが許可したキーとクラスの対応表から選びます。利用者が送った文字列を <code>constantize</code> すると、意図しないクラスを作らせることになります。
+            <code>FlatShipping</code> と <code>FreeOverThresholdShipping</code> は同じ <code>fee_cents(subtotal_cents:)</code> を持つので、呼び出し元はどの方針かを知らずに送料を求められます。これが <Term>Strategy</Term> です。方針は、アプリが許可したキーとクラスの対応表から選びます。利用者が送った文字列を <code>constantize</code>（文字列からクラスを取得する Rails のメソッド）すると、意図しないクラスを作らせることになります。
           </p>
           <p>
             <code>NoDiscount</code> は「割引なし」を、ほかの割引と同じ <code>discount_cents</code> で表す <Term>Null Object</Term> です。呼び出し元は nil かどうかを毎回確かめずに済みます。ただし使うのは、クーポンを指定しなかった注文のように「割引なし」が正常な場合だけです。入力されたクーポンのコードが無効なときに黙って <code>NoDiscount</code> に替えると、利用者は割引を受けたつもりで注文してしまうので、入力のエラーとして返します。
@@ -1501,7 +1501,7 @@ placed # => [1]（ブロックは実行済み）
       body: (
         <>
           <p>
-            クラスが使う別のオブジェクト（依存先）を、クラスの中で作らずに外から渡すことを<Term en="Dependency Injection、DI">依存性注入</Term>と呼びます。Martin Fowler はコンストラクターで渡す方法やセッターで渡す方法などを挙げ、テストで本物の実装をスタブに替えやすいことを、よく挙げられる利点として紹介しています。<Ref n={17} /> Ruby では専用の仕組み（DI コンテナ）がなくても、<code>initialize</code> のキーワード引数と既定値で書けます。
+            クラスが使う別のオブジェクト（依存先）を、クラスの中で作らずに外から渡すことを<Term en="Dependency Injection、DI">依存性注入</Term>と呼びます。Martin Fowler はコンストラクターで渡す方法やセッターで渡す方法などを挙げ、テストで本物の実装をスタブに替えやすいことを、よく挙げられる利点として紹介しています。<Ref n={17} /> Ruby では、依存先の生成と結び付けをまとめて行う仕組み（DI コンテナ）がなくても、<code>initialize</code> のキーワード引数と既定値で書けます。
           </p>
           <p>引数で受け取る候補はネットワークや時刻のように、実行する環境によって結果が変わる依存先です。</p>
           <Code
@@ -1700,7 +1700,7 @@ Payments::Gateway::Unavailable: boom
       title: 'Rails のクラスと MSDP の対応',
       body: (
         <>
-          <p>Service Object は、Rails アプリで複数の呼び出しをまとめるクラスなどに使われる呼び名です。このうち、一つの業務操作で保存や外部処理の順番を決めるクラスが Use Case / Application Service に当たります。</p>
+          <p>MSDP（Modern Software Design Patterns）は、Web アプリケーション向けの設計パターンをまとめた一覧です（<ChapterLink n={39} /> で扱います）。Service Object は、Rails アプリで複数の呼び出しをまとめるクラスなどに使われる呼び名です。このうち、一つの業務操作で保存や外部処理の順番を決めるクラスが Use Case / Application Service に当たります。</p>
           <Figure title="注文を確定するときに呼ぶ相手" caption="支払いを受付済みにする例です。矢印は呼び出す先を表します。">
             <ol className="study-flow">
               <li className="study-card">Controller<br />入力を受け取り、注文確定の操作を呼ぶ。</li>

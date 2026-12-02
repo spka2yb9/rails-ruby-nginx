@@ -508,6 +508,8 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
           </p>
           <p>
             <code>current_transaction</code> は、その接続で今開いている一番内側のトランザクションを返します。何も開いていないときは <code>joinable?</code> が false を返す NullTransaction を返すため、最初の transaction は else の側に進みます。<code>joinable?</code> は参加できるかを返し、通常の transaction で始めたものは true です。開いていて <code>requires_new</code> を渡していなければ if の側に進み、<code>yield</code> でブロックを実行するだけで、BEGIN も COMMIT も ROLLBACK も送りません。これが「参加する」動作です。
+          </p>
+          <p>
             最後の <code>rescue ActiveRecord::Rollback</code> は <code>def</code> に付いているのでメソッド全体が対象で、どちらの側のブロックの例外もここで捕捉されます。rescue の中にはコメントしか無いので、例外はここで消えます。
           </p>
           <p>
@@ -633,7 +635,7 @@ end
           <p>
             <code>requires_new</code> を付けない内側の transaction は外側に参加しているだけなので、内側の <code>ActiveRecord::Rollback</code>{' '}
             はそこで捕捉され、何も取り消されずに外側が COMMIT しました。内側だけを取り消すには <code>requires_new: true</code> で SAVEPOINT を使います。
-            <code>ActiveRecord::Rollback</code> 以外の例外が外側からも出ると、外側のトランザクション全体がロールバックされます
+            内側のブロックから <code>ActiveRecord::Rollback</code> 以外の例外が出て外側に伝わると、外側のトランザクション全体がロールバックされます
             <Ref n={1} />。
           </p>
         </>
@@ -789,7 +791,7 @@ Article.where(id: 6..8).lock("FOR UPDATE SKIP LOCKED").pluck(:id)
       body: (
         <>
           <p>
-            このデモの InnoDB では <code>FOR UPDATE</code> や <code>UPDATE</code> が、探す途中で調べた索引の項目にもロックを掛けます。索引が使えず表全体を調べると、条件に合わない行の更新まで待たされることがあります<Ref n={6} />。
+            このデモの InnoDB では <code>FOR UPDATE</code> や <code>UPDATE</code> が、探す途中で読んだ索引の項目にロックを掛けます。索引が使えず表全体を調べると、条件に合わない行の更新まで待たされることがあります<Ref n={6} />。
             次の実験では、T1 が <code>FOR UPDATE</code> で確かめる間に T2 が別の記事を更新し、索引のない title と索引のある author_id で待ち時間を比べます。
           </p>
           <Code

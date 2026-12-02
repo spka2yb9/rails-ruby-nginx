@@ -357,7 +357,7 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            書いたコードを本番のサーバーに置き、動いているアプリを新しいコードに切り替える作業を<Term>配備</Term>（デプロイ）と呼びます。この章では、ALB 配下の VM で Nginx と Puma が動く構成（
+            書いたコードを本番のサーバーに置き、動いているアプリを新しいコードに切り替える作業を<Term>配備</Term>（デプロイ）と呼びます。この章では、ALB（AWS のロードバランサー）配下の VM（仮想マシン）で Nginx と Puma が動く構成（
             <ChapterLink n={25} section="composition">ロードバランサー配下の構成</ChapterLink>）に、記事アプリの新コードを Capistrano で配ります。
           </p>
           <h3>手作業で配備するとき</h3>
@@ -965,7 +965,7 @@ after 'deploy:updated', 'deploy:migrate'
                 </tr>
                 <tr>
                   <td><code>tmp/pids</code>・<code>tmp/sockets</code>・<code>tmp/cache</code></td>
-                  <td>PID、Puma の状態と制御ソケット、キャッシュをリリース間で引き継ぐ</td>
+                  <td>PID（プロセス番号）、Puma の状態と制御ソケット、キャッシュをリリース間で引き継ぐ</td>
                 </tr>
                 <tr>
                   <td><code>public/system</code></td>
@@ -1113,7 +1113,7 @@ BUNDLE_WITHOUT: "development:test"
 `}
           />
           <p>
-            gem は <code>shared/bundle/ruby/4.0.0</code> のように Ruby の ABI ごとのディレクトリに入り、リリースが替わっても共有します。初回の <code>bundle install --jobs 4 --quiet</code> は app1 で約72秒、app2 で約73秒かかりました。
+            gem は <code>shared/bundle/ruby/4.0.0</code> のように Ruby の ABI ごとのディレクトリに入り、リリースが替わっても共有します。ABI は、ネイティブ拡張のバイナリが互換性を持つ Ruby の版の範囲を決める単位です。初回の <code>bundle install --jobs 4 --quiet</code> は app1 で約72秒、app2 で約73秒かかりました。
           </p>
           <p>
             Ruby 4.0 付属の Bundler 4.0.20 では、<code>bundle_version</code> を既定の2のままにすると <code>bundle config --local deployment true</code> の形になり、サブコマンド無しの <code>bundle config</code> は非推奨という警告が出ました。<code>set :bundle_version, 4</code> なら <code>bundle config set --local …</code> の形になり、警告は出ません
@@ -1208,7 +1208,7 @@ set :puma_phased_restart, true   # 配備のたびに phased restart を使う
             <Ref n={15} />。
           </p>
           <p>
-            <code>systemctl restart</code> は Puma を止めてから起動し直します。ソケットアクティベーション（systemd が待ち受けソケットを開き、起動した Puma に渡す構成）がなければ、Puma が止まった時点で待ち受けが閉じ、新しい Puma が Rails を読み終えるまで Nginx は 502 Bad Gateway を返します
+            <code>systemctl restart</code> は Puma を止めてから起動し直します。ソケットアクティベーション（systemd が待ち受けソケットを開き、起動した Puma に渡す構成）がなければ、Puma が止まった時点で待ち受けが閉じ、新しい Puma が Rails を読み終えるまで Nginx は 502 Bad Gateway を返します。502 Bad Gateway は、Nginx が Puma に接続できなかったことを表す応答です
             <Ref n={32} />。Nginx 1.30.6 と Puma 8.0.2 のコンテナで、起動時に4秒待つ Rack アプリを Nginx 経由で 0.25 秒ごとに叩きながら再起動すると、待ち受け開始までの約4秒に送った 17 件が 502 になり、Nginx のログには <code>connect() failed (111: Connection refused)</code> が残りました。
           </p>
           <p>
@@ -1241,7 +1241,7 @@ after "deploy:published", "puma:reload"
 `}
           />
           <p>
-            Capistrano 本体の既定タスクは sudo を使いません。sudo を使うなら、deploy ユーザーがパスワードなしで実行できるコマンドを sudoers で <code>systemctl reload puma.service</code> などに限ります。説明書も安易な許可を戒めています
+            Capistrano 本体の既定タスクは sudo を使いません。sudo を使うなら、deploy ユーザーがパスワードなしで実行できるコマンドを sudoers（sudo の許可設定ファイル）で <code>systemctl reload puma.service</code> などに限ります。説明書も安易な許可を戒めています
             <Ref n={5} />。
           </p>
           <h3>Sidekiq の停止と起動の順序</h3>
@@ -1606,7 +1606,7 @@ SSHKit::Runner::ExecuteError: Exception while executing as deploy@app1: app1: re
           </Figure>
           <h3>ALB から1台ずつ外して再起動する</h3>
           <p>
-            ALB の配下では、再起動する台を転送先から外し、処理中のリクエストが終わるのを待って Puma を起動し直します。phased restart を使えない Ruby 更新などで使う手順です（<ChapterLink n={25} section="health">ヘルスチェック（/up）</ChapterLink>、
+            ALB の配下では、再起動する台を転送先から外し、処理中のリクエストが終わるのを待って Puma を起動し直します。この待ちをドレインと呼びます。phased restart を使えない Ruby 更新などで使う手順です（<ChapterLink n={25} section="health">ヘルスチェック（/up）</ChapterLink>、
             <ChapterLink n={23} section="ruby-upgrade">Ruby 更新時の Puma とトラフィックの切り替え</ChapterLink>）。次のタスクは cap を実行する端末から AWS CLI で ALB を操作する例で、ALB の無い Docker 環境では動かしていません。
           </p>
           <Code

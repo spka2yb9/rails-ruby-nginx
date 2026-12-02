@@ -843,7 +843,7 @@ const chapter: Chapter = {
           <Code lang="bash" title="最初に試す設定" code={pumaChosen} />
           <h3>6. メリット・デメリット</h3>
           <p>利点はコンテナを大きくせず2 CPU を Ruby に使え、5巡の中央値で22.0件/秒が42.7件/秒、p95 が1,248.5 msから771.4 msになったことです。CPU 競合下の測定なので、本番値は検証環境で測り直します。</p>
-          <p>欠点はメモリーが約170 MB増え（RSS 合計の中央値103→277 MB）、MySQL 接続上限が1コンテナ3→10本になることです。クラスタはワーカーを fork しますが、Active Record は fork を検知して子のプールを作り直すため開き直し不要です<Ref n={18} />（<ChapterLink n={23} section="preload" />）。redis 5.4.1（redis-client 0.31.0）も接続前に PID を比べ、fork 後なら接続を作り直します<Ref n={19} />。fork を検知しないライブラリの接続だけ <code>before_worker_boot</code> で開き直し、<code>preload_app!</code> では phased restart が使えません。</p>
+          <p>欠点はメモリーが約170 MB増え（RSS 合計の中央値103→277 MB）、MySQL 接続上限が1コンテナ3→10本になることです。クラスタはワーカーを fork しますが、Active Record は fork を検知して子のプールを作り直すため開き直し不要です<Ref n={18} />（<ChapterLink n={23} section="preload" />）。redis 5.4.1（redis-client 0.31.0）も接続前に PID を比べ、fork 後なら接続を作り直します<Ref n={19} />。</p>
           <Code lang="ruby" title="fork の前に開いた接続を子プロセスで使う（Rails 8.1.4.1、redis 5.4.1）" code={forkCode} />
           <Code lang="text" title="実行結果" code={forkOut} />
           <p>開き直しが要るのは、fork を検知しないライブラリでマスターが開いた接続やソケットだけです。そのような接続は Puma の <code>before_worker_boot</code> で開き直します。また、<code>preload_app!</code> を使うと、ワーカーを 1 つずつ入れ替える phased restart は使えません。</p>
@@ -1020,7 +1020,7 @@ const chapter: Chapter = {
           <Code lang="ruby" title="領収書のジョブ" code={jobCode} />
           <Code lang="ruby" title="投入の方法を変えて測る" code={asyncCode} />
           <Code lang="text" title="実行結果" code={asyncOut} />
-          <p>同期の A は応答533 ms、コミット後投入の B は12.8 msでした。B の領収書は応答の約0.5秒後、553 msに送られています。待ちは1/40になり、到着時間は同期とほぼ同じです。</p>
+          <p>同期の A は応答533 ms、コミット後投入の B は12.8 msでした。B の領収書は応答の約0.5秒後、553 msに送られています。待ちは1/40になり、領収書の到着時間は同期とほぼ同じです。</p>
           <p>C では投入したジョブが3 ms後に実行され、未コミットの注文を読めず失敗しました。Sidekiq の再試行で24秒後に送信されています。初回再試行は15秒以上後で、予定を定期的に確かめるためです<Ref n={16} />。<code>enqueue_after_transaction_commit = true</code> の D はコミット後に投入され、1回目で成功しました。</p>
           <Figure n={figure(12)} title="同期・コミット後の投入・トランザクション中の投入" caption="上の実行結果をもとにした模式図。C の再試行までの 24 秒は省略しています。">
             <AsyncTimelineFigure />
@@ -1062,7 +1062,7 @@ const chapter: Chapter = {
               </table>
             </div>
           </Figure>
-          <p>MySQL への接続の合計は 50 本です。ここに Puma のスレッドを 5 から 10 に増やす変更を加えると、Web だけで 40 本、デプロイ中は 60 本になります。設定を一つ変えたら、この合計を計算し直します。</p>
+          <p>MySQL への接続の合計は 50 本です。ここに Puma のスレッドを 5 から 10 に増やす変更を加えると、Web の分だけで 40 本、デプロイ中の Web の分は 60 本になります。Sidekiq と運用の分は、これとは別に加わります。設定を一つ変えたら、この合計を計算し直します。</p>
           <p>四つの事例に共通する手順は次のとおりです。</p>
           <ol>
             <li>1件の時間を待ちと CPU に分けて測る。どの設定が効くかはこの割合で決まります。</li>
