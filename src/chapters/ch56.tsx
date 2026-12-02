@@ -88,7 +88,7 @@ function PurposesFigure() {
       x: 20,
       head: '理解しやすいこと',
       sub: 'ほかの人・後の自分が読める',
-      items: ['KISS', 'YAGNI', 'POLA', 'Explicit over Implicit', 'SoC（関心の分離）', 'Tell, Don’t Ask', 'Law of Demeter'],
+      items: ['KISS', 'YAGNI', 'POLA', 'Explicit over Implicit', 'SoC（関心の分離）', 'Tell, Don’t Ask'],
     },
     {
       x: 280,
@@ -100,18 +100,11 @@ function PurposesFigure() {
         'AHA',
         'SRP',
         'OCP',
-        'LSP',
-        'ISP',
         'DIP',
         'High Cohesion',
         'Low Coupling',
         'Encapsulation',
         'Composition over Inheritance',
-        'Information Hiding',
-        'Stable Dependencies Principle',
-        'Functional Core, Imperative Shell',
-        'Boy Scout Rule',
-        'Separation of Policy and Mechanism',
       ],
     },
     {
@@ -120,17 +113,9 @@ function PurposesFigure() {
       sub: '不正を防ぎ、障害の影響を抑える',
       items: [
         'Fail Fast',
-        'Design by Contract',
+        'Functional Core, Imperative Shell',
         'Make Illegal States Unrep.',
-        'Defensive Programming',
-        'Idempotency',
-        'Atomicity',
-        'Least Privilege',
         'Single Source of Truth',
-        'Observability',
-        'Measure Before Optimizing',
-        'Graceful Degradation',
-        'Backward Compatibility',
       ],
     },
   ]
@@ -139,7 +124,7 @@ function PurposesFigure() {
       id="54-3"
       w={780}
       h={470}
-      label="原則を適用する3つの目的と、それぞれに主に対応する原則を3列に並べた図。理解しやすいことには KISS、YAGNI、POLA、Explicit over Implicit、関心の分離、Tell, Don't Ask、デメテルの法則。変更しやすいことには DRY、WET、AHA、SOLID の5つ、高凝集、疎結合、カプセル化、コンポジション、情報隠蔽、安定依存の原則、Functional Core, Imperative Shell、ボーイスカウト・ルール、方針と仕組みの分離。正しく動き続けることには Fail Fast、契約による設計、不正な状態を表現できなくする、防御的プログラミング、冪等性、原子性、最小権限、Single Source of Truth、可観測性、最適化の前の計測、Graceful Degradation、後方互換性。多くの原則は2つ以上の目的に役立つが、図には主な1つだけを示す"
+      label="原則を適用する3つの目的と、それぞれに主に対応する20の原則を3列に並べた図。理解しやすいことには KISS、YAGNI、POLA、Explicit over Implicit、関心の分離、Tell, Don't Ask。変更しやすいことには DRY、WET、AHA、SRP、OCP、DIP、高凝集、疎結合、カプセル化、コンポジション。正しく動き続けることには Fail Fast、Functional Core, Imperative Shell、不正な状態を表現できなくする、Single Source of Truth。多くの原則は2つ以上の目的に役立つが、図には主な1つだけを示す"
     >
       {cols.map((c) => (
         <g key={c.head}>
@@ -153,7 +138,7 @@ function PurposesFigure() {
         </g>
       ))}
       <T x={20} y={450} fs={12} tone="muted">
-        多くの原則は2つ以上の目的に役立つ。図には主な目的を1つだけ示した（36の原則）
+        多くの原則は2つ以上の目的に役立つ。図には主な目的を1つだけ示した（20の原則）
       </T>
     </Svg>
   )
@@ -270,33 +255,31 @@ function LayersFigure() {
   )
 }
 
-/* ---------- 図 54-8 原則の章の節の並び ---------- */
+/* ---------- 図 54-8 原則の章の構成 ---------- */
 function LayoutFigure() {
   const rows: [string, string, string][] = [
-    ['scene', '場面と、原則に反したコード', '動かして、不具合や変更の手間を見せる'],
-    ['meaning', '原則の意味と由来', '提唱者と最初の資料、似た原則との違い'],
-    ['apply', '原則に沿って直す', '直したコードと実行結果、直す順序'],
-    ['overuse', '当てはめすぎたとき', '複雑になる例と、判断の目安'],
-    ['rails', 'Rails の機能・規約との関係', '標準機能、Rails Doctrine、ほかの章'],
-    ['summary', 'まとめ', ''],
+    ['intro', '導入：章で扱う原則と場面', '原則に反したコードを動かし、問題と変更の手間を見せる'],
+    ['concept', '概念ごとの定義・判断基準・代表例・当てはめすぎ', '由来、判断基準、Rails のコード、行きすぎの例を示す'],
+    ['tradeoff', 'トレードオフ', '原則同士・ほかの原則とのぶつかりと、優先の決め方を示す'],
+    ['summary', 'まとめ', '章の要点と、次に読む章を示す'],
   ]
-  const figs = ['場面の構成の図', '', '直す前と後の比較の図', '当てはめすぎの判断の図', '', '']
+  const figs = ['場面の構成の図', '定義と判断の図', 'トレードオフの図', '']
   return (
     <Svg
       id="54-8"
       w={780}
       h={396}
-      label="原則の章の6つの節を上から順に並べ、それぞれの内容と、どの章にも置く図を示した図。場面と原則に反したコードの節では、コードを動かして不具合や変更の手間を見せ、場面の構成の図を置く。原則の意味と由来の節では、提唱者と最初の資料、似た原則との違いを書く。原則に沿って直す節では、直したコードと実行結果を示し、直す前と後の比較の図を置く。当てはめすぎたときの節では、複雑になる例と判断の目安を示し、判断の図を置く。Rails の機能と規約との関係の節では、標準機能と Rails Doctrine とほかの章を示す。最後はまとめ"
+      label="原則の章の4つの部分を上から順に並べ、それぞれの内容と、章に置く図を示した図。導入では、原則に反したコードを動かして問題と変更の手間を見せ、場面の構成の図を置く。概念ごとの節では、定義と由来、判断基準、Rails の代表例、当てはめすぎの例を示し、定義と判断の図を置く。トレードオフの節では、原則同士やほかの原則とのぶつかりと、優先の決め方を示し、トレードオフの図を置く。最後はまとめ"
     >
       <T x={20} y={22} bold>
-        節（上から順）
+        構成（上から順）
       </T>
       <T x={600} y={22} bold>
         どの章にも置く図
       </T>
       {rows.map(([id, title, desc], i) => {
         const y = 40 + i * 54
-        const hot = i === 0 || i === 2
+        const hot = i === 0 || i === 1
         return (
           <g key={id}>
             <Box x={20} y={y} w={300} h={44} lines={[title, id]} fs={12} fill={hot ? 'box5' : 'box'} align="start" subTone="muted" />
@@ -308,13 +291,13 @@ function LayoutFigure() {
         )
       })}
       <T x={20} y={384} fs={12} tone="muted">
-        紫の節では Rails のコードを Docker の MySQL 8.4 で動かし、実行結果を載せる。図は1章に6点以上
+        紫の部分では Rails のコードを Docker の MySQL 8.4 で動かし、実行結果を載せる。図は章ごとに必要な点を置く
       </T>
     </Svg>
   )
 }
 
-/* ---------- 図 54-4 36の原則と5つのカテゴリ（表） ---------- */
+/* ---------- 図 54-4 20の原則と4つのカテゴリ（表） ---------- */
 const CATALOG: { cat: string; items: [number, string, string][] }[] = [
   {
     cat: '1 シンプルさ・可読性',
@@ -322,59 +305,38 @@ const CATALOG: { cat: string; items: [number, string, string][] }[] = [
       [57, 'KISS', '3種類のクーポンのために汎用のルールエンジンを作らない'],
       [58, 'YAGNI', '使う予定のない多通貨対応を先に作らない'],
       [59, 'DRY', '消費税の端数処理を1か所にする'],
-      [60, 'WET', '似ている2つの処理を、3つ目が来るまで共通化しない'],
-      [61, 'POLA（驚き最小の原則）', 'メソッド名と API の振る舞いを予想どおりにする'],
-      [62, 'Explicit over Implicit', 'default_scope とコールバックに隠れた処理を表に出す'],
+      [118, 'POLA（驚き最小の原則）', 'メソッド名と API の振る舞いを予想どおりにする'],
+      [119, 'Explicit over Implicit', 'default_scope とコールバックに隠れた処理を表に出す'],
     ],
   },
   {
     cat: '2 設計・責務分離',
     items: [
-      [63, 'SRP（単一責任の原則）', '注文のモデルから CSV の出力と通知を分ける'],
-      [64, 'OCP（開放閉鎖の原則）', '支払い方法を足すときに既存のコードを書き換えない'],
-      [65, 'LSP（リスコフの置換原則）', 'STI のサブクラスが親の約束を破らない'],
-      [66, 'ISP（インターフェース分離の原則）', '使わない機能の実装を強制しない'],
-      [67, 'DIP（依存性逆転の原則）', '在庫の引き当てを倉庫 API のクライアントに直接依存させない'],
-      [68, 'SoC（関心の分離）', '1つのアクションに混ざった表示・検証・権限・保存を分ける'],
-      [69, 'High Cohesion（高凝集）', '予約の期間の計算を1つのクラスに集める'],
-      [70, 'Low Coupling（疎結合）', '請求のモジュールが会員の内部の列を直接読まない'],
-      [71, 'Encapsulation（カプセル化）', '残高を外から直接書き換えさせない'],
-      [72, 'Composition over Inheritance', '通知の種類を継承の階層で増やさない'],
+      [117, 'SRP（単一責任の原則）', '注文のモデルから CSV の出力と通知を分ける'],
+      [117, 'SoC（関心の分離）', '1つのアクションに混ざった表示・検証・権限・保存を分ける'],
+      [117, 'High Cohesion（高凝集）', '予約の期間の計算を1つのクラスに集める'],
+      [117, 'Low Coupling（疎結合）', '請求のモジュールが会員の内部の列を直接読まない'],
+      [118, 'Encapsulation（カプセル化）', '残高を外から直接書き換えさせない'],
+      [118, 'Tell, Don’t Ask', 'サブスクリプションの状態を聞いて外で判断しない'],
     ],
   },
   {
     cat: '3 抽象化・依存関係',
     items: [
-      [73, 'Information Hiding（情報隠蔽）', '配送業者の選び方をモジュールの中に隠す'],
-      [74, 'Law of Demeter（デメテルの法則）', 'order.customer.address.prefecture.name をたどらない'],
-      [75, 'Stable Dependencies Principle（安定依存の原則）', '共通の Money クラスがキャンペーンの設定に依存しない'],
-      [76, 'AHA（拙速な抽象化を避ける）', '3つの帳票を1つの ReportBuilder に押し込まない'],
-      [77, 'Tell, Don’t Ask', 'サブスクリプションの状態を聞いて外で判断しない'],
-      [78, 'Functional Core, Imperative Shell', 'ポイントの計算を DB と現在時刻から切り離す'],
+      [119, 'OCP（開放閉鎖の原則）', '支払い方法を足すときに既存のコードを書き換えない'],
+      [119, 'DIP（依存性逆転の原則）', '在庫の引き当てを倉庫 API のクライアントに直接依存させない'],
+      [119, 'Composition over Inheritance', '通知の種類を継承の階層で増やさない'],
+      [120, 'WET', '似ている2つの処理を、3つ目が来るまで共通化しない'],
+      [120, 'AHA（拙速な抽象化を避ける）', '3つの帳票を1つの ReportBuilder に押し込まない'],
     ],
   },
   {
-    cat: '4 正しさ・信頼性',
+    cat: '4 正しさ・状態',
     items: [
-      [79, 'Fail Fast', '設定の抜けと不正な値を、起動時と入力を受け取った時点で止める'],
-      [80, 'Design by Contract（契約による設計）', '在庫の引き当てに前提条件・事後条件・不変条件を書く'],
-      [81, 'Make Illegal States Unrepresentable', '発送日があるのに未発送の注文を作れなくする'],
-      [82, 'Defensive Programming（防御的プログラミング）', 'Webhook と CSV の外部のデータを信頼しない'],
-      [83, 'Idempotency（冪等性）', 'ジョブを2回実行してもメールとポイントを二重にしない'],
-      [84, 'Atomicity（原子性）', 'ポイントの譲渡を全部成功か全部失敗にする'],
-      [85, 'Least Privilege（最小権限の原則）', '集計の処理と DB のユーザーに必要な権限だけを与える'],
-    ],
-  },
-  {
-    cat: '5 変更容易性・運用',
-    items: [
-      [86, 'Boy Scout Rule（ボーイスカウト・ルール）', 'バグの修正のついでに、触った所を少しだけ良くする'],
-      [87, 'Separation of Policy and Mechanism（方針と仕組みの分離）', 'レート制限の回数と、数える仕組みを分ける'],
-      [88, 'Single Source of Truth', '注文の合計を2か所に持たない'],
-      [89, 'Observability（可観測性）', '決済が時々遅い原因を、ログとメトリクスとトレースで見つける'],
-      [90, 'Measure Before Optimizing', '遅い一覧画面を、推測ではなく計測して直す'],
-      [91, 'Graceful Degradation（段階的機能低下）', 'おすすめ商品の API が止まっても商品ページを表示する'],
-      [92, 'Backward Compatibility（後方互換性）', 'API の項目名と DB の列名を、利用者を壊さずに変える'],
+      [121, 'Fail Fast', '設定の抜けと不正な値を、起動時と入力を受け取った時点で止める'],
+      [121, 'Functional Core, Imperative Shell', 'ポイントの計算を DB と現在時刻から切り離す'],
+      [121, 'Make Illegal States Unrepresentable', '発送日があるのに未発送の注文を作れなくする'],
+      [121, 'Single Source of Truth', '注文の合計を2か所に持たない'],
     ],
   },
 ]
@@ -394,7 +356,7 @@ function CatalogTable() {
         <tbody>
           {CATALOG.flatMap((c) =>
             c.items.map(([id, name, subject], i) => (
-              <tr key={id}>
+              <tr key={`${c.cat}-${name}`}>
                 {i === 0 && <td rowSpan={c.items.length}>{c.cat}</td>}
                 <td>
                   <ChapterLink n={id} />
@@ -405,7 +367,7 @@ function CatalogTable() {
             )),
           )}
           <tr>
-            <td>6 原則同士のトレードオフ</td>
+            <td>5 原則同士のトレードオフ</td>
             <td>
               <ChapterLink n={93} />
             </td>
@@ -423,13 +385,13 @@ const TOP10: [number, string, string, string][] = [
   [57, 'KISS', '不要な複雑さを除く', '理解しやすい'],
   [58, 'YAGNI', '必要になるまで作らない', '理解しやすい'],
   [59, 'DRY', '知識やビジネスルールの重複を防ぐ', '変更しやすい'],
-  [63, 'SRP', '変更の理由ごとに責務を分ける', '変更しやすい'],
-  [69, 'High Cohesion / Low Coupling', '関連するものはまとめ、モジュール間の依存は減らす', '変更しやすい'],
-  [76, 'AHA', '早すぎる抽象化を避ける', '変更しやすい'],
-  [71, 'Encapsulation', '内部の実装を隠し、必要な操作だけを公開する', '変更しやすい'],
-  [62, 'Explicit over Implicit', '隠れた依存や副作用を減らす', '理解しやすい'],
-  [79, 'Fail Fast', '不正な状態を早く見つけて止める', '正しく動き続ける'],
-  [90, 'Measure Before Optimizing', '計測した結果に基づいて最適化する', '正しく動き続ける'],
+  [117, 'SRP', '変更の理由ごとに責務を分ける', '変更しやすい'],
+  [117, 'High Cohesion / Low Coupling', '関連するものはまとめ、モジュール間の依存は減らす', '変更しやすい'],
+  [120, 'AHA', '早すぎる抽象化を避ける', '変更しやすい'],
+  [118, 'Encapsulation', '内部の実装を隠し、必要な操作だけを公開する', '変更しやすい'],
+  [119, 'Explicit over Implicit', '隠れた依存や副作用を減らす', '理解しやすい'],
+  [121, 'Fail Fast', '不正な状態を早く見つけて止める', '正しく動き続ける'],
+  [121, 'Single Source of Truth', '同じ情報の正本を1つに決める', '正しく動き続ける'],
 ]
 
 function Top10Table() {
@@ -454,11 +416,6 @@ function Top10Table() {
               <td>{purpose}</td>
               <td>
                 <ChapterLink n={id} />
-                {id === 69 && (
-                  <>
-                    、<ChapterLink n={70} />
-                  </>
-                )}
               </td>
             </tr>
           ))}
@@ -473,11 +430,11 @@ const chapter: Chapter = {
   part: 8,
   title: 'プログラミングの原則とは何か',
   summary:
-    'コードレビューで「DRY に反している」「Fail Fast にしよう」のように原則の名前が出る場面から始め、原則がコードの読みやすさ・変更のしやすさ・正しく動き続けることのための判断の基準であり、絶対のルールではないことを確かめます。36の原則の一覧と特に重要な10原則、Rails の設計思想（Rails Doctrine）との関係、原則・設計パターン・アーキテクチャの違い、この部の章の読み方を説明します。',
+    'コードレビューで「DRY に反している」「Fail Fast にしよう」のように原則の名前が出る場面から始め、原則がコードの読みやすさ・変更のしやすさ・正しく動き続けることのための判断の基準であり、絶対のルールではないことを確かめます。20の原則の一覧と特に重要な10原則、Rails の設計思想（Rails Doctrine）との関係、原則・設計パターン・アーキテクチャの違い、この部の章の読み方を説明します。',
   goals: [
     'プログラミングの原則が、コードの可読性・保守性・拡張性・信頼性を高めるための判断の基準であり、場面によってはほかの原則とぶつかることを、例を挙げて説明できる',
     '原則を適用する3つの目的（理解しやすい・変更しやすい・正しく動き続ける）と、それぞれに主に役立つ原則を挙げられる',
-    '36の原則が5つのカテゴリに分かれていることと、特に重要な10原則を挙げ、読むべき章を引ける',
+    '20の原則が4つのカテゴリに分かれていることと、特に重要な10原則を挙げ、読むべき章を引ける',
     'Rails Doctrine の柱（Convention over Configuration、Progress over stability など）と、同じ方向を向く原則・ぶつかる原則を説明できる',
     '原則・設計パターン・アーキテクチャ・Rails の機能の違いと関係を説明できる',
   ],
@@ -562,7 +519,7 @@ end`}
           </Figure>
           <ul>
             <li>指摘1（DRY）：「税込みの合計の出し方」という1つの規則が2か所に書かれています。片方だけを直すと、実行結果のように金額がずれます（<ChapterLink n={59} />）。</li>
-            <li>指摘2（Fail Fast）：保存に失敗したことを、その場で呼び出し元に伝えていません。不正な入力を受け取った時点で 422 を返すべきところを、成功として扱っています（<ChapterLink n={79} />）。</li>
+            <li>指摘2（Fail Fast）：保存に失敗したことを、その場で呼び出し元に伝えていません。不正な入力を受け取った時点で 422 を返すべきところを、成功として扱っています（<ChapterLink n={121} />）。</li>
             <li>指摘3（YAGNI）：指摘1を直す途中で「将来の多通貨にも備えて、計算の基底クラスを作ろう」という提案が出ました。日本円しか扱わないなら、使われない抽象化は読む量と直す量を増やすだけです（<ChapterLink n={58} />）。</li>
           </ul>
           <h3>原則とは何か</h3>
@@ -632,7 +589,7 @@ end`}
             <li>機能の追加・修正・削除を、ほかの機能を壊さずに行える。</li>
           </ul>
           <p>
-            たとえば、消費税率が変わったときに直すファイルが1つで済むか10個になるかは、コードの分け方で決まります。DRY、SOLID の5つの原則、高凝集・疎結合、カプセル化、情報隠蔽は、主にこの目的のための原則です。
+            たとえば、消費税率が変わったときに直すファイルが1つで済むか10個になるかは、コードの分け方で決まります。DRY、SRP、OCP、DIP、高凝集・疎結合、カプセル化、Composition over Inheritance は、主にこの目的のための原則です。
           </p>
           <h3>正しく動き続けること</h3>
           <ul>
@@ -641,10 +598,10 @@ end`}
             <li>テストや監視で、品質を保ち続ける。</li>
           </ul>
           <p>
-            たとえば、ジョブの再試行でポイントが二重に付与される、外部 API の障害で商品ページ全体が表示されなくなる、といった問題を防ぐ原則です。Fail Fast、冪等性、原子性、最小権限、可観測性などがこの目的に当たります。
+            たとえば、ジョブの再試行でポイントが二重に付与される、外部 API の障害で商品ページ全体が表示されなくなる、といった問題を防ぐ原則です。Fail Fast、Functional Core, Imperative Shell、Make Illegal States Unrepresentable、Single Source of Truth がこの目的に当たります。冪等性・原子性・最小権限・可観測性は、既存の章で実装とあわせて扱います。
           </p>
           <p>
-            図 54-3 は36の原則を主な目的ごとに分けたものです。多くの原則は2つ以上の目的に役立ちます。たとえば DRY は変更を楽にするだけでなく、最初の節のような金額の食い違い（正しく動かないこと）も防ぎます。図には主な目的を1つだけ書いています。
+            図 54-3 は20の原則を主な目的ごとに分けたものです。多くの原則は2つ以上の目的に役立ちます。たとえば DRY は変更を楽にするだけでなく、最初の節のような金額の食い違い（正しく動かないこと）も防ぎます。図には主な目的を1つだけ書いています。
           </p>
           <Figure n="54-3" title="原則を適用する3つの目的と、主に対応する原則" caption="この部の分類。">
             <PurposesFigure />
@@ -689,7 +646,7 @@ wallet.instance_variable_set(:@balance, -1)  # => -1
             <code>pay</code> は「残高を超えて支払えない」という規則を確かめてから残高を減らします。残高を書き換えるメソッド（<code>balance=</code>）は定義していないので、外のコードが <code>wallet.balance = -1</code> と書くと NoMethodError になりました。ただし、最後の行のように <code>instance_variable_set</code> を使うと中のデータを直接変えられます。Ruby のカプセル化は決めたメソッド以外から状態を変えないという取り決めとして守るものです。
           </p>
           <p>
-            Active Record のモデルでは列ごとに書き込みのメソッドが public で作られます。残高のような列をどう守るかは <ChapterLink n={71} /> で扱います。変わるかもしれない判断をモジュールの中に隠す情報隠蔽（<ChapterLink n={73} />）、ほかのオブジェクトの内部をたどらないデメテルの法則（<ChapterLink n={74} />）、状態を聞いて外で判断せずにオブジェクトに処理を頼む Tell, Don’t Ask（<ChapterLink n={77} />）も、カプセル化と関係の深い原則です。
+            Active Record のモデルでは列ごとに書き込みのメソッドが public で作られます。残高のような列をどう守るか、状態を聞いて外で判断せずにオブジェクトに処理を頼む Tell, Don’t Ask は <ChapterLink n={118} /> で扱います。どちらも、内部の状態と、その状態についての規則を外から隠すカプセル化と関係の深い原則です。
           </p>
           <h3>ポリモーフィズムとダックタイピング</h3>
           <p>
@@ -718,7 +675,7 @@ checkout(Object.new, 1200)  # => NoMethodError: undefined method 'charge' for an
             <code>checkout</code> は <code>payment.charge</code> を呼ぶだけで、Card か BankTransfer かを調べていません。Card と BankTransfer に共通の親クラスは無く（<code>Card.superclass</code> は Object）、どのメソッドを持つべきかを宣言する仕組み（Java のインターフェースなど）も使っていません。Ruby はメソッドを呼ぶときに相手のクラスを確かめず、そのメソッドに応答するオブジェクトなら受け付けます。この書き方を<Term en="duck typing">ダックタイピング</Term>と呼びます。charge を持たないオブジェクトを渡すと、呼んだ時点で NoMethodError になりました。
           </p>
           <p>
-            支払い方法を足すときに checkout を書き換えずに済むのは、ポリモーフィズムを使っているからです（OCP、<ChapterLink n={64} />）。一方、「charge は金額を受け取って結果を返す」という約束はコードのどこにも書かれていないので、新しいクラスが約束を破っても、実行するまで分かりません。サブクラスが親クラスの約束を守ることは LSP（<ChapterLink n={65} />）、相手に求めるメソッドを小さく保つことは ISP（<ChapterLink n={66} section="rails" />）、具体的なクラスではなく取り決めに依存させることは DIP（<ChapterLink n={67} />）で扱います。
+            支払い方法を足すときに checkout を書き換えずに済むのは、ポリモーフィズムを使っているからです（OCP、<ChapterLink n={119} />）。一方、「charge は金額を受け取って結果を返す」という約束はコードのどこにも書かれていないので、新しいクラスが約束を破っても、実行するまで分かりません。具体的なクラスではなく取り決めに依存させる DIP（<ChapterLink n={119} />）は、この約束をコードの形にする方法を扱います。
           </p>
           <h3>継承とコンポジション</h3>
           <p>
@@ -777,7 +734,7 @@ Notification.new(channel: MailChannel.new, formatter: urgent).notify("佐藤", "
             コンポジションの Notification は送り方と書式を部品として受け取るので、組み合わせはオブジェクトを作るときに選べます。至急のメールもクラスを足さずに MailChannel と urgent を渡して作れました。部品に求めるのは deliver や call に応答することだけで、ここでもダックタイピングを使っています。
           </p>
           <p>
-            継承が向くのは、サブクラスを親クラスの代わりにどこで使っても約束が保たれる場合です。Rails の STI（単一テーブル継承）でサブクラスが親の約束を破る例は LSP（<ChapterLink n={65} />）で、継承の階層が増える問題と、モジュールの include（Rails の concern）を含めた3つの方法の比べ方は Composition over Inheritance（<ChapterLink n={72} />）で扱います。
+            継承が向くのは、サブクラスを親クラスの代わりにどこで使っても約束が保たれる場合です。継承の階層が増える問題と、モジュールの include（Rails の concern）を含めた3つの方法の比べ方は Composition over Inheritance（<ChapterLink n={119} />）で扱います。
           </p>
           <div className="table-wrap">
             <table>
@@ -792,17 +749,17 @@ Notification.new(channel: MailChannel.new, formatter: urgent).notify("佐藤", "
                 <tr>
                   <td>カプセル化</td>
                   <td>データについての規則を、データを持つクラスの中で守る</td>
-                  <td><ChapterLink n={71} />・<ChapterLink n={73} />・<ChapterLink n={74} />・<ChapterLink n={77} /></td>
+                  <td><ChapterLink n={118} /></td>
                 </tr>
                 <tr>
                   <td>ポリモーフィズム（ダックタイピング）</td>
                   <td>呼び出す側が相手のクラスで処理を分けない</td>
-                  <td><ChapterLink n={64} />・<ChapterLink n={65} />・<ChapterLink n={66} />・<ChapterLink n={67} /></td>
+                  <td><ChapterLink n={119} /></td>
                 </tr>
                 <tr>
                   <td>継承とコンポジション</td>
                   <td>実装を使い回すときに、クラスどうしを強く結び付けない</td>
-                  <td><ChapterLink n={72} />・<ChapterLink n={65} /></td>
+                  <td><ChapterLink n={119} /></td>
                 </tr>
               </tbody>
             </table>
@@ -812,28 +769,27 @@ Notification.new(channel: MailChannel.new, formatter: urgent).notify("佐藤", "
     },
     {
       id: 'catalog',
-      title: '36の原則と5つのカテゴリ',
+      title: '20の原則と4つのカテゴリ',
       body: (
         <>
-          <p>この部では36の原則を次の5つのカテゴリに分け、1つの原則を1つの章で扱います。</p>
+          <p>この部では20の原則を次の4つのカテゴリに分けています。複数の原則を1つの章で扱う章もあります。</p>
           <ol>
             <li>シンプルさ・可読性：コードを単純に、読んで予想できるように保つ原則</li>
-            <li>設計・責務分離：クラスやモジュールにどの仕事を持たせ、どう分けるかの原則（SOLID の5つを含む）</li>
+            <li>設計・責務分離：クラスやモジュールにどの仕事を持たせ、どう分けるかの原則</li>
             <li>抽象化・依存関係：何を隠し、どの向きに依存させるかの原則</li>
-            <li>正しさ・信頼性：不正な状態や障害からデータとサービスを守る原則</li>
-            <li>変更容易性・運用：コードを変え続け、本番で動かし続けるための原則</li>
+            <li>正しさ・状態：不正な状態や失敗からデータとサービスを守る原則</li>
           </ol>
           <p>
             図 54-4 はこの部の章の一覧です。章の欄のリンクから、それぞれの章へ移動できます。題材の欄はその章で動かすコードの場面です。どの章も原則に反したコードを動かして問題を確かめるところから始まるので、気になる原則の章から読んでもかまいません。
           </p>
-          <Figure n="54-4" title="36の原則と5つのカテゴリ" caption="章の欄を選ぶと、その章へ移動する。最後の行は原則同士のトレードオフを比べる終章。">
+          <Figure n="54-4" title="20の原則と4つのカテゴリ" caption="章の欄を選ぶと、その章へ移動する。最後の行は原則同士のトレードオフを比べる終章。">
             <CatalogTable />
           </Figure>
           <p>
-            いくつかの原則は本書のほかの章でも扱っています。たとえば Functional Core, Imperative Shell は <ChapterLink n={45} />、冪等性は <ChapterLink n={52} /> と <ChapterLink n={18} section="idempotency" />、原子性は <ChapterLink n={38} /> と <ChapterLink n={15} /> で、実装を詳しく説明しました。この部の章では原則のための場面とコードを改めて示したうえで、詳しい実装はそれらの章を案内します。
+            いくつかの原則や関係する考え方は本書のほかの章でも扱っています。Functional Core, Imperative Shell は <ChapterLink n={121} /> のほか <ChapterLink n={45} />、冪等性は <ChapterLink n={52} /> と <ChapterLink n={18} section="idempotency" />、原子性は <ChapterLink n={38} /> と <ChapterLink n={15} /> で、実装を詳しく説明しました。この部の章では原則のための場面とコードを改めて示したうえで、詳しい実装はそれらの章を案内します。
           </p>
           <h3>コードの症状から原則の章を引く</h3>
-          <p>コードを書いていて次のような症状に気付いたら、対応する章を読んでください。症状があっても、原則を当てはめるべきとは限りません。各章の「当てはめすぎたとき」の節で、判断の目安を示しています。</p>
+          <p>コードを書いていて次のような症状に気付いたら、対応する章を読んでください。症状があっても、原則を当てはめるべきとは限りません。原則の章では、当てはめすぎや分けすぎの例と判断の目安を示しています。</p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -864,199 +820,163 @@ Notification.new(channel: MailChannel.new, formatter: urgent).notify("佐藤", "
                 <tr>
                   <td>共通化したメソッドにフラグの引数が増え、呼び出し元ごとに分岐している</td>
                   <td>
-                    <ChapterLink n={60} />
+                    <ChapterLink n={120} />
                   </td>
                 </tr>
                 <tr>
                   <td>メソッド名から予想される動作と、実際の動作が違う</td>
                   <td>
-                    <ChapterLink n={61} />
+                    <ChapterLink n={118} />
                   </td>
                 </tr>
                 <tr>
                   <td>default_scope やコールバックが、知らないうちに結果や副作用を変える</td>
                   <td>
-                    <ChapterLink n={62} />
+                    <ChapterLink n={119} />
                   </td>
                 </tr>
                 <tr>
                   <td>1つのクラスが、別々の人（経理・CS など）の要望で何度も書き換えられる</td>
                   <td>
-                    <ChapterLink n={63} />
+                    <ChapterLink n={117} />
                   </td>
                 </tr>
                 <tr>
                   <td>種類を1つ足すたびに、同じ形の case 文を何か所も直す</td>
                   <td>
-                    <ChapterLink n={64} />
-                  </td>
-                </tr>
-                <tr>
-                  <td>サブクラスに置き換えると、呼び出し元が例外や想定外の値を受け取る</td>
-                  <td>
-                    <ChapterLink n={65} />
-                  </td>
-                </tr>
-                <tr>
-                  <td>取り決めに使わないメソッドが多く、NotImplementedError の実装が並ぶ</td>
-                  <td>
-                    <ChapterLink n={66} />
+                    <ChapterLink n={119} />
                   </td>
                 </tr>
                 <tr>
                   <td>業務の処理が外部の SDK を直接呼び、SDK の更新で業務のコードを直す</td>
                   <td>
-                    <ChapterLink n={67} />
+                    <ChapterLink n={119} />
                   </td>
                 </tr>
                 <tr>
                   <td>1つのアクションに権限・検証・保存・表示の整形が混ざっている</td>
                   <td>
-                    <ChapterLink n={68} />
+                    <ChapterLink n={117} />
                   </td>
                 </tr>
                 <tr>
                   <td>同じ概念の計算が、ヘルパー・サービス・モデルに散らばっている</td>
                   <td>
-                    <ChapterLink n={69} />
+                    <ChapterLink n={117} />
                   </td>
                 </tr>
                 <tr>
                   <td>あるモデルの列の名前を変えると、関係の薄いモジュールまで壊れる</td>
                   <td>
-                    <ChapterLink n={70} />
+                    <ChapterLink n={117} />
                   </td>
                 </tr>
                 <tr>
                   <td>属性を外から update で直接書き換えられ、不正な値になる</td>
                   <td>
-                    <ChapterLink n={71} />
+                    <ChapterLink n={118} />
                   </td>
                 </tr>
                 <tr>
                   <td>組み合わせごとにサブクラスが増え続ける</td>
                   <td>
-                    <ChapterLink n={72} />
+                    <ChapterLink n={119} />
                   </td>
                 </tr>
                 <tr>
                   <td>変わりうる判断（業者の選び方など）を、呼び出し側が知っている</td>
                   <td>
-                    <ChapterLink n={73} />
+                    <ChapterLink n={119} />
                   </td>
                 </tr>
                 <tr>
-                  <td>a.b.c.d のように関連を長くたどり、nil のエラーや N+1 が起きる</td>
+                  <td>関連を長くたどる呼び出しが増え、ほかのモジュールの内部に依存している</td>
                   <td>
-                    <ChapterLink n={74} />
-                  </td>
-                </tr>
-                <tr>
-                  <td>多くのクラスが使う共通のクラスが、変わりやすい設定に依存している</td>
-                  <td>
-                    <ChapterLink n={75} />
+                    <ChapterLink n={117} />
                   </td>
                 </tr>
                 <tr>
                   <td>共通化したクラスにオプションが増え、1つの変更が別の利用者を壊す</td>
                   <td>
-                    <ChapterLink n={76} />
+                    <ChapterLink n={120} />
                   </td>
                 </tr>
                 <tr>
                   <td>オブジェクトの状態を外で調べて判断する処理が、何か所にもある</td>
                   <td>
-                    <ChapterLink n={77} />
+                    <ChapterLink n={118} />
                   </td>
                 </tr>
                 <tr>
                   <td>計算のテストに、DB のレコードや時刻の固定が必要になる</td>
                   <td>
-                    <ChapterLink n={78} />
+                    <ChapterLink n={121} />
                   </td>
                 </tr>
                 <tr>
                   <td>設定の抜けや不正な値に、本番で初めて気づく</td>
                   <td>
-                    <ChapterLink n={79} />
-                  </td>
-                </tr>
-                <tr>
-                  <td>メソッドに渡してはいけない値が渡され、データがずれてから気づく</td>
-                  <td>
-                    <ChapterLink n={80} />
+                    <ChapterLink n={121} />
                   </td>
                 </tr>
                 <tr>
                   <td>ありえない列の組み合わせのレコードが DB にある</td>
                   <td>
-                    <ChapterLink n={81} />
+                    <ChapterLink n={121} />
                   </td>
                 </tr>
                 <tr>
                   <td>外部から受け取ったデータの欠けや形式の違いで、500 が続く</td>
                   <td>
-                    <ChapterLink n={82} />
+                    <ChapterLink n={121} />
                   </td>
                 </tr>
                 <tr>
                   <td>ジョブの再試行やボタンの二度押しで、処理が2回行われる</td>
                   <td>
-                    <ChapterLink n={83} />
+                    <ChapterLink n={18} section="idempotency" />
                   </td>
                 </tr>
                 <tr>
                   <td>処理の途中で失敗すると、データの一部だけが変わる</td>
                   <td>
-                    <ChapterLink n={84} />
+                    <ChapterLink n={38} />・<ChapterLink n={15} />
                   </td>
                 </tr>
                 <tr>
                   <td>処理や DB のユーザーに、必要以上の権限がある</td>
                   <td>
-                    <ChapterLink n={85} />
-                  </td>
-                </tr>
-                <tr>
-                  <td>小さな問題が直されずに残り続ける。または修正の PR が大きくなりすぎる</td>
-                  <td>
-                    <ChapterLink n={86} />
-                  </td>
-                </tr>
-                <tr>
-                  <td>設定の数値を変えるだけで、仕組みのコードまで直している</td>
-                  <td>
-                    <ChapterLink n={87} />
+                    <ChapterLink n={21} />
                   </td>
                 </tr>
                 <tr>
                   <td>同じ情報を2か所に持っていて、値が食い違う</td>
                   <td>
-                    <ChapterLink n={88} />
+                    <ChapterLink n={121} />
                   </td>
                 </tr>
                 <tr>
                   <td>本番で「時々遅い」「時々失敗する」原因を調べる手段がない</td>
                   <td>
-                    <ChapterLink n={89} />
+                    <ChapterLink n={25} />
+                  </td>
+                </tr>
+                <tr>
+                  <td>性能の問題が、CPU・DB・ネットワークのどこにあるか分からない</td>
+                  <td>
+                    <ChapterLink n={111} />
                   </td>
                 </tr>
                 <tr>
                   <td>推測で最適化したが、速くならなかった</td>
                   <td>
-                    <ChapterLink n={90} />
-                  </td>
-                </tr>
-                <tr>
-                  <td>外部サービスの1つが止まると、ページ全体が表示されない</td>
-                  <td>
-                    <ChapterLink n={91} />
+                    <ChapterLink n={22} />
                   </td>
                 </tr>
                 <tr>
                   <td>API や DB の変更で、既存の利用者やデプロイ中の旧コードが壊れる</td>
                   <td>
-                    <ChapterLink n={92} />
+                    <ChapterLink n={27} />
                   </td>
                 </tr>
               </tbody>
@@ -1071,13 +991,13 @@ Notification.new(channel: MailChannel.new, formatter: urgent).notify("佐藤", "
       body: (
         <>
           <p>
-            36の原則をすべて同時に意識しながらコードを書くことはできません。この部では次の10原則を特に重要なものとして扱います。どれも、ジョブ・外部 API・DB の権限のような特定の技術に限らず、ほとんどの変更で判断に使う原則です。最初はこの10原則の章から読むと、コードレビューでよく出る指摘を一通り理解できます。
+            20の原則をすべて同時に意識しながらコードを書くことはできません。この部では次の10原則を特に重要なものとして扱います。どれも、ジョブ・外部 API・DB の権限のような特定の技術に限らず、ほとんどの変更で判断に使う原則です。最初はこの10原則の章から読むと、コードレビューでよく出る指摘を一通り理解できます。
           </p>
           <Figure n="54-5" title="特に重要な10原則" caption="番号はこの部で示す順。High Cohesion と Low Coupling は1つにまとめて数える。">
             <Top10Table />
           </Figure>
           <p>
-            10原則のうち、KISS・YAGNI・AHA の3つは「余計なものを作らない」方向に働き、DRY・SRP・Encapsulation などは「構造を整える」方向に働きます。2つの方向はぶつかることがあります。たとえば SRP に沿ってクラスを分けすぎると、KISS に反して読むファイルが増えます。どちらの方向に寄せるかは、変更が実際にどこで起きているかを見て決めます。この判断の仕方は各章の「当てはめすぎたとき」の節と <ChapterLink n={93} /> で扱います。
+            10原則のうち、KISS・YAGNI・AHA の3つは「余計なものを作らない」方向に働き、DRY・SRP・Encapsulation などは「構造を整える」方向に働きます。2つの方向はぶつかることがあります。たとえば SRP に沿ってクラスを分けすぎると、KISS に反して読むファイルが増えます。どちらの方向に寄せるかは、変更が実際にどこで起きているかを見て決めます。この判断の仕方は各章の当てはめすぎ・分けすぎの判断と <ChapterLink n={93} /> で扱います。
           </p>
         </>
       ),
@@ -1113,18 +1033,18 @@ Notification.new(channel: MailChannel.new, formatter: urgent).notify("佐藤", "
           <p>
             Optimize for programmer happiness の節で DHH は、初期の Ruby を説明するのによく使われた「驚き最小の原則（Principle of Least Surprise）」に触れ、Rails の API も使う人の予想に沿うように作ってきたと述べています
             <Ref n={1} />
-            。これは POLA（<ChapterLink n={61} />）と同じ方向です。Convention over Configuration は、主キーの名前やテーブル名とクラス名の対応のような「毎回決める必要のない決定」を規約として一度だけ決めておく考え方で、同じ決定を各所に書かない点で DRY（<ChapterLink n={59} />）と同じ方向を向きます。Value integrated systems は、システムを必要になるまで分散させないという考え方で、KISS（<ChapterLink n={57} />）と同じ方向です。
+            。これは POLA（<ChapterLink n={118} />）と同じ方向です。Convention over Configuration は、主キーの名前やテーブル名とクラス名の対応のような「毎回決める必要のない決定」を規約として一度だけ決めておく考え方で、同じ決定を各所に書かない点で DRY（<ChapterLink n={59} />）と同じ方向を向きます。Value integrated systems は、システムを必要になるまで分散させないという考え方で、KISS（<ChapterLink n={57} />）と同じ方向です。
           </p>
           <h3>ぶつかることがある柱</h3>
           <p>
             Convention over Configuration は、書かなくても動く部分を増やします。たとえば <code>belongs_to :account</code> と書くだけで、外部キーが <code>account_id</code> であると決まります
             <Ref n={1} />
-            。規約を知っている人にとって、これは予想どおりの動作です。一方、<code>default_scope</code> やコールバックの中に隠れた副作用は、規約ではなく個々のアプリケーションが足した暗黙の動作です。Explicit over Implicit（<ChapterLink n={62} />）は、この2つを区別して、隠れた副作用のほうを減らすよう求めます。
+            。規約を知っている人にとって、これは予想どおりの動作です。一方、<code>default_scope</code> やコールバックの中に隠れた副作用は、規約ではなく個々のアプリケーションが足した暗黙の動作です。Explicit over Implicit（<ChapterLink n={119} />）は、この2つを区別して、隠れた副作用のほうを減らすよう求めます。
           </p>
           <p>
             Provide sharp knives は、モンキーパッチ（既存のクラスやメソッドを書き換えること）や concern のような強い道具を、使う人を信頼して渡すという考え方です
             <Ref n={1} />
-            。強い道具はカプセル化（<ChapterLink n={71} />）で隠した内部を外から書き換えることも、暗黙の動作を増やすこともできます。Progress over stability は、Rails 自身がメジャーバージョンで後方互換性のない変更をしてでも進化を選ぶという考え方で、アプリケーションの API や DB の後方互換性（<ChapterLink n={92} />）とは逆の向きです。Rails が後方互換性を軽く見ているのではなく、フレームワークの進化と、利用者を抱えるアプリケーションの互換性では、優先する事情が違います。
+            。強い道具はカプセル化（<ChapterLink n={118} />）で隠した内部を外から書き換えることも、暗黙の動作を増やすこともできます。Progress over stability は、Rails 自身がメジャーバージョンで後方互換性のない変更をしてでも進化を選ぶという考え方で、アプリケーションの API や DB の後方互換性（<ChapterLink n={27} />）とは逆の向きです。Rails が後方互換性を軽く見ているのではなく、フレームワークの進化と、利用者を抱えるアプリケーションの互換性では、優先する事情が違います。
           </p>
           <Callout title="Rails の規約に従うことも原則の1つの当てはめ方である">
             Rails の規約に従って書いたコードは、Rails を知っている開発者にとって読みやすく（理解しやすい）、Rails のバージョンアップにも追従しやすく（変更しやすい）なります。この部の章では、原則を当てはめるために Rails の規約から外れる書き方をするときは、その理由と代償を書きます。
@@ -1144,10 +1064,10 @@ Notification.new(channel: MailChannel.new, formatter: urgent).notify("佐藤", "
             <LayersFigure />
           </Figure>
           <p>
-            原則は判断の基準なので、1行のコードの書き方からアプリケーション全体の分け方まで、どの大きさにも当てはまります。ただし、原則だけではコードの形は決まりません。たとえば DIP（<ChapterLink n={67} />）は「上位の方針を具体的な実装に直接依存させない」と言いますが、そのためにどんなクラスを書くかは言いません。具体的な形の候補を示すのが Adapter（<ChapterLink n={42} />）や Dependency Injection（<ChapterLink n={40} />）のような設計パターンで、さらにアプリケーション全体で業務の中心と外部を分けるとヘキサゴナル・アーキテクチャになります（<ChapterLink n={34} section="rails-way-ddd" />）。Rails の機能には Rack ミドルウェアや lock_version のように、パターンの中心部分をすでに実装しているものがあります（<ChapterLink n={39} section="rails-map" />）。
+            原則は判断の基準なので、1行のコードの書き方からアプリケーション全体の分け方まで、どの大きさにも当てはまります。ただし、原則だけではコードの形は決まりません。たとえば DIP（<ChapterLink n={119} />）は「上位の方針を具体的な実装に直接依存させない」と言いますが、そのためにどんなクラスを書くかは言いません。具体的な形の候補を示すのが Adapter（<ChapterLink n={42} />）や Dependency Injection（<ChapterLink n={40} />）のような設計パターンで、さらにアプリケーション全体で業務の中心と外部を分けるとヘキサゴナル・アーキテクチャになります（<ChapterLink n={34} section="rails-way-ddd" />）。Rails の機能には Rack ミドルウェアや lock_version のように、パターンの中心部分をすでに実装しているものがあります（<ChapterLink n={39} section="rails-map" />）。
           </p>
           <Callout title="第9部の序章の「8つの原則」との違い">
-            <ChapterLink n={39} section="principles" /> には「パターンを採用するときの8つの原則」があります。こちらは、パターンを入れるかどうかを決めるための判断の手順（問題を先に確かめる、必要以上に抽象化しない、など）です。この部の36の原則はパターンを使うかどうかに関係なく、コードを書くときに使う判断の基準です。YAGNI や「継承よりコンポジション」のように、両方に出てくる考え方もあります。
+            <ChapterLink n={39} section="principles" /> には「パターンを採用するときの8つの原則」があります。こちらは、パターンを入れるかどうかを決めるための判断の手順（問題を先に確かめる、必要以上に抽象化しない、など）です。この部で扱う20の原則はパターンを使うかどうかに関係なく、コードを書くときに使う判断の基準です。YAGNI や「継承よりコンポジション」のように、両方に出てくる考え方もあります。
           </Callout>
         </>
       ),
@@ -1157,11 +1077,11 @@ Notification.new(channel: MailChannel.new, formatter: urgent).notify("佐藤", "
       title: 'この部の章の構成と、コードの動かし方',
       body: (
         <>
-          <h3>原則の章の節の並び</h3>
+          <h3>原則の章の構成</h3>
           <p>
-            原則の章（<ChapterLink n={57} />〜<ChapterLink n={92} />）は、どれも同じ6つの節で構成しています。最初の節で、業務の場面と原則に反した Rails のコードを示し、動かして不具合や変更の手間を実行結果で見せます。そのあとで原則の意味と由来を説明し、直したコードを動かし、原則を当てはめすぎたときに起きることと、Rails の機能・規約との関係を示します。図 54-8 は節の並びと、どの章にも置く図です。
+            原則の章（<ChapterLink n={57} />〜<ChapterLink n={59} />と<ChapterLink n={117} />〜<ChapterLink n={121} />）は、導入、概念ごとの定義・判断基準・代表例・当てはめすぎ、トレードオフ、まとめ、という流れで構成しています。最初に、業務の場面と原則に反した Rails のコードを示し、動かして不具合や変更の手間を実行結果で見せます。そのあとで、扱う原則ごとに意味と由来、判断基準、Rails の代表例、当てはめすぎたときに起きることを示し、最後に原則同士のトレードオフと章の要点をまとめます。図 54-8 は構成の流れと、章に置く図です。
           </p>
-          <Figure n="54-8" title="原則の章の節の並び" caption="節の見出しは章ごとに内容に合わせて変えている。右の3つの図のほかに、章ごとの図を足している。">
+          <Figure n="54-8" title="原則の章の構成" caption="まとまりの見出しは章ごとに内容に合わせて変えている。右の3つの図のほかに、章ごとの図を足している。">
             <LayoutFigure />
           </Figure>
           <p>
@@ -1195,9 +1115,9 @@ Notification.new(channel: MailChannel.new, formatter: urgent).notify("佐藤", "
           <div className="table-wrap"><table>
             <thead><tr><th scope="col">参照先</th><th scope="col">注文処理で判断すること</th><th scope="col">この部で対応する原則</th><th scope="col">ソフトウェア設計コースで読む時期</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><ChapterLink n={31} section="review-explanation">Rails の設計を説明する観点</ChapterLink></th><td>既存のモデルやリソースに処理を置けるか。</td><td><ChapterLink n={57} />、<ChapterLink n={63} /></td><td>この章の前</td></tr>
-              <tr><th scope="row"><ChapterLink n={34} section="best-practices">注文処理の設計原則20</ChapterLink></th><td>在庫の確定と通知の失敗を、どこから確認できるか。</td><td><ChapterLink n={84} />、<ChapterLink n={89} /></td><td>この部の原則の後（後の章で扱う）</td></tr>
-              <tr><th scope="row"><ChapterLink n={39} section="principles">MSDP が示す採用の8原則</ChapterLink></th><td>二重請求を防ぐために、処理に冪等性キーが必要か。</td><td><ChapterLink n={58} />、<ChapterLink n={83} /></td><td>この部の原則の後（後の章で扱う）</td></tr>
+              <tr><th scope="row"><ChapterLink n={31} section="review-explanation">Rails の設計を説明する観点</ChapterLink></th><td>既存のモデルやリソースに処理を置けるか。</td><td><ChapterLink n={57} />、<ChapterLink n={117} /></td><td>この章の前</td></tr>
+              <tr><th scope="row"><ChapterLink n={34} section="best-practices">注文処理の設計原則20</ChapterLink></th><td>在庫の確定と通知の失敗を、どこから確認できるか。</td><td><ChapterLink n={38} />、<ChapterLink n={25} /></td><td>この部の原則の後（後の章で扱う）</td></tr>
+              <tr><th scope="row"><ChapterLink n={39} section="principles">MSDP が示す採用の8原則</ChapterLink></th><td>二重請求を防ぐために、処理に冪等性キーが必要か。</td><td><ChapterLink n={58} />、<ChapterLink n={18} section="idempotency" /></td><td>この部の原則の後（後の章で扱う）</td></tr>
             </tbody>
           </table></div>
         </>

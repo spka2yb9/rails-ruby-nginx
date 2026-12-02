@@ -42,7 +42,7 @@ function LoadOrderFigure() {
     { lines: ['[5]', 'after_initialize'], value: 'development.rb' },
   ]
   return (
-    <Svg id="99-2" w={780} h={258} label="development 環境での起動の順序。[1] application.rb のクラス本体、[2] environments/development.rb、[3] before_initialize、[4] config/initializers/greeting.rb、[6] to_prepare、[5] after_initialize の順に実行された。x.greeting は [2] で development.rb に上書きされ、その後は変わらない。[2] と [3] の間でロガーが作られるので、[4] で log_level を代入しても Rails.logger のレベルは変わらなかった">
+    <Svg id="71-2" w={780} h={258} label="development 環境での起動の順序。[1] application.rb のクラス本体、[2] environments/development.rb、[3] before_initialize、[4] config/initializers/greeting.rb、[6] to_prepare、[5] after_initialize の順に実行された。x.greeting は [2] で development.rb に上書きされ、その後は変わらない。[2] と [3] の間でロガーが作られるので、[4] で log_level を代入しても Rails.logger のレベルは変わらなかった">
       <T x={20} y={16} fs={12} tone="muted">起動の順序（左から右へ）</T>
       {steps.map((s, i) => (
         <g key={i}>
@@ -63,7 +63,7 @@ function LoadOrderFigure() {
 /* ---------- 図 config_for が shared と環境のキーを合わせる ---------- */
 function ConfigForFigure() {
   return (
-    <Svg id="99-3" w={760} h={252} label="config/delivery.yml には shared に timeout 5 と retries 2、development に base_url、test に base_url と retries 0、production に ERB で環境変数を読む base_url がある。config_for は shared と現在の環境のキーを合わせ、development では timeout 5・retries 2・localhost:4000、test では retries が 0 に上書きされ、production では環境変数の値が入る">
+    <Svg id="71-3" w={760} h={252} label="config/delivery.yml には shared に timeout 5 と retries 2、development に base_url、test に base_url と retries 0、production に ERB で環境変数を読む base_url がある。config_for は shared と現在の環境のキーを合わせ、development では timeout 5・retries 2・localhost:4000、test では retries が 0 に上書きされ、production では環境変数の値が入る">
       <Box x={20} y={20} w={330} h={190} fs={12} mono align="start" fill="box4" lines={[
         'shared:', '  timeout: 5', '  retries: 2', 'development:', '  base_url: http://localhost:4000', 'test:',
         '  base_url: http://delivery.test', '  retries: 0', 'production:', '  base_url: <%= ENV["DELIVERY_API_URL"] %>',
@@ -92,7 +92,7 @@ function CredentialsFigure() {
     </g>
   )
   return (
-    <Svg id="99-4" w={780} h={250} label="development と test は config/master.key で config/credentials.yml.enc を復号し、api_key は global-key だった。production は config/credentials/production.key で production.yml.enc を復号し、api_key は prod-key だった。production.key がないと master.key で production.yml.enc を復号しようとして InvalidMessage の例外になった">
+    <Svg id="71-4" w={780} h={250} label="development と test は config/master.key で config/credentials.yml.enc を復号し、api_key は global-key だった。production は config/credentials/production.key で production.yml.enc を復号し、api_key は prod-key だった。production.key がないと master.key で production.yml.enc を復号しようとして InvalidMessage の例外になった">
       <T x={170} y={18} fs={11.5} tone="muted">復号に使う鍵</T>
       <T x={380} y={18} fs={11.5} tone="muted">暗号化したファイル</T>
       <T x={640} y={18} fs={11.5} tone="muted">api_key の値</T>
@@ -109,7 +109,7 @@ function CredentialsFigure() {
 /* ---------- 図 Gemfile と Gemfile.lock の構造 ---------- */
 function LockFigure() {
   return (
-    <Svg id="99-5" w={760} h={310} label="Gemfile には rails、puma、sqlite3 など6個の gem と許すバージョンの範囲を書く。bundle install が解決した結果の Gemfile.lock には、GEM の specs に全 gem のバージョンと依存、PLATFORMS に対象の OS と CPU、DEPENDENCIES に Gemfile の指定の写し、CHECKSUMS に gem ファイルのハッシュ、BUNDLED WITH に Bundler のバージョンが入る">
+    <Svg id="71-5" w={760} h={310} label="Gemfile には rails、puma、sqlite3 など6個の gem と許すバージョンの範囲を書く。bundle install が解決した結果の Gemfile.lock には、GEM の specs に全 gem のバージョンと依存、PLATFORMS に対象の OS と CPU、DEPENDENCIES に Gemfile の指定の写し、CHECKSUMS に gem ファイルのハッシュ、BUNDLED WITH に Bundler のバージョンが入る">
       <T x={20} y={22} bold>Gemfile（人が書く）</T>
       <Box x={20} y={34} w={330} h={86} fs={12} mono align="start" fill="box" lines={['gem "rails", "~> 8.1.4", ">= 8.1.4.1"', 'gem "puma", ">= 5.0"', 'gem "sqlite3", ">= 2.1"', '# ほか3個']} />
       <Arrow x1={350} y1={77} x2={438} y2={56} />
@@ -142,7 +142,7 @@ function RequirementFigure() {
     { req: '~> 8.1.4.0', range: '8.1.4.0 以上 8.1.5 未満', from: 396, to: 528, ok: [2, 3] },
   ]
   return (
-    <Svg id="99-6" w={790} h={250} label="7つのバージョンに対して4つの条件を調べた。~> 8.1 は 8.1.3 から 8.2.0 まで、~> 8.1.4 は 8.1.4、8.1.4.1、8.1.9、~> 8.1.4, >= 8.1.4.1 は 8.1.4.1 と 8.1.9、~> 8.1.4.0 は 8.1.4 と 8.1.4.1 を満たした">
+    <Svg id="71-6" w={790} h={250} label="7つのバージョンに対して4つの条件を調べた。~> 8.1 は 8.1.3 から 8.2.0 まで、~> 8.1.4 は 8.1.4、8.1.4.1、8.1.9、~> 8.1.4, >= 8.1.4.1 は 8.1.4.1 と 8.1.9、~> 8.1.4.0 は 8.1.4 と 8.1.4.1 を満たした">
       <g data-figcheck="off">
         {ticks.map((t, i) => (
           <g key={t}>

@@ -884,7 +884,7 @@ export.demo        経過  52.50 ms  CPU  2.45 ms  待ち 50.06 ms  割り当て
           </Figure>
           <p>イベントは終了順に通知されるため、内側の <code>sql.active_record</code>、<code>load.demo</code> の順に出て、外側の <code>export.demo</code> が最後です。外側の値は内側を含み、<code>export.demo</code> の割り当て 6,219 は <code>load.demo</code> の 3,124 と <code>encode.demo</code> の 3,002 などの合計です。入れ子の値を足して全体を求めてはいけません。</p>
           <p><code>upload.demo</code> は経過 50.12 ms のうち CPU 0.06 ms で、ほぼすべて待ちです。速くするには Ruby ではなく送信先の応答時間や送り方を変える必要があります。<code>idle_time</code> には、ほかのスレッドが GVL を持っていた時間やホスト CPU が混んでいた時間も含まれます。最初の実行では <code>load.demo</code> の待ちが 49 ms と出ました。I/O 待ちと CPU 待ちはこの値だけでは区別できないため、何回か実行して確かめます。</p>
-          <p>一時的に購読するには <code>ActiveSupport::Notifications.subscribed</code> を使います。<code>benchmark-ar.rb</code> の <code>select_count</code> は、ブロック実行中だけ <code>sql.active_record</code> を購読して SELECT を数えます。イベントにはペイロードという付加情報のハッシュが付き、<code>sql.active_record</code> にはキャッシュ応答（<code>cached: true</code>）やテーブル構造の問い合わせ（<code>name: "SCHEMA"</code>）も含まれるため、目的に合わせて除外します。購読中は同じプロセスのほかのスレッドの発行分も受け取ります。区間の時間をログや監視サービスへ送る方法は <ChapterLink n={89} section="apply" /> で扱います。</p>
+          <p>一時的に購読するには <code>ActiveSupport::Notifications.subscribed</code> を使います。<code>benchmark-ar.rb</code> の <code>select_count</code> は、ブロック実行中だけ <code>sql.active_record</code> を購読して SELECT を数えます。イベントにはペイロードという付加情報のハッシュが付き、<code>sql.active_record</code> にはキャッシュ応答（<code>cached: true</code>）やテーブル構造の問い合わせ（<code>name: "SCHEMA"</code>）も含まれるため、目的に合わせて除外します。購読中は同じプロセスのほかのスレッドの発行分も受け取ります。区間の時間をログや監視サービスへ送る方法は <ChapterLink n={25} /> で扱います。</p>
         </>
       ),
     },
@@ -908,7 +908,7 @@ export.demo        経過  52.50 ms  CPU  2.45 ms  待ち 50.06 ms  割り当て
           <p>ここまでの道具は特定の処理をスクリプトやコンソールで調べるものでした。画面を開いたときの内訳は rack-mini-profiler で見られます。Rack のミドルウェアとして組み込み、要求ごとの処理時間と SQL を HTML の隅に表示します。<code>?pp=flamegraph</code> で stackprof のフレームグラフ、<code>?pp=profile-memory</code> で memory_profiler の割り当てを表示します。<Ref n={12} /> 導入と Bullet などとの使い分けは <ChapterLink n={28} section="profiling" /> で扱っています。</p>
           <p>本番ではデータ量、同時に届く要求、キャッシュ状態が実際の値になります。本番の遅い要求は APM（Application Performance Monitoring）で調べます。New Relic、Datadog、Skylight などがあります。</p>
           <p>APM はサービス提供の gem（エージェント）をアプリに入れて使います。Ruby のエージェントは Rails の計測イベントを購読して要求ごとの区間時間を集めます（<ChapterLink n={22} section="notifications" />）。画面にはアクション別の件数・失敗・応答時間の分布が表示され、サービスによっては一部の要求でスタックもサンプリングします。</p>
-          <p>APM では費用と負荷、データの扱い、抽出を事前に確かめます。エージェントは要求ごとに処理を加え、送信量に応じて料金がかかります。SQL 文やパラメーターに個人情報が含まれる場合は送信前に伏せます。すべての要求を記録しない設定では、まれな遅い要求が残らないことがあります。OpenTelemetry のような共通形式で要求を区間ごとに記録したトレースを送る方法は <ChapterLink n={89} /> で扱います。</p>
+          <p>APM では費用と負荷、データの扱い、抽出を事前に確かめます。エージェントは要求ごとに処理を加え、送信量に応じて料金がかかります。SQL 文やパラメーターに個人情報が含まれる場合は送信前に伏せます。すべての要求を記録しない設定では、まれな遅い要求が残らないことがあります。OpenTelemetry のような共通形式で要求を区間ごとに記録したトレースを送る方法は <ChapterLink n={25} /> で扱います。</p>
           <div className="table-wrap"><table>
             <caption>道具ごとの用途と、使う環境</caption>
             <thead><tr><th scope="col">道具</th><th scope="col">分かること</th><th scope="col">使う環境</th><th scope="col">実行への負荷</th></tr></thead>
@@ -964,7 +964,7 @@ export.demo        経過  52.50 ms  CPU  2.45 ms  待ち 50.06 ms  割り当て
           <p>道具は知りたい範囲で選びます。遅い要求が分からない段階でプロファイラーをかけると、無関係な結果が多く出ます。広い範囲を安い道具で絞り、狭い範囲を詳しい道具で調べると、計測時間と実行への負荷を抑えられます。</p>
           <p>ベンチマークの結果は比べた条件の中でだけ成り立ちます。2倍速い書き方でも、対象が要求全体の 1% なら応答はほとんど変わりません（<ChapterLink n={111} section="amdahl" />）。改修候補はプロファイルで時間を使っていた場所から選び、ベンチマークで効果を確かめます。本書では、読みやすさを下げる書き換えを、要求全体の一定割合（たとえば 10% 以上）を占めると確認できた場所に限ることを勧めます。これは設計上の意見で、割合はチームで決めます。</p>
           <p>経過時間、CPU 時間、割り当て数は揺れ方が違います。割り当て数は再現しやすく小さな差も確かめられますが、体感の速さそのものではありません。経過時間は体感に近い一方、環境で大きく揺れます。両方を記録し、割り当て数で変更の効果を、経過時間で利用者への影響を確かめます。</p>
-          <p>関連する章：性能の指標と待ち行列は <ChapterLink n={111} />、Puma と DB の同時処理能力は <ChapterLink n={113} />、N+1 の見つけ方と直し方は <ChapterLink n={13} section="n-plus-one" />、計測してから直す進め方の事例は <ChapterLink n={90} />、Ruby の GC と割り当ては <ChapterLink n={97} /> にあります。</p>
+          <p>関連する章：性能の指標と待ち行列は <ChapterLink n={111} />、Puma と DB の同時処理能力は <ChapterLink n={113} />、N+1 の見つけ方と直し方は <ChapterLink n={13} section="n-plus-one" />、計測してから直す進め方の事例は <ChapterLink n={22} />、Ruby の GC と割り当ては <ChapterLink n={97} /> にあります。</p>
         </>
       ),
     },

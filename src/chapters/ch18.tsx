@@ -1168,7 +1168,7 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
           <p>次の図は、記事の公開履歴を DB に書くジョブが失敗して再試行されたときに残る行の数を、例外の位置（コミット前・後）で比べられます。</p>
           <JobRetryFigure />
           <p>
-            同じ処理が2回実行されても結果を変えない書き方は <ChapterLink n={83} /> で、決済の要求や Webhook（外部のサービスから届く通知）の重複を見分ける設計は <ChapterLink n={52} /> で詳しく扱います。
+            同じ処理が2回実行されても結果を変えない書き方はこの章で、決済の要求や Webhook（外部のサービスから届く通知）の重複を見分ける設計は <ChapterLink n={52} /> で詳しく扱います。
           </p>
         </>
       ),

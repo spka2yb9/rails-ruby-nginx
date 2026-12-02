@@ -18,7 +18,7 @@ function LabFigure() {
   ]
   return (
     <Svg
-      id="101-2"
+      id="73-2"
       w={780}
       h={250}
       label="クライアントのコンテナから、Docker のネットワーク rbdemo を通って、偽の配送 API のコンテナのポート 9292 に要求を送る。偽の API は、正常な応答のほか、5秒の遅延、少しずつ送る応答、503 を2回、429 を2回、常に 500、登録後に応答を遅らせる POST、接続を受けても読まないポートを用意している"
@@ -51,7 +51,7 @@ function PhaseFigure() {
   ]
   return (
     <Svg
-      id="101-3"
+      id="73-3"
       w={780}
       h={320}
       label="HTTP の要求は、名前解決、TCP の接続、要求の書き込み、応答の待ちと読み込みの順に進む。接続には open_timeout、書き込みには write_timeout、読み込みには read_timeout が対応する。実測では、名前解決できないホストは 0.03 秒で Socket::ResolutionError、応答しない IP への接続は open_timeout 2 で 2.00 秒、読まない相手への 20MB の送信は write_timeout 1 で 1.09 秒、5 秒眠る相手からの読み込みは read_timeout 1 で 1.00 秒で例外になった。0.5 秒ごとに1文字ずつ届く応答は、1回の待ちが 1 秒を超えないので、read_timeout 1 でも 5.01 秒かかって成功した"
@@ -91,7 +91,7 @@ function AutoRetryFigure() {
   const s = 280 // 1 秒あたりの幅
   return (
     <Svg
-      id="101-4"
+      id="73-4"
       w={780}
       h={250}
       label="read_timeout を 1 秒にし、max_retries を既定の 1 のまま、5 秒眠る GET を送った。1 回目は 1 秒で読み込みのタイムアウトになり、Net::HTTP が自動でもう一度同じ GET を送った。2 回目も 1 秒でタイムアウトになり、2.00 秒後に例外が上がった。偽のサーバーは同じ要求を2回受け取り、両方を最後まで処理した"
@@ -138,7 +138,7 @@ function RetryTimelineFigure() {
   ]
   return (
     <Svg
-      id="101-6"
+      id="73-6"
       w={780}
       h={270}
       label="with_retries で3回まで送った時系列。/flaky は 503 の後に 0.38 秒と 0.79 秒待ち、1.20 秒で 200 を受け取った。/limited は 429 の Retry-After に従って 2 秒ずつ待ち、4.01 秒で 200 を受け取った。/error は 500 が続き、0.85 秒の3回目で再試行をやめて例外を上げた"
@@ -191,7 +191,7 @@ function RetryTimelineFigure() {
 function IdempotencyFigure() {
   return (
     <Svg
-      id="101-7"
+      id="73-7"
       w={780}
       h={300}
       label="登録後の応答が 2 秒遅れる POST を、read_timeout 1 秒で3回まで送った。冪等性キーがないと、3回ともクライアントはタイムアウトしたが、サーバーは3件の配送を登録した。同じ冪等性キーを付けると、1回目はタイムアウトしたが、2回目は保存済みの結果が 201 と Idempotent-Replayed: true で返り、登録は1件だった"

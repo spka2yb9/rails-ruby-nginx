@@ -11,7 +11,7 @@ const GH = 'https://github.com/rails/rails/blob/v8.1.4.1'
 function AuthFlowFigure() {
   return (
     <Svg
-      id="102-2"
+      id="74-2"
       w={780}
       h={300}
       label="要求は、まず認証で Cookie の session_id に対応する Session を探す。見つからなければログイン画面へ 302 で移動する。見つかれば Current.user が決まり、次に認可でスコープやポリシーを使って記事と操作を確かめる。許可なら 200、範囲外の記事は 404、ポリシーが拒否すれば 403 を返す"
@@ -60,7 +60,7 @@ function DigestFigure() {
   })
   return (
     <Svg
-      id="102-3"
+      id="74-3"
       w={780}
       h={200}
       label="password_digest の値は、方式を表す $2a$、コストの 12、22 文字のソルト、31 文字のハッシュ値をつなげた 60 文字の文字列。照合するときは、保存した値からソルトとコストを取り出し、入力されたパスワードを同じ条件で計算して比べる"
@@ -109,7 +109,7 @@ function LoginSequenceFigure() {
   ]
   return (
     <Svg
-      id="102-5"
+      id="74-5"
       w={780}
       h={370}
       label="ログインでは、ブラウザーがメールとパスワードを送り、コントローラーが authenticate_by で照合して sessions 表に行を作り、その id を署名付きの Cookie で返す。後続の要求では Cookie の署名を検証して Session を探す。ログアウトでは sessions の行を削除し、Cookie も消す"

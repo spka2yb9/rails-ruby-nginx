@@ -12,7 +12,7 @@ function UnitsFigure() {
     <Box x={x} y={y} w={112} h={40} lines={[label, 'VM スタック 128KiB']} fs={11} fill="box5" subTone="muted" />
   )
   return (
-    <Svg id="98-1" w={760} h={300} label="1つのプロセスの中に Ruby のヒープと GVL があり、2本のスレッドが同じヒープのオブジェクトを読み書きする。スレッドはそれぞれ OS のスレッドと 1MiB の VM スタックを持つ。スレッドの中には Fiber があり、Fiber ごとに小さな VM スタックを持つ。別のプロセスはヒープも GVL も別に持つ">
+    <Svg id="70-1" w={760} h={300} label="1つのプロセスの中に Ruby のヒープと GVL があり、2本のスレッドが同じヒープのオブジェクトを読み書きする。スレッドはそれぞれ OS のスレッドと 1MiB の VM スタックを持つ。スレッドの中には Fiber があり、Fiber ごとに小さな VM スタックを持つ。別のプロセスはヒープも GVL も別に持つ">
       <rect x={10} y={10} width={560} height={280} rx={8} fill="var(--fig-bg)" stroke="var(--fig-line)" />
       <T x={22} y={28} bold fs={12}>プロセス（PID 31）</T>
       <Box x={22} y={40} w={350} h={40} lines={['Ruby のヒープ：クラス・定数・オブジェクト', 'すべてのスレッドと Fiber から見える']} fs={11.5} fill="box4" subTone="muted" />
@@ -87,7 +87,7 @@ function SizedQueueFigure() {
     { t: '…', who: 'n', text: '取り出すたびに1個ずつ入る' },
   ]
   return (
-    <Svg id="98-2" w={720} h={300} label="上限2の SizedQueue に5個入れる。作る側は2個入れた後、3個目で待つ。0.2秒後に使う側が1個取り出すと空きができ、作る側が次の1個を入れて再び待つ。以後、取り出すたびに1個ずつ入る">
+    <Svg id="70-2" w={720} h={300} label="上限2の SizedQueue に5個入れる。作る側は2個入れた後、3個目で待つ。0.2秒後に使う側が1個取り出すと空きができ、作る側が次の1個を入れて再び待つ。以後、取り出すたびに1個ずつ入る">
       <T x={70} y={18} anchor="middle" bold fs={12}>経過（秒）</T>
       <T x={250} y={18} anchor="middle" bold fs={12}>作る側（producer）</T>
       <T x={560} y={18} anchor="middle" bold fs={12}>使う側（consumer）</T>
@@ -113,7 +113,7 @@ function RaceFigure() {
     <Box x={x} y={y} w={128} h={30} lines={text} fs={11.5} fill={fill} accent={accent} />
   )
   return (
-    <Svg id="98-3" w={760} h={276} label="Mutex がない場合、スレッド A が count の100を読んで minus_one を呼ぶ。minus_one から戻るところで割り込みを調べ、B に交代する。B も100を読み、99を書く。A に戻ると、A は先に読んだ100から計算した99を書き、B の更新が消える。Mutex がある場合、B は A が synchronize を抜けるまで待ち、99を読んで98を書く">
+    <Svg id="70-3" w={760} h={276} label="Mutex がない場合、スレッド A が count の100を読んで minus_one を呼ぶ。minus_one から戻るところで割り込みを調べ、B に交代する。B も100を読み、99を書く。A に戻ると、A は先に読んだ100から計算した99を書き、B の更新が消える。Mutex がある場合、B は A が synchronize を抜けるまで待ち、99を読んで98を書く">
       <T x={14} y={18} bold fs={12}>Mutex なし（decrement_unsafe）</T>
       <T x={14} y={46} fs={12}>スレッド A</T>
       <T x={14} y={90} fs={12}>スレッド B</T>
@@ -151,7 +151,7 @@ function TimesliceFigure() {
     { title: 'RUBY_THREAD_TIMESLICE=20', y: 140, a: [[0, 20], [44, 64], [87, 108], [130, 150], [173, 194], [214, 234]], b: [[20, 44], [64, 87], [108, 130], [150, 173], [194, 214], [234, 255]] },
   ]
   return (
-    <Svg id="98-4" w={780} h={262} label="2本のスレッド A と B が Ruby の計算を続けると、既定では約100ms ごとに交代し、A と B が同時に進んだ時間は0ms だった。RUBY_THREAD_TIMESLICE=20 では約20ms ごとに交代した">
+    <Svg id="70-4" w={780} h={262} label="2本のスレッド A と B が Ruby の計算を続けると、既定では約100ms ごとに交代し、A と B が同時に進んだ時間は0ms だった。RUBY_THREAD_TIMESLICE=20 では約20ms ごとに交代した">
       {panels.map((p) => (
         <g key={p.title}>
           <T x={20} y={p.y} bold fs={12}>{p.title}</T>
@@ -185,7 +185,7 @@ function NogvlFigure() {
   const scale = 0.3
   const x0 = 200
   return (
-    <Svg id="98-5" w={760} h={226} label="スレッド A が1秒間 Ruby の計算を続ける間に、B が Ruby の計算をすると A は502ms 進み、B が sleep すると991ms、SHA256 を計算すると355ms、zlib で圧縮すると995ms 進んだ">
+    <Svg id="70-5" w={760} h={226} label="スレッド A が1秒間 Ruby の計算を続ける間に、B が Ruby の計算をすると A は502ms 進み、B が sleep すると991ms、SHA256 を計算すると355ms、zlib で圧縮すると995ms 進んだ">
       <T x={20} y={18} bold fs={12}>A が 1000ms のうち進めた時間</T>
       {rows.map((r, i) => {
         const y = 34 + i * 40
@@ -214,7 +214,7 @@ function EnumeratorFigure() {
     { call: 'e.next', back: 'StopIteration', sw: 2 },
   ]
   return (
-    <Svg id="98-6" w={760} h={278} label="e.next を呼ぶと、Enumerator が持つ Fiber に切り替わり、each のブロックが値を1つ渡したところで Fiber.yield して呼び出し元に戻る。peek で取り出した値は覚えておくので、次の next では切り替わらない。each が終わると StopIteration が起きる。5回の呼び出しで切り替わりは8回だった">
+    <Svg id="70-6" w={760} h={278} label="e.next を呼ぶと、Enumerator が持つ Fiber に切り替わり、each のブロックが値を1つ渡したところで Fiber.yield して呼び出し元に戻る。peek で取り出した値は覚えておくので、次の next では切り替わらない。each が終わると StopIteration が起きる。5回の呼び出しで切り替わりは8回だった">
       <T x={150} y={18} anchor="middle" bold fs={12}>呼び出し元（メインの Fiber）</T>
       <T x={560} y={18} anchor="middle" bold fs={12}>Enumerator の Fiber（each を実行）</T>
       <line x1={150} y1={28} x2={150} y2={250} stroke="var(--fig-line)" strokeDasharray="3 4" />
@@ -252,7 +252,7 @@ function SchedulerFigure() {
     <Box key={`${y}-${s}`} x={x0 + s * scale} y={y} w={(e - s) * scale} h={24} lines={label} fs={11} fill={fill} rx={3} />
   )
   return (
-    <Svg id="98-7" w={760} h={300} label="スケジューラーがないと sleep 0.3 を3回で0.9秒かかる。async の中では、3つの read と1つの sleep が1本のスレッドで同時に待ち、0.3秒で終わる。1つのタスクが Ruby の計算を続けると、0.1秒の sleep を終えたタスクも計算が終わる0.88秒まで再開できない">
+    <Svg id="70-7" w={760} h={300} label="スケジューラーがないと sleep 0.3 を3回で0.9秒かかる。async の中では、3つの read と1つの sleep が1本のスレッドで同時に待ち、0.3秒で終わる。1つのタスクが Ruby の計算を続けると、0.1秒の sleep を終えたタスクも計算が終わる0.88秒まで再開できない">
       <T x={20} y={18} bold fs={12}>スケジューラーなし</T>
       {[0, 1, 2].map((i) => bar(26, i * 0.3, i * 0.3 + 0.3, 'sleep 0.3', 'box4'))}
       <T x={20} y={39} fs={11} tone="muted">3 回を順に</T>
@@ -280,7 +280,7 @@ function SchedulerFigure() {
 /* ---------- 図 8 CurrentAttributes の値の置き場所 ---------- */
 function CurrentFigure() {
   return (
-    <Svg id="98-8" w={760} h={250} label="Current.user は Current.instance を呼び、ExecutionContext の current_attributes_instances からインスタンスを探す。その入れ物は IsolatedExecutionState に置かれ、isolation_level が :thread なら Thread.current、:fiber なら Fiber.current の active_support_execution_state に入る">
+    <Svg id="70-8" w={760} h={250} label="Current.user は Current.instance を呼び、ExecutionContext の current_attributes_instances からインスタンスを探す。その入れ物は IsolatedExecutionState に置かれ、isolation_level が :thread なら Thread.current、:fiber なら Fiber.current の active_support_execution_state に入る">
       <Box x={14} y={20} w={150} h={40} lines="Current.user" fs={12} mono />
       <Arrow x1={164} y1={40} x2={196} y2={40} />
       <Box x={198} y={20} w={170} h={40} lines={['Current.instance', 'クラスごとに1個']} fs={11.5} mono subTone="muted" />

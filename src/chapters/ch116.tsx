@@ -726,7 +726,7 @@ const chapter: Chapter = {
           <h3>1. 課題</h3>
           <p>注文の Model に、管理者がダウンロードする CSV の列順、見出し、行の作り方のメソッドが増えました。経理から月に 1 回ほど列の変更を頼まれ、そのたびに注文の Model とその spec を変更しています。さらに「全期間の注文 100,000 件を一度に書き出したい」という依頼があり、試すとメモリーの使用量が大きく増えました。</p>
           <h3>2. 原因や背景</h3>
-          <p>注文を保存するときの規則と CSV の列の仕様は、変更を頼む人も変わる時期も違います。前者は注文業務の担当者、後者は経理が決めます。異なる理由で変わるものが同じクラスにあるので、列の変更のたびに注文の Model のテストを広く見直すことになります（単一責任の原則。<ChapterLink n={63} section="meaning" />）。</p>
+          <p>注文を保存するときの規則と CSV の列の仕様は、変更を頼む人も変わる時期も違います。前者は注文業務の担当者、後者は経理が決めます。異なる理由で変わるものが同じクラスにあるので、列の変更のたびに注文の Model のテストを広く見直すことになります（単一責任の原則。<ChapterLink n={117} />）。</p>
           <p>メモリーの増加は CSV の全体を 1 つの文字列として作る書き方（<code>CSV.generate</code>）が原因です<Ref n={7} />。100,000 件の Active Record のオブジェクトを読み込み、5.7 MB の文字列を組み立てるまで、すべてをメモリーに置いています。</p>
           <h3>3. 解決方法の選択肢</h3>
           <ul>
@@ -959,7 +959,7 @@ const chapter: Chapter = {
           <p>この章の事例で使った考え方は次の章で詳しく扱っています。</p>
           <ul>
             <li>責務の分け方とクラスの作り方：<ChapterLink n={30} section="fat-model" />、<ChapterLink n={33} section="service-contract" />、<ChapterLink n={34} section="decision-tree" /></li>
-            <li>原則：<ChapterLink n={58} />、<ChapterLink n={59} />、<ChapterLink n={63} />、<ChapterLink n={93} section="conflict-matrix" /></li>
+            <li>原則：<ChapterLink n={58} />、<ChapterLink n={59} />、<ChapterLink n={117} />、<ChapterLink n={93} section="conflict-matrix" /></li>
             <li>MSDP：<ChapterLink n={39} section="principles" />、<ChapterLink n={44} />、<ChapterLink n={53} section="delivery-criteria" />、<ChapterLink n={55} section="too-much" /></li>
             <li>リファクタリングの進め方：<ChapterLink n={110} section="extract" />、<ChapterLink n={110} section="review" /></li>
             <li>アーキテクチャの境界：<ChapterLink n={108} section="decision" />、<ChapterLink n={109} section="decision" /></li>

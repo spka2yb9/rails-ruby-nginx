@@ -11,7 +11,7 @@ const GH = 'https://github.com/rails/rails/blob/v8.1.4.1'
 /* ---------- 図 1 ソースから実行まで ---------- */
 function PipelineFigure() {
   return (
-    <Svg id="97-1" w={760} h={214} label="ソースを Prism が解析して構文木を作り、prism_compile.c が命令列に変換し、VM が命令を1つずつ実行する。YJIT か ZJIT を有効にすると、何度も呼ばれたメソッドの命令列を機械語に変換し、CPU がそれを直接実行する">
+    <Svg id="69-1" w={760} h={214} label="ソースを Prism が解析して構文木を作り、prism_compile.c が命令列に変換し、VM が命令を1つずつ実行する。YJIT か ZJIT を有効にすると、何度も呼ばれたメソッドの命令列を機械語に変換し、CPU がそれを直接実行する">
       <Box x={10} y={30} w={128} h={60} lines={['ソース', 'app.rb の文字列']} fs={12} subTone="muted" />
       <Arrow x1={138} y1={60} x2={164} y2={60} />
       <Box x={166} y={30} w={170} h={60} lines={['Prism が構文解析', '構文木（AST）を作る']} fs={12} subTone="muted" />
@@ -41,7 +41,7 @@ function StackFigure() {
   ]
   const col = 122
   return (
-    <Svg id="97-2" w={760} h={262} label="price = 120; price + 20 の6つの命令を実行するたびに、VM のスタックとローカル変数がどう変わるかを示す。putobject 120 でスタックに120を積み、setlocal で取り出して price に入れる。getlocal で price の値を積み、putobject 20 で20を積む。opt_plus が2つを取り出して140を積み、leave がそれを呼び出し元に返す">
+    <Svg id="69-2" w={760} h={262} label="price = 120; price + 20 の6つの命令を実行するたびに、VM のスタックとローカル変数がどう変わるかを示す。putobject 120 でスタックに120を積み、setlocal で取り出して price に入れる。getlocal で price の値を積み、putobject 20 で20を積む。opt_plus が2つを取り出して140を積み、leave がそれを呼び出し元に返す">
       {steps.map((s, i) => {
         const x = 18 + i * col
         return (
@@ -68,7 +68,7 @@ function StackFigure() {
 /* ---------- 図 3 インラインキャッシュ ---------- */
 function InlineCacheFigure() {
   return (
-    <Svg id="97-3" w={760} h={292} label="article.title の呼び出し位置ごとに call data があり、ci にはメソッド名と引数の数、cc には前回の受け手のクラスと見つけたメソッドを持つ。呼び出すたびに、受け手のクラスが cc のクラスと同じで、メソッドが無効化されていなければ、そのメソッドを呼ぶ。違えばクラスごとのキャッシュを引き、それにもなければ祖先をたどって探し、cc を書き換える">
+    <Svg id="69-3" w={760} h={292} label="article.title の呼び出し位置ごとに call data があり、ci にはメソッド名と引数の数、cc には前回の受け手のクラスと見つけたメソッドを持つ。呼び出すたびに、受け手のクラスが cc のクラスと同じで、メソッドが無効化されていなければ、そのメソッドを呼ぶ。違えばクラスごとのキャッシュを引き、それにもなければ祖先をたどって探し、cc を書き換える">
       <Box x={10} y={20} w={190} h={44} lines={['呼び出し位置', 'article.title']} fs={12} mono subTone="muted" />
       <Arrow x1={105} y1={64} x2={105} y2={86} />
       <rect x={10} y={88} width={190} height={118} rx={6} fill="var(--fig-bg)" stroke="var(--fig-line)" />
@@ -100,7 +100,7 @@ function JitFigure() {
   ]
   const scale = 270
   return (
-    <Svg id="97-4" w={760} h={196} label="同じ計算の3回目の CPU 時間は、インタープリターが1.34秒、YJIT が0.24秒、ZJIT が0.91秒だった。プロセスの RSS は12.5MB、15.1MB、15.5MB だった">
+    <Svg id="69-4" w={760} h={196} label="同じ計算の3回目の CPU 時間は、インタープリターが1.34秒、YJIT が0.24秒、ZJIT が0.91秒だった。プロセスの RSS は12.5MB、15.1MB、15.5MB だった">
       <T x={20} y={18} fs={12} bold>subtotal を 20 万回（3回目の CPU 時間）</T>
       <T x={630} y={18} fs={12} bold>RSS</T>
       {rows.map((r, i) => {
@@ -129,7 +129,7 @@ function HeapFigure() {
     { size: 640, examples: '300〜600 文字の String' },
   ]
   return (
-    <Svg id="97-5" w={760} h={330} label="VM のスタックのフレームには、小さな整数やシンボルや nil が値そのものとして入り、文字列や配列はヒープのスロットへの参照として入る。ヒープはスロットの大きさが40、80、160、320、640バイトの5種類に分かれ、それぞれ64KiB のページの集まりでできている。1000文字の文字列は40バイトのスロットに本体を置き、本文の1001バイトを malloc の領域に置く">
+    <Svg id="69-5" w={760} h={330} label="VM のスタックのフレームには、小さな整数やシンボルや nil が値そのものとして入り、文字列や配列はヒープのスロットへの参照として入る。ヒープはスロットの大きさが40、80、160、320、640バイトの5種類に分かれ、それぞれ64KiB のページの集まりでできている。1000文字の文字列は40バイトのスロットに本体を置き、本文の1001バイトを malloc の領域に置く">
       <T x={14} y={18} fs={12} bold>VM のスタック（フレーム）</T>
       <rect x={14} y={30} width={196} height={176} rx={6} fill="var(--fig-bg)" stroke="var(--fig-line)" />
       <Box x={24} y={40} w={176} h={28} lines="count = 1" fs={12} mono fill="box4" />
@@ -181,7 +181,7 @@ function GenerationalFigure() {
   return (
     <Figure n={figureNumber(97, 6)} title="世代別 GC と書き込みバリア" caption="CRuby 4.0.9 の既定 GC の考え方を示す模式図です。実際には minor GC の後に覚えておく集合を作り直し、書き込みバリアを持たないオブジェクトは別に扱います。マークの順序やインクリメンタルな進め方は省いています。">
       <Stepper steps={steps.map((s) => ({ label: s.label, detail: s.detail }))} onStepChange={setStep} />
-      <Svg id="97-6" w={720} h={200} label={steps[step].detail}>
+      <Svg id="69-6" w={720} h={200} label={steps[step].detail}>
         <Box x={14} y={70} w={120} h={46} lines={['出発点', '定数 CACHE']} fs={12} subTone="muted" />
         <rect x={160} y={14} width={250} height={170} rx={8} fill="var(--fig-bg)" stroke="var(--fig-line)" />
         <T x={172} y={32} fs={12} bold>古い世代</T>
@@ -223,7 +223,7 @@ function GcTimelineFigure() {
     { s: 42500, e: 46000 },
   ]
   return (
-    <Svg id="97-7" w={760} h={210} label="文字列を5万個追加する間に、major GC が3回、minor GC が6回あった。600個目で始まった major GC は1400個目までマーク中、2600個目までスイープ中で、その間もプログラムは文字列を追加し続けた。minor GC の多くもスイープを後回しにし、数千個分の追加の間にスイープを終えた">
+    <Svg id="69-7" w={760} h={210} label="文字列を5万個追加する間に、major GC が3回、minor GC が6回あった。600個目で始まった major GC は1400個目までマーク中、2600個目までスイープ中で、その間もプログラムは文字列を追加し続けた。minor GC の多くもスイープを後回しにし、数千個分の追加の間にスイープを終えた">
       <T x={20} y={20} fs={12} bold>追加した文字列の数（i）</T>
       {[0, 10000, 20000, 30000, 40000, 50000].map((i) => (
         <g key={i}>
@@ -267,7 +267,7 @@ function ArenaFigure() {
   const scale = 0.8
   const x0 = 190
   return (
-    <Svg id="97-8" w={760} h={208} label="8本のスレッドで文字列を作っては捨て、100MB だけ残した後の RSS は、glibc の既定で455MB（アリーナ9個）、MALLOC_ARENA_MAX=2 で211MB（アリーナ2個）、jemalloc で359MB だった">
+    <Svg id="69-8" w={760} h={208} label="8本のスレッドで文字列を作っては捨て、100MB だけ残した後の RSS は、glibc の既定で455MB（アリーナ9個）、MALLOC_ARENA_MAX=2 で211MB（アリーナ2個）、jemalloc で359MB だった">
       <T x={20} y={18} fs={12} bold>GC 後の RSS（残した文字列は 3 通りとも 100.1MB）</T>
       {rows.map((r, i) => {
         const y = 34 + i * 44

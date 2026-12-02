@@ -20,7 +20,7 @@ function ProjectionFigure() {
   ]
   return (
     <Svg
-      id="100-2"
+      id="72-2"
       w={780}
       h={256}
       label="公開記事 1,000 件の番号と題名を3つの方法で読んだ結果。to_a は全列を受け取り転送量は 721,493 バイト、select と pluck は 29,149 バイト。割り当てたオブジェクトは to_a が 15,160、select が 11,138、pluck が 5,136。時間の中央値は 61.9 ミリ秒、38.8 ミリ秒、9.7 ミリ秒"
@@ -74,7 +74,7 @@ function CountStateFigure() {
   ]
   return (
     <Svg
-      id="100-4"
+      id="72-4"
       w={780}
       h={330}
       label="Relation がまだ読み込まれていないとき、count と size は COUNT を、exists?、any?、empty? は LIMIT 1 の SELECT を送り、length と present? と blank? は全行を読み込む。読み込み済みのときは、size、length、any?、empty?、present?、blank? は SQL を送らず、count と exists? は SQL を送る"
@@ -127,7 +127,7 @@ function BatchFigure() {
   const scale = 1.55
   return (
     <Svg
-      id="100-5"
+      id="72-5"
       w={780}
       h={350}
       label="find_each は公開記事を id の順に1,000件ずつ読む。2回目からは前回の最後の id より大きい行を条件にし、91回目に12件だけ返ったところで終わる。プロセスの物理メモリーの最大値は、全件を一度に読む each が 301MB、find_each が 63MB、select を付けた find_each が 57MB、in_batches と pluck が 50MB。開始時は約48MB"
@@ -184,7 +184,7 @@ function PageDepthFigure() {
   const scale = 420 / 100000
   return (
     <Svg
-      id="100-7"
+      id="72-7"
       w={780}
       h={330}
       label="公開記事を id の降順に20件ずつ表示する。OFFSET の方式では MySQL が読んだ行は1ページ目で23行、100ページ目で2,202行、1,000ページ目で22,165行、4,500ページ目で99,987行に増えた。キーセットの方式ではどのページも21〜24行だった"
@@ -267,7 +267,7 @@ function PageDepthSlider() {
         </div>
       </div>
       <Svg
-        id="100-8"
+        id="72-8"
         w={780}
         h={230}
         label={`${fmt(page)} ページ目を表示するとき、OFFSET の方式は先頭から約 ${fmt(offsetRows)} 行を読み、そのうち公開記事 ${fmt(skipped)} 行を捨てて20行を返す。キーセットの方式は索引で直前のページの末尾の位置へ移り、約 ${keysetRows} 行だけを読む。`}
@@ -339,7 +339,7 @@ function ExplainTreeFigure() {
   ]
   return (
     <Svg
-      id="100-10"
+      id="72-10"
       w={780}
       h={320}
       label="EXPLAIN ANALYZE の木を下から読む。OFFSET の場合、主キーを逆順に 99,987 行読み、公開済みの 90,000 行を Filter が残し、Limit/Offset が最初の 89,980 行を捨てて20行を返した。キーセットの場合、主キーの id が 38 より小さい範囲だけを 24 行読み、Filter が20行を残した"

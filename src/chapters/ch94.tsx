@@ -18,7 +18,7 @@ function UrlFigure() {
     { x: 533, w: 115, text: '#comments', label: 'フラグメント', sub: 'サーバーへ送らない' },
   ]
   return (
-    <Svg id="94-1" w={720} h={200} label="URL https://example.test:443/articles?page=2#comments を、スキーム、ホスト、ポート、パス、クエリ、フラグメントに分けた図。ホストは Host ヘッダーに、パスとクエリは要求行に入る。フラグメントはサーバーへ送らない">
+    <Svg id="66-1" w={720} h={200} label="URL https://example.test:443/articles?page=2#comments を、スキーム、ホスト、ポート、パス、クエリ、フラグメントに分けた図。ホストは Host ヘッダーに、パスとクエリは要求行に入る。フラグメントはサーバーへ送らない">
       {parts.map((p) => (
         <g key={p.text}>
           <Box x={p.x} y={22} w={p.w} h={34} lines={p.text} mono fs={14} fill={p.text === '#comments' ? 'none' : 'box'} dashed={p.text === '#comments'} />
@@ -106,7 +106,7 @@ function MessageFigure() {
     </g>
   )
   return (
-    <Svg id="94-3" w={760} h={372} label="要求は要求行、ヘッダー、空行、本文の順に並ぶ。要求行は POST /articles HTTP/1.1。応答は状態行、ヘッダー、空行、本文の順に並び、状態行は HTTP/1.1 201 Created、location ヘッダーに作った記事の URL が入る">
+    <Svg id="66-3" w={760} h={372} label="要求は要求行、ヘッダー、空行、本文の順に並ぶ。要求行は POST /articles HTTP/1.1。応答は状態行、ヘッダー、空行、本文の順に並び、状態行は HTTP/1.1 201 Created、location ヘッダーに作った記事の URL が入る">
       <T x={20} y={16} bold>要求（curl が送った POST）</T>
       {row(30, 28, '要求行', ['POST /articles HTTP/1.1'], 'メソッド・対象・バージョン')}
       {row(64, 62, 'ヘッダー', ['Host: 127.0.0.1:3000', 'Content-Type: application/json', 'Accept: application/json'], '「名前: 値」を1行に1つ')}
@@ -124,7 +124,7 @@ function MessageFigure() {
 /* ---------- 図 TLS が隠す範囲 ---------- */
 function TlsFigure() {
   return (
-    <Svg id="94-4" w={740} h={262} label="TCP 接続の中に TLS があり、その中に HTTP のメッセージがある。経路の途中からは IP アドレスとポート、接続先のホスト名（SNI）、通信の量と時刻が分かる。パス、クエリ、ヘッダー、Cookie、本文は TLS で暗号化される">
+    <Svg id="66-4" w={740} h={262} label="TCP 接続の中に TLS があり、その中に HTTP のメッセージがある。経路の途中からは IP アドレスとポート、接続先のホスト名（SNI）、通信の量と時刻が分かる。パス、クエリ、ヘッダー、Cookie、本文は TLS で暗号化される">
       <rect x={20} y={34} width={360} height={200} rx={8} fill="var(--fig-bg)" stroke="var(--fig-line)" />
       <T x={32} y={52} fs={12} bold>TCP 接続（IP アドレスとポートは見える）</T>
       <rect x={36} y={66} width={328} height={156} rx={8} fill="var(--fig-box)" stroke="var(--fig-accent)" strokeWidth={2} />
@@ -156,7 +156,7 @@ function IdempotentFigure() {
     </g>
   )
   return (
-    <Svg id="94-5" w={760} h={250} label="POST /articles を同じ本文で2回送ると、記事は1・2から1・2・3、1・2・3・4へと2件増えた。DELETE /articles/4 を2回送ると、1回目で記事4が消えて 204、2回目は 404 だが、記事が1・2・3の状態は変わらない">
+    <Svg id="66-5" w={760} h={250} label="POST /articles を同じ本文で2回送ると、記事は1・2から1・2・3、1・2・3・4へと2件増えた。DELETE /articles/4 を2回送ると、1回目で記事4が消えて 204、2回目は 404 だが、記事が1・2・3の状態は変わらない">
       {lane(22, 'POST /articles を同じ本文で2回', ['記事 1・2', '記事 1・2・3', '記事 1・2・3・4'], ['201 Created', '201 Created'], false)}
       {lane(112, 'DELETE /articles/4 を2回', ['記事 1・2・3・4', '記事 1・2・3', '記事 1・2・3'], ['204 No Content', '404 Not Found'], true)}
       <T x={20} y={206} fs={12}>POST：送った回数だけ記事が増える。2回目は1回目と別の効果を持つので冪等ではない</T>
@@ -174,7 +174,7 @@ function PrgFigure() {
     </g>
   )
   return (
-    <Svg id="94-6" w={760} h={330} label="保存できた場合、ブラウザーが POST /articles を送ると Rails は 303 See Other と location: /articles/4 を返し、ブラウザーは GET /articles/4 を送って 200 の記事の HTML を受け取る。再読み込みで送り直すのは GET。保存できなかった場合は POST に 422 と入力の誤りを示す HTML を返す">
+    <Svg id="66-6" w={760} h={330} label="保存できた場合、ブラウザーが POST /articles を送ると Rails は 303 See Other と location: /articles/4 を返し、ブラウザーは GET /articles/4 を送って 200 の記事の HTML を受け取る。再読み込みで送り直すのは GET。保存できなかった場合は POST に 422 と入力の誤りを示す HTML を返す">
       <Box x={50} y={14} w={160} h={40} lines="ブラウザー" bold />
       <Box x={520} y={14} w={160} h={40} lines="Rails" bold accent />
       <Arrow x1={130} y1={54} x2={130} y2={320} plain dashed />
@@ -201,7 +201,7 @@ function CookieFigure() {
     </g>
   )
   return (
-    <Svg id="94-7" w={760} h={330} label="curl が Cookie なしで GET /visits を送ると、Rails は set-cookie で値A と visits=1 を返す。curl は値A を保存し、次の要求の cookie ヘッダーで送る。Rails は値B と visits=2 を返し、3回目は値C と visits=3。古い値A を送り直すと visits=2 になり、サーバーは古い値を拒否できない">
+    <Svg id="66-7" w={760} h={330} label="curl が Cookie なしで GET /visits を送ると、Rails は set-cookie で値A と visits=1 を返す。curl は値A を保存し、次の要求の cookie ヘッダーで送る。Rails は値B と visits=2 を返し、3回目は値C と visits=3。古い値A を送り直すと visits=2 になり、サーバーは古い値を拒否できない">
       <Box x={160} y={14} w={140} h={40} lines="curl" bold />
       <Box x={540} y={14} w={160} h={40} lines="Rails（CookieStore）" bold accent fs={12} />
       <Arrow x1={230} y1={54} x2={230} y2={290} plain dashed />

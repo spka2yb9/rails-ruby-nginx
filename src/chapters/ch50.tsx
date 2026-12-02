@@ -4,7 +4,7 @@ import { Arrow, Box, Svg, T } from '../components/diagram'
 
 const GH = 'https://github.com/rails/rails/blob/v8.1.4.1'
 
-/* ---------- 図 103-1 書き込み用のモデルと参照用のモデル ---------- */
+/* ---------- 図 75-1 書き込み用のモデルと参照用のモデル ---------- */
 function ModelsFigure() {
   const sources = ['orders', 'order_items', 'products', 'categories', 'reviews']
   const views: { y: number; lines: string[]; fill: 'box5' | 'box4' }[] = [
@@ -19,7 +19,7 @@ function ModelsFigure() {
   ]
   return (
     <Svg
-      id="103-1"
+      id="75-1"
       w={760}
       h={360}
       label="左は書き込み用のモデルで、正規化した orders、order_items、products、categories、reviews の表。右は参照用のモデルで、日付とカテゴリごとの売上を持つ daily_sales、1商品1行の product_searches、外部の検索エンジンの索引。daily_sales は orders・order_items・products を集計して作り、product_searches は products・categories・reviews を結合して作り、検索エンジンには products などの変更を送る。ダッシュボードと商品検索は右の表だけを読み、右の表はいつでも左の表から作り直せる"
@@ -52,7 +52,7 @@ function ModelsFigure() {
   )
 }
 
-/* ---------- 図 103-2 参照用のモデルを更新する方式 ---------- */
+/* ---------- 図 75-2 参照用のモデルを更新する方式 ---------- */
 const methodRows: { name: string[]; main: boolean; trigger: string[]; action: string[]; fresh: string[] }[] = [
   { name: ['全体を作り直す'], main: true, trigger: ['定期実行', '（毎晩など）'], action: ['RebuildDailySalesJob', '全期間を INSERT … SELECT'], fresh: ['作り直す間隔と、作り直しに', 'かかる時間の分だけ古い'] },
   { name: ['変わった部分だけ', '作り直す'], main: true, trigger: ['注文・レビューの COMMIT', '（after_commit）'], action: ['その日・その商品の行を', 'ジョブで作り直す'], fresh: ['ジョブが終わるまで古い', ''] },
@@ -65,7 +65,7 @@ function RefreshMethodsFigure() {
   const step = 70
   return (
     <Svg
-      id="103-2"
+      id="75-2"
       w={780}
       h={top + methodRows.length * step + 6}
       label={`参照用のモデルを更新する4つの方式。${methodRows.map((r) => `${r.name.join('')}：きっかけは${r.trigger.join('')}、${r.action.join('')}。データの新しさは${r.fresh.join('')}`).join('。')}`}
@@ -103,12 +103,12 @@ function RefreshMethodsFigure() {
   )
 }
 
-/* ---------- 図 103-3 定期的に作り直す方式でのデータの鮮度 ---------- */
+/* ---------- 図 75-3 定期的に作り直す方式でのデータの鮮度 ---------- */
 function StalenessFigure() {
   const x = (h: number) => 60 + (h - 9) * 300
   return (
     <Svg
-      id="103-3"
+      id="75-3"
       w={720}
       h={250}
       label="RebuildDailySalesJob が 9 時と 10 時に売上を作り直す。9 時 10 分に注文が入っても、9 時 20 分にダッシュボードを開くと 9 時時点のデータが表示され、その注文は含まれない。10 時に作り直すと含まれる。画面には 9:00 時点と表示する"
@@ -139,7 +139,7 @@ function StalenessFigure() {
   )
 }
 
-/* ---------- 図 103-5 日本時間の日付の求め方 ---------- */
+/* ---------- 図 75-5 日本時間の日付の求め方 ---------- */
 const tzRows: { expr: string; result: string[]; note: string; bad?: boolean }[] = [
   { expr: 'DATE(ordered_at)', result: ['2026-11-12'], note: 'UTC の日付。1日前になる', bad: true },
   { expr: "DATE(CONVERT_TZ(ordered_at, '+00:00', '+09:00'))", result: ['2026-11-13'], note: '時差で指定。表がなくても動く' },
@@ -153,7 +153,7 @@ function TimeZoneFigure() {
   const bottom = top + tzRows.length * step + 8
   return (
     <Svg
-      id="103-5"
+      id="75-5"
       w={780}
       h={bottom + 76}
       label={`日本時間の 2026-11-13 08:30 に入った注文は、orders.ordered_at に UTC の 2026-11-12 23:30:00 として保存される。${tzRows.map((r) => `${r.expr} は ${r.result.join('、')}。${r.note}`).join('。')}。日本時間の 11月13日 の注文を絞るときは、ordered_at が 2026-11-12 15:00:00 以上 2026-11-13 15:00:00 未満という UTC の範囲で比べ、インデックスを使えるようにする`}
@@ -200,7 +200,7 @@ function TimeZoneFigure() {
   )
 }
 
-/* ---------- 図 103-4 作り直しの INSERT … SELECT と注文の取り消し ---------- */
+/* ---------- 図 75-4 作り直しの INSERT … SELECT と注文の取り消し ---------- */
 function LockTimelineFigure() {
   const ty = (t: number) => 74 + t * 20
   const panels = [
@@ -209,7 +209,7 @@ function LockTimelineFigure() {
   ]
   return (
     <Svg
-      id="103-4"
+      id="75-4"
       w={780}
       h={ty(11) + 36}
       label="左は REPEATABLE READ で作り直した場合。作り直しのジョブが 0 秒に INSERT … SELECT を始め、1 秒に別の接続が注文 1000 を取り消そうとすると、その UPDATE は作り直しが 10.69 秒に COMMIT するまで待ち、10.71 秒に終わった。右は READ COMMITTED で作り直した場合。同じ UPDATE は 1.02 秒に終わり、作り直しは 7.80 秒に COMMIT した"
@@ -555,20 +555,20 @@ CSV:
               </tbody>
             </table>
           </div>
-          <Figure n="103-1" title="書き込み用のモデルと参照用のモデル" caption="この章の Rails の実装の構成をまとめた模式図。破線の矢印は、左の表（破線の枠）から右のデータを作ることを表す。矢印の上の文字は、使う表と作り方。">
+          <Figure n="75-1" title="書き込み用のモデルと参照用のモデル" caption="この章の Rails の実装の構成をまとめた模式図。破線の矢印は、左の表（破線の枠）から右のデータを作ることを表す。矢印の上の文字は、使う表と作り方。">
             <ModelsFigure />
           </Figure>
           <p>
-            図 103-1 の左が書き込み用のモデル、右が参照用のモデルです。ダッシュボードと商品検索は右の表だけを読みます。正しいデータは左の表にあり、右のデータはいつでも左の表から作り直せます。検索エンジンの索引は外部のサービスにありますが、商品の情報から作り直せる点は同じです。
+            図 75-1 の左が書き込み用のモデル、右が参照用のモデルです。ダッシュボードと商品検索は右の表だけを読みます。正しいデータは左の表にあり、右のデータはいつでも左の表から作り直せます。検索エンジンの索引は外部のサービスにありますが、商品の情報から作り直せる点は同じです。
           </p>
           <h3>解決方法：更新の方式を選ぶ</h3>
           <p>
             参照用のモデルをいつ、どう更新するかには、4つの方式があります。Azure の説明も、全体を作り直すか変更を差分として反映するか、作り直しの間に読み取りを止めるかを決める必要があるとしています<Ref n={1} />。
           </p>
-          <Figure n="103-2" title="参照用のモデルを更新する方式" caption="MSDP の第11章の比較をもとに、この章の Rails のクラスに置き換えた図。上の2行（色を付けた行）が、この章で実装する方式。">
+          <Figure n="75-2" title="参照用のモデルを更新する方式" caption="MSDP の第11章の比較をもとに、この章の Rails のクラスに置き換えた図。上の2行（色を付けた行）が、この章で実装する方式。">
             <RefreshMethodsFigure />
           </Figure>
-          <p>図 103-2 は4つの方式を、更新のきっかけ・更新する処理・データの新しさで比べたものです。</p>
+          <p>図 75-2 は4つの方式を、更新のきっかけ・更新する処理・データの新しさで比べたものです。</p>
           <ul>
             <li>
               全体を作り直す：元の表から全体を集計し直します。PostgreSQL のマテリアライズドビューでは <code>REFRESH MATERIALIZED VIEW</code> がこれに当たり、中身を全部入れ替えます<Ref n={4} />。この章の <code>RebuildDailySalesJob</code> を引数なしで動かすと、注文のある全期間を作り直します。
@@ -594,13 +594,13 @@ CSV:
           </p>
           <h3>構造</h3>
           <p>
-            書き込み用のモデル、参照用のモデル、更新の処理の関係は図 103-1 のとおりです。ここでは、時間の経過に沿って、参照用のモデルのデータがどう古くなるかを見ます。
+            書き込み用のモデル、参照用のモデル、更新の処理の関係は図 75-1 のとおりです。ここでは、時間の経過に沿って、参照用のモデルのデータがどう古くなるかを見ます。
           </p>
-          <Figure n="103-3" title="定期的に作り直す方式でのデータの鮮度" caption="1時間ごとに作り直す場合の模式図。">
+          <Figure n="75-3" title="定期的に作り直す方式でのデータの鮮度" caption="1時間ごとに作り直す場合の模式図。">
             <StalenessFigure />
           </Figure>
           <p>
-            図 103-3 は売上を1時間ごとに作り直す場合のデータの古さを示したものです。9時に作り直した後に入った注文は、次に作り直す10時まで画面に出ません。画面に「9:00 時点」と表示しておけば、利用者は数値がいつのものかを知ることができます。データは最大で、作り直す間隔と作り直しにかかる時間を足した分だけ古くなります。
+            図 75-3 は売上を1時間ごとに作り直す場合のデータの古さを示したものです。9時に作り直した後に入った注文は、次に作り直す10時まで画面に出ません。画面に「9:00 時点」と表示しておけば、利用者は数値がいつのものかを知ることができます。データは最大で、作り直す間隔と作り直しにかかる時間を足した分だけ古くなります。
           </p>
         </>
       ),
@@ -705,11 +705,11 @@ ON DUPLICATE KEY UPDATE revenue = totals.revenue, order_count = totals.order_cou
  7.80s 作り直し COMMIT
 `}
           />
-          <Figure n="103-4" title="作り直しの INSERT … SELECT と、同時に送った注文の取り消し" caption="上の実行結果のうち、作り直しと注文の取り消しを、接続ごとの列に並べた図。上から下へ時間が進む。">
+          <Figure n="75-4" title="作り直しの INSERT … SELECT と、同時に送った注文の取り消し" caption="上の実行結果のうち、作り直しと注文の取り消しを、接続ごとの列に並べた図。上から下へ時間が進む。">
             <LockTimelineFigure />
           </Figure>
           <p>
-            図 103-4 の左のとおり、REPEATABLE READ では、注文の取り消しが作り直しの COMMIT まで約 9.7 秒待たされました。管理画面で注文を取り消す操作や、決済の結果を反映するジョブが、集計のジョブのせいで止まることになります。READ COMMITTED にすると、取り消しはすぐに終わりました。新しい注文の INSERT は、この実行ではどちらの分離レベルでも待ちませんでした。分離レベルの違いは<ChapterLink n={38} section="isolation" />で、Rails での指定方法は<ChapterLink n={15} section="isolation" />で扱いました。
+            図 75-4 の左のとおり、REPEATABLE READ では、注文の取り消しが作り直しの COMMIT まで約 9.7 秒待たされました。管理画面で注文を取り消す操作や、決済の結果を反映するジョブが、集計のジョブのせいで止まることになります。READ COMMITTED にすると、取り消しはすぐに終わりました。新しい注文の INSERT は、この実行ではどちらの分離レベルでも待ちませんでした。分離レベルの違いは<ChapterLink n={38} section="isolation" />で、Rails での指定方法は<ChapterLink n={15} section="isolation" />で扱いました。
           </p>
           <p>
             READ COMMITTED で作り直しても、集計の SELECT は1つの文なので、文を始めた時点の COMMIT 済みのデータを読みます。この章の <code>DailySale.rebuild</code> は、作り直しのトランザクションに READ COMMITTED を指定します。もう1つの方法は、集計の結果を普通の SELECT で Ruby に読み込んでから <code>upsert_all</code> で書き込むことで、SELECT は一貫性読み取りなのでロックを取りません。この章の <code>ProductSearch.refresh</code> はこちらの方法です。
@@ -755,11 +755,11 @@ TIMESTAMP('2026-11-12 23:30:00') + INTERVAL 9 HOUR      => 2026-11-13 08:30:00
           <p>
             名前で指定した式は、タイムゾーンの表がない MySQL ではエラーにならずに NULL を返しました。手元の Docker では表が読み込まれていて動いても、本番のサーバーで表が空なら、集計の日付がすべて NULL になります。この章では、表の有無に左右されない時差の形（<code>'+00:00', '+09:00'</code>）を使います。夏時間のある地域の日付を求める場合は名前で指定する必要があるので、本番でもタイムゾーンの表を読み込み、タイムゾーンの規則の変更に合わせて更新します<Ref n={10} />。
           </p>
-          <Figure n="103-5" title="日本時間の日付の求め方" caption="上の実行結果をまとめた図。下の枠は、日付で注文を絞るときの条件。">
+          <Figure n="75-5" title="日本時間の日付の求め方" caption="上の実行結果をまとめた図。下の枠は、日付で注文を絞るときの条件。">
             <TimeZoneFigure />
           </Figure>
           <p>
-            図 103-5 の下の枠のとおり、日付で注文を絞る WHERE には関数を使わず、日本時間の日付の範囲を UTC の日時の範囲に直して比べます。Rails の <code>Date#in_time_zone</code> は <code>config.time_zone</code>（この章のアプリは Tokyo）の 0 時を返し、SQL では UTC に直されるので、<code>where(ordered_at: from.in_time_zone...(to + 1).in_time_zone)</code> と書けます。<code>WHERE DATE(CONVERT_TZ(ordered_at, …)) = '2026-11-13'</code> のように列に関数を使うと、<code>ordered_at</code> のインデックスを使えません（<ChapterLink n={37} section="index-not-used" />）。
+            図 75-5 の下の枠のとおり、日付で注文を絞る WHERE には関数を使わず、日本時間の日付の範囲を UTC の日時の範囲に直して比べます。Rails の <code>Date#in_time_zone</code> は <code>config.time_zone</code>（この章のアプリは Tokyo）の 0 時を返し、SQL では UTC に直されるので、<code>where(ordered_at: from.in_time_zone...(to + 1).in_time_zone)</code> と書けます。<code>WHERE DATE(CONVERT_TZ(ordered_at, …)) = '2026-11-13'</code> のように列に関数を使うと、<code>ordered_at</code> のインデックスを使えません（<ChapterLink n={37} section="index-not-used" />）。
           </p>
         </>
       ),

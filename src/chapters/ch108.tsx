@@ -785,7 +785,7 @@ const chapter: Chapter = {
         <>
           <p>「A が B に依存する」には2つの意味があります。1つは実行時の呼び出しで、確定の処理が保存の処理を呼ぶなら、処理は確定から保存へ進みます。もう1つはソースコードの依存で、A のコードに B のクラス名やメソッドの仕様が書かれていて、B が変わると A も直す必要がある関係です。設計の図を読むときは、矢印がどちらを表しているかを最初に確かめます。</p>
           <p>伝統的なレイヤードでは2つの向きが一致し、上の層は下の層を呼び、下の層のクラス名も知っています。Rails Way の <code>Order</code> は <code>ApplicationRecord</code> を継承しているので、業務の規則のコードが DB の仕組み（Active Record）に依存している状態です。</p>
-          <p>Clean Architecture は Robert C. Martin が2012年の記事で示した構成で、同心円の内側に業務の規則、外側に Web・DB などの詳細を置き、「ソースコードの依存は内側にだけ向けてよい」という依存ルールを中心に据えます<Ref n={1} />。円の数は模式的なもので4つに限らない、とも記事は書いています<Ref n={1} />。内側のユースケースが外側の DB に保存を頼むときは、呼び出しは外へ向くのに、依存は内へ向けなければなりません。記事はこの食い違いを依存性逆転の原則（DIP）で解いています。内側が「保存先はこの操作を持つ」という取り決めを定め、外側がそれを実装する方法です。動的な多態（呼び出す相手の実際のクラスを実行時に決める仕組み）を使い、処理の流れと逆向きのソースコードの依存を作る、と説明しています<Ref n={1} />。DIP そのものの説明と Rails での例は<ChapterLink n={67} />にあります。</p>
+          <p>Clean Architecture は Robert C. Martin が2012年の記事で示した構成で、同心円の内側に業務の規則、外側に Web・DB などの詳細を置き、「ソースコードの依存は内側にだけ向けてよい」という依存ルールを中心に据えます<Ref n={1} />。円の数は模式的なもので4つに限らない、とも記事は書いています<Ref n={1} />。内側のユースケースが外側の DB に保存を頼むときは、呼び出しは外へ向くのに、依存は内へ向けなければなりません。記事はこの食い違いを依存性逆転の原則（DIP）で解いています。内側が「保存先はこの操作を持つ」という取り決めを定め、外側がそれを実装する方法です。動的な多態（呼び出す相手の実際のクラスを実行時に決める仕組み）を使い、処理の流れと逆向きのソースコードの依存を作る、と説明しています<Ref n={1} />。DIP そのものの説明と Rails での例は<ChapterLink n={119} />にあります。</p>
           <Figure n={figure(3)} title="呼び出しの向きとソースコードの依存の向き" caption="この章の注文の確定を、伝統的なレイヤードと Clean Architecture で比べた模式図。右の「orders の取り決め」は Ruby ではクラスとして書かず、メソッドの名前と戻り値の約束で表す。">
             <DependencyFigure />
           </Figure>
@@ -907,7 +907,7 @@ const chapter: Chapter = {
           </Figure>
           <p><code>packwerk check</code> は、<code>app/core</code> が宣言していない <code>app/adapters</code> の定数を参照した行を、ファイル名と行番号つきで報告しました。<code>packwerk update-todo</code> は今ある違反を <code>package_todo.yml</code> に記録し、それ以後は記録にない新しい違反だけを報告します。既存のアプリに後から境界を引くときは、まず今の違反を記録し、新しい違反を増やさないようにしてから、記録を少しずつ減らす進め方ができます。また、<code>app/core</code> の <code>dependencies</code> に <code>app/adapters</code> を書くと、<code>packwerk validate</code> が循環した依存として失敗しました（図 {figure(7)}）。</p>
           <p>Packwerk の README は限界も書いています。Zeitwerk のオートローダーで読み込まれる定数の参照しか解決できないこと、メソッドの呼び出しや受け渡されるオブジェクトは見ないこと、Zeitwerk のディレクトリの折りたたみ（collapse）などの独自設定では誤検知が出ることです<Ref n={8} />。上の Prism の検査と同じく、定数を書かない依存は見つけられません。パッケージの中で公開してよい定数を絞る検査は、Packwerk 本体から packwerk-extensions という別の gem に移されています<Ref n={8} />。</p>
-          <p>ほかに、Rails エンジン（<code>Rails::Engine</code>）でパッケージごとに gem の形にして境界を作る方法もあります。エンジンにすると読み込みの範囲を分けられる一方で、マイグレーションやルーティングの扱いも分かれるので、変更の手間が大きくなります。依存の宣言と検査だけが目的なら、Packwerk か上のような RSpec の検査から始めるほうが変更は小さく済みます。安定依存の原則と Packwerk の関係は<ChapterLink n={75} section="rails" />、疎結合と、定数の参照を数える方法は<ChapterLink n={70} section="rails" />にあります。</p>
+          <p>ほかに、Rails エンジン（<code>Rails::Engine</code>）でパッケージごとに gem の形にして境界を作る方法もあります。エンジンにすると読み込みの範囲を分けられる一方で、マイグレーションやルーティングの扱いも分かれるので、変更の手間が大きくなります。依存の宣言と検査だけが目的なら、Packwerk か上のような RSpec の検査から始めるほうが変更は小さく済みます。安定依存の原則と Packwerk の関係は<ChapterLink n={119} />、疎結合と、定数の参照を数える方法は<ChapterLink n={117} />にあります。</p>
         </>
       ),
     },
@@ -969,7 +969,7 @@ const chapter: Chapter = {
           </ul>
           <p>反対に、境界が足りない例は、同じ確定の条件がコントローラー、ジョブ、管理画面に1つずつ書かれ、条件を変えるたびに3か所を直している状態です。この場合はまずモデルのメソッドかユースケースのクラスに条件を集め、それでも外部の都合が規則に混ざるなら、その境界にだけポートを置きます。</p>
           <p>導入するときはアプリ全体を一度に変えず、1つの機能で試します。試した後で、変更のときに読んだファイルの数、列を足したときの変更の範囲、テストの実行時間、不具合の数がどう変わったかを比べ、続けるかを決めます。決めた内容を記録するときは、層の名前よりも守るルールとその理由を書きます。たとえば「確定の条件は Web とバッチで共通なので <code>app/core</code> に置く」「決済サービスの停止は未払いと区別して 503 にする」と書いておくと、要件が変わったときに見直す対象が分かります。</p>
-          <p>関連する章：<ChapterLink n={30} section="architecture-boundaries" />、<ChapterLink n={33} />、<ChapterLink n={34} section="rails-way-ddd" />、<ChapterLink n={40} />、<ChapterLink n={44} />、<ChapterLink n={67} />、<ChapterLink n={109} />、<ChapterLink n={110} />。</p>
+          <p>関連する章：<ChapterLink n={30} section="architecture-boundaries" />、<ChapterLink n={33} />、<ChapterLink n={34} section="rails-way-ddd" />、<ChapterLink n={40} />、<ChapterLink n={44} />、<ChapterLink n={119} />、<ChapterLink n={109} />、<ChapterLink n={110} />。</p>
           <Callout kind="note" title="この章の実行環境">
             <p>コードは Docker の ruby:4.0 イメージ（Ruby 4.0.9）で、Rails 8.1.4.1 の <code>rails new --minimal</code> で作ったアプリに rspec-rails 8.1.0 と packwerk 3.3.1 を入れて実行しました。DB は SQLite 3 です。テストの時間は WSL2 上の Docker で、作業ディレクトリをボリュームとして渡した条件での値です。</p>
           </Callout>
