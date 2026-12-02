@@ -710,19 +710,19 @@ const chapter: Chapter = {
       title: "MySQL サーバーは接続ごとにスレッドで SQL を処理する",
       body: (
         <>
-          <p>Rails のアプリが「MySQL に接続する」と言うとき、接続先は <code>mysqld</code> というプログラムのプロセスです。mysqld はサーバーの上で動き続け、ネットワークから届く接続を待ちます。Rails は mysql2 gem を使い、TCP の 3306 番ポートに接続して、ユーザー名とパスワードで認証を受けてから SQL を送ります。この章で設定を変える実験は、共有の rbdemo-mysql ではなく、自分用に起動した MySQL 8.4.13（コンテナ名 ag-106-mysql）で行いました。</p>
-          <p>MySQL 8.4 の Community 版は既定（<code>thread_handling = one-thread-per-connection</code>）で、クライアントの接続1本ごとに専用のスレッドを割り当てます<Ref n={14} />。その接続から届いた SQL は、このスレッドが構文の確認から結果の送信まで実行します。同じ接続の SQL は1つずつ順に処理され、別の接続の SQL は別のスレッドで同時に進みます。Rails のスレッドが接続プールから接続を借りて SQL を送る仕組みは<ChapterLink n={15} section="pool" />で扱いました。</p>
+          <p>Rails が「MySQL に接続する」とき、接続先は <code>mysqld</code> というプロセスです。mysqld はサーバー上で動き続け、ネットワークから届く接続を待ちます。Rails は mysql2 gem で TCP の 3306 番に接続し、ユーザー名とパスワードで認証してから SQL を送ります。この章で設定を変える実験は、共有の rbdemo-mysql ではなく、自分用に起動した MySQL 8.4.13（コンテナ名 ag-106-mysql）で行いました。</p>
+          <p>MySQL 8.4 の Community 版は既定（<code>thread_handling = one-thread-per-connection</code>）で、クライアントの接続1本ごとに専用スレッドを割り当てます<Ref n={14} />。その接続の SQL は、このスレッドが構文の確認から結果の送信まで実行します。同じ接続の SQL は1つずつ順に処理され、別の接続は別のスレッドで同時に進みます。Rails のスレッドがプールから接続を借りて SQL を送る仕組みは<ChapterLink n={15} section="pool" />で扱いました。</p>
           <h3>接続を増やしてスレッドを数える</h3>
           <p>mysql2 gem で接続を1本ずつ開き、MySQL の状態を表すカウンター（ステータス変数）と、performance_schema の threads 表を読みました。performance_schema は、MySQL がサーバーの中で起きていることを表として見せる仕組みです。</p>
           <Code lang="ruby" title="threads.rb（Ruby 4.0.9、mysql2 0.5.7）" code={threadsRb} />
           <Code lang="text" title="実行結果" code={threadsOut} />
-          <p><code>Threads_connected</code> は今つながっている接続の数、<code>Threads_created</code> は起動してから接続用に作ったスレッドの数です。3本を追加すると、どちらも4になりました。threads 表の <code>THREAD_OS_ID</code> は Linux のスレッド ID で、接続1本ごとに別の OS のスレッドがあることがわかります。Query の行（id 9）は表を読んでいる確認用の接続自身で、ほかの3本は SQL を送っていないので Sleep です。</p>
-          <p>3本を切断した後も <code>Threads_cached</code> が3になり、スレッドは消えずに残りました。もう一度3本を接続すると、<code>Threads_created</code> は4のままで、残っていたスレッドが使われています。切断した接続のスレッドを <code>thread_cache_size</code> の数まで残しておき、次の接続に使う仕組みをスレッドキャッシュと呼びます。スレッドを作る処理を接続のたびに行わずに済みます。<code>thread_cache_size</code> を設定しなければ、MySQL は起動するときに 8 + max_connections / 100 の式で値を決めます（割り算の小数点以下は切り捨て、上限は 100）。MySQL 8.4.13 で確かめると、max_connections が既定の 151 なら 9、後の節の実験と同じ 10 で起動すると 8 でした。Rails の接続プールは接続を開いたまま使い回すので、通常は接続とスレッドの作成が頻繁には起きません。<Ref n={13} /><Ref n={14} /></p>
-          <p>接続とは別に、InnoDB（MySQL 8.4 の既定のストレージエンジン。表のデータを保存し、トランザクションを扱う部分）も自分のスレッドを動かしています。このサーバーの threads 表で TYPE が BACKGROUND の行は 33 本あり、<code>log_writer_thread</code>・<code>log_flusher_thread</code>（redo ログの書き込みと fsync）、<code>page_flush_coordinator_thread</code>（変更したページの書き出し）、<code>io_read_thread</code>・<code>io_write_thread</code>（4本ずつ）などでした。後の節で扱う書き込みの多くは、これらのスレッドが SQL の実行とは別に行います。<Ref n={1} /></p>
+          <p><code>Threads_connected</code> は今つながっている接続の数、<code>Threads_created</code> は起動してから接続用に作ったスレッドの数です。3本を追加すると、どちらも4になりました。threads 表の <code>THREAD_OS_ID</code> は Linux のスレッド ID で、接続ごとに別の OS スレッドがあることがわかります。Query の行（id 9）は表を読んでいる確認用の接続自身で、ほかの3本は SQL を送っていないので Sleep です。</p>
+          <p>3本を切断した後も <code>Threads_cached</code> が3になり、スレッドは残りました。もう一度3本接続すると <code>Threads_created</code> は4のままで、残っていたスレッドが使われます。切断した接続のスレッドを <code>thread_cache_size</code> の数まで残し、次の接続に使う仕組みをスレッドキャッシュと呼び、スレッドを作る処理を省けます。<code>thread_cache_size</code> を設定しなければ、MySQL は起動時に 8 + max_connections / 100 で決めます（小数点以下切り捨て、上限 100）。MySQL 8.4.13 では、max_connections が既定の 151 なら 9、後の実験の 10 で起動すると 8 でした。Rails のプールは接続を開いたまま使い回すので、通常は接続とスレッドの作成は頻繁に起きません。<Ref n={13} /><Ref n={14} /></p>
+          <p>接続とは別に、InnoDB（MySQL 8.4 の既定のストレージエンジン。表のデータを保存し、トランザクションを扱う部分）も自分のスレッドを動かします。このサーバーの threads 表で TYPE が BACKGROUND の行は 33 本あり、<code>log_writer_thread</code>・<code>log_flusher_thread</code>（redo ログの書き込みと fsync）、<code>page_flush_coordinator_thread</code>（変更ページの書き出し）、<code>io_read_thread</code>・<code>io_write_thread</code>（各4本）などでした。後の節の書き込みの多くは、これらのスレッドが SQL とは別に行います。<Ref n={1} /></p>
           <Figure n={figure(1)} title="mysqld の中の構成" caption="threads.rb の実行結果と performance_schema.threads をもとにした模式図。実際には undo ログ、doublewrite バッファー、一時表なども mysqld が扱う。">
             <ServerFigure />
           </Figure>
-          <p>接続が増えると、スレッドの数と、接続ごとに確保する領域（ソートや結合の作業用のバッファーなど）が増えます。また、同時に SQL を実行している接続（<code>Threads_running</code>）が CPU のコア数を大きく超えると、各 SQL が CPU を待つ時間が増えます。<code>Threads_connected</code> が多くても、ほとんどが Sleep なら MySQL の CPU はあまり使われていません。</p>
+          <p>接続が増えると、スレッド数と接続ごとの領域（ソートや結合用のバッファーなど）が増えます。同時に SQL を実行している接続（<code>Threads_running</code>）が CPU コア数を大きく超えると、各 SQL の CPU 待ちが増えます。<code>Threads_connected</code> が多くても、ほとんどが Sleep なら MySQL の CPU はあまり使われていません。</p>
         </>
       ),
     },
@@ -731,19 +731,19 @@ const chapter: Chapter = {
       title: "max_connections と Rails の接続プール",
       body: (
         <>
-          <p>Rails 8.1 の config/database.yml にある <code>max_connections</code> と、MySQL の <code>max_connections</code> は名前が同じですが、別の上限です。Rails の値は1つのプロセスの接続プールが開ける接続の数です。MySQL の値はサーバー全体で受け付ける接続の数で、MySQL 8.4 の既定は 151 です。Puma のワーカーごと、Sidekiq のプロセスごとにプールがあるので、MySQL に向かう接続の数は各プロセスのプールの上限を足した値まで増え得ます。見積もりの計算は<ChapterLink n={23} section="sizing" />と<ChapterLink n={113} section="capacity" />にあります。ここでは、合計が MySQL の上限を超えたときに何が起きるかを確かめます。<Ref n={14} /></p>
+          <p>Rails 8.1 の config/database.yml の <code>max_connections</code> と MySQL の <code>max_connections</code> は、名前が同じでも別の上限です。Rails の値は1プロセスの接続プールが開ける数、MySQL の値はサーバー全体で受け付ける数で、8.4 の既定は 151 です。Puma のワーカーごと、Sidekiq のプロセスごとにプールがあるため、MySQL への接続は各プールの上限を足した数まで増え得ます。見積もりは<ChapterLink n={23} section="sizing" />と<ChapterLink n={113} section="capacity" />にあります。ここでは合計が MySQL の上限を超えたときの挙動を確かめます。<Ref n={14} /></p>
           <p>MySQL を <code>--max-connections=10</code> で起動し、管理権限のないユーザー app を作りました。Puma のワーカー3つの代わりに子プロセスを3つ作り、それぞれプールの上限を 4 にして、4本のスレッドから同時に2秒かかる SQL を送ります。合計の上限は 3 × 4 = 12 本で、MySQL の 10 を超えます。</p>
           <Code lang="ruby" title="pool.rb（Active Record 8.1.4.1）" code={poolRb} />
           <Code lang="text" title="実行結果（並べ替えて一部をまとめた）" code={poolOut} />
-          <p>ワーカー0 とワーカー1 は4本ずつ接続でき、ワーカー2 は2本だけ接続できました。残りの2本のスレッドは 1.3 秒の時点で <code>ActiveRecord::ConnectionNotEstablished: Too many connections</code> になりました。これは MySQL が接続を拒否したエラー（ERROR 1040）です。プールの上限に達したときの <code>ActiveRecord::ConnectionTimeoutError</code> とは違い、<code>checkout_timeout</code> まで待たずにすぐ失敗します。プールの空きを待つ場合は Rails のプロセスの中で待ち、MySQL の上限を超えた場合は MySQL が接続を拒否します。</p>
+          <p>ワーカー0と1は4本ずつ、ワーカー2は2本だけ接続できました。残りの2本は 1.3 秒時点で <code>ActiveRecord::ConnectionNotEstablished: Too many connections</code>（MySQL の ERROR 1040）になりました。プール上限の <code>ActiveRecord::ConnectionTimeoutError</code> と違い、<code>checkout_timeout</code> まで待たずにすぐ失敗します。プールの空きは Rails 内で待ち、MySQL の上限を超えると MySQL が拒否します。</p>
           <p>拒否されたのは2本なのに、<code>Connection_errors_max_connections</code>（上限のために拒否した接続の数）は 4 でした。Rails 8.1.4.1 のアダプターは、接続を確立できなかったときに <code>connection_retries</code>（既定 1）の回数だけ、0.1 秒待ってから接続し直します。再試行の対象かどうかは次のメソッドで決まり、<code>ConnectionNotEstablished</code> は対象です。<Ref n={18} /></p>
           <Code lang="ruby" title="activerecord/lib/active_record/connection_adapters/abstract_adapter.rb（1142〜1145行目）" href={`${GH}/activerecord/lib/active_record/connection_adapters/abstract_adapter.rb#L1142-L1145`} code={retryRb} />
           <p>DB の設定に <code>connection_retries: 0</code> を加えて同じ実験をすると、<code>Connection_errors_max_connections</code> は 2 になりました。MySQL の拒否の回数を見るときは、アプリ側の再試行で数が増えることを考えに入れます。</p>
-          <p><code>Max_used_connections</code>（起動してから同時に使われた接続の最大数）は、上限の 10 ではなく 11 でした。MySQL は <code>max_connections</code> より1本多く接続を受け付け、この1本を <code>CONNECTION_ADMIN</code> の権限を持つアカウント用に取っておきます。上限まで接続がふさがっても、管理者が接続して SHOW PROCESSLIST で原因を調べられるようにするためです。app の接続を 10 本開いた状態で app からもう1本接続すると ERROR 1040 になり、それだけで <code>Max_used_connections</code> は 11 になりました。拒否される接続も一時的に数えられるので、この値が <code>max_connections</code> + 1 なら、上限に達した時刻があったと読めます。アプリのユーザーには CONNECTION_ADMIN を与えず、予備の1本を管理用に残します。<Ref n={5} /></p>
+          <p><code>Max_used_connections</code>（同時に使われた接続の最大数）は、上限の 10 ではなく 11 でした。MySQL は <code>max_connections</code> より1本多く受け付け、その1本を <code>CONNECTION_ADMIN</code> 権限のアカウント用に取っておきます。上限までふさがっても、管理者が接続して SHOW PROCESSLIST で調べられるようにするためです。app で 10 本開いた状態からもう1本接続すると ERROR 1040 になり、それだけで <code>Max_used_connections</code> は 11 になりました。拒否された接続も一時的に数えられるので、この値が <code>max_connections</code> + 1 なら上限に達した時刻があったと読めます。アプリのユーザーには CONNECTION_ADMIN を与えず、予備の1本を管理用に残します。<Ref n={5} /></p>
           <Figure n={figure(2)} title="接続の枠とワーカーごとのプール" caption="pool.rb の実行結果をもとにした模式図。">
             <SlotFigure />
           </Figure>
-          <p>エラーを止めるために MySQL の <code>max_connections</code> を上げると、受け付ける接続とスレッドの数が増え、接続ごとの領域を合わせたメモリーも増えます。Aurora Serverless v2 では、<code>max_connections</code> の既定値がインスタンスを起動したときの最大 ACU（容量の単位）で決まります。最大 ACU を下げた後の再起動で上限が小さくなり、Too many connections が出るようになった例を、第6部の演習<a href="#/linux/case40">「ときどき Too many connections が出る」</a>で調べられます。上限を上げる前に、各プロセスのプールの上限の合計、Sidekiq やバッチの接続、デプロイ中に一時的に増えるプロセスの分を数え、プールを小さくできないかも確かめます。</p>
+          <p>エラーを止めるために <code>max_connections</code> を上げると、接続とスレッド、接続ごとの領域を含むメモリーが増えます。Aurora Serverless v2 では既定値が起動時の最大 ACU（容量の単位）で決まり、最大 ACU を下げて再起動すると上限が小さくなって Too many connections が出ることがあります（第6部の演習<a href="#/linux/case40">「ときどき Too many connections が出る」</a>）。上げる前に、各プロセスのプールの合計、Sidekiq やバッチ、デプロイ中に一時的に増える分を数え、プールを小さくできないかも確かめます。</p>
         </>
       ),
     },
@@ -752,19 +752,19 @@ const chapter: Chapter = {
       title: "InnoDB のバッファープール",
       body: (
         <>
-          <p>InnoDB は表と索引のデータを、ページという固定の大きさの単位でファイルに保存します。ページの大きさは <code>innodb_page_size</code> で、このサーバーでは 16,384 バイト（16KB）です。行を読むには、その行が入っているページをメモリーに読み込む必要があります。読み込んだページを置いておくメモリーの領域が<Term en="buffer pool">バッファープール</Term>で、MySQL 8.4 の既定の大きさは 128MB です。同じページを次に読むときは、ディスクを読まずにバッファープールのページを使います。B-Tree の索引がページの木になっていることは<ChapterLink n={37} section="index" />で扱いました。<Ref n={6} /></p>
+          <p>InnoDB は表と索引のデータを、ページという固定の単位でファイルに保存します。ページの大きさは <code>innodb_page_size</code> で、このサーバーでは 16,384 バイト（16KB）です。行を読むには、その行が入っているページをメモリーに読み込みます。読み込んだページを置く領域が<Term en="buffer pool">バッファープール</Term>で、MySQL 8.4 の既定は 128MB です。同じページを次に読むときはディスクを読まずにバッファープールを使います。B-Tree の索引がページの木になることは<ChapterLink n={37} section="index" />で扱いました。<Ref n={6} /></p>
           <h3>同じ全件走査を2回実行する</h3>
           <p>200,000 行（データ 74.6MB）の items 表を作り、MySQL を再起動してバッファープールを空にしてから、索引を使えない条件の SELECT を2回続けて実行しました。<code>Innodb_pages_read</code> は、InnoDB がディスクから読んだページの数の累計です。</p>
           <Code lang="sql" title="bufpool.sql（mysql -vvv で実行）" code={bufpoolSql} />
           <Code lang="text" title="実行結果（1回目の測定。必要な行だけを抜き出した）" code={bufpoolOut} />
-          <p>1回目の SELECT の前後で <code>Innodb_pages_read</code> は 4,771 増え、2回目では増えませんでした。終わった後には items 表のページ 4,764 個がバッファープールにありました（4,764 × 16KB ≒ 74.4MB で、表の大きさとほぼ同じです）。2回目は、すべてのページをメモリーから読んでいます。同じ測定を3回行うと、1回目は 1.56〜5.48 秒、2回目は 0.42〜1.42 秒で、3回とも2回目のほうが短くなりました。時間は同じマシンで動いているほかの処理の影響で大きくばらつくので、比べるときはページの数を見ます。2回目にかかった時間は、ページの中の行を1行ずつ条件と比べる CPU の処理です。</p>
-          <p>バッファープールに空きがないときは、使われていないページから追い出して場所を作ります。InnoDB はページの一覧を、よく使うページを置く new サブリストと、読み込んだばかりのページを置く old サブリストに分けます。old は全体の 3/8 です。ディスクから読んだページは old の先頭（中間点）に入り、old にある間にもう一度読まれると new の先頭に移ります。ただし、最初に読まれてから <code>innodb_old_blocks_time</code>（既定 1000 ミリ秒）より前の読み込みでは移りません。1回の全件走査は同じページを短い間に何度も読むので、走査で読んだページは old に留まり、追い出されるのも old からです。mysqldump や集計のバッチが大きな表を一度読んだだけで、よく使うページがバッファープールから追い出されないようにする仕組みです。今回の実験では空きページが 2,430 個残っていたので、追い出しは起きていません。<Ref n={6} /></p>
+          <p>1回目の SELECT の前後で <code>Innodb_pages_read</code> は 4,771 増え、2回目では増えませんでした。終了後、items 表のページ 4,764 個がバッファープールにありました（4,764 × 16KB ≒ 74.4MB で、表とほぼ同じ大きさです）。2回目はすべてのページをメモリーから読んでいます。3回の測定で1回目は 1.56〜5.48 秒、2回目は 0.42〜1.42 秒で、3回とも2回目が短くなりました。時間は他の処理の影響でばらつくので、比べるときはページ数を見ます。2回目の時間は、ページ内の行を1行ずつ条件と比べる CPU 処理です。</p>
+          <p>バッファープールに空きがないときは、使われていないページを追い出します。InnoDB は一覧を、よく使うページの new サブリストと、読み込んだばかりのページの old サブリストに分けます。old は全体の 3/8 です。ディスクから読んだページは old の先頭（中間点）に入り、old にある間にもう一度読まれると new の先頭に移ります。ただし、最初に読まれてから <code>innodb_old_blocks_time</code>（既定 1000 ミリ秒）以内の読み込みでは移りません。1回の全件走査は同じページを短時間に何度も読むので、走査で読んだページは old に留まり、追い出しも old から起きます。mysqldump や集計バッチが大きな表を一度読んだだけで、よく使うページが追い出されないようにする仕組みです。今回の実験では空きページが 2,430 個残っていたので、追い出しは起きていません。<Ref n={6} /></p>
           <p>次の図では、ページを読み込んだときに一覧の中でページがどう動くかを段階を追って確かめられます。</p>
           <Figure n={figure(3)} title="バッファープールのページの一覧（段階送り）" caption="一覧を8ページに縮め、読み込み・new への移動・追い出しの順を示した概念モデル。MySQL 8.4 のマニュアルの説明と bufpool.sql の結果をもとにしている。実際にはバッファープールが複数のインスタンスに分かれてそれぞれが一覧を持ち、ページは数千以上ある。new の中で読まれたページを先頭に移さない場合があるなどの細部は省いた。">
             <Stepper steps={lruSteps} />
           </Figure>
-          <p>MySQL を再起動すると、バッファープールは空から始まります。ただし既定では、停止するときにバッファープールにあったページの番号の一部をファイル（データディレクトリの <code>ib_buffer_pool</code>）に書き、起動した後にそのページを読み込み直します（<code>innodb_buffer_pool_dump_at_shutdown</code> と <code>innodb_buffer_pool_load_at_startup</code>）。今回の実験では、空の状態から測るために停止の前に前者を OFF にしました。障害による切り替えやメモリーの小さいインスタンスへの変更の直後には、バッファープールに目的のページがなく、普段より読み込みが遅いことがあります。</p>
-          <p>大きさの目安について、MySQL 8.4 のマニュアルは、MySQL だけを動かすサーバーでは物理メモリーの 80% までを割り当てることが多いと説明しています。本番で読み込みの多くがバッファープールで済んでいるかは、<code>Innodb_buffer_pool_read_requests</code>（ページを読もうとした回数）と <code>Innodb_buffer_pool_reads</code>（バッファープールになくディスクから読んだ回数）の増分を比べて調べます。最初に試した測定では、4,764 ページを読み込んだのに <code>Innodb_buffer_pool_reads</code> は 99 しか増えませんでした。続けて読まれると判断したページを先読み（read-ahead）でまとめて読んだ場合は、この値に数えないためと考えられます。ディスクから読んだページの総数は <code>Innodb_pages_read</code> で確かめます。<Ref n={6} /><Ref n={13} /></p>
+          <p>MySQL を再起動するとバッファープールは空から始まりますが、既定では停止時にページ番号の一部を <code>ib_buffer_pool</code> に書き、起動後に読み込み直します（<code>innodb_buffer_pool_dump_at_shutdown</code> と <code>innodb_buffer_pool_load_at_startup</code>）。今回の実験では空から測るため、停止前に前者を OFF にしました。障害による切り替えやメモリーの小さいインスタンスへの変更の直後は、目的のページがなく普段より読み込みが遅いことがあります。</p>
+          <p>MySQL 8.4 のマニュアルは、MySQL だけを動かすサーバーでは物理メモリーの 80% までを割り当てることが多いとしています。読み込みの多くがバッファープールで済んでいるかは、<code>Innodb_buffer_pool_read_requests</code>（読もうとした回数）と <code>Innodb_buffer_pool_reads</code>（プールになくディスクから読んだ回数）の増分で調べます。最初の測定では 4,764 ページを読んだのに <code>Innodb_buffer_pool_reads</code> は 99 しか増えませんでした。先読み（read-ahead）でまとめて読んだページをこの値に数えないためと考えられます。ディスクから読んだ総数は <code>Innodb_pages_read</code> で確かめます。<Ref n={6} /><Ref n={13} /></p>
         </>
       ),
     },
@@ -773,23 +773,23 @@ const chapter: Chapter = {
       title: "コミットは redo ログと binlog に書いてから返る",
       body: (
         <>
-          <p>行を更新すると、InnoDB はまずバッファープールのページを書き換えます。書き換えた後、まだファイルに書き出していないページを dirty ページと呼びます。コミットのたびに dirty ページをデータファイルに書き出すと、表のあちこちのページへの書き込みが必要になり、時間がかかります。そこで InnoDB は変更の内容を<Term en="redo log">redo ログ</Term>というファイルに順に追記し、ディスクに確実に届けてからコミットを返します。ページの書き出しは後でまとめて行います。電源が切れてもデータファイルに書かれていない変更は、起動時に redo ログから適用し直します。MySQL 8.4 の redo ログはデータディレクトリの <code>#innodb_redo</code> にあり、合計の大きさは <code>innodb_redo_log_capacity</code>（このサーバーでは既定の 100MB）です。<Ref n={9} /></p>
-          <p>MySQL にはもう1つ、<Term en="binary log">binlog</Term> というログがあります。日本語ではバイナリログとも呼びます。binlog は InnoDB ではなく MySQL のサーバー側が書くログで、コミットした変更を順に記録します。レプリカ（複製先のサーバー）はこの binlog を受け取って同じ変更を適用し、バックアップから戻した後には binlog を再実行して特定の時点まで戻せます。MySQL 8.4 では binlog は既定で有効で、このサーバーの <code>binlog_format</code> は ROW（変更した行の内容を記録する形式）でした。<Ref n={8} /></p>
+          <p>行を更新すると、InnoDB はまずバッファープールのページを書き換えます。まだファイルに書き出していないページを dirty ページと呼びます。コミットのたびに dirty ページを書き出すと、表のあちこちへの書き込みが必要で時間がかかるため、InnoDB は変更を<Term en="redo log">redo ログ</Term>に順に追記し、ディスクに届けてからコミットを返します。ページの書き出しは後でまとめて行い、電源が切れても未反映の変更は起動時に redo ログから適用します。MySQL 8.4 の redo ログはデータディレクトリの <code>#innodb_redo</code> にあり、合計は <code>innodb_redo_log_capacity</code>（このサーバーでは既定の 100MB）です。<Ref n={9} /></p>
+          <p>もう1つ、<Term en="binary log">binlog</Term>（バイナリログ）があります。InnoDB ではなく MySQL のサーバー側が書き、コミットした変更を順に記録します。レプリカはこれを受け取って同じ変更を適用し、バックアップから戻した後には再実行して特定の時点まで戻せます。MySQL 8.4 では既定で有効で、このサーバーの <code>binlog_format</code> は ROW（変更した行の内容を記録する形式）でした。<Ref n={8} /></p>
           <Figure n={figure(4)} title="1件の INSERT がコミットされるまでの書き込み" caption="MySQL 8.4 のマニュアル（binlog と InnoDB の2相コミット、innodb_flush_log_at_trx_commit）をもとにした模式図。">
             <CommitFigure />
           </Figure>
-          <p>コミットで何回ディスクに書くかは、2つの設定で決まります。<code>innodb_flush_log_at_trx_commit</code> が既定の 1 なら、コミットごとに redo を書き込んで fsync（OS に、ファイルの内容をディスクに書き終えるまで待つよう求めるシステムコール）します。2 ならコミットごとに書き込みますが、fsync は1秒に1回です。<code>sync_binlog</code> が既定の 1 なら、binlog もコミットごとに fsync します。0 なら fsync を OS に任せます。1000 行を3つの方法で INSERT して、時間とカウンターの増分を測りました。<Ref n={7} /><Ref n={8} /></p>
+          <p>コミットで何回ディスクに書くかは2つの設定で決まります。<code>innodb_flush_log_at_trx_commit</code> が既定の 1 なら、コミットごとに redo を書き込んで fsync（OS にディスクへの書き終えを待たせるシステムコール）します。2 なら書き込みはコミットごと、fsync は1秒に1回です。<code>sync_binlog</code> が既定の 1 なら binlog もコミットごとに fsync し、0 なら OS に任せます。1000 行を3つの方法で INSERT して、時間とカウンターの増分を測りました。<Ref n={7} /><Ref n={8} /></p>
           <Code lang="ruby" title="write_path.rb（表示部分を省略）" code={writeRb} />
           <Code lang="text" title="実行結果（WSL2 の Docker、同じ測定を2回）" code={writeOut} />
-          <p>A は Rails で <code>Order.create</code> を 1000 回呼んだ場合に近く、1件ごとにコミットします。redo の fsync は約 1,500 回で、1回のコミットに約 20 ミリ秒かかりました。コミットは 1000 回なのに fsync が多いのは、binlog を使うサーバーでは1件のコミットで redo を2回書くからです。1回目は図 {figure(4)} の ③ の prepare の記録で、binlog に書く直前に fsync を待ちます。2回目は ⑤ で commit を確定したことの記録で、MySQL 8.4 はこの記録の fsync をコミットの処理の中では待ちません。redo を書き出すバックグラウンドのスレッドが後で fsync し、次のコミットの ③ の fsync と1回にまとまることもあるので、回数は 1000 と 2000 の間になります。<Ref n={20} />binlog を止めて（<code>--skip-log-bin</code>）起動した MySQL 8.4.13 で同じ 1000 件を入れると、redo の fsync は 1,089〜1,111 回で、ほぼコミットの数と同じでした。この環境（WSL2 の上の Docker）では fsync が遅く、時間の大部分は fsync を待つ時間です。速いストレージではこの差は小さくなりますが、コミットの数だけ fsync を待つ点は同じです。B は同じ 1000 行を1つのトランザクションで入れたもので、0.26〜0.37 秒でした。fsync は 37〜46 回、binlog の書き込みは 15 回で、コミットが1回なのでディスクへの同期も大きく減ります。redo の量も少なくなっています（A の約 34 万バイトに対して約 7.5 万バイト）。</p>
-          <p>C は設定を 2 と 0 にして1件ずつコミットしたもので、0.79〜0.83 秒でした。速くなった理由は fsync を待たずに OK を返すからです。マニュアルは、2 の場合に fsync されていないトランザクションはクラッシュで失われ得ると説明しています。MySQL のプロセスだけが落ちた場合は OS が書き込みを続けられますが、OS やマシンが止まると最後の約1秒の変更を失い得ます。また、レプリケーションでトランザクションの永続性と一貫性を保つには、<code>sync_binlog=1</code> と <code>innodb_flush_log_at_trx_commit=1</code> を使うよう勧めています。注文のように、OK を返した後に消えてはいけないデータを扱う DB では既定の 1 と 1 を使い、大量の INSERT はトランザクションや <code>insert_all</code> でまとめてコミットの数を減らすのが一般的です。<ChapterLink n={100} />で、まとめて書き込む方法を扱っています。<Ref n={7} /></p>
+          <p>A は Rails で <code>Order.create</code> を 1000 回呼ぶ場合に近く、1件ごとにコミットします。redo の fsync は約 1,500 回、1コミット約 20 ミリ秒でした。コミット 1000 回より fsync が多いのは、binlog を使うサーバーでは1コミットで redo を2回書くためです。1回目は図 {figure(4)} の ③ の prepare の記録で binlog 直前に fsync を待ち、2回目は ⑤ の commit 確定の記録ですが、MySQL 8.4 はこの fsync をコミット処理では待ちません。バックグラウンドのスレッドが後で fsync し、次の ③ とまとまることもあるため、回数は 1000〜2000 になります。binlog を止めた（<code>--skip-log-bin</code>）MySQL 8.4.13 で同じ 1000 件を入れると、redo の fsync は 1,089〜1,111 回でほぼコミット数と同じでした。この環境（WSL2 上の Docker）では fsync が遅く、時間の大部分は fsync 待ちです。速いストレージでは差は小さいですが、コミット数だけ fsync を待つ点は同じです。B は同じ 1000 行を1トランザクションで入れ、0.26〜0.37 秒でした。fsync は 37〜46 回、binlog 書き込みは 15 回で、コミット1回のため同期が大きく減り、redo も約 7.5 万バイト（A は約 34 万バイト）でした。<Ref n={20} /></p>
+          <p>C は設定 2 と 0 で1件ずつコミットし、0.79〜0.83 秒でした。fsync を待たずに OK を返すためです。マニュアルは、2 では fsync されていないトランザクションがクラッシュで失われ得るとしています。MySQL のプロセスだけが落ちた場合は OS が書き込みを続けますが、OS やマシンが止まると最後の約1秒を失い得ます。レプリケーションで永続性と一貫性を保つには <code>sync_binlog=1</code> と <code>innodb_flush_log_at_trx_commit=1</code> が勧められています。注文のように OK の後に消えてはいけないデータは既定の 1 と 1 を使い、大量 INSERT はトランザクションや <code>insert_all</code> でコミットをまとめます。<ChapterLink n={100} />でまとめて書き込む方法を扱っています。<Ref n={7} /></p>
           <h3>dirty ページとチェックポイント</h3>
-          <p>実行結果の dirty ページは測定の直後にまだ 300 個前後ありました。コミットは終わっていても、データファイルにはまだ書かれていないページです。バックグラウンドのページクリーナーがこれらを書き出し、書き出しが済んだ位置までの redo は復旧に不要になります。この位置をチェックポイントと呼びます。測定の後、redo の現在の位置（<code>Innodb_redo_log_current_lsn</code>）は 31,074,523、チェックポイント（<code>Innodb_redo_log_checkpoint_lsn</code>）は 30,336,259 で、約 74 万バイト分の変更がまだデータファイルに反映されていませんでした。更新が多すぎて redo の容量が足りなくなると、InnoDB はページの書き出しを急ぐ必要があり、その間の書き込みが遅くなることがあります（この章では測っていません）。</p>
+          <p>測定直後の dirty ページはまだ 300 個前後あり、コミット済みでもデータファイルに未書き出しのページです。バックグラウンドのページクリーナーが書き出し、済んだ位置までの redo は復旧に不要になります。この位置をチェックポイントと呼びます。測定後、redo の現在位置（<code>Innodb_redo_log_current_lsn</code>）は 31,074,523、チェックポイント（<code>Innodb_redo_log_checkpoint_lsn</code>）は 30,336,259 で、約 74 万バイトが未反映でした。更新が多すぎて redo の容量が足りなくなると、InnoDB は書き出しを急ぐ必要があり、その間の書き込みが遅くなることがあります（この章では未測定）。</p>
           <p>ページの書き出しの途中で電源が切れると、16KB のページの一部だけが新しい内容になることがあります。InnoDB は、ページをデータファイルに書く前に doublewrite バッファー（データディレクトリの <code>#ib_16384_0.dblwr</code> など）に書き、起動時に壊れたページを見つけたらそこから戻します。<Ref n={10} /></p>
           <h3>binlog に記録される内容</h3>
           <p>1行を UPDATE して、binlog のイベントを表示しました。</p>
           <Code lang="text" title="SHOW BINLOG EVENTS の実行結果（Log_name の列を省略）" code={binlogOut} />
-          <p>1つのトランザクションは BEGIN、対象の表の定義（Table_map）、変更した行（Update_rows）、COMMIT（Xid）のイベントとして並びます。Xid はトランザクションの番号で、クラッシュからの復旧で使います。MySQL 8.4 では、binlog と InnoDB の両方に同じトランザクションを記録するために、内部で2相コミットを行います。起動時には binlog の最後のファイルから xid を集め、binlog に書かれていた prepare 済みのトランザクションを InnoDB で commit させ、それ以外はロールバックします。次の図で、止まった時点ごとの結果を確かめてください。binlog を読んで変更を外部に送る CDC は<ChapterLink n={53} section="alternatives" />、Aurora で特定の時点に戻す手順は第6部の演習<a href="#/linux/case41">「消してしまった下書きを、特定時点への復元で戻す」</a>にあります。<Ref n={8} /></p>
+          <p>1つのトランザクションは BEGIN、表の定義（Table_map）、変更した行（Update_rows）、COMMIT（Xid）のイベントとして並びます。Xid はトランザクション番号で、クラッシュ復旧に使います。MySQL 8.4 は binlog と InnoDB の両方に同じトランザクションを記録するため、内部で2相コミットを行います。起動時には binlog の最後のファイルから xid を集め、prepare 済みのトランザクションを InnoDB で commit し、それ以外はロールバックします。次の図で、止まった時点ごとの結果を確かめてください。binlog を読んで変更を外部に送る CDC は<ChapterLink n={53} section="alternatives" />、Aurora で特定の時点に戻す手順は第6部の演習<a href="#/linux/case41">「消してしまった下書きを、特定時点への復元で戻す」</a>にあります。<Ref n={8} /></p>
           <Figure n={figure(5)} title="クラッシュした時点ごとに残るもの" caption={<>図 {figure(4)} の番号の直後に MySQL のサーバーが止まった場合の概念モデル。マニュアルの説明をもとにしたもので、この章ではクラッシュを起こす実験はしていない。</>}>
             <Stepper steps={crashSteps} />
           </Figure>
@@ -801,7 +801,7 @@ const chapter: Chapter = {
       title: "SHOW PROCESSLIST・SHOW STATUS・performance_schema で見えるもの",
       body: (
         <>
-          <p>MySQL の状態を調べる方法はいくつかあり、それぞれ見える範囲が違います。<code>SHOW PROCESSLIST</code> は今つながっている接続の一覧で、1行が1本の接続です。列は左から、接続の番号（Id）、ユーザー、接続元のアドレスとポート、使っている DB、状態（Command）、その状態になってからの秒数（Time）、細かい状態（State）、実行中の SQL（Info）です。Rails の接続プールが開いている接続は、SQL を送っていない間は Command が Sleep です。Sleep の Time が長いのはプールの接続としては普通です。Command が Query で Time が大きい行は、長く実行中の SQL です。State が <code>Waiting for table metadata lock</code> の行は、表の構造の変更とほかのトランザクションが待ち合っている状態で、<ChapterLink n={27} section="live-change" />で実際に見ています。<Ref n={12} /></p>
+          <p>MySQL の状態は複数の方法で調べられ、見える範囲が違います。<code>SHOW PROCESSLIST</code> は接続の一覧で、1行が1接続です。列は左から Id、ユーザー、接続元、DB、状態（Command）、その状態の秒数（Time）、細かい状態（State）、実行中の SQL（Info）です。プールの接続は SQL を送っていない間 Command が Sleep で、Time が長くても普通です。Command が Query で Time が大きい行は長時間実行中の SQL、State が <code>Waiting for table metadata lock</code> の行は表の構造変更とトランザクションの待ち合いで、<ChapterLink n={27} section="live-change" />で見ています。<Ref n={12} /></p>
           <p><code>SHOW GLOBAL STATUS</code> は、起動してからの累計や現在の値を返すカウンターの一覧です。累計の値は、2つの時刻で読んで差を取って使います<Ref n={13} />。</p>
           <div className="table-wrap">
             <table>
@@ -819,11 +819,11 @@ const chapter: Chapter = {
               </tbody>
             </table>
           </div>
-          <p>どの SQL がどれだけ実行されたかは、performance_schema の <code>events_statements_summary_by_digest</code> で調べられます。MySQL は SQL の値の部分を <code>?</code> に置き換えた形（ダイジェスト）にまとめ、ダイジェストごとに実行回数や合計時間を数えます。Customer と Order の2つのモデルで、注文一覧を N+1 の読み方と includes の読み方で 10 回ずつ表示したつもりの処理を実行し、集計を読みました。<Ref n={11} /></p>
+          <p>どの SQL がどれだけ実行されたかは、performance_schema の <code>events_statements_summary_by_digest</code> で調べられます。MySQL は SQL の値を <code>?</code> に置き換えたダイジェストごとに、実行回数や合計時間を数えます。Customer と Order で、注文一覧を N+1 と includes で 10 回ずつ表示する処理を実行し、集計を読みました。<Ref n={11} /></p>
           <Code lang="ruby" title="observe.rb（抜粋）" code={observeRb} />
           <Code lang="text" title="実行結果" code={observeOut} />
-          <p>1行目は注文1件ごとに顧客を読む SQL で、10 回の表示で 200 回実行されています。値が違っても同じ形の SQL は1つのダイジェストにまとまるので、実行回数の多い行から N+1 を見つけられます（<ChapterLink n={13} section="n-plus-one" />）。3行目は includes で発行された IN の SQL で、10 回だけです。<code>SUM_TIMER_WAIT</code> はピコ秒（1 兆分の 1 秒）単位なので、1e9 で割ってミリ秒にしています。集計は MySQL の起動から累積するので、測る前に <code>TRUNCATE TABLE</code> で空にしました。ロックの待ちは同じ performance_schema の <code>data_locks</code> 表で調べられます（<ChapterLink n={38} section="lock" />）。遅い SQL をスロークエリログから探して EXPLAIN で調べる手順は、第6部の演習<a href="#/linux/case24">「遅いページの原因をDB側から突き止める」</a>で練習できます。</p>
-          <p>MySQL から見えないものもあります。Rails のスレッドがプールの空きを待っている時間は、まだ SQL を送っていないので、PROCESSLIST にも performance_schema にも現れません。プールの待ちは <code>ActiveRecord::Base.connection_pool.stat</code> の <code>waiting</code> など、アプリ側で測ります（<ChapterLink n={113} section="verify" />）。</p>
+          <p>1行目は注文1件ごとに顧客を読む SQL で、10回の表示で200回実行されています。同じ形の SQL は1つのダイジェストにまとまるので、実行回数の多い行から N+1 を見つけられます（<ChapterLink n={13} section="n-plus-one" />）。3行目は includes の IN の SQL で10回だけです。<code>SUM_TIMER_WAIT</code> はピコ秒（1兆分の1秒）なので 1e9 で割ってミリ秒にしました。集計は起動から累積するため、測る前に <code>TRUNCATE TABLE</code> で空にします。ロックの待ちは同じ performance_schema の <code>data_locks</code> 表で調べられます（<ChapterLink n={38} section="lock" />）。遅い SQL をスロークエリログから探して EXPLAIN で調べる手順は、第6部の演習<a href="#/linux/case24">「遅いページの原因をDB側から突き止める」</a>で練習できます。</p>
+          <p>Rails のスレッドがプールの空きを待つ時間は SQL を送っていないため、PROCESSLIST にも performance_schema にも現れません。プールの待ちは <code>ActiveRecord::Base.connection_pool.stat</code> の <code>waiting</code> などアプリ側で測ります（<ChapterLink n={113} section="verify" />）。</p>
         </>
       ),
     },
@@ -832,17 +832,17 @@ const chapter: Chapter = {
       title: "Redis は1つのスレッドでコマンドを順に処理する",
       body: (
         <>
-          <p>Redis はキーを指定して値を読み書きするデータストアです。値をメモリーに置いて処理し、必要に応じてディスクにも保存します。サーバーは <code>redis-server</code> というプロセスで、クライアントは TCP の 6379 番ポートに接続して <code>SET</code> や <code>GET</code> などのコマンドを送ります。Rails のキャッシュ（RedisCacheStore）や Sidekiq は、redis-client gem などでこのサーバーに接続します。この章の Redis は Redis 8.10.3 で、設定を変える実験は自分用に起動したコンテナ ag-106-redis で行いました。</p>
-          <p>Redis のドキュメントは、Redis が「ほぼ1つのスレッド」で動くと説明しています。1つのスレッドが、多くのクライアントの接続を epoll（Linux で、複数のソケットのうち読み書きできるものを知らせる仕組み）で見張り、届いたコマンドを1つずつ実行して応答を返します。この繰り返しをイベントループと呼びます。<code>INFO server</code> の <code>multiplexing_api</code> は epoll で、ソケットの読み書きを別のスレッドに分ける <code>io-threads</code> は既定の 1 でした。ディスクへの書き込みの一部は別のスレッドで行いますが、コマンドの実行は1つのスレッドが順に行います。<code>GET</code> や <code>SET</code> は短い時間で終わるので、1つのスレッドでも多くのクライアントに応答できます。<Ref n={15} /></p>
+          <p>Redis はキーを指定して値を読み書きするデータストアで、値をメモリーに置き、必要に応じてディスクに保存します。サーバーは <code>redis-server</code> プロセスで、クライアントは TCP の 6379 番に <code>SET</code> や <code>GET</code> を送ります。Rails の RedisCacheStore や Sidekiq は redis-client gem などで接続します。この章の Redis は 8.10.3 で、設定を変える実験は自分用のコンテナ ag-106-redis で行いました。</p>
+          <p>Redis のドキュメントは「ほぼ1つのスレッド」で動くと説明しています。1つのスレッドが多くの接続を epoll（Linux で読み書きできるソケットを知らせる仕組み）で見張り、届いたコマンドを1つずつ実行して応答を返します。この繰り返しをイベントループと呼びます。<code>INFO server</code> の <code>multiplexing_api</code> は epoll、読み書きを別スレッドに分ける <code>io-threads</code> は既定の 1 でした。ディスク書き込みの一部は別スレッドですが、コマンド実行は1スレッドが順に行います。<code>GET</code> や <code>SET</code> は短いので、1スレッドでも多くのクライアントに応答できます。<Ref n={15} /></p>
           <p>その代わり、1つのコマンドが長く実行されると、その間はほかのクライアントのコマンドがすべて待ちます。キーを 100 万個作り、パターンに合うキーを全部返す <code>KEYS</code> を実行している間に、別のプロセスから 20 ミリ秒ごとに <code>PING</code> を送りました。次に、同じキーを <code>SCAN</code> で 1000 件ずつ読む場合と比べました。</p>
           <Code lang="ruby" title="redis_block.rb（抜粋。redis-client 0.31.0）" code={redisBlockRb} />
           <Code lang="text" title="実行結果（2回目の測定）" code={redisBlockOut} />
-          <p>Redis が KEYS の実行に使った時間は、SLOWLOG（設定した時間より長くかかったコマンドの記録）で 514 ミリ秒でした。その間に送った PING は 530 ミリ秒待ってから応答を受け取っています。PING の処理自体は 0.3 ミリ秒ほどなので、待ち時間のほとんどは KEYS の終わりを待つ時間です。クライアントが KEYS の結果を受け取り終えるまでの 1,874 ミリ秒には、100 万個のキー名の転送と Ruby での変換も含まれます。1回目の測定では、KEYS が 1,385 ミリ秒、PING の最大の待ちが 1,410 ミリ秒で、同じ関係でした。</p>
-          <p>SCAN はカーソル（次にどこから読むかを表す値）を受け取り、指定した件数の目安だけキーを返すコマンドです。1000 回に分けたので合計の時間は KEYS より長くなりましたが、1回の SCAN は長くても 19 ミリ秒で、その合間にほかのクライアントのコマンドが実行されます。PING の待ちは最大 23 ミリ秒でした。Redis のドキュメントは、本番の環境で KEYS を使うことが遅延のよくある原因で、KEYS はデバッグのためだけに使い、SCAN などで少しずつ読むよう説明しています。<Ref n={15} /></p>
+          <p>KEYS の実行時間は SLOWLOG（設定より長くかかったコマンドの記録）で 514 ミリ秒、その間の PING は 530 ミリ秒待ちました。PING 自体は 0.3 ミリ秒ほどなので、ほとんどが KEYS の終わり待ちです。結果を受け取り終えるまでの 1,874 ミリ秒には、100 万キー名の転送と Ruby での変換も含みます。1回目は KEYS が 1,385 ミリ秒、PING の最大待ちが 1,410 ミリ秒で同じ関係でした。</p>
+          <p>SCAN はカーソル（次に読む位置）を受け取り、指定件数の目安だけキーを返します。1000 回に分けたため合計は KEYS より長くなりましたが、1回の SCAN は最大 19 ミリ秒で、合間にほかのコマンドが実行されます。PING の待ちは最大 23 ミリ秒でした。Redis のドキュメントは、KEYS が本番の遅延のよくある原因で、デバッグ以外では SCAN などで少しずつ読むよう説明しています。<Ref n={15} /></p>
           <Figure n={figure(6)} title="KEYS の間、ほかのクライアントのコマンドが待つ" caption="redis_block.rb の測定値をもとにした模式図。">
             <BlockFigure />
           </Figure>
-          <p>この実験で、キーを作る <code>DEBUG POPULATE</code> も1秒以上かかり、redis-client の読み取りの制限時間（既定 1 秒）を超えて <code>RedisClient::ReadTimeoutError</code> になったので、制限時間を 10 秒にしました。本番では Rails や Sidekiq の Redis クライアントにも制限時間があるので、誰かが長いコマンドを実行すると、ほかのアプリの読み書きが制限時間を超えて失敗することがあります。要素の多い集合の演算、大きなキーの削除（別のスレッドで解放する <code>UNLINK</code> があります）、同じ秒に大量のキーの期限が切れる場合なども、ドキュメントに遅延の原因として挙げられています。</p>
+          <p>この実験では、キーを作る <code>DEBUG POPULATE</code> も1秒以上かかり、redis-client の読み取り制限（既定1秒）を超えて <code>RedisClient::ReadTimeoutError</code> になったため、10秒にしました。本番でも Rails や Sidekiq の Redis クライアントに制限があり、長いコマンドはほかのアプリの読み書きを制限超過で失敗させます。要素の多い集合演算、大きなキーの削除（別スレッドで解放する <code>UNLINK</code> がある）、同じ秒に大量の期限切れが起きる場合も、ドキュメントに遅延の原因として挙げられています。</p>
         </>
       ),
     },
@@ -851,15 +851,15 @@ const chapter: Chapter = {
       title: "データ構造と、Rails・Sidekiq が使うキー",
       body: (
         <>
-          <p>Redis の値には型があります。文字列（string）、末尾や先頭に追加して取り出せるリスト（list）、重複のない集合（set）、要素ごとに score という数値を持ち score の順に並ぶ集合（sorted set、zset）、フィールドと値の組を持つハッシュ（hash）などです。コマンドは型ごとに用意されていて、list には <code>LPUSH</code> や <code>BRPOP</code>、zset には <code>ZADD</code> や <code>ZRANGEBYSCORE</code> を使います。<Ref n={16} /></p>
-          <p>Rails のキャッシュと Sidekiq が実際にどのキーを作るかを確かめました。RedisCacheStore で値を1件書き、Sidekiq 8.1.7 のクライアントでジョブを2件登録してから、キーごとに型・残りの有効期間（TTL）・内部の表現（OBJECT ENCODING）を表示しています。</p>
+          <p>Redis の値には型があります。文字列（string）、両端から追加・取り出しできるリスト（list）、重複のない集合（set）、score の順に並ぶ sorted set（zset）、フィールドと値のハッシュ（hash）などです。コマンドは型ごとにあり、list は <code>LPUSH</code> や <code>BRPOP</code>、zset は <code>ZADD</code> や <code>ZRANGEBYSCORE</code> を使います。<Ref n={16} /></p>
+          <p>Rails のキャッシュと Sidekiq が作るキーを確かめました。RedisCacheStore で値を1件書き、Sidekiq 8.1.7 でジョブを2件登録し、キーごとに型・残り有効期間（TTL）・内部表現（OBJECT ENCODING）を表示します。</p>
           <Code lang="ruby" title="redis_types.rb" code={redisTypesRb} />
           <Code lang="text" title="実行結果" code={redisTypesOut} />
-          <p>キャッシュのキーは <code>namespace</code> に指定した <code>ag106:</code> が先頭に付いた string で、TTL は <code>expires_in</code> の 60 秒です。<code>perform_async</code> はキューの名前を <code>queues</code> という set に加え、ジョブの内容を JSON にして <code>queue:default</code> という list に <code>LPUSH</code> で入れます。Sidekiq のワーカーのプロセスは、この list から <code>BRPOP</code>（要素が来るまで待って取り出すコマンド）でジョブを取り出します。<code>perform_in</code> は、実行する時刻（1970 年からの秒数）を score にして <code>schedule</code> という zset に <code>ZADD</code> で入れます。Sidekiq のスケジューラーが定期的にこの zset を調べ、時刻が来たジョブを queue の list に移します。<Ref n={17} /></p>
+          <p>キャッシュのキーは <code>namespace</code> の <code>ag106:</code> が先頭に付いた string で、TTL は <code>expires_in</code> の 60 秒です。<code>perform_async</code> はキュー名を <code>queues</code> という set に加え、ジョブを JSON にして <code>queue:default</code> の list へ <code>LPUSH</code> します。ワーカーはこの list から <code>BRPOP</code>（要素が来るまで待って取り出す）で取り出します。<code>perform_in</code> は実行時刻（1970 年からの秒数）を score にして <code>schedule</code> の zset へ <code>ZADD</code> し、スケジューラーが時刻の来たジョブを queue の list に移します。<Ref n={17} /></p>
           <Figure n={figure(7)} title="Rails のキャッシュと Sidekiq が Redis に作るキー" caption="redis_types.rb の実行結果と Sidekiq 8.1.7 の client.rb・fetch.rb をもとにした図。">
             <KeysFigure />
           </Figure>
-          <p>Sidekiq のキーはどれも TTL が -1（期限なし）です。キャッシュは期限が切れたら消えてよく、消えても DB から作り直せます。ジョブのキーは処理されるまで残っている必要があり、消えるとジョブを失います。予約したジョブが何百件あっても、<code>schedule</code> は1つのキーです。OBJECT ENCODING の listpack や skiplist は Redis が要素の数や大きさに応じて選ぶ内部の表現で、アプリから見たコマンドの動作は変わりません。</p>
+          <p>Sidekiq のキーはどれも TTL が -1（期限なし）です。キャッシュは消えても DB から作り直せますが、ジョブのキーは処理まで残す必要があり、消えるとジョブを失います。予約が何百件あっても <code>schedule</code> は1つのキーです。OBJECT ENCODING の listpack や skiplist は Redis が要素数や大きさで選ぶ内部表現で、コマンドの動作は変わりません。</p>
         </>
       ),
     },
@@ -868,13 +868,13 @@ const chapter: Chapter = {
       title: "RDB と AOF で残るデータの範囲",
       body: (
         <>
-          <p>Redis のデータはメモリーにあるので、プロセスが止まると、ディスクに保存していない分は消えます。保存の方法は2つあります。RDB はある時点のデータ全体をスナップショットとして1つのファイル（<code>dump.rdb</code>）に書く方法です。<code>save 60 1000</code>（60 秒の間に 1000 個以上のキーが変わったら保存）のような条件か、<code>BGSAVE</code> コマンドで、子プロセスを fork して書きます。AOF は、データを変えるコマンドを受け付けるたびにファイルに追記し、起動時にそれを実行し直してデータを作り直す方法です。AOF の fsync は <code>appendfsync</code> で決め、既定の everysec では1秒に1回です。<Ref n={3} /></p>
+          <p>Redis のデータはメモリーにあり、プロセスが止まると未保存分は消えます。保存方法は2つです。RDB はある時点の全体を <code>dump.rdb</code> に書くスナップショットで、<code>save 60 1000</code>（60秒に1000キー以上変化したら保存）のような条件か <code>BGSAVE</code> で、子プロセスを fork して書きます。AOF は変更コマンドのたびに追記し、起動時に実行し直してデータを作ります。fsync は <code>appendfsync</code> で決まり、既定の everysec では1秒に1回です。<Ref n={3} /></p>
           <p>保存の設定を3通りにした Redis にキーを書き、SIGKILL で強制終了してから起動し直して、残ったキーを調べました。</p>
           <Code lang="bash" title="永続化の設定ごとに強制終了する（手順の要約）" code={persistSh} />
           <Code lang="text" title="実行結果（Redis 8.10.3）" code={persistOut} />
-          <p>保存しない設定では、キーは1つも残りませんでした。RDB では、<code>BGSAVE</code> の後に書いた order:3 が失われ、スナップショットの時点のキーだけが残りました。ドキュメントは、RDB だけの場合は最後のスナップショットから後の数分間のデータを失う前提でいるよう説明しています。AOF では3つとも残りました。ここでは強制終了の前に 1.5 秒待ったので、everysec の fsync が済んでいます。ドキュメントによれば、everysec では障害で最大1秒分の書き込みを失い得ます。Redis 7.0 以降の AOF は、ディレクトリ（<code>appendonlydir</code>）の中の、ベースのファイル、追記のファイル、それらを記録するマニフェストに分かれています。ドキュメントは、PostgreSQL に近い安全性が必要なら RDB と AOF の両方を使うよう勧めています。<Ref n={3} /></p>
-          <p>復旧が必要なデータでは、「ファイルがある」「レプリカがある」「バックアップから戻せる」という状態を分けて考えます。レプリカは元のサーバーへの書き込みを後から受け取るので、切り替えの直前の書き込みがレプリカに届いていないことがあります。バックアップには、削除や誤った更新の前の時点まで戻れることが必要です。どの障害で何を戻すかを決めると、必要な保存方法と、それを確かめる試験を選べます。</p>
-          <p>キャッシュだけを置く Redis なら、永続化しない構成も選べます。注文を MySQL に保存し、Redis のキャッシュは MySQL から作り直せる値だけにしていれば、Redis のデータを失っても注文は残ります。ただし、再起動の直後は多くの要求が同時にキャッシュミスになり、MySQL に問い合わせが集まります。復旧で失うデータの種類と、復旧の直後に MySQL が処理できる量は、別々に見積もります。ジョブのキューを置く Redis では、失ったジョブを作り直せるか、外部への送信などの処理を再試行しても安全かも決めておきます（<ChapterLink n={18} section="idempotency" />）。</p>
+          <p>保存しない設定では1つも残りませんでした。RDB では <code>BGSAVE</code> 後に書いた order:3 が失われ、スナップショット時点のキーだけが残りました。ドキュメントは、RDB だけだと最後のスナップショット後の数分を失う前提だと説明しています。AOF では3つとも残りました。強制終了前に1.5秒待ったので everysec の fsync が済んでいます。everysec では障害で最大1秒分を失い得ます。Redis 7.0 以降の AOF は <code>appendonlydir</code> 内のベース、追記、マニフェストに分かれます。PostgreSQL に近い安全性が必要なら RDB と AOF の両方が勧められています。<Ref n={3} /></p>
+          <p>復旧が必要なデータでは、「ファイルがある」「レプリカがある」「バックアップから戻せる」を分けて考えます。レプリカは書き込みを後から受け取るため、切り替え直前の書き込みが届いていないことがあります。バックアップは削除や誤更新の前まで戻れる必要があります。どの障害で何を戻すかで、保存方法と確認試験を選べます。</p>
+          <p>キャッシュだけの Redis なら永続化しない構成もあります。注文は MySQL に保存し、Redis には MySQL から作り直せる値だけを置けば、Redis を失っても注文は残ります。ただし再起動直後はキャッシュミスが集中し、MySQL への問い合わせが増えます。失うデータの種類と、復旧直後に MySQL が処理できる量は別々に見積もります。ジョブのキューでは、失ったジョブを作り直せるか、外部送信を再試行しても安全かも決めます（<ChapterLink n={18} section="idempotency" />）。</p>
         </>
       ),
     },
@@ -883,7 +883,7 @@ const chapter: Chapter = {
       title: "maxmemory と退避ポリシー",
       body: (
         <>
-          <p>Redis が使うメモリーの上限は <code>maxmemory</code> で決めます。64 ビットの環境の既定は 0 で、上限がありません。上限を設定すると、データを増やすコマンドが来たときに使用量を調べ、上限を超えていれば <code>maxmemory-policy</code>（退避ポリシー）に従って処理します。主なポリシーは次のとおりです。<Ref n={2} /></p>
+          <p>Redis のメモリー上限は <code>maxmemory</code> で決めます。64 ビット環境の既定は 0（上限なし）です。上限を設定すると、データを増やすコマンドのたびに使用量を調べ、超えていれば <code>maxmemory-policy</code>（退避ポリシー）に従います。主なポリシーは次のとおりです。<Ref n={2} /></p>
           <div className="table-wrap">
             <table>
               <caption>主な退避ポリシー（Redis のドキュメントから抜粋）</caption>
@@ -897,14 +897,14 @@ const chapter: Chapter = {
               </tbody>
             </table>
           </div>
-          <p>volatile で始まるポリシーは、TTL を設定したキーがなければ noeviction と同じ動作になります。LRU は正確な順序を持たず、キーをいくつか（<code>maxmemory-samples</code>、既定 5）選んで、その中で最後に使われてから最も長いものを追い出す近似です。ドキュメントは、キャッシュで特に理由がなければ allkeys-lru を勧めています。一方、volatile-lru などは1つの Redis でキャッシュと消えてはいけないキーを扱う場合に役立つが、できれば Redis を2つに分けることを考えるよう書いています。<Ref n={2} /></p>
+          <p>volatile 系は TTL 付きキーがなければ noeviction と同じです。LRU は正確な順序を持たず、<code>maxmemory-samples</code>（既定 5）個のキーから最後の使用が最も古いものを追い出す近似です。ドキュメントは、キャッシュなら理由がなければ allkeys-lru を勧め、volatile-lru はキャッシュと消せないキーを1つで扱う場合に役立つが、できれば2つに分けるよう書いています。<Ref n={2} /></p>
           <h3>予約ジョブとキャッシュを同じ Redis に置いて上限に達する</h3>
-          <p>Sidekiq で公開を予約したジョブを 300 件登録し、その時点の使用量より 2MB だけ多い上限を設定しました。そこに RedisCacheStore で 2KB の値を 2,000 件（約 4MB）書き、最後にもう1件ジョブを予約しました。RedisCacheStore は既定で 1KB を超える値を圧縮するので、メモリーを確実に使うように <code>compress: false</code> を指定しています。キャッシュの値には <code>expires_in</code> で TTL を付けました。</p>
+          <p>公開予約のジョブを300件登録し、その使用量より2MB多い上限を設定しました。RedisCacheStore で2KBの値を2,000件（約4MB）書き、最後にもう1件ジョブを予約します。RedisCacheStore は既定で1KB超を圧縮するため <code>compress: false</code> を指定し、キャッシュには <code>expires_in</code> で TTL を付けました。</p>
           <Code lang="ruby" title="redis_evict.rb（抜粋）" code={evictRb} />
           <Code lang="text" title="実行結果（ポリシーごとに別々に実行）" code={evictOut} />
-          <p>noeviction では、上限を超えた後のキャッシュの書き込み 1,037 件がエラーになりました。RedisCacheStore は Redis のエラーを例外にせず、<code>error_handler</code> に渡して <code>write</code> の戻り値を偽にします（redis_cache_store.rb の <code>failsafe</code>、498〜503行目）。そのため要求の処理は続き、キャッシュに保存されないだけです。一方、Sidekiq の <code>perform_in</code> は <code>RedisClient::OutOfMemoryError</code> を発生させました。アプリの中でジョブを登録する処理は、Redis のメモリーが足りないと例外で失敗します。予約済みの 300 件は残っています。<Ref n={19} /></p>
-          <p>allkeys-lru では、書き込みの失敗はなく、キャッシュのキー 1,045 個が追い出されました。予約ジョブは 300 件から 1 件になりました。残った1件は上限に達した後に予約したジョブです。300 件のジョブは <code>schedule</code> という1つのキーに入っていて、キャッシュを書き始める前から使われていなかったので、最後に使われてから最も長いキーとして、まとめて追い出されました。エラーは出ないので、気づくのはジョブが実行されなかった後です。第6部の演習<a href="#/linux/case49">「予約した公開のジョブが、まとめて消えた」</a>はこの状況を EC2 のサーバーで調べます。</p>
-          <p>volatile-lru では TTL のあるキャッシュのキーだけが追い出され、予約ジョブは 301 件すべて残りました。ただし、キャッシュを <code>expires_in</code> なしで書く箇所があると、そのキーは追い出しの対象にならず、TTL のあるキーを追い出しきった後は noeviction と同じくエラーになります。</p>
+          <p>noeviction では、上限後のキャッシュ書き込み 1,037 件がエラーになりました。RedisCacheStore はエラーを例外にせず <code>error_handler</code> に渡し、<code>write</code> の戻り値を偽にします（redis_cache_store.rb の <code>failsafe</code>、498〜503行目）。要求は続き、キャッシュに保存されないだけです。一方 Sidekiq の <code>perform_in</code> は <code>RedisClient::OutOfMemoryError</code> を発生させ、ジョブ登録は例外で失敗します。予約済みの300件は残っています。<Ref n={19} /></p>
+          <p>allkeys-lru では書き込みの失敗はなく、キャッシュのキー 1,045 個が追い出されました。予約ジョブは300件から1件になり、残った1件は上限後に予約したものです。300件は <code>schedule</code> という1キーにあり、キャッシュ書き込み前から使われていなかったため、最後の使用が最も古いキーとしてまとめて追い出されました。エラーが出ないので、気づくのはジョブが実行されなかった後です。第6部の演習<a href="#/linux/case49">「予約した公開のジョブが、まとめて消えた」</a>はこの状況を EC2 のサーバーで調べます。</p>
+          <p>volatile-lru では TTL 付きのキャッシュだけが追い出され、予約ジョブは301件すべて残りました。ただし <code>expires_in</code> なしのキャッシュがあるとそれは対象外で、TTL 付きを追い出しきった後は noeviction と同じくエラーになります。</p>
           <Figure n={figure(8)} title="退避ポリシーごとに、上限に達した後に残ったもの" caption="redis_evict.rb の実行結果をもとにした図。追い出されるキーは近似の LRU で選ばれるので、実行するたびに件数は少し変わる。">
             <EvictFigure />
           </Figure>
@@ -919,10 +919,10 @@ const chapter: Chapter = {
       title: "キャッシュとジョブのキューを同じ Redis に置く場合",
       body: (
         <>
-          <p>前の節の結果から、キャッシュとジョブのキューでは Redis に求める設定が逆になります。キャッシュは上限に達したら古いキーを追い出して書き込みを続けたいので allkeys-lru が合い、永続化もなくてよい場合が多いです。ジョブのキューはキーを1つも失いたくないので noeviction が合い、再起動で失わないように AOF などで永続化します。1つの Redis では <code>maxmemory-policy</code> を1つしか選べないので、両方を満たせません。</p>
-          <p>同じ Redis に置くと、設定のほかにも共有するものがあります。コマンドを実行するスレッドは1つなので、キャッシュの大きな値の読み書きや遅いコマンドが続くと、Sidekiq のジョブの取り出しも待ちます。メモリーの上限もキャッシュとジョブで分け合います。<code>redis://…/0</code> と <code>/1</code> のように論理 DB の番号を分けても、同じプロセスなので、スレッド、メモリーの上限、ポリシー、障害は分かれません。AWS の ElastiCache を使う場合も、キャッシュ用とキュー用でクラスターを分ければ、それぞれに合ったパラメーターと大きさを選べます。</p>
-          <p>Redis を1つにまとめる場合は、すべてのキャッシュに <code>expires_in</code> を付けて volatile-lru にし、ジョブの最大の量とキャッシュに使える量を足した値よりも <code>maxmemory</code> を十分に大きくし、<code>evicted_keys</code> と使用量を監視します。この方法は運用するサービスを増やさない代わりに、TTL を付け忘れた書き込みや想定外のジョブの増加で上の実験と同じ状況になる、という条件付きの構成です。</p>
-          <p>Redis のデータは MySQL のトランザクションに含まれません。注文を保存するトランザクションの中でジョブを登録すると、トランザクションがロールバックしても Redis のジョブは残り、存在しない注文に対してジョブが動くことがあります。逆に、コミットした後に登録しようとして Redis のエラーで失敗すると、注文はあるのにジョブがない状態になります。登録の時点と失敗したときの扱いは<ChapterLink n={18} section="transaction" />で、DB の中に送る予定を記録しておく方法は<ChapterLink n={53} />で扱っています。</p>
+          <p>キャッシュとジョブのキューでは、Redis に求める設定が逆になります。キャッシュは上限で古いキーを追い出して書き込みを続けたいので allkeys-lru が合い、永続化は不要な場合が多いです。ジョブは1つも失いたくないので noeviction が合い、AOF などで永続化します。1つの Redis では <code>maxmemory-policy</code> を1つしか選べないため、両立できません。</p>
+          <p>同じ Redis に置くと、設定以外も共有します。コマンド実行は1スレッドなので、キャッシュの大きな値や遅いコマンドが続くと Sidekiq の取り出しも待ちます。メモリー上限も分け合います。<code>redis://…/0</code> と <code>/1</code> のように論理 DB を分けても、同じプロセスなのでスレッド、メモリー、ポリシー、障害は分かれません。ElastiCache でもキャッシュ用とキュー用でクラスターを分ければ、それぞれに合った設定と大きさを選べます。</p>
+          <p>1つにまとめるなら、すべてのキャッシュに <code>expires_in</code> を付けて volatile-lru にし、ジョブの最大量とキャッシュ量の合計より <code>maxmemory</code> を十分大きくし、<code>evicted_keys</code> と使用量を監視します。サービスを増やさない代わりに、TTL の付け忘れや想定外のジョブ増加で上の実験と同じ状況になる条件付きの構成です。</p>
+          <p>Redis のデータは MySQL のトランザクションに含まれません。注文保存のトランザクション内でジョブを登録すると、ロールバックしてもジョブは残り、存在しない注文に対して動くことがあります。逆にコミット後に登録して Redis が失敗すると、注文はあるのにジョブがありません。登録の時点と失敗時の扱いは<ChapterLink n={18} section="transaction" />、DB に送る予定を記録する方法は<ChapterLink n={53} />で扱っています。</p>
         </>
       ),
     },
@@ -931,8 +931,8 @@ const chapter: Chapter = {
       title: "キャッシュのミスと DB の混雑を切り分ける",
       body: (
         <>
-          <p>Rails が商品一覧を表示するとき、キャッシュに値がなければ MySQL を読み、組み立てた結果を Redis に保存する構成を考えます。Redis のキーが追い出されたり再起動で消えたりしてキャッシュミスが増えると、MySQL への問い合わせが増えます。SQL の内容が同じでも、同時に実行する数が増えると MySQL の応答は遅くなる場合があります。</p>
-          <p>Redis の <code>INFO stats</code> では、キーを読めた回数（<code>keyspace_hits</code>）、キーがなかった回数（<code>keyspace_misses</code>）、上限のために追い出したキーの数（<code>evicted_keys</code>）を確認できます。ドキュメントは、hits ÷（hits ＋ misses）をキャッシュから返せた割合として使い、割合が想定より低ければ evicted_keys を、それも少なければ期限切れの数（<code>expired_keys</code>）を確かめるよう説明しています。<Ref n={2} /><Ref n={4} /></p>
+          <p>商品一覧でキャッシュになければ MySQL を読み、結果を Redis に保存する構成を考えます。キーが追い出されたり再起動で消えたりしてミスが増えると、MySQL への問い合わせが増えます。同じ SQL でも同時実行数が増えると MySQL の応答は遅くなる場合があります。</p>
+          <p>Redis の <code>INFO stats</code> では、読めた回数（<code>keyspace_hits</code>）、なかった回数（<code>keyspace_misses</code>）、上限で追い出した数（<code>evicted_keys</code>）を確認できます。hits ÷（hits + misses）をキャッシュから返せた割合として見て、低ければ <code>evicted_keys</code>、それも少なければ期限切れ（<code>expired_keys</code>）を確かめます。<Ref n={2} /><Ref n={4} /></p>
           <h3>キャッシュの読み取り前後でカウンターを比べる</h3>
           <p>Docker の使い捨てコンテナ内で、まだ保存していないキーを読みます。そのキーに値を保存してから二度読み直し、コマンド実行前後のカウンターを比べます。</p>
           <Code lang="bash" title="隔離した Redis の INFO stats を二度取得する" code={redisExample} />
@@ -947,9 +947,9 @@ const chapter: Chapter = {
               </tbody>
             </table>
           </div>
-          <p>メモリーの上限でキーを追い出した件数が増えなくても、未登録のキーや期限切れのキーの読み取りはミスになります。Redis のカウンターはサーバー全体の集計なので、Sidekiq などほかの用途の読み取りも含まれます。特定の一覧のキャッシュを調べるときは、Rails 側でキャッシュを読む箇所と結果を記録します（<ChapterLink n={22} section="notifications" />）。</p>
-          <p>本番で一覧の表示の遅れを調べるときは、再起動をまたがない同じ時間帯の差分を取り、一覧へのリクエストの数、キャッシュミスの数、MySQL の側のカウンター（<code>Questions</code> や、前の節の digest の集計で一覧の SQL の実行回数）を比べます。キャッシュミスと一覧の SQL の回数が同じ時間帯に増えていれば、DB の混雑はキャッシュの減少から来ている可能性が高くなります。SQL の回数が変わらずに1回あたりの時間だけが延びているなら、ロックの待ちやバッファープールにないページの読み込みなど、MySQL の中を調べます。</p>
-          <p>MySQL のバッファープールにも、よく読むページが残っています。Redis のキャッシュを失っても、MySQL のページがバッファープールにあれば、ディスクの読み込みは急には増えないことがあります。その場合も、SQL の実行と結果の転送、Rails での組み立ての CPU は増えます。キャッシュを増やす案と SQL を改善する案を比べるときは、それぞれでどの処理が減るのかを、どの負荷を下げたいのかと対応づけて考えます。</p>
+          <p>追い出しが増えなくても、未登録や期限切れのキーの読み取りはミスになります。Redis のカウンターはサーバー全体の集計で、Sidekiq などほかの用途も含みます。特定の一覧を調べるときは Rails 側で読み取りと結果を記録します（<ChapterLink n={22} section="notifications" />）。</p>
+          <p>本番では、再起動をまたがない同じ時間帯の差分で、一覧のリクエスト数、キャッシュミス数、MySQL の <code>Questions</code> や digest の SQL 実行回数を比べます。ミスと SQL 回数が同じ時間帯に増えれば、DB の混雑はキャッシュ減少から来ている可能性が高いです。SQL 回数が変わらず1回の時間だけ延びるなら、ロック待ちやバッファープールにないページの読み込みなど MySQL 内を調べます。</p>
+          <p>MySQL のバッファープールにもよく読むページが残ります。Redis を失ってもページがプールにあればディスク読み込みは急に増えないことがありますが、SQL 実行、結果転送、Rails の組み立ての CPU は増えます。キャッシュ増設と SQL 改善を比べるときは、どちらの負荷を下げるために何が減るか対応づけます。</p>
           <Ref n={4} />
         </>
       ),

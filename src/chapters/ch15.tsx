@@ -394,19 +394,18 @@ const ch15: Chapter = {
       body: (
         <>
           <p>
-            Rails のアプリケーションと MySQL は別々のプログラムです。デモでは、MySQL は Rails とは別のコンテナ（rbdemo-mysql）で動いています。SQL を送るには、まずアプリケーションが MySQL
-            のサーバーにネットワークでつなぎ、ユーザー名とパスワードで認証を受けます。その後は、このつながりを通して SQL を送り、結果を受け取ります。このつながりを<Term en="connection">接続</Term>
-            と呼びます。デモの Rails は mysql2 という gem（MySQL と通信するライブラリ）で接続を作ります。
+            Rails のアプリケーションと MySQL は別々のプログラムです。デモの MySQL は別のコンテナ（rbdemo-mysql）で動いています。SQL を送るには、アプリケーションが MySQL にネットワークでつなぎ、ユーザー名とパスワードで認証を受けます。このつながりを<Term en="connection">接続</Term>
+            と呼び、デモの Rails は mysql2 という gem（MySQL と通信するライブラリ）で作ります。
           </p>
           <p>
-            MySQL は接続ごとに番号を付け、接続ごとに専用のスレッドで認証と SQL の処理を行います
-            <Ref n={9} />。スレッドは、1つのプロセス（実行中のプログラム）の中で同時に進められる処理の流れです（<ChapterLink n={23} section="thread" />
-            ）。デモで、2つのスレッドがそれぞれ接続を借りて待っている間に、メインのスレッドから MySQL の PROCESSLIST（MySQL が受け付けている接続の一覧）を読みました。
-            <code>CONNECTION_ID()</code> は今使っている接続の番号を返す MySQL の関数です。
+            MySQL は接続ごとに番号を付け、専用のスレッドで認証と SQL を処理します
+            <Ref n={9} />。スレッドは1つのプロセス内で同時に進む処理の流れです（<ChapterLink n={23} section="thread" />
+            ）。デモでは2つのスレッドが接続を借りて待つ間に、メインのスレッドから PROCESSLIST（受け付けている接続の一覧）を読みました。
+            <code>CONNECTION_ID()</code> は今の接続の番号を返す関数です。
           </p>
           <p>
-            次のスクリプトは <code>Thread.new</code> で2つのスレッドを作ります。それぞれのスレッドは接続を借りて番号を表示し、借りたまま 1.5 秒待ちます。メインのスレッド（スクリプト自体を実行しているスレッド）は 0.5
-            秒待ってから自分も接続を借りるので、その時点では3つのスレッドが同時に接続を使っています。<code>select_value</code> は、SQL の結果の1行目の1列目の値を返すメソッドです。
+            次のスクリプトは <code>Thread.new</code> で2つのスレッドを作り、それぞれが接続を借りて番号を表示し、1.5 秒待ちます。メインのスレッドは 0.5
+            秒後に自分も接続を借りるので、その時点では3つが同時に使っています。<code>select_value</code> は SQL の結果の1行目1列目の値を返します。
           </p>
           <Code
             lang="ruby"
@@ -442,15 +441,14 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
 `}
           />
           <p>
-            PROCESSLIST の各行は左から接続の番号、接続元のアドレスとポート、データベース、状態、実行中の SQL です。2つのスレッドとメインのスレッドは、それぞれ別の接続（259・260・262）を使っていました。11 は同じコンテナで動いている開発サーバー（Puma）の接続です。COMMAND が Sleep
-            の接続は、つながったまま次の SQL を待っています（図 25-1）。この例では、各スレッドは <code>with_connection</code> のブロックに入るときに接続を借り、抜けるときに返します。すでに接続を持つ場合の動作は「接続プール」の節で扱います。
+            PROCESSLIST の各行は左から接続の番号、接続元のアドレスとポート、データベース、状態、実行中の SQL です。2つのスレッドとメインのスレッドは別の接続（259・260・262）を使い、11 は同じコンテナで動く開発サーバー（Puma）の接続です。COMMAND が Sleep
+            の接続は、つながったまま次の SQL を待っています（図 25-1）。各スレッドは <code>with_connection</code> のブロックに入るときに接続を借り、抜けるときに返します。すでに接続を持つ場合の動作は「接続プール」の節で扱います。
           </p>
           <p>
             本番で SQL の応答が返ってこないときも、この一覧の COMMAND と実行中の SQL の列を見れば、どの接続が何を実行しているかを確かめられます。
           </p>
           <p>
-            接続を作るには時間がかかります。mysql2 で、接続を作って <code>SELECT 1</code> を送ってから閉じる処理と、作っておいた接続で <code>SELECT 1</code> を送る処理を、200
-            回ずつ実行して比べました。
+            接続の作成には時間がかかります。mysql2 で、接続の作成から <code>SELECT 1</code> までと、作成済み接続の <code>SELECT 1</code> を200回ずつ比べました。
           </p>
           <Code
             lang="text"
@@ -461,7 +459,7 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
 `}
           />
           <p>
-            このデモでは、新たに接続してから SQL を1つ送ると、作っておいた接続で送る場合の約15倍の時間がかかりました。Rails は接続を残しておき、次の SQL を送るときに再利用します。この仕組みが接続プールです。
+            このデモでは、新たに接続して SQL を1つ送ると、作成済みの接続の約15倍かかりました。Rails は接続を残して次の SQL で再利用します。これが接続プールです。
           </p>
           <p>
             接続には、その接続だけの状態があります。トランザクション（複数の変更をまとめて確定し、まとめて取り消す仕組み。<ChapterLink n={38} section="transaction" />
@@ -508,39 +506,22 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
             <code>within_new_transaction</code> で新しいトランザクションを始めます。ブロックの中で <code>ActiveRecord::Rollback</code> が投げられると、ここで捕捉され、呼び出し元には伝わりません
             <Ref n={1} />。引用の行とは次のように対応します。
           </p>
-          <ul>
-            <li>
-              <code>current_transaction</code> は、その接続で今開いているトランザクションのうち、一番内側のものを返します。何も開いていないときは、<code>joinable?</code> が false を返す NullTransaction
-              というオブジェクトを返します。そのため、最初の transaction は else の側に進みます。
-            </li>
-            <li>
-              <code>joinable?</code> は、そのトランザクションに参加できるかを返します。通常の transaction で始めたものは true です。トランザクションが開いていて <code>requires_new</code> を渡していなければ if
-              の側に進み、<code>yield</code> でブロックを実行するだけで終わります。BEGIN も COMMIT も ROLLBACK も送りません。「参加する」とは、この動作のことです。
-            </li>
-            <li>
-              最後の <code>rescue ActiveRecord::Rollback</code> は <code>def</code> に直接付いているので、メソッド全体が対象です。if の側と else の側のどちらのブロックで例外が投げられても、ここで捕捉します。rescue
-              の中にはコメントしか無いので、例外はここで消えます。
-            </li>
-          </ul>
+          <p>
+            <code>current_transaction</code> は、その接続で今開いている一番内側のトランザクションを返します。何も開いていないときは <code>joinable?</code> が false を返す NullTransaction を返すため、最初の transaction は else の側に進みます。<code>joinable?</code> は参加できるかを返し、通常の transaction で始めたものは true です。開いていて <code>requires_new</code> を渡していなければ if の側に進み、<code>yield</code> でブロックを実行するだけで、BEGIN も COMMIT も ROLLBACK も送りません。これが「参加する」動作です。
+            最後の <code>rescue ActiveRecord::Rollback</code> は <code>def</code> に付いているのでメソッド全体が対象で、どちらの側のブロックの例外もここで捕捉されます。rescue の中にはコメントしか無いので、例外はここで消えます。
+          </p>
           <p>
             else の側の <code>within_new_transaction</code>（transaction.rb）は、次の順に進みます。
           </p>
-          <ol>
-            <li>
-              <code>begin_transaction</code> で、新しいトランザクションを始めます（下の引用）。
-            </li>
-            <li>ブロックを実行します。</li>
-            <li>
-              ブロックから例外が出たら、<code>rollback_transaction</code> でそのトランザクションを取り消し、同じ例外をもう一度投げます。例外が出なければ <code>commit_transaction</code>{' '}
-              で確定します。一番外側のトランザクションなら、送る SQL は ROLLBACK と COMMIT です。
-            </li>
-          </ol>
+          <p>
+            <code>begin_transaction</code> で新しいトランザクションを始めてブロックを実行し、例外が出たら <code>rollback_transaction</code> で取り消して同じ例外を投げ直します。例外が無ければ <code>commit_transaction</code> で確定します。一番外側なら、送る SQL は ROLLBACK と COMMIT です。
+          </p>
           <p>
             取り消しの SQL を送るのは、else の側を通ったときだけです。if の側で参加したブロックの中で <code>ActiveRecord::Rollback</code>{' '}
             を投げると、取り消しの SQL は送られず、例外だけが消えます。この違いは「入れ子のトランザクション」の節で実行して確かめます。
           </p>
           <p>
-            次の図は、上の引用の分岐を上から順にたどれるように並べたものです。中央の条件で左の if の側と右の else の側に分かれます。どちらの側でも、ブロックから出た例外は一番下の rescue に届きます。
+            上の分岐と例外の行き先を図にすると次のようになります。
           </p>
           <Figure
             title="transaction の分岐と例外の行き先"
@@ -549,8 +530,8 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
             <TransactionBranchFigure />
           </Figure>
           <p>
-            新しい範囲を作るとき、接続ごとの <code>TransactionManager</code> は開いているトランザクションを配列の末尾に追加します。終わったときは末尾から取り出します。このように最後に入れた要素から取り出す配列の使い方をスタックと呼びます。
-            最初の <code>begin_transaction</code> では <code>RealTransaction</code> を、すでに外側の範囲が開いている場合は <code>SavepointTransaction</code> を追加します。後者の <code>SAVEPOINT</code> は、トランザクションの途中に戻れる位置を記録する SQL です。
+            接続ごとの <code>TransactionManager</code> は、開いているトランザクションを配列の末尾に追加し、終わると末尾から取り出します。この使い方をスタックと呼びます。
+            最初の <code>begin_transaction</code> では <code>RealTransaction</code>、外側が開いていれば <code>SavepointTransaction</code> を追加します。<code>SAVEPOINT</code> はトランザクションの途中に戻れる位置を記録する SQL です。
           </p>
           <Code
             lang="ruby"
@@ -593,33 +574,21 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
       end
 `}
           />
-          <ul>
-            <li>
-              <code>@connection.lock.synchronize do … end</code> は、ブロックを同時に1つのスレッドだけが実行するようにします。1つの接続のスタックを、複数のスレッドが同時に書き換えないためです。
-            </li>
-            <li>
-              <code>@stack</code> は、開いているトランザクションを順に入れた配列です。空なら RealTransaction を、そうでなければ SavepointTransaction を作ります。SavepointTransaction の2番目の引数{' '}
-              <code>{'"active_record_#{@stack.size}"'}</code> は SAVEPOINT の名前で、すでに1つ積まれていれば active_record_1 になります。
-            </li>
-            <li>
-              <code>materialize!</code> は、BEGIN（SavepointTransaction では SAVEPOINT）を MySQL へ送るメソッドです。<code>materialized?</code> は、送った後かどうかを返します。mysql2 の接続では{' '}
-              <code>unless</code> の中の if の側に進み、<code>@has_unmaterialized_transactions = true</code> で「まだ送っていないトランザクションがある」と記録するだけで、何も送りません。
-            </li>
-            <li>
-              最後に <code>@stack.push</code> でスタックに積みます。<code>isolation</code>・<code>joinable</code>・<code>run_commit_callbacks</code> は、作るオブジェクトにそのまま渡している値です。
-            </li>
-          </ul>
           <p>
-            トランザクションのオブジェクトを作っても、すぐには BEGIN を送りません（<code>materialize!</code> を遅らせる）。最初の SQL を送るときに、まだ送っていない BEGIN や SAVEPOINT
-            を先に送ります
-            <Ref n={2} />。デモで中身の無い <code>ActiveRecord::Base.transaction {'{ }'}</code> を実行すると、SQL は1つも送られませんでした。<ChapterLink n={14} />で、BEGIN が INSERT
-            の直前に送られていたのはこのためです。
+            <code>@connection.lock.synchronize</code> は、1つの接続のスタックを複数のスレッドが同時に書き換えないよう、ブロックを1つずつ実行します。<code>@stack</code> は開いているトランザクションの配列で、空なら RealTransaction、そうでなければ SavepointTransaction を作ります。2番目の引数 <code>{'"active_record_#{@stack.size}"'}</code> は SAVEPOINT の名前で、1つ積まれていれば active_record_1 です。
+            <code>materialize!</code> は BEGIN（SavepointTransaction では SAVEPOINT）を送るメソッドで、<code>materialized?</code> は送った後かを返します。mysql2 の接続では <code>unless</code> の if の側に進み、<code>@has_unmaterialized_transactions = true</code> で「まだ送っていない」と記録するだけで、何も送りません。最後に <code>@stack.push</code> で積みます。
           </p>
           <p>
-            この仕組みで、DB を使わずに終わるブロックは <code>BEGIN</code> と <code>COMMIT</code> の送信を省けます。たとえばブロックの先頭で Ruby だけの計算をすると、その間は MySQL でトランザクションがまだ始まりません。ログで <code>BEGIN</code> を探すときは、最初に送った SQL の直前を見ます。
+            トランザクションを作ってもすぐには BEGIN を送らず、最初の SQL のときに BEGIN や SAVEPOINT
+            を送ります
+            <Ref n={2} />。デモで中身の無い <code>transaction {'{ }'}</code> を実行すると SQL は1つも送られず、<ChapterLink n={14} />で BEGIN が INSERT
+            の直前に送られていたのもこのためです。
           </p>
           <p>
-            図 25-2 は、左が接続のスタック、右上が <code>requires_new: true</code> を付けた入れ子、右下が付けない入れ子です。破線の矢印は、内側の transaction の SQL がスタックのどのトランザクションで実行されるかを指しています。
+            DB を使わずに終わるブロックは <code>BEGIN</code> と <code>COMMIT</code> を省けます。Ruby だけの計算の間はトランザクションがまだ始まらず、ログで <code>BEGIN</code> を探すときは最初の SQL の直前を見ます。
+          </p>
+          <p>
+            図 25-2 は、接続のスタックと、<code>requires_new</code> の有無による入れ子の違いを表しています。
           </p>
           <Figure n="25-2" title="トランザクションのスタック" caption="Rails 8.1.4.1 の transaction.rb・database_statements.rb を読んでまとめた模式図。">
             <StackFigure />
@@ -632,7 +601,7 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
       title: '入れ子のトランザクション',
       body: (
         <>
-          <p>次の実験では、外側で記事1の閲覧数を変え、内側で記事2の閲覧数を変えた後、内側で <code>ActiveRecord::Rollback</code> を発生させます。2回目にだけ <code>requires_new: true</code> を指定します。記事2が最後に何件になったかと、<code>ROLLBACK TO SAVEPOINT</code> が出たかを比べます。</p>
+          <p>次の実験では、外側で記事1、内側で記事2の閲覧数を変えた後、内側で <code>ActiveRecord::Rollback</code> を発生させます。2回目だけ <code>requires_new: true</code> を指定し、記事2の値と <code>ROLLBACK TO SAVEPOINT</code> の有無を比べます。</p>
           <Code
             lang="text"
             code={`
@@ -663,8 +632,8 @@ end
           />
           <p>
             <code>requires_new</code> を付けない内側の transaction は外側に参加しているだけなので、内側の <code>ActiveRecord::Rollback</code>{' '}
-            は内側で捕捉され、何も取り消されずに外側が COMMIT しました。内側だけを取り消したい場合は <code>requires_new: true</code> を付け、SAVEPOINT を使います。
-            <code>ActiveRecord::Rollback</code> 以外の例外が外側のブロックからも出ると、外側のトランザクション全体がロールバックされます
+            はそこで捕捉され、何も取り消されずに外側が COMMIT しました。内側だけを取り消すには <code>requires_new: true</code> で SAVEPOINT を使います。
+            <code>ActiveRecord::Rollback</code> 以外の例外が外側からも出ると、外側のトランザクション全体がロールバックされます
             <Ref n={1} />。
           </p>
         </>
@@ -676,16 +645,16 @@ end
       body: (
         <>
           <p>
-            Rails では <code>transaction(isolation: :read_committed)</code> のように、トランザクションごとに分離レベルを指定できます。指定すると、RealTransaction の <code>materialize!</code>{' '}
+            Rails では <code>transaction(isolation: :read_committed)</code> のように、トランザクションごとに分離レベルを指定できます。指定すると RealTransaction の <code>materialize!</code>{' '}
             が <code>begin_isolated_db_transaction</code> を呼び、BEGIN の前に <code>SET TRANSACTION ISOLATION LEVEL</code> を送ります
-            <Ref n={2} />。この SQL は、次に始めるトランザクションの分離レベルを決めます（<ChapterLink n={38} section="isolation" />
+            <Ref n={2} />。この SQL は次に始めるトランザクションの分離レベルを決めます（<ChapterLink n={38} section="isolation" />
             ）。
           </p>
           <p>
             分離レベルは、入れ子のトランザクション（SAVEPOINT）や、すでに開いているトランザクションに参加するときには指定できません
-            <Ref n={2} />。「トランザクションの開始と終了」の節で見た database_statements.rb は、参加するときに今のトランザクションと違う分離レベルが指定されていると{' '}
-            <code>TransactionIsolationError</code> を投げます。参加するときは新しいトランザクションを始めないので、SET TRANSACTION を送る時点がありません。SAVEPOINT
-            も外側のトランザクションの途中に設ける位置なので、内側の範囲だけを別の分離レベルにはできません。MySQL でも、SET TRANSACTION はトランザクションの途中では実行できません。
+            <Ref n={2} />。「トランザクションの開始と終了」の節で見た database_statements.rb は、参加時に今のトランザクションと違う分離レベルが指定されていると{' '}
+            <code>TransactionIsolationError</code> を投げます。参加時は新しいトランザクションを始めないので SET TRANSACTION を送る時点がなく、SAVEPOINT
+            も外側の途中に設ける位置なので、内側だけを別の分離レベルにはできません。MySQL でも SET TRANSACTION はトランザクションの途中では実行できません。
           </p>
         </>
       ),
@@ -752,8 +721,8 @@ a2.update!(title: "B さんの変更")
 `}
           />
           <p>
-            フォームを開いてから保存するまでの間に他の人が更新した場合を検出できます。フォームに <code>lock_version</code> を隠し項目（画面には表示せずに、フォームと一緒に送る値）として入れて送り返すと、画面を開いた時点の値で比べられます。
-            <code>StaleObjectError</code> を rescue して、最新の内容を読み直すよう利用者に伝えるのが一般的です。
+            フォームを開いてから保存するまでの間に他の人が更新した場合を検出できます。<code>lock_version</code> を隠し項目（画面に表示せずフォームと一緒に送る値）として送り返すと、画面を開いた時点の値で比べられます。
+            <code>StaleObjectError</code> を rescue し、最新の内容を読み直すよう利用者に伝えるのが一般的です。
           </p>
         </>
       ),
@@ -764,8 +733,8 @@ a2.update!(title: "B さんの変更")
       body: (
         <>
           <p>
-            <Term en="pessimistic locking">悲観的ロック</Term>は、読む時点で行をロックし、他のトランザクションの更新を待たせる方法です。<code>Article.lock.find(5)</code> は{' '}
-            <code>SELECT ... FOR UPDATE</code> を実行します。MySQL のマニュアルによると、FOR UPDATE はその行に UPDATE と同じロックを掛け、ロックはトランザクションの COMMIT
+            <Term en="pessimistic locking">悲観的ロック</Term>は、読む時点で行をロックして他の更新を待たせます。<code>Article.lock.find(5)</code> は{' '}
+            <code>SELECT ... FOR UPDATE</code> を実行します。MySQL のマニュアルによると、この行に UPDATE と同じロックを掛け、ロックは COMMIT
             かロールバックで解放されます
             <Ref n={4} />。
           </p>
@@ -790,7 +759,7 @@ a2.update!(title: "B さんの変更")
           />
           <p>
             <code>with_lock</code> はトランザクションを開始し、<code>lock!</code> で <code>reload(lock: true)</code>、つまり FOR UPDATE 付きで読み直してからブロックを実行します（同じファイルの
-            69〜88 行目）。読み直すので、ブロックの中では最新の値を使えます。保存していない変更があるレコードで <code>lock!</code> を呼ぶと例外になります
+            69〜88 行目）。読み直すのでブロックの中では最新の値を使えます。保存していない変更があるレコードで <code>lock!</code> を呼ぶと例外になります
             <Ref n={5} />。
           </p>
           <p>
@@ -821,7 +790,7 @@ Article.where(id: 6..8).lock("FOR UPDATE SKIP LOCKED").pluck(:id)
         <>
           <p>
             このデモの InnoDB では <code>FOR UPDATE</code> や <code>UPDATE</code> が、探す途中で調べた索引の項目にもロックを掛けます。索引が使えず表全体を調べると、条件に合わない行の更新まで待たされることがあります<Ref n={6} />。
-            次の実験では、接続 T1 が記事を <code>FOR UPDATE</code> で確かめている間に、接続 T2 が条件に合わない別の記事を更新します。T2 がすぐに更新できるかを、索引のない題名と索引のある著者番号で比べます。
+            次の実験では、T1 が <code>FOR UPDATE</code> で確かめる間に T2 が別の記事を更新し、索引のない title と索引のある author_id で待ち時間を比べます。
           </p>
           <Code
             lang="text"
@@ -842,8 +811,8 @@ Article.where(id: 6..8).lock("FOR UPDATE SKIP LOCKED").pluck(:id)
             <LockRangeFigure />
           </Figure>
           <p>
-            一致したのは1件なのに、索引が無いために全行がロックされ、無関係な行の UPDATE が待たされました。悲観的ロックや、条件付きの <code>update_all</code>・<code>delete_all</code>{' '}
-            を使う問い合わせは、EXPLAIN で索引が使われることを確かめておきます（<ChapterLink n={37} section="explain-rails" />
+            一致したのは1件なのに、索引が無いために全行がロックされ、無関係な行の UPDATE が待たされました。悲観的ロックや条件付きの <code>update_all</code>・<code>delete_all</code>{' '}
+            は、EXPLAIN で索引が使われることを確かめておきます（<ChapterLink n={37} section="explain-rails" />
             ）。
           </p>
         </>
@@ -868,8 +837,8 @@ default: &default
 `}
           />
           <p>
-            <code>max_connections</code> は、1つのプールで開く接続の上限です。接続を借りるときに空きが無ければ <code>checkout_timeout</code>（既定 5 秒）まで待ち、それでも得られなければ{' '}
-            <code>ActiveRecord::ConnectionTimeoutError</code> になります。使われていない接続は <code>idle_timeout</code>（既定 300 秒）を過ぎると閉じられます
+            <code>max_connections</code> は1つのプールの接続上限です。空きが無ければ <code>checkout_timeout</code>（既定 5 秒）まで待ち、得られなければ{' '}
+            <code>ActiveRecord::ConnectionTimeoutError</code> になります。使われていない接続は <code>idle_timeout</code>（既定 300 秒）で閉じられます
             <Ref n={7} />。デモでは <code>max_connections=2&amp;checkout_timeout=1</code> を DATABASE_URL に付け、3つのスレッドから同時に接続を借りて 2 秒の SELECT を実行しました。
           </p>
           <Code
@@ -885,8 +854,8 @@ pool.stat => {size: 2, connections: 2, busy: 2, dead: 0, idle: 0, waiting: 1, ch
 `}
           />
           <p>
-            <code>pool.stat</code> を読むと、開いた2本がどちらも使用中（<code>busy: 2</code>）で、空きは 0、待っているスレッドが1つ（<code>waiting: 1</code>）です。
-            待っていた T3 は開始から 1.10 秒の時点で例外になりました。最初の返却は 2.02 秒です。T3 は接続を借りられず、自分の SELECT を MySQL に送るところまで進めませんでした。
+            <code>pool.stat</code> では、開いた2本が使用中（<code>busy: 2</code>）で空きは 0、待っているスレッドが1つ（<code>waiting: 1</code>）です。
+            待っていた T3 は開始から 1.10 秒で例外になりましたが、最初の返却は 2.02 秒でした。T3 は接続を借りられず、SELECT を MySQL に送れませんでした。
           </p>
           <Figure n="25-4" title="スレッドと接続プール" caption="上の実行結果を図にしたもの。">
             <PoolFigure />
@@ -927,16 +896,16 @@ pool.stat => {size: 2, connections: 2, busy: 2, dead: 0, idle: 0, waiting: 1, ch
 `}
           />
           <p>
-            <code>lease.connection</code> には、実行中のスレッドやファイバーが借りた接続が入ります。<code>with_connection</code> の <code>if lease.connection</code> は、すでに借りている接続をそのままブロックに渡す経路です。
-            空なら <code>else</code> で新たに借り、通常はブロックを抜けるときに <code>release_connection</code> で返します。<code>ensure</code> に書いてあるので、ブロックで例外が起きても返却処理を通ります。
+            <code>lease.connection</code> には、実行中のスレッドやファイバーが借りた接続が入ります。<code>with_connection</code> の <code>if lease.connection</code> は、すでに借りている接続をそのまま渡す経路です。
+            空なら <code>else</code> で新たに借り、通常はブロックを抜けるときに <code>release_connection</code> で返します。<code>ensure</code> にあるので、例外でも返却されます。
           </p>
           <p>
-            <code>lease_connection</code> は <code>sticky</code> を真にして、ブロックをまたいで使うために接続を保持します。通常のリクエストでトランザクションを終えていれば、借りたままの接続は<ChapterLink n={8} />の Executor が終了処理で返します。
-            Rails 7.2 以降は <code>ActiveRecord::Base.connection</code> の代わりに、この2つのどちらかを使うよう案内されています。<Ref n={7} />
+            <code>lease_connection</code> は <code>sticky</code> を真にして、ブロックをまたいで接続を保持します。通常のリクエストでトランザクションを終えていれば、借りたままの接続は<ChapterLink n={8} />の Executor が終了処理で返します。
+            Rails 7.2 以降は <code>ActiveRecord::Base.connection</code> の代わりに、この2つのどちらかを使います。<Ref n={7} />
           </p>
           <p>
-            次の図は、1つのスレッドが接続を持っている区間を、借り方ごとに緑の帯で示したものです。上から、まだ接続を借りていないときの <code>with_connection</code>、<code>lease_connection</code>、すでに接続を借りているときの{' '}
-            <code>with_connection</code> の順に並べています。帯の右端が接続を返す時点で、3段目の帯はブロックを抜けた後も続きます。
+            次の図は、接続を持っている区間を借り方ごとに示しています。上から未借用時の <code>with_connection</code>、<code>lease_connection</code>、借用済みの{' '}
+            <code>with_connection</code> で、3段目はブロックを抜けた後も続きます。
           </p>
           <Figure
             title="借り方ごとの接続を持つ区間"
@@ -964,15 +933,12 @@ pool.stat => {size: 2, connections: 2, busy: 2, dead: 0, idle: 0, waiting: 1, ch
       title: 'まとめ',
       body: (
         <ul>
-          <li>アプリケーションは MySQL に接続してから SQL を送ります。MySQL は接続ごとに専用のスレッドで処理し、接続を作るには SQL を1つ送るより長い時間がかかるので、Rails は接続を使い回します。</li>
-          <li>トランザクションは接続ごとの TransactionManager がスタックで管理し、BEGIN や SAVEPOINT は最初の SQL を送るときまで遅らせます。</li>
-          <li>requires_new なしの内側の transaction は外側に参加するだけで、内側の ActiveRecord::Rollback では何も取り消されません。</li>
-          <li>分離レベルを指定すると、Rails は BEGIN の前に SET TRANSACTION ISOLATION LEVEL を送ります。入れ子のトランザクションや、開いているトランザクションに参加するときには指定できません。</li>
+          <li>アプリケーションは MySQL に接続してから SQL を送ります。MySQL は接続ごとに専用スレッドで処理し、接続の作成は SQL より時間がかかるので、Rails は接続を使い回します。</li>
+          <li>トランザクションは接続ごとの TransactionManager がスタックで管理し、BEGIN や SAVEPOINT は最初の SQL を送るときまで遅らせます。requires_new なしの内側の transaction は外側に参加するだけで、内側の ActiveRecord::Rollback では何も取り消されません。</li>
+          <li>分離レベルを指定すると BEGIN の前に SET TRANSACTION ISOLATION LEVEL を送りますが、入れ子や参加のときには指定できません。</li>
           <li>楽観的ロックは lock_version を WHERE に入れて衝突を StaleObjectError で検出し、悲観的ロックは FOR UPDATE で他のトランザクションを待たせます。with_lock は FOR UPDATE で読み直してからブロックを実行します。</li>
-          <li>ロックは走査した索引のレコードに掛かるので、索引が無いと無関係な行の更新まで待たされます。</li>
-          <li>接続プールに空きが無いスレッドは、SQL を送る前に checkout_timeout まで待ちます。各プロセスが同時に使う接続数と、MySQL 側の上限を合わせて見積もります。</li>
-          <li>BEGIN・COMMIT・ROLLBACK の動作、更新の消失、行のロックの待ち、分離レベルごとの読み取りの違い、ロック待ちのタイムアウトとデッドロックは、<ChapterLink n={38} />で扱いました。</li>
-          <li>DBの列や索引を変更するときのロックとデプロイの順序は、<ChapterLink n={27} />で扱います。</li>
+          <li>ロックは走査した索引のレコードに掛かるので、索引が無いと無関係な行の更新まで待たされます。接続プールに空きが無いスレッドは、SQL を送る前に checkout_timeout まで待ちます。各プロセスが同時に使う接続数と MySQL 側の上限を合わせて見積もります。</li>
+          <li>BEGIN・COMMIT・ROLLBACK の動作、更新の消失、行のロックの待ち、分離レベルの違い、ロック待ちのタイムアウトとデッドロックは<ChapterLink n={38} />、列や索引の変更とデプロイの順序は<ChapterLink n={27} />で扱いました。</li>
         </ul>
       ),
     },

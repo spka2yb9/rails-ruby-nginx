@@ -522,8 +522,8 @@ const ch13: Chapter = {
       body: (
         <>
           <p>
-            ブログの記事にはコメントが付きます。1件の記事に付くコメントは、0件のこともあれば何十件のこともあります。デモでは、コメントを comments テーブルに1件1行で保存し、各行に「どの記事のコメントか」を記録しています。テーブルを分けて、別のテーブルの行を外部キーで指す理由は{' '}
-            <ChapterLink n={36} section="why-join" /> で、主キーと外部キーとは何かは <ChapterLink n={35} section="database" /> で扱いました。デモの MySQL で、記事3件と、それらに付いたコメントを読みました。
+            ブログの記事にはコメントが付きます。1件の記事に付くコメントは0件のことも何十件のこともあります。デモではコメントを comments テーブルに1件1行で保存し、各行にどの記事のコメントかを記録しています。テーブルを分けて外部キーで行を指す理由は{' '}
+            <ChapterLink n={36} section="why-join" />、主キーと外部キーは <ChapterLink n={35} section="database" /> で扱いました。デモの MySQL で記事3件とコメントを読みました。
           </p>
           <Code
             lang="text"
@@ -554,7 +554,7 @@ SELECT id, article_id, body FROM comments WHERE article_id IN (5, 6, 7);
             が comments の外部キーです。1件の記事に複数のコメントが対応する1対多の関係では、外部キーを「多」の側（comments）に置きます（図 23-1）。
           </p>
           <p>
-            外部キーの列は整数の列なので、そのままでは存在しない記事の id も入ってしまいます。それを防ぐのが<Term en="foreign key constraint">外部キー制約</Term>です。制約は、行を追加・変更・削除するときに MySQL が確かめる条件で、条件に合わない変更は拒否されます。デモの comments テーブルには「article_id は articles の id のどれかを指す」という制約があり、存在しない記事（id が 999999）を指すコメントの INSERT は拒否されました
+            外部キーの列は整数なので、そのままでは存在しない記事の id も入ります。これを防ぐのが<Term en="foreign key constraint">外部キー制約</Term>で、行の追加・変更・削除のときに MySQL が確かめ、条件に合わない変更を拒否します。デモの comments には「article_id は articles の id を指す」制約があり、存在しない記事（id 999999）を指す INSERT は拒否されました
             <Ref n={11} />。
           </p>
           <Code
@@ -571,9 +571,9 @@ ERROR 1452 (23000) at line 1: Cannot add or update a child row: a foreign key co
 `}
           />
           <p>
-            CONSTRAINT の行が外部キー制約で、KEY の行は article_id の索引です。索引は、列の値から行をすばやく探すために MySQL が作るデータで、<code>WHERE article_id = 5</code>{' '}
+            CONSTRAINT の行が外部キー制約、KEY の行は article_id の索引です。索引は列の値から行をすばやく探すデータで、<code>WHERE article_id = 5</code>{' '}
             のように外部キーで探すときに使われます（<ChapterLink n={37} section="what-is-index" />
-            ）。fk_rails_3bf61a60d3 や index_comments_on_article_id は、Rails のマイグレーション（テーブルの構造を変える Ruby のファイル）で制約と索引を作ったときに付いた名前です。
+            ）。fk_rails_3bf61a60d3 と index_comments_on_article_id は、マイグレーションで制約と索引を作ったときの名前です。
           </p>
           <Figure n="23-1" title="外部キーでつないだ2つのテーブル" caption="デモの MySQL で読んだ articles と comments の行をもとにした図。">
             <TablesFigure />
@@ -592,10 +592,10 @@ ERROR 1452 (23000) at line 1: Cannot add or update a child row: a foreign key co
             <Ref n={12} />。INNER JOIN と LEFT OUTER JOIN の違いと、1対多の関係をつなぐと「1」の側の行が相手の数だけ増えることは、<ChapterLink n={36} section="join" /> で扱いました。
           </p>
           <p>
-            JOIN の SQL を自分で書くと、ON に「comments の article_id が articles の id と等しい」という条件を毎回書くことになります。Rails では、2つのモデルがつながっていることを、モデルのクラスに一度だけ宣言しておけます。このモデルどうしのつながりを<Term en="association">関連</Term>と呼び、<code>has_many</code> や <code>belongs_to</code> などのメソッドで宣言します。
+            JOIN の SQL を自分で書くと、ON に「comments の article_id が articles の id と等しい」と毎回書くことになります。Rails では2つのモデルがつながっていることをモデルのクラスに一度だけ宣言できます。このつながりを<Term en="association">関連</Term>と呼び、<code>has_many</code> や <code>belongs_to</code> などで宣言します。
           </p>
           <p>
-            デモの Article には <code>has_many :comments</code>（記事は複数のコメントを持つ）、Comment には <code>belongs_to :article</code>（コメントは1件の記事に属する）が書かれています。<code>joins</code> に関連の名前を渡すと、Rails はその関連の宣言から JOIN の SQL を作ります。<code>joins(:comments)</code> で記事とコメントをつなぎ、<code>pluck</code>（指定した列の値だけを配列で返すメソッド）で2つの id を取り出しました
+            デモの Article には <code>has_many :comments</code>（記事は複数のコメントを持つ）、Comment には <code>belongs_to :article</code>（コメントは1件の記事に属する）があります。<code>joins</code> に関連の名前を渡すと、Rails は宣言から JOIN の SQL を作ります。<code>joins(:comments)</code> で記事とコメントをつなぎ、<code>pluck</code>（指定した列の値だけを配列で返す）で2つの id を取り出しました
             <Ref n={13} />。
           </p>
           <Code
@@ -609,8 +609,7 @@ Article.joins(:comments).where(id: [5, 6, 7]).pluck("articles.id", "comments.id"
 `}
           />
           <p>
-            コードには ON の条件を書いていませんが、SQL には <code>ON `comments`.`article_id` = `articles`.`id`</code> が入りました。外部キーの列名 article_id は、Rails
-            が名前の規約から決めています。<code>has_many :comments</code> の場合は、宣言したモデルの名前 Article に _id を付けた article_id です。記事5はコメントの数だけ3回現れ、コメントの無い記事7は結果に出ません。相手の無い行も残す LEFT OUTER JOIN は <code>left_outer_joins(:comments)</code>{' '}
+            コードには ON の条件を書いていませんが、SQL には <code>ON `comments`.`article_id` = `articles`.`id`</code> が入りました。外部キーの article_id は名前の規約で決まり、<code>has_many :comments</code> なら Article に _id を付けた名前です。記事5はコメントの数だけ3回現れ、コメントの無い記事7は結果に出ません。相手の無い行も残す LEFT OUTER JOIN は <code>left_outer_joins(:comments)</code>{' '}
             で作り、ON の条件は同じです。
           </p>
 
@@ -623,13 +622,12 @@ Article.joins(:comments).where(id: [5, 6, 7]).pluck("articles.id", "comments.id"
       body: (
         <>
           <p>
-            この節では著者と記事を例にします。著者と記事も、1人の著者が複数の記事を書く1対多の関係です。デモの articles テーブルでは、記事側の <code>author_id</code> が著者の id を保存する<Term en="foreign key">外部キー</Term>です。
+            この節では著者と記事を例にします。1人の著者が複数の記事を書く1対多で、記事側の <code>author_id</code> が著者の id を保存する<Term en="foreign key">外部キー</Term>です。
             MySQL の外部キー制約も付け、存在しない著者の id を入れられないようにしています。
           </p>
           <p>
-            <code>has_many</code> や <code>belongs_to</code> は、テーブルにすでにある列を Ruby から使うための宣言で、列や制約は作りません。author_id の列と外部キー制約は、マイグレーション（テーブルの構造を変える Ruby のファイル）で作ります。
-            マイグレーションを実行すると、Rails はその時点のテーブルの構造を db/schema.rb に書き出します。
-            次の抜粋では、<code>create_table</code> がテーブルと列を、<code>t.index</code> が索引を、<code>add_foreign_key</code> が外部キー制約を表します。
+            <code>has_many</code> や <code>belongs_to</code> は、テーブルにある列を Ruby から使う宣言で、列や制約は作りません。author_id の列と外部キー制約はマイグレーション（テーブルの構造を変える Ruby のファイル）で作り、実行すると Rails はその時点の構造を db/schema.rb に書き出します。
+            次の抜粋では <code>create_table</code> がテーブルと列、<code>t.index</code> が索引、<code>add_foreign_key</code> が外部キー制約を表します。
           </p>
           <Code
             lang="ruby"
@@ -652,10 +650,10 @@ add_foreign_key "articles", "authors"
 `}
           />
           <p>
-            モデルには、外部キーを持つ側に <code>belongs_to</code> を、相手の側に <code>has_many</code> を書きます。<code>belongs_to :author</code> は「自分の <code>author_id</code>{' '}
-            と同じ id を持つ authors の行」を、<code>has_many :articles</code> は「<code>author_id</code> が自分の id と同じ articles の行」を相手にします。外部キーの列名は関連の名前から決まり、
+            モデルには、外部キーを持つ側に <code>belongs_to</code>、相手の側に <code>has_many</code> を書きます。<code>belongs_to :author</code> は「自分の <code>author_id</code>{' '}
+            と同じ id の authors の行」、<code>has_many :articles</code> は「<code>author_id</code> が自分の id と同じ articles の行」を相手にします。外部キーの列名は関連名から決まり、
             <code>belongs_to :author</code> なら <code>author_id</code> です
-            <Ref n={10} />。どちらの宣言も、関連の名前と同じ名前のメソッドを定義します。<code>has_many :articles</code> を書くと <code>author.articles</code> を、<code>belongs_to :author</code> を書くと <code>article.author</code> を呼べるようになります。
+            <Ref n={10} />。どちらも関連名と同じメソッドを定義し、<code>author.articles</code> や <code>article.author</code> を呼べます。
           </p>
           <Code
             lang="ruby"
@@ -700,8 +698,8 @@ author.articles.where(title: "関連の例").to_a.size   # => 1
 `}
           />
           <p>
-            <code>author.articles.create!</code> は、<code>author_id</code> に著者の id を入れて INSERT しました。INSERT の前後の BEGIN と COMMIT は、複数の変更をまとめて確定するための SQL で、Rails は保存の SQL を送るときに一緒に送ります（<ChapterLink n={38} section="transaction" />）。<code>author.articles</code> には、<code>where</code>{' '}
-            のように条件を続けられ、<code>count</code> は件数だけを数える SQL になります。逆向きの <code>x.author</code> は、<code>x</code> の <code>author_id</code> を使って authors
+            <code>author.articles.create!</code> は <code>author_id</code> に著者の id を入れて INSERT しました。BEGIN と COMMIT は複数の変更をまとめて確定する SQL で、Rails は保存時に一緒に送ります（<ChapterLink n={38} section="transaction" />）。<code>author.articles</code> には <code>where</code>{' '}
+            のように条件を続けられ、<code>count</code> は件数だけを数える SQL になります。<code>x.author</code> は <code>x</code> の <code>author_id</code> で authors
             から1件を読みます。
           </p>
           <Code
@@ -717,15 +715,15 @@ n.author_id     # => 23
 `}
           />
           <p>
-            <code>build</code> は、<code>author_id</code> を入れたオブジェクトを作るだけで、保存はしません。<code>create!</code> と <code>build</code> の関係は、
-            <ChapterLink n={11} section="crud" />で見た <code>create!</code> と <code>new</code> の関係と同じです。<code>belongs_to</code> の側からは、<code>author:</code>{' '}
-            に相手のオブジェクトを渡すと <code>author_id</code> が設定されます。
+            <code>build</code> は <code>author_id</code> を入れたオブジェクトを作るだけで保存しません。<code>create!</code> と <code>build</code> の関係は、
+            <ChapterLink n={11} section="crud" />の <code>create!</code> と <code>new</code> と同じです。<code>belongs_to</code> 側では <code>author:</code>{' '}
+            に相手を渡すと <code>author_id</code> が設定されます。
           </p>
           <h3>belongs_to の存在の検証</h3>
           <p>
-            <code>belongs_to</code> は、既定で相手のレコードが存在することを検証します
-            <Ref n={10} />。検証（バリデーション）は、保存する前に Rails が値を確かめる処理で、条件に合わなければ保存しません（<ChapterLink n={14} section="validation-basics" />）。デモの Comment は <code>belongs_to :article</code> なので、記事を指定しないと保存できません。
-            次のコードの <code>valid?</code> は、保存せずに検証だけを実行して結果を返すメソッドで、失敗の理由は <code>errors</code> に入ります。
+            <code>belongs_to</code> は既定で相手のレコードの存在を検証します
+            <Ref n={10} />。検証（バリデーション）は保存前に Rails が値を確かめる処理で、条件に合わなければ保存しません（<ChapterLink n={14} section="validation-basics" />）。デモの Comment は <code>belongs_to :article</code> なので、記事を指定しないと保存できません。
+            <code>valid?</code> は保存せずに検証だけを行い、失敗の理由は <code>errors</code> に入ります。
           </p>
           <Code
             lang="ruby"
@@ -754,7 +752,7 @@ author.destroy
 `}
           />
           <p>
-            記事が author_id で著者を指しているので、MySQL の外部キー制約が DELETE を拒否し、ActiveRecord::InvalidForeignKey という例外になりました。ROLLBACK は BEGIN の後の変更をすべて取り消す SQL で、著者も記事も残っています。外部キー制約が無いデータベースでは、この DELETE
+            記事が author_id で著者を指しているため、MySQL の外部キー制約が DELETE を拒否し、ActiveRecord::InvalidForeignKey になりました。ROLLBACK は BEGIN の後の変更をすべて取り消す SQL で、著者も記事も残っています。外部キー制約が無ければこの DELETE
             は成功し、存在しない著者を指す記事が残ります。著者と一緒に記事も削除するなら、<code>has_many</code> に <code>dependent: :destroy</code> を指定します。
           </p>
           <Code
@@ -774,17 +772,17 @@ author.destroy
 `}
           />
           <p>
-            <code>dependent: :destroy</code> は、著者を削除する前に記事を読み込み、1件ずつ <code>destroy</code> します（記事ごとに ActiveStorage の添付を調べる SELECT もありましたが、省略しています。ActiveStorage は画像などのファイルをレコードに添付する Rails の機能です）。1件ずつ <code>destroy</code> するので、記事のコールバック（保存や削除の前後に Rails が呼ぶメソッド。<ChapterLink n={14} section="callback-basics" />）も実行されます。その代わり、記事の数だけ SQL
-            が増えます。ほかに、コールバックを実行せずに1つの DELETE で消す <code>:delete_all</code>、外部キーを NULL にする <code>:nullify</code>、記事が残っていれば例外を投げて削除しない{' '}
+            <code>dependent: :destroy</code> は、著者を削除する前に記事を読み込み、1件ずつ <code>destroy</code> します（ActiveStorage の添付を調べる SELECT は省略。ActiveStorage は画像などのファイルをレコードに添付する機能です）。1件ずつ <code>destroy</code> するので記事のコールバック（保存や削除の前後に呼ぶメソッド。<ChapterLink n={14} section="callback-basics" />）も実行されますが、記事の数だけ SQL
+            が増えます。ほかに、コールバックを実行せず1つの DELETE で消す <code>:delete_all</code>、外部キーを NULL にする <code>:nullify</code>、子が残っていれば例外を投げる{' '}
             <code>:restrict_with_exception</code> などがあります
-            <Ref n={10} />。子のレコードを親と一緒に消してよいか、残すべきかで選びます。
+            <Ref n={10} />。子を親と一緒に消してよいかで選びます。
           </p>
           <p>
-            記事とタグのような多対多のつながりは、中間のテーブル（taggings）を通す <code>has_many :through</code> で表します（
+            記事とタグのような多対多は、中間テーブル（taggings）を通す <code>has_many :through</code> で表します（
             <ChapterLink n={13} section="through">
               この章の後の節
             </ChapterLink>
-            ）。次の節からは、<code>has_many</code> や <code>belongs_to</code> が定義したメソッドが、どのオブジェクトを使い、いつ SQL を実行しているかを見ていきます。
+            ）。次は、これらのメソッドが使うオブジェクトと SQL の実行時点を見ます。
           </p>
         </>
       ),
@@ -795,53 +793,18 @@ author.destroy
       body: (
         <>
           <p>
-            この節に出てくるクラス名は、アプリケーションのコードには書きませんが、調査のときに目に入ります。コンソールで <code>article.comments.class</code> を調べると CollectionProxy
-            を含む名前が返り、関連の読み込み中に例外が起きると、バックトレース（例外が起きるまでに呼ばれたメソッドの一覧）に <code>associations/association.rb</code>{' '}
-            の行が並びます。関連の定義を表すオブジェクトを<Term en="reflection">リフレクション</Term>、レコードごとの読み込みの状態を表すオブジェクトを Association と呼びます。この2つに、has_many の <code>a.comments</code> が返す CollectionProxy を加えた3種類が、関連に関わるオブジェクトです（表の a は記事のレコードです）。
+            この節のクラス名はアプリのコードには書かず、調査のとき目にします。コンソールで <code>article.comments.class</code> を調べると CollectionProxy
+            を含む名前が返り、関連の読み込み中の例外ではバックトレース（例外が起きるまでに呼ばれたメソッドの一覧）に <code>associations/association.rb</code>{' '}
+            の行が並びます。関連の定義を表す<Term en="reflection">リフレクション</Term>、レコードごとの読み込み状態を表す Association、has_many の <code>a.comments</code> が返す CollectionProxy の3種類が関わります（a は記事のレコード）。
           </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">オブジェクト</th>
-                  <th scope="col">持っている情報</th>
-                  <th scope="col">作られる数</th>
-                  <th scope="col">取り出し方</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">リフレクション（HasManyReflection など）</th>
-                  <td>関連の定義。関連の名前、相手のモデル、外部キーの列名</td>
-                  <td>モデルのクラスに、関連1つにつき1つ</td>
-                  <td>
-                    <code>Article.reflect_on_association(:comments)</code>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Association（HasManyAssociation など）</th>
-                  <td>1件のレコードの関連の状態。持ち主のレコード、読み込んだ相手、読み込み済みかどうか</td>
-                  <td>レコード1件に、関連1つにつき1つ。初めて使うときに作る</td>
-                  <td>
-                    <code>a.association(:comments)</code>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">CollectionProxy</th>
-                  <td>has_many の <code>a.comments</code> が返すオブジェクト。<code>where</code> などを続けられ、相手の読み込みは Association に任せる</td>
-                  <td>Association 1つにつき1つ</td>
-                  <td>
-                    <code>a.comments</code>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
           <p>
-            <code>has_many :comments</code> は、クラスにリフレクションを登録し、<code>comments</code>{' '}
-            などのメソッドを、Rails が Article 用に作ったモジュール Article::GeneratedAssociationMethods に定義します。このモジュールは Article に include
-            されているので、<code>a.comments</code> のように呼べます（<ChapterLink n={5} section="generated-methods" />）。生成された <code>comments</code> は <code>association(:comments).reader</code>{' '}
-            を呼びます。<code>association</code> は、関連の名前を受け取って Association のオブジェクトを返すメソッドです。次のソースで、Association がいつ作られ、どこに保存されるかを確かめます。
+            リフレクションは関連の定義（関連名、相手のモデル、外部キーの列名）を持ち、モデルのクラスに関連1つにつき1つ作られます。Association は1件のレコードの関連の状態（持ち主、読み込んだ相手、読み込み済みかどうか）を持ち、レコード1件につき1つ、初めて使うときに作られます。CollectionProxy は <code>a.comments</code> が返すオブジェクトで、<code>where</code> などを続けられ、相手の読み込みは Association に任せます。
+          </p>
+          <p>
+            <code>has_many :comments</code> はクラスにリフレクションを登録し、<code>comments</code>{' '}
+            などのメソッドを Article 用の Article::GeneratedAssociationMethods に定義します。このモジュールは Article に include
+            されるので <code>a.comments</code> と呼べます（<ChapterLink n={5} section="generated-methods" />）。<code>comments</code> は <code>association(:comments).reader</code>{' '}
+            を呼び、<code>association</code> は関連名から Association を返します。次のソースで、いつ作られ、どこに保存されるかを見ます。
           </p>
           <Code
             lang="ruby"
@@ -863,27 +826,15 @@ author.destroy
     end
 `}
           />
-          <ul>
-            <li>
-              2行目の <code>association_instance_get(name)</code> は、レコードのインスタンス変数 <code>@association_cache</code>（関連の名前をキーにしたハッシュ）から、作成済みの Association
-              を取り出します。まだ作っていなければ nil を返します。
-            </li>
-            <li>
-              nil のときだけ <code>if</code> の中へ進みます。<code>self.class._reflect_on_association(name)</code> は、クラスに登録されたリフレクションを名前で探します。
-              <code>unless reflection = …</code> は、探した結果を変数 reflection に代入し、結果が nil なら中の行を実行する書き方です。宣言していない関連の名前を渡すと、ここで AssociationNotFoundError になります。
-            </li>
-            <li>
-              <code>reflection.association_class</code> は、関連の種類に対応するクラスを返します。has_many なら HasManyAssociation です。<code>.new(self, reflection)</code>{' '}
-              で持ち主のレコード（self）とリフレクションを渡して Association を作り、<code>association_instance_set</code> で <code>@association_cache</code> に保存します。
-            </li>
-          </ul>
           <p>
-            同じレコードで2回目に呼ぶと、2行目で保存済みのオブジェクトが返るので、<code>if</code> の中は実行されません。
+            2行目の <code>association_instance_get(name)</code> は <code>@association_cache</code>（関連名をキーにしたハッシュ）から作成済みの Association を取り出し、無ければ nil を返します。nil のときだけ <code>if</code> の中へ進み、<code>self.class._reflect_on_association(name)</code> でクラスに登録されたリフレクションを名前で探します（<code>unless reflection = …</code> は結果を変数に入れ、nil なら中の行を実行する書き方です）。宣言していない関連名なら AssociationNotFoundError になります。<code>reflection.association_class</code> は関連の種類に対応するクラス（has_many なら HasManyAssociation）を返し、<code>.new(self, reflection)</code>{' '}
+            で持ち主のレコードとリフレクションを渡して Association を作り、<code>association_instance_set</code> で <code>@association_cache</code> に保存します。
           </p>
+          <p>同じレコードで2回目に呼ぶと、保存済みのオブジェクトが返るので <code>if</code> の中は実行されません。</p>
           <p>
             Association は、持ち主のレコード（owner）、リフレクション、読み込んだ相手（target）、読み込み済みかどうかを持ちます
-            <Ref n={1} />。<code>@association_cache</code> はレコードのインスタンス変数なので、<code>Article.find(1)</code> を2回呼んで得た2つのオブジェクトは、同じ記事でも別々の Association
-            を持ちます。片方で comments を読み込んでも、もう片方は未読み込みのままです。デモのアプリケーションで、3種類のオブジェクトのクラスを確かめました。
+            <Ref n={1} />。<code>@association_cache</code> はレコードごとのインスタンス変数なので、<code>Article.find(1)</code> を2回呼んで得た2つのオブジェクトは、同じ記事でも別々の Association
+            を持ちます。片方で comments を読み込んでも、もう片方は未読み込みのままです。デモで3種類のオブジェクトのクラスを確かめました。
           </p>
           <Code
             lang="ruby"
@@ -899,35 +850,28 @@ a.comments.to_sql  # => "SELECT \`comments\`.* FROM \`comments\` WHERE \`comment
 `}
           />
           <p>
-            1〜3行目の <code>reflect_on_association</code> は、クラスに登録されたリフレクションを返します。リフレクションのクラスは関連の種類ごとに違い、<code>through:</code> を付けた tags は
-            ThroughReflection です。5行目の <code>a.association(:comments)</code> は、上で読んだメソッドが作った HasManyAssociation を返します。6行目の{' '}
-            <code>Comment::ActiveRecord_Associations_CollectionProxy</code> は、Rails が Comment モデル用に作った CollectionProxy のサブクラスです。
+            1〜3行目の <code>reflect_on_association</code> は、クラスに登録されたリフレクションを返します。クラスは関連の種類ごとに違い、<code>through:</code> を付けた tags は
+            ThroughReflection です。5行目の <code>a.association(:comments)</code> は上のメソッドが作った HasManyAssociation、6行目は Comment 用に作られた CollectionProxy のサブクラスです。
           </p>
           <p>
             <code>a.comments</code> が返す CollectionProxy は Relation のサブクラスです（<code>collection_proxy.rb</code> の 31 行目）。そのため <code>a.comments.where(...)</code>{' '}
-            のように条件を続けられ、この時点ではまだ SQL を実行しません。belongs_to の <code>a.author</code> は、未読み込みなら <code>reload</code> で読み込んでから相手のレコードを返します（
+            と条件を続けられ、この時点では SQL を実行しません。belongs_to の <code>a.author</code> は、未読み込みなら <code>reload</code> で読み込んでから相手を返します（
             <code>singular_association.rb</code> の 7〜15 行目）。
           </p>
           <Figure n="23-3" title="関連を表すオブジェクト" caption="上の実行結果と associations.rb・association.rb を読んでまとめた模式図。">
             <ObjectsFigure />
           </Figure>
           <p>
-            図 23-3 の左上がクラスに登録されたリフレクション、左下がレコードの <code>@association_cache</code>、中央が Association、右が <code>a.comments</code> と <code>a.author</code>{' '}
-            の返すものです。Association が持つ「読み込み済みかどうか」は、コードを書くときに次の違いとして現れます。
+            図 23-3 の左上がリフレクション、左下が <code>@association_cache</code>、中央が Association、右が <code>a.comments</code> と <code>a.author</code>{' '}
+            の返すものです。読み込み済みかどうかは次の違いになります。
           </p>
-          <ul>
-            <li>
-              <code>a.comments.each</code> を同じレコードで2回呼んでも、SELECT は1回です。1回目に読み込んだレコードを target に保存し、2回目はそれを使います。
-            </li>
-            <li>
-              <code>a.comments.where(...)</code> や <code>a.comments.order(...)</code> は新しい Relation を作るので、target を使わず、呼ぶたびに SELECT を実行します。
-            </li>
-            <li>
-              読み込み済みの <code>a.comments</code> は、その後に別の処理がコメントを追加しても、読み込んだ時点の内容のままです。読み直すときは <code>a.comments.reload</code> を呼びます。
-            </li>
-          </ul>
           <p>
-            target が未読み込みのときに相手を読み込むメソッドが、Association の <code>find_target</code> です。次のソースで、SQL を実行する前に何を判定し、読み込んだレコードに何を設定するかを確かめます。
+            同じレコードで <code>a.comments.each</code> を2回呼んでも SELECT は1回で、1回目の結果を target に保存して2回目に使います。
+            <code>where(...)</code> や <code>order(...)</code> は新しい Relation を作るため target を使わず、呼ぶたびに SELECT を実行します。
+            読み込み済みの <code>a.comments</code> は、後にコメントが追加されても読み込んだ時点の内容のままで、読み直すには <code>reload</code> を呼びます。
+          </p>
+          <p>
+            未読み込みの相手を読み込むのが Association の <code>find_target</code> です。次のソースで、SQL の前に何を判定し、読み込んだレコードに何を設定するかを見ます。
           </p>
           <Code
             lang="ruby"
@@ -967,36 +911,22 @@ a.comments.to_sql  # => "SELECT \`comments\`.* FROM \`comments\` WHERE \`comment
             上から順に読むと次のとおりです
             <Ref n={1} />。
           </p>
-          <ul>
-            <li>
-              先頭の <code>violates_strict_loading?</code> は、遅延読み込み（<code>a.author</code> のように関連を参照した時点で相手を読み込むこと）を禁止する設定に違反していないかの判定です（
-              <ChapterLink n={13} section="strict-loading">
-                strict_loading の節
-              </ChapterLink>
-              ）。違反していれば、SQL を実行する前に例外を投げます。
-            </li>
-            <li>
-              <code>scope</code> は、この関連の相手を読む Relation です。上の実行例の <code>a.comments.to_sql</code> が返した、<code>WHERE `comments`.`article_id` = 1</code> の付いた SELECT に当たります。
-            </li>
-            <li>
-              <code>skip_statement_cache?(scope)</code> は、<code>has_many :comments, -&gt; {'{ order(:id) }'}</code> のように関連に条件や並び順を付けた場合などに真になります。このときは{' '}
-              <code>scope.to_a</code> で、ふつうの Relation と同じ手順で SQL を作って実行します。<code>async</code> は <code>load_async</code>（SQL の結果を待たずに次の処理へ進むためのメソッド）から呼ぶときの引数で、通常は false です。
-            </li>
-            <li>
-              それ以外の場合は、<code>reflection.association_scope_cache</code> が、値の部分を差し替えられる SQL の文（ステートメントキャッシュ）を関連ごとに1回だけ作って保存します。<code>find</code> が使うものと同じ仕組みです（<ChapterLink n={12} section="finders" />
-              ）。<code>binds</code> は差し替える値で、comments なら持ち主の記事の id、author なら記事の author_id です。
-            </li>
-            <li>
-              <code>sc.execute(binds, c, …) do |record| … end</code> は SQL を実行し、結果の行から作ったレコードを1件ずつブロックに渡します。<code>c</code> は <code>klass.with_connection</code>{' '}
-              がブロックに渡す、データベースとの接続です。ブロックの中の <code>set_inverse_instance(record)</code> は、読み込んだコメントの article に持ち主の記事を入れます（
-              <ChapterLink n={13} section="counter-inverse">
-                inverse_of の節
-              </ChapterLink>
-              ）。<code>set_strict_loading(record)</code> は、持ち主の strict_loading の設定を、読み込んだレコードに引き継ぎます。
-            </li>
-          </ul>
           <p>
-            次の図はこの節で読んだ <code>association</code>、<code>reader</code>、<code>find_target</code> を、<code>a.author</code> を呼んだときに動く順に並べたものです。左の列を上から下へたどり、判定の結果が分かれると右の箱へ進みます。
+            先頭の <code>violates_strict_loading?</code> は、遅延読み込みを禁止する設定への違反を判定し、違反していれば SQL の前に例外を投げます（
+            <ChapterLink n={13} section="strict-loading">
+              strict_loading の節
+            </ChapterLink>
+            ）。<code>scope</code> はこの関連の相手を読む Relation で、上の <code>a.comments.to_sql</code> が返した <code>WHERE `comments`.`article_id` = 1</code> の付いた SELECT に当たります。
+          </p>
+          <p>
+            <code>skip_statement_cache?(scope)</code> は、<code>has_many :comments, -&gt; {'{ order(:id) }'}</code> のように関連に条件や並び順を付けた場合に真になり、<code>scope.to_a</code> で通常の Relation と同じ手順で SQL を作って実行します（<code>async</code> は <code>load_async</code> から呼ぶときの引数で通常は false）。それ以外では、<code>reflection.association_scope_cache</code> が値を差し替えられる SQL の文（ステートメントキャッシュ）を関連ごとに1回だけ作り、<code>binds</code>（comments なら記事の id、author なら記事の author_id）を当てはめて実行します。<code>sc.execute</code> は結果の行から作ったレコードを1件ずつブロックに渡します（<code>c</code> は <code>with_connection</code> が渡す接続です）。<code>set_inverse_instance</code> で逆向きの関連（
+            <ChapterLink n={13} section="counter-inverse">
+              inverse_of の節
+            </ChapterLink>
+            ）を、<code>set_strict_loading</code> で strict_loading の設定を入れます。
+          </p>
+          <p>
+            次の図は、この節の <code>association</code>、<code>reader</code>、<code>find_target</code> を <code>a.author</code> を呼んだ順に並べたものです。左を上から下へたどり、判定が分かれると右の箱へ進みます。
           </p>
           <Figure
             title="a.author を呼んでから著者を返すまで"
@@ -1005,7 +935,7 @@ a.comments.to_sql  # => "SELECT \`comments\`.* FROM \`comments\` WHERE \`comment
             <AuthorReaderFlowFigure />
           </Figure>
           <p>
-            関連の読み込みで例外が起きたとき、バックトレースに <code>find_target</code> の行があれば、先読みしていない関連をその場で読み込んだ所で起きたと分かります。
+            関連の読み込みで例外が起きたとき、バックトレースに <code>find_target</code> の行があれば、先読みしていない関連をその場で読んだ所で起きたと分かります。
           </p>
         </>
       ),
@@ -1040,56 +970,27 @@ end
 `}
           />
           <p>
-            <code>has_many</code> の <code>author.articles</code> が複数のレコードを返すのに対し、<code>has_one</code> の <code>author.author_profile</code> は1件のレコードか nil を返します。
-            <code>has_one</code> と書いても、author_id が同じ行を2つ INSERT することは防げません。マイグレーションの <code>t.references :author</code> は author_id の列を作る書き方で、<code>foreign_key: true</code> で外部キー制約も作ります。<code>index: {'{ unique: true }'}</code>{' '}
-            が author_id に一意索引を作るので、2件目の保存をデータベースが拒否します。
+            <code>has_many</code> の <code>author.articles</code> は複数、<code>has_one</code> の <code>author.author_profile</code> は1件か nil を返します。
+            <code>has_one</code> と書いても author_id が同じ行を2つ INSERT することは防げません。<code>t.references :author</code> は author_id の列を作り、<code>foreign_key: true</code> で外部キー制約も作ります。<code>index: {'{ unique: true }'}</code>{' '}
+            が一意索引を作るので、2件目の保存をデータベースが拒否します。
           </p>
           <p>
-            多対多の関係（記事とタグのように、どちらの側からも相手が複数ある関係）は、記事とタグの組を1件1行で記録する中間のテーブルで表します（<ChapterLink n={13} section="through">has_many :through の節</ChapterLink>）。宣言の書き方は2つあります。<code>has_and_belongs_to_many</code> は、中間のテーブルを使うが、中間のテーブルに対応するモデルを用意しない宣言です。中間のテーブル自体はマイグレーションで作ります。中間の行に列やメソッドを足す必要がない場合に選べます。中間の行にタグを付けた日時などの列を持たせたり、検証やメソッドを書いたりする場合は、中間のモデルを用意する <code>has_many :through</code> を使います。<Ref n={10} />
+            多対多（記事とタグのように、どちらからも相手が複数ある関係）は、組を1件1行で記録する中間テーブルで表します（<ChapterLink n={13} section="through">has_many :through の節</ChapterLink>）。<code>has_and_belongs_to_many</code> は中間テーブルを使いますが、対応するモデルを用意しません。中間テーブルはマイグレーションで作り、中間の行に列やメソッドが不要な場合に選びます。タグを付けた日時などの列や、検証・メソッドを持たせる場合は、中間モデルを用意する <code>has_many :through</code> を使います。<Ref n={10} />
           </p>
           <p>
             親を削除するときに子をどうするかは、「関連の基本的な使い方」の節で <code>dependent: :destroy</code> を例に見ました。選択肢ごとに、設計のときに確かめることを並べます。
           </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col"><code>has_many</code> の <code>dependent:</code></th>
-                  <th scope="col">親の削除時</th>
-                  <th scope="col">設計で確かめること</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row"><code>:destroy</code></th>
-                  <td>子ごとに <code>destroy</code> を呼ぶ</td>
-                  <td>子のコールバックや孫の削除も必要か</td>
-                </tr>
-                <tr>
-                  <th scope="row"><code>:delete_all</code></th>
-                  <td>子をまとめて削除する</td>
-                  <td>子のコールバックを実行しなくてよいか。孫のテーブルの外部キー制約で失敗しないか</td>
-                </tr>
-                <tr>
-                  <th scope="row"><code>:nullify</code></th>
-                  <td>子を残し、外部キーを <code>NULL</code> にする</td>
-                  <td>DB が <code>NULL</code> を許可するか</td>
-                </tr>
-                <tr>
-                  <th scope="row"><code>:restrict_with_error</code></th>
-                  <td>子があれば親にエラーを付けて削除を中止する</td>
-                  <td>利用者に残っている理由を示せるか</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
           <p>
-            どれを選ぶかは、子が親なしで意味を持つかで決まります。記事とコメントのように、親を消したら子も不要になる関連では <code>:destroy</code> や <code>:delete_all</code> を選びます。記事と著者のように、著者を消しても記事は残したい関連では <code>:nullify</code> や <code>:restrict_with_error</code> を選びます。
-            <code>dependent</code> は親を削除するときの子の扱いを決める指定なので、親の側（<code>has_many</code> や <code>has_one</code> を書く側）に書きます。
+            主な指定は、子ごとに <code>destroy</code> を呼ぶ <code>:destroy</code>、子をまとめて削除する <code>:delete_all</code>、子を残して外部キーを <code>NULL</code> にする <code>:nullify</code>、子があれば親にエラーを付けて削除を中止する <code>:restrict_with_error</code> です。
+            選ぶときは、子のコールバックや孫の削除が必要か、子のコールバックを実行しなくてよいか、孫のテーブルの外部キー制約で失敗しないか、DB が <code>NULL</code> を許可するか、利用者に残っている理由を示せるかを確かめます。
           </p>
           <p>
-            <code>dependent: :destroy</code> は Rails のコールバックとして動くので、<code>author.destroy</code> を呼んだときだけ働きます。<code>Author.where(...).delete_all</code> や、MySQL に直接送った DELETE
-            では働きません。これに対して、DB の <code>ON DELETE CASCADE</code> は外部キー制約に付ける指定で、親の行が削除されると、MySQL がその行を指す子の行も削除します。マイグレーションでは{' '}
+            子が親なしで意味を持つかで選びます。親を消したら子も不要なら <code>:destroy</code> や <code>:delete_all</code>、記事を残すなら <code>:nullify</code> や <code>:restrict_with_error</code> です。
+            <code>dependent</code> は親側に書きます。
+          </p>
+          <p>
+            <code>dependent: :destroy</code> はコールバックとして動くため、<code>author.destroy</code> を呼んだときだけ働き、<code>Author.where(...).delete_all</code> や MySQL に直接送った DELETE
+            では働きません。DB の <code>ON DELETE CASCADE</code> は外部キー制約に付ける指定で、親の行が削除されると MySQL が子の行も削除します。マイグレーションでは{' '}
             <code>add_foreign_key :articles, :authors, on_delete: :cascade</code> と書きます。
           </p>
           <ul>
@@ -1108,8 +1009,8 @@ end
       body: (
         <>
           <p>
-            1件の記事には複数のタグが付き、1つのタグは複数の記事に付きます。1つの列には id を1つしか入れられないので、この多対多の関係は articles と tags のどちらに外部キーを置いても表せません。そこで中間のテーブル
-            taggings を作り、「どの記事にどのタグが付いているか」を1件1行で保存します。taggings の行は、article_id と tag_id の2つの外部キーを持ちます。
+            1件の記事に複数のタグが付き、1つのタグも複数の記事に付きます。1つの列には id を1つしか入れられないので、articles と tags のどちらに外部キーを置いても表せません。そこで中間テーブル
+            taggings を作り、どの記事にどのタグが付くかを1件1行で保存します。taggings は article_id と tag_id の2つの外部キーを持ちます。
           </p>
           <Code
             lang="ruby"
@@ -1146,9 +1047,9 @@ a.tags.to_a
 `}
           />
           <p>
-            SQL は1回です。FROM は相手の tags で、<code>INNER JOIN `taggings` ON `tags`.`id` = `taggings`.`tag_id`</code> が、タグと、そのタグを指す taggings の行をつなぎます。
-            <code>WHERE `taggings`.`article_id` = 1</code> が、記事1の taggings だけに絞ります。SELECT するのは <code>`tags`.*</code> なので、返るのは Tag のレコードです。記事にタグを付ける{' '}
-            <code>a.tags &lt;&lt; tag</code> は、taggings に行を1つ INSERT します。
+            SQL は1回です。FROM は tags で、<code>INNER JOIN `taggings` ON `tags`.`id` = `taggings`.`tag_id`</code> がタグと taggings の行をつなぎ、
+            <code>WHERE `taggings`.`article_id` = 1</code> が記事1の taggings だけに絞ります。SELECT するのは <code>`tags`.*</code> なので返るのは Tag のレコードです。
+            <code>a.tags &lt;&lt; tag</code> は taggings に行を1つ INSERT します。
           </p>
           <p>
             through の関連を preload すると（preload は関連をまとめて先に読み込む方法で、
@@ -1159,7 +1060,7 @@ a.tags.to_a
           </p>
           <p>
             デモの taggings テーブルには、<code>(article_id, tag_id)</code>{' '}
-            の2列を組にした一意の複合索引があります。一意なので、同じ記事に同じタグを付ける行を2つ保存することはできません。この索引は article_id を先頭の列にしているので、<code>WHERE taggings.article_id = ?</code> の検索にも使えます（<ChapterLink n={37} section="composite-index" />）。
+            の2列を組にした一意の複合索引があります。一意なので、同じ記事に同じタグを付ける行は2つ保存できません。この索引は article_id が先頭なので、<code>WHERE taggings.article_id = ?</code> の検索にも使えます（<ChapterLink n={37} section="composite-index" />）。
           </p>
         </>
       ),
@@ -1208,8 +1109,8 @@ end
 `}
           />
           <p>
-            <code>belongs_to :reactable, polymorphic: true</code> は、相手のモデルを1つに決めず、reactable_type と reactable_id の2つの列で相手を決める宣言です。相手の側の{' '}
-            <code>has_many :reactions, as: :reactable</code> の <code>as:</code> には、その <code>belongs_to</code> の名前を書きます。読むときの条件は次のようになります。
+            <code>belongs_to :reactable, polymorphic: true</code> は、相手を1つに決めず reactable_type と reactable_id で決める宣言です。相手側の{' '}
+            <code>has_many :reactions, as: :reactable</code> の <code>as:</code> には、その <code>belongs_to</code> の名前を書きます。読むときの条件は次のとおりです。
           </p>
           <ul>
             <li>
@@ -1228,7 +1129,7 @@ end
           </p>
           <ul>
             <li>
-              外部キー制約は「この列は articles の id を指す」のように相手のテーブルを1つに決めて書きます。reactable_id が指すテーブルは行ごとに違うので、外部キー制約を付けられず、存在しない記事の id を reactable_id に入れても MySQL は拒否しません。存在しない行を指す値を DB で確実に拒否したい場合は、記事用とコメント用に別の中間テーブルを作り、それぞれに外部キー制約を付ける方法を検討します。
+              外部キー制約は相手のテーブルを1つに決めて書くため、行ごとに指すテーブルが変わる reactable_id には付けられません。存在しない記事の id を入れても MySQL は拒否しません。DB で確実に拒否するには、記事用とコメント用に別の中間テーブルを作り、それぞれに外部キー制約を付けます。
             </li>
             <li>
               reactable_type にはクラス名が保存されているので、Article を別の名前に変えるときは、保存済みの行の値も新しい名前に更新する必要があります。
@@ -1256,24 +1157,24 @@ end
             このように、関連の相手を参照した時点で読み込むことを<Term en="lazy loading">遅延読み込み</Term>と呼びます。
           </p>
           <p>
-            遅延読み込みなら、関連を参照しない画面で余分な SQL を送らずに済みます。一方、一覧のループの中で参照すると、記事ごとに SQL が実行されます。
-            記事ごとに著者が異なり、ほかに再利用できる結果も無いなら、3件の記事で次のような問い合わせが起きます。
+            遅延読み込みなら、関連を参照しない画面では余分な SQL を送りません。一方、一覧のループで参照すると記事ごとに SQL が実行されます。
+            著者が異なり再利用できる結果も無ければ、3件で次の問い合わせが起きます。
           </p>
           <Code lang="text" title="記事3件の著者を別々に取得する場合" code={`1回目: 一覧の記事3件を取得
 2回目: 1件目の記事の著者を取得
 3回目: 2件目の記事の著者を取得
 4回目: 3件目の記事の著者を取得`} />
           <p>
-            一覧を取得する1回に、記事の件数 N と同じ回数の問い合わせが加わり、合計 N+1 回になります。これを<Term en="N+1 queries">N+1 問題</Term>と呼びます。
-            1件ずつ表示する Ruby のループが短くても、SQL の回数はデータの件数に合わせて増えます。
+            一覧の1回に、記事の件数 N と同じ回数の問い合わせが加わり、合計 N+1 回になります。これを<Term en="N+1 queries">N+1 問題</Term>と呼びます。
+            Ruby のループが短くても、SQL の回数はデータの件数に合わせて増えます。
           </p>
           <p>
-            SQL を1回実行するたびに、アプリケーションは MySQL に SQL を送り、結果が返るまで待ちます。このやり取りを往復と呼びます。
-            1回の往復は短くても、記事が100件なら、著者を読む往復も100回になり、その分だけ応答時間が長くなります
+            SQL を1回実行するたびに、アプリケーションは MySQL に送って結果を待ちます。このやり取りを往復と呼び、
+            1回が短くても記事100件なら著者を読む往復も100回になり、その分だけ応答時間が長くなります
             <Ref n={8} />。
           </p>
           <p>
-            デモのアプリケーションで、公開済みの記事5件の著者名を表示するコードを実行しました。開発環境では、実行した SQL がログに1行ずつ出ます。下の実行例の <code>[Article Load]</code> は Article の、<code>[Author Load]</code> は Author のレコードを読み込んだ SQL という意味です。
+            デモで、公開済みの記事5件の著者名を表示するコードを実行しました。開発環境では実行した SQL がログに1行ずつ出ます。<code>[Article Load]</code> は Article、<code>[Author Load]</code> は Author の行を読み込んだ SQL です。
           </p>
           <Code
             lang="text"
@@ -1288,8 +1189,8 @@ Article.where(status: :published).limit(5).each { |x| x.author&.name }   # SQL 6
 `}
           />
           <p>
-            <code>x.author&amp;.name</code> の <code>&amp;.</code> は、author が nil のとき（著者のいない記事）に name を呼ばず nil を返す Ruby の書き方です。ログの1行目が記事5件の SELECT で、2〜6行目は{' '}
-            <code>WHERE `authors`.`id` =</code> の後の値だけが違う同じ形の SELECT です。この5行は、<code>each</code> のブロックが <code>x.author</code> を呼ぶたびに1行ずつ出ました。
+            <code>x.author&amp;.name</code> の <code>&amp;.</code> は、author が nil（著者のいない記事）なら name を呼ばず nil を返す書き方です。ログの1行目が記事5件の SELECT、2〜6行目は{' '}
+            <code>WHERE `authors`.`id` =</code> の値だけが違う同じ形で、<code>each</code> のブロックが <code>x.author</code> を呼ぶたびに1行ずつ出ました。
           </p>
           <p>
             このログでは N が5で、一覧の1回と著者の5回を合わせて SQL が6回です。対策は、一覧を読み込むときに、後で使う関連もまとめて読み込んでおくことです。これを<Term en="eager loading">先読み</Term>と呼びます。Rails
@@ -1299,9 +1200,9 @@ Article.where(status: :published).limit(5).each { |x| x.author&.name }   # SQL 6
             <StrategiesFigure />
           </Figure>
           <p>
-            図 23-4 の上段は先読みをしない場合で、記事ごとに著者を取得しています。中段の preload は、必要な著者を1回の SELECT でまとめて取得します。下段の eager_load は、記事と著者を JOIN で同時に取得します。
-            著者がすべて異なり、関連をまだ読み込んでいない場合、記事20件なら21回、100件なら101回になります。
-            これは仕組みから求めた回数で、新たな実測値ではありません。クエリキャッシュ（同じリクエストの中で、同じ SELECT の結果を再利用する仕組み。<ChapterLink n={12} section="query-cache" />）や取得対象によって実際の回数は変わりますが、「一覧の件数に応じて追加の問い合わせが増える」点に注目します。
+            図 23-4 の上段は先読みをしない場合で、記事ごとに著者を取得します。中段の preload は必要な著者を1回の SELECT でまとめ、下段の eager_load は記事と著者を JOIN で同時に取得します。
+            著者がすべて異なり未読み込みなら、記事20件で21回、100件で101回です。
+            これは仕組みから求めた回数で実測値ではありません。クエリキャッシュ（同じリクエストで同じ SELECT の結果を再利用する仕組み。<ChapterLink n={12} section="query-cache" />）などで実際の回数は変わりますが、一覧の件数に応じて追加の問い合わせが増える点に注目します。
             <Ref n={8} />
           </p>
           <h3>一覧画面に必要な関連の指定</h3>
@@ -1340,8 +1241,8 @@ Article.where(status: :published).limit(5).each { |x| x.author&.name }   # SQL 6
       body: (
         <>
           <p>
-            Rails の中で preload の処理を始めるのは、Relation が記事のレコードを作った直後に呼ぶ <code>preload_associations</code> です（呼び出し元の <code>exec_queries</code> は{' '}
-            <ChapterLink n={12} section="load" />）。次のソースでは、<code>preload</code> に渡した関連と、JOIN を使わないと判定された <code>includes</code> の関連が、どちらもここで読み込まれることを確かめます。
+            <code>preload</code> の処理を始めるのは、Relation が記事のレコードを作った直後に呼ぶ <code>preload_associations</code> です（呼び出し元の <code>exec_queries</code> は{' '}
+            <ChapterLink n={12} section="load" />）。次のソースで、<code>preload</code> の関連と、JOIN を使わない <code>includes</code> の関連がここで読み込まれることを確かめます。
           </p>
           <Code
             lang="ruby"
@@ -1370,8 +1271,8 @@ Article.where(status: :published).limit(5).each { |x| x.author&.name }   # SQL 6
             </li>
           </ul>
           <p>
-            Preloader は、読み込んだ記事の <code>author_id</code> を集め、<code>scope.where(association_key_name =&gt; keys)</code> で相手をまとめて読み込みます（
-            <code>associations/preloader/association.rb</code> の 41〜57 行目）。読み込んだ著者は、各記事の Association（記事ごとに関連の読み込み状態を持つオブジェクト。<ChapterLink n={13} section="objects">「関連を表すオブジェクト」の節</ChapterLink>）に、読み込んだ相手（target）として入れられ、読み込み済みになります
+            Preloader は、記事の <code>author_id</code> を集め、<code>scope.where(association_key_name =&gt; keys)</code> で相手をまとめて読み込みます（
+            <code>associations/preloader/association.rb</code> の 41〜57 行目）。読み込んだ著者は各記事の Association（関連の読み込み状態を持つオブジェクト。<ChapterLink n={13} section="objects">「関連を表すオブジェクト」の節</ChapterLink>）に target として入り、読み込み済みになります
             <Ref n={2} />。読み込み済みの関連を参照しても SQL は実行されないので、ループの中で <code>x.author</code> を呼んでも SQL は増えません。
           </p>
           <Code
@@ -1383,7 +1284,7 @@ Article.where(status: :published).limit(5).preload(:author).each { |x| x.author&
 `}
           />
           <p>
-            次の図は記事を読んでから各記事の author が読み込み済みになるまでを、①から④の順に並べたものです。上の段に①から③の処理を、下の段に読み込んだ記事と著者を並べています。下の段の破線の矢印は④で記事と著者を対応付けた結果を表します。
+            次の図は、記事を読んでから各記事の author が読み込み済みになるまでを①から④の順に並べたものです。上段に①から③の処理、下段に記事と著者を並べ、破線の矢印は④の対応付けを表します。
           </p>
           <Figure
             title="preload が著者を各記事に入れるまで"
@@ -1392,9 +1293,9 @@ Article.where(status: :published).limit(5).preload(:author).each { |x| x.author&
             <PreloadAssignFigure />
           </Figure>
           <p>
-            preload の SQL はテーブルごとに独立しているので、各 SQL は単純です。その代わり、記事を読む SQL には authors テーブルが入らないので、著者名のような関連のテーブルの条件で記事を絞り込むことはできません。
-            IN に入る値の数は最大で記事の件数になります（重複は除かれます）。数万件の記事をまとめて読み込むと大きな IN
-            になるので、その場合は <code>find_each</code>（レコードを一定の件数ずつ区切って読むメソッド）などで件数を区切ります。
+            preload の SQL はテーブルごとに独立して単純です。その代わり、記事を読む SQL に authors は入らないため、著者名のような関連テーブルの条件で記事を絞れません。
+            IN の値は最大で記事の件数になり（重複は除く）、数万件では大きな IN
+            になるので <code>find_each</code>（一定の件数ずつ区切って読むメソッド）などで区切ります。
           </p>
         </>
       ),
@@ -1405,7 +1306,7 @@ Article.where(status: :published).limit(5).preload(:author).each { |x| x.author&
       body: (
         <>
           <p>
-            デモのアプリケーションで、<code>eager_load(:author)</code> に著者名の条件と LIMIT 3 を付けたときに生成された SQL は次のとおりです（列の一部を省略）。
+            デモで <code>eager_load(:author)</code> に著者名の条件と LIMIT 3 を付けたときの SQL は次のとおりです（列の一部を省略）。
           </p>
           <Code
             lang="sql"
@@ -1417,14 +1318,14 @@ WHERE \`authors\`.\`name\` = '著者3' LIMIT 3
 `}
           />
           <p>
-            どのテーブルのどの列かを区別するため、すべての列に <code>t0_r0</code>（0番目のテーブルの0番目の列）のような別名（SQL の AS で結果の列に付ける名前）が付きます。結果の行からレコードを組み立てるのは、Rails の JoinDependency
-            というクラスです。JoinDependency は別名を手がかりに、1行の列を記事の分と著者の分に分けてそれぞれのレコードを作り、記事の author に著者を入れます。
+            どのテーブルのどの列かを区別するため、すべての列に <code>t0_r0</code>（0番目のテーブルの0番目の列）のような別名（AS で付ける名前）が付きます。行からレコードを組み立てる JoinDependency
+            は、別名を手がかりに列を記事と著者に分けてレコードを作り、記事の author に著者を入れます。
           </p>
           <p>
             記事と著者が1つの SQL に入るので、上の <code>WHERE `authors`.`name` = '著者3'</code> のように、関連のテーブルの列を WHERE や ORDER BY に使えます。これが preload に無い eager_load の利点です。
           </p>
           <p>
-            一方、has_many の関連を eager_load すると、記事1件に対してコメントの数だけ行ができます。JoinDependency は記事の id が同じ行を1件の記事にまとめます。SQL が1回で済んでも、転送する行の数と Ruby での組み立ての手間は、コメントの数に応じて増えます。
+            一方、has_many を eager_load すると、記事1件にコメントの数だけ行ができます。JoinDependency は記事の id が同じ行を1件にまとめますが、SQL が1回でも転送する行と Ruby での組み立てはコメントの数に応じて増えます。
           </p>
           <p>
             行が増えることは LIMIT にも影響します。LIMIT は結果の行の数を制限します。仮に JOIN の SQL にそのまま <code>LIMIT 3</code> を付けると、記事1にコメントが3件ある場合、3行がすべて記事1の行になり、記事が1件しか取れないことがあります。デモのアプリケーションで <code>eager_load(:comments).limit(3)</code> を実行すると、Rails は SQL を2回に分けました。
@@ -1452,9 +1353,9 @@ Article.where(id: [1, 2, 3, 4, 5]).eager_load(:comments).limit(3).to_a
       body: (
         <>
           <p>
-            <code>includes(:author)</code> は、preload と eager_load のどちらで著者を読むかを、Relation に付いたほかの指定を見て Rails が選ぶメソッドです。おおまかには、authors テーブルを JOIN する必要がある指定が付いていれば eager_load、なければ preload になります。
-            たとえば記事一覧に著者名も出すために <code>includes(:author)</code> を付けた場合、「公開記事だけ」に絞るなら preload、「著者名が『著者3』の記事だけ」に絞るなら eager_load になります。
-            この選択をしているのが、Relation の <code>eager_loading?</code> です。次のソースで、どの条件のときに JOIN で読むかを確かめます。
+            <code>includes(:author)</code> は、preload と eager_load のどちらで著者を読むかを、Relation のほかの指定を見て Rails が選ぶメソッドです。authors を JOIN する必要がある指定があれば eager_load、なければ preload です。
+            記事一覧に著者名も出す場合、「公開記事だけ」なら preload、「著者名が『著者3』の記事だけ」なら eager_load になります。
+            選択するのが Relation の <code>eager_loading?</code> で、次のソースで JOIN で読む条件を確かめます。
           </p>
           <Code
             lang="ruby"
@@ -1537,9 +1438,9 @@ Article.joins(:author).where(authors: { name: "著者3" }).limit(2).each { |x| x
       body: (
         <>
           <p>
-            記事の一覧に各記事のコメント数を表示するとき、記事ごとに COUNT の SQL を実行すると、記事の数だけ SQL が増えます。counter_cache は、子の件数を親の行の列に保存しておき、数えずに読めるようにする機能です。
-            デモの Comment には <code>belongs_to :article, counter_cache: true</code> を指定しており、articles テーブルの <code>comments_count</code>{' '}
-            列にコメントの数が保存されます。コメントがまだ読み込まれていなければ、<code>a.comments.size</code> は次の <code>count_records</code> で件数を求めます。
+            記事一覧にコメント数を表示するとき、記事ごとに COUNT を実行すると SQL が記事の数だけ増えます。counter_cache は子の件数を親の行の列に保存し、数えずに読めるようにします。
+            デモの Comment は <code>belongs_to :article, counter_cache: true</code> で、articles の <code>comments_count</code>{' '}
+            に件数が入ります。未読み込みなら <code>a.comments.size</code> は次の <code>count_records</code> で件数を求めます。
           </p>
           <Code
             lang="ruby"
@@ -1555,9 +1456,9 @@ Article.joins(:author).where(authors: { name: "著者3" }).limit(2).each { |x| x
 `}
           />
           <p>
-            <code>has_active_cached_counter?</code> が真（counter_cache を指定していて、その列を使える）なら、owner（記事）の <code>comments_count</code> の値を返し、偽なら COUNT の SQL を実行します。
-            実測では、<code>a.comments.size</code> は SQL を実行せず、<code>a.comments.count</code> は <code>SELECT COUNT(*) FROM `comments` WHERE `comments`.`article_id` = 1</code>{' '}
-            を実行しました。<code>count</code> は常にデータベースに数えさせ、<code>size</code> は counter_cache や読み込み済みの target を使い、<code>length</code>{' '}
+            <code>has_active_cached_counter?</code> が真（counter_cache を指定していて列を使える）なら owner の <code>comments_count</code> を返し、偽なら COUNT を実行します。
+            実測では <code>a.comments.size</code> は SQL を実行せず、<code>a.comments.count</code> は <code>SELECT COUNT(*) FROM `comments` WHERE `comments`.`article_id` = 1</code>{' '}
+            を実行しました。<code>count</code> は常に数えさせ、<code>size</code> は counter_cache や読み込み済みの target を使い、<code>length</code>{' '}
             は全件を読み込みます
             <Ref n={4} />。
           </p>
@@ -1566,9 +1467,9 @@ Article.joins(:author).where(authors: { name: "著者3" }).limit(2).each { |x| x
             ではコールバックが動かないので、列の値がずれます（<ChapterLink n={14} section="skip" />）。関連を通した <code>article.comments.delete_all</code> は列を更新します。
           </p>
           <p>
-            <code>a.comments</code> で読み込んだコメントから <code>comment.article</code> で記事に戻るとき、持ち主の記事 a はすでに読み込んであります。実際に <code>a.comments.first.article</code> は、記事を読み込む SQL を実行しませんでした。has_many と belongs_to の名前が対応している場合、Rails は逆向きの関連を自動で見つけ（
-            <code>Article.reflect_on_association(:comments).inverse_of.name</code> は <code>:article</code>）、読み込んだコメントの <code>article</code> に持ち主の記事を入れておきます。
-            Rails ガイドによると、<code>:through</code> や <code>:foreign_key</code> を指定した関連や、相手側にスコープ（<code>-&gt; {'{ … }'}</code> で付けた条件）がある関連では自動で見つからないので、その場合は <code>inverse_of:</code> を明示します
+            <code>a.comments</code> で読み込んだコメントから <code>comment.article</code> で戻るとき、持ち主の記事 a は読み込み済みです。実際に <code>a.comments.first.article</code> は記事を読む SQL を実行しませんでした。has_many と belongs_to の名前が対応していれば、Rails は逆向きの関連を自動で見つけ（
+            <code>Article.reflect_on_association(:comments).inverse_of.name</code> は <code>:article</code>）、読み込んだコメントの <code>article</code> に持ち主の記事を入れます。
+            Rails ガイドによると、<code>:through</code> や <code>:foreign_key</code> を指定した関連、相手側にスコープ（<code>-&gt; {'{ … }'}</code> の条件）がある関連では自動で見つからないため、<code>inverse_of:</code> を明示します
             <Ref n={7} />。
           </p>
           <p>既存のデータに件数列を追加すると、列の初期値と実際の子の件数が異なります。<code>Article.reset_counters(article.id, :comments)</code> で対象記事の関連を数え直せます。大量の記事では小分けにし、並行更新とのずれがないことを確認してから一覧の表示に利用します。</p>
@@ -1584,8 +1485,8 @@ Article.joins(:author).where(authors: { name: "著者3" }).limit(2).each { |x| x
           <h3>修正前後で同じ画面の SQL を比べる</h3>
           <p>
             SQL ログで、同じ形の SELECT が id などの値だけを変えて繰り返されていないか調べます。
-            一覧の表示件数を増やしたとき、その SELECT も増えるなら、ループの中で取得している箇所を探します。
-            ビューや、その中から呼ぶメソッドも確認対象です。各 SQL が短時間で終わる場合でも、合計の待ち時間は増えるため、遅い SQL だけを記録するログでは見逃すことがあります。
+            表示件数を増やすと SELECT も増えるなら、ループの中で取得している箇所を探します。
+            ビューやそこから呼ぶメソッドも対象です。各 SQL が短時間でも合計の待ち時間は増えるため、遅い SQL だけを記録するログでは見逃すことがあります。
           </p>
           <ol>
             <li>著者が異なる記事など、追加の問い合わせが現れるデータで、同じ一覧を少ない件数と多い件数で表示する。</li>
@@ -1606,8 +1507,7 @@ articles.each do |article|
 end
 `} />
           <p>
-            引数やブロックのない count は、データベースに件数を問い合わせます。読み込み済みのコメントを数えたいなら size を使います。
-            ただし件数しか表示しない画面で、全コメントを読み込んで数えるのは無駄です。<ChapterLink n={13} section="counter-inverse">counter_cache</ChapterLink> を使うか、次のように記事ごとの件数をまとめて集計します。
+            引数やブロックのない count はデータベースに件数を問い合わせます。読み込み済みを数えるなら size ですが、件数だけの画面で全コメントを読み込むのは無駄です。<ChapterLink n={13} section="counter-inverse">counter_cache</ChapterLink> を使うか、次のように記事ごとの件数をまとめて集計します。
             <Ref n={4} /><Ref n={9} />
           </p>
           <Code lang="ruby" title="件数だけが必要な場合：表示する記事の分をまとめて集計する例" code={`
@@ -1619,9 +1519,9 @@ articles.each do |article|
 end
 `} />
           <p>
-            group(:article_id).count は、記事の id をキー、コメント数を値とするハッシュを返します（GROUP BY の SQL は <ChapterLink n={36} section="group-by" />
-            ）。コメントがない記事は集計結果に含まれないので、fetch の第2引数で 0 を使います。
-            コメント本文のレコードを作らず、一覧全体の件数をまとめて取得できます。
+            group(:article_id).count は、記事の id をキー、コメント数を値とするハッシュを返します（GROUP BY は <ChapterLink n={36} section="group-by" />
+            ）。コメントがない記事は含まれないので fetch の第2引数に 0 を渡します。
+            コメント本文のレコードを作らず、一覧全体の件数を取得できます。
           </p>
           <h3>先読みする関連と実際に使う関連の一致</h3>
           <Code lang="ruby" title="並び順を後から加えると、別の問い合わせになる例" code={`
@@ -1646,8 +1546,8 @@ Article.preload(:chronological_comments).limit(20).each do |article|
 end
 `} />
           <p>
-            joins だけでは関連のレコードは読み込み済みになりません。また、ある関連を先読みしても、その先の関連まで自動で読み込まれるわけではありません。
-            N+1 を直すときは、一覧を取得するコードと各行で参照する関連を並べて、先読みした関連と実際に参照する関連が一致しているかを確かめます。
+            joins だけでは関連のレコードは読み込み済みになりません。ある関連を先読みしても、その先の関連まで自動で読まれるわけでもありません。
+            N+1 を直すときは、一覧を取得するコードと各行で参照する関連を並べ、先読みした関連と実際に参照する関連が一致するか確かめます。
           </p>
         </>
       ),
@@ -1658,7 +1558,7 @@ end
       body: (
         <>
           <p>
-            N+1 問題を開発中に見つける方法の1つに、<Term en="strict loading">strict_loading</Term> があります。strict_loading を指定したレコードで、読み込まれていない関連を読もうとすると例外になります。先読みを忘れた箇所は遅延読み込みになるので、その場で例外として気づけます。
+            N+1 問題を開発中に見つける方法の1つが <Term en="strict loading">strict_loading</Term> です。指定したレコードで未読み込みの関連を読もうとすると例外になるので、先読みを忘れた箇所にその場で気づけます。
           </p>
           <Code
             lang="ruby"
@@ -1669,8 +1569,8 @@ Article.strict_loading.first.author
 `}
           />
           <p>
-            strict_loading が検出するのは、関連の遅延読み込みです。ループの中で find を直接呼ぶ場合や、前の節の <code>article.comments.count</code> のような集計の SQL を、すべて検出する機能ではありません。
-            strict_loading を有効にしても、SQL ログによる確認は必要です。<Ref n={8} />
+            strict_loading が検出するのは関連の遅延読み込みで、ループ内の find や <code>article.comments.count</code> のような集計 SQL をすべて検出する機能ではありません。
+            有効にしても SQL ログによる確認は必要です。<Ref n={8} />
           </p>
           <p>違反かどうかの判定は、Association の次のメソッドが行います。このメソッドは「関連を表すオブジェクト」の節で示した <code>find_target</code> の先頭で呼ばれます。次のソースで、どの場合に違反にしないかを確かめます。</p>
           <Code
@@ -1696,7 +1596,7 @@ Article.strict_loading.first.author
               <code>find_target?</code> が偽の場合、つまり読み込み済みのときなど、SQL で相手を読む必要がない場合は違反にしません。
             </li>
             <li>
-              <code>@skip_strict_loading</code> が真の場合（Rails の内部で判定を飛ばすよう指定されている場合）と、持ち主のレコードのバリデーションを実行している最中（<code>validation_context</code> が nil でない）も違反にしません。
+              <code>@skip_strict_loading</code> が真の場合（Rails の内部で判定を飛ばす場合）と、持ち主のバリデーション実行中（<code>validation_context</code> が nil でない）も違反にしません。
             </li>
             <li>
               関連の定義に <code>strict_loading:</code> を書いていれば、その値に従います。
@@ -1734,22 +1634,9 @@ Article.strict_loading.first.author
       body: (
         <ul>
           <li>comments の article_id のように、別のテーブルの行の id を保存する列が外部キーです。外部キー制約は、存在しない行を指す値の保存を拒否します。</li>
-          <li>モデルどうしのつながりを has_many や belongs_to で宣言したものが関連です。joins と left_outer_joins は、関連の宣言から外部キーの列を決め、JOIN の ON の条件を作ります。</li>
-          <li>
-            1対多のつながりは、「多」の側のテーブルに外部キー（<code>author_id</code>）を置いて表します。外部キーを持つモデルに <code>belongs_to</code>、相手に <code>has_many</code>{' '}
-            を書きます。<code>belongs_to</code> は既定で相手の存在を検証し、<code>optional: true</code> で外せます。
-          </li>
-          <li>
-            親を削除するとき、外部キー制約があれば子が残っていると削除は失敗します。<code>dependent: :destroy</code> などで子をどう扱うかを指定します。
-          </li>
-          <li>関連の定義はリフレクションとしてクラスに、読み込みの状態は Association としてレコードごとに保存されます。has_many の reader は Relation のサブクラスの CollectionProxy を返します。</li>
-          <li>一対一は外部キーと一意索引、多対多は中間テーブル、ポリモーフィック関連は対象の型と ID で表します。</li>
-          <li>一覧を取得する1回に加え、各行で未読み込みの関連を遅延読み込みすると、件数に応じて SQL が増えます。これが N+1 問題です。必要な関連を取得側でまとめて先読みします。</li>
-          <li>先読みしても count や追加の order で問い合わせが残る場合があります。実際に表示する処理の SQL ログを、修正前後で比較します。</li>
-          <li>preload は別の SELECT で IN を使ってまとめて読み、eager_load は LEFT OUTER JOIN の1回で読みます。has_many の eager_load に LIMIT を付けると、DISTINCT の SQL が先に実行されます。</li>
-          <li>includes は、joins や references（where のハッシュで自動追加）があれば eager_load、なければ preload になります。</li>
-          <li>joins は絞り込みのためのもので、関連のレコードは読み込みません。has_many の joins は行が増えます。</li>
-          <li>size は counter_cache や読み込み済みの target を使い、count は常に COUNT を実行します。名前の対応する関連は逆向きが自動で設定されます。</li>
+          <li>モデルどうしのつながりを has_many や belongs_to で宣言したものが関連です。joins と left_outer_joins は、関連の宣言から外部キーの列を決めて JOIN の ON の条件を作ります。1対多は「多」の側に外部キー（<code>author_id</code>）を置き、外部キーを持つモデルに <code>belongs_to</code>、相手に <code>has_many</code> を書きます。<code>belongs_to</code> は既定で相手の存在を検証し、<code>optional: true</code> で外せます。親を削除するときは、外部キー制約があれば子が残っていると失敗するため、<code>dependent: :destroy</code> などで子の扱いを指定します。</li>
+          <li>関連の定義はリフレクションとしてクラスに、読み込みの状態は Association としてレコードごとに保存されます。has_many の reader は Relation のサブクラスの CollectionProxy を返します。一対一は外部キーと一意索引、多対多は中間テーブル、ポリモーフィック関連は対象の型と ID で表します。</li>
+          <li>一覧の1回に加え、各行で未読み込みの関連を遅延読み込みすると SQL が件数に応じて増えます。これが N+1 問題で、必要な関連を取得側で先読みします（preload・eager_load・includes）。先読みしても count や追加の order で問い合わせが残る場合があり、joins は絞り込み用で関連を読み込みません。has_many の joins は行が増え、size は counter_cache や読み込み済みの target を使い、count は常に COUNT を実行します。</li>
           <li>strict_loading を使うと、読み込まれていない関連の遅延読み込みを例外やログで検出できます。</li>
         </ul>
       ),

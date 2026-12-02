@@ -11,9 +11,9 @@ export const explanation11: Explanations = {
   sections: {
     overview: cite => <>
       <p>
-        「テーブルに対応するモデルのクラス」の節で見たとおり、Article のインスタンスは articles テーブルの1行を表し、title などの属性でその行の列の値を返します。
-        published の列の型が tinyint(1) であることは全部の記事で同じですが、published の値は記事ごとに違います。
-        この2つの情報をクラスとインスタンスのどちらが持つかを、デモで確かめました。
+        「テーブルに対応するモデルのクラス」の節で見たとおり、Article のインスタンスは articles テーブルの1行を表し、title などの属性で列の値を返します。
+        published の列の型 tinyint(1) は全部の記事で同じですが、値は記事ごとに違います。
+        この2つをクラスとインスタンスのどちらが持つかを、デモで確かめました。
       </p>
       <Code lang="ruby" title="bin/rails runner で実行" code={`Article.columns_hash["published"].sql_type   # => "tinyint(1)"
 Article.attribute_types["published"].class   # => ActiveModel::Type::Boolean
@@ -24,16 +24,16 @@ b.published              # => false
 a.persisted?             # => true（データベースに保存済み）
 Article.new.persisted?   # => false`} />
       <p>
-        columns_hash は列の名前ごとに列の情報を返し、attribute_types は属性ごとの型を返します。どちらも Article クラスに対して呼ぶメソッドです。
-        published の値と、保存済みかどうか（persisted?）は、インスタンスごとに違う値が返りました。
-        全部の記事で同じ情報は Article クラスが1つだけ持ち、記事ごとに違う情報はそれぞれのインスタンスが持ちます。{cite}
+        columns_hash は列名ごとの列の情報、attribute_types は属性ごとの型を返し、どちらも Article クラスに対して呼びます。
+        published の値と保存済みかどうか（persisted?）は、インスタンスごとに違いました。
+        全部の記事で同じ情報はクラスが1つだけ持ち、記事ごとに違う情報は各インスタンスが持ちます。{cite}
       </p>
     </>,
     schema: cite => <>
       <p>
-        テーブルにどんな列があり、それぞれの型が何かという構造を、テーブルのスキーマと呼びます。「articles テーブルの列と型」の節の DESCRIBE が表示したものです。
-        Rails が属性メソッドを作るには列の名前が、値を変換する属性の型を決めるには列の型が必要です。そのため Rails は、モデルを最初に使うときにスキーマを読みます。
-        Rails はふだん、マイグレーションのファイルや db/schema.rb を読まず、動いているデータベースに問い合わせてスキーマを読みます。MySQL では SHOW FULL FIELDS という SQL を使います。
+        テーブルの列とそれぞれの型という構造を、テーブルのスキーマと呼びます。「articles テーブルの列と型」の節の DESCRIBE が表示したものです。
+        属性メソッドを作るには列の名前が、値を変換する属性の型を決めるには列の型が必要なので、Rails はモデルを最初に使うときにスキーマを読みます。
+        マイグレーションや db/schema.rb ではなく、動いているデータベースに問い合わせ、MySQL では SHOW FULL FIELDS を使います。
       </p>
       <Code lang="text" title="mysql コマンドで実行" code={`mysql> SHOW FULL FIELDS FROM articles WHERE Field IN ('id', 'title', 'published');
 +-----------+--------------+--------------------+------+-----+---------+----------------+---------------------------------+---------+
@@ -45,14 +45,14 @@ Article.new.persisted?   # => false`} />
 +-----------+--------------+--------------------+------+-----+---------+----------------+---------------------------------+---------+
 3 rows in set (0.01 sec)`} />
       <p>
-        DESCRIBE と同じ項目に加えて、文字列の比べ方（Collation）、使える操作（Privileges）、列の説明（Comment）が返ります。Rails はこの結果から列の名前・型・既定値などを読み取ります。
-        読んだスキーマはメモリーに保存しておき、次からは問い合わせずに使います。一度読んだ結果を保存して使い回すことをキャッシュと呼び、保存したスキーマをスキーマキャッシュと呼びます。{cite}
+        DESCRIBE の項目に加えて、文字列の比べ方（Collation）、使える操作（Privileges）、列の説明（Comment）が返ります。Rails はここから列の名前・型・既定値などを読み取ります。
+        読んだスキーマはメモリーに保存し、次からは問い合わせません。こうして結果を保存して使い回すことをキャッシュ、保存したスキーマをスキーマキャッシュと呼びます。{cite}
       </p>
     </>,
     instantiate: cite => <>
       <p>
-        Article.find(3) は SELECT を送り、返ってきた行から Article のインスタンスを作ります。インスタンスになる前の検索結果がどんな形かを見るために、Active Record のモデルを通さずに同じ SELECT を送りました。
-        <code>with_connection</code> はデータベースとの接続を1つ借りてブロックに渡すメソッドで、<code>select_all</code> はその接続で SQL を送り、検索結果を列名と値の組として返すメソッドです。
+        Article.find(3) は SELECT を送り、返ってきた行から Article のインスタンスを作ります。インスタンスになる前の検索結果の形を見るため、モデルを通さずに同じ SELECT を送りました。
+        <code>with_connection</code> は接続を1つ借りてブロックに渡すメソッド、<code>select_all</code> はその接続で SQL を送り、結果を列名と値の組として返すメソッドです。
       </p>
       <Code lang="ruby" title="bin/rails runner で実行" code={`rows = ActiveRecord::Base.with_connection do |connection|
   connection.select_all("SELECT id, title, published FROM articles WHERE id = 3")
@@ -60,12 +60,11 @@ end
 rows.class   # => ActiveRecord::Result
 rows.to_a    # => [{"id" => 3, "title" => "記事3", "published" => 0}]`} />
       <p>
-        published は MySQL の値の 0 のままで、まだ Article のインスタンスでもありません。Article.find(3) などは、この1行の値から Article のインスタンスを作ります。
-        このとき、行の値に加えて「データベースから読んだ、保存済みの行である」という状態も設定します（persisted? が true になる）。
-        Article.new で作る保存前のインスタンスとは状態が違うので、Rails は new を使わずに別の手順でインスタンスを作ります。
+        published は MySQL の値の 0 のままで、まだ Article のインスタンスでもありません。Article.find(3) などはこの1行からインスタンスを作り、行の値に加えて「データベースから読んだ保存済みの行」という状態も設定します（persisted? が true）。
+        Article.new で作る保存前のインスタンスとは状態が違うため、Rails は new を使わずに別の手順で作ります。
       </p>
       <p>
-        Ruby の new はオブジェクトの領域を確保する allocate を呼んでから、そのオブジェクトの initialize を呼んで初期化します。このあと引用する Rails のコードは allocate を直接呼ぶので、領域の確保だけが行われ、initialize は呼ばれません。{cite}
+        Ruby の new は、領域を確保する allocate を呼んでから initialize で初期化します。Rails のコードは allocate を直接呼ぶので、領域の確保だけが行われ、initialize は呼ばれません。{cite}
       </p>
     </>,
     types: cite => <>
@@ -89,21 +88,20 @@ a.published_at      # => 2026-10-21 07:53:47.260464000 UTC +00:00
 a.published_at.class                        # => ActiveSupport::TimeWithZone
 Article.new(views_count: "12").views_count  # => 12`} />
       <p>
-        MySQL の 1 は Ruby の true になりました。decimal(10,2) の 853.05 は BigDecimal（小数を誤差なく扱う Ruby のクラス）になり、0.85305e3（0.85305 × 10³）と表示されています。
-        datetime(6) の日時は、タイムゾーンの情報を持つ Rails の日時のクラス ActiveSupport::TimeWithZone になりました。フォームから届く値は "12" のような文字列ですが、整数の列の属性に代入すると整数の 12 になります。
+        MySQL の 1 は Ruby の true になりました。decimal(10,2) の 853.05 は BigDecimal（小数を誤差なく扱うクラス）になり、0.85305e3（0.85305 × 10³）と表示されます。
+        datetime(6) の日時は、タイムゾーンの情報を持つ ActiveSupport::TimeWithZone になります。フォームから届く "12" のような文字列も、整数の属性に代入すると 12 になります。
       </p>
       <p>
-        このように、値の表し方を変えることを型変換（型キャスト）と呼びます。Ruby の条件分岐では 0 も真として扱われるので、published が 0 のままだと <code>if a.published</code> は公開していない記事でも成り立ちます。true と false に変換されているので、published をそのまま条件に使えます。
+        値の表し方を変えることを型変換（型キャスト）と呼びます。Ruby では 0 も真なので、published が 0 のままだと <code>if a.published</code> は未公開の記事でも成り立ちます。true と false に変換されているため、そのまま条件に使えます。
       </p>
       <p>
-        変換の規則は型ごとにあります。Rails は列の型をもとに、属性ごとに変換の規則を持つ型のオブジェクトを決めます。これを属性の型と呼びます。
-        変換が起きるのは、データベースから読むとき・代入するとき・データベースに保存するときの3つの場面です。{cite}
+        変換は、データベースから読むとき・代入するとき・保存するときの3つの場面で起きます。{cite}
       </p>
     </>,
     'attribute-api': cite => <>
       <p>
-        enum はデータベースには整数を入れ、Ruby では名前で扱うための宣言です。デモの Article には <code>enum :status, {'{'} draft: 0, published: 1, archived: 2 {'}'}</code> があり、status 列の 0・1・2
-        を、下書き（draft）・公開（published）・保管（archived）という名前に対応させています。「列の型と型変換」の節の最初の SELECT で見たとおり、id が 5 の記事の status は 1、id が 3 の記事は 2 です。
+        enum はデータベースには整数を入れ、Ruby では名前で扱うための宣言です。デモの Article の <code>enum :status, {'{'} draft: 0, published: 1, archived: 2 {'}'}</code> は、status 列の 0・1・2
+        を下書き（draft）・公開（published）・保管（archived）の名前に対応させています。「列の型と型変換」の節の SELECT で見たとおり、id が 5 の記事の status は 1、id が 3 は 2 です。
       </p>
       <Code lang="ruby" title="bin/rails runner で実行" code={`Article.statuses   # => {"draft" => 0, "published" => 1, "archived" => 2}
 a = Article.find(5)
@@ -114,12 +112,12 @@ a.published?       # => true
 Article.published.to_sql
 # => "SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\`status\` = 1"`} />
       <p>
-        status を読むと名前の文字列が返り、published? のような名前ごとのメソッドや、Article.published のような検索条件も使えるようになります。
-        データベースには 0・1・2 の整数が入っていても、コードでは "published" のように意味の分かる名前で読み書きできます。
+        status を読むと名前の文字列が返り、published? のような名前ごとのメソッドや Article.published のような検索条件も使えます。
+        データベースには整数が入っていても、コードでは意味の分かる名前で読み書きできます。
       </p>
       <p>
-        enum は次に見る attribute という宣言と同じ仕組みで、status の属性の型を置き換えています。attribute は属性の型を指定する宣言です。列の型と違う型を使うときや、テーブルに無い属性を加えるときに書きます。
-        articles テーブルを使う検証用のクラスに、列の無い reading_minutes（記事を読むのにかかる分数）という整数の属性を加えました。self.table_name は、クラスが使うテーブルの名前を指定する設定です。
+        enum は次に見る attribute と同じ仕組みで、status の属性の型を置き換えています。attribute は属性の型を指定する宣言で、列の型と違う型を使うときや、テーブルに無い属性を加えるときに書きます。
+        articles を使う検証用のクラスに、列の無い reading_minutes（記事を読むのにかかる分数）という整数の属性を加えました。self.table_name はクラスが使うテーブル名の指定です。
       </p>
       <Code lang="ruby" title="bin/rails runner で実行" code={`class Reading11 < ApplicationRecord
   self.table_name = "articles"
@@ -137,8 +135,8 @@ Reading11.column_names.include?("reading_minutes")   # => false`} />
     </>,
     dirty: cite => <>
       <p>
-        取得した記事の title に新しい値を代入しても、その時点ではデータベースは変わりません。データベースに書き込むのは save を呼んだときです。
-        ActiveRecord は読み込んだときの値と今の値の両方を覚えていて、どの属性が変わったかを返せます。データベースは書き換えずに確かめました。
+        取得した記事の title に代入しても、その時点ではデータベースは変わりません。書き込むのは save を呼んだときです。
+        ActiveRecord は読み込んだときの値と今の値の両方を覚えており、どの属性が変わったかを返せます。デモではデータベースを書き換えずに確かめました。
       </p>
       <Code lang="ruby" title="bin/rails runner で実行" code={`a = Article.find(5)
 a.changed?            # => false
@@ -149,8 +147,8 @@ a.changes             # => {"title" => ["記事5", "記事5（改）"]}
 a.restore_attributes  # 代入した値を取り消す
 a.changed?            # => false`} />
       <p>
-        title_was は代入する前の値を、changes は変わった属性ごとに「元の値と今の値」を返します。このように変更を記録する仕組みを変更の追跡（Dirty）と呼びます。
-        save は変わった列と、Rails が自動で更新する列（updated_at など）だけを UPDATE に入れます。保存した後は、何を保存したかを saved_changes で確かめられます。{cite}
+        title_was は代入前の値、changes は変わった属性ごとに元の値と今の値を返します。このように変更を記録する仕組みを変更の追跡（Dirty）と呼びます。
+        save は変わった列と、Rails が自動で更新する列（updated_at など）だけを UPDATE に入れます。{cite}
       </p>
     </>,
   },
@@ -167,14 +165,11 @@ export const explanation12: Explanations = {
   sections: {
     lazy: cite => <>
       <p>
-        「where・order・limit をつなげて書く」の節で見たとおり、<code>Article.where(...)</code> や <code>Article.all</code> は Relation を返します。
-        SQL を MySQL に送るのは、each や to_a で記事そのものが必要になったときです。{cite}
+        「where・order・limit をつなげて書く」の節で見たとおり、<code>Article.where(...)</code> は Relation を返し、SQL は each や to_a で記事が必要になったときに送られます。{cite}
       </p>
       <p>
-        SQL が送られる時点は、ログを読むときと、例外の発生場所を調べるときに関係します。コントローラーのアクションに{' '}
-        <code>@articles = Article.where(author_id: 3).order(views_count: :desc)</code> と書いても、この行では SQL は送られません。ビューの{' '}
-        <code>@articles.each</code> で初めて送られるので、ログの Article Load の行は、ビューを描画している間に出ます。<code>where("veiws_count &gt; 900")</code>{' '}
-        のように列の名前をつづり間違えた場合の例外も、<code>where</code> の行ではなく、SQL を送る <code>each</code> の行で発生します。
+        コントローラーで <code>@articles = Article.where(author_id: 3).order(views_count: :desc)</code> と書いても、この行では SQL は送られません。ビューの{' '}
+        <code>@articles.each</code> で初めて送られるので、ログの Article Load はビューの描画中に出ます。列名を間違えたときの例外も、<code>where</code> の行ではなく <code>each</code> の行で起きます。
       </p>
     </>,
     values: cite => <>
@@ -186,15 +181,15 @@ newest = base.order(published_at: :desc)
 oldest = base.order(published_at: :asc)
 [base.order_values.size, newest.order_values.size]   # => [0, 1]`} />
       <p>
-        order_values は、Relation が覚えている並べ方の一覧です。newest に order を加えても、base には並べ方が加わっていません。
-        もし order が base 自身を書き換えるなら、後から作った oldest には、大きい順と小さい順の2つの並べ方が入ってしまいます。{cite}
+        order_values は Relation が覚えている並べ方の一覧です。newest に order を加えても base には加わりません。
+        もし order が base を書き換えるなら、oldest には大きい順と小さい順の2つが入ってしまいます。{cite}
       </p>
     </>,
     arel: cite => <>
       <p>
-        SQL の文字列をつなぎ合わせて条件を作ると、括弧の位置、値の囲み方、データベースごとの書き方の違いを、呼び出す側で気にする必要があります。
+        SQL の文字列をつなぎ合わせると、括弧の位置、値の囲み方、データベースごとの書き方の違いを呼び出す側で気にする必要があります。
         Arel は SQL の部品（テーブル、列、比較、AND など）を Ruby のオブジェクトで表すライブラリで、Article.arel_table から使えます。
-        title が 'Ruby' で published が真、という条件を Arel で組み立てました。
+        title が 'Ruby' で published が真という条件を組み立てました。
       </p>
       <Code lang="ruby" title="bin/rails runner で実行" code={`t = Article.arel_table                      # Arel::Table
 cond = t[:title].eq("Ruby").and(t[:published].eq(true))
@@ -205,9 +200,9 @@ cond.children[0].right.value   # => "Ruby"
 Article.where(cond).to_sql
 # => "SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\`title\` = 'Ruby' AND \`articles\`.\`published\` = TRUE"`} />
       <p>
-        eq は「等しい」の比較（Equality）を、and は AND（And）を表すオブジェクトを作ります。And は2つの Equality を子として持ち、1つ目の Equality は左辺に列の title を、右辺に値の "Ruby" を持ちます。
-        このように、オブジェクトが子のオブジェクトを持ち、その子がさらに子を持つ形を木構造と呼びます。木の中の1つ1つのオブジェクトを節点（ノード）と呼び、SQL の文を木構造で表したものを構文木と呼びます。
-        where に構文木を渡すと、Rails はそれを SQL の文字列にしました。構文木から SQL の文字列を作る処理は、本文の後半で扱います。{cite}
+        eq は等しい比較（Equality）、and は AND（And）を表すオブジェクトを作ります。And は2つの Equality を子に持ち、1つ目は左辺に title、右辺に "Ruby" を持ちます。
+        オブジェクトが子を持ち、子がさらに子を持つ形を木構造と呼び、木の各オブジェクトを節点（ノード）、SQL を木で表したものを構文木と呼びます。
+        where に構文木を渡すと SQL の文字列になります。この処理は本文の後半で扱います。{cite}
       </p>
     </>,
     load: cite => <>
@@ -221,15 +216,8 @@ Article.where(cond).to_sql
         <li>受け取った行から Article のインスタンスを作る（<ChapterLink n={11} section="instantiate" /> で見た instantiate_instance_of）</li>
       </ol>
       <p>
-        この節では、3つの処理を Relation のどのメソッドが受け持つかをソースで追います。どのメソッドの中で SQL が送られるかが分かると、ログに出た SQL と、それを送ったコードを結びつけやすくなります。
-        主なメソッドの役割は次のとおりです。{cite}
+        この節では、3つの処理を Relation のどのメソッドが受け持つかをソースで追います。SQL を送るメソッドが分かると、ログの SQL とコードを結びつけやすくなります。{cite}
       </p>
-      <ul>
-        <li>records：each や to_a から呼ばれ、load を呼んでから、読み込んだ記事の配列を返す</li>
-        <li>load：読み込み済みかを調べ、まだなら exec_queries を呼んで、結果を @records に保存する</li>
-        <li>exec_queries：exec_main_query で行を受け取り、instantiate_records で行からインスタンスを作る</li>
-        <li>exec_main_query：接続を借り、SQL の文字列を作って MySQL に送る（実際の作業は、ここから呼ぶ select_all などが行う）</li>
-      </ul>
     </>,
     conditions: cite => <>
       <p>
@@ -241,8 +229,8 @@ SELECT COUNT(*) FROM articles WHERE title LIKE '記事1%';               -- 1111
 SELECT COUNT(*) FROM articles WHERE published_at IS NULL;              -- 3989
 SELECT COUNT(*) FROM articles WHERE published_at = NULL;               -- 0`} />
       <p>
-        IN は列の値が並べた値のどれかに一致する行を、BETWEEN 100 AND 200 は100以上200以下の行を選びます。LIKE は文字列の形で選ぶ条件で、% は0文字以上の任意の文字列を表すので、'記事1%' は「記事1」で始まる title に合います。
-        OR はどちらかの条件に合う行を選びます。
+        IN は並べた値のどれかに一致する行、BETWEEN 100 AND 200 は100以上200以下の行を選びます。LIKE は文字列の形で選ぶ条件で、% は0文字以上の任意の文字列なので、'記事1%' は「記事1」で始まる title に合います。
+        OR はどちらかに合う行を選びます。
       </p>
       <p>
         published_at = NULL に合う行が0件なのは、= で NULL と比べた結果が真にも偽にもならないためです。NULL との比較と、where に nil を渡すと IS NULL になることは
@@ -252,14 +240,14 @@ SELECT COUNT(*) FROM articles WHERE published_at = NULL;               -- 0`} />
     delegation: cite => <>
       <p>
         「where・order・limit をつなげて書く」の節で見た recent のように、scope はよく使う検索条件に名前を付ける宣言です。
-        デモの Article では、enum :status が published という名前の検索条件（WHERE status = 1）も作ります。そのため Article.published.recent は「公開済みの記事を新しい順に」並べる Relation になり、各呼び出しが Relation を返すので、さらに where や limit を続けられます。
+        デモの Article では enum :status が published という条件（WHERE status = 1）も作るため、Article.published.recent は公開済みの記事を新しい順に並べる Relation になり、さらに where や limit を続けられます。
       </p>
       <Code lang="ruby" title="bin/rails runner で実行" code={`Article.published.recent.limit(5).to_sql
 # => "SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\`status\` = 1
 #     ORDER BY \`articles\`.\`published_at\` DESC LIMIT 5"`} />
       <p>
-        recent は Article クラスに定義されたメソッドですが、ここでの呼び出し先は published が返した Relation です。
-        Relation が受け取った呼び出しを Article.recent にそのまま渡すと、recent の中の order は条件の無い Article.all から始まるので、published の条件が失われます。Rails はクラスのメソッドを実行している間だけ、呼び出し元の Relation の条件を引き継がせる仕組み（scoping）を使って、条件を保ちます。{cite}
+        recent は Article のクラスメソッドですが、呼び出し先は published が返した Relation です。
+        そのまま Article.recent に渡すと、recent の中の order は条件の無い Article.all から始まり、published の条件が失われます。Rails はクラスメソッドの実行中だけ呼び出し元の条件を引き継ぐ scoping で条件を保ちます。{cite}
       </p>
     </>,
     'query-cache': cite => <>
@@ -268,11 +256,11 @@ SELECT COUNT(*) FROM articles WHERE published_at = NULL;               -- 0`} />
         その代わり、保存した後にデータベースの値が変わると、保存した結果は古くなります。
       </p>
       <p>
-        Rails のクエリキャッシュは結果を保存しておく期間を1件のリクエストの処理の間に限っています。
-        Rails はリクエストを処理する前と後に決まった処理を実行し、この仕組みを Executor と呼びます（<ChapterLink n={8} section="executor" />）。
-        処理の前に呼ばれる run でクエリキャッシュを有効にし、処理の後に呼ばれる complete で保存した結果を捨てます。
-        たとえばビューの2か所で同じ Article.find(1) を呼ぶと、2回目は SQL を送らずに保存した結果を使います。
-        本文の接続プールはデータベースとの接続をためておき、使い回す仕組みです（<ChapterLink n={15} section="pool" />）。{cite}
+        Rails のクエリキャッシュは、結果を保存する期間を1件のリクエストの処理中に限っています。
+        Rails はリクエストの前後に決まった処理を実行し、この仕組みを Executor と呼びます（<ChapterLink n={8} section="executor" />）。
+        処理前の run でキャッシュを有効にし、処理後の complete で結果を捨てます。
+        ビューの2か所で同じ Article.find(1) を呼ぶと、2回目は SQL を送らずに保存した結果を使います。
+        接続プールはデータベースとの接続をためて使い回す仕組みです（<ChapterLink n={15} section="pool" />）。{cite}
       </p>
     </>,
     explain: cite => <>
@@ -297,8 +285,8 @@ mysql> SHOW SESSION STATUS LIKE 'Handler_read%';
         author_id の検索では索引で author_id = 3 の位置を見つけ、条件に合う482行だけを読みました。title の検索では、合う行は1件なのに、テーブルの行を約1万回読んでいます。
       </p>
       <p>
-        索引はマイグレーションで作ります。デモの2つの索引は <ChapterLink n={11} section="migration" /> で見た add_reference（author_id の列と一緒に索引も作る）と add_index で作りました。
-        ただし、索引があっても MySQL がそれを使うとは限りません。MySQL は SQL を受け取ると、どの索引を使い、どの順に読むかを決めてから実行します。この手順を実行計画と呼び、SQL の前に EXPLAIN を付けると、MySQL は結果の行の代わりに実行計画を返します。{cite}
+        索引はマイグレーションで作ります。デモの2つの索引は <ChapterLink n={11} section="migration" /> の add_reference（author_id の列と一緒に索引も作る）と add_index で作りました。
+        ただし、索引があっても MySQL が使うとは限りません。MySQL は SQL を受け取ると、使う索引と読む順を決めてから実行します。この手順を実行計画と呼び、SQL の前に EXPLAIN を付けると、結果の行の代わりに実行計画が返ります。{cite}
       </p>
     </>,
   },
@@ -486,8 +474,8 @@ export const explanation15: Explanations = {
     </>,
     nested: cite => <>
       <p>
-        注文を作る処理から、明細を保存するメソッドを呼び出すとします。両方のメソッドが <code>transaction</code> を使うと、ブロックが入れ子になります。
-        Rails の通常の呼び出しでは、外側のブロックを開始したトランザクションで、内側の SQL も実行します。
+        注文を作る処理から明細を保存するメソッドを呼び、両方が <code>transaction</code> を使うと、ブロックが入れ子になります。
+        通常の呼び出しでは、外側のトランザクションで内側の SQL も実行します。
       </p>
       <p>
         MySQL では、内側の呼び出しに <code>requires_new: true</code> を付けると、その開始時点に <code>SAVEPOINT</code> が付きます。セーブポイントは、トランザクションの途中に付ける取り消し位置です。その位置まで戻すと、内側で行った保存だけが取り消されます。外側の注文は、外側の処理が <code>COMMIT</code> した時点で確定します。{cite}
@@ -499,20 +487,20 @@ export const explanation15: Explanations = {
         MySQL では READ UNCOMMITTED・READ COMMITTED・REPEATABLE READ・SERIALIZABLE の4つから選べ、既定は REPEATABLE READ です。
       </p>
       <p>
-        たとえば MySQL の READ COMMITTED では、通常の <code>SELECT</code> を実行するたびに、その時点までに確定した値を読みます。REPEATABLE READ では、同じトランザクション内の通常の読み取りで、最初の読み取り時点のスナップショット（データの状態）を引き続き使います。
-        分離レベルごとに読める値の違いと、スナップショットの仕組みは、<ChapterLink n={38} section="isolation" /> と同じ章の「<ChapterLink n={38} section="mvcc">MVCC：行のバージョンとスナップショット</ChapterLink>」の節で確かめました。{cite}
+        READ COMMITTED では通常の <code>SELECT</code> のたびにその時点までに確定した値を読み、REPEATABLE READ では同じトランザクション内の通常の読み取りで最初の読み取り時点のスナップショット（データの状態）を使い続けます。
+        分離レベルごとの違いとスナップショットの仕組みは、<ChapterLink n={38} section="isolation" /> と「<ChapterLink n={38} section="mvcc">MVCC：行のバージョンとスナップショット</ChapterLink>」の節で確かめました。{cite}
       </p>
     </>,
     optimistic: cite => <>
       <p>
-        2人が同じ記事の編集画面を開き、順に保存する場面を考えます。後から保存する人は、先に保存された変更を知らないまま上書きすることがあります。楽観的ロックは、保存するときに、記事を開いた後でほかの更新があったかを確かめる仕組みです。
-        行の更新回数を表す番号を読み取り時に覚えておき、保存時にデータベースの現在の番号と比べます。番号が変わっていれば、アプリケーションは例外を受け取り、最新の記事を読み直すよう利用者に伝えられます（<ChapterLink n={38} section="concurrent-updates" />）。{cite}
+        2人が同じ記事の編集画面を開いて順に保存すると、後から保存する人は先の変更を知らないまま上書きすることがあります。楽観的ロックは、読み取り時に更新回数の番号を覚えておき、保存時にデータベースの現在の番号と比べます。
+        変わっていれば例外を受け取り、最新の記事を読み直すよう利用者に伝えられます（<ChapterLink n={38} section="concurrent-updates" />）。{cite}
       </p>
     </>,
     pessimistic: cite => <>
       <p>
-        残り1個の商品を2人が同時に注文したとします。在庫の行をロックしてから残数を読み、注文と在庫を更新すると、2人目は1人目の処理が終わった後の在庫を読みます。このように、読む時点で更新を待たせる方法を悲観的ロックと呼びます（<ChapterLink n={38} section="lock" />）。
-        ロックを取った処理が外部サービスの応答を待ち続けると、次の注文の待ち時間も延びます。ロックを持つ範囲には、在庫を確かめて変更するために必要な処理を入れます。{cite}
+        残り1個の商品を2人が同時に注文するとき、在庫の行をロックしてから残数を読み、注文と在庫を更新すると、2人目は1人目の後の在庫を読みます。読む時点で更新を待たせる方法が悲観的ロックです（<ChapterLink n={38} section="lock" />）。
+        ロック中に外部サービスの応答を待ち続けると次の注文も待つので、ロックの範囲は在庫の確認と変更に必要な処理に限ります。{cite}
       </p>
     </>,
     'lock-index': cite => <>
@@ -541,7 +529,7 @@ WHERE author_id = 13 FOR UPDATE: 一致した行 475 件、主キーで数えた
         SQL のたびに接続を作って閉じる代わりに、作った接続を残しておき、スレッドに貸し出して使い回すのが接続プールです。
       </p>
       <p>
-        たとえば2本まで貸せる設定で、スレッド2本がそれぞれ接続を使っているとします。3本目のスレッドは接続が返るまで待ちます（<ChapterLink n={23} section="thread" />）。この待ち時間は SQL を送る前に生じます。MySQL の中で行のロックが外れるのを待つ時間は、SQL が届いた後に生じます。{cite}
+        2本まで貸せる設定で2本が使用中なら、3本目のスレッドは接続が返るまで待ちます（<ChapterLink n={23} section="thread" />）。この待ちは SQL を送る前に生じ、MySQL の行ロックが外れるのを待つ時間は SQL が届いた後に生じます。{cite}
       </p>
     </>,
   },

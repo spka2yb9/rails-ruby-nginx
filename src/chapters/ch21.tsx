@@ -345,7 +345,7 @@ function OidcCodeFlowFigure({ active }: { active: number }) {
 const oidcSteps: { label: string; text: string; guard?: string }[] = [
   {
     label: '① 開始',
-    text: '利用者がアプリの「外部サービスでログイン」を押すと、アプリは3つのランダムな値を作り、利用者のセッションに保存します。state はこのログインの開始と戻ってくる応答を結び付ける値、nonce は ID トークンに入れて返してもらう値、code_verifier（PKCE の検証値）はコードを交換するときに、ログインを始めたアプリであることを示す値です。どれも推測できない長さの乱数にし、ログインのたびに作り直します。',
+    text: '「外部サービスでログイン」を押すと、アプリは3つのランダムな値を作り、セッションに保存します。state はログインの開始と戻る応答を結び付ける値、nonce は ID トークンに入れて返してもらう値、code_verifier（PKCE の検証値）はコード交換時にログインを始めたアプリであることを示す値です。どれも推測できない乱数にし、ログインのたびに作り直します。',
   },
   {
     label: '② 移動の応答',
@@ -450,11 +450,10 @@ const ch21: Chapter = {
       body: (
         <>
           <p>
-            Web アプリケーションへの攻撃とは、作り手が想定していない要求を送って、他人のデータを読んだり書き換えたり、許されていない操作をしたりすることです。攻撃の多くは、利用者から届いた値を、アプリケーションがそのまま信用して使うところから起きます。
+            Web アプリケーションへの攻撃とは、想定外の要求で他人のデータを読んだり書き換えたり、許されない操作をすることです。多くは、届いた値をそのまま信用して使うところから起きます。
           </p>
           <p>
-            ブラウザーで記事のフォームを送ると、フォームにある欄の値だけが送られます。しかし、要求を送るのはブラウザーだけではありません。curl のようなコマンドやプログラムを使えば、フォームに無い欄の値も、好きなヘッダーも付けて送れます。デモの、送られた値をそのまま返すアクションに、curl
-            で要求を送りました。
+            ブラウザーのフォームは欄の値だけを送りますが、curl やプログラムなら、フォームに無い欄や任意のヘッダーも送れます。送られた値をそのまま返すデモのアクションに、curl で要求を送りました。
           </p>
           <Code
             lang="text"
@@ -471,12 +470,10 @@ Processing by ProbeController#echo as */*
 `}
           />
           <p>
-            フォームに status（公開の状態）の欄が無くても、<code>article[status]=published</code> を送ればサーバーに届きます。User-Agent（使っているブラウザーの名前を伝えるヘッダー）や
-            Referer（どのページから来たかを伝えるヘッダー）も、送る側が決めた値です。要求の URL・ヘッダー・Cookie・フォームの値はどれも、送る側が自由に作れます（図 33-1）。
+            フォームに status（公開の状態）の欄が無くても、<code>article[status]=published</code> を送れば届きます。User-Agent（ブラウザーの名前を伝えるヘッダー）や Referer（どのページから来たかを伝えるヘッダー）も送る側が決めます。URL・ヘッダー・Cookie・フォームの値は、どれも自由に作れます（図 33-1）。
           </p>
           <p>
-            受け取った値をまとめてモデルに渡すことを一括代入と呼びます。一括代入では、作り手が変えさせるつもりのない列まで変わることがあります。デモの Article には status（draft・published・archived）の列があります。下書きを作るフォームに
-            title の欄しか無くても、送られた値をすべてモデルに渡すと、公開の状態の記事が作られます。rails runner で確かめました。
+            受け取った値をまとめてモデルに渡すことを一括代入と呼びます。デモの Article には status（draft・published・archived）の列があり、下書き用フォームに title の欄しか無くても、すべて渡すと公開状態の記事が作られます。rails runner で確かめました。
           </p>
           <Code
             lang="ruby"
@@ -506,7 +503,7 @@ title だけを許可:     status=draft
           <p>
             Rails は許可していない params をそのままモデルに渡すと ActiveModel::ForbiddenAttributesError にします
             <Ref n={11} />。<code>permit!</code> で全部を許可すると status も入り、公開の状態の記事になりました。<code>expect(article: [:title])</code> で受け取る属性を title
-            だけにすると、status は既定値の draft のままでした。受け取る属性をコントローラーで1つずつ決めるこの仕組みを Strong Parameters と呼びます（<ChapterLink n={10} section="params" />
+            だけにすると、status は既定値の draft のままでした。受け取る属性をコントローラーで決める仕組みを Strong Parameters と呼びます（<ChapterLink n={10} section="params" />
             ）。
           </p>
           <Figure n="33-1" title="要求の中の値はすべて送る側が決める" caption="デモで curl から送った要求と、そのときのログをもとにした模式図。">
@@ -521,9 +518,7 @@ title だけを許可:     status=draft
       body: (
         <>
           <p>
-            HTTP の要求は1回ごとに独立していて、サーバーは要求の中身だけでは、前の要求と次の要求が同じ利用者からのものかを区別できません。そこで Cookie を使います。Cookie は、サーバーが応答の
-            Set-Cookie ヘッダーで渡した名前と値をブラウザーが保存し、同じサイトへのその後の要求の Cookie ヘッダーに付けて送り返す仕組みです
-            <Ref n={6} />。
+            HTTP の要求は1回ごとに独立し、サーバーは前後が同じ利用者かを要求の中身だけでは判断できません。そこで Cookie を使います。Cookie は、サーバーが Set-Cookie で渡した名前と値をブラウザーが保存し、同じサイトへの次の要求に Cookie ヘッダーで付けて送り返す仕組みです<Ref n={6} />。
           </p>
           <p>デモには、セッションに <code>user_id = 42</code> を入れるだけのアクションがあります。ログインの代わりにこれを curl で要求しました。</p>
           <Code
@@ -536,9 +531,7 @@ set-cookie: _demo_session=wsW1G2t12Srsb20sUHoWjIPduEuDQ5idtOCMpeNFoPBXwqNgUaWiDE
 `}
           />
           <p>
-            セッションは、Rails が Cookie を使って、要求をまたいで値を覚えておく仕組みです。コントローラーで <code>session[:user_id] = 42</code> のように書きます。Rails
-            は既定では、セッションの中身全体を暗号化して、_demo_session という名前の Cookie に入れます（<ChapterLink n={10} section="cookies-session" />
-            ）。この Cookie の値を、Rails の鍵で復号しました。
+            セッションは、Rails が Cookie を使って要求をまたいで値を覚える仕組みで、コントローラーでは <code>session[:user_id] = 42</code> と書きます。既定では中身全体を暗号化して _demo_session という Cookie に入れます（<ChapterLink n={10} section="cookies-session" />）。この値を Rails の鍵で復号しました。
           </p>
           <Code
             lang="text"
@@ -550,8 +543,7 @@ Cookie の値の長さ: 372 バイト
 `}
           />
           <p>
-            Cookie の値はブラウザーの開発者ツールなどで見えますが、暗号化されているので中身は読めません。値を1文字でも書き換えると Rails は復号できず、空のセッションとして扱います。user_id を書き換えて他人になりすますことはできません。この
-            Cookie を付けて別のページを要求すると、curl も Cookie ヘッダーで値を送り返しました。
+            Cookie の値は開発者ツールで見えますが、暗号化されているので中身は読めません。1文字でも書き換えると復号できず、空のセッションとして扱います。user_id を書き換えてなりすますことはできません。この Cookie を付けて別のページを要求すると、curl も Cookie ヘッダーで送り返しました。
           </p>
           <Code
             lang="text"
@@ -563,9 +555,7 @@ Cookie の値の長さ: 372 バイト
 `}
           />
           <p>
-            ログインに成功したら、サーバーは利用者を区別する値を Cookie に入れ、その後の要求では Cookie の値から利用者を決めます（図 33-2）。Rails 8 の <code>bin/rails generate authentication</code> が作るコードも、ログインのたびにデータベースの sessions テーブルに行を作り、その id を署名付きの Cookie
-            に入れます
-            <Ref n={10} />。
+            ログイン後は、サーバーが Cookie の値から利用者を決めます（図 33-2）。Rails 8 の <code>bin/rails generate authentication</code> が作るコードも、ログインのたびに sessions テーブルへ行を作り、その id を署名付き Cookie に入れます<Ref n={10} />。
           </p>
           <Code
             lang="ruby"
@@ -585,9 +575,7 @@ Cookie の値の長さ: 372 バイト
 `}
           />
           <p>
-            ブラウザーは Cookie を受け取ったサイトへの要求に、その Cookie を自動で付けます。利用者がログインしたまま別のサイトを開き、そのページがこのサイトへ POST
-            を送らせた場合にも、条件によっては Cookie が付きます。サーバーから見ると、ログイン中の利用者が自分で送った要求と区別がつきません。これを利用した攻撃を CSRF（クロスサイトリクエストフォージェリ）と呼びます。たとえば攻撃者のページに次の
-            HTML があると、開いた利用者のブラウザーが、記事1へのコメントを自動で送信します。
+            ブラウザーは Cookie をそのサイトへの要求に自動で付けます。ログインしたまま別のサイトを開き、そのページがこのサイトへ POST を送らせた場合も、条件によっては Cookie が付き、サーバーは本人の要求と区別できません。これを CSRF（クロスサイトリクエストフォージェリ）と呼びます。たとえば攻撃者のページに次の HTML があると、開いた利用者のブラウザーが、記事1へのコメントを自動で送信します。
           </p>
           <Code
             lang="html"
@@ -600,13 +588,7 @@ Cookie の値の長さ: 372 バイト
 `}
           />
           <p>
-            上の set-cookie の <code>samesite=lax</code> は、別のサイトのページから送られる POST にはこの Cookie を付けないように、ブラウザーに指示する属性です
-            <Ref n={7} />。Rails は load_defaults 6.1 以降、Cookie に既定でこの属性を付けます
-            <Ref n={9} />。ただし SameSite の「サイト」は example.com のようなドメインの単位で、同じドメインの別のサブドメイン（blog.example.com と app.example.com など）のページは同じサイトとして扱われ、Cookie
-            が付きます
-            <Ref n={8} />。そのため Rails はこの属性だけに頼らず、「CSRF の対策」の節で見るトークンでも要求を確かめます。<code>httponly</code> はページの JavaScript からこの Cookie
-            を読めないようにする属性です
-            <Ref n={7} />。
+            <code>samesite=lax</code> は、別のサイトからの POST に Cookie を付けないようブラウザーに指示する属性で、Rails は load_defaults 6.1 以降、既定で付けます<Ref n={7} /><Ref n={9} />。ただし「サイト」は example.com などのドメイン単位なので、同じドメインの別サブドメイン（blog.example.com と app.example.com など）からは Cookie が付きます<Ref n={8} />。そのため Rails はこの属性だけに頼らず、「CSRF の対策」の節のトークンでも確かめます。<code>httponly</code> は JavaScript から Cookie を読めなくする属性です<Ref n={7} />。
           </p>
           <Figure n="33-2" title="Cookie によるログイン状態と、別のサイトからの要求" caption="デモでの curl の実測（set-cookie、Cookie の復号）と、MDN の Set-Cookie の説明をもとにした模式図。">
             <CookieFlowFigure />
@@ -624,27 +606,27 @@ Cookie の値の長さ: 372 バイト
           </p>
           <h3>パスワードの照合</h3>
           <p>
-            <code>has_secure_password</code> を宣言した Rails のモデルは、平文のパスワードの代わりに bcrypt で計算した <code>password_digest</code> を保存します。bcrypt はパスワードから元のパスワードに戻せない値（ハッシュ）を、わざと時間をかけて計算する方式です。計算にはパスワードごとに作るランダムな値（ソルト）と、計算の手間を表すコストを加えます。同じパスワードでも利用者ごとに保存される値が変わるので、よく使われるパスワードのハッシュを先に計算しておいた表では、まとめて照合できません。<code>user.authenticate(password)</code> で照合でき、成功するとユーザー自身、失敗すると <code>false</code> が返ります。ユーザーの検索を含むログインでは <code>User.authenticate_by(email_address: ..., password: ...)</code> を使うと、対象が見つからなかった場合にも照合に近い処理を行い、検索結果による応答時間の差を小さくできます。<Ref n={13} /><Ref n={14} />
+            <code>has_secure_password</code> を宣言したモデルは、平文の代わりに bcrypt で計算した <code>password_digest</code> を保存します。bcrypt は元に戻せないハッシュをわざと時間をかけて計算し、パスワードごとのランダムなソルトとコストを加えます。同じパスワードでも保存値は利用者ごとに変わるため、よく使われるパスワードのハッシュ表ではまとめて照合できません。<code>user.authenticate(password)</code> で照合でき、成功するとユーザー自身、失敗すると <code>false</code> が返ります。検索を伴うログインでは <code>User.authenticate_by(email_address: ..., password: ...)</code> を使うと、対象が無い場合も照合に近い処理を行い、応答時間の差を小さくできます。<Ref n={13} /><Ref n={14} />
           </p>
           <p>
-            ログインとパスワード再設定には、一定時間に受け付ける回数の上限（頻度制限）を、アカウントごとと接続元ごとの両方に設けます。Rails の <code>rate_limit</code> や Rack::Attack で制限する場合、サーバーが複数台なら、回数を全台で共有できるストア（Redis など）を使います。Nginx などのプロキシを通して受ける構成では、Rails が受け取る接続元の IP がプロキシのものになっていないかも確かめます（取り方は <ChapterLink n={25} section="client-ip" />）。既知・未知のメールアドレスで「受付けました」のような同じ応答を返し、応答時間も揃えると、登録の有無を推測されにくくなります。パスワードを変更したときは古いセッションを失効させ、再設定の URL やトークンをログに出さないようにします。<Ref n={15} /><Ref n={16} /><Ref n={14} />
+            ログインとパスワード再設定には、アカウントごとと接続元ごとの両方に頻度制限を設けます。<code>rate_limit</code> や Rack::Attack で制限し、サーバーが複数台なら回数を Redis など全台で共有できるストアに置きます。Nginx などのプロキシ経由では、Rails が受け取る接続元 IP がプロキシのものになっていないか確かめます（取り方は <ChapterLink n={25} section="client-ip" />）。既知・未知のメールアドレスに「受付けました」のような同じ応答を返し、応答時間も揃えると登録の有無を推測されにくくなります。パスワード変更時は古いセッションを失効させ、再設定の URL やトークンをログに出しません。<Ref n={15} /><Ref n={16} /><Ref n={14} />
           </p>
           <h3>Rails 8 の認証ジェネレーター</h3>
           <p>
-            <code>bin/rails generate authentication</code> は、モデル・ログイン画面・コントローラー・パスワード再設定メールなどの土台を生成します。Rails 8.1 系では、認証が成功すると <code>Session</code> の行を作り、ブラウザーに <code>session_id</code> の署名付き Cookie を返します。署名付き Cookie は、Rails が鍵で計算した署名を値に添えた Cookie で、値が書き換えられていないかを Rails が確かめられます（値は暗号化されません）。次の要求では <code>Authentication</code> の Concern（コントローラーに取り込むモジュール）が Cookie を読み、<code>Session.find_by</code> で行を探して <code>Current.session</code> と <code>Current.user</code> を使えるようにします。これにより、セッションの行を消せばサーバー側で失効させられます。生成されたコードをアプリに取り込む方式なので、ユーザー登録、ログイン保持期間、権限の規則は用途に応じて決めます。<Ref n={17} /><Ref n={18} />
+            <code>bin/rails generate authentication</code> は、モデル・ログイン画面・コントローラー・パスワード再設定メールなどの土台を生成します。Rails 8.1 系では認証成功時に <code>Session</code> の行を作り、<code>session_id</code> の署名付き Cookie を返します。署名付き Cookie は署名で改変を検出できますが、値は暗号化されません。次の要求では <code>Authentication</code> の Concern（コントローラーに取り込むモジュール）が Cookie を読み、<code>Session.find_by</code> で行を探して <code>Current.session</code> と <code>Current.user</code> を設定します。行を消せばサーバー側で失効させられます。生成コードを取り込む方式なので、ユーザー登録、ログイン保持期間、権限の規則は用途に応じて決めます。<Ref n={17} /><Ref n={18} />
           </p>
           <p>
-            <code>Current</code> は、処理中のリクエストで利用者やセッションを参照するための <code>CurrentAttributes</code> のクラスです。リクエストごとに値がどのように管理されるかは、<ChapterLink n={23} section="thread-safety">Executor とスレッド安全性</ChapterLink>で扱います。
+            <code>Current</code> は、処理中のリクエストで利用者やセッションを参照する <code>CurrentAttributes</code> のクラスです。リクエストごとの値の管理は、<ChapterLink n={23} section="thread-safety">Executor とスレッド安全性</ChapterLink>で扱います。
           </p>
           <p>
-            再設定では <code>password_reset_token</code> をメールで送り、<code>find_by_password_reset_token!</code> で期限と対象を確認します。<code>has_secure_password</code> の既定の再設定トークンは15分で期限が切れ、パスワードを変更すると以前のトークンを使えなくなります。<code>Authentication</code> は原則としてログインを要求し、公開するアクションには <code>allow_unauthenticated_access</code> を明示できます。<Ref n={13} /><Ref n={18} />
+            再設定では <code>password_reset_token</code> をメールで送り、<code>find_by_password_reset_token!</code> で期限と対象を確認します。既定の再設定トークンは15分で期限が切れ、パスワードを変更すると以前のトークンは使えません。<code>Authentication</code> は原則としてログインを要求し、公開するアクションには <code>allow_unauthenticated_access</code> を明示できます。<Ref n={13} /><Ref n={18} />
           </p>
           <Figure n="33-3" title="Cookie の ID と DB の Session の対応" caption="Rails 8.1 の認証ジェネレーターをもとにした模式図。上段で作った行を、下段の要求で ID を使って読みます。">
             <AuthenticationSessionFigure />
           </Figure>
           <h3>Devise を使う構成</h3>
           <p>
-            Devise は複数の認証機能を組み合わせられる gem です。利用者の自己登録、メール確認、再設定、長期ログイン、ロックなどが必要なら、既存チームの運用や必要な機能を見て選びます。既存アプリではモデルの <code>devise</code> 宣言を読むと、有効な機能がわかります。<Ref n={19} />
+            Devise は複数の認証機能を組み合わせられる gem です。自己登録、メール確認、再設定、長期ログイン、ロックなどが必要なら、チームの運用と必要な機能で選びます。既存アプリではモデルの <code>devise</code> 宣言で有効な機能がわかります。<Ref n={19} />
           </p>
           <div className="table-wrap">
             <table>
@@ -657,27 +639,27 @@ Cookie の値の長さ: 372 バイト
               <tbody>
                 <tr>
                   <th scope="row"><code>database_authenticatable</code>、<code>validatable</code></th>
-                  <td>パスワードの照合、メールやパスワードの基本検証</td>
+                  <td>パスワード照合、メール・パスワードの基本検証</td>
                 </tr>
                 <tr>
                   <th scope="row"><code>registerable</code>、<code>confirmable</code>、<code>recoverable</code></th>
-                  <td>登録、確認メールと確認状態、再設定</td>
+                  <td>登録、確認メールと状態、再設定</td>
                 </tr>
                 <tr>
                   <th scope="row"><code>rememberable</code>、<code>timeoutable</code></th>
-                  <td>ログイン状態を再開する Cookie、無操作時間による期限</td>
+                  <td>ログイン再開用 Cookie、無操作時間の期限</td>
                 </tr>
                 <tr>
                   <th scope="row"><code>lockable</code>、<code>trackable</code>、<code>omniauthable</code></th>
-                  <td>失敗によるロック、ログインの記録、外部認証との連携</td>
+                  <td>失敗ロック、ログイン記録、外部認証連携</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p>
-            <code>authenticate_user!</code> でログインを要求し、<code>current_user</code> と <code>user_signed_in?</code> で状態を参照します。<code>rememberable</code> は長く残る認証用 Cookie を扱うため、共有端末での利用や失効条件も設計に含めます。画面だけ変更する場合は Devise のビューを生成して編集し、ログイン後の遷移先などは提供されるフック（<code>after_sign_in_path_for</code> など）から変更できます。処理を上書きする場合は元の処理とテストも確認します。<Ref n={19} />
+            <code>authenticate_user!</code> でログインを要求し、<code>current_user</code> と <code>user_signed_in?</code> で状態を参照します。<code>rememberable</code> は長く残る認証用 Cookie を扱うため、共有端末や失効条件も設計に含めます。画面だけ変更する場合は Devise のビューを生成して編集し、ログイン後の遷移先などはフック（<code>after_sign_in_path_for</code> など）で変更できます。処理を上書きする場合は元の処理とテストも確認します。<Ref n={19} />
           </p>
-          <p>Devise の confirmable を使う例では、登録時に確認用トークンを発行してメールを送り、リンクの検証が済んだアカウントに confirmed_at を記録します。再送・期限切れ・すでに確認済みの場合も画面から追います。登録項目を加えるときは、生成したビューだけでなく Devise のパラメータ許可にも追加し、利用者が選べる項目を限定します。</p>
+          <p>confirmable では、登録時に確認用トークンをメールで送り、リンクの検証が済んだアカウントに confirmed_at を記録します。再送・期限切れ・確認済みの場合も画面から追います。登録項目を加えるときは、ビューだけでなく Devise のパラメータ許可にも追加し、利用者が選べる項目を限定します。</p>
         </>
       ),
     },
@@ -687,16 +669,16 @@ Cookie の値の長さ: 372 バイト
       body: (
         <>
           <p>
-            「全員が公開記事を読めるが、書き換えられるのは自分の記事だけ」という画面を考えます。ログインで分かるのは誰が操作しているかです。編集を受け付けるアクションでは、その記事が本人のものかも確かめます。対象の ID だけで行を選び、この権限の確認が抜ける問題を IDOR と呼びます。
+            「全員が公開記事を読めるが、書き換えられるのは自分の記事だけ」という画面を考えます。ログインで分かるのは操作している人だけです。編集では、その記事が本人のものかも確かめます。対象の ID だけで行を選び、権限確認が抜ける問題を IDOR と呼びます。
           </p>
           <p>
-            <code>Current.user.articles.find(params.expect(:id))</code> は2段階に読めます。<code>Current.user.articles</code> で本人の記事だけに絞り、その中から <code>find</code> で該当する1件を探します。新規作成では <code>Current.user.articles.build(article_params)</code> とすると、ログイン中の利用者が記事の所有者になります。一覧やダウンロードなど、別の経路にもそれぞれの操作に合う規則を適用します。<Ref n={12} /><Ref n={20} />
+            <code>Current.user.articles.find(params.expect(:id))</code> は、<code>Current.user.articles</code> で本人の記事に絞ってから <code>find</code> で1件を探す2段階です。新規作成では <code>Current.user.articles.build(article_params)</code> でログイン中の利用者が所有者になります。一覧やダウンロードなど別の経路にも、操作に合う規則を適用します。<Ref n={12} /><Ref n={20} />
           </p>
           <p>
-            条件が増えたら、Pundit では <code>ArticlePolicy#update?</code> のように利用者と対象の組から操作を判定し、<code>authorize @article</code> で使えます。<code>policy_scope(Article)</code> は一覧に含めてよい行を選びます。スコープで読める行の中にも編集できないものがあるので、更新のときは操作のポリシーも適用します。似た選択肢の CanCanCan は、<code>Ability</code> に許可の規則をまとめ、<code>authorize!</code> や <code>accessible_by</code> で参照できます。<Ref n={20} /><Ref n={21} />
+            条件が増えたら、Pundit では <code>ArticlePolicy#update?</code> のように利用者と対象の組で判定し、<code>authorize @article</code> で使えます。<code>policy_scope(Article)</code> は一覧に含めてよい行を選びます。読める行にも編集できないものがあるので、更新には操作のポリシーも適用します。CanCanCan は <code>Ability</code> に許可の規則をまとめ、<code>authorize!</code> や <code>accessible_by</code> で参照できます。<Ref n={20} /><Ref n={21} />
           </p>
           <p>
-            <code>Admin::BaseController</code> を用意すれば、管理画面の入口に認証と管理者の条件を置けます。個々の操作には、所属や担当範囲など必要な条件を足します。ロールや所有者 ID のような権限に関わる属性は、一般利用者の一括代入の許可リストから外し、権限を変更する操作を専用の認可と記録の対象にします。未認証、権限のない利用者、許可された利用者で同じエンドポイントを検証すると、経路ごとの確認漏れを見つけられます。<Ref n={12} /><Ref n={20} />
+            <code>Admin::BaseController</code> を用意すれば、管理画面の共通の親コントローラーに認証と管理者の条件を置けます。個々の操作には、所属や担当範囲など必要な条件を足します。ロールや所有者 ID のような権限の属性は、一般利用者の一括代入の許可リストから外し、変更操作を専用の認可と記録の対象にします。未認証、権限なし、許可済みの利用者で同じエンドポイントを検証すると、経路ごとの確認漏れを見つけられます。<Ref n={12} /><Ref n={20} />
           </p>
           <AuthorizationFigure />
           <p>利用者やプロセスに必要な権限だけを渡す考え方（最小権限の原則）は、<ChapterLink n={85} /> で扱います。</p>
@@ -709,12 +691,12 @@ Cookie の値の長さ: 372 バイト
       body: (
         <>
           <p>
-            ログイン前に知られていた識別子を使う攻撃を、セッション固定と呼びます。<ChapterLink n={10} section="cookie-session">ログイン時のセッションの切り替え</ChapterLink> はこのために行います。<code>HttpOnly</code> で読み取りを制限した Cookie も、ブラウザーは条件が合えばリクエストに付けます。Cookie 認証を採用する API でも、要求元と CSRF の検証を確認します。GET は取得に使い、状態を変える操作は別のメソッドで受け付けます。<Ref n={12} /><Ref n={27} />
+            ログイン前に知られていた識別子を使う攻撃をセッション固定と呼び、<ChapterLink n={10} section="cookie-session">ログイン時のセッションの切り替え</ChapterLink> はこのために行います。<code>HttpOnly</code> の Cookie も条件が合えば自動で付きます。Cookie 認証の API でも、要求元と CSRF を検証します。GET は取得に使い、状態を変える操作は別のメソッドで受け付けます。<Ref n={12} /><Ref n={27} />
           </p>
           <p>
-            CookieStore のセッションデータはクライアント側にあるので、サーバーでその利用者のセッションだけを即座に止めるには別の仕組みが必要です。DB のセッションなら行の削除で失効させられます。どの方式でも期限を設け、パスワード変更や不審なログイン時には関連セッションを確認します。重要な変更は再認証を要求し、失効の動作をテストします。<Ref n={12} /><Ref n={27} />
+            CookieStore のデータはクライアント側にあるため、その利用者のセッションだけを即座に止めるには別の仕組みが必要です。DB のセッションなら行の削除で失効できます。どの方式でも期限を設け、パスワード変更や不審なログイン時には関連セッションを確認し、重要な変更は再認証を要求します。失効の動作はテストします。<Ref n={12} /><Ref n={27} />
           </p>
-          <p>次の図は、CookieStore と DB のセッションを左右に並べ、セッションの中身がどこにあり、サーバーが何を消せるかを比べたものです。上からブラウザーの Cookie、Rails、DB の順に見てください。</p>
+          <p>次の図は、2方式でセッションの保存先と、サーバーが消せるものを比べます。</p>
           <Figure title="CookieStore と DB のセッションで、サーバーが失効させられるもの" caption="図 33-2 と図 33-3 をもとにした模式図。破線の箱は CookieStore には無いものを示します。secret_key_base を変えたときの動作は「secret_key_base と credentials」の節で扱います。">
             <SessionRevokeFigure />
           </Figure>
@@ -727,13 +709,13 @@ Cookie の値の長さ: 372 バイト
       body: (
         <>
           <p>
-            パスワードに加えて別の要素も確かめる認証を、MFA（多要素認証）と呼びます。要素には時刻から作る一時コードの TOTP（Time-based One-Time Password）や、パスキーなどがあります。TOTP では登録時にサーバーと利用者の認証アプリが同じ秘密の値を共有します。両方がその値と現在時刻から、多くは30秒ごとに変わる6桁のコードを計算し、利用者が入力したコードがサーバーの計算と一致すればログインを認めます。サーバー側では許容する時刻のずれを狭くし、使用済みのコードを再利用できないようにし、試行回数を制限します。登録時の QR コードに含まれる秘密の値と、端末をなくしたときに使う復旧用コードを保護し、端末をなくしたときの本人確認の手順も決めます。SMS で送るコードは電話番号の移管などの手続きを悪用されると、他人の端末に届くことがあります。パスキーは端末に保存した鍵で本人を確認する方式で、WebAuthn という仕様で動きます。鍵は登録したサイトに結び付くので、本物に似せた偽のサイトに入力させる攻撃（フィッシング）に強くなります。<Ref n={32} /><Ref n={33} />
+            パスワードに加えて別の要素も確かめる認証を MFA（多要素認証）と呼びます。要素には、時刻から作る一時コードの TOTP（Time-based One-Time Password）やパスキーなどがあります。TOTP では登録時にサーバーと認証アプリが同じ秘密の値を共有し、両方がその値と現在時刻から、多くは30秒ごとに変わる6桁のコードを計算します。入力がサーバーの計算と一致すればログインを認めます。サーバー側では許容する時刻のずれを狭くし、使用済みコードの再利用と試行回数を制限します。QR コードの秘密の値と、端末をなくしたときの復旧用コードを保護し、本人確認の手順も決めます。SMS のコードは、電話番号の移管などの手続きを悪用されると他人の端末に届くことがあります。パスキーは端末に保存した鍵で本人を確認する方式で、WebAuthn という仕様で動きます。鍵は登録したサイトに結び付くため、偽のサイトに入力させるフィッシングに強くなります。<Ref n={32} /><Ref n={33} />
           </p>
           <p>
-            カレンダーアプリに「自分の予定を読む」ことを許可する場面を考えます。このように外部アプリへ API の利用権限を渡す仕組みが OAuth 2.0 です。権限は API を呼ぶときに見せるアクセストークンという値で渡します。「ほかのサービスのアカウントでログインする」場面では、OAuth 2.0 に本人確認を加えた OpenID Connect（OIDC）を使います。ログインを担当する外部のサービス（認証サービス）は、本人確認の結果を ID トークンとして返します。ID トークンは誰がいつ認証されたかを、認証サービスが署名して表したデータです。
+            カレンダーアプリに「自分の予定を読む」権限を渡す場面を考えます。このように外部アプリへ API の利用権限を渡す仕組みが OAuth 2.0 で、権限は API を呼ぶときに見せるアクセストークンで渡します。「ほかのサービスのアカウントでログインする」場面では、OAuth 2.0 に本人確認を加えた OpenID Connect（OIDC）を使います。ログインを担当する外部の認証サービスは、本人確認の結果を、誰がいつ認証されたかを署名して表した ID トークンとして返します。
           </p>
           <p>
-            OIDC で多く使う認可コード方式では、認証サービスから戻るブラウザーが短命のコード（認可コード）をアプリに届け、アプリのサーバーがそのコードをトークンに交換します。戻り先には事前に登録した URI を使います。この往復では、アプリが作る次の3つのランダムな値で、攻撃者が途中に割り込むのを防ぎます。<Ref n={34} /><Ref n={35} /><Ref n={39} />
+            OIDC で多く使う認可コード方式では、ブラウザーが認証サービスから短命のコード（認可コード）をアプリに届け、アプリのサーバーがトークンに交換します。戻り先は事前に登録した URI です。この往復では、アプリが作る次の3つのランダムな値で割り込みを防ぎます。<Ref n={34} /><Ref n={35} /><Ref n={39} />
           </p>
           <ul>
             <li><code>state</code>：ログインの開始と、認証サービスから戻ってきた応答を結び付ける値です。</li>
@@ -741,20 +723,20 @@ Cookie の値の長さ: 372 バイト
             <li>PKCE（Proof Key for Code Exchange）の検証値 <code>code_verifier</code>：コードを交換するときに、ログインを始めたアプリであることを示す値です。</li>
           </ul>
           <p>
-            次の図では認可コード方式でログインするときの要求と応答を7つの段階に分けています。段階を進めると、その段の矢印と処理が強調され、図の下にその段で行うことと、state・nonce・PKCE が防ぐ攻撃が表示されます。② で付けた値のうち、state は ⑤ でアプリが、PKCE は ⑥ で認証サービスが、nonce は ⑦ でアプリが確かめます。
+            次の図は、認可コード方式の要求と応答を7つの段階に分けています。段階を進めると、その段の矢印と処理が強調され、行うことと state・nonce・PKCE が防ぐ攻撃が表示されます。② で付けた値のうち、state は ⑤ でアプリが、PKCE は ⑥ で認証サービスが、nonce は ⑦ でアプリが確かめます。
           </p>
-          <Figure title="認可コード方式でログインするときの往復（段階送り）" caption="OpenID Connect Core 1.0、RFC 7636、RFC 9700 をもとにした概念モデルです。灰色の箱は、その時点でアプリや認証サービスが行う処理です。③ と ④ はブラウザーの移動で、アプリを通りません。RFC 9700 は、PKCE や nonce も CSRF の対策になると説明しています。この図では、各値を確かめる段階と主に防ぐ攻撃を示しました。実際の値の作り方や確かめる順番は、認証サービスと gem（OmniAuth など）によって異なります。エラーの場合の流れは省略しています。">
+          <Figure title="認可コード方式でログインするときの往復（段階送り）" caption="OpenID Connect Core 1.0、RFC 7636、RFC 9700 をもとにした概念モデルです。灰色の箱はその時点の処理で、③ と ④ はブラウザーの移動のためアプリを通りません。RFC 9700 は PKCE や nonce も CSRF の対策になると説明しています。実際の値の作り方や確かめる順番は認証サービスと gem（OmniAuth など）で異なり、エラーの流れは省略しています。">
             <OidcCodeFlowStepper />
           </Figure>
           <p>
-            Rails で OmniAuth を使う場合も、外部サービスのアクセストークンは API の利用に使い、本人の識別には検証済みの ID トークンやプロバイダーが指定する手順を使います。外部アカウントは発行元とそのサービス内の利用者 ID の組でひも付け、メールアドレスの一致だけで既存アカウントへ結合しません。登録や結合の開始は CSRF から保護し、接続解除時には保持しているトークンも扱います。<Ref n={36} /><Ref n={34} />
+            Rails で OmniAuth を使う場合も、アクセストークンは API の利用に使い、本人の識別には検証済みの ID トークンなどプロバイダー指定の手順を使います。外部アカウントは発行元とサービス内の利用者 ID の組でひも付け、メールアドレスの一致だけで既存アカウントへ結合しません。登録や結合の開始は CSRF から保護し、接続解除時には保持しているトークンも扱います。<Ref n={36} /><Ref n={34} />
           </p>
           <h3>JWT を認証に使うとき</h3>
           <p>
-            JWT（JSON Web Token）は、JSON の値に署名を付けて1つの文字列にしたものです。署名付き JWT はヘッダー、ペイロード（本体のデータ）、署名からなり、ペイロードは誰でも読めます。署名によって内容が改変されていないことを調べ、許可する署名方式と鍵を受け手側で指定します。用途ごとに発行者 <code>iss</code>、受信者 <code>aud</code>、期限 <code>exp</code> などを検証します。ブラウザーでの保存先は JavaScript からの読み取りや Cookie の自動送信の性質を考えて決めます。<Ref n={37} />
+            JWT（JSON Web Token）は、JSON の値に署名を付けて1つの文字列にしたものです。ヘッダー、ペイロード（本体のデータ）、署名からなり、ペイロードは誰でも読めます。署名で改変されていないことを調べ、許可する署名方式と鍵は受け手側で指定します。用途ごとに発行者 <code>iss</code>、受信者 <code>aud</code>、期限 <code>exp</code> などを検証します。ブラウザーでの保存先は、JavaScript から読めることや Cookie が自動送信されることを考えて決めます。<Ref n={37} />
           </p>
           <p>
-            JWT が有効期限まで単独で使える構成では、個別失効に失効リストなどの状態が必要です。短命のアクセストークンと更新用トークンを使う場合は、更新時のローテーションや失効を設計します。一つの Rails アプリのブラウザーログインでは、サーバー側セッションで要件を満たせることもあります。<Ref n={37} /><Ref n={27} />
+            JWT が有効期限まで単独で使える構成では、個別失効に失効リストなどの状態が必要です。短命のアクセストークンと更新用トークンを使う場合は、更新時のローテーションと失効を設計します。1つの Rails アプリのブラウザーログインなら、サーバー側セッションで足りることもあります。<Ref n={37} /><Ref n={27} />
           </p>
           <p>
             既存の Rails アカウントに外部ログインを追加するときは、そのアカウントの本人が連携を承認する手順を設けます。多要素認証の復旧コードを発行する場合は、使ったコードを記録して1回限りにします。
@@ -768,11 +750,10 @@ Cookie の値の長さ: 372 バイト
       body: (
         <>
           <p>
-            アプリケーションは、利用者が入力した文字列を、HTML の一部として画面に出したり、SQL の一部としてデータベースに送ったりします。入力の中の記号が HTML のタグや SQL
-            の命令として解釈されると、入力した人がページや SQL の動作を変えられます。
+            アプリケーションは、利用者の入力を HTML の一部として画面に出したり、SQL の一部としてデータベースに送ったりします。入力中の記号がタグや命令として解釈されると、入力した人がページや SQL の動作を変えられます。
           </p>
           <p>
-            まず HTML の例です。コメントの本文に <code>{'<script>alert("XSS")</script>'}</code> と書かれていた場合を、ERB の2通りの書き方で描画しました。
+            まず HTML の例です。コメント本文に <code>{'<script>alert("XSS")</script>'}</code> と書かれた場合を、ERB の2通りで描画しました。
           </p>
           <Code
             lang="text"
@@ -785,11 +766,9 @@ Cookie の値の長さ: 372 バイト
           <p>
             <code>{'<%= %>'}</code> は、<code>{'<'}</code>・<code>{'>'}</code>・<code>"</code> を <code>&amp;lt;</code> などの文字参照（記号をそのまま文字として表示させる
             HTML の書き方）に変えて出力しました。これをエスケープと呼び、ブラウザーは入力を文字として表示します（<ChapterLink n={16} section="escape" />
-            ）。<code>raw</code> を付けるとエスケープされず、ブラウザーは script タグとして JavaScript を実行します。コメントを読んだほかの利用者のブラウザーで、攻撃者が書いた JavaScript
-            が動くことになります。このスクリプトはそのページの内容を読んだり、利用者のブラウザーから要求を送ったりできます。この攻撃を XSS（クロスサイトスクリプティング）と呼びます
-            <Ref n={1} />。
+            ）。<code>raw</code> を付けるとエスケープされず、ブラウザーが script タグとして JavaScript を実行します。コメントを読んだほかの利用者のブラウザーで攻撃者の JavaScript が動き、そのページの内容を読んだり、利用者のブラウザーから要求を送ったりできます。この攻撃を XSS（クロスサイトスクリプティング）と呼びます<Ref n={1} />。
           </p>
-          <p>次は SQL の例です。記事の id でコメントを絞り込む SQL を、入力の文字列を埋め込んで作りました。</p>
+          <p>次は SQL の例です。記事 id でコメントを絞り込む SQL を、入力を埋め込んで作りました。</p>
           <Code
             lang="ruby"
             title="bin/rails runner で実行したコード"
@@ -820,14 +799,10 @@ puts "値として渡す: #{rel.to_sql} 件数: #{rel.count}"
 `}
           />
           <p>
-            入力が "1" なら、記事1のコメント8件が返ります。入力が "1 OR 1=1" だと条件が <code>article_id = 1 OR 1=1</code> になり、<code>1=1</code>{' '}
-            は常に真なので、すべての行が条件に当てはまって、全部のコメント（2975件）が返りました。同じ条件で <code>delete_all</code> を呼べば、すべてのコメントが消えます。入力が SQL
-            の命令の一部として解釈されたためで、この攻撃を SQL インジェクションと呼びます
-            <Ref n={1} />。<code>where(article_id: 入力)</code> のように値として渡すと、Rails は入力を article_id の値として扱います。article_id は整数の列なので、入力は整数に変換されて 1
-            になり、条件の形は変わりませんでした（図 33-4）。
+            入力が "1" なら記事1のコメント8件、"1 OR 1=1" なら条件が <code>article_id = 1 OR 1=1</code> になって常に真なので、すべての行が当てはまって、全部（2975件）が返りました。同じ条件で <code>delete_all</code> を呼べば、すべてのコメントが消えます。入力が SQL の命令として解釈されたためで、この攻撃を SQL インジェクションと呼びます<Ref n={1} />。<code>where(article_id: 入力)</code> のように値として渡すと Rails は値を article_id として扱い、整数の列なので 1 に変換され、条件の形は変わりませんでした（図 33-4）。
           </p>
           <p>
-            一括代入、CSRF、XSS、SQL インジェクションのどれも、利用者から届いた値や要求を、アプリケーションが確かめずに使うことで起きます。Rails はそれぞれに対策を用意していて、多くは既定で有効です。
+            一括代入、CSRF、XSS、SQL インジェクションのどれも、届いた値や要求を確かめずに使うことで起きます。Rails はそれぞれに対策を用意し、多くは既定で有効です。
           </p>
           <Figure n="33-4" title="入力が SQL や HTML として解釈される" caption="デモ（Rails 8.1.4.1、MySQL 8.4）での bin/rails runner の実測をもとにした模式図。">
             <InjectionFigure />
@@ -841,9 +816,7 @@ puts "値として渡す: #{rel.to_sql} 件数: #{rel.count}"
       body: (
         <>
           <p>
-            Rails の主なセキュリティ対策は、要求の処理の各段に分かれています（図 33-5）。多くは既定で有効ですが、設定が必要なものや、コードの書き方によって保護が働かなくなるものもあります。全体はセキュリティのガイド
-            <Ref n={1} />
-            にまとめられています。
+            Rails の主な対策は要求処理の各段に分かれ、多くは既定で有効ですが、設定が必要なものや、書き方によって働かなくなるものもあります（図 33-5）。全体はセキュリティのガイド<Ref n={1} />にまとまっています。
           </p>
           <Figure n="33-5" title="セキュリティ対策の適用箇所" caption="Rails 8.1.4.1 の default_middleware_stack.rb・request_forgery_protection.rb などと Securing Rails Applications（ガイド）をもとにまとめた図。">
             <WhereFigure />
@@ -895,8 +868,7 @@ puts "値として渡す: #{rel.to_sql} 件数: #{rel.count}"
       body: (
         <>
           <p>
-            CSRF（<Term en="Cross-Site Request Forgery">クロスサイトリクエストフォージェリ</Term>）は、利用者がログインしたまま別のサイトを開いたときに、そのサイトのページから利用者のブラウザーに POST などを送らせる攻撃です。ブラウザーは Cookie
-            を自動で付けるので、セッションだけでは本人の操作か区別できません。Rails は、ページに埋め込んだトークンを POST などで送り返させて、それを確かめます。デモで、コメントのフォームのページを2回表示し、POST を4通り送りました。
+            CSRF（<Term en="Cross-Site Request Forgery">クロスサイトリクエストフォージェリ</Term>）は、利用者がログインしたまま別のサイトを開いたとき、そのページから利用者のブラウザーに POST などを送らせる攻撃です。Cookie が自動で付くため、セッションだけでは本人の操作か区別できません。Rails はページに埋め込んだトークンを POST などで送り返させて確かめます。デモではコメントのフォームを2回表示し、POST を4通り送りました。
           </p>
           <Code
             lang="text"
@@ -912,7 +884,7 @@ puts "値として渡す: #{rel.to_sql} 件数: #{rel.count}"
 `}
           />
           <p>
-            トークンは表示のたびに値が変わりますが、どれも受け付けられました。セッションに保存した1つのトークンを、毎回違うランダムな値（パッド）で隠して出力しているからです。デモの設定は <code>per_form_csrf_tokens=true</code> なので、フォームのトークンは送信先のアクションとメソッドごとに作られ、メタタグのトークンはどの送信先にも使えます。
+            トークンは表示のたびに値が変わりますが、どれも受け付けられました。セッションの1つのトークンを、毎回違うランダムなパッドで隠して出力しているからです。デモは <code>per_form_csrf_tokens=true</code> なので、フォームのトークンは送信先のアクションとメソッドごとに作られ、メタタグのトークンはどの送信先にも使えます。
           </p>
           <Code
             lang="ruby"
@@ -943,24 +915,18 @@ puts "値として渡す: #{rel.to_sql} 件数: #{rel.count}"
 `}
           />
           <p>
-            毎回値を変えるのは、HTTPS の圧縮を利用して秘密の値を推測する攻撃（BREACH）への対策です（ソースのコメント）。GET と HEAD は検証されないので、GET で状態を変える処理を作ると CSRF の対策が効きません。
-            <code>forgery_protection_origin_check</code> は <code>load_defaults 5.0</code> 以降で true になり、Origin ヘッダーがあれば要求の URL のオリジンと一致するかも確かめます
-            <Ref n={2} />。同じオリジンに JavaScript で状態を変更する要求を送る場合は、メタタグからトークンを取得して X-CSRF-Token ヘッダーに入れます。
+            毎回値を変えるのは、HTTPS の圧縮から秘密の値を推測する攻撃（BREACH）への対策です（ソースのコメント）。GET と HEAD は検証されないため、GET で状態を変えると対策が効きません。
+            <code>forgery_protection_origin_check</code> は <code>load_defaults 5.0</code> 以降で true になり、Origin ヘッダーがあれば要求の URL のオリジンとも一致するか確かめます<Ref n={2} />。同じオリジンへ JavaScript で状態を変更する要求を送る場合は、メタタグのトークンを X-CSRF-Token ヘッダーに入れます。
           </p>
           <p>
-            検証に失敗すると、<code>load_defaults 5.2</code> 以降の既定（<code>default_protect_from_forgery</code> により ActionController::Base に <code>protect_from_forgery with: :exception</code> が付く）により InvalidAuthenticityToken になり、ShowExceptions が 422
-            にします（<ChapterLink n={10} section="exceptions" />
-            ）。ALB（AWS のロードバランサー）などで HTTPS を終端していて Rails が要求を http と判断すると、ブラウザーの Origin（https://…）と <code>request.base_url</code>（http://…）が一致せず、正しいトークンでも 422 になります。この切り分けは
-            <ChapterLink n={25} />で扱います。
+            検証に失敗すると、<code>load_defaults 5.2</code> 以降の既定（<code>default_protect_from_forgery</code> により ActionController::Base に <code>protect_from_forgery with: :exception</code> が付く）で InvalidAuthenticityToken になり、ShowExceptions が 422 にします（<ChapterLink n={10} section="exceptions" />）。ALB（AWS のロードバランサー）などで HTTPS を終端し、Rails が要求を http と判断すると、ブラウザーの Origin（https://…）と <code>request.base_url</code>（http://…）が一致せず、正しいトークンでも 422 になります。切り分けは<ChapterLink n={25} />で扱います。
           </p>
           <Figure n="33-6" title="CSRF トークンの発行と検証" caption="Rails 8.1.4.1 の request_forgery_protection.rb を読み、デモでの実測で確かめてまとめた模式図。">
             <CsrfFigure />
           </Figure>
           <Callout kind="note" title="開発中のバージョンでの Sec-Fetch-Site の検査">
             <p>
-              Rails の開発中のブランチ（未リリース）の request_forgery_protection.rb には、ブラウザーが送る <code>Sec-Fetch-Site</code> ヘッダー（same-origin・same-site・cross-site
-              など）で要求の出どころを確かめ、トークンを使わない検証方法が追加されています
-              <Ref n={3} />。8.1.4.1 には無く、まだリリースされていない内容なので、今後のバージョンで変わる可能性があります。
+              開発中のブランチ（未リリース）の request_forgery_protection.rb には、ブラウザーが送る <code>Sec-Fetch-Site</code> ヘッダー（same-origin・same-site・cross-site など）で要求の出どころを確かめ、トークンを使わない検証方法が追加されています<Ref n={3} />。8.1.4.1 には無く、今後のバージョンで変わる可能性があります。
             </p>
           </Callout>
         </>
@@ -973,7 +939,7 @@ puts "値として渡す: #{rel.to_sql} 件数: #{rel.count}"
         <>
           <p>
             <ChapterLink n={16} section="escape" />
-            で見たとおり、<code>{'<%= %>'}</code> は html_safe? でない値をエスケープします。ただし、エスケープは「HTML の本文に文字列を入れる」場面の対策で、それ以外の場面では足りません。デモで確かめました。
+            で見たとおり、<code>{'<%= %>'}</code> は html_safe? でない値をエスケープします。ただしこれは「HTML の本文に文字列を入れる」場面の対策で、それ以外には足りません。デモで確かめました。
           </p>
           <Code
             lang="text"
@@ -984,16 +950,10 @@ puts "値として渡す: #{rel.to_sql} 件数: #{rel.count}"
 `}
           />
           <p>
-            <code>link_to</code> は href の値の <code>"</code> などはエスケープしますが、<code>javascript:</code> で始まる URL はそのまま出力しました。利用者が入力した URL をリンクにする場合は、
-            <code>http</code> か <code>https</code> で始まることを確かめてから使います。一方、<code>to_json</code> は <code>{'<'}</code> と <code>{'>'}</code> を{' '}
-            <code>\u003c</code> などに変えるので、<code>{'<script>'}</code> の中に JSON を埋め込んでもタグが閉じられません（ActiveSupport の{' '}
-            <code>escape_html_entities_in_json</code>、既定で true）。
+            <code>link_to</code> は href の <code>"</code> などはエスケープしますが、<code>javascript:</code> で始まる URL はそのまま出力しました。利用者の URL をリンクにする場合は、<code>http</code> か <code>https</code> で始まることを確かめます。<code>to_json</code> は <code>{'<'}</code> と <code>{'>'}</code> を <code>\u003c</code> などに変えるので、<code>{'<script>'}</code> に JSON を埋め込んでもタグは閉じられません（ActiveSupport の <code>escape_html_entities_in_json</code>、既定で true）。
           </p>
           <p>
-            CSP は、エスケープ漏れがあっても被害を抑えられます。新規のアプリケーションの
-            <code>config/initializers/content_security_policy.rb</code> は全体がコメントになっていて、デモでもヘッダーは出力されていませんでした。設定するときは、importmap のインラインのスクリプトのために nonce
-            を使います
-            <Ref n={1} />。
+            CSP は、エスケープ漏れがあっても被害を抑えられます。新規アプリの <code>config/initializers/content_security_policy.rb</code> は全体がコメントで、デモでもヘッダーは出力されませんでした。設定するときは、importmap のインラインスクリプトのために nonce を使います<Ref n={1} />。
           </p>
         </>
       ),
@@ -1005,7 +965,7 @@ puts "値として渡す: #{rel.to_sql} 件数: #{rel.count}"
         <>
           <p>
             <ChapterLink n={12} section="arel" />
-            で見たとおり、mysql2 のアダプターは値をクォートして SQL の文字列に入れます。値として渡せばクォートされますが、文字列に埋め込むとクォートされません。
+            で見たとおり、mysql2 のアダプターは値をクォートして SQL に入れます。値として渡せばクォートされますが、文字列に埋め込むとされません。
           </p>
           <Code
             lang="text"
@@ -1021,13 +981,10 @@ x = "' OR '1'='1"
 `}
           />
           <p>
-            埋め込んだ場合は条件が常に真になり、全件（10004件）が返りました。<code>order</code> や <code>pluck</code> は、列名として解釈できない文字列を渡すと例外を投げます。並び順を利用者に選ばせる場合は、許可する列名の一覧と照らし合わせてから渡します。
-            <code>Arel.sql</code> で包むとこの検査を外せますが、利用者の値を入れてはいけません。LIKE の検索では、<code>sanitize_sql_like</code> で <code>%</code> と <code>_</code> をエスケープします
-            <Ref n={1} />。
+            埋め込むと条件が常に真になり、全件（10004件）が返りました。<code>order</code> や <code>pluck</code> は、列名として解釈できない文字列で例外を投げます。並び順を利用者に選ばせる場合は、許可する列名の一覧と照らし合わせます。<code>Arel.sql</code> で包むと検査を外せますが、利用者の値は入れません。LIKE では <code>sanitize_sql_like</code> で <code>%</code> と <code>_</code> をエスケープします<Ref n={1} />。
           </p>
           <p>
-            一括代入については、<ChapterLink n={10} section="params" />
-            の Strong Parameters が対策です。<code>params.expect(comment: [:body])</code> のように受け取る属性を列挙し、管理者かどうかを表す列などを利用者が変えられないようにします。
+            一括代入は、<ChapterLink n={10} section="params" /> の Strong Parameters が対策です。<code>params.expect(comment: [:body])</code> のように受け取る属性を列挙し、管理者かどうかを表す列を利用者が変えられないようにします。
           </p>
         </>
       ),
@@ -1038,16 +995,16 @@ x = "' OR '1'='1"
       body: (
         <>
           <p>
-            利用者から届く値は、表示や DB の条件以外にも渡ります。どの処理がその値を解釈するかを決め、受け持つ境界で入力と出力を制限します。<Ref n={12} />
+            利用者の値は、表示や DB の条件以外にも渡ります。どの処理が解釈するかを決め、境界で入力と出力を制限します。<Ref n={12} />
           </p>
           <ul>
-            <li><strong>SQL の列や並び順</strong>を利用者が選ぶ場合は、受け取るキーとアプリが用意した列・順序の対応表から選びます。値に使えるプレースホルダーを、列名や SQL の並び順指定にも使えるとは限りません。<code>select</code>、<code>order</code>、<code>group</code>、<code>pluck</code> などに断片を渡す箇所を見ます。<Ref n={22} /><Ref n={12} /></li>
-            <li><strong>OS コマンド</strong>が必要なら、実行するプログラムを固定し、<code>Open3.capture3(command, arg1, arg2)</code> などで引数を区別します。コマンド自身がオプションやファイル名をどう扱うかも検査します。<code>--</code> でオプションの終端を指定できるものではそれを使い、対応は各コマンドの仕様を確認します。ファイルを読む処理には <code>File.open</code> など、用途が限定された API を選べます。<Ref n={23} /></li>
-            <li><strong>ファイルの取得や描画</strong>では、URL にファイルパスを持たせる代わりにレコードの ID を受け取り、認可済みのレコードから保管場所を解決します。入力からパスを組み立てる必要があれば、正規化やシンボリックリンクの解決後に許可ディレクトリの子であることを確かめます。接頭辞だけが同じ別ディレクトリにも注意し、書き換え可能なディレクトリを不用意に参照しません。テンプレート名も既知の値から選びます。<Ref n={12} /><Ref n={24} /></li>
-            <li><strong>外部 URL の取得</strong>に利用者が入力できる場合、SSRF（サーバー自身から意図しない接続先へ要求を出させる問題）を防ぎます。対象が決まっていれば HTTPS の許可リストを使い、URL の構文、名前解決された接続先、リダイレクト先に同じ制約を適用します。内部ネットワークへ到達できない出口制御や、タイムアウト、応答サイズの上限も合わせます。<Ref n={25} /></li>
+            <li><strong>SQL の列や並び順</strong>を利用者が選ぶ場合は、受け取るキーと、アプリが用意した列・順序の対応表から選びます。値用のプレースホルダーは列名や並び順には使えないことがあります。<code>select</code>、<code>order</code>、<code>group</code>、<code>pluck</code> に断片を渡す箇所を見ます。<Ref n={22} /><Ref n={12} /></li>
+            <li><strong>OS コマンド</strong>が必要なら、プログラムを固定し、<code>Open3.capture3(command, arg1, arg2)</code> などで引数を区別します。コマンドがオプションやファイル名をどう扱うかも検査し、<code>--</code> で終端を指定できるものではそれを使います（対応は各コマンドの仕様を確認）。ファイルを読む処理には <code>File.open</code> など用途が限定された API を選べます。<Ref n={23} /></li>
+            <li><strong>ファイルの取得や描画</strong>では、URL にパスを持たせずレコードの ID を受け取り、認可済みのレコードから保管場所を解決します。入力からパスを組み立てるなら、正規化とシンボリックリンクの解決後に、許可ディレクトリの子であることを確かめます。接頭辞だけが同じ別ディレクトリに注意し、書き換え可能なディレクトリは参照しません。テンプレート名も既知の値から選びます。<Ref n={12} /><Ref n={24} /></li>
+            <li><strong>外部 URL の取得</strong>に利用者の入力を使える場合、SSRF（サーバー自身から意図しない接続先へ要求させる問題）を防ぎます。対象が決まっていれば HTTPS の許可リストを使い、URL の構文、名前解決された接続先、リダイレクト先に同じ制約を適用します。内部ネットワークへ到達できない出口制御、タイムアウト、応答サイズの上限も合わせます。<Ref n={25} /></li>
           </ul>
           <p>
-            リダイレクトの戻り先はルートヘルパーで決めるか、同一ホストを確かめる <code>url_from(params[:return_to])</code> と既定の移動先を組み合わせます。外部サイトへの移動を許す場合は、対象をアプリの設定で管理します。アップロードはサイズ・許可した形式・ファイルの実データを検査し、公開するか、認可付きで配信するかをアプリで決めます（<ChapterLink n={19} section="attachment-lifecycle">添付と配信権限</ChapterLink>）。<Ref n={26} /><Ref n={24} />
+            リダイレクトの戻り先はルートヘルパーで決めるか、同一ホストを確かめる <code>url_from(params[:return_to])</code> と既定の移動先を組み合わせます。外部サイトへの移動を許す場合は対象を設定で管理します。アップロードはサイズ・許可形式・実データを検査し、公開するか認可付きで配信するかをアプリで決めます（<ChapterLink n={19} section="attachment-lifecycle">添付と配信権限</ChapterLink>）。<Ref n={26} /><Ref n={24} />
           </p>
         </>
       ),
@@ -1059,9 +1016,7 @@ x = "' OR '1'='1"
         <>
           <p>
             <ChapterLink n={10} section="cookies-session" />
-            の署名・暗号化された Cookie の鍵は、<code>secret_key_base</code> から <code>Rails.application.key_generator</code>（PBKDF2）で用途ごとに作られます。署名付きの ID（ActiveStorage の
-            URL、<ChapterLink n={19} section="serving" />
-            ）の検証に使う鍵も、同じ秘密の値から作られます。
+            の Cookie の鍵は、<code>secret_key_base</code> から <code>Rails.application.key_generator</code>（PBKDF2）で用途ごとに作られます。署名付き ID（ActiveStorage の URL、<ChapterLink n={19} section="serving" />）の検証鍵も同じ値から作られます。
           </p>
           <Code
             lang="text"
@@ -1071,25 +1026,23 @@ x = "' OR '1'='1"
 `}
           />
           <p>
-            Rails 8.1.4.1 は secret_key_base を、環境変数 <code>SECRET_KEY_BASE</code>、credentials の <code>secret_key_base</code> の順に探します。開発環境とテスト環境でどちらも無いときだけ、tmp/local_secret.txt に作った値を使います（railties の configuration.rb の <code>secret_key_base</code>）。<code>rails new</code> が作る credentials には secret_key_base が入っているので、master.key がある開発環境では credentials の値が使われます。credentials
-            は config/credentials.yml.enc に暗号化して保存され、復号の鍵は config/master.key か環境変数 <code>RAILS_MASTER_KEY</code> で渡します
-            <Ref n={1} />。master.key はリポジトリーに入れません。
+            Rails 8.1.4.1 は secret_key_base を、環境変数 <code>SECRET_KEY_BASE</code>、credentials の <code>secret_key_base</code> の順に探し、開発・テスト環境でどちらも無いときだけ tmp/local_secret.txt の値を使います（railties の configuration.rb）。<code>rails new</code> の credentials には secret_key_base が入るため、master.key がある開発環境ではその値が使われます。credentials は config/credentials.yml.enc に暗号化して保存し、復号の鍵は config/master.key か環境変数 <code>RAILS_MASTER_KEY</code> で渡します<Ref n={1} />。master.key はリポジトリーに入れません。
           </p>
           <p>
-            secret_key_base を変えると、それから作られたすべての鍵が変わります。既存のセッションの Cookie は読めなくなって全員がログアウトし、すでに配った署名付きの URL やストリーム名も無効になります。
+            secret_key_base を変えるとすべての鍵が変わり、既存のセッション Cookie は読めなくなって全員がログアウトし、配布済みの署名付き URL やストリーム名も無効になります。
           </p>
           <p>
-            次の図は、secret_key_base の出どころを上の段に、そこから作られる鍵の使い道を下の段に並べたものです。開発・テスト環境では上の段の左を、本番環境では中央か右を使います。
+            次の図は、secret_key_base の出どころ（開発・テストは左、本番は中央か右）と、そこから作られる鍵の使い道を並べています。
           </p>
           <Figure title="secret_key_base の出どころと、そこから作られる鍵" caption="デモ（開発環境）での bin/rails runner の実測と、Securing Rails Applications（ガイド）をもとにした模式図。下の段の鍵は用途ごとの文字列を変えて別々に作られます。">
             <SecretKeyBaseFigure />
           </Figure>
           <h3>秘密の値の保管と漏えいの検査</h3>
           <p>
-            API キーやパスワードのような機密の設定は、暗号化された credentials か、配備先の秘密情報を管理する機能から渡します。利用者ごとに受け取る外部サービスのトークン（連携を続けるための更新用トークンなど）は、設定ではなくデータベースに保存する利用者のデータです。必要なら、列の値を暗号化して保存する Active Record Encryption の <code>encrypts :refresh_token</code> などで保管します。ログの値を [FILTERED] に置き換える <code>filter_parameters</code> にも、その名前を指定します。漏えいしたときは値を失効させて再発行し、利用状況を調査します。履歴や出力から値を取り除く作業と、値そのものを使えなくする作業は、どちらも必要です。<Ref n={12} /><Ref n={28} />
+            API キーやパスワードなどの機密設定は、暗号化された credentials か、配備先の秘密情報管理機能から渡します。利用者ごとの外部サービスのトークン（更新用トークンなど）は設定ではなく利用者のデータとして DB に保存し、必要なら Active Record Encryption の <code>encrypts :refresh_token</code> などで暗号化します。ログでは <code>filter_parameters</code> で値を [FILTERED] に置き換えます。漏えいしたときは値を失効させて再発行し、利用状況を調査します。履歴や出力から値を取り除くことと、値そのものを使えなくすることの両方が必要です。<Ref n={12} /><Ref n={28} />
           </p>
           <p>
-            漏えいの検査にはリポジトリの変更履歴から API キーなどの秘密の値を探す <code>gitleaks</code> などのツールを使えます。リポジトリ全体だけでなく、CI で変更の差分にも実行できます。<ChapterLink n={21} section="tools" /> の Brakeman と bundler-audit に加え、依存する gem の新しいバージョンを知らせ、更新のプルリクエストを作る Dependabot などで、依存の見直しを続けます。脆弱性が見つかったときは、該当するバージョンと、アプリがその機能を使う経路を確かめます。OWASP（Web アプリのセキュリティの情報を公開している団体）の ASVS は、アプリの安全性を確かめる項目を一覧にした基準です。認証やセッションの項目を、コードレビューで確かめる内容に使えます。<Ref n={29} /><Ref n={30} /><Ref n={31} />
+            漏えいの検査には、変更履歴から秘密の値を探す <code>gitleaks</code> などを、リポジトリ全体と CI の差分の両方に使えます。<ChapterLink n={21} section="tools" /> の Brakeman と bundler-audit に加え、依存 gem の更新を通知してプルリクエストを作る Dependabot などで見直しを続けます。脆弱性が見つかったら、該当バージョンと、アプリがその機能を使う経路を確かめます。OWASP（Web アプリのセキュリティ情報を公開する団体）の ASVS は、安全性を確かめる項目の一覧で、認証やセッションの項目をコードレビューに使えます。<Ref n={29} /><Ref n={30} /><Ref n={31} />
           </p>
         </>
       ),
@@ -1099,7 +1052,7 @@ x = "' OR '1'='1"
       title: 'Host Authorization と force_ssl',
       body: (
         <>
-          <p>HostAuthorization と SSL のミドルウェアは、設定があるときだけミドルウェアのスタックに入ります。</p>
+          <p>HostAuthorization と SSL は、設定があるときだけミドルウェアのスタックに入ります。</p>
           <Code
             lang="ruby"
             title="railties/lib/rails/application/default_middleware_stack.rb（16〜27行目から抜粋）"
@@ -1118,8 +1071,7 @@ x = "' OR '1'='1"
 `}
           />
           <p>
-            開発環境の <code>config.hosts</code> は localhost などを許可する一覧で、それ以外の Host の要求は 403 になりました。本番環境の既定値は空の配列で、HostAuthorization
-            は入りません。Host ヘッダーは、コントローラーやビューでの URL の生成（<code>redirect_to</code> や <code>*_url</code> のヘルパー）に使われるので、本番環境でも <code>config.hosts</code> を設定します。
+            開発環境の <code>config.hosts</code> は localhost などを許可する一覧で、それ以外の Host は 403 になりました。本番の既定値は空の配列で HostAuthorization は入りません。Host ヘッダーは <code>redirect_to</code> や <code>*_url</code> の URL 生成に使われるため、本番でも <code>config.hosts</code> を設定します。
           </p>
           <Code
             lang="text"
@@ -1133,10 +1085,7 @@ x = "' OR '1'='1"
 `}
           />
           <p>
-            <code>config.force_ssl = true</code> で入る ActionDispatch::SSL は、http の要求を https に 301 で転送し、https の応答に HSTS のヘッダーを付け、Cookie に secure
-            属性を付けます。HSTS の max-age の既定値は2年（63072000 秒、ssl.rb の <code>HSTS_EXPIRES_IN</code>）で、上の実測では1年を指定しています。X-Forwarded-Proto が https なら https の要求として扱います。ロードバランサーで HTTPS を終端する構成では、このヘッダーの受け渡しを誤るとリダイレクトが繰り返されます（
-            <ChapterLink n={25} />
-            ）。新規のアプリケーションの本番環境の設定には、<code>config.assume_ssl = true</code>（すべての要求を https とみなす）と <code>force_ssl</code> の両方が入っています。
+            <code>config.force_ssl = true</code> で入る ActionDispatch::SSL は、http を https へ 301 で転送し、https の応答に HSTS を付け、Cookie に secure 属性を付けます。HSTS の max-age の既定値は2年（63072000 秒、ssl.rb の <code>HSTS_EXPIRES_IN</code>）で、上の実測では1年を指定しました。X-Forwarded-Proto が https なら https の要求として扱います。ロードバランサーで HTTPS を終端する構成では、このヘッダーを誤るとリダイレクトが繰り返されます（<ChapterLink n={25} />）。新規アプリの本番設定には、<code>config.assume_ssl = true</code>（すべての要求を https とみなす）と <code>force_ssl</code> の両方が入っています。
           </p>
         </>
       ),
@@ -1147,7 +1096,7 @@ x = "' OR '1'='1"
       body: (
         <>
           <p>
-            Brakeman はソースを解析してセキュリティ上の問題を探すツールです<Ref n={5} />。デモのアプリケーションでは警告はありませんでした。検査のために、危険な書き方のコントローラーとビューを一時的に追加して実行しました（確認後に削除）。
+            Brakeman はソースを解析してセキュリティ上の問題を探すツールです<Ref n={5} />。デモでは警告はありませんでした。検査用に危険な書き方のコントローラーとビューを一時的に追加して実行しました（確認後に削除）。
           </p>
           <Code
             lang="ruby"
@@ -1182,13 +1131,11 @@ Confidence: Weak   Check: Redirect            Message: Possible unprotected redi
 `}
           />
           <p>
-            Brakeman は追加した4か所をすべて検出しました。bundler-audit は Gemfile.lock
-            の gem のバージョンを、既知の脆弱性の一覧と照らし合わせます。
+            Brakeman は追加した4か所をすべて検出しました。bundler-audit は Gemfile.lock のバージョンを既知の脆弱性と照らし合わせます。
           </p>
           <Callout kind="v72">
             <p>
-              Rails 7.2 の rails new も Gemfile に brakeman を入れますが、bundler-audit と、これらをまとめて実行する config/ci.rb は 8.1 で追加されました
-              <Ref n={4} />。この章で見た CSRF・エスケープ・SQL・Host Authorization・SSL の仕組みは 7.2.4 でも同じです。
+              Rails 7.2 の rails new も Gemfile に brakeman を入れますが、bundler-audit と、まとめて実行する config/ci.rb は 8.1 で追加されました<Ref n={4} />。この章の CSRF・エスケープ・SQL・Host Authorization・SSL の仕組みは 7.2.4 でも同じです。
             </p>
           </Callout>
         </>
@@ -1199,7 +1146,7 @@ Confidence: Weak   Check: Redirect            Message: Possible unprotected redi
       title: 'リダイレクト先を制限する',
       body: (
         <>
-          <p>アプリが入力された URL へ無条件にリダイレクトすると、利用者は自サイトの URL を開いたつもりでも別のサイトに移動することがあります。これがオープンリダイレクトです。遷移先が数種類なら、受け取った名前に対応するルートを選び、登録されていない名前では既定のページに戻ります。<Ref n={26} /></p>
+          <p>入力された URL へ無条件にリダイレクトすると、利用者は自サイトのつもりで別のサイトへ移動することがあります。これがオープンリダイレクトです。遷移先が数種類なら、受け取った名前に対応するルートを選び、未登録の名前では既定のページに戻します。<Ref n={26} /></p>
           <Code lang="ruby" title="ログイン後の遷移先を登録済みのルートから選ぶ例" code={`
 def redirect_after_sign_in
   destination = case params[:destination]
@@ -1211,8 +1158,8 @@ def redirect_after_sign_in
   redirect_to destination, status: :see_other
 end
 `} />
-          <p>やむを得ず URL を入力として受け取る場合、<code>url_from</code> は Rails が内部向けと判定できた URL を返し、それ以外は nil を返します。TLS を使うことや、遷移先での操作を利用者に許可することは別に確認します。<Ref n={26} /></p>
-          <p><code>redirect_to</code> 自体にも外部のホストへの移動を止める仕組みがあります。actionpack 8.1.4.1 の <code>action_on_open_redirect</code> の既定は <code>:log</code>（ログに警告を出して移動する）ですが、<code>config.load_defaults "7.0"</code> 以降を指定したアプリでは <code>:raise</code>（例外を発生させる）になります。<code>rails new</code> で作った 8.1 のアプリは <code>load_defaults "8.1"</code> なので、外部の URL をそのまま <code>redirect_to</code> に渡すと <code>ActionController::Redirecting::OpenRedirectError</code> が発生します。1ファイルの Rails アプリで、load_defaults の値を変えて同じ要求を送りました。<Ref n={38} /></p>
+          <p>やむを得ず URL を受け取る場合、<code>url_from</code> は内部向けと判定できた URL だけを返し、それ以外は nil を返します。TLS を使うことや、遷移先での操作の許可は別に確認します。<Ref n={26} /></p>
+          <p><code>redirect_to</code> にも外部ホストへの移動を止める仕組みがあります。actionpack 8.1.4.1 の <code>action_on_open_redirect</code> の既定は <code>:log</code>（警告をログに出して移動）ですが、<code>config.load_defaults "7.0"</code> 以降のアプリでは <code>:raise</code>（例外）です。<code>rails new</code> の 8.1 アプリは <code>load_defaults "8.1"</code> なので、外部 URL をそのまま渡すと <code>ActionController::Redirecting::OpenRedirectError</code> が発生します。1ファイルの Rails アプリで、load_defaults を変えて同じ要求を送りました。<Ref n={38} /></p>
           <Code lang="text" title="外部の URL へのリダイレクト（Rails 8.1.4.1、Ruby 4.0.9。例外の場面のバックトレースは省略）" code={`
 load_defaults 8.1: action_on_open_redirect=:raise
 /go         to=https://evil.example/login => 500（OpenRedirectError: Unsafe redirect to "https://evil.example/login",
@@ -1226,8 +1173,8 @@ load_defaults 6.1: action_on_open_redirect=:log
 /go         to=https://evil.example/login => 302 https://evil.example/login
             （ログ: Open redirect to "https://evil.example/login" detected）
 `} />
-          <p><code>/go</code> は <code>redirect_to(params[:to])</code>、<code>/go_allowed</code> は <code>allow_other_host: true</code> を付けた呼び出し、<code>/go_from</code> は <code>redirect_to(url_from(params[:to]) || "/")</code> です。load_defaults 8.1 では外部の URL を渡した <code>/go</code> だけが 500 になりました。同じホストのパスは通常どおり 302 になり、<code>url_from</code> は外部の URL に nil を返すので既定のページへ移動しました。<code>allow_other_host: true</code> を付けると、設定にかかわらず外部へ移動します。load_defaults を古い値のまま上げていないアプリでは、警告のログだけで外部へ移動するので、設定の値を確かめます。</p>
-          <p>この例外は外部の URL を入力から受け取ったときの最後の防御で、本来の対策ではありません。遷移先はルートの名前か <code>url_from</code> で決め、外部への移動は、アプリが URL を決める呼び出しにだけ <code>allow_other_host: true</code> を付けます。</p>
+          <p>各経路は、<code>/go</code> が <code>redirect_to(params[:to])</code>、<code>/go_allowed</code> が <code>allow_other_host: true</code> 付き、<code>/go_from</code> が <code>redirect_to(url_from(params[:to]) || "/")</code> です。load_defaults 8.1 で 500 になったのは外部 URL を渡した <code>/go</code> だけで、同じホストのパスは 302 のままです。<code>url_from</code> は外部 URL に nil を返すので既定ページへ移動し、<code>allow_other_host: true</code> なら設定にかかわらず外部へ移動します。load_defaults が古いアプリでは警告ログだけで外部へ移動するため、設定値を確かめます。</p>
+          <p>この例外は最後の防御で、本来の対策ではありません。遷移先はルート名か <code>url_from</code> で決め、外部への移動はアプリが URL を決める呼び出しにだけ <code>allow_other_host: true</code> を付けます。</p>
         </>
       ),
     },
@@ -1236,16 +1183,16 @@ load_defaults 6.1: action_on_open_redirect=:log
       title: 'まとめ',
       body: (
         <ul>
-          <li>要求の URL・ヘッダー・Cookie・フォームの値は、送る側が自由に作れます。受け取った値をまとめてモデルに渡すと、作り手が変えさせるつもりのない列まで変わるので、Strong Parameters で受け取る属性を決めます。</li>
-          <li>CookieStore はセッションを暗号化して Cookie に入れます。Rails 8 の認証ジェネレーターでは、DB に保存したセッションを Cookie の ID で参照し、サーバー側で失効させられます。</li>
-          <li>認証で利用者を確認し、認可ではその利用者が対象のレコードを読んだり変更したりできるかを確かめます。</li>
+          <li>URL・ヘッダー・Cookie・フォームの値は送る側が自由に作れます。一括代入で意図しない列まで変わらないよう、Strong Parameters で受け取る属性を決めます。</li>
+          <li>CookieStore はセッションを暗号化して Cookie に入れます。Rails 8 の認証ジェネレーターは DB のセッションを Cookie の ID で参照し、サーバー側で失効できます。</li>
+          <li>認証で利用者を確認し、認可では対象のレコードを読めるか・変更できるかを確かめます。</li>
           <li>別のサイトから送らせた要求にも Cookie が付く場合があり、これを利用するのが CSRF です。</li>
-          <li>入力の記号が HTML のタグや SQL の命令として解釈されると、XSS や SQL インジェクションになります。&lt;%= %&gt; のエスケープと、SQL に値として渡す書き方で防ぎます。</li>
-          <li>CSRF のトークンはセッションの値を毎回違うパッドで隠して出力され、POST などで送り返された値と Origin ヘッダーが検証されます。GET は検証されません。</li>
-          <li>自動エスケープは HTML の本文の対策です。link_to の href の javascript: は防がないので、URL は自分で確かめます。CSP は既定では設定されていません。</li>
+          <li>入力の記号がタグや命令として解釈されると XSS や SQL インジェクションになります。&lt;%= %&gt; のエスケープと、SQL への値渡しで防ぎます。</li>
+          <li>CSRF トークンはセッションの値を毎回違うパッドで隠して出力し、POST などで送り返された値と Origin ヘッダーを検証します。GET は検証されません。</li>
+          <li>自動エスケープは HTML 本文の対策です。link_to の href の javascript: は防がないので URL は自分で確かめます。CSP は既定では未設定です。</li>
           <li>SQL には値をプレースホルダーか Hash で渡します。order などは列名でない文字列を拒否します。</li>
           <li>Cookie・署名付き ID・ストリーム名の鍵は secret_key_base から作られ、変えるとすべて無効になります。</li>
-          <li>HostAuthorization と SSL のミドルウェアは設定したときだけ入ります。本番環境でも config.hosts を設定します。</li>
+          <li>HostAuthorization と SSL は設定したときだけ入ります。本番でも config.hosts を設定します。</li>
           <li>Brakeman はソースから危険な書き方を検出し、bundler-audit は gem の既知の脆弱性を検出します。</li>
         </ul>
       ),

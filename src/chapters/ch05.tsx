@@ -433,8 +433,7 @@ const ch05: Chapter = {
       body: (
         <>
           <p>
-            記事のタイトルやコメントを画面に表示するときは、記事のオブジェクトから <code>article.title</code> や <code>article.comments</code> で値を取り出します。
-            どちらのメソッドの本体も、次の <code>Article</code> モデルの11行には見当たりません。どこに定義されているかを調べます。
+            <code>article.title</code> や <code>article.comments</code> の本体は、次の <code>Article</code> モデルの11行にはありません。どこに定義されているかを調べます。
           </p>
           <Code
             lang="ruby"
@@ -453,7 +452,7 @@ class Article < ApplicationRecord
 end
 `}
           />
-          <p>このファイルには def が1つもありませんが、Article のインスタンスでは title や comments、draft? を呼べ、Article というクラスに対しては recent を呼べます。</p>
+          <p>def は1つもありませんが、Article のインスタンスでは title、comments、draft? を、Article クラスでは recent を呼べます。</p>
           <Code
             lang="ruby"
             title="bin/rails runner で実行（デモのアプリ）"
@@ -466,8 +465,8 @@ Article.recent.class   # => Article::ActiveRecord_Relation
 `}
           />
           <p>
-            title は articles テーブルの title 列の値を返します。comments はこの記事に付いたコメントの一覧を返し、draft? は status 列が draft（下書き）かどうかを返します。recent は published_at
-            の新しい順に並べる条件を持ったオブジェクトを返します。定義元を owner と source_location で調べました（
+            title は articles テーブルの title 列、comments はこの記事のコメント一覧、draft? は status が draft（下書き）かどうか、recent は published_at
+            の新しい順の条件を持つオブジェクトを返します。owner と source_location で定義元を調べました（
             <ChapterLink n={1} section="find-source" />
             ）。
           </p>
@@ -490,38 +489,37 @@ Article.const_get(:GeneratedAttributeMethods).instance_methods(false).grep(/\\At
           <p>この実行例で使ったメソッドは次のとおりです。</p>
           <ul>
             <li>
-              <code>Article.instance_method(:title)</code> は、Article のインスタンスで呼べる title をメソッドのオブジェクトとして取り出します。<code>owner</code>{' '}
-              はそのメソッドが定義されているクラスかモジュールを、<code>source_location</code> は定義が書かれたファイルと行番号を返します。
+              <code>instance_method(:title)</code> は title をメソッドのオブジェクトとして取り出します。<code>owner</code>{' '}
+              は定義元のクラスかモジュール、<code>source_location</code> は定義のファイルと行番号を返します。
             </li>
             <li>
-              <code>const_get(:GeneratedAssociationMethods)</code> は、名前を指定して定数（ここではモジュール）を取り出します。この2つのモジュールは、Rails が <code>private_constant</code>{' '}
-              で Article の外から参照できない定数にしています。<code>Article::GeneratedAssociationMethods</code> と直接書くと NameError になりますが、const_get では取り出せます。
+              <code>const_get(:GeneratedAssociationMethods)</code> は名前を指定して定数（ここではモジュール）を取り出します。この2つは <code>private_constant</code>{' '}
+              で Article の外から参照できない定数です。<code>Article::GeneratedAssociationMethods</code> と書くと NameError になりますが、const_get なら取り出せます。
             </li>
             <li>
-              <code>instance_methods(false)</code> は、そのモジュール自身に定義されたインスタンスメソッドの名前を配列で返します。false を渡さないと、include
-              したモジュールのメソッドも含みます。<code>size</code> でその個数を数えています。
+              <code>instance_methods(false)</code> は、そのモジュール自身に定義されたインスタンスメソッド名を配列で返します。false を渡さないと include
+              したモジュールのメソッドも含みます。<code>size</code> で個数を数えています。
             </li>
             <li>
               <code>grep(/\Atitle/)</code> は、名前が title で始まるものだけを残します。
             </li>
           </ul>
           <p>
-            title は Article::GeneratedAttributeMethods、comments は Article::GeneratedAssociationMethods というモジュールに定義されていました。どちらも Rails が Article のために作り、Article に include
+            title は Article::GeneratedAttributeMethods、comments は Article::GeneratedAssociationMethods に定義され、どちらも Rails が Article のために作って include
             したモジュールです（<ChapterLink n={3} section="module-include" />
-            ）。comments と draft? の source_location は、アプリのファイルではなく、ActiveRecord の gem の中の association.rb と enum.rb を指しています。Rails のコードが実行されて、Article
-            のためにこれらのメソッドを作ったということです。エディターで <code>def title</code> や <code>def comments</code> を検索しても定義が見つからないときは、このように owner と source_location
+            ）。comments と draft? の source_location はアプリではなく ActiveRecord の gem の association.rb と enum.rb を指しています。<code>def title</code> などが見つからないときは、owner と source_location
             で定義元を調べられます。
           </p>
           <p>
-            2つのモジュールのメソッドを数えると、関連のメソッドが37個、属性のメソッドが287個ありました。title だけでも、値を書き込む title= や、値が変更されたかを返す title_changed? など16個あります（図
+            2つのモジュールのメソッドを数えると、関連が37個、属性が287個ありました。title だけでも、title= や title_changed? など16個あります（図
             8-1）。has_many などの関連が作るメソッドは Rails のガイドに一覧があります
             <Ref n={10} />。
           </p>
           <p>
-            図 8-1 の左は Article の宣言と articles テーブルの列、右は Rails が作ったメソッドの置き場所です。矢印は、どの宣言からどこにメソッドが作られたかを示します。右の上から3つ目の{' '}
-            <code>#&lt;Class:Article&gt;</code> は Article の特異クラスで、<code>Article.recent</code> のようなクラスメソッドが定義される場所です（
+            図 8-1 は、左の宣言から矢印の先の右の置き場所にメソッドが作られる様子を示します。上から3つ目の{' '}
+            <code>#&lt;Class:Article&gt;</code> は特異クラスで、<code>Article.recent</code> のようなクラスメソッドの置き場所です（
             <ChapterLink n={3} section="class-methods" />
-            ）。<code>enum :status</code> は、draft? などのインスタンスメソッドを名前の無いモジュールに作り、draft や published などのクラスメソッドも作っています。
+            ）。<code>enum :status</code> は、draft? などのインスタンスメソッドを名前の無いモジュールに、draft などのクラスメソッドも作ります。
           </p>
           <Figure n="8-1" title="Article の宣言と、Rails が作ったメソッドの置き場所" caption="デモのアプリ（Rails 8.1.4.1）で owner・instance_methods・ancestors を調べた結果をまとめた図。">
             <GeneratedFigure />
@@ -535,8 +533,7 @@ Article.const_get(:GeneratedAttributeMethods).instance_methods(false).grep(/\\At
       body: (
         <>
           <p>
-            前の節のメソッドはいつ作られるのでしょうか。Ruby はクラスの本体を上から順に実行し、本体に書いたメソッド呼び出しもそのときに実行します。Ruby に最初からある{' '}
-            <code>attr_accessor</code> で確かめます。
+            前の節のメソッドはいつ作られるのでしょうか。Ruby はクラス本体を上から順に実行し、そこに書いたメソッド呼び出しもそのときに実行します。<code>attr_accessor</code> で確かめます。
           </p>
           <Code
             lang="ruby"
@@ -565,13 +562,13 @@ p note.title
 `}
           />
           <p>
-            クラスの本体の中の puts が実行され、そのときの self は Note でした。attr_accessor を実行する前の <code>instance_methods(false)</code> は空で、実行した後は title と title=
-            が増えています。attr_accessor は指定した名前で値を読むメソッドと書き込むメソッドを作るメソッドです
-            <Ref n={2} />。def を書かなくても、メソッドを呼んだ結果としてメソッドができました。
+            クラス本体の puts が実行され、self は Note でした。<code>instance_methods(false)</code> は attr_accessor の前は空、後は title と title=
+            が増えています。attr_accessor は指定した名前の読み書きメソッドを作ります
+            <Ref n={2} />。
           </p>
           <p>
-            has_many もクラスの本体で実行されるクラスメソッドです（<ChapterLink n={3} section="class-method-intro" />
-            ）。デモの Article と同じ articles テーブルを使う Article05 というクラスを bin/rails runner の中で定義し、has_many と attribute を実行する前と後で比べました。
+            has_many もクラス本体で実行されるクラスメソッドです（<ChapterLink n={3} section="class-method-intro" />
+            ）。デモと同じ articles テーブルを使う Article05 を bin/rails runner 内で定義し、has_many と attribute の実行前後を比べました。
           </p>
           <Code
             lang="ruby"
@@ -609,17 +606,17 @@ true
 `}
           />
           <p>
-            出力の1〜3行目は <code>has_many</code> の結果です。<code>method_defined?</code> で <code>comments</code> が定義されているかを調べると、宣言の前は <code>false</code>、宣言の後は <code>true</code> です。生成されたモジュールには、コメントを読み書きする <code>comments</code> と <code>comments=</code>、コメントの ID を読み書きする <code>comment_ids</code> と <code>comment_ids=</code> が並びます。
+            出力の1〜3行目は <code>has_many</code> の結果です。<code>method_defined?</code> で調べると、<code>comments</code> は宣言の前が <code>false</code>、後が <code>true</code> です。生成されたモジュールには、コメントを読み書きする <code>comments</code> と <code>comments=</code>、ID 用の <code>comment_ids</code> と <code>comment_ids=</code> が並びます。
           </p>
           <p>
-            デモの <code>comments</code> テーブルは <code>article_id</code> 列で元の記事を指します。実験用のクラス名は <code>Article05</code> なので、そのままでは Rails は <code>article05_id</code> を探します。そこで <code>foreign_key: :article_id</code> で使う列を指定しています。
+            <code>comments</code> テーブルは <code>article_id</code> で記事を指しますが、クラス名が <code>Article05</code> なので Rails は既定で <code>article05_id</code> を探します。<code>foreign_key: :article_id</code> で列を指定しています。
           </p>
           <p>
-            4〜7行目は <code>attribute</code> の結果です。<code>attribute :memo, :string</code> は文字列として扱う属性を用意します。<code>respond_to?</code> でメソッドを呼べるか調べると、宣言の後は <code>true</code> です。テーブルに <code>memo</code> 列がなくても、初期値の「なし」を読み、「下書き」を代入して読み直せました。<Ref n={11} />
+            4〜7行目は <code>attribute</code> の結果です。<code>attribute :memo, :string</code> は文字列の属性を用意し、<code>respond_to?</code> は宣言の後 <code>true</code> になります。<code>memo</code> 列がなくても、初期値「なし」を読み、「下書き」を代入して読み直せました。<Ref n={11} />
           </p>
           <p>
-            このように、プログラムの実行中にメソッドを作ったり、名前を指定してメソッドを呼んだりする書き方を<Term en="metaprogramming">メタプログラミング</Term>
-            と呼びます。attr_accessor や has_many を使う側は、メソッドを作るコードを書かずに、作ってほしいメソッドの名前と設定だけを書きます。Rails のモデルやコントローラーに並ぶ1行ずつの宣言の多くは、このようにメソッドや設定を作るメソッドの呼び出しです。
+            このように、実行中にメソッドを作ったり、名前を指定してメソッドを呼んだりする書き方を<Term en="metaprogramming">メタプログラミング</Term>
+            と呼びます。attr_accessor や has_many を使う側は、メソッドを作るコードを書かず、作ってほしいメソッドの名前と設定だけを書きます。Rails のモデルやコントローラーの1行ずつの宣言の多くも、こうしたメソッド呼び出しです。
           </p>
         </>
       ),
@@ -630,20 +627,20 @@ true
       body: (
         <>
           <p>
-            Rails のアプリケーションのファイルには、何を設定するかを1行ずつ宣言するような書き方が多く出てきます。routes.rb の <code>resources :articles</code>、モデルの{' '}
-            <code>has_many :comments</code> や <code>validates :body, presence: true</code>、コントローラーの <code>before_action :set_article</code> などです。このように、ある用途の内容を短く書けるように作った書き方を
-            <Term en="domain-specific language">DSL</Term> と呼び、日本語ではドメイン固有言語と言います
-            <Ref n={12} />。Rails のガイドも routes.rb の書き方をルーターの DSL と、マイグレーション（テーブルの構造を変える手順を書いたファイル）の書き方を Ruby の DSL と呼んでいます
+            Rails のアプリケーションのファイルには、何を設定するかを1行ずつ宣言する書き方が多く出てきます。routes.rb の <code>resources :articles</code>、モデルの{' '}
+            <code>has_many :comments</code> や <code>validates :body, presence: true</code>、コントローラーの <code>before_action :set_article</code> などです。ある用途の内容を短く書けるように作った書き方を
+            <Term en="domain-specific language">DSL</Term>（ドメイン固有言語）と呼びます
+            <Ref n={12} />。Rails のガイドも routes.rb をルーターの DSL、マイグレーション（テーブル構造を変える手順のファイル）を Ruby の DSL と呼んでいます
             <Ref n={13} />
             <Ref n={14} />。
           </p>
           <p>
             Rails の DSL は新しく作った言語ではなく Ruby のメソッド呼び出しです。括弧とレシーバを省略しているので宣言のように見えますが、<code>has_many :comments</code> は{' '}
             <code>self.has_many(:comments)</code> と同じです（<ChapterLink n={2} section="rails-syntax" />
-            ）。前の節で見たとおり、こうした呼び出しはクラスの本体やファイルを読み込むときに実行されます。
+            ）。こうした呼び出しは、前の節で見たとおり、クラス本体やファイルを読み込むときに実行されます。
           </p>
           <p>
-            <code>validates :body, presence: true</code> は、コメントの本文が空でないか検査する設定を登録します。<code>before_action :set_article</code> は、記事を表示するなどのアクションの前に <code>set_article</code> を呼ぶように登録します。このように決まった時点で呼ばれる処理をコールバックと呼びます。次の実行例では、モデルの検査とコントローラーのコールバックをそれぞれ表示します。
+            <code>validates :body, presence: true</code> は本文が空でないか検査する設定を、<code>before_action :set_article</code> はアクションの前に <code>set_article</code> を呼ぶことを登録します。決まった時点で呼ばれる処理をコールバックと呼びます。次の実行例で両方を表示します。
           </p>
           <Code
             lang="ruby"
@@ -672,28 +669,28 @@ end
 `}
           />
           <p>
-            実行したコードの1行目の <code>Comment.validators</code> は、Comment に登録されたバリデーター（検査をするオブジェクト）の配列を返します。それぞれについて、クラス名と、検査の対象の属性（
-            <code>v.attributes</code>）を表示しました。<code>demodulize</code> は ActiveSupport が文字列に足したメソッドで、モジュール名を含むクラス名から、最後の <code>::</code>{' '}
-            より後ろだけを取り出します。出力の1行目がその結果です。
+            1行目の <code>Comment.validators</code> は、Comment に登録されたバリデーター（検査をするオブジェクト）の配列を返します。各要素のクラス名と属性（{' '}
+            <code>v.attributes</code>）を表示しました。<code>demodulize</code> はクラス名の最後の <code>::</code>{' '}
+            より後ろだけを取り出します。
           </p>
           <p>
-            コードの3行目からは、ArticlesController に登録されたコールバックを1つずつ表示しています。<code>c.kind</code> は :before、:after、:around
-            のどれかで、アクションの前、後、前後のどこで実行するかを表します。<code>c.filter</code> は登録された処理です。メソッドの名前で登録した場合はシンボルが、ブロックや lambda で登録した場合は
+            3行目からは ArticlesController のコールバックを1つずつ表示しています。<code>c.kind</code> は :before、:after、:around
+            のどれかで実行時点を表し、<code>c.filter</code> は登録された処理です。メソッド名で登録した場合はシンボル、ブロックや lambda なら
             Proc（ブロックをオブジェクトにしたもの。
             <ChapterLink n={4} section="block-to-proc" />
-            ）が入っています。Proc にはメソッドのような名前が無いので、代わりに source_location で、そのブロックが書かれたファイル名と行番号を表示しました。出力の2行目から後が、チェーンに並んでいる順のコールバックです。
+            ）が入っています。Proc には名前が無いので、source_location でファイル名と行番号を表示しました。
           </p>
           <p>
-            デモの Comment モデルには <code>belongs_to :article</code> と <code>validates :body, presence: true</code> が書いてあります。validators の結果から、body
-            の値が空でないことを検査する PresenceValidator が登録されていることが分かります。belongs_to も、記事が指定されていることを検査する PresenceValidator を登録していました
+            Comment モデルには <code>belongs_to :article</code> と <code>validates :body, presence: true</code> があり、validators の結果から body
+            を検査する PresenceValidator が登録されていると分かります。belongs_to も記事の指定を検査する PresenceValidator を登録していました
             <Ref n={10} />。
           </p>
           <p>
-            <code>_process_action_callbacks</code> は、アクションの前後に実行する処理の列を返す、Rails の内部向けのメソッドです。名前の中の process_action は、コントローラーがアクションを実行するときに通るメソッドの名前です（
+            <code>_process_action_callbacks</code> は、アクションの前後に実行する処理の列を返す Rails の内部向けメソッドです。process_action は、コントローラーがアクションを実行するときに通るメソッドの名前です（
             <ChapterLink n={1} section="find-source" />
-            ）。ArticlesController には7つが登録されていました。最後の articles_controller.rb の2行目は、ArticlesController に書いた before_action のブロックです。その1つ前の allow_browser.rb の58行目は、ApplicationController
-            に書かれた <code>allow_browser versions: :modern</code>（古いブラウザーからの要求を断る設定）が登録したものです。allow_browser の中身は、before_action を呼ぶ1行です
-            <Ref n={15} />。残りの5つは、Rails や gem が登録しています。
+            ）。ArticlesController には7つが登録されていました。最後の articles_controller.rb の2行目は ArticlesController に書いた before_action のブロック、その1つ前の allow_browser.rb の58行目は ApplicationController
+            の <code>allow_browser versions: :modern</code>（古いブラウザーからの要求を断る設定）が登録したものです。allow_browser の中身は before_action を呼ぶ1行です
+            <Ref n={15} />。残りの5つは Rails や gem が登録しています。
           </p>
           <Code
             lang="ruby"
@@ -706,26 +703,26 @@ end
 `}
           />
           <p>
-            1行目の引数はすべてキーワード引数です。<code>versions:</code> は許可するブラウザーの指定、<code>block:</code> は断るときに実行する処理で、block: を指定しなければ{' '}
-            <code>-&gt; {'{ render … }'}</code> の lambda が使われます。この lambda は public/406-unsupported-browser.html を HTTP のステータスコード 406 で返します。<code>**options</code>{' '}
+            1行目はすべてキーワード引数です。<code>versions:</code> は許可するブラウザーの指定、<code>block:</code> は断るときに実行する処理で、省略すると{' '}
+            <code>-&gt; {'{ render … }'}</code> の lambda が使われます。この lambda は public/406-unsupported-browser.html を HTTP ステータス 406 で返します。<code>**options</code>{' '}
             は残りのキーワード引数をハッシュで受け取ります（
             <ChapterLink n={2} section="rails-syntax" />
             ）。
           </p>
           <p>
-            2行目は、lambda と options を before_action に渡しています。allow_browser に <code>only: :show</code> のようなオプションを書くと、options を通って before_action に届きます。lambda
-            の中で呼んでいる allow_browser は、同じ名前の別のメソッドです。コントローラーのインスタンスに定義された private メソッドで、要求を送ってきたブラウザーを調べ、許可していないブラウザーなら block
-            を実行します。先ほどの出力の allow_browser.rb:58 は、この2行目の lambda が書かれた行を指しています。
+            2行目は lambda と options を before_action に渡します。<code>only: :show</code> のようなオプションは options を通って届きます。lambda
+            の中の allow_browser は、コントローラーのインスタンスに定義された private の別メソッドで、要求元のブラウザーを調べ、許可していなければ block
+            を実行します。出力の allow_browser.rb:58 はこの lambda を指しています。
           </p>
           <p>
-            登録された検査は valid? や save のときに、before_action の処理はアクションを実行する前に、Rails が呼び出します（図 8-2）。DSL の1行を読むときは、その宣言が何を登録し、登録したものがいつ使われるかを確かめます。書いた覚えのない処理がアクションの前に動いているときは、この節のように{' '}
+            登録された検査は valid? や save のとき、before_action の処理はアクションの前に、Rails が呼び出します（図 8-2）。書いた覚えのない処理がアクションの前に動いているときは、この節のように{' '}
             <code>_process_action_callbacks</code> を表示すると、親のコントローラーや gem が登録したものも含めて一覧できます。
           </p>
           <Figure n="8-2" title="DSL の宣言が登録するものと、使われる時点" caption="この節と第6章の実行例をもとにまとめた表。">
             <DslRegisterFigure />
           </Figure>
           <p>
-            <code>before_action :set_article</code> のように処理をシンボル（名前）で登録した場合、Rails は後でその名前のメソッドを呼びます。この章では send や define_method などのメタプログラミングのメソッドを確かめてから、Rails の DSL がそれらでどう作られているかを読みます。
+            <code>before_action :set_article</code> のように処理をシンボル（名前）で登録した場合、Rails は後でその名前のメソッドを呼びます。
           </p>
         </>
       ),
@@ -736,7 +733,7 @@ end
       body: (
         <>
           <p>
-            <code>send</code> の第1引数には、呼び出すメソッドの名前をシンボルか文字列で渡します。次の引数からは、呼び出すメソッドに渡ります。たとえば <code>obj.send(:name, 引数)</code> は <code>obj</code> の <code>name</code> にその引数を渡します。次の例では、外から呼べる <code>balance</code> と、<code>private</code> の <code>secret</code> で動作を比べます。<Ref n={1} />
+            <code>send</code> の第1引数には呼び出すメソッドの名前をシンボルか文字列で、以降の引数はそのメソッドへの引数として渡します。<code>obj.send(:name, 引数)</code> は <code>obj</code> の <code>name</code> に引数を渡します。次の例では、public の <code>balance</code> と private の <code>secret</code> を比べます。<Ref n={1} />
           </p>
           <Code
             lang="ruby"
@@ -754,14 +751,14 @@ acc.public_send(:secret)
 `}
           />
           <p>
-            <code>def balance = 100</code> は、本体が1つの式のメソッドを1行で書く書き方です。<code>private def secret …</code> と書くと、そのメソッドだけが private になります。最後の2行は、public_send
-            で secret を呼ぶと NoMethodError になることを示しています。
+            <code>def balance = 100</code> は本体が1つの式のメソッドを1行で書く書き方です。<code>private def secret …</code> と書くと secret だけが private になります。最後の2行は、public_send
+            で secret を呼ぶと NoMethodError になることを示します。
           </p>
           <p>
             <code>send</code> はメソッドの公開範囲にかかわらず呼び出します。<code>public_send</code> が呼ぶのは <code>public</code> なメソッドだけです。クラスが独自の <code>send</code> を定義している場合でも、Ruby 本来の呼び出しは <code>__send__</code> で使えます。
           </p>
           <p>
-            値を読むために名前を外部から受け取る場合は、読んでよいメソッドの一覧をコード側で持ちます。次の例では、一覧にある名前だけを <code>public_send</code> に渡します。公開メソッドでも、この機能に必要のないものは一覧に含めません。
+            名前を外部から受け取って値を読む場合は、読んでよいメソッドの一覧をコード側で持ちます。次の例では一覧の名前だけを <code>public_send</code> に渡し、公開メソッドでもこの機能に必要のないものは含めません。
           </p>
           <Code
             lang="ruby"
@@ -787,12 +784,12 @@ ALLOWED.include?(name) ? memo.public_send(name) : nil   # => "題名"
 `}
           />
           <p>
-            destroy は public なので、public_send でも呼べました。ALLOWED に含まれるかを先に調べると、destroy は呼ばれず、title は呼ばれます。レビューで{' '}
-            <code>send(params[:…])</code> や <code>public_send(params[:…])</code> のように、要求のパラメーターをメソッド名にしているコードを見つけたら、渡せる名前を限定しているかを確かめます。
+            destroy は public なので public_send でも呼べました。ALLOWED に含まれるか先に調べると、destroy は呼ばれず title は呼ばれます。レビューで{' '}
+            <code>send(params[:…])</code> や <code>public_send(params[:…])</code> のように要求のパラメーターをメソッド名にしているコードを見つけたら、渡せる名前を限定しているか確かめます。
           </p>
           <p>
-            Rails はシンボルで指定された処理を呼ぶときに <code>send</code> を使います。<code>before_action :set_article</code> の <code>:set_article</code>{' '}
-            は、コールバック（アクションの前など、決まった時点で Rails が呼ぶ処理）の実行時に <code>send</code> で呼ばれます。<code>set_article</code> を private にしていても呼べるのはこのためです。
+            Rails はシンボルで指定された処理を <code>send</code> で呼びます。<code>before_action :set_article</code> の <code>:set_article</code>{' '}
+            も、コールバック（決まった時点で Rails が呼ぶ処理）の実行時に <code>send</code> で呼ばれ、private でも呼べるのはこのためです。
           </p>
         </>
       ),
@@ -803,7 +800,7 @@ ALLOWED.include?(name) ? memo.public_send(name) : nil   # => "題名"
       body: (
         <>
           <p>
-            下書き・公開・保管済みの各状態に対して <code>draft?</code>、<code>published?</code>、<code>archived?</code> を用意するとします。3つとも「現在の状態と、メソッドが調べる状態が等しいか」を返します。状態名を変数にして <code>define_method(名前) {'{ ブロック }'}</code> に渡せば、同じ形の本体を3つの名前で用意できます。<Ref n={2} />
+            下書き・公開・保管済みの各状態に <code>draft?</code>、<code>published?</code>、<code>archived?</code> を用意します。どれも「現在の状態と、メソッドが調べる状態が等しいか」を返します。状態名を変数にして <code>define_method(名前) {'{ ブロック }'}</code> に渡せば、同じ本体を3つの名前で用意できます。<Ref n={2} />
           </p>
           <Code
             lang="ruby"
@@ -825,21 +822,20 @@ Product.instance_methods(false).sort # => [:archived?, :draft?, :published?]
           <p>
             <code>%w[…]</code> は文字列の配列を作る書き方です（
             <ChapterLink n={2} section="rails-syntax" />
-            ）。each のブロックは draft、published、archived の順に3回実行され、そのたびに define_method が <code>draft?</code>、<code>published?</code>、<code>archived?</code>{' '}
-            という名前のメソッドを Product に定義します。最後の行の instance_methods の結果に、その3つが並んでいます。
+            ）。each のブロックは draft、published、archived の順に3回実行され、そのたびに define_method が draft?、published?、archived? という名前のメソッドを Product に定義します。
           </p>
           <p>
-            define_method に渡したブロックは、定義したときには実行されず、<code>pr.published?</code> のようにメソッドを呼んだときに実行されます。そのときの self は pr なので、<code>@state</code>{' '}
+            define_method に渡したブロックは定義時には実行されず、<code>pr.published?</code> のように呼んだときに実行されます。self は pr なので、<code>@state</code>{' '}
             は pr のインスタンス変数です。
           </p>
           <p>
-            <code>define_method</code> のブロックはクロージャなので、ループ変数 <code>state</code> を参照できます（<ChapterLink n={4} section="closure" />）。published? の本体が参照する state は
-            "published" なので、<code>@state == state</code> は、このインスタンスの状態が published かどうかを返します。
+            ブロックはクロージャなので、ループ変数 <code>state</code> を参照できます（<ChapterLink n={4} section="closure" />）。published? の本体の state は
+            "published" なので、<code>@state == state</code> は状態が published かどうかを返します。
           </p>
           <h3>Rails が文字列の class_eval を使う理由</h3>
           <p>
-            Rails のソースでは、<code>define_method</code> よりも、Ruby のコードを文字列で組み立てて <code>class_eval</code> に渡す書き方がよく出てきます。<ChapterLink n={1} section="find-source" />で調べた <code>comments</code> メソッドも、この方法で定義されています。次に引用するのは、関連を読むメソッド（comments など）を定義する <code>define_readers</code>{' '}
-            です。メソッドの本体をどう組み立て、どこに定義しているかを読みます。引数の <code>mixin</code> は関連メソッドを置くモジュール（Article の場合は
+            Rails のソースでは、<code>define_method</code> よりも、文字列で組み立てた Ruby のコードを <code>class_eval</code> に渡す書き方がよく出てきます。<ChapterLink n={1} section="find-source" />で調べた <code>comments</code> もこの方法です。次は、関連を読むメソッドを定義する <code>define_readers</code>{' '}
+            です。引数の <code>mixin</code> は関連メソッドを置くモジュール（Article なら
             Article::GeneratedAssociationMethods）、<code>name</code> は関連の名前です。
           </p>
           <Code
@@ -859,9 +855,9 @@ Product.instance_methods(false).sort # => [:archived?, :draft?, :published?]
 `}
           />
           <p>
-            <code>&lt;&lt;-CODE</code> 〜 <code>CODE</code> はヒアドキュメント（複数行の文字列）で、<code>#{'{name}'}</code> の部分に関連名が埋め込まれます。<code>name</code>{' '}
-            が <code>:comments</code> なら <code>def comments ... end</code> という通常のメソッド定義の文字列になり、それが <code>class_eval</code> で評価されます
-            <Ref n={2} />。ヒアドキュメントを始める <code>&lt;&lt;-CODE</code> の後ろには、同じ行に残りの引数を続けて書けます。文字列の中身は、次の行から <code>CODE</code> だけの行の前までです。
+            <code>&lt;&lt;-CODE</code> 〜 <code>CODE</code> はヒアドキュメント（複数行の文字列）で、<code>#{'{name}'}</code> に関連名が埋め込まれます。<code>name</code>{' '}
+            が <code>:comments</code> なら <code>def comments ... end</code> という通常のメソッド定義の文字列になり、<code>class_eval</code> で評価されます
+            <Ref n={2} />。開始行の <code>&lt;&lt;-CODE</code> の後ろには同じ行に残りの引数を続けて書け、文字列は次の行から <code>CODE</code> だけの行の前までです。
           </p>
           <Code
             lang="ruby"
@@ -875,30 +871,30 @@ end
 `}
           />
           <p>
-            <code>mixin.class_eval(文字列)</code> は、その文字列を mixin の本体に書いたコードとして実行します。def が実行されるので、mixin に comments
-            というインスタンスメソッドができます。self とメソッドの定義先は、ブロックを渡す class_eval と同じです（
+            <code>mixin.class_eval(文字列)</code> は文字列を mixin の本体のコードとして実行します。def が実行され、mixin に comments
+            というインスタンスメソッドができます。self と定義先は、ブロックを渡す class_eval と同じです（
             <ChapterLink n={4} section="self-switch" />
             ）。
           </p>
           <p>
-            できたメソッドの本体は3行です。1行目の <code>association(:comments)</code> は、このレコードの comments の関連を扱うオブジェクトを取り出します。2行目は Rails 8.1 で加わった呼び出しで、
-            <code>deprecated:</code> オプションを付けた関連のメソッドが使われたことを報告します。引数の <code>__method__</code> は実行中のメソッドの名前で、ここでは :comments です。3行目の{' '}
-            <code>association.reader</code> が関連先のレコードを読み、その結果が comments の戻り値になります。
+            できたメソッドの本体は3行です。1行目はこのレコードの comments の関連を扱うオブジェクト、2行目は Rails 8.1 で加わった
+            <code>deprecated:</code> 付きの関連メソッドが使われたことの報告です。<code>__method__</code> は実行中のメソッド名です。3行目の{' '}
+            <code>association.reader</code> が関連先を読み、その結果が comments の戻り値になります。
           </p>
           <p>この書き方には次の性質があります。</p>
           <ul>
             <li>
-              できあがるメソッドは、<code>def</code> で書いたものと同じ通常のメソッドです。ブロックではないので、定義したときのローカル変数を参照し続けることはありません。
+              できるメソッドは <code>def</code> で書いたものと同じ通常のメソッドで、ブロックではないので定義時のローカル変数を参照し続けることはありません。
             </li>
             <li>
-              第2・第3引数の <code>__FILE__, __LINE__ + 1</code> は、評価する文字列を「どのファイルの何行目にあるものとして扱うか」の指定です。<code>__FILE__</code>{' '}
-              はこのコードが書かれているファイルのパスを、<code>__LINE__</code> は書かれている行の番号を返します。class_eval の行は association.rb の103行目で、文字列の最初の行の def
-              はその次の行にあるので、1を足して104行目としています。第2章で <code>comments</code> の{' '}
-              <code>source_location</code> が <code>builder/association.rb</code> の104行目を指していたのは、この指定によるものです。例外が起きたときのバックトレース（例外が起きるまでに通ったメソッドの場所の一覧）にも、この位置が表示されます。
+              <code>__FILE__, __LINE__ + 1</code> は、評価する文字列を「どのファイルの何行目にあるものとして扱うか」の指定です。<code>__FILE__</code>{' '}
+              はこのコードのファイルのパス、<code>__LINE__</code> はその行番号を返します。class_eval は association.rb の103行目、文字列の最初の def
+              は次の行なので、1を足して104行目としています。第2章で <code>comments</code> の{' '}
+              <code>source_location</code> が <code>builder/association.rb</code> の104行目を指していたのは、この指定によるものです。例外時のバックトレース（例外が起きるまでに通ったメソッドの場所の一覧）にも、この位置が表示されます。
             </li>
           </ul>
           <p>
-            source_location やバックトレースが、gem の中のヒアドキュメントの行を指していることがあります。そのときは、その行を含む文字列が、生成されたメソッドの本体です。<code>#{'{name}'}</code>{' '}
+            source_location やバックトレースが gem 内のヒアドキュメントの行を指すことがあります。その行を含む文字列が生成されたメソッドの本体です。<code>#{'{name}'}</code>{' '}
             を実際の名前に置き換えて読みます。
           </p>
           <p>
@@ -913,15 +909,14 @@ end
       body: (
         <>
           <p>
-            <ChapterLink n={2} section="method-missing" />で説明した <code>method_missing</code> は、存在しないメソッドの呼び出しを受け取る仕組みでした。<code>method_missing</code>{' '}
-            による処理は、呼び出しのたびにメソッド探索を最後まで行ってから実行されます。また、<code>respond_to_missing?</code>（method_missing で受け付ける名前を respond_to? に知らせるメソッド）を正しく定義しないと、<code>respond_to?</code>{' '}
+            <ChapterLink n={2} section="method-missing" />で説明した <code>method_missing</code> は、存在しないメソッドの呼び出しを受け取る仕組みでした。処理は呼び出しのたびにメソッド探索を最後まで行ってから実行されます。<code>respond_to_missing?</code>（method_missing で受け付ける名前を respond_to? に知らせるメソッド）を正しく定義しないと、<code>respond_to?</code>{' '}
             の結果と実際の動作が食い違います。
           </p>
           <p>
-            このため Rails では、<code>method_missing</code> を使う場合でも、最初の呼び出しで通常のメソッドを定義し、2回目以降はメソッド探索で見つかるようにする実装がとられています。第4章で見た{' '}
-            <code>find_by_title</code>（title 列の値で1件を探すメソッド）がその例でした。
+            このため Rails では、<code>method_missing</code> を使う場合でも、最初の呼び出しで通常のメソッドを定義し、2回目以降はメソッド探索で見つかるようにしています。第4章で見た{' '}
+            <code>find_by_title</code>（title 列の値で1件を探すメソッド）がその例です。
             <ChapterLink n={2} section="method-missing" />
-            で確かめた結果をもう一度示します。
+            の結果を再掲します。
           </p>
           <Code
             lang="ruby"
@@ -934,9 +929,9 @@ Article.singleton_class.method_defined?(:find_by_title) # => true
 `}
           />
           <p>
-            1行目の時点では、Article の特異クラス（クラスメソッドが定義される場所）に find_by_title はありません。それでも2行目の respond_to? が true を返すのは、ActiveRecord が
-            respond_to_missing? を定義しているからです。3行目で初めて呼ぶと method_missing が呼ばれ、その中で find_by_title が定義されます。4行目では true
-            に変わっていて、次の呼び出しからは method_missing を通りません。
+            1行目の時点では、Article の特異クラス（クラスメソッドの置き場所）に find_by_title はありません。2行目の respond_to? が true なのは、ActiveRecord が
+            respond_to_missing? を定義しているからです。3行目で初めて呼ぶと method_missing が find_by_title を定義し、4行目では true
+            に変わって、次からは method_missing を通りません。
           </p>
           <p>ここまでに見た、実行中にメソッドを用意する3つの方法を表にまとめます。</p>
           <div className="table-wrap">
@@ -984,12 +979,12 @@ Article.singleton_class.method_defined?(:find_by_title) # => true
       body: (
         <>
           <p>
-            クラス本体で呼び、そのクラスに設定やメソッドを追加するクラスメソッドを、<Term en="class macro">クラスマクロ</Term>と呼びます。<code>attr_accessor</code> や{' '}
+            クラス本体で呼び、設定やメソッドを追加するクラスメソッドを、<Term en="class macro">クラスマクロ</Term>と呼びます。<code>attr_accessor</code> や{' '}
             <code>has_many</code>、<code>validates</code>、<code>before_action</code> はすべてクラスマクロです。クラス本体の self はクラスなので（<ChapterLink n={2} section="self" />
             ）、レシーバなしで書けます。
           </p>
           <p>
-            次の例では、会員の登録で必須にする項目名を <code>Member</code> に記録します。<code>validates_presence_of</code> をクラス本体で呼ぶと、渡した名前がそのクラスの <code>@presence</code> に入ります。最後の2行で、会員と、会員を継承した管理者の設定を読み比べます。
+            次の例では、会員の登録で必須にする項目名を <code>Member</code> に記録します。<code>validates_presence_of</code> をクラス本体で呼ぶと、渡した名前がそのクラスの <code>@presence</code> に入ります。
           </p>
           <Code
             lang="ruby"
@@ -1014,16 +1009,16 @@ Admin.presence_attributes  # => nil
 `}
           />
           <p>
-            <code>*names</code> は渡された引数をまとめて配列で受け取る書き方で（
+            <code>*names</code> は渡された引数を配列で受け取る書き方で（
             <ChapterLink n={2} section="rails-syntax" />
-            ）、<code>validates_presence_of :name, :email</code> の names は [:name, :email] です。<code>@presence ||= []</code> は、@presence がまだ無いときだけ空の配列を入れます。この行は Member
-            のクラス本体から呼ばれるので self は Member で、@presence は Member のインスタンス変数になります。
+            ）、<code>validates_presence_of :name, :email</code> の names は [:name, :email] です。<code>@presence ||= []</code> は、@presence が無いときだけ空の配列を入れます。この行は Member
+            のクラス本体で呼ばれるので self は Member で、@presence は Member のインスタンス変数になります。
           </p>
           <p>
             <code>Admin</code> は <code>Member</code> を継承しているのに、設定が引き継がれていません。クラスのインスタンス変数は「そのクラスというオブジェクト」だけのもので、子クラスは別のオブジェクトだからです。
           </p>
           <p>
-            クラス変数（<code>@@presence</code>）を使うと子クラスからも見えますが、今度は子クラスで値を変えると親クラスや兄弟クラスの値も変わってしまいます。同じ MiniModel
+            クラス変数（<code>@@presence</code>）は子クラスからも見えますが、子クラスで値を変えると親クラスや兄弟クラスの値も変わってしまいます。MiniModel
             をクラス変数で書き直して確かめます。
           </p>
           <Code
@@ -1052,14 +1047,14 @@ Product.presence_attributes # => [:name, :email, :price]
             クラス変数は、親クラスとすべての子クラスで1つの変数を共有します。Product で足した :price が、Member の設定にも入りました。
           </p>
           <p>
-            次の図は2つの書き方で設定がどこに保存されるかを横に並べたものです。左がクラスのインスタンス変数、右がクラス変数の例で、上の段は validates_presence_of を呼んだクラス、下の段は値が入った変数です。
+            次の図は2つの書き方の保存場所を並べたものです。左がクラスのインスタンス変数、右がクラス変数で、上の段は validates_presence_of を呼んだクラス、下の段は値が入った変数です。
           </p>
           <Figure title="クラスのインスタンス変数とクラス変数の保存場所" caption="この節の2つの実行例をもとにした模式図。実線の矢印は validates_presence_of の中の concat が値を足す処理。破線の箱は、Admin にはインスタンス変数が無いことを表す。">
             <ClassVariableFigure />
           </Figure>
           <p>
             Rails のモデルでは「親の設定を引き継ぎつつ、子クラスで変更しても親には影響しない」動作が必要です。そのために作られたのが <code>class_attribute</code>{' '}
-            です。自分でクラスマクロを書くときや、クラスメソッドの中で <code>@presence ||= …</code> のようにクラスのインスタンス変数へ保存するコードをレビューするときは、そのクラスを継承したクラスで値がどうなるかを確かめます。
+            です。自分でクラスマクロを書くときや、クラスメソッドで <code>@presence ||= …</code> のようにインスタンス変数へ保存するコードをレビューするときは、継承したクラスで値がどうなるかを確かめます。
           </p>
         </>
       ),
@@ -1090,12 +1085,12 @@ Base.settings                  # => {timeout: 5}（親は変わらない）
 `}
           />
           <p>
-            3行目の <code>Child.settings.merge(timeout: 10)</code> は新しいハッシュを作るので、Child には Base のものとは別のハッシュを代入しています。
+            3行目の <code>Child.settings.merge(timeout: 10)</code> は新しいハッシュを作るので、Child には Base とは別のハッシュが入ります。
           </p>
           <h3>実装：特異クラスにメソッドを定義し直す</h3>
           <p>
-            class_attribute は、値をインスタンス変数に入れる代わりに、値を返すクラスメソッドを定義します。子クラスで代入されたときは、子クラスの特異クラスに同じ名前のメソッドを定義します。次の例は、Rails
-            のソースを読む前に、この仕組みだけを ActiveSupport を使わずに書いたものです。Base、Child、Other は上の例とは別のファイルで定義し直しています。
+            class_attribute は、値をインスタンス変数に入れる代わりに、値を返すクラスメソッドを定義します。子クラスで代入されると、その特異クラスに同じ名前のメソッドを定義します。次の例はこの仕組みだけを ActiveSupport
+            なしで書いたものです。Base、Child、Other は上の例とは別ファイルで定義し直しています。
           </p>
           <Code
             lang="ruby"
@@ -1118,13 +1113,13 @@ Base.settings    # => {timeout: 5}
 `}
           />
           <p>
-            クラスメソッドは特異クラスに定義され、子クラスの特異クラスは親クラスの特異クラスを継承します（
+            クラスメソッドは特異クラスに定義され、子クラスの特異クラスは親の特異クラスを継承します（
             <ChapterLink n={3} section="class-methods" />
-            ）。Child の特異クラスにメソッドを足すと、Child.settings だけが新しい値を返し、Base と Other は変わりません。class_attribute は、代入のたびにこの定義を自動で実行します。
+            ）。Child の特異クラスにメソッドを足すと Child.settings だけが新しい値を返し、Base と Other は変わりません。class_attribute は代入のたびにこの定義を自動で行います。
           </p>
           <p>
             Rails 8.1 の <code>class_attribute</code> は、値をインスタンス変数ではなく、特異クラスに定義したメソッドの戻り値として保持します。中心となる <code>ActiveSupport::ClassAttribute.redefine</code>{' '}
-            を引用します。確かめるのは、値を返すメソッドをどこに定義しているかと、子クラスで代入したときに何が起きるかの2点です。
+            を引用します。値を作るメソッドの定義先と、子クラスで代入したときの動作の2点を確かめます。
           </p>
           <Code
             lang="ruby"
@@ -1152,22 +1147,22 @@ Base.settings    # => {timeout: 5}
       end
 `}
           />
-          <p>この引用に出てくる引数とメソッドは次のとおりです。</p>
+          <p>引用の引数とメソッド：</p>
           <ul>
             <li>
-              redefine の引数：<code>owner</code> は属性を定義するクラス、<code>name</code> は属性の名前（:settings）、<code>namespaced_name</code>{' '}
-              は値を返す内部用のメソッドの名前（:__class_attr_settings）、<code>value</code> は値です。class_attribute は <code>default:</code> に指定された値を value として渡します。
+              redefine の引数：<code>owner</code> は属性を定義するクラス、<code>name</code> は属性名（:settings）、<code>namespaced_name</code>{' '}
+              は値を返す内部用メソッドの名前（:__class_attr_settings）、<code>value</code> は値です。class_attribute は <code>default:</code> の値を value として渡します。
             </li>
             <li>
-              <code>redefine_method(定義先, 名前, private: true) {'{ 本体 }'}</code> は、同じファイルにある補助のメソッドです。定義先に対して define_method を呼び、<code>private: true</code>{' '}
-              ならそのメソッドを private にします。
+              <code>redefine_method(定義先, 名前, private: true) {'{ 本体 }'}</code> は同じファイルの補助メソッドで、定義先に define_method を呼び、<code>private: true</code>{' '}
+              なら private にします。
             </li>
             <li>
               <code>owner.singleton_class</code> は owner の特異クラスを返します。ここに定義したメソッドは、owner のクラスメソッドになります。
             </li>
             <li>
-              <code>owner.singleton_class?</code> は owner 自身が特異クラスかどうかを、<code>owner.equal?(self)</code> は owner と self が同じオブジェクトかどうかを返します。最初の if の中の{' '}
-              <code>attached_object</code> は、特異クラスの持ち主のオブジェクトを返すメソッドです。
+              <code>owner.singleton_class?</code> は owner 自身が特異クラスか、<code>owner.equal?(self)</code> は owner と self が同じオブジェクトかを返します。最初の if の{' '}
+              <code>attached_object</code> は、特異クラスの持ち主を返します。
             </li>
             <li>
               先頭に <code>::</code> を付けた <code>::ActiveSupport::ClassAttribute</code> は、定数を最上位から探す書き方です。
@@ -1182,18 +1177,18 @@ Base.settings    # => {timeout: 5}
               <code>Base</code> は特異クラスではないので、最初の <code>if</code> は飛ばします。
             </li>
             <li>
-              <code>Base</code> の特異クラスに、private メソッド <code>__class_attr_settings</code> を定義します。本体は <code>{'{ value }'}</code> というブロックなので、引数{' '}
+              <code>Base</code> の特異クラスに private メソッド <code>__class_attr_settings</code> を定義します。本体の <code>{'{ value }'}</code> は引数{' '}
               <code>value</code>（既定値）をクロージャとして返し続けます。
             </li>
             <li>
-              同じく <code>__class_attr_settings=</code> を定義します。呼ばれたときの <code>self</code> が <code>Base</code> 自身なら、クロージャの <code>value</code>{' '}
-              を書き換えます。<code>self</code> が子クラス（<code>Child</code> など）なら、<code>redefine</code> を子クラスに対して呼び直し、子クラスの特異クラスに専用のメソッドを定義します。
+              同じく <code>__class_attr_settings=</code> を定義します。<code>self</code> が <code>Base</code> ならクロージャの <code>value</code>{' '}
+              を書き換え、子クラス（<code>Child</code> など）なら <code>redefine</code> をその子クラスに呼び直して、子の特異クラスに専用メソッドを定義します。
             </li>
           </ol>
           <p>
-            公開用の <code>settings</code> と <code>settings=</code> は、<code>class_attribute</code> 本体が文字列の <code>class_eval</code> で定義し、内部で{' '}
-            <code>__class_attr_settings</code> を呼びます。読み取りは<ChapterLink n={3} section="class-methods" />で説明した特異クラスのメソッド探索で行われます。<code>Child</code>{' '}
-            の特異クラスに定義がなければ、superclass である <code>Base</code> の特異クラスのメソッドが見つかり、親の値が返ります。
+            公開用の <code>settings</code> と <code>settings=</code> は <code>class_attribute</code> 本体が文字列の <code>class_eval</code> で定義し、内部で{' '}
+            <code>__class_attr_settings</code> を呼びます。読み取りは<ChapterLink n={3} section="class-methods" />の特異クラスのメソッド探索で行われ、<code>Child</code>{' '}
+            の特異クラスに定義がなければ superclass の <code>Base</code> の特異クラスのメソッドが見つかって親の値が返ります。
           </p>
           <p>
             Base に <code>class_attribute :settings</code> を定義した例で <code>Child.settings = …</code> を実行したときは、次の順に処理されます。図 8-3 は、この代入の後の状態です。
@@ -1204,7 +1199,7 @@ Base.settings    # => {timeout: 5}
               の特異クラスに定義されたものが実行されます。
             </li>
             <li>
-              このメソッドの本体はブロックなので、ブロックを作ったときの owner（Base）を参照できます。self は呼び出しのレシーバの Child です。owner と self が違うので else に進みます。
+              ブロックは作成時の owner（Base）を参照でき、self はレシーバの Child です。owner と self が違うので else に進みます。
             </li>
             <li>
               <code>redefine(Child, :settings, :__class_attr_settings, 新しい値)</code> が、Child の特異クラスに <code>__class_attr_settings</code> と{' '}
@@ -1216,15 +1211,15 @@ Base.settings    # => {timeout: 5}
             </li>
           </ol>
           <p>
-            <code>Base.settings = …</code> のように、属性を定義したクラス自身に代入した場合は、owner と self が同じなので <code>value = new_value</code> が実行されます。値を返すブロック{' '}
-            <code>{'{ value }'}</code> と代入のブロックは、redefine の引数である同じ変数 value を参照しています（
+            属性を定義した <code>Base</code> 自身に代入した場合は owner と self が同じなので、<code>value = new_value</code> が実行されます。値を返す{' '}
+            <code>{'{ value }'}</code> と代入のブロックは同じ変数 value を参照しているため、次に読むと新しい値が返ります（
             <ChapterLink n={4} section="closure" />
-            ）。そのため、次に読むと新しい値が返ります。
+            ）。
           </p>
           <Figure n="8-3" title="class_attribute の値の置き場所" caption="模式図。値は特異クラスに定義されたメソッドのクロージャに保持される。子クラスで代入すると、子クラスの特異クラスにメソッドが追加される。">
             <ClassAttributeFigure />
           </Figure>
-          <p>実行して確かめると、代入した子クラス（Child）にメソッドが追加されていることがわかります。</p>
+
           <Code
             lang="ruby"
             code={`
@@ -1233,11 +1228,11 @@ Child.singleton_class.private_method_defined?(:__class_attr_settings, false) # =
 `}
           />
           <p>
-            <code>private_method_defined?</code> の第2引数の false は、superclass をたどらず、その特異クラス自身に定義されたメソッドだけを調べる指定です。
+            <code>private_method_defined?</code> の第2引数 false は、superclass をたどらず、その特異クラス自身のメソッドだけを調べる指定です。
           </p>
           <h3>注意：値そのものの変更が親クラスに与える影響</h3>
           <p>
-            <code>Child</code> は先ほど新しいハッシュを代入しました。まだ代入していない <code>Other</code> は <code>Base</code> と同じハッシュを参照しています。次の例では <code>Other</code> を通じてそのハッシュの中身を変更するので、<code>Base</code> から読み出しても変更後の値が見えます。
+            <code>Child</code> は新しいハッシュを代入しましたが、まだ代入していない <code>Other</code> は <code>Base</code> と同じハッシュを参照しています。次の例では <code>Other</code> を通じて中身を変更するので、<code>Base</code> から読んでも変更後の値が見えます。
           </p>
           <Code
             lang="ruby"
@@ -1247,17 +1242,17 @@ Base.settings                   # => {timeout: 99}（親の値が変わってし
 `}
           />
           <p>
-            <code>Other.settings[:timeout] = 99</code> は <code>settings=</code> を呼びません。Other.settings で読んだハッシュに対して <code>[]=</code>{' '}
-            を呼んでいます。Other は代入をしていないので、読んだハッシュは Base が返すものと同じオブジェクトです。
+            <code>Other.settings[:timeout] = 99</code> は <code>settings=</code> を呼ばず、Other.settings で読んだハッシュに <code>[]=</code>{' '}
+            を呼びます。Other は代入していないので、そのハッシュは Base が返すものと同じオブジェクトです。
           </p>
           <p>
-            自分で class_attribute を使うときも同じです。配列やハッシュを値にした属性に、子クラスで <code>&lt;&lt;</code> や <code>[]=</code> を使うと、親クラスとほかの子クラスの値も変わります。
-            <code>self.settings = settings.merge(timeout: 10)</code> のように、新しいオブジェクトを作って代入します。
+            自分で class_attribute を使うときも同じです。配列やハッシュを値にした属性に子クラスで <code>&lt;&lt;</code> や <code>[]=</code> を使うと、親やほかの子クラスの値も変わります。
+            <code>self.settings = settings.merge(timeout: 10)</code> のように新しいオブジェクトを作って代入します。
           </p>
           <p>
-            Rails が親クラスの設定を保ったままモデルごとの情報を登録する箇所でも、新しい値を作って代入する方法が使われています。<code>has_many</code> が関連の情報を登録する{' '}
-            <code>add_reflection</code> がその例です。引数の <code>ar</code> は関連を定義したモデルのクラス（Article など）です。<code>_reflections</code> は関連の名前から Reflection
-            を引くハッシュで、class_attribute で定義されています。Reflection は関連の名前や相手のクラスを持つオブジェクトで、この章の最後の節で確かめます。
+            Rails が親クラスの設定を保ったままモデルごとの情報を登録する箇所でも、新しい値を作って代入しています。<code>has_many</code> が関連を登録する{' '}
+            <code>add_reflection</code> がその例です。引数の <code>ar</code> は関連を定義したモデルのクラス（Article など）、<code>_reflections</code> は関連名から Reflection
+            を引く class_attribute のハッシュです。Reflection は関連の名前や相手のクラスを持つオブジェクトで、最後の節で確かめます。
           </p>
           <Code
             lang="ruby"
@@ -1272,12 +1267,12 @@ Base.settings                   # => {timeout: 99}（親の値が変わってし
 `}
           />
           <p>
-            <code>except</code> が新しいハッシュを返すので、<code>merge!</code> はその新しいハッシュを変更します。親クラスのハッシュはそのまま残り、関連を定義したモデルだけが新しいハッシュを持ちます。
+            <code>except</code> が新しいハッシュを返すので、<code>merge!</code> はそれを変更します。親のハッシュは残り、関連を定義したモデルだけが新しいハッシュを持ちます。
           </p>
           <Callout title="インスタンスからの書き込み">
             <p>
-              既定では、インスタンスにも <code>settings</code> と <code>settings=</code> が定義されます。インスタンスで <code>obj.settings = …</code>{' '}
-              と代入すると、そのインスタンスのインスタンス変数に保存され、クラスの値は変わりません。インスタンスからの書き込みを禁止するには <code>instance_writer: false</code> を指定します。
+              既定ではインスタンスにも <code>settings</code> と <code>settings=</code> が定義されます。<code>obj.settings = …</code>{' '}
+              と代入するとそのインスタンスのインスタンス変数に保存され、クラスの値は変わりません。書き込みを禁止するには <code>instance_writer: false</code> を指定します。
             </p>
           </Callout>
         </>
@@ -1289,8 +1284,8 @@ Base.settings                   # => {timeout: 99}（親の値が変わってし
       body: (
         <>
           <p>
-            <ChapterLink n={3} section="hooks" />で、include するだけでクラスメソッドも追加する定番の書き方（<code>self.included</code> の中で <code>base.extend(ClassMethods)</code>）を見ました。この書き方には、モジュール同士に依存関係があるときに問題があります。たとえば、モジュール
-            B が <code>included</code> の中でモジュール A のクラスメソッドを使う場合、B を include するクラスは、先に A も include しておく必要があります
+            <ChapterLink n={3} section="hooks" />で、include するだけでクラスメソッドも追加する定番の書き方（<code>self.included</code> の中で <code>base.extend(ClassMethods)</code>）を見ました。これには、モジュール同士に依存関係があると問題があります。モジュール
+            B が <code>included</code> の中で A のクラスメソッドを使う場合、B を include するクラスは先に A も include する必要があります
             <Ref n={4} />。Commentable が Taggable のクラスメソッドを使う例で確かめます。
           </p>
           <Code
@@ -1318,12 +1313,12 @@ end
 `}
           />
           <p>
-            Note は Taggable を include していないので tag_column を持たず、Commentable の included の中で NoMethodError になります。Note に <code>include Taggable</code> を{' '}
-            <code>include Commentable</code> より前に書けば動きます。しかしその書き方では、Commentable が何に依存しているかを、Commentable を使うクラスがすべて書くことになります。
+            Note は Taggable を include していないので tag_column を持たず、Commentable の included の中で NoMethodError になります。<code>include Taggable</code> を{' '}
+            <code>include Commentable</code> より前に書けば動きますが、Commentable の依存をすべての利用クラスが書くことになります。
           </p>
           <p>
-            Commentable の本体に <code>include Taggable</code> を書いても解決しません。そのとき Taggable.included に渡る base は Commentable で、ClassMethods は Commentable に extend
-            されるだけです。Note には tag_column ができず、同じ NoMethodError になります。
+            Commentable の本体に <code>include Taggable</code> を書いても解決しません。Taggable.included に渡る base は Commentable で、ClassMethods は Commentable に extend
+            されるだけです。Note には tag_column ができず同じ NoMethodError になります。
           </p>
           <p>
             <code>ActiveSupport::Concern</code> は、この依存関係の解決と、<code>ClassMethods</code> の extend、<code>included</code> ブロックの実行をまとめて行います。使う側は次のように書きます。
@@ -1368,13 +1363,13 @@ Commentable.instance_variable_get(:@_dependencies) # => [Taggable]
 `}
           />
           <p>
-            <code>Commentable</code> の定義中に <code>include Taggable</code> を呼ぶと、Concern は必要なモジュールとして <code>Taggable</code> を <code>@_dependencies</code> に記録します。<code>Note</code> が <code>Commentable</code> を取り込む段階で、Concern は <code>Taggable</code> も <code>Note</code> に取り込みます。出力の <code>self=Note</code> は、<code>included</code> のブロックが <code>Note</code> に設定を足していることを示します。
+            <code>Commentable</code> の定義中に <code>include Taggable</code> を呼ぶと、Concern は <code>Taggable</code> を依存先として <code>@_dependencies</code> に記録します。<code>Note</code> が <code>Commentable</code> を取り込む段階で <code>Taggable</code> も <code>Note</code> に取り込まれます。出力の <code>self=Note</code> は、<code>included</code> ブロックが <code>Note</code> に設定を足していることを示します。
           </p>
           <p>
-            # で始まる2行の出力は、Note の中の <code>include Commentable</code> を実行したときに表示されました。最後の3行は結果の確認です。ancestors には、Note に書いていない Taggable
-            も入っています。<code>tagged_with</code> は Taggable の class_methods のブロックに書いたメソッドで、Note のクラスメソッドとして呼べました（本体の <code>name</code>{' '}
-            はクラスの名前を返すメソッドです）。<code>instance_variable_get</code> は、名前を指定してインスタンス変数を読むメソッドです。Commentable というモジュールが持つ @_dependencies に Taggable
-            が入っていることが分かります。
+            # の2行は <code>include Commentable</code> を実行したときの出力、最後の3行は結果の確認です。ancestors には Note に書いていない Taggable
+            も入っています。<code>tagged_with</code> は Taggable の class_methods に書いたメソッドで、Note のクラスメソッドとして呼べました（<code>name</code>{' '}
+            はクラス名を返します）。<code>instance_variable_get</code> は名前を指定してインスタンス変数を読むメソッドで、Commentable の @_dependencies に Taggable
+            が入っていると分かります。
           </p>
           <h3>append_features の上書き</h3>
           <p>
@@ -1382,11 +1377,11 @@ Commentable.instance_variable_get(:@_dependencies) # => [Taggable]
             <code>append_features</code> を呼びます。
           </p>
           <p>
-            <code>extend ActiveSupport::Concern</code> を実行したモジュール（Taggable や Commentable）では、Concern に定義された append_features、included、class_methods
-            が、そのモジュール自身のメソッドとして呼べるようになります（
+            <code>extend ActiveSupport::Concern</code> を実行したモジュール（Taggable や Commentable）では、Concern の append_features、included、class_methods
+            が自分のメソッドとして呼べます（
             <ChapterLink n={3} section="extend" />
-            ）。そのため <code>include Taggable</code> が呼ぶ <code>Taggable.append_features</code> は、Ruby に最初からあるものに代わって、次に引用するものになります。引用の中の self と{' '}
-            <code>@_dependencies</code> は、include されるモジュール（Taggable など）と、そのモジュールのインスタンス変数です。<code>base</code> は include した側です。
+            ）。そのため <code>include Taggable</code> が呼ぶ <code>Taggable.append_features</code> は、Ruby 標準のものに代わって次に引用するものになります。引用の self と{' '}
+            <code>@_dependencies</code> は include されるモジュール（Taggable など）とそのインスタンス変数、<code>base</code> は include した側です。
           </p>
           <Code
             lang="ruby"
@@ -1420,7 +1415,7 @@ Commentable.instance_variable_get(:@_dependencies) # => [Taggable]
               <code>false</code> を返して実際の組み込みは行いません。
             </li>
             <li>
-              base が通常のクラスの場合は、まず記録されている依存先を base に include し（再帰的に同じ処理が起きます）、<code>super</code>（<code>Module#append_features</code>
+              base が通常のクラスなら、記録された依存先を base に include し（再帰的に同じ処理が起きます）、<code>super</code>（<code>Module#append_features</code>
               ）で自分を ancestors に挿入し、<code>ClassMethods</code> があれば base を extend し、最後に <code>included</code> ブロックを base の <code>class_eval</code>{' '}
               で実行します。
             </li>
@@ -1431,34 +1426,31 @@ Commentable.instance_variable_get(:@_dependencies) # => [Taggable]
               if の側では <code>super</code> を呼びません。ancestors への挿入は <code>Module#append_features</code> がするので、super を呼ばなければ base の ancestors は変わりません。
             </li>
             <li>
-              <code>base &lt; self</code> は、base がすでに self を include しているときに true を返します。同じモジュールを2回組み込まないための行です。
+              <code>base &lt; self</code> は base がすでに self を include しているとき true を返し、同じモジュールを2回組み込まないための行です。<code>const_defined?(:ClassMethods)</code> は self にその定数があるかを調べ、<code>const_get(:ClassMethods)</code> で取り出します。
             </li>
             <li>
-              <code>const_defined?(:ClassMethods)</code> は、self の中に ClassMethods という定数があるかを調べます。<code>const_get(:ClassMethods)</code> はその定数（モジュール）を取り出します。
-            </li>
-            <li>
-              <code>base.class_eval(&amp;@_included_block)</code> の <code>&amp;</code> は、保存しておいた Proc をブロックとして渡す書き方です（
+              <code>base.class_eval(&amp;@_included_block)</code> の <code>&amp;</code> は保存した Proc をブロックとして渡す書き方で、class_eval は base を self にブロックを実行します（
               <ChapterLink n={4} section="block-to-proc" />
-              ）。class_eval は base を self にしてブロックを実行します（
+              、
               <ChapterLink n={4} section="self-switch" />
-              ）。そのため、included のブロックに書いた attr_accessor や scope は、base のクラス本体に書いたときと同じ結果になります。
+              ）。included ブロックの attr_accessor や scope は、base のクラス本体に書いたときと同じ結果になります。
             </li>
             <li>
-              <code># :nodoc:</code> は、そのメソッドを API ドキュメントに載せないことを示すコメントです。
+              <code># :nodoc:</code> は API ドキュメントに載せない指定です。
             </li>
           </ul>
           <p>Taggable と Commentable の例を、この引用に当てはめます。丸数字は図 8-4 の番号です。</p>
           <ol>
             <li>
-              Commentable の本体の <code>include Taggable</code> で、<code>Taggable.append_features(Commentable)</code> が呼ばれます。Commentable は{' '}
-              <code>extend ActiveSupport::Concern</code> を実行済みで @_dependencies を持つので、if の側に進みます。Commentable の @_dependencies に Taggable を足すだけで終わります。
+              Commentable 本体の <code>include Taggable</code> で <code>Taggable.append_features(Commentable)</code> が呼ばれます。Commentable は{' '}
+              @_dependencies を持つので if の側に進み、そこに Taggable を足すだけで終わります。
             </li>
             <li>
               Note の <code>include Commentable</code> で、<code>Commentable.append_features(Note)</code> が呼ばれます（①）。Note は @_dependencies を持たないので、else の側に進みます。
             </li>
             <li>
-              <code>@_dependencies.each</code> の行が <code>Note.include(Taggable)</code> を実行します（②）。<code>Taggable.append_features(Note)</code> も else の側に進みます。super で
-              Note の ancestors に Taggable を入れ（③）、Note に Taggable::ClassMethods を extend し（④）、Taggable の included ブロックを Note で実行します（⑤）。ここで「included ブロック:
+              <code>@_dependencies.each</code> が <code>Note.include(Taggable)</code> を実行します（②）。<code>Taggable.append_features(Note)</code> も else に進み、super で
+              Taggable を ancestors に入れ（③）、Taggable::ClassMethods を extend し（④）、included ブロックを Note で実行します（⑤）。ここで「included ブロック:
               self=Note」が表示されます。
             </li>
             <li>
@@ -1470,13 +1462,13 @@ Commentable.instance_variable_get(:@_dependencies) # => [Taggable]
             <ConcernFigure />
           </Figure>
           <p>
-            依存先の Taggable が先に挿入され、その後に Commentable が挿入されるので、ancestors では Commentable が Note の近くに来ます（後から入れたものほど近い、という include
+            依存先の Taggable が先、Commentable が後の順に挿入されるので、ancestors では Commentable が Note の近くに来ます（後から入れたものほど近い、という include
             の規則どおりです）。
           </p>
           <h3>included と class_methods</h3>
           <p>
-            Concern 側の <code>included do ... end</code> は、<code>Module#included</code> フックとは別の使い方です。ブロック付きで引数なしに呼ばれた場合は、ブロックを{' '}
-            <code>@_included_block</code> に保存するだけです。<code>class_methods do ... end</code> は、<code>ClassMethods</code> という名前のモジュールを作って（または既存のものを開いて）ブロックを{' '}
+            Concern 側の <code>included do ... end</code> は <code>Module#included</code> フックとは別で、ブロック付き・引数なしで呼ばれると{' '}
+            <code>@_included_block</code> に保存するだけです。<code>class_methods do ... end</code> は <code>ClassMethods</code> というモジュールを作るか開いて、ブロックを{' '}
             <code>module_eval</code> します。
           </p>
           <Code
@@ -1494,22 +1486,22 @@ Commentable.instance_variable_get(:@_dependencies) # => [Taggable]
 `}
           />
           <p>
-            1行目の <code>&amp;class_methods_module_definition</code> は、class_methods に渡されたブロックを受け取る引数です。2〜4行目は、条件演算子（<code>条件 ? A : B</code>
-            ）を3行に分けて書いたものです。self（Taggable など）に ClassMethods という定数がすでにあればそれを取り出し、無ければ <code>Module.new</code> で作った新しいモジュールに{' '}
-            <code>const_set</code> で ClassMethods という名前を付けます。<code>const_defined?</code> の第2引数の false は、include しているモジュールなどをたどらず、self
+            1行目の <code>&amp;class_methods_module_definition</code> は class_methods に渡されたブロックを受け取る引数です。2〜4行目は条件演算子（<code>条件 ? A : B</code>
+            ）を3行に分けたものです。self（Taggable など）に ClassMethods 定数があればそれを取り出し、無ければ <code>Module.new</code> のモジュールに{' '}
+            <code>const_set</code> で ClassMethods と名付けます。<code>const_defined?</code> の第2引数 false は、include したモジュールをたどらず self
             自身の定数だけを調べる指定です。
           </p>
           <p>
             最後の <code>mod.module_eval(&amp;…)</code> は、mod を self にしてブロックを実行します。ブロックの中の def は mod のインスタンスメソッドになります。
           </p>
           <p>
-            つまり <code>class_methods do ... end</code> は、昔ながらの <code>module ClassMethods ... end</code> を書くのと同じ結果になります。Rails のソースには両方の書き方が混在しています。第2章で{' '}
+            つまり <code>class_methods do ... end</code> は <code>module ClassMethods ... end</code> を書くのと同じ結果で、Rails のソースには両方が混在しています。第2章で{' '}
             <code>has_many</code> の定義元が <code>ActiveRecord::Associations::ClassMethods</code> だったのは、<code>ActiveRecord::Associations</code> が Concern で、その{' '}
             <code>ClassMethods</code> が <code>ActiveRecord::Base</code> に extend されているからです。
           </p>
           <p>
-            scope や has_many、validates を Concern に書くときは、included のブロックの中に書きます。モジュールの本体に直接書くと、その行はモジュールを定義したときに、モジュールを self
-            として実行されます。モジュールには scope というメソッドが無いので、<code>{`undefined method 'scope' for module Publishable`}</code> のような NoMethodError になります。
+            scope や has_many、validates を Concern に書くときは included のブロックの中に書きます。モジュール本体に直接書くと、定義時にモジュールを self
+            として実行され、モジュールには scope が無いので <code>{`undefined method 'scope' for module Publishable`}</code> のような NoMethodError になります。
           </p>
         </>
       ),
@@ -1570,19 +1562,9 @@ Document.new.save
 `}
           />
           <p>
-            Document は ActiveRecord を使わない普通のクラスです。set_callback の3つ目の引数には、メソッドの名前（:check、:timing）か lambda を渡せます。lambda は、save を呼ばれた Document
-            のインスタンスを self として実行されます。<code>Document.new.save</code> の出力は次のように読みます。
+            Document は ActiveRecord を使わない普通のクラスです。set_callback の3つ目の引数にはメソッド名（:check、:timing）か lambda を渡せ、lambda は save を呼ばれたインスタンスを self として実行されます。出力は「before: check」、「around: 前」、「本体の保存」、「around: 後」、after(2)、after(1) の順です。after は登録と逆順に実行され、run_callbacks
+            の戻り値はブロックの戻り値（:saved）で、save はそれをそのまま返します。
           </p>
-          <ul>
-            <li>最初の「before: check」は、:before で登録した check の出力です。本体より前に実行されます。</li>
-            <li>
-              「around: 前」と「around: 後」は、:around で登録した timing の出力です。timing の中の <code>yield</code> で本体（run_callbacks のブロック）が実行され、「本体の保存」が表示されます。
-            </li>
-            <li>after は登録と逆の順に実行されるので、after(2)、after(1) の順に表示されます。</li>
-            <li>
-              run_callbacks の戻り値はブロックの戻り値（:saved）です。save はそれをそのまま返しています。
-            </li>
-          </ul>
           <h3>実行順の規則</h3>
           <p>
             Rails のドキュメントでは「before と around は定義した順に呼ばれ、after は定義と逆の順に呼ばれる」とされています
@@ -1603,20 +1585,19 @@ set_callback :save, :after,  -> { puts "after B" }
 `}
           />
           <p>
-            この6行は、Document と同じように <code>define_callbacks :save</code> を実行したクラスの本体に書いたものです。around に lambda
-            を渡すときは、引数を2つ受け取る形で書きます。1つ目は実行中のオブジェクトで、この例では使わないので <code>_</code> という名前にしています。2つ目は残りのコールバックと本体を実行する処理です。
-            <code>blk.call</code> が、メソッドで書いたときの yield に当たります。出力は、実行された順に / で区切って1行に並べました。
+            この6行は、<code>define_callbacks :save</code> を実行したクラスの本体に書いたものです。around の lambda は引数を2つ受け取り、1つ目は実行中のオブジェクト（使わないので{' '}
+            <code>_</code>）、2つ目は残りのコールバックと本体を実行する処理です。<code>blk.call</code> がメソッドでの yield に当たります。出力は実行順に / で区切りました。
           </p>
           <p>
-            図 8-5 の左は定義の順、右は実行の順です。右の外側の枠が around1、内側の枠が around2 の範囲です。around1 より後に定義した5つのコールバックと本体は、around1 の枠の中で実行されます。after A
-            は around2 より前に定義したので around2 の枠には入らず、around2 が終わった後に実行されます。
+            図 8-5 の左は定義順、右は実行順です。外側の枠が around1、内側が around2 の範囲で、around1 より後に定義した5つのコールバックと本体は around1 の枠の中で実行されます。after A
+            は around2 より前に定義したので around2 の枠に入らず、around2 の後に実行されます。
           </p>
           <Figure n="8-5" title="コールバックの定義順と実行の入れ子" caption="Rails 8.1.4.1 で実行した結果を図にしたもの。around は自分より後に定義したコールバックと本体を包み、after は包んでいる範囲の終わりに実行される。">
             <CallbackNestingFigure />
           </Figure>
           <h3>チェーンの保存場所</h3>
           <p>
-            コールバックのチェーンは、<code>class_attribute</code> で定義された <code>__callbacks</code> というハッシュに、コールバック名をキーにして保存されます。
+            コールバックのチェーンは、<code>class_attribute</code> で定義された <code>__callbacks</code> にコールバック名をキーとして保存されます。
           </p>
           <Code
             lang="ruby"
@@ -1632,20 +1613,20 @@ set_callback :save, :after,  -> { puts "after B" }
 `}
           />
           <p>
-            1行目の <code>extend Concern</code> と3行目からの <code>included do … end</code> は、前の節で読んだ書き方です。ActiveSupport::Callbacks を include
-            したクラスで、ブロックの中の2行が実行されます。<code>extend ActiveSupport::DescendantsTracker</code> は、そのクラスを継承したクラスの一覧を <code>descendants</code>{' '}
-            で取り出せるようにします。<code>class_attribute :__callbacks</code> の <code>instance_writer: false</code> はインスタンスからの代入用のメソッドを、
-            <code>instance_predicate: false</code> は値があるかを返す <code>__callbacks?</code> を作らない指定です。既定値は空のハッシュです。
+            1行目の <code>extend Concern</code> と3行目からの <code>included do … end</code> は前の節で読んだ書き方です。include
+            したクラスで、ブロックの中の2行が実行されます。<code>extend ActiveSupport::DescendantsTracker</code> は、継承したクラスの一覧を <code>descendants</code>{' '}
+            で取り出せるようにします。<code>class_attribute :__callbacks</code> の <code>instance_writer: false</code> はインスタンスからの代入用メソッドを、
+            <code>instance_predicate: false</code> は <code>__callbacks?</code> を作らない指定です。既定値は空のハッシュです。
           </p>
           <p>
             <code>ActiveSupport::Callbacks</code> 自身も Concern で、include したクラスに <code>__callbacks</code> を用意します。<code>set_callback</code>{' '}
-            は、チェーンを複製してからコールバックを追加し、そのクラスと子孫クラスのそれぞれに設定し直します。<code>class_attribute</code>{' '}
-            の性質により、子クラスで追加したコールバックは親クラスに影響しません。また <code>define_callbacks :save</code> は、<code>_run_save_callbacks</code>{' '}
+            はチェーンを複製してからコールバックを追加し、そのクラスと子孫クラスのそれぞれに設定し直します。<code>class_attribute</code>{' '}
+            の性質により、子クラスで追加したコールバックは親クラスに影響しません。<code>define_callbacks :save</code> は、<code>_run_save_callbacks</code>{' '}
             などのメソッドを文字列の <code>module_eval</code> で定義します。
           </p>
           <p>
-            define_callbacks は、チェーンを取り出すクラスメソッドも同じ module_eval で定義します。:save なら <code>_save_callbacks</code> という名前です。「宣言の形で書く Rails の
-            DSL」の節で使った <code>_process_action_callbacks</code> はこうして定義されたメソッドで、<code>__callbacks[:process_action]</code> を返します。
+            define_callbacks は、チェーンを取り出すクラスメソッドも同じ module_eval で定義します。:save なら <code>_save_callbacks</code> で、「宣言の形で書く Rails の
+            DSL」の節の <code>_process_action_callbacks</code> はこうして定義され、<code>__callbacks[:process_action]</code> を返します。
           </p>
           <h3>中断</h3>
           <p>
@@ -1654,8 +1635,8 @@ set_callback :save, :after,  -> { puts "after B" }
             <Ref n={5} />。
           </p>
           <p>
-            <code>throw</code> は Ruby に最初からあるメソッドで、対になる <code>catch(:abort) {'{ … }'}</code> のブロックをその場で抜けます。ブロックの中の throw
-            より後ろの処理は実行されません。ActiveSupport::Callbacks は before コールバックを <code>catch(:abort)</code> のブロックの中で実行し、throw :abort で抜けてきたときにチェーンを中断します。
+            <code>throw</code> は <code>catch(:abort) {'{ … }'}</code> のブロックをその場で抜ける Ruby のメソッドで、throw
+            より後ろの処理は実行されません。ActiveSupport::Callbacks は before コールバックを <code>catch(:abort)</code> の中で実行し、throw :abort で抜けてきたときにチェーンを中断します。
           </p>
           <Code
             lang="ruby"
@@ -1694,7 +1675,7 @@ HaltDoc.new.save
       body: (
         <>
           <p>
-            この章で見た2つの宣言の中身を追います。<code>before_action</code> はアクションの前に呼ぶ処理を登録します。<code>has_many</code> はコメントを読むメソッドを作り、関連先を調べるための情報を登録します。それぞれ、設定を作る行と設定を使う行がどこかを確かめます。
+            この章の2つの宣言の中身を追います。<code>before_action</code> はアクションの前に呼ぶ処理を登録します。<code>has_many</code> はコメントを読むメソッドを作り、関連先を調べるための情報を登録します。それぞれ、設定を作る行と使う行を確かめます。
           </p>
           <h3>before_action</h3>
           <p>
@@ -1715,14 +1696,13 @@ HaltDoc.new.save
           />
           <p>
             <code>terminator</code> は「before コールバックを実行した後、<code>performed?</code>（レスポンスがすでに作られたか）が真なら中断する」という判定です。before_action の中で{' '}
-            <code>redirect_to</code> や <code>render</code> を呼ぶとアクションが実行されないのは、この判定によるものです。<code>skip_after_callbacks_if_terminated: true</code>{' '}
+            <code>before_action</code> で <code>redirect_to</code> や <code>render</code> を呼ぶとアクションが実行されないのはこの判定によるものです。<code>skip_after_callbacks_if_terminated: true</code>{' '}
             により、中断したときは after_action も実行されません。
           </p>
           <p>
             terminator の lambda には、コントローラーのインスタンス（controller）と、before コールバックを1つ実行する処理（result_lambda）が渡されます。<code>result_lambda.call</code>{' '}
-            でコールバックを実行し、その後の <code>controller.performed?</code> の値が、中断するかどうかの答えになります。中断すると、その後ろに登録した before_action も実行されません。判定に使うのは
-            performed? だけなので、before_action のメソッドが false を返しても、レスポンスを作っていなければアクションは実行されます。引用の最後の <code>mattr_accessor</code>{' '}
-            の行は別の設定を読み書きするメソッドを定義していて、コールバックの動作には関係しません。
+            でコールバックを実行し、後の <code>controller.performed?</code> が真なら中断します。中断すると、後ろに登録した before_action も実行されません。判定に使うのは
+            performed? だけなので、before_action のメソッドが false を返しても、レスポンスを作っていなければアクションは実行されます。
           </p>
           <p>
             <code>before_action</code> 自体は、<code>ClassMethods</code> の中で <code>define_method</code> を使って定義されています。
@@ -1741,13 +1721,13 @@ HaltDoc.new.save
 `}
           />
           <p>
-            引用は ClassMethods モジュールの本体の一部で、each を閉じる end より前で切っています。:before、:after、:around のそれぞれについて define_method を実行するので、before_action、after_action、around_action
-            の3つが同じ形で定義されます。ClassMethods のメソッドなので、コントローラーのクラスメソッドになります（前の節の Concern の仕組み）。
+            引用は ClassMethods の本体の一部で、each を閉じる end より前で切っています。:before、:after、:around のそれぞれに define_method を実行するので、before_action、after_action、around_action
+            が同じ形で定義されます。ClassMethods のメソッドなので、コントローラーのクラスメソッドになります（前の節の Concern の仕組み）。
           </p>
           <p>
-            <code>do |*names, &amp;blk|</code> は、定義するメソッドの引数です。<code>before_action :set_article, only: %i[show edit]</code> と書いた場合、names は{' '}
-            <code>[:set_article, {'{only: [:show, :edit]}'}]</code> です。ブロックを付けて呼んだ場合は、blk にそのブロックが入ります。<code>_insert_callbacks</code> は names
-            の最後のハッシュをオプションとして取り出します。そして、残った名前とブロックの1つずつについて、<code>do |name, options|</code> のブロックを実行します。このブロックの中の callback
+            <code>do |*names, &amp;blk|</code> は定義するメソッドの引数です。<code>before_action :set_article, only: %i[show edit]</code> では names が{' '}
+            <code>[:set_article, {'{only: [:show, :edit]}'}]</code> になります。ブロック付きで呼ぶと blk に入ります。<code>_insert_callbacks</code> は names
+            の最後のハッシュをオプションとして取り出し、残った名前とブロックの1つずつについて <code>do |name, options|</code> を実行します。この中の callback
             は、each のブロック変数（:before など）をクロージャとして参照しています。
           </p>
           <p>
@@ -1768,14 +1748,13 @@ HaltDoc.new.save
 `}
           />
           <p>
-            引数の <code>(...)</code> は、受け取った引数をすべてそのまま super に渡す書き方です。
-            <code>run_callbacks</code> のブロックの中の <code>super</code> が、ancestors で次にある <code>ActionController::Rendering#process_action</code>{' '}
-            を経て、最終的にアクションを呼びます。before_action は「アクションを本体とするコールバックチェーン」の before コールバックです。
+            引数の <code>(...)</code> は受け取った引数をすべてそのまま super に渡す書き方です。
+            <code>run_callbacks</code> のブロックの <code>super</code> が ancestors で次の <code>ActionController::Rendering#process_action</code>{' '}
+            を経てアクションを呼びます。before_action は「アクションを本体とするコールバックチェーン」の before コールバックです。
           </p>
           <p>
-            次の図はここまでに読んだ before_action のコードを、クラスを読み込むときと要求が届いたときに分けて並べたものです。左の列は ArticlesController の本体で{' '}
-            <code>before_action :set_article, only: %i[show edit]</code> を実行したときの処理、右の列は show の要求が届いたときの処理で、どちらも上から下へ進みます。右の列の run_callbacks
-            が実行するのは、左の列の最後で __callbacks に入れたチェーンです。
+            次の図は、before_action のコードを、クラスを読み込むとき（左）と show の要求が届いたとき（右）に分けて並べたものです。右の run_callbacks
+            が実行するのは、左の最後で __callbacks に入れたチェーンです。
           </p>
           <Figure
             title="before_action を読み込むときと、要求が届いたときの処理"
@@ -1785,7 +1764,7 @@ HaltDoc.new.save
           </Figure>
           <h3>has_many</h3>
           <p>
-            <code>has_many</code> は、第2章の最後に引用したとおり、<code>Builder::HasMany.build</code> と <code>Reflection.add_reflection</code> の2つを呼ぶだけのメソッドです。Reflection は関連の名前や相手のクラス、外部キーの列名などの情報を持つオブジェクトです。<code>build</code>{' '}
+            <code>has_many</code> は、第2章の最後に引用したとおり、<code>Builder::HasMany.build</code> と <code>Reflection.add_reflection</code> の2つを呼ぶだけです。Reflection は関連の名前や相手のクラス、外部キーの列名などを持つオブジェクトです。<code>build</code>{' '}
             の中身は次のとおりです。
           </p>
           <Code
@@ -1820,18 +1799,16 @@ HaltDoc.new.save
               <code>create_reflection</code> が Reflection を作ります。
             </li>
             <li>
-              <code>define_accessors</code> が、関連を読むメソッド（comments）と書き込むメソッド（comments=）を定義します。「define_method と文字列の class_eval」の節で引用した define_readers
-              は、ここから呼ばれます。
+              <code>define_accessors</code> が comments と comments= を定義し、「define_method と文字列の class_eval」の節で引用した define_readers
+              を呼びます。
             </li>
             <li>
-              <code>define_callbacks</code> は、<code>dependent:</code> オプションを指定したときに、レコードを削除する前に関連先を処理するコールバックを登録します。
+              <code>define_callbacks</code> は <code>dependent:</code> を指定したときに、レコード削除前に関連先を処理するコールバックを登録します。
             </li>
             <li>
-              <code>define_validations</code> と <code>define_change_tracking_methods</code> は、Builder::Association では何もしないメソッドです。関連の種類ごとのクラスが、必要に応じて上書きします。
+              <code>define_validations</code> と <code>define_change_tracking_methods</code> は Builder::Association では何もせず、関連の種類ごとのクラスが必要に応じて上書きします。
             </li>
-            <li>
-              最後の行の <code>reflection</code> が build の戻り値です。has_many はこれを add_reflection に渡します。
-            </li>
+
           </ol>
           <p>
             <code>define_accessors</code> は、関連メソッドを <code>model.generated_association_methods</code> が返すモジュールに定義します。このモジュールは、初めて必要になったときに作られ、モデルに
@@ -1854,13 +1831,13 @@ HaltDoc.new.save
 `}
           />
           <p>
-            このメソッドはモデルのクラスメソッドなので、self は Article です。<code>@generated_association_methods ||= begin … end</code> は、最初に呼ばれたときだけ begin から end
-            までを実行し、最後の式（mod）をクラスのインスタンス変数に保存します。2回目からは保存したモジュールを返します。
+            モデルのクラスメソッドなので self は Article です。<code>@generated_association_methods ||= begin … end</code> は初回だけ begin から end
+            を実行して最後の式（mod）をクラスのインスタンス変数に保存し、2回目からはそれを返します。
           </p>
           <p>
-            begin の中では、<code>Module.new</code> で名前の無いモジュールを作り、<code>const_set</code> で Article::GeneratedAssociationMethods という定数名を付けます。次に{' '}
-            <code>private_constant</code> でその定数を Article の外から参照できないようにし、<code>include mod</code> で Article に組み込みます。この章の最初の節でこのモジュールを const_get
-            で取り出したのは、private_constant が指定されているからです。
+            begin の中では <code>Module.new</code> で無名のモジュールを作り、<code>const_set</code> で Article::GeneratedAssociationMethods と名付けます。{' '}
+            <code>private_constant</code> で Article の外から参照できないようにし、<code>include mod</code> で Article に組み込みます。最初の節で const_get
+            を使って取り出したのは、private_constant が指定されているからです。
           </p>
           <p>
             図 8-6 は、ここまでの流れをまとめたものです。①の build の中で Reflection と関連メソッドが作られ、②の add_reflection が Reflection を _reflections に登録します。
@@ -1881,9 +1858,9 @@ Article05.const_get(:GeneratedAssociationMethods).instance_methods(false).sort
 `}
           />
           <p>
-            関連メソッドがクラス自身ではなく include されたモジュールに定義されるので、モデルで同じ名前のメソッドを定義して <code>super</code>{' '}
-            で元の処理を呼べます（<ChapterLink n={3} section="include" />）。また、作られた Reflection は <code>class_attribute</code> の <code>_reflections</code>{' '}
-            に新しいハッシュとして登録されるので、親クラスや別のモデルには影響しません。Reflection がどのように使われて SQL になるかは<ChapterLink n={13} />で説明します。
+            関連メソッドはクラス自身ではなく include されたモジュールに定義されるので、モデルで同じ名前のメソッドを定義して <code>super</code>{' '}
+            で元の処理を呼べます（<ChapterLink n={3} section="include" />）。作られた Reflection は <code>class_attribute</code> の <code>_reflections</code>{' '}
+            に新しいハッシュとして登録されるので、親クラスや別のモデルには影響しません。SQL になる流れは<ChapterLink n={13} />で説明します。
           </p>
           <Code
             lang="ruby"
@@ -1900,7 +1877,7 @@ end
 `}
           />
           <p>
-            Article 自身に定義した comments は、ancestors で後ろにある GeneratedAssociationMethods の comments より先に見つかります。その中の super が、生成された comments を呼びます（
+            Article 自身の comments は ancestors で後ろの GeneratedAssociationMethods の comments より先に見つかり、その中の super が生成された comments を呼びます（
             <ChapterLink n={3} section="super" />
             ）。
           </p>
@@ -1920,16 +1897,16 @@ end
       body: (
         <ul>
           <li>
-            Article の <code>title</code> や <code>comments</code> の定義元は、Rails が作って Article に組み込んだモジュールです。実行中にメソッドを用意したり、名前を値として渡してメソッドを呼んだりする書き方をメタプログラミングと呼びます。
+            Article の <code>title</code> や <code>comments</code> は、Rails が作って Article に組み込んだモジュールに定義されています。実行中にメソッドを用意したり、名前を渡して呼んだりする書き方がメタプログラミングです。
           </li>
           <li>
-            Rails の DSL は Ruby のメソッド呼び出しで、読み込むときに実行されて情報を登録します。validates はバリデーターを、before_action はコールバックを登録し、Rails が後で使います。
+            Rails の DSL は読み込み時に実行される Ruby のメソッド呼び出しで、validates はバリデーターを、before_action はコールバックを登録し、Rails が後で使います。
           </li>
           <li>
             <code>send</code> は private メソッドも呼べ、<code>public_send</code> は public メソッドだけを呼びます。シンボルで指定したコールバックは <code>send</code> で呼ばれます。
           </li>
           <li>
-            Rails は文字列の <code>class_eval</code> で通常のメソッドを生成し、<code>__FILE__, __LINE__</code> で定義位置を記録します。
+            Rails は文字列の <code>class_eval</code> で通常のメソッドを生成し、<code>__FILE__, __LINE__</code> で位置を記録します。
           </li>
           <li>
             クラスのインスタンス変数は子クラスに引き継がれません。<code>class_attribute</code>{' '}
@@ -1940,7 +1917,7 @@ end
             ブロックの実行をまとめて行います。
           </li>
           <li>
-            <code>ActiveSupport::Callbacks</code> では、before と around は定義順に始まり、after は逆順に実行されます。around の途中で、後に定義したコールバックと本体を実行します。既定の中断条件は before が <code>throw :abort</code> することです。
+            <code>ActiveSupport::Callbacks</code> では、before と around は定義順に始まり、after は逆順に実行されます。around は後に定義したコールバックと本体を包みます。既定の中断条件は before が <code>throw :abort</code> することです。
           </li>
           <li>
             <code>before_action</code> は <code>process_action</code> チェーンへの <code>set_callback</code> です。<code>has_many</code> は Reflection を作り、関連メソッドを生成済みモジュールに定義し、

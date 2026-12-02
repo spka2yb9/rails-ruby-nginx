@@ -658,8 +658,8 @@ Completed 200 OK in 4ms (Views: 1.8ms | ActiveRecord: 0.7ms (1 query, 0 cached) 
 `}
           />
           <p>
-            ログの順に、params を受け取り、SQL で記事を読み出し、テンプレートで HTML を作り（Rendering と Rendered の行）、200 で応答しています（図 16-1）。layouts/application.html.erb
-            は全ページに共通の HTML を書いたテンプレートで、show.html.erb で作った部分はその中に入ります（<ChapterLink n={16} section="layout-partial" />）。
+            ログの順に、params を受け取り、SQL で記事を読み、テンプレートで HTML を作って（Rendering と Rendered の行）200 で応答しています（図 16-1）。layouts/application.html.erb
+            は全ページ共通のテンプレートで、show.html.erb の部分はその中に入ります（<ChapterLink n={16} section="layout-partial" />）。
           </p>
           <Figure n="16-1" title="コントローラーとビューの分担" caption="GET /articles/1 のログをもとにした図。">
             <ControllerRoleFigure />
@@ -680,7 +680,7 @@ ActionView::Template::Error (undefined method 'title' for nil)
 `}
           />
           <p>
-            Rails は、アクションが終わった後に、コントローラーのインスタンス変数の名前と値を集めてビューに渡してから、テンプレートを実行します（<code>abstract_controller/rendering.rb</code> の{' '}
+            Rails は、アクションが終わった後にコントローラーのインスタンス変数の名前と値を集めてビューに渡し、テンプレートを実行します（<code>abstract_controller/rendering.rb</code> の{' '}
             <code>view_assigns</code>）
             <Ref n={13} />。ローカル変数はメソッドが終わると無くなるので、ビューには渡りません。
           </p>
@@ -754,8 +754,7 @@ Completed 422 Unprocessable Content in 28ms (Views: 7.1ms | ActiveRecord: 0.0ms 
             Parameters の行には、フォームの入力欄のほかに2つの値があります。authenticity_token は Rails がフォームに埋め込む CSRF 対策のトークンで（<ChapterLink n={21} section="csrf" />）、ログでは値が [FILTERED] に置き換えられています。commit は送信ボタンの値です。
           </p>
           <p>
-            save が false を返したので、<code>render :new</code> が new.html.erb を使って HTML を作り、ステータスコード 422 で返しました。<code>render :new</code> は new
-            アクションを実行するのではなく、new のテンプレートを使うだけです。<code>@article</code> は create で作った、入力値と検証の誤りを持つオブジェクトなので、返ったフォームには誤りの表示が付きました。
+            save が false を返したので、<code>render :new</code> が new.html.erb で HTML を作り、<code>status: :unprocessable_content</code> の 422 で返しました。<code>render :new</code> は new アクションを実行せずテンプレートを使うだけで、<code>@article</code> は create で作った入力値と検証の誤りを持つため、フォームには誤りの表示が付きます（<ChapterLink n={16} section="form" />）。
           </p>
           <Code
             lang="html"
@@ -765,9 +764,7 @@ Completed 422 Unprocessable Content in 28ms (Views: 7.1ms | ActiveRecord: 0.0ms 
 <div class="field_with_errors"><input type="text" value="" name="article[title]" id="article_title" /></div>
 `}
           />
-          <p>
-            内容を処理できなかったことをクライアントに伝えるため、<code>status: :unprocessable_content</code> で 422 を返します。応答の本文にはエラーメッセージ付きのフォームが入ります（<ChapterLink n={16} section="form" />）。
-          </p>
+
           <p>タイトルを入れて送信すると、応答のヘッダーとログは次のようになりました。</p>
           <Code
             lang="text"
@@ -794,9 +791,8 @@ Completed 200 OK in 11ms (Views: 4.5ms | ActiveRecord: 0.8ms (1 query, 0 cached)
           />
           <p>
             <code>redirect_to @article</code> は、記事の URL（<code>article_path(@article)</code> の <code>/articles/4</code> にホスト名を付けたもの）を location
-            ヘッダーに入れ、本文が空の 302 を返しました。ブラウザーは 302 を受け取ると、location の URL に GET の要求を送ります（curl は自動では送らないので、同じ GET を送りました）。ログに
-            Started の行が2つあるとおり、要求は2回で、記事の画面を作ったのは2回目の要求で呼ばれた show です（図 16-2）。redirect_to はアクションのコードの実行を止めないので、redirect_to
-            の後に書いたコードも実行されます
+            ヘッダーに入れ、本文が空の 302 を返します。ブラウザーは location に GET を送ります（curl は自動では送らないので、同じ GET を送りました）。ログに
+            Started が2つあるとおり要求は2回で、記事の画面を作ったのは2回目の show です（図 16-2）。redirect_to はアクションの実行を止めないので、後に書いたコードも実行されます
             <Ref n={12} />。
           </p>
           <Figure n="16-2" title="render と redirect_to" caption="デモのアプリケーションのコピー（development）で、記事の作成のフォームを送信したときの要求と応答。">
@@ -816,7 +812,7 @@ Completed 200 OK in 11ms (Views: 4.5ms | ActiveRecord: 0.8ms (1 query, 0 cached)
       body: (
         <>
           <p>
-            ログインした直後に記事の作成画面を開くと、ブラウザーから別の HTTP の要求が届きます。<code>GET /articles/new</code> という行だけでは、直前にログインした著者の要求かどうかは分かりません。
+            ログインした直後に記事の作成画面を開くと、ブラウザーから別の HTTP の要求が届きます。<code>GET /articles/new</code> という行だけでは、直前のログインと同じ著者かは分かりません。
           </p>
           <p>
             サーバーが応答の <code>set-cookie</code> ヘッダーで渡した名前と値を、ブラウザーに保存できます。この値を <Term en="cookie">Cookie</Term> と呼びます。次の要求が保存時の条件を満たすと、ブラウザーは <code>cookie</code> ヘッダーに値を付けて送ります。Rails は、ログインした著者を次の要求でも識別するためにこの仕組みを使います。<Ref n={14} />
@@ -861,11 +857,8 @@ end
 `}
           />
           <p>
-            new はメールアドレスの入力欄を持つログインのフォームを表示します。create は送られたメールアドレスの著者を探し、見つかればセッションに著者の id を入れて、記事の作成の画面へ移します。
-            <code>reset_session</code> はセッションの中身を消して、新しいセッションにするメソッドです。Rails ガイドはログインに成功したら reset_session
-            を呼ぶことを勧めています。攻撃者がログインの前に用意したセッションを、ログインの後に使わせないためです
-            <Ref n={16} />。ログアウトの destroy も reset_session でセッションを消します。DELETE の要求へのリダイレクトに <code>status: :see_other</code>（303）を付けているのは、302
-            では POST や DELETE の後の移動先への要求を GET に変えるかどうかがブラウザーによって違い、303 なら必ず GET になるためです
+            new はログインのフォームを表示します。create はメールアドレスの著者を探し、見つかればセッションに id を入れて記事の作成画面へ移します。<code>reset_session</code> はセッションの中身を消して新しいセッションにするメソッドで、ガイドは、攻撃者がログイン前に用意したセッションをログイン後に使わせないため、成功時に呼ぶことを勧めています
+            <Ref n={16} />。destroy も同じく reset_session で消します。DELETE 後のリダイレクトに <code>status: :see_other</code>（303）を付けるのは、302 では移動先への要求を GET に変えるかがブラウザーによって違うのに対し、303 なら必ず GET になるためです
             <Ref n={15} />。
           </p>
           <p>
@@ -882,7 +875,7 @@ set-cookie: _demo_session=LRrGVND1E5aWPELxK31r…; path=/; httponly; samesite=la
 `}
           />
           <p>
-            ログインに成功した応答の <code>set-cookie</code> には、<code>_demo_session</code> という名前と暗号化された値が入っています。値の後ろに、Cookie を送る範囲や扱い方を指定する属性が続きます。<Ref n={14} />
+            ログインに成功した応答の <code>set-cookie</code> には、<code>_demo_session</code> という名前と暗号化された値、送る範囲や扱い方を指定する属性が入っています。<Ref n={14} />
           </p>
           <ul>
             <li><code>path=/</code> は Cookie を送るパスの範囲をサイト内のすべてのパスにします。</li>
@@ -903,7 +896,7 @@ set-cookie: _demo_session=LRrGVND1E5aWPELxK31r…; path=/; httponly; samesite=la
 < HTTP/1.1 200 OK
 `}
           />
-          <p>Cookie の値は暗号化されていて、ブラウザーの側では中身を読めません。アプリケーションの鍵で復号すると、ログインの前後で次のように変わっていました。</p>
+          <p>Cookie の値は暗号化されていてブラウザーの側では読めません。アプリケーションの鍵で復号すると、ログインの前後で次のように変わっていました。</p>
           <Code
             lang="text"
             title="Cookie を復号した中身（bin/rails runner で表示。値の一部を省略）"
@@ -913,11 +906,10 @@ set-cookie: _demo_session=LRrGVND1E5aWPELxK31r…; path=/; httponly; samesite=la
 `}
           />
           <p>
-            ログインした後のセッションには author_id が入り、reset_session によって session_id も新しい値に変わりました。_csrf_token は CSRF 対策のトークンの元になる値で、reset_session
-            で消え、次にフォームを表示したときに作り直されました。Rails は要求の cookie ヘッダーから Cookie を読んで復号し、<code>session[:author_id]</code> で 1 を返します。ログアウト（<code>DELETE /logout</code>）の後のセッションは <code>{'{"session_id" => "b12488ae…"}'}</code> だけになり、author_id は消えました。
+            ログイン後は author_id が入り、reset_session で session_id も新しくなりました。_csrf_token は CSRF 対策のトークンの元になる値で、reset_session で消え、次にフォームを表示したときに作り直されます。Rails は cookie ヘッダーから Cookie を復号して <code>session[:author_id]</code> を返します。ログアウト（<code>DELETE /logout</code>）後のセッションは <code>{'{"session_id" => "b12488ae…"}'}</code> だけになり、author_id は消えました。
           </p>
           <p>
-            図 16-3 ではログインのフォームを開いてからログアウトの後の要求までを5つの段階に分けています。段階を進めると、各段階の要求と応答のヘッダー、ブラウザーが保存している Cookie、復号したセッションの中身がどう変わるかを確かめられます。
+            図 16-3 は、ログインのフォームを開いてからログアウトまでを5つの段階に分け、各段階の要求・応答ヘッダー、保存された Cookie、復号したセッションの中身を示します。
           </p>
           <Figure
             n="16-3"
@@ -969,9 +961,7 @@ end
 `}
           />
           <p>
-            <code>before_action :require_login</code> はアクションを呼ぶ前に require_login を呼ぶ指定です。<code>only:</code> で対象を new と create に絞っているので、index と show
-            はログインしなくても表示できます。require_login は ApplicationController に private で定義しました。private のメソッドはルートから呼ばれるアクションになりません。ApplicationController
-            を継承したほかのコントローラーでも、同じ before_action を書けます。
+            <code>before_action</code> はアクションの前に require_login を呼ぶ指定で、<code>only:</code> で new と create に絞るので index と show はログインなしで表示できます。require_login は ApplicationController に private で定義したのでアクションにはならず、ほかのコントローラーでも同じ <code>before_action</code> を書けます。
           </p>
           <p>
             require_login はセッションの author_id の著者を探します。ログインしていなければ <code>session[:author_id]</code> は nil で、著者が見つからないので、ログインの画面へ
@@ -994,9 +984,7 @@ Completed 302 Found in 37ms (ActiveRecord: 9.4ms (1 query, 0 cached) | GC: 0.0ms
             <code>Filter chain halted</code> の行は、before_action の require_login が redirect_to したので、その後の new アクションを呼ばなかったことを表します。テンプレートを描画した行（Rendering）もありません。
           </p>
           <p>
-            ログインした状態で同じ要求を送ると、require_login の SQL は <code>WHERE `authors`.`id` = 1</code> になり、new のテンプレートが描画されて 200 が返りました（「Cookie
-            とセッションでログインを覚える」の節）。続けて記事を作ると、INSERT の author_id に 1 が入りました。before_action のメソッドで代入した <code>@current_author</code>{' '}
-            を、create の中でそのまま使えます（図 16-4）。
+            ログインした状態で同じ要求を送ると、require_login の SQL は <code>WHERE `authors`.`id` = 1</code> になり、new のテンプレートが描画されて 200 が返りました。続けて記事を作ると INSERT の author_id に 1 が入り、before_action で代入した <code>@current_author</code> を create でそのまま使えました（図 16-4）。
           </p>
           <Code
             lang="text"
@@ -1015,9 +1003,8 @@ Completed 302 Found in 548ms (ActiveRecord: 87.6ms (2 queries, 0 cached) | GC: 0
             <BeforeActionFigure />
           </Figure>
           <p>
-            ここまでの節で使った params・render・redirect_to・session・before_action は、ArticlesController にも ApplicationController にも定義していません。ApplicationController
-            が継承している ActionController::Base と、Base が取り込んでいるモジュールのメソッドです。これらのメソッドがどこに定義されているかと、ルーティングから呼ばれたコントローラーが params を作り、アクションを呼び、応答を返すまでの処理は
-            <ChapterLink n={10} section="hierarchy" /> からの節で Rails のソースを使って追います。これらの節は Rails の内部の仕組みに進む人向けの内容で、Rails 基礎知識コースでは読み飛ばしてかまいません。
+            params・render・redirect_to・session・before_action は、ArticlesController にも ApplicationController にも定義していません。ApplicationController が継承する ActionController::Base と、Base が取り込むモジュールのメソッドです。定義場所と、params の作成からアクションの呼び出し、応答の返却までは
+            <ChapterLink n={10} section="hierarchy" /> からの節で Rails のソースを追います。内部の仕組みに進む人向けなので、Rails 基礎知識コースでは読み飛ばしてかまいません。
           </p>
         </>
       ),
@@ -1050,7 +1037,7 @@ end
       body: (
         <>
           <p>
-            ここまでの節の create は、params から値を取り出し、モデルの save を呼び、結果に応じて redirect_to か render を選んでいました。アクションが増えると、1つのアクションに条件の判定や検索が足されていき、どこを直せばよいかが読み取りにくくなります。この節では、どの処理をアクションに書き、どの処理をほかの場所に書くかを見ます。
+            ここまでの create は、params から値を取り出し、save を呼び、結果に応じて redirect_to か render を選んでいました。アクションが増えると条件や検索が1か所に集まり、どこを直すか読み取りにくくなります。この節では、どの処理をどこに書くかを見ます。
           </p>
           <p>
             公開ボタンを押した場合を考えます。コントローラーは要求から対象の記事を選び、モデルの <code>@article.publish!</code> を呼びます。コントローラーは処理の結果を受け取り、表示やリダイレクトなどの HTTP の応答に変えます。画面に載せる値は、ビューや、ビューから呼ぶメソッドを置くヘルパーで整えられます（<ChapterLink n={16} section="helpers" />、<ChapterLink n={30} section="architecture-boundaries">境界の決め方</ChapterLink>）。<Ref n={17} />
@@ -1067,11 +1054,11 @@ end
 `}
           />
           <p>
-            「本文が空の記事は公開できない」のような条件をこのアクションの中に if で書くと、同じ条件を、記事を公開するほかの処理（管理画面や、時刻を指定して公開する処理など）にも書くことになります。条件を Article の publish! に書いておけば、条件が増えたときに直すのは publish! だけで、アクションは変わりません。
+            「本文が空なら公開できない」のような条件をアクションに if で書くと、管理画面や時刻指定の公開など、ほかの処理にも同じ条件を書くことになります。条件を Article の publish! に置けば、増えたときも publish! だけを直せば済みます。
           </p>
           <h3>成功後の再読み込みと flash</h3>
           <p>
-            「render と redirect_to」の節では、保存に成功したら redirect_to で GET の画面へ移しました。POST の後に GET へ移すこの流れは Post/Redirect/Get（PRG）と呼ばれます。PATCH や DELETE の後に取得へ切り替えることも明示できる応答は <code>303 See Other</code> です。更新（PATCH）や削除（DELETE）の後の redirect_to に <code>status: :see_other</code> を付けると 303 になり、移動先への要求は必ず GET になります（「Cookie とセッションでログインを覚える」の節の destroy と同じ理由です）。<Ref n={18} /><Ref n={19} />
+            POST の後に GET へ移す流れ（Post/Redirect/Get）と、PATCH・DELETE の後に <code>status: :see_other</code> で 303 を返す理由は「render と redirect_to」の節で見たとおりです。<Ref n={18} /><Ref n={19} />
           </p>
           <p>
             フォームの選択肢を <code>new</code> で用意している場合は、<code>create</code> のエラーで再描画する経路でもその値を用意します。<code>render :new</code> は new のテンプレートを使うだけで、new アクションは実行しないためです。
@@ -1100,28 +1087,7 @@ end
             create の else の側で <code>@authors</code> を代入し忘れると、入力に誤りがあるときだけ、テンプレートが nil の <code>@authors</code> を使って 500 になります（「コントローラーとアクション」の節で見た <code>undefined method … for nil</code> と同じ種類の誤りです）。正しい入力では redirect_to の側を通るので、保存に失敗する入力を試さないと見つかりません。
           </p>
           <p>
-            <code>redirect_to @article, notice: "公開しました"</code> の <code>notice:</code> は flash に値を入れる指定です。移動先の画面のテンプレートで <code>flash[:notice]</code> として読め、その次の要求では消えています。
-          </p>
-          <p>
-            成功後の移動先で出す <code>notice:</code> に対し、同じ要求で <code>render</code> する画面だけに出すときは <code>flash.now[:alert]</code> を設定します。さらに次のリダイレクト先まで保ちたいときは <code>flash.keep(:notice)</code> で残すキーを指定します。<Ref n={20} />
-          </p>
-          <Code
-            lang="ruby"
-            title="flash と flash.now の使い分け"
-            code={`
-# 成功：redirect_to の移動先（次の要求）の画面で表示する
-redirect_to @article, notice: "作成しました"
-
-# 失敗：この要求で返す画面にだけ表示する
-flash.now[:alert] = "保存できませんでした"
-render :new, status: :unprocessable_content
-`}
-          />
-          <p>
-            render する画面に <code>flash[:alert] = …</code>（now なし）で設定すると、メッセージは次の要求まで残るので、利用者が次に開いた画面にも、同じメッセージがもう一度表示されます。
-          </p>
-          <p>
-            次の図は flash にメッセージを入れる4つの書き方を行に、要求1から要求3を列にして、どの要求で返す画面にメッセージが表示されるかを示したものです。行ごとに紫の箱がどの列にあるかを見てください。
+            flash と flash.now、flash.keep の使い分けは「次の画面に通知を渡す Flash とアクションの前後処理」の節のとおりです。4つの書き方でメッセージが出る要求を次の図で比べます。
           </p>
           <Figure
             title="flash の値が表示される要求"
@@ -1134,7 +1100,7 @@ render :new, status: :unprocessable_content
             フックは before_action のように、アクションの前後に呼ばれるように登録しておく処理のことです。
           </p>
           <p>
-            <code>before_action</code> には、認証や複数アクションで同じ規則で行う取得を置き、<code>only: %i[show edit update destroy]</code> などで対象を明示します（<code>%i[show edit]</code> は <code>[:show, :edit]</code> と同じ、シンボルの配列の書き方です）。たとえば show だけが必要とするフォームやサイドバーのデータは、アクション内で準備すると読み手が依存を追いやすくなります。親コントローラーのフックを一部の公開アクションで外す <code>skip_before_action</code> を使う場合も、外す対象を明示します。<Ref n={17} />
+            <code>before_action</code> には、認証や複数アクションで同じ規則で行う取得を置き、<code>only: %i[show edit update destroy]</code> などで対象を明示します（<code>%i[show edit]</code> は <code>[:show, :edit]</code> と同じシンボルの配列です）。show だけが必要とするデータはアクション内で準備すると依存を追いやすくなります。<code>skip_before_action</code> で外す場合も対象を明示します。<Ref n={17} />
           </p>
           <Code
             lang="ruby"
@@ -1156,10 +1122,10 @@ end
 `}
           />
           <p>
-            <code>@recent_articles</code> の取得を <code>only:</code> なしの before_action に置くと、それを表示しない edit や update でも同じ SQL が実行されます。また show.html.erb を読む人は、<code>@recent_articles</code> の代入が show アクションの中に無いので、before_action に登録したメソッドを順に読んで探すことになります。
+            <code>@recent_articles</code> の取得を <code>only:</code> なしの before_action に置くと、表示しない edit や update でも同じ SQL が実行されます。show.html.erb を読む人も、代入がアクション内に無いため before_action を順に探すことになります。
           </p>
           <p>
-            skip_before_action は、親のクラスで登録した before_action を、子のコントローラーの一部のアクションで外す宣言です。ApplicationController で全アクションにログインを求め、ログインの画面だけ外す場合は次のように書きます。
+            skip_before_action は、親で登録した before_action を子の一部のアクションで外す宣言です。全アクションにログインを求め、ログイン画面だけ外す場合は次のように書きます。
           </p>
           <Code
             lang="ruby"
@@ -1178,8 +1144,7 @@ end
             <code>only:</code> を付けずに <code>skip_before_action :require_login</code> と書くと、後から SessionsController に足したアクションも、ログインなしで呼べるようになります。
           </p>
           <p>
-            <code>rescue_from</code> は、アクションの中で起きた例外（処理を続けられない誤りを表すオブジェクト）の種類ごとに、応答を作るメソッドを登録する宣言です（内部は「例外がエラー応答になるまで」の節で読みます）。
-            共通の例外応答は <code>rescue_from</code> でまとめられます。どの画面でも対象が見つからない場合に同じ 404 を返すなら共通化でき、特定の画面だけが入力を復元して再表示する場合はそのアクションで扱えます。広いクラスを一律に捕まえる設定にすると、不具合まで通常応答へ置き換わるため、復旧方法が決まっている型を指定します。アプリケーション全体で使う認証・例外・ロケール（表示する言語と地域の設定）の設定は <code>ApplicationController</code>、管理画面にだけ必要な共通条件は <code>Admin::BaseController</code>（管理画面のコントローラーだけが継承する親クラス）が候補になります。<Ref n={17} />
+            <code>rescue_from</code> は、アクションで起きた例外の種類ごとに、応答を作るメソッドを登録する宣言です（内部は「例外がエラー応答になるまで」の節）。どの画面でも同じ 404 を返すなら共通化でき、特定の画面だけ入力を復元して再表示するならそのアクションで扱えます。広いクラスを一律に捕まえると不具合まで通常応答に置き換わるため、復旧方法が決まっている型を指定します。認証・例外・ロケール（表示する言語と地域の設定）は <code>ApplicationController</code>、管理画面だけの共通条件は <code>Admin::BaseController</code>（管理画面のコントローラーだけが継承する親クラス）が候補です。<Ref n={17} />
           </p>
           <Code
             lang="ruby"
@@ -1199,10 +1164,10 @@ end
 `}
           />
           <p>
-            StandardError は、Ruby のほとんどの例外の親クラスです。コメントにした行のように StandardError を指定すると、メソッド名の打ち間違いで起きる NoMethodError のような不具合も「見つかりません」の 404 になり、500 の応答として現れなくなります。
+            StandardError は Ruby のほとんどの例外の親クラスです。これを指定すると、メソッド名の打ち間違いによる NoMethodError のような不具合も「見つかりません」の 404 になり、500 として現れなくなります。
           </p>
           <p>
-            たとえば公開アクションにタグ登録、公開日時の更新、通知、サイドバー用の記事検索が並んでいたら、それぞれの処理を、ほかにどの画面や処理が必要とするかを1つずつ調べます。公開条件と日時の確定は記事の操作（この節の最初の例の publish! のような、Article のメソッド）へ移します。一覧の検索条件はスコープ（モデルに名前を付けて定義した検索条件。<ChapterLink n={12} section="scope-design" />）へ、公開後の通知はコミット後の処理（データベースへの保存が確定した後に呼ばれる after_commit。<ChapterLink n={14} section="after-commit" />）へ移します。サイドバーだけの取得は表示するアクションに限ると、共通の before_action から不要な SQL が発生するのを防げます。
+            公開アクションにタグ登録、公開日時の更新、通知、サイドバー用の検索が並んでいたら、それぞれをほかにどの画面が使うか調べます。公開条件と日時の確定は Article の publish! のようなメソッドへ、一覧の検索条件はスコープ（モデルに名前を付けて定義した検索条件。<ChapterLink n={12} section="scope-design" />）へ、公開後の通知は after_commit（データベースへの保存が確定した後に呼ばれる処理。<ChapterLink n={14} section="after-commit" />）へ移します。サイドバーだけの取得は表示するアクションに限れば、共通の before_action による不要な SQL を防げます。
           </p>
         </>
       ),
@@ -1228,20 +1193,17 @@ ActionController::Base::MODULES.size  # => 36
           <p>各行は次のことをしています。</p>
           <ul>
             <li>
-              <code>ancestors</code> は、ArticlesController のメソッドを探す順に、クラスとモジュールを並べた配列を返します。
+              <code>ancestors</code> は、メソッドを探す順にクラスとモジュールを並べた配列を返します。
             </li>
             <li>
-              <code>take_while {'{ |k| k != Object }'}</code> は、配列の先頭から Object の手前までを取り出します。Object から後ろは、Ruby のすべてのクラスに共通の祖先なので除いています。
+              <code>take_while</code> は先頭から Object の手前までを取り出し（Object 以降は全クラス共通の祖先なので除く）、<code>select</code> はそのうちクラスだけを残します。
             </li>
             <li>
-              <code>select {'{ |k| k.is_a?(Class) }'}</code> は、そのうちクラスだけを残します。モジュールはここで除かれます。
-            </li>
-            <li>
-              2つ目の式の 72 は、モジュールと Object から後ろも含めた祖先の数です。3つ目の式の <code>ActionController::Base::MODULES</code> は、Base が include するモジュールを並べた配列の定数で、36個あります。
+              2つ目の式の 72 はモジュールと Object 以降も含めた祖先の数、3つ目の <code>MODULES</code> は Base が include するモジュールの配列で、36個あります。
             </li>
           </ul>
           <p>
-            クラスは5つで、後ろの3つ（ActionController::Base、ActionController::Metal、AbstractController::Base）が Rails のクラスです。この3つの基底クラスは、次のように役割が分かれています。
+            クラスは5つで、後ろの3つが Rails のクラスです。役割は次のように分かれます。
           </p>
           <ul>
             <li>
@@ -1255,82 +1217,20 @@ ActionController::Base::MODULES.size  # => 36
             </li>
           </ul>
           <p>
-            図 16-5 の左の列は継承の関係で、下のクラスが上のクラスを継承しています。右の枠は Base が include する36個のモジュールを役割ごとに分けて、一部の名前を載せたものです。ActionController::API は、JSON だけを返すアプリケーションのために、Base より少ないモジュールを Metal に include したクラスです。
+            図 16-5 の左の列は継承の関係、右の枠は Base が include する36個のモジュールを役割ごとに分けたものです。ActionController::API は JSON だけを返すアプリケーション用に、Base より少ないモジュールを Metal に include したクラスです。
           </p>
           <Figure n="16-5" title="コントローラーのクラス階層" caption="Rails 8.1.4.1 の ActionController::Base::MODULES の36個を、本書で役割ごとにまとめた図。">
             <HierarchyFigure />
           </Figure>
           <p>
-            祖先に並ぶ72個のクラスとモジュールの大半は、これらのモジュールです。<ChapterLink n={1} />の図 2-6 で見た <code>process_action</code> の7つの定義は、このうち ParamsWrapper、Instrumentation、Rescue、Callbacks
-            などのモジュールにあります。
+            祖先の72個の大半はこれらのモジュールです。<ChapterLink n={1} />の図 2-6 の <code>process_action</code> の7つの定義も、ParamsWrapper、Instrumentation、Rescue、Callbacks などのモジュールにあります。
           </p>
           <p>
             ここまでの節で使ったメソッドが、どのクラスやモジュールに定義されているかを表にします。ファイルの場所は actionpack/lib からのパスです（rescue_from だけは activesupport/lib からのパス）。
           </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>メソッド</th>
-                  <th>定義しているクラス・モジュール</th>
-                  <th>ファイル</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <code>params</code>
-                  </td>
-                  <td>ActionController::StrongParameters</td>
-                  <td>action_controller/metal/strong_parameters.rb</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>render</code>
-                  </td>
-                  <td>AbstractController::Rendering。ActionController::Rendering が上書きして、2回目の render を確かめてから super で呼ぶ</td>
-                  <td>abstract_controller/rendering.rb、action_controller/metal/rendering.rb</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>redirect_to</code>
-                  </td>
-                  <td>ActionController::Redirecting</td>
-                  <td>action_controller/metal/redirecting.rb</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>session</code>、<code>reset_session</code>
-                  </td>
-                  <td>ActionController::Metal。どちらもリクエストのオブジェクトの同じ名前のメソッドを呼ぶだけ</td>
-                  <td>action_controller/metal.rb</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>cookies</code>
-                  </td>
-                  <td>ActionController::Cookies。<code>request.cookie_jar</code> を返す</td>
-                  <td>action_controller/metal/cookies.rb</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>before_action</code>
-                  </td>
-                  <td>
-                    AbstractController::Callbacks（クラスメソッド。<ChapterLink n={5} section="rails-dsl" />）
-                  </td>
-                  <td>abstract_controller/callbacks.rb</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>rescue_from</code>
-                  </td>
-                  <td>ActiveSupport::Rescuable（クラスメソッド）。ActionController::Rescue が include している</td>
-                  <td>active_support/rescuable.rb</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <p>
+            params は ActionController::StrongParameters（action_controller/metal/strong_parameters.rb）、render は AbstractController::Rendering と ActionController::Rendering（abstract_controller/rendering.rb、action_controller/metal/rendering.rb）、redirect_to は ActionController::Redirecting（action_controller/metal/redirecting.rb）、session と reset_session は ActionController::Metal（action_controller/metal.rb）、cookies は ActionController::Cookies（action_controller/metal/cookies.rb）、before_action は AbstractController::Callbacks（abstract_controller/callbacks.rb）、rescue_from は ActiveSupport::Rescuable（active_support/rescuable.rb）です。
+          </p>
           <p>
             Rails のソースのファイル名は、モジュール名を小文字と下線に直したものです（StrongParameters なら strong_parameters.rb）。表に無いメソッドの定義場所は、<ChapterLink n={1} section="find-source" />の <code>owner</code> と <code>source_location</code> で調べられます。
           </p>
@@ -1344,7 +1244,7 @@ ArticlesController.instance_method(:render).super_method     # super で呼ば�
 `}
           />
           <p>
-            render と redirect_to は、ActionController::Instrumentation（action_controller/metal/instrumentation.rb）にも同じ名前の定義があります。Instrumentation は表のモジュールより後に include されていて ancestors では前にあるので、こちらの定義が先に見つかります。Instrumentation の render は描画にかかった時間を計り、redirect_to は計測のイベントを出し、どちらも <code>super</code> で表のモジュールの定義を呼びます。3行目の <code>super_method</code> は、この <code>super</code> で呼ばれる定義を返します。
+            render と redirect_to は、ActionController::Instrumentation（action_controller/metal/instrumentation.rb）にも同じ名前の定義があります。Instrumentation は後から include されるため ancestors では前にあり、こちらの定義が先に見つかります。render は描画時間を計り、redirect_to は計測イベントを出し、どちらも <code>super</code> で表の定義を呼びます。3行目の <code>super_method</code> はその <code>super</code> の呼び先を返します。
           </p>
           <p>
             モジュールを include する順は、<code>process_action</code> の連鎖の順を決めています。Base が36個のモジュールを include する部分の最後は次のとおりです。
@@ -1370,13 +1270,13 @@ ArticlesController.instance_method(:render).super_method     # super で呼ば�
 `}
           />
           <p>
-            後から include したモジュールほど、ancestors では前に並びます（<ChapterLink n={3} section="include" />）。最後に include した ParamsWrapper が最も前で、Instrumentation、Rescue、Callbacks の順に続きます。同じ名前のメソッドは ancestors の前から順に呼ばれ、<code>super</code> で次の定義に進むので、process_action は ParamsWrapper、Instrumentation、Rescue、Callbacks の順に通ります。図 2-6 の2番目から5番目がこの順です（1番目の ActiveRecord::Railties::ControllerRuntime は、ActiveRecord が後から足したモジュールです）。
+            後から include したモジュールほど ancestors では前に並びます（<ChapterLink n={3} section="include" />）。最後の ParamsWrapper が最も前で、Instrumentation、Rescue、Callbacks と続くため、process_action はこの順に通り、図 2-6 の2番目から5番目になります（1番目の ControllerRuntime は ActiveRecord が後から足したモジュールです）。
           </p>
           <p>
-            Rescue のコメントの「wrap as much as possible」は、できるだけ多くの処理を rescue の対象にするという意味です。Rescue の process_action は Callbacks の process_action より先に呼ばれ、その <code>super</code> の中で before_action のメソッドとアクションが実行されます。そのため、アクションの中の例外だけでなく、before_action のメソッド（「CRUD を保つコントローラーの書き方」の節の set_article が呼ぶ Article.find など）の中で起きた例外も、rescue_from で登録した処理の対象になります。
+            Rescue のコメント「wrap as much as possible」は、できるだけ多くの処理を rescue の対象にするという意味です。Rescue の process_action は Callbacks より先に呼ばれ、<code>super</code> の中で before_action とアクションが実行されるため、アクションだけでなく set_article の Article.find などで起きた例外も rescue_from の対象になります。
           </p>
           <p>
-            次の図は process_action の連鎖を、外側の process_action が super で1つ内側の process_action を呼ぶ入れ子として描いたものです。太い青の枠が Rescue の process_action の範囲で、before_action のメソッドとアクションはどちらもこの枠の中で実行されます。
+            次の図は process_action の連鎖を、外側が super で内側を呼ぶ入れ子として描いたものです。太い青の枠が Rescue の範囲で、before_action とアクションはこの中で実行されます。
           </p>
           <Figure
             title="process_action の入れ子と rescue_from の範囲"
@@ -1422,32 +1322,18 @@ ArticlesController.instance_method(:render).super_method     # super で呼ば�
           />
           <ul>
             <li>
-              <code>def self.dispatch(name, req, res)</code>：name はアクションの名前（"show"）、req は要求を表すオブジェクト、res は応答を表すオブジェクトです。
+              <code>def self.dispatch(name, req, res)</code> はアクション名・要求・応答を受け取ります。<code>if middleware_stack.any?</code> はコントローラーに <code>use</code> で登録したミドルウェアがあるかを調べ、無ければ else で <code>new.dispatch(name, req, res)</code> を呼びます。
             </li>
             <li>
-              <code>if middleware_stack.any?</code>：このコントローラーに <code>use</code> で登録したミドルウェアがあるかを調べています。登録していなければ else の側に進みます。
+              <code>set_request!(request)</code> と <code>set_response!(response)</code> は、要求と応答を <code>@_request</code> と <code>@_response</code> に入れます。アクションの中の <code>request</code>、<code>response</code>、<code>session</code> はこの2つを読みます。
             </li>
             <li>
-              <code>new.dispatch(name, req, res)</code>：<code>new</code> でコントローラーのインスタンスを作り、そのインスタンスの dispatch（下のメソッド）を呼びます。
-            </li>
-            <li>
-              <code>set_request!(request)</code> と <code>set_response!(response)</code>：要求と応答のオブジェクトを、インスタンス変数の <code>@_request</code> と <code>@_response</code> に入れます。アクションの中で使う <code>request</code>、<code>response</code>、<code>session</code> は、この2つを読みます。
-            </li>
-            <li>
-              <code>process(name)</code>：アクションを実行します（次の引用で読みます）。
-            </li>
-            <li>
-              <code>request.commit_flash</code>：flash のうち次の要求に渡す内容を確定します。
-            </li>
-            <li>
-              <code>to_a</code>：メソッドの最後の式なので、この値が dispatch の戻り値になります。
+              <code>process(name)</code> でアクションを実行し、<code>request.commit_flash</code> で次の要求に渡す flash を確定してから、<code>to_a</code> を返します。<code>to_a</code> はメソッドの最後の式なので dispatch の戻り値になります。
             </li>
           </ul>
           <p>
-            クラスメソッドは、リクエストごとに <code>new</code> でコントローラーのインスタンスを作ります。インスタンス変数（<code>@article</code>{' '}
-            など）がリクエストの間で混ざらないのはこのためです。ある要求の show で代入した <code>@article</code> は、その要求のためのインスタンスが持っていて、次の要求では新しいインスタンスが作られます。コントローラーにも <code>use</code> でミドルウェア（要求と応答の間に処理を挟む部品。<ChapterLink n={6} section="middleware" />）を登録でき、その場合はコントローラー専用のスタックを通ります
-            <Ref n={1} />。インスタンスの <code>dispatch</code> は、リクエストと応答を設定し、<code>process</code> でアクションを実行し、flash を確定してから <code>to_a</code>{' '}
-            で応答の配列を返します。<code>to_a</code> は <code>response.to_a</code> を呼ぶだけで、ActionDispatch::Response が <code>[status, headers, body]</code> を作ります。
+            クラスメソッドはリクエストごとに <code>new</code> でインスタンスを作るので、ある要求の show で代入した <code>@article</code> が次の要求に混ざることはありません。コントローラーにも <code>use</code> でミドルウェア（要求と応答の間に処理を挟む部品。<ChapterLink n={6} section="middleware" />）を登録でき、その場合は専用のスタックを通ります
+            <Ref n={1} />。最後の <code>to_a</code> は <code>response.to_a</code> を呼ぶだけで、ActionDispatch::Response が <code>[status, headers, body]</code> を作ります。
           </p>
           <Code
             lang="ruby"
@@ -1482,22 +1368,13 @@ ArticlesController.instance_method(:render).super_method     # super で呼ば�
           </p>
           <ul>
             <li>
-              <code>@_action_name = action.to_s</code>：アクションの名前を文字列にして保存します。アクションやビューの中の <code>action_name</code> はこの値を返します。
+              <code>@_action_name = action.to_s</code> で名前を保存し、<code>unless action_name = _find_action_name(@_action_name)</code> で <code>action_methods</code> に含まれるかを確かめます。見つからなければ <code>raise ActionNotFound.new(…)</code> で、<code>The action 'destroy' could not be found for ArticlesController</code> のようなメッセージの例外になります。
             </li>
             <li>
-              <code>unless action_name = _find_action_name(@_action_name)</code>：<code>=</code> は比較ではなく代入です。_find_action_name の戻り値をローカル変数の action_name に入れ、その値が nil か false なら、次の行の raise を実行します。
+              <code>@_response_body = nil</code> で本文を未決定にし、<code>process_action(action_name, ...)</code> を呼びます。インスタンスに対して呼ぶので、ancestors で最も前の定義から始まります。
             </li>
             <li>
-              <code>raise ActionNotFound.new(…)</code>：呼べるアクションが無いときの例外です。メッセージは <code>The action 'destroy' could not be found for ArticlesController</code> のようになります。
-            </li>
-            <li>
-              <code>@_response_body = nil</code>：応答の本文がまだ決まっていない状態にします。render や redirect_to を済ませたかどうかの判定（「描画と応答のオブジェクト」の節の <code>performed?</code>）に使われます。
-            </li>
-            <li>
-              <code>process_action(action_name, ...)</code>：process_action を呼びます。ArticlesController のインスタンスに対して呼ぶので、ancestors で最も前にある定義から始まります。
-            </li>
-            <li>
-              下の <code>def process_action(...)</code> は AbstractController::Base の定義で、ancestors では最も後ろにあります。<code>send_action(...)</code> を呼ぶだけです。
+              下の <code>def process_action(...)</code> は AbstractController::Base の定義で ancestors では最も後ろにあり、<code>send_action(...)</code> を呼ぶだけです。
             </li>
           </ul>
           <p>
@@ -1529,18 +1406,16 @@ end
             ActionNotFound は、ルートはあるのにメソッドが無いときに起きます。たとえば routes.rb に <code>resources :articles</code> と書くと destroy へのルートも作られるので、コントローラーに destroy を書いていない状態で <code>DELETE /articles/1</code> を送ると、上のメッセージの例外になります。
           </p>
           <p>
-            <code>process_action</code> は各モジュールが <code>super</code> を呼ぶ形で上書きしており（<ChapterLink n={3} />）、パラメーターの包み直し、計測、例外の捕捉、before_action
-            などのコールバックを順に通った後、AbstractController::Base の定義に届きます。「コントローラーのクラス階層」の節で見たモジュールの名前でいうと、ParamsWrapper（パラメーターの包み直し）、Instrumentation（計測）、Rescue（例外の捕捉）、Callbacks（before_action などのコールバック）の順です。その <code>send_action</code> は <code>send</code> の別名なので、最後は <code>send("show")</code>{' '}
-            で show メソッドが呼ばれます。
+            <code>process_action</code> は各モジュールが <code>super</code> を呼ぶ形で上書きしており（<ChapterLink n={3} />）、ParamsWrapper、Instrumentation、Rescue、Callbacks の順に通った後、AbstractController::Base の定義に届きます（「コントローラーのクラス階層」の節）。<code>send_action</code> は <code>send</code> の別名なので、最後は <code>send("show")</code> で show が呼ばれます。
           </p>
           <p>
-            図 16-6 はここまでの呼び出しを上から順に並べたものです。上の2つが metal.rb の2つの dispatch、3つ目から5つ目が abstract_controller/base.rb の process、process_action、send_action です。6つ目の default_render は「描画と応答のオブジェクト」の節で読みます。7つ目は dispatch の最後の2行です。
+            図 16-6 は呼び出しを上から順に並べたもので、上の2つが metal.rb の dispatch、3〜5つ目が process、process_action、send_action、6つ目が default_render（「描画と応答のオブジェクト」の節）、7つ目が dispatch の最後の2行です。
           </p>
           <Figure n="16-6" title="dispatch から応答の配列まで" caption="Rails 8.1.4.1 の metal.rb・abstract_controller/base.rb・basic_implicit_render.rb を読んでまとめた図。process_action の連鎖の詳細は図 2-6 を参照。">
             <DispatchFigure />
           </Figure>
           <p>
-            この呼び出しの順は例外のバックトレース（例外が起きた場所までの、メソッドの呼び出しの履歴）に現れます。アクションの中で例外が起きると、バックトレースには app/controllers/articles_controller.rb の行に続いて、actionpack の metal/basic_implicit_render.rb（send_action）、abstract_controller/base.rb（process_action）、abstract_controller/callbacks.rb、metal/rescue.rb、metal/instrumentation.rb、metal/params_wrapper.rb などの行が並びます。図 16-6 を下から上へたどる順です。development のエラー画面では Framework Trace の欄に表示されます。これらはアクションを呼び出した側のメソッドで、誤りのある場所ではありません。原因を探すときは、app/ で始まる行から読みます。
+            この順は例外のバックトレース（例外が起きるまでの呼び出し履歴）にも現れます。アクションで例外が起きると、app/controllers/articles_controller.rb の行に続いて basic_implicit_render.rb（send_action）、abstract_controller/base.rb（process_action）、callbacks.rb、rescue.rb、instrumentation.rb、params_wrapper.rb などが図 16-6 を下から上へたどる順に並びます。development のエラー画面では Framework Trace に表示され、これらは呼び出し側で誤りの場所ではないため、原因は app/ で始まる行から読みます。
           </p>
         </>
       ),
@@ -1578,25 +1453,24 @@ end
           />
           <ul>
             <li>
-              <code>get_header("action_dispatch.request.parameters")</code>：env（Rack が要求の情報を入れて渡すハッシュ。<ChapterLink n={6} section="rack-contract" />）から、前に作った結果を読みます。あれば次の行の <code>return</code> でそれを返します。
+              <code>get_header("action_dispatch.request.parameters")</code>：env（Rack が要求の情報を入れて渡すハッシュ。<ChapterLink n={6} section="rack-contract" />）から前に作った結果を読み、あれば <code>return</code> で返します。
             </li>
             <li>
-              <code>request_parameters.merge(query_parameters)</code>：request_parameters は本文から読み取った値、query_parameters はクエリ文字列から読み取った値のハッシュです。
+              <code>request_parameters.merge(query_parameters)</code>：本文の値とクエリ文字列の値を合わせます。
             </li>
             <li>
-              <code>rescue EOFError</code>：EOFError は、入力を読んでいる途中でデータが終わったときの Ruby の例外です。本文を最後まで読めなかった場合は、クエリ文字列の値だけを使います。
+              <code>rescue EOFError</code>：本文を最後まで読めなかったときは、クエリ文字列の値だけを使います。
             </li>
             <li>
-              <code>params.merge!(path_parameters)</code>：path_parameters はルーティングがパスから取り出した値（<code>:id</code> など）と、controller と action の名前です。<code>merge!</code> は新しいハッシュを作らず、params 自身を書き換えます。
+              <code>params.merge!(path_parameters)</code>：パスから取り出した値（<code>:id</code> など）と controller・action の名前を、新しいハッシュを作らず params 自身に上書きします。
             </li>
             <li>
               <code>set_header(…, params)</code>：結果を env に保存します。
             </li>
           </ul>
           <p>
-            本文のパラメーター（<code>request_parameters</code>）にクエリ文字列のパラメーターを、さらにルーティングのパスパラメーターをマージしています。<code>merge</code>{' '}
-            は後のハッシュの値で上書きするので、同じ名前ならパスパラメーターが最も優先されます。結果は env に保存され、2回目からはそれを返します
-            <Ref n={3} />。merge の動きだけを素の Ruby で確かめると、次のようになります。
+            本文、クエリ文字列、パスパラメーターの順に上書きされるので、同じ名前ならパスパラメーターが最も優先されます。結果は env に保存され、2回目からはそれを返します
+            <Ref n={3} />。merge の動きを素の Ruby で確かめます。
           </p>
           <Code
             lang="ruby"
@@ -1613,7 +1487,7 @@ p params   # => {"title" => "from_path", "b" => "1", "q" => "1"}
 `}
           />
           <p>
-            1回目の merge で title は query の値になり、2回目の merge! で path の値になりました。片方にしか無い b と q はそのまま残ります。デモのアプリケーションでも、3か所に同じ <code>title</code> を入れて確かめました。
+            merge で title は query、merge! で path の値になり、片方にしか無い b と q は残ります。デモでも3か所に同じ <code>title</code> を入れて確かめました。
           </p>
           <Code
             lang="text"
@@ -1625,7 +1499,7 @@ params => {"title":"from_path","b":"1","q":"1","controller":"probe","action":"ec
 `}
           />
           <p>
-            1行目が送った要求で、パスの <code>:title</code> の位置に from_path、クエリ文字列に <code>title=from_query</code>、本文に <code>title=from_body</code> を入れています。最後の行が、アクションの中で読んだ params です。title はパスの from_path になりました。b は本文だけに、q はクエリ文字列だけにあるので、どちらも入っています。controller と action は、ルーティングが入れたパスパラメーターです（図 16-7）。
+            送った要求では、パスの <code>:title</code> に from_path、クエリ文字列に <code>title=from_query</code>、本文に <code>title=from_body</code> を入れています。アクションで読んだ params の title はパスの from_path になり、b は本文だけ、q はクエリ文字列だけにあるのでどちらも入っています。controller と action はルーティングが入れたパスパラメーターです（図 16-7）。
           </p>
           <Figure n="16-7" title="params の合成" caption="上の実行結果を図にしたもの。">
             <ParamsFigure />
@@ -1634,9 +1508,8 @@ params => {"title":"from_path","b":"1","q":"1","controller":"probe","action":"ec
             この順序があるので、<code>/articles/1?id=2</code> のようにクエリ文字列へ id を足して送っても、<code>params[:id]</code> はパスの "1" のままです。フォームの本文に id を足しても同じです。
           </p>
           <p>
-            本文が JSON の場合は、Content-Type に応じて JSON として解析されます。さらに ParamsWrapper が、JSON の値をコントローラー名のキーの下にも複製します。<code>{'{"name":"json"}'}</code>{' '}
-            を送ると、params には <code>"name"</code> と並んで <code>{'"probe" => {"name" => "json"}'}</code> が入りました
-            <Ref n={4} />。送ったのは ProbeController のアクションなので、キーは probe です。フォームの入力欄の名前は <code>article[title]</code> のように article の下に入る形ですが、JSON を送る側は <code>{'{"title":"…"}'}</code> のようにキーを付けずに送ることがあります。ParamsWrapper が複製するので、どちらの形でもコントローラーの名前のキーの下から読めます。JSON の API で <code>params.expect(article: [...])</code> と書けるのはこのためです。
+            本文が JSON の場合は Content-Type に応じて解析され、さらに ParamsWrapper が JSON の値をコントローラー名のキーの下にも複製します。<code>{'{"name":"json"}'}</code> を送ると params には <code>"name"</code> と並んで <code>{'"probe" => {"name" => "json"}'}</code> が入りました
+            <Ref n={4} />。フォームは <code>article[title]</code> のようにキーの下に入りますが、JSON は <code>{'{"title":"…"}'}</code> のようにキーなしで送ることがあり、ParamsWrapper のおかげでどちらもコントローラー名のキーの下から読めます。JSON の API で <code>params.expect(article: [...])</code> と書けるのはこのためです。
           </p>
           <p>
             <Term>Strong Parameters</Term> は、許可していないキーがモデルの一括代入（<code>Article.new(hash)</code> など）に渡るのを防ぐ仕組みです。ActionController::Parameters
@@ -1664,23 +1537,17 @@ params => {"title":"from_path","b":"1","q":"1","controller":"probe","action":"ec
           </p>
           <ul>
             <li>
-              <code>def expect(*filters)</code>：<code>*filters</code> は引数を配列にまとめて受け取ります。filters は <code>[{'{article: [:title]}'}]</code> です。
+              <code>def expect(*filters)</code> の <code>*filters</code> は引数を配列にまとめて受け取ります（ここでは <code>[{'{article: [:title]}'}]</code>）。<code>params = permit_filters(filters)</code> は空の Parameters に許可したキーだけを写して許可済みで返すので、admin は写されません（結果は <code>{'{"article" => {"title" => "ok"}}'}</code>）。
             </li>
             <li>
-              <code>params = permit_filters(filters)</code>：空の Parameters を新しく作り、filters に書いたキーの値だけを写して、許可済みにして返します。結果は <code>{'{"article" => {"title" => "ok"}}'}</code> で、admin は写されません。
+              <code>keys = filters.flatten.flat_map {'{ |f| f.is_a?(Hash) ? f.keys : f }'}</code> で外側のキー <code>[:article]</code> を取り、<code>values = params.require(keys)</code> で値を取り出します。値が無いか空なら <code>ActionController::ParameterMissing</code>（400）になり、配列を渡したので結果も配列です。
             </li>
             <li>
-              <code>keys = filters.flatten.flat_map {'{ |f| f.is_a?(Hash) ? f.keys : f }'}</code>：filters から、いちばん外側のキーを取り出します。ここでは <code>[:article]</code> です。
-            </li>
-            <li>
-              <code>values = params.require(keys)</code>：require は、キーの値を取り出すメソッドです。値が無いか空なら <code>ActionController::ParameterMissing</code> を発生させます。配列を渡したので、結果も配列で返ります。
-            </li>
-            <li>
-              <code>values.size == 1 ? values.first : values</code>：キーが1つなら、配列から取り出した中身を返します。戻り値は <code>{'{"title" => "ok"}'}</code> を持つ許可済みの Parameters です。
+              <code>values.size == 1 ? values.first : values</code> は、キーが1つなら中身を返します。戻り値は <code>{'{"title" => "ok"}'}</code> を持つ許可済みの Parameters です。
             </li>
           </ul>
           <p>
-            本文が <code>other=1</code> の場合は、permit_filters の結果に article が入らないので、require が ParameterMissing を発生させます。この例外は「例外がエラー応答になるまで」の節の表で 400 に対応しています。例外のメッセージは <code>param is missing or the value is empty or invalid: article</code> です。
+            本文が <code>other=1</code> なら permit_filters の結果に article が無く、require が <code>ParameterMissing</code>（400。「例外がエラー応答になるまで」の節の表）を発生させます。メッセージは <code>param is missing or the value is empty or invalid: article</code> です。
           </p>
           <p>デモのアプリケーション（production）での結果は次のとおりです。</p>
           <div className="table-wrap">
@@ -1726,7 +1593,7 @@ params => {"title":"from_path","b":"1","q":"1","controller":"probe","action":"ec
             </table>
           </div>
           <p>
-            1行目のとおり、許可していないキーは例外にならず、捨てられるだけです。フォームに入力欄を足したのに、その値だけが保存されないときは、expect（または permit）のキーに足し忘れていないかを最初に確かめます。3行目は expect も permit も通さずに <code>params[:article]</code> をそのままモデルに渡した場合です。article の値が送られていれば、その中身に関係なく 500 になります。
+            許可していないキーは例外にならず捨てられるだけです。入力欄を足したのに値が保存されないときは、expect（または permit）のキーの足し忘れを最初に確かめます。expect も permit も通さず <code>params[:article]</code> をモデルに渡すと、article が送られていれば中身に関係なく 500 です。
           </p>
           <Callout kind="v72">
             <p>
@@ -1771,69 +1638,18 @@ params => {"title":"from_path","b":"1","q":"1","controller":"probe","action":"ec
           </p>
           <ul>
             <li>
-              <code>def send_action(method, *args)</code>：method にはアクションの名前（"show"）が入ります。
+              <code>def send_action(method, *args)</code> はアクション名を受け取り、<code>ret = super</code> で上書き前の send_action（send の別名）を呼びます。ここで show が実行され、戻り値が ret に入ります。
             </li>
             <li>
-              <code>ret = super</code>：上書きする前の send_action（send の別名）を呼びます。ここで show メソッドが実行され、その戻り値が ret に入ります。
-            </li>
-            <li>
-              <code>default_render unless performed?</code>：<code>performed?</code> は、render か redirect_to を済ませたかどうかを返すメソッドです（metal.rb では <code>response_body || response.committed?</code>）。済ませていなければ default_render を呼びます。
-            </li>
-            <li>
-              下の <code>def default_render</code> は BasicImplicitRender の定義で、本文の無い 204 を返します。ImplicitRender にも default_render があり、ancestors では ImplicitRender のほうが前にあるので、Base を継承したコントローラーでは ImplicitRender の定義が呼ばれます。
+              <code>default_render unless performed?</code> は、render か redirect_to を済ませていなければ（<code>response_body || response.committed?</code> が偽なら）default_render を呼びます。下の BasicImplicitRender の定義は 204 を返しますが、Base では ancestors で前にある ImplicitRender の定義が使われ、テンプレートを探します。
             </li>
           </ul>
           <p>
-            アクションのメソッドから戻った時点で、まだ応答の本文が決まっていなければ（<code>performed?</code> が偽なら）<code>default_render</code> を呼びます。ActionController::Base では
-            ImplicitRender の <code>default_render</code> が使われ、アクション名のテンプレートがあれば <code>render</code> します。テンプレートが無い場合は、ブラウザーからの通常の GET（HTML
-            を求めるリクエスト）なら <code>ActionController::MissingExactTemplate</code>（406）、それ以外は <code>head :no_content</code>（204）になります（<code>implicit_render.rb</code> の
-            37〜54 行目）
-            <Ref n={6} />。デモのアプリケーションで、テンプレートの無いアクションに HTML を求めると 406、JSON を求めると 204 が返りました。
+            アクションから戻った時点で応答の本文が決まっていなければ（<code>performed?</code> が偽なら）<code>default_render</code> を呼びます。ActionController::Base では ImplicitRender の <code>default_render</code> が使われ、次の4つの条件を上から順に調べます。要求の形式に合うアクション名のテンプレートがあれば <code>render</code> し、その形式のテンプレートが無く同じアクションの別形式だけなら <code>ActionController::UnknownFormat</code>（406、<code>missing a template for this request format and variant.</code>）、テンプレートが1つも無くブラウザーの GET（HTML を求め、X-Requested-With が XMLHttpRequest でない）なら <code>ActionController::MissingExactTemplate</code>（406、<code>missing a template for request formats: text/html</code>）、それ以外は <code>head :no_content</code>（204、<code>No template found ... rendering head :no_content</code> のログ）です（<code>implicit_render.rb</code> の 37〜54 行目）
+            <Ref n={6} />。
           </p>
           <p>
-            ImplicitRender の default_render は、上から順に次の4つの条件を調べます。
-          </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>条件</th>
-                  <th>結果</th>
-                  <th>例外のメッセージやログ</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>要求の形式に合う、アクション名のテンプレートがある</td>
-                  <td>そのテンプレートを render する</td>
-                  <td>「コントローラーとアクション」の節の Rendering と Rendered の行</td>
-                </tr>
-                <tr>
-                  <td>要求の形式のテンプレートは無いが、同じアクションのほかの形式のテンプレートはある</td>
-                  <td>ActionController::UnknownFormat（406）</td>
-                  <td>
-                    <code>ArticlesController#show is missing a template for this request format and variant.</code>
-                  </td>
-                </tr>
-                <tr>
-                  <td>テンプレートが1つも無く、ブラウザーでページを開く要求である（GET で、HTML を求めている。X-Requested-With ヘッダーに XMLHttpRequest と書いて送る JavaScript からの要求は除く）</td>
-                  <td>ActionController::MissingExactTemplate（406）</td>
-                  <td>
-                    <code>ArticlesController#show is missing a template for request formats: text/html</code>
-                  </td>
-                </tr>
-                <tr>
-                  <td>テンプレートが1つも無く、上の要求でもない</td>
-                  <td>head :no_content（204）</td>
-                  <td>
-                    <code>No template found for ArticlesController#show, rendering head :no_content</code>（ログ）
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p>
-            2行目は show.html.erb しか無いアクションに JSON を求めたときなどに起きます。メッセージの後ろには、要求が求めた形式（request.formats）が付きます。「missing a template」のメッセージを見たら、app/views のコントローラーの名前のディレクトリに、アクションの名前と要求の形式に合うファイルがあるかを確かめます。
+            デモのアプリケーションで、テンプレートの無いアクションに HTML を求めると 406、JSON を求めると 204 が返りました。UnknownFormat は show.html.erb しか無いアクションに JSON を求めたときなどに起きます。メッセージの後ろには要求が求めた形式（request.formats）が付くので、「missing a template」を見たら app/views のコントローラー名のディレクトリに、アクション名と要求の形式に合うファイルがあるかを確かめます。
           </p>
           <p>
             ImplicitRender は、アクションの名前からメソッドを決める <code>method_for_action</code> も上書きしています。アクションのメソッドが無くても、同じ名前のテンプレートがあれば default_render を呼ぶメソッドとして扱うので、ActionNotFound にならず、テンプレートが描画されます。SessionsController の new のような中身が空のアクションで、メソッドを消しても画面が表示されるのはこのためです。
@@ -1844,7 +1660,7 @@ params => {"title":"from_path","b":"1","q":"1","controller":"probe","action":"ec
             は本文を空にしてステータスだけを決めます。ビューの描画の内部は<ChapterLink n={16} />で扱います。
           </p>
           <p>
-            DoubleRenderError は、条件を付けた redirect_to の後に処理を止め忘れたときによく起きます。「render と redirect_to」の節で見たとおり、redirect_to も render も、アクションのコードの実行を止めないためです。
+            条件付き redirect_to の後に処理を止め忘れるとよく起きます。redirect_to も render もアクションの実行を止めないためです（「render と redirect_to」の節）。
           </p>
           <Code
             lang="ruby"
@@ -2000,11 +1816,11 @@ end
 `}
           />
           <p>
-            KeyError は handle が処理して true を返したので、process_action の外には出ませんでした。ArgumentError は handle が nil を返したので raise で発生し直し、外側の rescue に届きました。Rails では、この外側にあたるのがミドルウェアです。
+            KeyError は handle が true を返したので外に出ず、ArgumentError は nil を受けて raise で発生し直し、外側の rescue に届きました。Rails でこの外側にあたるのがミドルウェアです。
           </p>
           <p>
-            投げ直された例外はコントローラーの外に出て、ミドルウェアをさかのぼります。ミドルウェアは外側のものが内側のものの call を呼ぶ形で重なっているので（<ChapterLink n={6} section="middleware" />）、コントローラーから出た例外は、内側のミドルウェアの call から外側のミドルウェアの call へ順に伝わります。<ChapterLink n={6} />のスタックでは、DebugExceptions がログに出力し、<code>config.consider_all_requests_local</code> が true（development
-            の既定）なら詳細なエラーページを返します。そうでなければ外側の ShowExceptions に届きます。ShowExceptions の call が、production のエラーページを返す場所です。
+            投げ直された例外は、外側が内側の call を呼ぶ形で重なったミドルウェアを（<ChapterLink n={6} section="middleware" />）、内側から外側へ順に伝わります。<ChapterLink n={6} />のスタックでは DebugExceptions がログに出力し、<code>config.consider_all_requests_local</code> が true（development
+            の既定）なら詳細なエラーページを返します。そうでなければ外側の ShowExceptions に届き、その call が production のエラーページを返します。
           </p>
           <Code
             lang="ruby"
@@ -2043,100 +1859,37 @@ end
           </p>
           <ul>
             <li>
-              <code>@app.call(env)</code>：@app は1つ内側のミドルウェアです。この呼び出しの中で、残りのミドルウェア、ルーティング、コントローラーが実行されます。例外が起きなければ、その応答がそのまま call の戻り値になります。
+              <code>@app.call(env)</code> で内側のミドルウェア・ルーティング・コントローラーを実行し、rescue されなかった例外が <code>rescue Exception =&gt; exception</code> に届きます。
             </li>
             <li>
-              <code>rescue Exception =&gt; exception</code>：内側のどこでも rescue されなかった例外が、ここに届きます。
+              <code>ExceptionWrapper.new(backtrace_cleaner, exception)</code> で例外を包み、<code>status_code</code> でステータスを求めます。例外は env に入れ、<code>if wrapper.show?(request)</code> は <code>config.action_dispatch.show_exceptions</code> を見て、エラー応答にしないなら <code>raise exception</code> で投げ直します。
             </li>
             <li>
-              <code>wrapper = ExceptionWrapper.new(backtrace_cleaner, exception)</code>：例外を ExceptionWrapper のオブジェクトで包みます。wrapper の status_code を呼ぶと、この例外に対応するステータスコードが返ります。
+              <code>request.path_info = "/#{'{status}'}"</code> と <code>request.request_method = "GET"</code> で要求を <code>/404</code> の GET に書き換えます（元の値は前の2行で env に残します）。
             </li>
             <li>
-              <code>request.set_header "action_dispatch.exception", …</code>：例外を env に入れます。後で呼ばれる exceptions_app は、ここから例外を読めます。
-            </li>
-            <li>
-              <code>if wrapper.show?(request)</code>：例外をエラー応答にするかどうかを、<code>config.action_dispatch.show_exceptions</code> の設定で決めます（この節の最後の補足）。しない場合は <code>raise exception</code> で外側へ投げ直します。
-            </li>
-            <li>
-              <code>status = wrapper.status_code</code>：ステータスコードを求めます。RecordNotFound なら 404 です。
-            </li>
-            <li>
-              <code>request.path_info = "/#{'{status}'}"</code> と <code>request.request_method = "GET"</code>：要求のパスを <code>/404</code> に、メソッドを GET に書き換えます。元のパスとメソッドは、その前の2行で env に残しています。
-            </li>
-            <li>
-              <code>response = @exceptions_app.call(request.env)</code>：書き換えた要求で exceptions_app を呼びます。exceptions_app は、<code>GET /404</code> を受け取ったアプリケーションとして応答を作ります。
-            </li>
-            <li>
-              最後の行：exceptions_app が X-Cascade ヘッダーに pass と書いた応答を返したときは、本文が空でそのステータスコードの応答を返します。それ以外は、exceptions_app の応答をそのまま返します。
+              <code>response = @exceptions_app.call(request.env)</code> で、<code>GET /404</code> を受け取ったアプリケーションとして応答を作ります。X-Cascade が pass なら本文が空でそのステータスの応答を返し、それ以外は exceptions_app の応答をそのまま返します。
             </li>
           </ul>
           <p>
-            ExceptionWrapper は、例外のクラス名から <code>rescue_responses</code> の表でステータスを決めます。表に無い例外は 500 です。ActiveRecord の Railtie（gem が Rails の起動時の設定を登録するためのクラス。<ChapterLink n={7} section="railtie" />）は{' '}
-            <code>ActiveRecord::RecordNotFound</code> を 404 として追加しています
-            <Ref n={8} />。ShowExceptions は、パスを <code>/404</code> のように書き換えて <code>exceptions_app</code> を呼びます。既定の <code>exceptions_app</code> は PublicExceptions
-            で、<code>public/404.html</code> のようなファイルを返します
-            <Ref n={9} />。<code>config.exceptions_app = routes</code> とすると、エラーページを通常のルートとコントローラーで作れます。パスが <code>/404</code> に書き換わっているので、routes.rb に <code>/404</code> や <code>/500</code> のルートを書けば、そのアクションがエラーページを作ります。
+            ExceptionWrapper は例外のクラス名から <code>rescue_responses</code> の表でステータスを決め、表に無い例外は 500 です。ActiveRecord の Railtie（gem が Rails の起動時の設定を登録するクラス。<ChapterLink n={7} section="railtie" />）は <code>ActiveRecord::RecordNotFound</code> を 404 として追加しています
+            <Ref n={8} />。ShowExceptions はパスを <code>/404</code> のように書き換えて <code>exceptions_app</code> を呼びます。既定の PublicExceptions は <code>public/404.html</code> のようなファイルを返し
+            <Ref n={9} />、<code>config.exceptions_app = routes</code> とすれば routes.rb の <code>/404</code> や <code>/500</code> のルートがエラーページを作ります。
           </p>
           <p>
-            図 16-8 は例外が通る順を上から下へ並べたものです。左の列を上から順に見ます。Rescue と DebugExceptions の箱から右へ出る矢印は、その段階で応答が決まる場合です。右下の枠は ShowExceptions がステータスコードを決めるときに使う rescue_responses の一部です。
+            図 16-8 は例外が通る順を上から下へ並べたもので、Rescue と DebugExceptions から右へ出る矢印はその段階で応答が決まる場合、右下の枠は ShowExceptions が使う rescue_responses の一部です。
           </p>
           <Figure n="16-8" title="例外の行き先" caption="Rails 8.1.4.1 の rescue.rb・debug_exceptions.rb・show_exceptions.rb・exception_wrapper.rb を読んでまとめた図。">
             <ExceptionFigure />
           </Figure>
-          <p>デモのアプリケーションを production で動かしたときの結果をまとめます。</p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>リクエスト</th>
-                  <th>起きたこと</th>
-                  <th>応答</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <code>GET /articles/999999</code>
-                  </td>
-                  <td>RecordNotFound（rescue_from なし）</td>
-                  <td>404、public/404.html</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>GET /probe/find_rescued</code>
-                  </td>
-                  <td>RecordNotFound を rescue_from で処理</td>
-                  <td>404、ハンドラが返した文字列</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>GET /nope</code>
-                  </td>
-                  <td>ルートが無い（RoutingError）</td>
-                  <td>404、public/404.html</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>GET /probe/boom</code>
-                  </td>
-                  <td>RuntimeError</td>
-                  <td>500、public/500.html</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>GET /probe/double</code>
-                  </td>
-                  <td>DoubleRenderError</td>
-                  <td>500、public/500.html</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
           <p>
-            1行目と2行目は同じ RecordNotFound ですが、応答を作った場所が違います。1行目は rescue_from の登録が無いので、例外が ShowExceptions まで届き、public/404.html が返りました。2行目は Rescue の process_action の中でハンドラが応答を作ったので、例外はミドルウェアまで届いていません。4行目と5行目は rescue_responses の表に無い例外なので 500 です。
+            デモのアプリケーションを production で動かした結果は次のとおりです。<code>GET /articles/999999</code>（rescue_from なしの RecordNotFound）は 404 で public/404.html、<code>GET /probe/find_rescued</code>（rescue_from で処理）は 404 でハンドラが返した文字列、<code>GET /nope</code>（RoutingError）は 404 で public/404.html、<code>GET /probe/boom</code>（RuntimeError）と <code>GET /probe/double</code>（DoubleRenderError）は 500 で public/500.html でした。
           </p>
           <p>
-            production の画面には public の HTML が出るだけで、例外の内容は表示されません。利用者から「エラーの画面が出た」と報告されたときは、ログからその要求を探し、DebugExceptions が出力した例外のクラス名とメッセージを読みます。クラス名が分かれば、この表と rescue_responses から、404 のように利用者の操作で起きる応答なのか、500 のようにコードの修正が必要な誤りなのかを区別できます。
+            RecordNotFound の2例は応答を作った場所が違います。rescue_from が無いほうは例外が ShowExceptions まで届いて public/404.html が返り、rescue_from があるほうは Rescue の process_action 内でハンドラが応答を作るためミドルウェアまで届きません。RuntimeError と DoubleRenderError は rescue_responses の表に無いので 500 です。
+          </p>
+          <p>
+            production の画面には public の HTML が出るだけで例外の内容は表示されません。「エラー画面が出た」と報告されたら、ログから要求を探して DebugExceptions が出力したクラス名とメッセージを読みます。クラス名と rescue_responses から、404 のように利用者の操作で起きる応答か、500 のようにコードの修正が必要な誤りかを区別できます。
           </p>
           <Callout kind="note">
             <p>
@@ -2169,10 +1922,8 @@ cookies.delete(:theme)                  # ブラウザーに Cookie を消させ
 `}
           />
           <p>
-            <code>cookies[:theme] = …</code> と書いた値が、いつ応答の set-cookie ヘッダーになるかを見ます。
-            Cookie の読み書きは、ミドルウェアの ActionDispatch::Cookies と、リクエストに付く cookie jar が分担します。cookie jar は1つの要求で読み書きする Cookie をまとめて持つオブジェクトです。コントローラーの <code>cookies</code>{' '}
-            は、最初に使われたときに作られる cookie jar で、書き込んだ値は jar に記録されるだけです。アクションが終わって応答がミドルウェアに戻ってきたとき、Cookies が jar の内容を{' '}
-            <code>set-cookie</code> ヘッダーに書き出します。
+            <code>cookies[:theme] = …</code> がいつ <code>set-cookie</code> になるかを見ます。
+            Cookie の読み書きは、ミドルウェアの ActionDispatch::Cookies と、要求ごとに読み書きする Cookie をまとめる cookie jar が分担します。コントローラーの <code>cookies</code> は最初に使われたときに作られる jar で、書き込んだ値は記録されるだけです。応答がミドルウェアに戻ると、Cookies が jar の内容を <code>set-cookie</code> ヘッダーに書き出します。
           </p>
           <Code
             lang="ruby"
@@ -2197,38 +1948,29 @@ cookies.delete(:theme)                  # ブラウザーに Cookie を消させ
           />
           <ul>
             <li>
-              <code>response = @app.call(env)</code>：先に内側のミドルウェアとコントローラーを実行し、応答を受け取ります。アクションの中の <code>cookies[:theme] = "dark"</code> は、この呼び出しの中で実行されます。
+              <code>response = @app.call(env)</code> で内側のミドルウェアとコントローラーを実行し、<code>cookies[:theme] = "dark"</code> はこの中で記録されます。<code>if request.have_cookie_jar?</code> が偽なら、応答をそのまま返します。
             </li>
             <li>
-              <code>if request.have_cookie_jar?</code>：この要求の処理の中で cookie jar が作られたかを調べます。作られていなければ、応答をそのまま返します。
+              jar をまだ書き出していなければ（<code>unless cookie_jar.committed?</code>）、<code>Rack::Response[*response]</code> で配列をヘッダーを足しやすいオブジェクトに変え、<code>cookie_jar.write(response)</code> で書き込みと削除を set-cookie ヘッダーに書きます。<code>*response</code> は3要素を3引数として渡す書き方です。
             </li>
             <li>
-              <code>unless cookie_jar.committed?</code>：jar の内容をまだ書き出していないことを確かめます。
-            </li>
-            <li>
-              <code>response = Rack::Response[*response]</code>：内側から返った <code>[status, headers, body]</code> の配列を、ヘッダーを足しやすい Rack::Response のオブジェクトに変えます。<code>*response</code> は、配列の3つの要素を3つの引数として渡す書き方です。
-            </li>
-            <li>
-              <code>cookie_jar.write(response)</code>：jar に記録された書き込みと削除を、応答の set-cookie ヘッダーに書きます。
-            </li>
-            <li>
-              <code>response.to_a</code>：応答を配列に戻して、外側のミドルウェアに返します。
+              <code>response.to_a</code> で配列に戻して、外側のミドルウェアに返します。
             </li>
           </ul>
           <p>
-            <code>cookies.signed</code> は値に署名を付け、Rails が書き換えを検出できるようにします。<code>cookies.encrypted</code> を使うと、さらに鍵を持たない側は中身を読めません。鍵は <code>secret_key_base</code> から用途別のソルトを使って作ります。暗号化の既定は AES-256-GCM です。<Ref n={10} />
+            <code>cookies.signed</code> は値に署名を付け、書き換えを検出できるようにします。<code>cookies.encrypted</code> なら鍵を持たない側は中身を読めません。鍵は <code>secret_key_base</code> から用途別のソルトで作り、暗号化の既定は AES-256-GCM です。<Ref n={10} />
           </p>
           <p>
-            新しい <code>secret_key_base</code> に切り替えると、以前の鍵で保護した Cookie を新しい鍵では読み取れません。既定の CookieStore でログイン状態を保存している場合は、利用者が再度ログインすることになります。
+            新しい <code>secret_key_base</code> に切り替えると、以前の鍵で保護した Cookie は読めません。既定の CookieStore でログイン状態を保存している場合、利用者は再度ログインすることになります。
           </p>
           <p>
             Rails を動かすプロセスを複数立ち上げると、ログインの要求を受け取ったプロセス A と、次の要求を受け取ったプロセス B が別になることがあります（<ChapterLink n={23} section="cluster" />）。A のメモリーだけにセッションを保存すると、B からは読めません。
           </p>
           <p>
-            既定の <code>ActionDispatch::Session::CookieStore</code> はセッション全体を Cookie に保存します。実装では <code>cookies.signed_or_encrypted</code> に書き込むため、新しいアプリケーションでは暗号化されます（<code>session/cookie_store.rb</code> の121〜122行目）。ブラウザーが Cookie を送り返したときに、B も同じ <code>secret_key_base</code> と暗号化の設定を使っていれば、内容を読めます。
+            既定の <code>ActionDispatch::Session::CookieStore</code> はセッション全体を Cookie に保存します。<code>cookies.signed_or_encrypted</code> に書き込むため新しいアプリケーションでは暗号化され（<code>session/cookie_store.rb</code> の121〜122行目）、B も同じ <code>secret_key_base</code> と暗号化の設定を使っていれば内容を読めます。
           </p>
           <p>
-            次の図はログインの要求1をプロセス A が、次の要求2をプロセス B が処理した場合を、2つの方式で比べたものです。左がセッションをプロセスのメモリーに持つ方式、右が Cookie に入れる方式です。
+            次の図は、要求1をプロセス A、要求2をプロセス B が処理した場合を、セッションをメモリーに持つ方式（左）と Cookie に入れる方式（右）で比べたものです。
           </p>
           <Figure
             title="セッションをメモリーに持つ方式と Cookie に入れる方式"
@@ -2247,16 +1989,14 @@ set-cookie: _demo_session=oKbhi2j91UHJi9RL01Jh…; path=/; secure; httponly; sam
 `}
           />
           <p>
-            Cookie の値は410バイトでした。<code>secure</code>（https の接続でだけ Cookie を送らせる属性）は <code>config.force_ssl</code>（http の要求を https へ移すなどして、https だけで通信させる設定）が有効なため、ミドルウェアを組み立てるときにセッションのオプションへ追加されたものです（default_middleware_stack.rb の 76〜81 行目）。development では <code>secure</code> が付きませんでした。
+            Cookie の値は410バイトでした。<code>secure</code>（https の接続でだけ Cookie を送る属性）は、<code>config.force_ssl</code>（http の要求を https へ移し、https だけで通信させる設定）が有効なため、ミドルウェアの組み立て時にセッションのオプションへ追加されたものです（default_middleware_stack.rb の 76〜81 行目）。development では付きませんでした。
           </p>
           <p>
-            Cookie は1つあたり 4096 バイトまでで、超えると <code>ActionDispatch::Cookies::CookieOverflow</code> になります（<code>cookies.rb</code> の 213〜216 行目）。Rails
-            ガイドも、CookieStore に保存できるのは 4 kB 程度なので大きなデータやモデルのオブジェクトを入れないように説明しています
-            <Ref n={11} />。デモのアプリケーションでセッションに 5000 文字を入れると、暗号化と符号化の後で 9137 バイトになり、この例外で 500 になりました。符号化は暗号化した結果を、Cookie の値に使える文字だけの文字列に直すことです。暗号化と符号化で元の値より大きくなるので、入れた値が 4096 バイトより小さくても上限を超えることがあります。flash は、セッションの中の{' '}
-            <code>"flash"</code> というキーに保存され、<code>dispatch</code> の <code>request.commit_flash</code> で次のリクエストに渡す内容が確定します。
+            Cookie は1つ 4096 バイトまでで、超えると <code>ActionDispatch::Cookies::CookieOverflow</code> です（<code>cookies.rb</code> の 213〜216 行目）。ガイドも CookieStore は 4 kB 程度なので大きなデータやモデルを入れないよう説明しています
+            <Ref n={11} />。デモで 5000 文字を入れると、暗号化と符号化の後で 9137 バイトになり、この例外で 500 になりました。符号化は暗号化した結果を Cookie に使える文字だけに直すことで、この2つで元より大きくなるため、4096 バイト未満でも上限を超えることがあります。flash はセッションの <code>"flash"</code> キーに保存され、<code>dispatch</code> の <code>request.commit_flash</code> で次の要求に渡す内容が確定します。
           </p>
           <p>
-            セッションに入れるのは、<code>session[:author_id] = author.id</code> のような id や短い文字列にします。<code>session[:author] = author</code> のようにモデルのオブジェクトを入れたり、検索結果の配列や長い文章を入れたりすると、この上限に近づきます。flash もセッションの中に入るので、flash に長いメッセージを入れた場合も同じです。CookieOverflow のログを見たら、その要求でセッションと flash に何を入れたかを確かめます。
+            セッションには <code>session[:author_id] = author.id</code> のような id や短い文字列だけを入れます。<code>session[:author] = author</code> のようなモデルのオブジェクト、検索結果の配列、長い文章は上限に近づきます。flash もセッションの中なので同じです。CookieOverflow のログを見たら、その要求でセッションと flash に何を入れたかを確かめます。
           </p>
           <Callout kind="note">
             <p>
@@ -2272,15 +2012,11 @@ set-cookie: _demo_session=oKbhi2j91UHJi9RL01Jh…; path=/; secure; httponly; sam
       title: 'まとめ',
       body: (
         <ul>
-          <li>アクションは params で要求の値を受け取り、モデルでデータを読み書きし、インスタンス変数に入れた値をビューに渡します。render を書かなければ、アクションと同じ名前のテンプレートで HTML を作ります。</li>
-          <li>render は同じ要求の中でテンプレートから応答を作り、redirect_to は location ヘッダーと 302 を返してブラウザーに次の GET を送らせます。保存に成功したら redirect_to、失敗したら render と 422 を使います。</li>
-          <li>Cookie はサーバーが set-cookie で渡し、ブラウザーが次からの要求の cookie で送り返す値です。session はこれを使って要求をまたいで値を覚え、ログインした著者の id などを入れます。ログインの後は reset_session でセッションを作り直します。</li>
-          <li>before_action はアクションの前にメソッドを呼びます。その中で render か redirect_to を呼ぶと、アクションは呼ばれません。</li>
-          <li>AbstractController::Base がアクションの呼び出しを、Metal がリクエストと応答を、Base が36個のモジュールで実用の機能を担当します。</li>
-          <li>dispatch はリクエストごとにインスタンスを作り、process → process_action の連鎖 → send_action でアクションを呼び、to_a で Rack の配列を返します。</li>
-          <li>params は本文、クエリ文字列、パスパラメーターの順に上書きで合成されます。許可していないパラメーターをモデルに渡すと ForbiddenAttributesError になります。</li>
-          <li>応答を指定しないアクションでは、条件に合うテンプレートがあれば描画します。テンプレートが無い場合の結果は、要求の形式や種類によって変わります。</li>
-          <li>例外は rescue_from で処理されなければミドルウェアに伝わり、ShowExceptions が rescue_responses でステータスを決めて public の HTML を返します。</li>
+          <li>アクションは params で要求の値を受け取り、モデルでデータを読み書きし、インスタンス変数をビューに渡します。render を書かなければアクション名のテンプレートで HTML を作ります。render は同じ要求で応答を作り、redirect_to は location と 302 を返して次の GET を送らせます。保存の成功時は redirect_to、失敗時は render と 422 です。</li>
+          <li>Cookie は set-cookie で渡され、ブラウザーが次から cookie で送り返します。session はこれで要求をまたいで値を覚え、著者の id などを入れます。ログイン後は reset_session で作り直します。</li>
+          <li>before_action はアクションの前にメソッドを呼び、そこで render か redirect_to を呼ぶとアクションは実行されません。AbstractController::Base がアクションの呼び出し、Metal が要求と応答、Base が36個のモジュールで実用の機能を担当します。</li>
+          <li>dispatch はリクエストごとにインスタンスを作り、process → process_action の連鎖 → send_action でアクションを呼び、to_a で Rack の配列を返します。params は本文、クエリ文字列、パスパラメーターの順に上書きで合成され、許可していないパラメーターをモデルに渡すと ForbiddenAttributesError になります。</li>
+          <li>応答を指定しないアクションでは、条件に合うテンプレートがあれば描画します。テンプレートが無い場合の結果は要求の形式や種類で変わります。例外は rescue_from で処理されなければミドルウェアに伝わり、ShowExceptions が rescue_responses でステータスを決めて public の HTML を返します。</li>
           <li>Cookie は Cookies ミドルウェアが応答の時点で書き出し、セッションは既定で暗号化された Cookie に保存されます。上限は 4096 バイトです。</li>
         </ul>
       ),

@@ -41,9 +41,8 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            口座1から口座2へ 1000 を送るときは、口座1から 1000 を引き、口座2に 1000 を足します。片方だけが成功すると、2つの口座の合計が変わってしまいます。
-            <ChapterLink n={35} />のサンプル DB では、<code>accounts</code> の1行が1つの口座です。<code>id</code> は口座番号、<code>user_id</code> は持ち主の番号、<code>balance</code> は残高を表します。残高が負になる更新は、DB の <code>CHECK</code> 制約が拒否します。
-            次の2文は、1文目が口座1、2文目が口座2を更新します。
+            口座1から口座2へ 1000 を送るには、口座1から引き、口座2に足します。片方だけ成功すると合計が変わります。
+            <ChapterLink n={35} />の <code>accounts</code> は1行が1口座で、<code>id</code> は口座番号、<code>user_id</code> は持ち主、<code>balance</code> は残高です。残高が負になる更新は <code>CHECK</code> 制約が拒否します。次の2文は口座1と口座2を更新します。
           </p>
           <Code
             lang="sql"
@@ -62,10 +61,8 @@ UPDATE accounts SET balance = balance + 1000 WHERE id = 2;
             Rails で <code>from.update!(…)</code> と <code>to.update!(…)</code> を、transaction のブロックで囲まずに続けて書いた場合も同じです。2つの <code>update!</code> の間で例外が起きると、1つ目の UPDATE だけが確定して残ります。
           </p>
           <p>
-            複数の変更を1つのまとまりとして扱う仕組みが<Term en="transaction">トランザクション</Term>です。BEGIN（START TRANSACTION と同じ）で始めると、その後の変更は COMMIT
-            を送るまで確定しません。COMMIT はまとまりの中の変更をすべて確定し、ROLLBACK はすべて取り消します
-            <Ref n={2} />。2つの UPDATE を BEGIN と COMMIT の間に置けば、途中で失敗しても ROLLBACK で両方を取り消せます。Rails では <code>transaction do … end</code> のブロックが BEGIN と COMMIT・ROLLBACK
-            を送ります（「Transaction」の節）。
+            複数の変更を1つのまとまりにするのが<Term en="transaction">トランザクション</Term>です。BEGIN（START TRANSACTION と同じ）後の変更は COMMIT まで確定せず、COMMIT はすべて確定、ROLLBACK はすべて取り消します
+            <Ref n={2} />。2つの UPDATE を BEGIN と COMMIT の間に置けば、途中で失敗しても両方を取り消せます。Rails の <code>transaction do … end</code> が BEGIN と COMMIT・ROLLBACK を送ります。
           </p>
           <p>この章の実験では MySQL 8.4.13 にサンプル DB と同じ構造のテーブルを作りました。口座1・2の残高は 10000、口座3は 8000 です。</p>
           <Code
@@ -120,10 +117,9 @@ mysql> SELECT id, balance FROM accounts WHERE id IN (1, 2);
       body: (
         <>
           <p>
-            Web アプリケーションは複数のリクエストを同時に処理します。同じ利用者がボタンを2回押したときや、リクエストとジョブが同じ行を更新するときには、同じ行を扱う処理が重なります。Rails を動かす Puma
-            は、複数のプロセス（実行中のプログラム）と、各プロセスの中の複数のスレッド（1つのプログラムの中で並行して進む処理の流れ）でリクエストを処理します（
+            Web アプリは複数リクエストを同時に処理するため、同じ行を扱う処理が重なります。Puma は複数プロセスと、各プロセス内の複数スレッド（並行して進む処理の流れ）でリクエストを処理し、Sidekiq のジョブも別プロセスで動きます（
             <ChapterLink n={23} section="app-server" />
-            ）。Sidekiq のジョブも別のプロセスで動きます。
+            ）。
           </p>
           <p>
             スレッドはそれぞれ別の接続で MySQL とやり取りし、トランザクションは接続ごとにあります（
@@ -163,22 +159,9 @@ end
 `}
           />
           <p>thread メソッドの中の各行は次のように働きます。</p>
-          <ul>
-            <li>
-              <code>Thread.new do … end</code> はブロックを新しいスレッドで実行します。呼び出した側はブロックの終わりを待たずに次の行へ進むので、<code>thread("A") {'{ … }'}</code> と{' '}
-              <code>thread("B") {'{ … }'}</code> を続けて書くと、2つのブロックが同時に進みます。
-            </li>
-            <li>
-              <code>Thread.current[:name] = name</code> は実行中のスレッドに名前を覚えさせます。ログの各行に A・B を表示するために使います。
-            </li>
-            <li>
-              <code>sleep delay</code> は始める時刻をずらします。<code>thread("B", 0.1)</code> と書くと、B は A より 0.1 秒遅れて始まります。
-            </li>
-            <li>
-              <code>with_connection</code> は Active Record が持つ接続を1つ借りてブロックを実行し、終わると返します。A と B は別の接続を借りるので、別のセッションになります。Puma
-              の2つのスレッドが別々のリクエストを処理している状態と同じです。
-            </li>
-          </ul>
+          <p>
+            <code>Thread.new</code> は新しいスレッドでブロックを実行するので、<code>thread("A")</code> と <code>thread("B")</code> を続けると同時に進みます。<code>Thread.current[:name]</code> はログ用の名前、<code>sleep delay</code> は開始時刻のずらし、<code>with_connection</code> は Active Record の接続を1つ借りて終わると返します。A と B は別の接続、つまり別セッションになります。
+          </p>
           <p>
             送金の処理は口座を2つ読み、Ruby で計算した残高を <code>update!</code> で保存します。全体をトランザクションで囲み、<code>sleep 0.3</code> でその間のほかの処理を表しました。最後の{' '}
             <code>[a, b].each(&amp;:join)</code> は2つのスレッドが終わるまで待ちます。
@@ -225,9 +208,7 @@ b = thread("B", 0.1) { transfer(1, 2, 1000) } # 0.1 秒遅れて始める
             ログの各行は左から、実験を始めてからの経過秒、スレッドの名前、Rails のログです。Rails のログは「モデル名と操作（SQL にかかった時間）SQL」の形で、SQL が終わった時点で出ます。
           </p>
           <p>
-            A も B も、相手が保存する前に口座1の残高 10000 を読みました。<code>update!</code> は Ruby で計算した 9000 をそのまま書くので、B は A の書き込みを同じ 9000 で上書きしました（図
-            20-2）。2回の送金はどちらも成功したのに、口座1は 8000 ではなく 9000 です。同じ行を読んで書き戻す処理が重なり、先の更新が失われる現象を<Term en="lost update">更新の消失</Term>
-            と呼びます。
+            A も B も、相手の保存前に口座1の 10000 を読みました。<code>update!</code> は計算した 9000 をそのまま書くので、B が A の書き込みを同じ 9000 で上書きします（図 20-2）。2回とも成功したのに口座1は 8000 ではなく 9000 です。この現象を<Term en="lost update">更新の消失</Term>と呼びます。
           </p>
           <Figure n="20-2" title="同時の送金で更新が消える" caption="上の実行結果を、口座1について図にしたもの。">
             <LostUpdateFigure />
@@ -252,31 +233,23 @@ b = thread("B", 0.1) { transfer(1, 2, 1000) } # 0.1 秒遅れて始める
             各実行欄には独立した <code>accounts</code> があり、口座1・2の残高はともに 10,000 から始まります。ページを再読み込みするとこの状態に戻ります。<ChapterLink n={35} />〜<ChapterLink n={37} />の SQL Editor のデータは変わりません。
           </p>
           <p>実行欄は上から次の部分でできています。</p>
-          <ul>
-            <li>
-              再現シナリオ：「シナリオ」で手順を選び、「初期化して開始」の後に「次のステップ」を押すと1操作ずつ進みます。状態の欄には「2 / 4 完了 · 次: Tx A — UPDATE …」のように進み具合が出ます。実行欄はその節のシナリオを選んだ状態で表示されます。開始するとシミュレーターは初期化されますが、選んでおいた分離レベルは残ります。
-            </li>
-            <li>
-              Transaction A・B：セッションごとに、Isolation Level（BEGIN の前に選ぶ）、BEGIN・COMMIT・ROLLBACK のボタン、1文だけ書ける「セッションSQL」と「SQL実行」（Ctrl + Enter
-              でも実行できる）があります。「SELECT」「S LOCK」「X LOCK」のボタンは、入力欄に <code>SELECT balance FROM accounts WHERE id = 1;</code> と、その末尾に FOR SHARE・FOR UPDATE
-              を付けた文を入れます。その下に状態（IDLE・ACTIVE・WAITING・COMMITTED・ROLLED BACK）、トランザクションの番号（A#1 など）、Snapshot、保持している Lock、直前の結果、未コミットの変更が出ます。
-            </li>
-            <li>Lock Table：Resource（accounts:1 は id が 1 の行）、Type（S LOCK・X LOCK）、Owner、State（HELD は持っている、WAITING は待っている）の一覧です。</li>
-            <li>Wait-for Graph：待ちの関係を矢印で示します。「B waits for A」は、B が A のロックの解放を待っていることを表します。</li>
-            <li>MVCC · 確定Versionと読み取り結果：行ごとの確定した Version と、未確定の値です。「← Tx A の直近SELECT」は、A が最後の SELECT で読んだものを示します。</li>
-            <li>操作ログ：実行した操作と結果の記録です。</li>
-          </ul>
+          <p>
+            「シナリオ」で手順を選び、「初期化して開始」の後に「次のステップ」で1操作ずつ進めます。状態の欄に「2 / 4 完了 · 次: Tx A — UPDATE …」のように出て、開始時は初期化されますが選んだ分離レベルは残ります。
+          </p>
+          <p>
+            Transaction A・B には、Isolation Level（BEGIN の前に選ぶ）、BEGIN・COMMIT・ROLLBACK、1文だけ書けるセッションSQL と SQL実行（Ctrl+Enter 可）、SELECT・S LOCK・X LOCK のボタンがあります。状態（IDLE・ACTIVE・WAITING・COMMITTED・ROLLED BACK）、トランザクション番号（A#1 など）、Snapshot、保持する Lock、直前の結果、未コミットの変更も表示されます。
+          </p>
+          <p>
+            Lock Table は Resource（accounts:1 は id 1 の行）・Type・Owner・State（HELD/WAITING）、Wait-for Graph は「B waits for A」のような待ちの矢印、MVCC 欄は行ごとの確定 Version と未確定値、操作ログは実行記録です。
+          </p>
           <p>
             S LOCK・X LOCK と Lock Table・Wait-for Graph は「Lock」の節、Snapshot は「Isolation Level」の節、Version は「MVCC」の節で、シナリオを進めながら説明します。
           </p>
           <p>
-            セッションSQL に書けるのは、BEGIN・COMMIT・ROLLBACK、id を等号で指定した SELECT（列は balance・id・*。FOR UPDATE・FOR SHARE・LOCK IN SHARE MODE を付けられる）、balance
-            に数値を代入するか加減算する UPDATE です。それ以外の文はエラーになります。「Simulator初期化（2行とも10,000へ）」で初期の状態に戻ります。
+            セッションSQL に書けるのは、BEGIN・COMMIT・ROLLBACK、id を等号で指定した SELECT（balance・id・*、FOR UPDATE・FOR SHARE・LOCK IN SHARE MODE 付きを含む）、balance への代入・加減算の UPDATE だけです。「Simulator初期化（2行とも10,000へ）」で初期状態に戻ります。
           </p>
           <p>
-            シミュレーターは gap ロック・next-key ロック（行と行の間の隙間に掛けるロック）、Phantom、範囲の検索、古いバージョンの回収、ロック待ちのタイムアウト、データの永続化を再現しません。SERIALIZABLE
-            は行単位の S ロックだけを使う限られたモデルです。デッドロックは検出して表示しますが、取り消すトランザクションは利用者が ROLLBACK のボタンで選びます（MySQL は自動で選びます）。これらの違いは各節で
-            MySQL と Rails での実測と比べます。gap ロックと Phantom は「Isolation Level」の節、古いバージョンの回収は「MVCC」の節、ロック待ちのタイムアウトは「Deadlock」の節で扱います。
+            シミュレーターは gap ロック・next-key ロック（行間の隙間のロック）、Phantom、範囲検索、古いバージョンの回収、ロック待ちのタイムアウト、永続化を再現しません。SERIALIZABLE も行単位の S ロックだけのモデルです。デッドロックは検出しますが、犠牲にするトランザクションは利用者が ROLLBACK で選びます（MySQL は自動）。gap ロックと Phantom は「Isolation Level」、古い版の回収は「MVCC」、タイムアウトは「Deadlock」で実測と比べます。
           </p>
           <Callout kind="note" title="SQL Editor の BEGIN">
             <p>
@@ -303,33 +276,25 @@ COMMIT;               -- 取り消すときは ROLLBACK;
 `}
           />
           <p>
-            トランザクションの4つの性質を、英語名の頭文字から ACID と呼びます<Ref n={3} />。この節のシミュレーターで確かめるのは原子性です。
+            4つの性質を ACID と呼び、この節では原子性を確かめます。Atomicity は送金の両方の更新を確定・取消しのどちらかにそろえ、Consistency は CHECK などの制約を満たす状態を保ちます。Isolation は送金中に別の処理が読む値の時点を分離レベルで決め、Durability は確定した変更がサーバー停止後も残ることを指します（ストレージへ確実に書く設定が前提）
+            <Ref n={3} />。
           </p>
-          <ul>
-            <li>Atomicity（原子性）。口座を2つ更新する送金でも、確定するときは両方、取り消すときも両方です。</li>
-            <li>Consistency（一貫性）。残高は0以上といった、データベースの制約を満たした状態を保ちます。</li>
-            <li>Isolation（分離性）。送金中に別の処理が残高を読む場合、どの時点の値が見えるかは分離レベルで決まります。</li>
-            <li>Durability（永続性）。確定した変更は、サーバーが停止しても失われません。ストレージへ確実に書く設定が前提です。</li>
-          </ul>
 
           <h3>シミュレーターで試す</h3>
           <SqlLab lesson="Transaction" title="シミュレーターで試す：Transaction" />
           <p>「送金 · まとめて確定」のシナリオで「初期化して開始」を押し、「次のステップ」を4回押します。A が BEGIN し、口座1を 1000 減らし、口座2を 1000 増やして COMMIT します。</p>
           <ol>
             <li>
-              3回目の後（COMMIT の前）、A の欄に「未コミット: accounts:1 → 9000 / accounts:2 → 11000」と出ます。MVCC の欄では各行の「Version 0 · balance = 10000」の上に「未確定 ·
-              A#1」の値が出て、Lock Table には accounts:1 と accounts:2 の X LOCK（Tx A・HELD）が出ます。Version は確定した値に付く番号で、初期値が Version 0 です。X LOCK
-              は行を変更したトランザクションが COMMIT か ROLLBACK まで持つロックで、次の節で説明します。
+              3回目（COMMIT 前）は、A に「未コミット: accounts:1 → 9000 / accounts:2 → 11000」、MVCC 欄に「未確定 · A#1」、Lock Table に accounts:1・2 の X LOCK（Tx A・HELD）が出ます。Version は確定値に付く番号で初期値は 0、X LOCK は COMMIT か ROLLBACK まで保持します（次の節）。
             </li>
-            <li>4回目の COMMIT で両方の行に Version 1（created by A#1）が増え、Lock Table は空になります。2つの変更が1回の COMMIT で確定しました。</li>
+            <li>4回目の COMMIT で両方の行に Version 1（created by A#1）が増え、Lock Table は空になります。</li>
           </ol>
           <p>続けて、次の操作も試します。</p>
           <ul>
             <li>もう一度開始して3回進め、A の ROLLBACK を押します。新しい Version は作られず、ロックも消え、残高は 10000 のままです。</li>
             <li>COMMIT の前に B で BEGIN、「SELECT」、「SQL実行」の順に押します。B は待たずに「SELECT accounts:1 → 10000 · Version 0」を読み、A の未確定の変更は見えません。</li>
             <li>
-              COMMIT の前に A のセッションSQL で <code>UPDATE accounts SET balance = balance - 20000 WHERE id = 1;</code> を実行します。残高が 0
-              未満になるので「UPDATE失敗」になりますが、A は ACTIVE のままで、前の2つの UPDATE も残ります。
+              COMMIT の前に A で <code>UPDATE accounts SET balance = balance - 20000 WHERE id = 1;</code> を実行すると、残高が 0 未満になり「UPDATE失敗」になりますが、A は ACTIVE のままで前の2つの UPDATE も残ります。
             </li>
           </ul>
 
@@ -544,25 +509,18 @@ SELECT balance FROM accounts WHERE id = 1;
           <SqlLab lesson="Lock" title="シミュレーターで試す：Lock" />
           <p>「Lock Wait · 解放で再開」のシナリオで「初期化して開始」を押し、「次のステップ」を進めます。</p>
           <ol>
-            <li>2ステップ目で A が口座1を 5000 に UPDATE し、Lock Table に accounts:1 の X LOCK（Tx A・HELD）が出ます。</li>
+            <li>2ステップ目で A が口座1を 5000 に UPDATE し、accounts:1 の X LOCK（Tx A・HELD）が出ます。4ステップ目で B が同じ行を UPDATE すると WAITING になり、Lock Table に X LOCK（Tx B・WAITING）、Wait-for Graph に「B waits for A」、B に「waiting for: accounts:1」「held / queued by: Tx A」が出ます。</li>
             <li>
-              4ステップ目で B が同じ行を UPDATE すると、B は WAITING になります。Lock Table に X LOCK（Tx B・WAITING）が増え、Wait-for Graph に「B waits for A」の矢印が、B の欄に「waiting
-              for: accounts:1」「held / queued by: Tx A」が出ます。
-            </li>
-            <li>
-              5ステップ目の A の COMMIT で、操作ログに「Lock解放を検知 → 待機していたSQLを自動再開」と出て B の UPDATE が進み、A が確定した 5000 から 1000 を引いて「5000 →
-              4000」になります。6ステップ目の B の COMMIT で Version 2 · balance = 4000 ができます。
+              5ステップ目の A の COMMIT で「Lock解放を検知 → 待機していたSQLを自動再開」と出て B の UPDATE が進み、A が確定した 5000 から 1000 を引いて 4000 になります。6ステップ目の B の COMMIT で Version 2・balance = 4000 ができます。
             </li>
           </ol>
           <p>次に「Shared Lock · 共存と競合」を選んで開始し、7ステップを進めます。</p>
           <ol>
-            <li>3・4ステップ目で A と B が同じ行を FOR SHARE で読み、accounts:1 の S LOCK が2つ（Tx A・Tx B、どちらも HELD）並びます。</li>
-            <li>5ステップ目で A が UPDATE すると、X ロックが B の S ロックと両立しないので A が WAITING になり、「A waits for B」の矢印が出ます。</li>
-            <li>6ステップ目の B の COMMIT で A の UPDATE が再開し、A のロックは X LOCK に変わります。7ステップ目の A の COMMIT で Version 1 · balance = 5000 ができます。</li>
+            <li>3・4ステップ目で A と B が同じ行を FOR SHARE で読み、accounts:1 の S LOCK が2つ（Tx A・Tx B、HELD）並びます。5ステップ目で A が UPDATE すると、X ロックが B の S ロックと両立しないので A が WAITING になり、「A waits for B」が出ます。</li>
+            <li>6ステップ目の B の COMMIT で A の UPDATE が再開して X LOCK に変わり、7ステップ目の A の COMMIT で Version 1・balance = 5000 ができます。</li>
           </ol>
           <p>
-            最後に「Simulator初期化」を押し、A で BEGIN、「X LOCK」、「SQL実行」の順に押します（SELECT … FOR UPDATE）。B で BEGIN、「SELECT」、「SQL実行」と押すと、B は待たずに 10000
-            を読みます。B で「S LOCK」「SQL実行」と押すと WAITING になります。
+            最後に初期化し、A で BEGIN→「X LOCK」→「SQL実行」（SELECT … FOR UPDATE）、B で BEGIN→「SELECT」→「SQL実行」と押すと、B は待たずに 10000 を読みます。B の「S LOCK」は WAITING になります。
           </p>
 
           <h3>なぜそうなるか</h3>
@@ -626,71 +584,21 @@ b = thread("B", 0.1) { transfer_locked(1, 2, 1000) }
 `}
           />
           <p>
-            data_locks の各行は左から、ロックを持つ（または待つ）セッション、テーブル、索引、対象（TABLE は表、RECORD は行）、種類、状態（GRANTED は持っている、WAITING
-            は待っている）、行の主キーの値です。索引はインデックスのことで（<ChapterLink n={37} section="what-is-index" />）、PRIMARY は主キーのインデックスです。InnoDB
-            の行のロックはインデックスのレコードに掛かるので、どのインデックスの上のロックかが表示されます。A は口座1・2の X ロックを持ち、B は口座1の X ロックを待っていて、シミュレーターの Lock Table の HELD・WAITING と同じ状態です。X,REC_NOT_GAP
-            は行の前の隙間を含まない、行だけの X ロックです。TABLE の IX は行に X ロックを掛ける前に表に掛ける<Term en="intention lock">インテンションロック</Term>で、シミュレーターには出てきません
+            data_locks の各行は、セッション・テーブル・索引・対象（TABLE/RECORD）・種類・状態（GRANTED/WAITING）・主キーの値です。InnoDB の行ロックは索引のレコードに掛かるので、PRIMARY は主キーの索引を表します（<ChapterLink n={37} section="what-is-index" />）。A は口座1・2の X ロックを持ち、B は口座1を待つ状態で、シミュレーターの HELD・WAITING と同じです。X,REC_NOT_GAP は隙間を含まない行だけの X ロック、TABLE の IX は行に X ロックを掛ける前の<Term en="intention lock">インテンションロック</Term>です
             <Ref n={5} />。
           </p>
           <p>
             B の <code>SELECT … FOR UPDATE</code> は「Account Load (249.9ms)」で、A の COMMIT まで約 0.25 秒待ちました。B は A の COMMIT 後の値を読んだので、最後の残高は 8000 と 12000
             で、更新の消失は起きていません。Rails のログは SQL が終わった時点で出るので、B が 0.10 秒ごろに送った FOR UPDATE の行は、待ちが終わった 0.35 秒に出ています。時刻の順に並べ直すと次のようになります。
           </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">時刻</th>
-                  <th scope="col">A</th>
-                  <th scope="col">B</th>
-                  <th scope="col">口座1の確定した残高</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">0.03s</th>
-                  <td>口座1・2を FOR UPDATE で読む（10000）。2行の X ロックを持つ</td>
-                  <td></td>
-                  <td>10000</td>
-                </tr>
-                <tr>
-                  <th scope="row">0.10s</th>
-                  <td>sleep 0.3 の途中</td>
-                  <td>口座1の FOR UPDATE を送る。A の X ロックと両立しないので待つ</td>
-                  <td>10000</td>
-                </tr>
-                <tr>
-                  <th scope="row">0.34s</th>
-                  <td>口座1に 9000、口座2に 11000 を書く</td>
-                  <td>待っている</td>
-                  <td>10000（9000 は未確定）</td>
-                </tr>
-                <tr>
-                  <th scope="row">0.35s</th>
-                  <td>COMMIT。ロックを手放す</td>
-                  <td>FOR UPDATE の結果が返る。読んだ残高は 9000</td>
-                  <td>9000</td>
-                </tr>
-                <tr>
-                  <th scope="row">0.66s</th>
-                  <td></td>
-                  <td>9000 から 1000 を引いた 8000 を書く</td>
-                  <td>9000（8000 は未確定）</td>
-                </tr>
-                <tr>
-                  <th scope="row">0.67s</th>
-                  <td></td>
-                  <td>COMMIT</td>
-                  <td>8000</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <p>
+            時刻順に直すと、0.03s に A が口座1・2を FOR UPDATE で読み（10000）、0.10s に B が口座1の FOR UPDATE を送って待ち、0.34s に A が 9000・11000 を書きます。0.35s の A の COMMIT で B の読み取りが返り（9000）、0.66s に B が 8000 を書き、0.67s に COMMIT して確定残高は 8000 です。
+          </p>
           <p>
             ロックなしの実行（図 20-2）では B は 0.10 秒に 10000 を読みましたが、ここでは同じ読み取りが A の COMMIT の後まで待たされています。<code>lock</code> を付けても、検索が{' '}
             <code>transaction</code> のブロックの外にあると A は読んだ直後にロックを手放すので、B を待たせられません（この節の注意点）。
           </p>
-          <p>S ロックで読むには、<code>lock("FOR SHARE")</code> のように句を文字列で渡します。シミュレーターの「Shared Lock」と同じ手順で実行しました。</p>
+          <p>S ロックは <code>lock("FOR SHARE")</code> のように句を渡します。シミュレーターの「Shared Lock」と同じ手順です。</p>
           <Code
             lang="ruby"
             title="share.rb（data_locks を表示する部分は省略）"
@@ -763,7 +671,7 @@ end
       body: (
         <>
           <p>
-            口座1・2の残高がそれぞれ 10000 の状態から、A と B が口座1から口座2へ 1000 ずつ送ります。成功した送金が2件なら、最後の残高は 8000 と 12000 です。その結果を得るために、行を読む前にロックする方法、読み込み済みの行をロックして読み直す方法、DB の現在値を使って1文で残高を更新する方法を比べます。
+            口座1・2が 10000 の状態から、A と B が口座1→口座2へ 1000 ずつ送ります。成功2件なら最後は 8000 と 12000 です。行を読む前にロックする方法、読み込み済みの行をロックして読み直す方法、DB の現在値で1文更新する方法を比べます。
           </p>
           <h3>1. lock で読んでから計算する</h3>
           <p>
@@ -945,7 +853,7 @@ b = thread("B", 0.1) { transfer_atomic(1, 2, 1000) }
           <p>
             A が口座1の残高 10000 を読んだ後で、B が残高を 5000 に変えて確定したとします。A がもう一度読むとき、最初の 10000 が見えるか、変更後の 5000 が見えるかは設定で変わります。
             このように、別のトランザクションの変更がどの時点で見えるかを決める設定が<Term en="isolation level">分離レベル</Term>です。InnoDB は READ UNCOMMITTED・READ COMMITTED・REPEATABLE READ・SERIALIZABLE に対応し、既定は REPEATABLE READ です
-            <Ref n={8} />。Rails の <code>transaction</code> のブロックは、指定しなければ DB の既定のレベルで動きます。ここまでの節の実験は、すべて REPEATABLE READ で実行したものです。
+            <Ref n={8} />。Rails の <code>transaction</code> は指定しなければ DB の既定で動き、ここまでの実験はすべて REPEATABLE READ です。
           </p>
           <Code
             lang="sql"
@@ -1025,20 +933,13 @@ SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
             を押してから Isolation Level を選び直し、「初期化して開始」を押します。
           </p>
           <p>
-            結果の表示に出る Snapshot（スナップショット）は、トランザクションが通常の SELECT で読む対象にしている、ある時点で確定していた内容です。「Version ≤ 0」は Version 0
-            までの値が見え、それより後に確定した Version 1 は見えないことを表します。
+            Snapshot はトランザクションの通常 SELECT が読む、ある時点の確定内容です。「Version ≤ 0」は Version 0 までが見え、後に確定した Version 1 は見えないことを表します。
           </p>
           <ul>
-            <li>READ COMMITTED：2回目は「SELECT accounts:1 → 5000 · Version 1 / 文ごとの最新の確定版」です。</li>
-            <li>REPEATABLE READ：2回目も「SELECT accounts:1 → 10000 · Version 0 / 最初の一貫性読み取り時のSnapshot」で、A の Snapshot は「Version ≤ 0」です。</li>
+            <li>READ COMMITTED の2回目は 5000（Version 1 / 文ごとの最新の確定版）、REPEATABLE READ は 10000（Version 0 / 最初の Snapshot）です。</li>
+            <li>SERIALIZABLE は9ステップで、A の SELECT が S ロックを取り、4ステップ目の B の UPDATE が WAITING になり、6ステップ目の A の COMMIT で再開します。新しいトランザクションでは 5000 です。</li>
             <li>
-              SERIALIZABLE：手順が9ステップになります。A の SELECT が S ロックを取るので、4ステップ目の B の UPDATE が WAITING になり、6ステップ目の A の COMMIT で再開します。最後に A
-              が新しいトランザクションで読むと 5000 です。
-            </li>
-            <li>
-              READ UNCOMMITTED：このシナリオでは B の COMMIT の後に読むので 5000 です。未確定の値を読む様子は A を READ UNCOMMITTED のまま「Dirty Read ·
-              未確定値とROLLBACK」で確かめます。B の UPDATE の直後の A の SELECT は「SELECT accounts:1 → 5000 · Version pending / Dirty Read · 他Txの未コミット更新」で、B の ROLLBACK
-              の後は 10000 に戻ります。
+              READ UNCOMMITTED は B の COMMIT 後なら 5000 です。未確定値を読む例は「Dirty Read · 未確定値とROLLBACK」で確かめ、B の UPDATE 直後は 5000（Version pending）、B の ROLLBACK 後は 10000 に戻ります。
             </li>
           </ul>
           <p>図 20-4 は4つのレベルの結果をまとめたものです。左が操作の順序、右が A の2回目の値です。</p>
@@ -1214,10 +1115,8 @@ b = thread("B", 0.1) { Account.create!(user_id: 3, balance: 9500) }
             READ COMMITTED では2回目が 3 になり、Phantom が起きました。REPEATABLE READ の通常の SELECT は 2 のままで、同じトランザクションの FOR SHARE は最新の内容を読んで 3 でした。
           </p>
           <p>
-            最初から FOR SHARE で数えると、B の INSERT は A の COMMIT まで約 0.3 秒待ちました。data_locks で REC_NOT_GAP の付かない S は、行とその前の隙間をまとめてロックする
-            <Term en="next-key lock">next-key ロック</Term>で、supremum pseudo-record は最後の行より後ろの隙間を表す仮の行です
-            <Ref n={5} />。balance に索引が無いので A は全行と隙間をロックし、B が行を入れる前に隙間に掛ける X,INSERT_INTENTION が待たされています。InnoDB はこの next-key ロックで Phantom
-            を防ぎます
+            最初から FOR SHARE で数えると、B の INSERT は A の COMMIT まで約0.3秒待ちました。REC_NOT_GAP の付かない S は行と前の隙間をまとめてロックする<Term en="next-key lock">next-key ロック</Term>で、supremum pseudo-record は末尾の隙間の仮の行です
+            <Ref n={5} />。balance に索引が無いため A は全行と隙間をロックし、B の INSERT は X,INSERT_INTENTION で待ちます。InnoDB は next-key ロックで Phantom を防ぎます
             <Ref n={11} />。
           </p>
           <p>
@@ -1303,14 +1202,11 @@ START TRANSACTION WITH CONSISTENT SNAPSHOT;          -- BEGIN と同時にスナ
             10000」と、その上に「Version 1 · balance = 5000」（created by B#2）が並び、Version 0 に「← Tx A の直近SELECT」が付きます。続けて次の順に操作します。
           </p>
           <ol>
-            <li>B で BEGIN、「SELECT」、「SQL実行」と押します。新しく始めた B は Version 1 の 5000 を読み、同じ行の別のバージョンを A と B が読んでいる状態になります。</li>
-            <li>A で「S LOCK」「SQL実行」と押すと「5000 · Version 1 / Locking Read · 最新の確定版」になり、A の印も Version 1 に移ります。</li>
-            <li>A で「SELECT」「SQL実行」と押すと、また「10000 · Version 0」です。Snapshot は「Version ≤ 0」のままです。</li>
+            <li>B で BEGIN→SELECT すると B は Version 1 の 5000 を読み、A と別の版を読みます。A の S LOCK は 5000（Version 1 / Locking Read · 最新の確定版）になり、通常の SELECT は 10000（Version 0）に戻ります。</li>
             <li>
-              A のセッションSQL で <code>UPDATE accounts SET balance = balance - 1000 WHERE id = 1;</code> を実行すると「5000 → 4000（未コミット / X LOCK）」で、最新の 5000 から引いています。
+              A の UPDATE は最新の 5000 から 1000 を引いて 4000（未コミット / X LOCK）になり、A の SELECT は 4000（Version pending / 自分の未コミット更新）、B の SELECT は 5000 のままです。
             </li>
-            <li>A で「SELECT」「SQL実行」と押すと「4000 · Version pending / 自分の未コミット更新」です。B で「SQL実行」を押しても、B は 5000 のままです。</li>
-            <li>A の COMMIT で「Version 2 · balance = 4000」（created by A#1）ができます。</li>
+            <li>A の COMMIT で Version 2・balance = 4000（created by A#1）ができます。</li>
           </ol>
           <p>
             スナップショットが作られる時点も確かめます。「Simulator初期化」を押して A と B で BEGIN し、B で <code>UPDATE accounts SET balance = 5000 WHERE id = 1;</code> を実行して COMMIT
@@ -1319,8 +1215,7 @@ START TRANSACTION WITH CONSISTENT SNAPSHOT;          -- BEGIN と同時にスナ
 
           <h3>なぜそうなるか</h3>
           <p>
-            A のスナップショットは最初の SELECT の時点（Version 0 まで）で作られたので、その後に B が COMMIT した Version 1 は A の通常の SELECT からは見えず、後から始めた B は Version 1
-            を読みます。トランザクションごとに違うバージョンを読めるので、通常の SELECT は更新を待たず、更新も通常の SELECT を待ちません。
+            A のスナップショットは最初の SELECT 時点（Version 0 まで）なので、後に B が確定した Version 1 は A の通常 SELECT には見えず、後から始めた B は Version 1 を読みます。版が分かれるため、通常 SELECT と更新は互いに待ちません。
           </p>
           <p>
             ロック読み取りと UPDATE は最新の確定済みのバージョンを対象にするので、A の UPDATE は 5000 から 1000 を引き、B の確定した変更を上書きしませんでした。自分の UPDATE の結果は REPEATABLE READ
@@ -1382,8 +1277,7 @@ end
             <MvccFigure />
           </Figure>
           <p>
-            スナップショットが作られる時点も確かめました。Rails の transaction は BEGIN を最初の SQL の直前まで遅らせるので、A のスレッドが借りた接続 <code>c</code> に BEGIN を直接送りました。
-            <code>c.execute("…")</code> は渡した SQL の文字列をそのまま MySQL に送るメソッドです。モデルを通さないので、ログの行には「Account Load」のような名前が付きません。
+            スナップショットの時点も確かめました。Rails は BEGIN を最初の SQL まで遅らせるので、接続 <code>c</code> に BEGIN を直接送っています。<code>c.execute("…")</code> は SQL をそのまま送るメソッドで、モデルを通さないためログに「Account Load」は付きません。
           </p>
           <Code
             lang="text"
@@ -1409,19 +1303,9 @@ end
 
           <h3>注意点</h3>
           <ul>
-            <li>
-              REPEATABLE READ で読んだ値から計算して書き戻すと、ほかのトランザクションが確定した変更を上書きします。読んだ値で判断して更新するときは、<code>lock</code> で読むか条件付きの UPDATE
-              を使います（「送金で更新の消失を防ぐ書き方」の節）。
-            </li>
-            <li>
-              長いトランザクションがあると、InnoDB はその読み取りに要る古いバージョンを消せません。MySQL のマニュアルは一貫性読み取りだけのトランザクションも定期的に COMMIT するよう勧めています。COMMIT
-              しないと undo ログを消せず、ロールバックセグメント（undo ログを入れる領域）が大きくなりすぎることがあります
-              <Ref n={12} />。トランザクションの範囲は必要な処理だけに絞ります。
-            </li>
-            <li>
-              シミュレーターの Version は COMMIT ごとに1増える学習用の番号で、InnoDB の read view（InnoDB が内部で持つスナップショットのデータ）と undo ログを簡略化したものです。MVCC の欄の印は直近の SELECT
-              の履歴で、分離レベルを変えたり、ほかのトランザクションが COMMIT したりしただけでは動きません。古いバージョンを消す処理（purge）も再現しません。
-            </li>
+            <li>REPEATABLE READ で読んだ値から計算して書き戻すと、ほかのトランザクションが確定した変更を上書きします。読んだ値で判断して更新するときは、<code>lock</code> で読むか条件付き UPDATE を使います。</li>
+            <li>長いトランザクションがあると InnoDB は古いバージョンを消せません。一貫性読み取りだけでも定期的に COMMIT し、undo ログを入れるロールバックセグメントが大きくなりすぎないようにします<Ref n={12} />。トランザクションの範囲は必要な処理だけに絞ります。</li>
+            <li>シミュレーターの Version は COMMIT ごとに1増える学習用の番号で、InnoDB の read view と undo ログを簡略化したものです。MVCC の欄の印は直近の SELECT の履歴で、分離レベルを変えただけでは動かず、purge も再現しません。</li>
           </ul>
         </>
       ),
@@ -1486,8 +1370,7 @@ UPDATE accounts SET balance = 9000 WHERE id = 2;   -- B のロックを待つ
             は検出した時点で自動で一方をロールバックします。
           </p>
           <p>
-            対策は3つあります。複数の行を毎回同じ順序（例えば id の小さい順）でロックすること、トランザクションを短くしてロックを持つ時間を減らすこと、デッドロックで失敗したらトランザクション全体をやり直すことです。MySQL
-            のマニュアルもやり直せるようにしておくこと、トランザクションを小さく短くすること、同じ順序で操作することを勧めています
+            対策は、複数行を毎回同じ順序（例: id の小さい順）でロックすること、トランザクションを短くすること、失敗したら全体をやり直すことです。MySQL のマニュアルも同じ対策を勧めています
             <Ref n={15} />。
           </p>
 
@@ -1528,96 +1411,11 @@ b = thread("B", 0.1) { transfer(2, 1, 500) }
           <p>
             ログは SQL が終わった順に出るので、A の2つ目の UPDATE（72.8ms）は、送った時刻より後の 0.41 秒に出ています。送った時刻の順に並べると次のようになります。
           </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">時刻</th>
-                  <th scope="col">A（口座1 → 口座2）</th>
-                  <th scope="col">B（口座2 → 口座1）</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">0.04s</th>
-                  <td>口座1を UPDATE。口座1の X ロックを持つ</td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <th scope="row">0.11s</th>
-                  <td>sleep 0.3 の途中</td>
-                  <td>口座2を UPDATE。口座2の X ロックを持つ</td>
-                </tr>
-                <tr>
-                  <th scope="row">0.34s ごろ</th>
-                  <td>口座2の UPDATE を送る。B の X ロックを待つ</td>
-                  <td>sleep 0.3 の途中</td>
-                </tr>
-                <tr>
-                  <th scope="row">0.41s</th>
-                  <td>待っている</td>
-                  <td>口座1の UPDATE を送る。A の X ロックを待つことになり、待ちが循環する</td>
-                </tr>
-                <tr>
-                  <th scope="row">0.41〜0.42s</th>
-                  <td>B のロックが手放され、口座2の UPDATE が終わる</td>
-                  <td>InnoDB が B をロールバックする。UPDATE はエラー 1213 で返る</td>
-                </tr>
-                <tr>
-                  <th scope="row">0.42〜0.43s</th>
-                  <td>COMMIT</td>
-                  <td>Rails が ROLLBACK を送り、Deadlocked がブロックの外へ出る</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
           <p>
-            B の2つ目の UPDATE でデッドロックになり、Rails は MySQL のエラー 1213 を <code>ActiveRecord::Deadlocked</code> に変換しました。B のブロックからは例外が出て ROLLBACK が送られ、A
-            はロックを得て COMMIT したので、残高は A の送金だけが反映された 9000 と 11000 です。直後に SHOW ENGINE INNODB STATUS を実行すると、LATEST DETECTED DEADLOCK
-            の欄に、2つのトランザクションが持つロックと待つロック、ロールバックしたトランザクションが出ていました。
+            時刻順では、0.04s に A が口座1、0.11s に B が口座2の X ロックを取り、0.34s ごろ A が口座2、0.41s に B が口座1を要求して循環します。0.41〜0.42s に InnoDB が B をロールバックして A の口座2の更新が終わり、0.42〜0.43s に A が COMMIT、B は Rails の ROLLBACK で Deadlocked を外へ出します。
           </p>
-          <Code
-            lang="text"
-            title="SHOW ENGINE INNODB STATUS の LATEST DETECTED DEADLOCK（抜粋。行の内容の16進表示は「主キーが 1 の行」のように書き換えた）"
-            code={`
-*** (1) TRANSACTION:
-TRANSACTION 1981, ACTIVE 0 sec starting index read
-LOCK WAIT 3 lock struct(s), heap size 1128, 2 row lock(s), undo log entries 1
-UPDATE \`accounts\` SET balance = balance + '1000' WHERE \`accounts\`.\`id\` = 2
-*** (1) HOLDS THE LOCK(S):
-RECORD LOCKS ... index PRIMARY of table \`bank\`.\`accounts\` trx id 1981 lock_mode X locks rec but not gap
-  （主キーが 1 の行）
-*** (1) WAITING FOR THIS LOCK TO BE GRANTED:
-RECORD LOCKS ... index PRIMARY of table \`bank\`.\`accounts\` trx id 1981 lock_mode X locks rec but not gap waiting
-  （主キーが 2 の行）
-
-*** (2) TRANSACTION:
-TRANSACTION 1982, ACTIVE 0 sec starting index read
-LOCK WAIT 3 lock struct(s), heap size 1128, 2 row lock(s), undo log entries 1
-UPDATE \`accounts\` SET balance = balance + '500' WHERE \`accounts\`.\`id\` = 1
-*** (2) HOLDS THE LOCK(S):
-  （主キーが 2 の行の X ロック）
-*** (2) WAITING FOR THIS LOCK TO BE GRANTED:
-  （主キーが 1 の行の X ロックを待つ）
-
-*** WE ROLL BACK TRANSACTION (2)
-`}
-          />
           <p>
-            (1) が A、(2) が B で、どちらも undo log entries が 1（変更した行が1行）でした。InnoDB は (2) をロールバックしました。すべてのデッドロックを MySQL のエラーログに残すには
-            innodb_print_all_deadlocks を有効にします
-            <Ref n={13} />。
-          </p>
-          <p>この出力は、トランザクションごとに次の3か所を読みます。</p>
-          <ul>
-            <li>TRANSACTION の下の SQL：待たされていた文です。(1) は口座2の UPDATE、(2) は口座1の UPDATE です。</li>
-            <li>
-              HOLDS THE LOCK(S)：そのトランザクションが持っているロックです。「lock_mode X locks rec but not gap」は data_locks の X,REC_NOT_GAP と同じで、行だけの X ロックを表します。
-            </li>
-            <li>WAITING FOR THIS LOCK TO BE GRANTED：待っているロックです。(1) が待つ行（主キー 2）を (2) が持ち、(2) が待つ行（主キー 1）を (1) が持っているので、待ちが循環しています。</li>
-          </ul>
-          <p>
-            本番の環境で ActiveRecord::Deadlocked が記録されたときは、この欄の2つの SQL がアプリケーションのどの処理から送られたかを探し、それぞれの処理が行をロックする順序を比べます。順序が逆になっている組が見つかれば、後で示すように順序をそろえます。
+            B の2つ目の UPDATE でデッドロックになり、Rails は MySQL のエラー 1213 を <code>ActiveRecord::Deadlocked</code> に変換しました。B は ROLLBACK され、A はロックを得て COMMIT したので、残高は A の送金だけが反映された 9000 と 11000 です。直後の SHOW ENGINE INNODB STATUS の LATEST DETECTED DEADLOCK には、両者が持つロックと待つロック、ロールバックしたトランザクションが出ます。保持は HOLDS THE LOCK(S)、待機は WAITING FOR THIS LOCK TO BE GRANTED で読み、待ちが循環していることを確かめられます（Ref）。全件をエラーログに残すには innodb_print_all_deadlocks を有効にします。本番で Deadlocked が記録されたら、この欄の2つの SQL の送信元を探し、ロックの順序が逆になっていないか比べます。
           </p>
           <p>デッドロックでトランザクション全体が取り消されることを、SQL を直接送って確かめました。犠牲になった B は ROLLBACK を送る前に、最初に変更した口座2を読みます。</p>
           <Code
@@ -1804,9 +1602,7 @@ end
 `}
           />
           <p>
-            MySQL は B のトランザクション全体を取り消したので、口座4への 100 も消えています。それでも内側の再試行は続き、やり直した2つの UPDATE はトランザクションの外で1文ずつ確定しました（再試行の後の
-            information_schema.innodb_trx に、B の接続のトランザクションはありませんでした。innodb_trx は実行中のトランザクションの一覧を返す表です）。外側のブロックは例外を出さずに COMMIT まで進みましたが、口座4は 0 のままです。Rails の API
-            ドキュメントも TransactionRollbackError（Deadlocked の親のクラス）を入れ子のブロックの中で rescue しないよう求め、一番外側のブロックの外でなら rescue できるとしています
+            MySQL は B のトランザクション全体を取り消したので口座4の 100 も消えましたが、内側の再試行は続き、やり直した UPDATE はトランザクション外で1文ずつ確定しました（innodb_trx に B のトランザクションは無し）。外側は COMMIT まで進みましたが口座4は 0 のままです。Rails の API ドキュメントも、TransactionRollbackError を入れ子のブロックで rescue せず、一番外側の外で rescue するよう求めています
             <Ref n={22} />。
           </p>
           <p>
@@ -1819,9 +1615,7 @@ end
             <NestedRetryFigure />
           </Figure>
           <p>
-            ログでは、B のやり直しの UPDATE（0.52s）の前に BEGIN がありません。内側の <code>Account.transaction</code> は外側のトランザクションに参加するだけで、外側のブロックはまだ終わっていないので、Rails は BEGIN
-            を送り直しません。一方、MySQL の側ではデッドロックの時点でトランザクションが終わっています。そのため、やり直しの UPDATE は自動コミットで1文ずつ確定しました。再試行は次のように外側の{' '}
-            <code>transaction</code> のブロック全体を囲む位置に置きます。こう書くと、やり直しのたびに口座4の UPDATE から実行されます。
+            B のやり直し（0.52s）の前に BEGIN が無いのは、内側の transaction が外側に参加するだけで Rails が BEGIN を送り直さないためです。MySQL 側ではデッドロックでトランザクションが終わっているので、やり直しは自動コミットで1文ずつ確定しました。再試行は次のように外側の transaction 全体を囲みます。
           </p>
           <Code
             lang="ruby"
@@ -1836,10 +1630,7 @@ end
 `}
           />
           <p>
-            続けて、ロックを取る順序をそろえる書き方を試しました。送金元か送金先かにかかわらず、id の小さい口座から lock で読みます。次のコードの <code>[from_id, to_id].sort</code> は2つの id
-            を小さい順に並べ、<code>map</code> がその順に1件ずつ <code>SELECT … FOR UPDATE</code> を送ります。<code>index_by(&amp;:id)</code> は読んだレコードを id
-            をキーにしたハッシュにまとめる Active Support のメソッドで、<code>locked[from_id]</code> で送金元のレコードを取り出せます。B の <code>transfer_ordered(2, 1, 500)</code>{' '}
-            でも、ロックの順は口座1、口座2です。
+            続けて、ロックの順序をそろえる書き方を試しました。送金元・送金先にかかわらず id の小さい口座から lock で読みます。<code>[from_id, to_id].sort</code> で id を小さい順に並べ、<code>map</code> がその順に <code>SELECT … FOR UPDATE</code> を送り、<code>index_by(&amp;:id)</code> で id をキーにしたハッシュにまとめます。B の <code>transfer_ordered(2, 1, 500)</code> でもロック順は口座1、口座2です。
           </p>
           <Code
             lang="ruby"
@@ -1897,7 +1688,7 @@ b = thread("B", 0.1) { transfer_ordered(2, 1, 500) }
               <code>update_all</code> した実験では、B が ActiveRecord::Deadlocked になりました。後で更新する行は最初から <code>lock</code>（FOR UPDATE）で読みます。
             </li>
             <li>
-              索引の無い条件のロック読み取りや UPDATE は多くの行をロックし、デッドロックも起きやすくなります。MySQL のマニュアルも走査する索引のレコードが減るように索引を付けることを勧めています
+              索引の無い条件のロック読み取りや UPDATE は多くの行をロックし、デッドロックも起きやすくなります。走査する索引を減らすよう索引を付けます
               <Ref n={15} />。
             </li>
             <li>
@@ -1916,7 +1707,7 @@ b = thread("B", 0.1) { transfer_ordered(2, 1, 500) }
       title: 'まとめ',
       body: (
         <>
-        <p>送金の不具合を調べるときは、まず2つの変更が同じトランザクションに入っているかを確かめます。両方が確定していて残高が合わない場合は、別の処理がいつ同じ残高を読んだかを追います。次の表で、調べたい SQL の動きと Active Record の書き方を対応づけます。</p>
+        <p>送金の不具合は、まず2つの変更が同じトランザクションにあるかを確かめます。両方が確定していて残高が合わないなら、別の処理がいつ同じ残高を読んだかを追います。次の表で SQL と Active Record を対応づけます。</p>
         <div className="table-wrap">
           <table>
             <thead>
@@ -1987,12 +1778,11 @@ b = thread("B", 0.1) { transfer_ordered(2, 1, 500) }
           </table>
         </div>
         <ul>
-          <li>MySQL は既定で文ごとに確定します。複数の変更は BEGIN から COMMIT までのトランザクションにまとめ、失敗したら ROLLBACK で全体を取り消します。</li>
-          <li>トランザクションの中でエラーになった文は、その文だけが取り消されます。Rails の transaction のブロックは、例外が外へ出るときに ROLLBACK を送ります。</li>
-          <li>読んだ値を Ruby で計算して書き戻すと、同時の更新で更新の消失が起きます。トランザクションだけでは防げないので、lock・with_lock で読むか、条件付きの update_all で DB の値から計算します。</li>
-          <li>S ロック同士は両立し、X ロックは S とも X とも両立しません。ロックは COMMIT か ROLLBACK まで持ち続けます。</li>
-          <li>InnoDB の既定は REPEATABLE READ で、通常の SELECT は最初の読み取りのスナップショットを読みます。ロック読み取りと UPDATE は最新の確定済みの行を対象にします。</li>
-          <li>デッドロックでは InnoDB が一方をロールバックし、Rails では ActiveRecord::Deadlocked になります。ロックの順序をそろえ、一番外側のトランザクション全体を再試行します。</li>
+          <li>MySQL は既定で文ごとに確定します。複数の変更は BEGIN〜COMMIT にまとめ、失敗したら ROLLBACK で全体を取り消します。トランザクション内のエラーはその文だけが取り消され、Rails の transaction は例外が外へ出るときに ROLLBACK を送ります。</li>
+          <li>読んだ値を Ruby で計算して書き戻すと更新の消失が起きます。lock・with_lock で読むか、条件付き update_all で DB の値から計算します。</li>
+          <li>S ロック同士は両立し、X ロックは S とも X とも両立しません。ロックは COMMIT か ROLLBACK まで保持します。</li>
+          <li>既定は REPEATABLE READ で、通常の SELECT は最初の読み取りのスナップショットを読み、ロック読み取りと UPDATE は最新の確定行を対象にします。</li>
+          <li>デッドロックでは InnoDB が一方をロールバックし、Rails では ActiveRecord::Deadlocked になります。ロック順をそろえ、一番外側のトランザクション全体を再試行します。</li>
           <li>
             transaction の入れ子と SAVEPOINT、楽観的ロック、ロックの範囲と索引、接続プールは<ChapterLink n={15} />で扱います。
           </li>

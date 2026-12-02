@@ -454,29 +454,27 @@ const ch01: Chapter = {
       body: (
         <>
           <p>
-            この節では、本書のデモのアプリケーションで記事の一覧を開いたときの通信記録を読み、何を要求し、何が返ったかを確かめます。要求と応答の構成、HTTP のメソッドとステータスコードは <ChapterLink n={94} /> で説明しました。ここでは同じ読み方を Rails のアプリケーションに当てはめ、返った HTML がどのファイルから作られたかの手がかりを探します。
-            この節で見た応答を、後の <ChapterLink n={1} section="request-flow">「1つの要求を処理する順番」</ChapterLink> の節で Rails のログと見比べると、表示された記事をどのコードが用意したかが分かります。
+            HTTP の要求と応答、メソッドとステータスコードは <ChapterLink n={94} /> で説明しました。ここでは同じ読み方をデモのアプリケーションの通信記録に当てはめ、返った HTML がどのファイルから作られたかを探します。後の <ChapterLink n={1} section="request-flow">「1つの要求を処理する順番」</ChapterLink> の節で、この応答を Rails のログと見比べます。
           </p>
           <p>
             記録に使ったデモのアプリケーションの URL は <code>http://127.0.0.1:3300/articles</code> です。この URL を部分に分けると、次のようになります。
           </p>
           <ul>
             <li>
-              <code>http</code>：接続方法を指定するスキームです。この要求を HTTP で送ることを表します。
+              <code>http</code>：接続方法を指定するスキームです。HTTP で送ることを表します。
             </li>
             <li>
-              <code>127.0.0.1</code>：要求を送る先のコンピューターのアドレスです。127.0.0.1 は要求を送るコンピューター自身を表します。
+              <code>127.0.0.1</code>：要求を送る先のコンピューターのアドレスです。127.0.0.1 は自分自身を表します。
             </li>
             <li>
-              <code>3300</code>：ポート番号です。1台のコンピューターで動く複数のプログラムのうち、どれに要求を届けるかを番号で区別します。デモでは、3300 番に届いた要求が Rails のアプリケーションに渡るようにしています。
+              <code>3300</code>：ポート番号です。1台のコンピューターで動く複数のプログラムのうち、どれに要求を届けるかを区別します。デモでは 3300 番の要求が Rails に渡ります。
             </li>
             <li>
               <code>/articles</code>：パスです。サーバーの中のどのページを求めるかを表します。
             </li>
           </ul>
           <p>
-            ブラウザーの代わりに curl というコマンドを使うと、送った要求と返ってきた応答を文字のまま見られます。<code>-v</code> を付けると、送った要求を <code>&gt;</code> で始まる行に、受け取った応答の先頭を{' '}
-            <code>&lt;</code> で始まる行に表示します。
+            ブラウザーの代わりに curl を使うと、要求と応答を文字のまま見られます。<code>-v</code> を付けると、送った要求を <code>&gt;</code>、受け取った応答の先頭を <code>&lt;</code> で始まる行に表示します。
           </p>
           <Code
             lang="text"
@@ -496,13 +494,13 @@ const ch01: Chapter = {
           />
           <p>
             要求の1行目の <code>GET /articles HTTP/1.1</code> は、メソッド（GET）、パス（/articles）、HTTP のバージョンを並べたものです。2行目からは<Term en="header">ヘッダー</Term>
-            で、要求についての情報を「名前: 値」の形で1行に1つずつ書きます。Host は送り先のアドレスとポート番号、User-Agent は要求を送ったプログラム、Accept は受け取れるデータの種類です（<code>*/*</code>{' '}
-            はどの種類でもよいという意味です）。ヘッダーの終わりは空行で示します
+            で、要求についての情報を「名前: 値」の形で書きます。Host は送り先のアドレスとポート、User-Agent は送ったプログラム、Accept は受け取れるデータの種類です（<code>*/*</code>{' '}
+            はどれでもよいという意味です）。ヘッダーの終わりは空行で示します
             <Ref n={14} />。
           </p>
           <p>
-            応答の1行目の <code>HTTP/1.1 200 OK</code> は状態行で、200 が<Term en="status code">ステータスコード</Term>です。ステータスコードは要求をどう処理したかを表す3桁の数で、200 は要求が成功したことを表します。続くヘッダーの
-            content-type は本文が HTML であること、x-runtime は Rails が応答を作るのにかかった秒数、content-length は本文の長さが 2532 バイトであることを表します。空行の後に本文が続きます（図 2-1）。
+            応答の1行目の <code>HTTP/1.1 200 OK</code> は状態行で、200 が<Term en="status code">ステータスコード</Term>（要求をどう処理したかを表す3桁の数。200 は成功）です。続くヘッダーの
+            content-type は本文が HTML、x-runtime は応答の作成にかかった秒数、content-length は本文が 2532 バイトであることを表します。空行の後に本文が続きます（図 2-1）。
           </p>
           <Figure n="2-1" title="HTTP の要求と応答" caption="curl -v の出力をもとにした模式図。ヘッダーの一部と本文の中身は省略しています。Puma は要求を受け取って Rails に渡すプログラムで、「1つの要求を処理する順番」の節で説明します。">
             <HttpFigure />
@@ -528,20 +526,20 @@ const ch01: Chapter = {
 `}
           />
           <p>
-            <Term en="HyperText Markup Language">HTML</Term>は、ページの内容を <code>&lt;ul&gt;</code>（箇条書き）や <code>&lt;li&gt;</code>（その1項目）のようなタグで区切って書く形式です。ブラウザーは受け取った
-            HTML を読んで、箇条書きなどの形で画面に表示します。<code>&lt;!--</code> と <code>--&gt;</code> で囲んだ部分は HTML のコメントで、画面には表示されません。
+            <Term en="HyperText Markup Language">HTML</Term>は、ページの内容を <code>&lt;ul&gt;</code>（箇条書き）や <code>&lt;li&gt;</code>（その1項目）のようなタグで区切る形式です。ブラウザーは受け取った
+            HTML を読んで画面に表示します。<code>&lt;!--</code> と <code>--&gt;</code> で囲んだ部分はコメントで、画面には表示されません。
           </p>
           <p>
-            このコメントは Rails が書き込んだもので、どのファイルから作った部分かを示しています。Rails は、開発中・テスト・本番のどれで動かすかによって設定を切り替えます。開発中に使う設定を開発環境と呼び、デモは開発環境で動かしているので、このようなコメントが入ります。
-            BEGIN と END のコメントを見ると、<code>&lt;ul&gt;</code> 全体は app/views/articles/index.html.erb から作られ、3つの <code>&lt;li&gt;</code> はどれも app/views/articles/_article.html.erb から作られたことが分かります。「1つの要求を処理する順番」の節で、この2つのファイルの中身を見ます。
+            このコメントは Rails が書き込み、どのファイルから作った部分かを示します。開発環境（開発中に使う設定）で動かしているため入ります。
+            BEGIN と END から、<code>&lt;ul&gt;</code> 全体は app/views/articles/index.html.erb、3つの <code>&lt;li&gt;</code> はどれも app/views/articles/_article.html.erb から作られたと分かります。「1つの要求を処理する順番」の節で中身を見ます。
           </p>
           <h3>GET と POST</h3>
           <p>
-            ここまでの GET の要求は、パスを指定して記事を受け取るだけで、本文を持っていませんでした。利用者が入力した文字をサーバーに送るときは、POST の要求の本文に入れて送ります。
-            Rails は要求のメソッドとパスの組み合わせで、実行する処理を選びます。そのため、記事を読む GET と、コメントの入力内容を送る POST では、別の処理が実行されます。
+            ここまでの GET の要求は、パスを指定して記事を受け取るだけで、本文を持ちませんでした。利用者の入力は POST の要求の本文に入れて送ります。
+            Rails はメソッドとパスの組み合わせで実行する処理を選ぶため、記事を読む GET とコメントを送る POST では別の処理が実行されます。
           </p>
           <p>
-            ブラウザーで入力内容を送るときは、フォームを使います。フォームは入力欄と送信ボタンをまとめた HTML の部品です。デモのコメントの作成ページ（/articles/1/comments/new）が返す HTML には、次のフォームがあります。
+            ブラウザーで入力内容を送るときは、入力欄と送信ボタンをまとめたフォームを使います。デモのコメント作成ページ（/articles/1/comments/new）が返す HTML のフォームは次のとおりです。
           </p>
           <Code
             lang="html"
@@ -554,11 +552,11 @@ const ch01: Chapter = {
 `}
           />
           <p>
-            <code>method="post"</code> と <code>action="/articles/1/comments"</code> は、送信ボタンを押したときに POST /articles/1/comments の要求を送ることを表します。入力欄の文字は、入力欄の name を使って{' '}
-            <code>comment[body]=入力した文字</code> の形で要求の本文に入ります。
+            <code>method="post"</code> と <code>action="/articles/1/comments"</code> は、送信時に POST /articles/1/comments を送ることを表します。入力欄の文字は、その name を使って{' '}
+            <code>comment[body]=入力した文字</code> の形で本文に入ります。
           </p>
           <p>
-            curl でも <code>--data-urlencode</code> で本文を付けると、フォームと同じ形の POST の要求を送れます。次の例の /probe/strong は、<ChapterLink n={10} /> の検証用にデモに用意した URL です。受け取ったタイトルを文字で返すので、サーバーが本文から何を受け取ったかを確かめられます。
+            curl でも <code>--data-urlencode</code> で本文を付ければ、フォームと同じ形の POST を送れます。/probe/strong は <ChapterLink n={10} /> の検証用 URL で、受け取ったタイトルを文字で返すため、サーバーが本文から何を受け取ったかを確かめられます。
           </p>
           <Code
             lang="text"
@@ -579,8 +577,8 @@ title=はじめての記事
 `}
           />
           <p>
-            要求のヘッダーの Content-Type は、本文がフォームと同じ「名前=値」の形式であることを表します。サーバーは本文から article[title] の値を取り出し、応答の本文で返しました。Rails
-            のアプリケーションは届いた要求のメソッドとパスに応じた処理をして、ステータスコード・ヘッダー・本文からなる応答の内容を作ります。
+            要求のヘッダーの Content-Type は、本文がフォームと同じ「名前=値」の形式であることを表します。サーバーは article[title] の値を取り出し、応答の本文で返しました。Rails
+            はメソッドとパスに応じた処理をして、ステータスコード・ヘッダー・本文からなる応答を作ります。
           </p>
         </>
       ),
@@ -591,13 +589,11 @@ title=はじめての記事
       body: (
         <>
           <p>
-            要求を受け取って応答を返すプログラムは、Ruby だけでも書けます。ただしその場合は、要求の1行目からメソッドとパスを読み取る処理、パスごとに処理を分ける処理、データベースから記事を読み出す処理、HTML
-            を組み立てる処理などを、すべて自分で書くことになります。これらの処理は、記事のアプリケーションでも商品のアプリケーションでも、ほとんど同じです。
+            要求を受け取って応答を返すプログラムは Ruby だけでも書けますが、要求の読み取り、パスごとの分岐、データベースの読み出し、HTML の組み立てをすべて自分で書くことになります。これらは記事でも商品でもほとんど同じ処理です。
           </p>
           <p>
-            Rails はこれらの処理を Ruby で書いて用意したライブラリ（ほかのプログラムから使うために作られたプログラム）の集まりです。Rails
-            を使う開発者は、決められたディレクトリに決められた名前でファイルを置き、そのアプリケーションに固有の処理だけを書きます。記事の一覧なら、開発者が書くのは「記事を id の順に3件取り出す」「1件ごとにタイトルを箇条書きの1項目にする」といった部分です。
-            要求を受け取ってから応答を返すまでの処理の流れは Rails の中に書かれていて、その途中で開発者が書いたコードを呼び出します。このように、処理の流れを用意して、その途中で開発者のコードを呼び出すライブラリを<Term en="framework">フレームワーク</Term>と呼びます
+            Rails はこれらの処理を Ruby で書いて用意したライブラリ（ほかのプログラムから使うために作られたプログラム）の集まりです。開発者は決められたディレクトリに決められた名前でファイルを置き、アプリ固有の処理だけを書きます。記事の一覧なら「記事を id の順に3件取り出す」「1件ごとにタイトルを箇条書きの1項目にする」といった部分です。
+            要求から応答までの流れは Rails の中にあり、その途中で開発者のコードを呼び出します。このように、処理の流れを用意して途中で開発者のコードを呼ぶライブラリを<Term en="framework">フレームワーク</Term>と呼びます
             <Ref n={16} />。
           </p>
           <p>
@@ -635,8 +631,8 @@ assets  controllers  helpers  javascript  jobs  mailers  models  views
 `}
           />
           <p>
-            このうち、本書で多く扱う場所と、そこに置くものを次の表に示します。表に出てくるクラスは、データと、そのデータを扱う関数をひとまとめにして定義したものです。Ruby ではクラスの中に定義した関数をメソッドと呼びます（クラスの書き方は{' '}
-            <ChapterLink n={2} section="class-instance" /> で説明します）。
+            本書で多く扱う場所と、そこに置くものを次の表に示します。クラスはデータと、それを扱う関数をまとめた定義で、Ruby ではクラス内の関数をメソッドと呼びます（{' '}
+            <ChapterLink n={2} section="class-instance" />）。
           </p>
           <div className="table-wrap">
             <table>
@@ -699,12 +695,12 @@ assets  controllers  helpers  javascript  jobs  mailers  models  views
           </p>
           <h3>データベースとマイグレーション</h3>
           <p>
-            <Term en="database">データベース</Term>は、データを保存し、条件を指定して取り出せるようにするソフトウェアです。データは表の形で保存し、表を<Term en="table">テーブル</Term>
-            、表の横の1行を行（レコード）、縦の1列を列（カラム）と呼びます。記事のテーブルなら、1件の記事が1行になり、タイトルや本文がそれぞれ1つの列になります。rails new で作ったアプリケーションは既定では SQLite（データを1つのファイルに保存するデータベース）を使い、本書のデモのアプリケーションは
+            <Term en="database">データベース</Term>は、データを保存し、条件を指定して取り出せるソフトウェアです。データは表の形で保存し、表を<Term en="table">テーブル</Term>
+            、横の1行を行（レコード）、縦の1列を列（カラム）と呼びます。記事のテーブルなら1件が1行、タイトルや本文が列です。rails new の既定は SQLite（データを1つのファイルに保存）で、デモは
             MySQL を使っています。
           </p>
           <p>
-            モデルとテーブルは <code>bin/rails generate model</code> で作れます。generate は決まった形のファイルをまとめて作るコマンド（ジェネレーター）です。記事を表す Article
+            モデルとテーブルは <code>bin/rails generate model</code>（決まった形のファイルをまとめて作るジェネレーター）で作れます。記事を表す Article
             モデルを、タイトル（title、短い文字列）と本文（body、長い文字列）の列を持つように作りました。
           </p>
           <Code
@@ -736,9 +732,9 @@ end
 `}
           />
           <p>
-            db/migrate に作られたファイルを<Term en="migration">マイグレーション</Term>と呼びます。テーブルを作る、列を加えるといった、データベースの構造の変更を Ruby で書いたものです。このファイルは articles
-            というテーブルを作り、title と body の列を加えます。<code>t.timestamps</code> は行を作った日時（created_at）と更新した日時（updated_at）の列を加えます。id の列は書かなくても作られます
-            <Ref n={19} />。1行目の <code>ActiveRecord::Migration[8.1]</code> の 8.1 は、このマイグレーションを作った Rails のバージョンです。
+            db/migrate に作られたファイルを<Term en="migration">マイグレーション</Term>と呼びます。テーブルや列の変更を Ruby で書いたもので、このファイルは articles
+            というテーブルに title と body の列を作ります。<code>t.timestamps</code> は作成日時（created_at）と更新日時（updated_at）の列を加え、id 列は書かなくても作られます
+            <Ref n={19} />。<code>ActiveRecord::Migration[8.1]</code> の 8.1 は、このマイグレーションを作った Rails のバージョンです。
           </p>
           <Code
             lang="text"
@@ -751,8 +747,8 @@ end
 `}
           />
           <p>
-            <code>bin/rails db:migrate</code> はまだ実行していないマイグレーションを実行して、データベースにテーブルを作ります（本番環境のデータベースを安全に変える方法は<ChapterLink n={27} />
-            で扱います）。作られたモデルのファイルには、クラスの定義しかありません。
+            <code>bin/rails db:migrate</code> はまだ実行していないマイグレーションを実行して、テーブルを作ります（本番環境で安全に変える方法は<ChapterLink n={27} />
+            で扱います）。作られたモデルのファイルにはクラスの定義しかありません。
           </p>
           <Code
             lang="ruby"
@@ -763,9 +759,9 @@ end
 `}
           />
           <p>
-            それでも Article を使ってテーブルに行を加えられます。<code>&lt; ApplicationRecord</code> は、Article が ApplicationRecord のメソッドを受け継ぐことを表します。ApplicationRecord は rails new が
-            app/models/application_record.rb に作ったクラスで、Rails の <code>ActiveRecord::Base</code> というクラスを受け継いでいます。次の例で使う <code>create!</code> と <code>count</code>{' '}
-            は、Article がそこから受け継いだメソッドです。<code>bin/rails runner</code> はアプリケーションを読み込んだ状態で、引数に渡した Ruby のコードを実行するコマンドです。
+            それでも Article からテーブルに行を加えられます。<code>&lt; ApplicationRecord</code> は Article が ApplicationRecord のメソッドを受け継ぐことを表し、ApplicationRecord は rails new が
+            app/models/application_record.rb に作るクラスで、<code>ActiveRecord::Base</code> を受け継ぎます。次の例の <code>create!</code> と <code>count</code>{' '}
+            は、そこから受け継いだメソッドです。<code>bin/rails runner</code> はアプリを読み込んだ状態で、引数の Ruby コードを実行します。
           </p>
           <Code
             lang="text"
@@ -777,17 +773,17 @@ $ bin/rails runner 'a = Article.create!(title: "はじめての記事", body: "�
 `}
           />
           <p>
-            <code>Article.create!</code> は articles テーブルに行を1つ加え、その行の値を持つ Article のインスタンス（Article というクラスから作った、1件の記事のデータを持つ値。
+            <code>Article.create!</code> は articles テーブルに行を1つ加え、その行の値を持つ Article のインスタンス（1件の記事のデータを持つ値。
             <ChapterLink n={2} />
-            ）を返しました。<code>Article.count</code> はテーブルの行の数です。Rails はクラス名の Article を複数形にした articles をテーブル名として使い、テーブルの列を調べて、title
-            や body と同じ名前で値を読み書きできるようにします。テーブルの1行は Article の1つのインスタンスとして扱います（図 2-2）
+            ）を返しました。<code>Article.count</code> は行の数です。Rails はクラス名を複数形にした articles をテーブル名にし、列を調べて title
+            や body と同じ名前で値を読み書きできます。テーブルの1行が Article の1インスタンスです（図 2-2）
             <Ref n={18} />。
           </p>
           <Figure n="2-2" title="モデルとテーブル" caption="rails new で作ったアプリケーションでの実行結果をもとにした模式図。updated_at の列は省略しています。">
             <ModelTableFigure />
           </Figure>
           <p>
-            rails new で作ったアプリケーションには、要求を処理する部品と、それぞれのコードを置く場所が最初から決まっています。次の節ではデモのアプリケーションで、1つの要求をこれらの部品がどの順に処理するかを確かめます。
+            rails new のアプリケーションには、要求を処理する部品とコードの置き場所が最初から決まっています。次の節で、1つの要求をこれらの部品がどの順に処理するかを確かめます。
           </p>
         </>
       ),
@@ -801,7 +797,7 @@ $ bin/rails runner 'a = Article.create!(title: "はじめての記事", body: "�
             「HTTP の要求と応答」の節で curl から送った GET /articles を、デモのアプリケーションがどう処理したかを確かめます。手がかりにするのは、関係するファイルの中身と、ログ（アプリケーションが処理の内容を書き出した記録）です。
           </p>
           <p>
-            デモのアプリケーションは開発環境で <code>bin/rails server</code> を実行して起動しています。このコマンドは Puma というプログラムを起動します。Puma はポートで要求を待ち、届いた要求を Rails に渡します（
+            デモは開発環境で <code>bin/rails server</code> を実行して起動しています。このコマンドが起動する Puma はポートで要求を待ち、届いた要求を Rails に渡します（
             <ChapterLink n={23} section="app-server" />）。
           </p>
           <p>
@@ -809,8 +805,8 @@ $ bin/rails runner 'a = Article.create!(title: "はじめての記事", body: "�
           </p>
           <h3>ルーティング</h3>
           <p>
-            Rails は最初に、要求のメソッドとパスから、どのコントローラーのどのメソッドを呼ぶかを決めます。この仕組みを<Term en="routing">ルーティング</Term>と呼び、対応は config/routes.rb
-            に書きます。デモの config/routes.rb の記事の部分は次のとおりです。
+            Rails はまず、要求のメソッドとパスから呼ぶコントローラーとメソッドを決めます。この仕組みを<Term en="routing">ルーティング</Term>と呼び、対応は config/routes.rb
+            に書きます。デモの記事の部分は次のとおりです。
           </p>
           <Code
             lang="ruby"
@@ -837,10 +833,10 @@ end
 `}
           />
           <p>
-            2行目は GET /articles の要求で ArticlesController の index メソッドを呼ぶことを表します（<code>articles#index</code> はこの組を短く書いたものです）。3行目の <code>:id</code>{' '}
-            にはパスの一部が入り、GET /articles/1 なら id が 1 になります。<code>(.:format)</code> は /articles.json のように、末尾で応答の形式を指定してもよいことを表します。routes.rb の
-            resources の1行から、記事の一覧（index）と1件の表示（show）の2つの対応ができています。<code>only: [:index, :show]</code> は、作る対応をこの2つに絞る指定です
-            <Ref n={17} />。内側の <code>resources :comments</code> は、「HTTP の要求と応答」の節で見たコメントの作成ページ（/articles/1/comments/new）やフォームの送り先（/articles/1/comments）のように、記事のパスの下にコメントのパスを作ります。ルーティングは<ChapterLink n={9} />で扱います。
+            2行目は GET /articles で ArticlesController#index を呼ぶことを表します。3行目の <code>:id</code>{' '}
+            にはパスの一部が入り（GET /articles/1 なら id が 1）、<code>(.:format)</code> は /articles.json のように末尾で応答の形式を指定してもよいことを表します。routes.rb の
+            resources の1行で一覧（index）と1件の表示（show）の対応ができ、<code>only: [:index, :show]</code> はこれを2つに絞る指定です
+            <Ref n={17} />。内側の <code>resources :comments</code> は、コメントの作成ページ（/articles/1/comments/new）やフォームの送り先（/articles/1/comments）のように、記事の下にコメントのパスを作ります。ルーティングは<ChapterLink n={9} />で扱います。
           </p>
           <h3>コントローラー</h3>
           <p>
@@ -864,18 +860,18 @@ end
 `}
           />
           <p>
-            index は記事を id の順に並べて先頭の3件を取り出す条件を作り、<code>@articles</code> に入れます。<code>@</code> で始まる変数はインスタンス変数（
+            index は記事を id 順に3件取り出す条件を <code>@articles</code> に入れます。<code>@</code> で始まる変数はインスタンス変数（
             <ChapterLink n={2} section="class-instance" />
-            ）で、Rails はアクションの実行が終わった後、コントローラーのインスタンス変数をビューに渡します。show の <code>params[:id]</code>{' '}
-            は、ルーティングでパスから取り出した id です。index も show も HTML を作るコードを書いていません。アクションが応答を指定しなかった場合、Rails は app/views/articles/index.html.erb
-            のように、コントローラーとアクションの名前に対応するビューを使って応答を作ります
+            ）で、Rails はアクションの実行後にこれをビューへ渡します。show の <code>params[:id]</code>{' '}
+            はパスから取り出した id です。どちらも HTML を作るコードを持たず、応答を指定しなかった場合は app/views/articles/index.html.erb
+            のようにコントローラーとアクション名に対応するビューで応答を作ります
             <Ref n={20} />。コントローラーは<ChapterLink n={10} />で扱います。
           </p>
           <h3>モデルと SQL</h3>
           <p>
-            <Term en="model">モデル</Term>は、データベースのテーブルを読み書きするクラスで、Article は articles テーブルに対応します（「rails new で作るアプリケーション」の節）。
-            データベースに読み書きを頼むときは、命令を <Term en="Structured Query Language">SQL</Term> という言語で書いて送ります。コントローラーの <code>Article.order(:id).limit(3)</code>{' '}
-            は、この SQL を Rails に組み立てさせる式です。組み立てた SQL を <code>to_sql</code> で表示しました。
+            <Term en="model">モデル</Term>は、テーブルを読み書きするクラスで、Article は articles テーブルに対応します（「rails new で作るアプリケーション」の節）。
+            データベースへの命令は <Term en="Structured Query Language">SQL</Term> という言語で書きます。コントローラーの <code>Article.order(:id).limit(3)</code>{' '}
+            は SQL を Rails に組み立てさせる式で、<code>to_sql</code> で表示しました。
           </p>
           <Code
             lang="text"
@@ -886,7 +882,7 @@ SELECT \`articles\`.* FROM \`articles\` ORDER BY \`articles\`.\`id\` ASC LIMIT 3
 `}
           />
           <p>
-            SELECT は行を取り出す命令で、この SQL は「articles テーブルのすべての列を、id の小さい順に並べ、3行まで取り出す」という意味です。MySQL に、取り出す列を id・title・created_at
+            SELECT は行を取り出す命令で、この SQL は「articles テーブルのすべての列を、id の小さい順に並べ、3行まで取り出す」という意味です。MySQL に列を id・title・created_at
             に絞った同じ条件の SQL を送ると、次の3行が返りました。
           </p>
           <Code
@@ -904,14 +900,14 @@ mysql> SELECT id, title, created_at FROM articles ORDER BY id LIMIT 3;
 `}
           />
           <p>
-            ただし、コントローラーで <code>Article.order(:id).limit(3)</code> を実行した時点では、SQL はまだデータベースに送られません。この式が返すのは SQL
-            の条件を持った値（オブジェクト）で、記事のデータが必要になったとき（このアプリケーションではビューが記事を1件ずつ表示するとき）に SQL を実行します。こうしておくと、後から条件を足しても SQL は1回で済み、記事を使わなかったときは SQL を送りません。この仕組みは
+            ただし、<code>Article.order(:id).limit(3)</code> を実行した時点では SQL はまだ送られません。返るのは条件を持ったオブジェクトで、記事が必要になったとき（ここではビューが1件ずつ表示するとき）に SQL
+            を実行します。条件を後から足しても SQL は1回で済み、記事を使わなければ送りません。この仕組みは
             <ChapterLink n={12} section="lazy" />で扱います。
           </p>
           <h3>ビュー</h3>
           <p>
-            <Term en="view">ビュー</Term>は応答の HTML を作るためのテンプレートです。テンプレートは、どの要求でも同じになる部分と、要求ごとに変わる値を入れる位置を書いておく HTML の型です。ビューは HTML の中に Ruby のコードを埋め込む ERB という形式で書き、<code>&lt;%= %&gt;</code> の中に書いた Ruby
-            の式の結果がその位置に入ります。
+            <Term en="view">ビュー</Term>は応答の HTML を作るテンプレートで、どの要求でも同じ部分と、要求ごとに変わる値を入れる位置を書いておく HTML の型です。HTML に Ruby
+            のコードを埋め込む ERB 形式で書き、<code>&lt;%= %&gt;</code> の中の式の結果がその位置に入ります。
           </p>
           <Code
             lang="erb"
@@ -930,12 +926,12 @@ mysql> SELECT id, title, created_at FROM articles ORDER BY id LIMIT 3;
 `}
           />
           <p>
-            <code>render @articles</code> は @articles の記事を1件ずつ取り出し、そのたびに _article.html.erb を使って HTML を作ります。ファイル名の先頭の _ は、ほかのテンプレートから部品として使うテンプレート（部分テンプレート）であることを表します。
-            記事（Article）の集まりを render に渡すと、Rails はモデルの名前から articles/_article.html.erb を選びます。_article.html.erb の中では、取り出した記事が{' '}
-            <code>article</code> に、何件目か（0から数える）が <code>article_counter</code> に入っています
-            <Ref n={20} />。<code>dom_id(article)</code> は記事の id から <code>article_1</code> のような名前を作ります。こうして作った3つの <code>&lt;li&gt;</code>{' '}
-            が「HTTP の要求と応答」の節で見た本文です。その外側の <code>&lt;html&gt;</code> や <code>&lt;head&gt;</code> の部分は、すべてのページで共通に使うレイアウト（app/views/layouts/application.html.erb）から作られます。ビューは
-            <ChapterLink n={16} />で扱います。
+            <code>render @articles</code> は記事を1件ずつ取り出し、そのたびに _article.html.erb で HTML を作ります。先頭の _ は部品として使う部分テンプレートを表します。
+            Article の集まりを渡すと、Rails はモデル名から articles/_article.html.erb を選びます。中では記事が{' '}
+            <code>article</code> に、何件目か（0から数える）が <code>article_counter</code> に入ります
+            <Ref n={20} />。<code>dom_id(article)</code> は id から <code>article_1</code> のような名前を作ります。この3つの <code>&lt;li&gt;</code>{' '}
+            が「HTTP の要求と応答」の節で見た本文で、外側の <code>&lt;html&gt;</code> や <code>&lt;head&gt;</code> はすべてのページで共通に使うレイアウト（app/views/layouts/application.html.erb）から作られます（
+            <ChapterLink n={16} />）。
           </p>
           <h3>ログで順番を確かめる</h3>
           <p>次は GET /articles の要求を処理したときに Rails が出力したログです。</p>
@@ -956,14 +952,14 @@ Completed 200 OK in 7ms (Views: 5.0ms | ActiveRecord: 0.5ms (1 query, 0 cached) 
 `}
           />
           <p>
-            1行目の Started は要求を受け取ったことを表します。2行目の Processing by ArticlesController#index は、ルーティングで決まったアクションを実行し始めたことを表します。
-            続く Rendering の行でビューの処理が始まり、その後の Article Load の行で SQL が実行されています。次の <code>↳</code> の行は、その SQL を実行させたのがビューの index.html.erb
-            であることを示しています。SQL はコントローラーではなく、ビューを処理している途中で実行されました。これが「モデルと SQL」で述べた、記事のデータが必要になったときに SQL を実行する動きです。
-            Rendered collection の行は _article.html.erb を3回使ったことを表します。最後の Completed 200 OK in 7ms は、ステータスコード 200 の応答を 7 ミリ秒で作り終えたことを表します。
+            Started は要求を受け取ったこと、Processing by ArticlesController#index はルーティングで決まったアクションの実行開始を表します。
+            Rendering でビューの処理が始まり、Article Load で SQL が実行され、<code>↳</code> の行はそれを実行させたのが index.html.erb
+            SQL がコントローラーではなくビューの途中で実行されたのは、「モデルと SQL」で述べた、記事のデータが必要になったときに SQL を実行する動きです。
+            Rendered collection は _article.html.erb を3回使ったこと、Completed 200 OK in 7ms はステータス 200 の応答を7ミリ秒で作り終えたことを表します。
           </p>
           <p>
-            次の図はこのログの行を出力された順に上から並べ、Processing の行から Completed の行までと、Rendering の行から同じファイル名の Rendered の行までを、それぞれ枠で囲んだものです。外側の枠から順に見ると、レイアウトの描画の中で
-            index.html.erb の描画が進み、その途中で SQL が実行されたことが分かります。
+            次の図はログの行を出力順に並べ、処理の入れ子を枠で示したものです。外側から見ると、レイアウトの描画の中で
+            index.html.erb が進み、その途中で SQL が実行されたことが分かります。
           </p>
           <Figure
             title="GET /articles のログの行と、処理の始まりと終わり"
@@ -974,46 +970,46 @@ Completed 200 OK in 7ms (Views: 5.0ms | ActiveRecord: 0.5ms (1 query, 0 cached) 
           <p>ログのほかの部分は次のように読みます。</p>
           <ul>
             <li>
-              Puma から渡された要求は、ルーティングに届く前に、ミドルウェアと呼ぶいくつかの処理を通ります。作った応答も、Puma に戻る前にミドルウェアを通ります。1行目の Started の行は、このミドルウェアの1つが出力しています（<ChapterLink n={6} />）。
+              Puma から渡された要求はルーティングの前に、応答は Puma に戻る前に、それぞれミドルウェアと呼ぶいくつかの処理を通ります。Started はその1つが出力しています（<ChapterLink n={6} />）。
             </li>
             <li>
-              1行目の <code>for 172.29.0.1</code> は、要求を送った側のアドレスです。デモのアプリケーションは Docker のコンテナ（ほかのプログラムから分けた実行環境）の中で動かしています。コンテナの外で実行した curl
-              の要求は、コンテナの中の Rails にはこのアドレスから届きます。
+              1行目の <code>for 172.29.0.1</code> は要求を送った側のアドレスです。デモは Docker のコンテナ（分けた実行環境）で動くため、外で実行した curl
+              の要求はこのアドレスから届きます。
             </li>
             <li>
-              2行目の <code>as */*</code> は、要求された応答の形式です。curl は <code>Accept: */*</code> を送って形式を指定しなかったので、<code>*/*</code> と表示されました。ブラウザーで開いたときは{' '}
-              <code>as HTML</code> と表示されます。
+              2行目の <code>as */*</code> は要求された応答の形式です。curl は <code>Accept: */*</code> を送るため <code>*/*</code> と表示され、ブラウザーで開くと{' '}
+              <code>as HTML</code> になります。
             </li>
             <li>
-              SQL の末尾の <code>/* */</code> で囲んだ部分は SQL のコメントで、データベースは実行するときに読み飛ばします。開発環境の Rails が、この SQL を実行したコントローラー（articles）とアクション（index）を書き込んでいます（
+              SQL の末尾の <code>/* */</code> はコメントで、データベースは読み飛ばします。開発環境の Rails が、実行したコントローラー（articles）とアクション（index）をここに書き込みます（
               <ChapterLink n={22} section="notifications" />）。
             </li>
             <li>
-              <code>↳</code> の行の末尾の 3 は行番号です。index.html.erb で <code>render @articles</code> があるのは2行目ですが、開発環境の Rails は「HTTP の要求と応答」の節で見た BEGIN
-              のコメントを出力するコードを、テンプレートの先頭に1行足してから実行します。このため、行番号はファイルより1つ大きく表示されます。
+              <code>↳</code> の行の末尾の 3 は行番号です。index.html.erb の <code>render @articles</code> は2行目ですが、開発環境では BEGIN
+              コメントを出力するコードが先頭に1行足されるため、1つ大きく表示されます。
             </li>
             <li>
-              最後の行の <code>Views: 5.0ms</code> は HTML を作るのにかかった時間、<code>ActiveRecord: 0.5ms (1 query, 0 cached)</code> はデータベースの処理にかかった時間と、実行した SQL
-              が1つだったことを表します。<code>0 cached</code> は前に実行した結果を使い回した SQL が無かったことを表します（<ChapterLink n={12} section="query-cache" />
-              ）。GC は Ruby が使い終わったメモリーを回収する処理（ガベージコレクション）にかかった時間です。
+              最後の行の <code>Views: 5.0ms</code> は HTML の作成時間、<code>ActiveRecord: 0.5ms (1 query, 0 cached)</code> はデータベース処理の時間で、1 query
+              は SQL が1つ、<code>0 cached</code> は使い回した結果が無かったことを表します（<ChapterLink n={12} section="query-cache" />
+              ）。GC はガベージコレクション（使い終わったメモリーの回収）の時間です。
             </li>
           </ul>
           <p>
-            業務でページの表示が遅いと言われたときも、同じ順でログを読みます。Completed の行で Views と ActiveRecord のどちらに時間がかかっているかを見て、SQL の行の数と <code>↳</code>{' '}
-            の行から、どのファイルのどの行が SQL を実行させたかを確かめます。
+            表示が遅いときも同じ順で読みます。Completed で Views と ActiveRecord のどちらに時間がかかるかを見て、SQL の行と <code>↳</code>{' '}
+            から、どのファイルのどの行が SQL を実行させたかを確かめます。
           </p>
           <Figure n="2-3" title="1つの要求を処理する順番" caption="デモのアプリケーション（開発環境）での GET /articles のログをもとにした模式図。Puma と Rails の間のミドルウェアは省略しています。">
             <RequestFlowFigure />
           </Figure>
           <p>
-            ここまでの分担をまとめると、モデル（Article）がデータベースのデータを扱い、ビュー（index.html.erb）が HTML を作り、コントローラー（ArticlesController）が要求を受けてモデルを使い、結果をビューに渡します。この3つに分ける構成を、それぞれの頭文字を取って{' '}
+            モデル（Article）がデータを扱い、ビュー（index.html.erb）が HTML を作り、コントローラー（ArticlesController）が要求を受けてモデルを使い、結果をビューに渡します。この3つに分ける構成を、頭文字を取って{' '}
             <Term en="Model-View-Controller">MVC</Term>と呼びます
             <Ref n={16} />（図 2-3）。
           </p>
           <p>
-            それぞれの部品は名前で対応していて、routes.rb の <code>resources :articles</code> は ArticlesController に、ArticlesController の index は app/views/articles/index.html.erb に、Article
-            モデルは articles テーブルに対応します。この名前の決まりに従っていれば、Rails は対応を設定ファイルに書かなくても部品を結び付けます。Rails のガイドはこの考え方を「設定より規約（Convention over
-            Configuration）」と呼んでいます
+            routes.rb の <code>resources :articles</code> は ArticlesController に、その index は app/views/articles/index.html.erb に、Article
+            モデルは articles テーブルに対応します。この名前の決まりに従えば、Rails は設定ファイルなしで部品を結び付けます。この考え方を「設定より規約（Convention over
+            Configuration）」と呼びます
             <Ref n={16} />。
           </p>
         </>
@@ -1025,7 +1021,7 @@ Completed 200 OK in 7ms (Views: 5.0ms | ActiveRecord: 0.5ms (1 query, 0 cached) 
       body: (
         <>
           <p>
-            Rails はここまでに見たルーティング・コントローラー・モデル・ビューのほかにも、Web アプリケーションでよく必要になる機能を用意していて、rails new で作ったディレクトリの多くはそのためのものです。次の表に、主な機能が何のためにあるかと、本書で扱う章を示します
+            Rails はルーティング・コントローラー・モデル・ビューのほかにも、Web アプリケーションでよく必要になる機能を用意しています。次の表に、主な機能の目的と本書で扱う章を示します
             <Ref n={21} />。
           </p>
           <div className="table-wrap">
@@ -1153,11 +1149,11 @@ Completed 200 OK in 7ms (Views: 5.0ms | ActiveRecord: 0.5ms (1 query, 0 cached) 
             </table>
           </div>
           <p>
-            このほか、要求がルーティングに届く前に通る処理（ミドルウェア）は<ChapterLink n={6} />、Rails の起動の手順は<ChapterLink n={7} />、app のクラスを読み込む仕組みは
+            ミドルウェアは<ChapterLink n={6} />、Rails の起動の手順は<ChapterLink n={7} />、app のクラスを読み込む仕組みは
             <ChapterLink n={8} />で扱います。
           </p>
           <p>
-            利用者が実際に使う環境を本番環境と呼びます。本番環境では、URL を https で始め、ブラウザーとサーバーの間の通信を TLS という方式で暗号化します（HTTPS）
+            利用者が使う環境を本番環境と呼びます。本番環境では URL を https で始め、ブラウザーとサーバーの通信を TLS で暗号化します（HTTPS）
             <Ref n={22} />。
           </p>
         </>
@@ -1169,8 +1165,7 @@ Completed 200 OK in 7ms (Views: 5.0ms | ActiveRecord: 0.5ms (1 query, 0 cached) 
       body: (
         <>
           <p>
-            図 2-4 では、まず左側の「ブラウザー」から「コントローラー」まで矢印を下にたどってください。先ほどの記事一覧の要求が、本番ではどこを通って自分の書いたコードに届くかが分かります。
-            続いて「コントローラー」から分かれる2本を見てください。一方で記事を読み、もう一方で画面を作ります。各部品の章番号は、その部品を詳しく調べたいときの参照先です。
+            図 2-4 の左側を「ブラウザー」から「コントローラー」までたどると、記事一覧の要求が本番で自分のコードに届くまでの経路が分かります。「コントローラー」から分かれる2本は、記事の読み出しと画面の作成です。各部品の章番号は参照先です。
           </p>
           <Figure n="2-4" title="本番構成と本書の章" caption="模式図。サーバーの台数、Puma のワーカー数、DB の構成は省略しています。">
             <ArchitectureFigure />
@@ -1178,39 +1173,39 @@ Completed 200 OK in 7ms (Views: 5.0ms | ActiveRecord: 0.5ms (1 query, 0 cached) 
           <p>図の上から順に、各要素の役割を簡単に説明します。</p>
           <ul>
             <li>
-              <Term en="Application Load Balancer">ALB</Term>：AWS（Amazon が提供するクラウドサービス）のロードバランサーです。ロードバランサーは届いた要求を複数のサーバーに振り分けます。
-              ALB はブラウザーとの HTTPS の通信（TLS）もここで終わらせます。暗号化された要求を復号し（暗号を解き）、HTTP の要求として後ろのサーバーに送ります。図の「TLS を終端」はこのことを指します。
-              IP アドレスは、ネットワークにつながったコンピューターを区別する番号で、「HTTP の要求と応答」の節の 127.0.0.1 もその1つです。後ろのサーバーから見ると、要求の送り主は ALB で、通信は HTTP です。
+              <Term en="Application Load Balancer">ALB</Term>：AWS（Amazon が提供するクラウドサービス）のロードバランサーで、届いた要求を複数のサーバーに振り分けます。
+              ブラウザーとの HTTPS（TLS）もここで終端し、暗号化された要求を復号して HTTP で後ろのサーバーに送ります（図の「TLS を終端」）。
+              IP アドレスはコンピューターを区別する番号で、後ろのサーバーから見ると送り主は ALB、通信は HTTP です。
               そこで ALB は、元のクライアントの IP アドレスと、元の通信が HTTPS だったことをヘッダーで伝えます（<ChapterLink n={25} />）。
             </li>
             <li>
-              <Term>Nginx</Term>：各サーバーで最初に HTTP の要求を受け取ります。画像や CSS などの静的ファイルは自分で返し、それ以外の要求を Puma に転送します。このように、受け取った要求を後ろのサーバーに転送するサーバーを
+              <Term>Nginx</Term>：各サーバーで最初に HTTP の要求を受け取り、画像や CSS などの静的ファイルは自分で返し、それ以外を Puma に転送します。受け取った要求を後ろのサーバーに転送するサーバーを
               <Term en="reverse proxy">リバースプロキシ</Term>と呼びます（<ChapterLink n={24} />）。
             </li>
             <li>
-              <Term>Puma</Term>：Rails のアプリケーションを動かすためのサーバー（アプリケーションサーバー）で、Ruby で書かれています。届いた HTTP の要求を読み取り、Rails のアプリケーションを Ruby のメソッド呼び出しとして実行して、応答を作らせます。
-              プロセスは実行中のプログラム、スレッドはプロセスの中で命令を順に実行する流れです。Puma は複数のプロセス（ワーカー）と、各プロセスの中の複数のスレッドを使って、複数の要求を同時に処理します（
+              <Term>Puma</Term>：Rails を動かすアプリケーションサーバーで、Ruby で書かれています。HTTP の要求を読み取り、Rails のアプリケーションを Ruby のメソッド呼び出しとして実行して応答を作らせます。
+              プロセスは実行中のプログラム、スレッドはその中の命令の実行の流れです。Puma は複数のプロセス（ワーカー）とスレッドで複数の要求を同時に処理します（
               <ChapterLink n={23} />）。
             </li>
             <li>
-              Rails アプリケーション：Puma から Rack という規約に従って呼び出されます。Rack は、Puma のような Web サーバーが Ruby のアプリケーションを呼び出すときの、メソッドの名前と引数・戻り値の形を決めた規約です（<ChapterLink n={6} />）。
-              要求はまずミドルウェアの列を通り、ルーティングで行き先のコントローラーとアクションが決まります。その後、コントローラーがモデル（ActiveRecord）とビュー（ActionView）を使って応答を作ります（第2部〜第4部）。
+              Rails アプリケーション：Puma から Rack という規約に従って呼び出されます。Rack は、Web サーバーが Ruby のアプリケーションを呼ぶときのメソッド名と引数・戻り値の形を決めた規約です（<ChapterLink n={6} />）。
+              要求はミドルウェアの列を通り、ルーティングでコントローラーとアクションが決まり、コントローラーがモデル（ActiveRecord）とビュー（ActionView）で応答を作ります（第2部〜第4部）。
             </li>
             <li>MySQL：ActiveRecord が SQL を送るデータベースです（第3部）。</li>
             <li>
-              Redis と Sidekiq：時間のかかる処理（メール送信など）を、要求への応答とは別に実行する仕組みです。Redis はデータをメモリーに置いて読み書きするデータベースです。Rails はジョブを Redis に登録し、別のプロセスで動く Sidekiq がそれを取り出して実行します（
+              Redis と Sidekiq：時間のかかる処理（メール送信など）を応答とは別に実行する仕組みです。Redis はメモリー上のデータベースで、Rails がジョブを登録し、別プロセスの Sidekiq が取り出して実行します（
               <ChapterLink n={18} />）。
             </li>
           </ul>
           <p>
-            第1部では、この構成の説明に入る前に Ruby の仕組みを扱います。Rails の内部のコードが、この後に挙げるモジュール・特異クラス・ブロック・メタプログラミングといった Ruby の機能を多く使っているからです。たとえば、モデルに書く <code>has_many :comments</code>{' '}
-            は設定を書いた行のように見えますが、Ruby のメソッド呼び出しです。この行を実行した結果として、クラスに comments というメソッドが追加されます。
+            第1部では、この構成の前に Ruby の仕組みを扱います。Rails の内部コードが、モジュール・特異クラス・ブロック・メタプログラミングといった Ruby の機能を多く使うからです。たとえばモデルの <code>has_many :comments</code>{' '}
+            は設定の行に見えますが Ruby のメソッド呼び出しで、実行するとクラスに comments メソッドが追加されます。
           </p>
           <p>
-            このような動きを説明するには、オブジェクト・クラス・メソッドがどう結び付いていて、メソッドを呼んだときにどの定義が実行されるかを知る必要があります。この仕組みをオブジェクトモデルと呼び、第1部ではこれを説明できるようにします。
-            オブジェクトとクラスは<ChapterLink n={2} />、モジュール（複数のクラスで共有するメソッドをまとめたもの）と特異クラス（1つのオブジェクトだけが使うメソッドを置く場所）は<ChapterLink n={3} />、ブロック（メソッドに渡す処理のまとまり）は<ChapterLink n={4} />
-            、メタプログラミング（プログラムの実行中にメソッドやクラスを作るコードを書くこと）は<ChapterLink n={5} />で説明します。<code>has_many :comments</code>{' '}
-            が追加するメソッドは、この章の「メソッドの定義場所を調べる」の節で実際に確かめます。
+            これを説明するには、オブジェクト・クラス・メソッドの結び付きと呼び出し時にどの定義が実行されるかを知る必要があります。この仕組みをオブジェクトモデルと呼び、第1部ではこれを説明できるようにします。
+            オブジェクトとクラスは<ChapterLink n={2} />、モジュール（複数のクラスで共有するメソッドのまとまり）と特異クラス（1つのオブジェクトだけが使うメソッドの置き場所）は<ChapterLink n={3} />、ブロック（メソッドに渡す処理のまとまり）は<ChapterLink n={4} />
+            、メタプログラミング（実行中にメソッドやクラスを作るコード）は<ChapterLink n={5} />で扱います。<code>has_many :comments</code>{' '}
+            が追加するメソッドは、この章の「メソッドの定義場所を調べる」の節で確かめます。
           </p>
         </>
       ),
@@ -1224,13 +1219,13 @@ Completed 200 OK in 7ms (Views: 5.0ms | ActiveRecord: 0.5ms (1 query, 0 cached) 
             Rails は、ルーティング、DB 操作、ビュー、ジョブなど、Web アプリケーションに必要な部品を一通りそろえ、一緒に動く形で提供しています。このようなフレームワークをフルスタックのフレームワークと呼びます。
           </p>
           <p>
-            「1つの要求を処理する順番」の節の記事の例では、routes.rb・コントローラー・ビュー・モデル・テーブルが、名前の決まりに従うだけで結び付きました（設定より規約）。規約に従うと、開発者は名前の対応を設定に書かずに済み、アプリ固有の判断に集中できます。別の Rails アプリを読むときも、同じ決まりで部品の場所を探せます。<Ref n={23} />
+            「1つの要求を処理する順番」の節では、routes.rb・コントローラー・ビュー・モデル・テーブルが名前の決まりだけで結び付きました（設定より規約）。開発者は名前の対応を設定に書かずに済み、アプリ固有の判断に集中できます。別の Rails アプリでも同じ決まりで部品を探せます。<Ref n={23} />
           </p>
           <p>
-            Rails の規約と標準の部品（ディレクトリの構成、Active Record、resources のルーティングなど）に沿って書く進め方を、Rails Way と呼ぶことがあります。この考え方は、Rails の作者 DHH が Rails Doctrine という文書にまとめています（<ChapterLink n={31} section="doctrine" />）。
+            規約と標準の部品（ディレクトリ構成、Active Record、resources のルーティングなど）に沿う進め方を、Rails Way と呼ぶことがあります。作者 DHH が Rails Doctrine にまとめています（<ChapterLink n={31} section="doctrine" />）。
           </p>
           <p>
-            規約は変えられます。たとえば、既存の DB のテーブル名が blog_posts で、Article というモデルから読み書きしたいときは、モデルでテーブル名を指定します。
+            規約は変えられます。既存の DB のテーブル名が blog_posts のときは、Article モデルでテーブル名を指定します。
           </p>
           <Code
             lang="ruby"
@@ -1243,34 +1238,34 @@ end
 `}
           />
           <p>
-            規約を変えた所はクラス名からテーブル名を推測できなくなります。上のコメントのように理由と影響のある範囲を残しておくと、次に読む人が判断を追えます。
+            変えた所はクラス名からテーブル名を推測できなくなります。コメントで理由と影響範囲を残すと、次に読む人が判断を追えます。
           </p>
           <p>
-            Rails の設計の考え方を表す語には、設定より規約のほかに次の4つがあります。レビューの指摘や設計の相談でそのまま使われる語なので、記事の例に当てはめて意味を確かめます。Rails の考え方の全体は
+            設計の考え方を表す語には、設定より規約のほかに次の4つがあります。レビューや設計の相談でそのまま使われるため、記事の例で意味を確かめます。全体は
             <ChapterLink n={31} section="doctrine" />で扱います。
           </p>
           <ul>
             <li>
-              <Term en="Don't Repeat Yourself">DRY</Term> は、同じ仕様や事実の定義を一か所にする考え方です。同じ定義を何か所にも書くと、変えるときにすべてを直す必要があり、直し忘れた所で食い違いが起きます。列の種類は DB のスキーマ（テーブルと列の定義）から読み取れるので、モデルにも同じ一覧を書く必要がありません。「rails new
-              で作るアプリケーション」の節の app/models/article.rb に title や body の定義が無かったのはこのためです。たまたま同じ条件を使う別々の仕様は、それぞれが変わり得るかで共通化を判断します。たとえば、記事のタイトルとコメントの投稿者名の上限がどちらも100文字でも、片方だけ変える可能性があるなら、別々に書いたままにします（
+              <Term en="Don't Repeat Yourself">DRY</Term> は同じ仕様や事実の定義を1か所にする考え方です。同じ定義を複数箇所に書くと、変更時にすべて直す必要があり、直し忘れで食い違いが起きます。列の種類は DB のスキーマ（テーブルと列の定義）から分かるので、モデルに同じ一覧を書く必要はありません。「rails new
+              で作るアプリケーション」の節の app/models/article.rb に title や body の定義が無いのはこのためです。別々の仕様がたまたま同じ条件を使う場合も、それぞれが変わり得るかで共通化を判断します。記事のタイトルとコメントの投稿者名の上限がどちらも100文字でも、片方だけ変える可能性があるなら別々に書きます（
               <ChapterLink n={59} />）。
             </li>
             <li>
-              <Term>omakase</Term> は、開発を始められる一式を Rails が選んで提供する考え方です。日本語の「おまかせ」から来た語です。既存チームのテスト基盤に合わせて RSpec を選ぶなど、必要に応じて構成の一部を替えられます（
+              <Term>omakase</Term> は、開発を始められる一式を Rails が選ぶ考え方で、日本語の「おまかせ」から来た語です。既存チームのテスト基盤に合わせて RSpec を選ぶなど、一部は替えられます（
               <ChapterLink n={20} />）。
             </li>
             <li>
-              <Term>Majestic Monolith</Term> は、機能が増えても一つのアプリケーションとして育てる考え方です。モノリスは全体を1つにまとめたアプリケーションを指します。
-              トランザクションは複数の更新を、すべて成功するか、すべて取り消すかのどちらかにまとめる仕組みです（
+              <Term>Majestic Monolith</Term> は、機能が増えても1つのアプリケーションとして育てる考え方です（モノリス＝全体を1つにまとめたアプリケーション）。
+              トランザクションは複数の更新を、すべて成功かすべて取り消しのどちらかにまとめる仕組みです（
               <ChapterLink n={15} section="transaction" />
-              ）。アプリケーションと DB が1つなら、複数の更新を1つの DB トランザクションにまとめられます。たとえば、注文の保存と在庫の更新が同じ DB にあれば、1つのトランザクションにまとめて、片方だけが保存された状態を防げます。変更を本番環境に反映する作業（リリース）も、1つのアプリケーションの単位で済みます。
-              機能ごとにアプリケーションと DB を分けると、2つの DB にまたがる更新は1つのトランザクションにまとめられず、リリースもアプリケーションごとに必要です。独立した運用が必要な処理が現れたら、その境界を切り出す価値を検討します（
+              ）。アプリと DB が1つなら、注文の保存と在庫の更新を同じトランザクションにまとめ、片方だけ保存された状態を防げます。リリースも1つのアプリ単位で済みます。
+              アプリと DB を機能ごとに分けると、2つの DB にまたがる更新は1つのトランザクションにできず、リリースも個別に必要です。独立した運用が必要な処理が現れたら、境界を切り出す価値を検討します（
               <ChapterLink n={30} section="architecture-boundaries">機能を分ける境界</ChapterLink>）。
             </li>
             <li>
-              <Term en="conceptual compression">概念の圧縮</Term> は、頻繁に使う複数の仕組みを、一つの操作として使えるようにすることです。<code>Article.where(published: true)</code>{' '}
-              と書くと、Rails が値を列の型に合わせ、SQL を組み立てます。型の変換や SQL の書き方を意識しなくても、この1行で検索できます。普段はこの書き方で検索し、処理時間などを計測した結果から必要になったときに、SQL やデータベースとの接続の動きを調べます（SQL
-              の組み立ては<ChapterLink n={12} />）。
+              <Term en="conceptual compression">概念の圧縮</Term> は、頻繁に使う複数の仕組みを1つの操作として使えるようにすることです。<code>Article.where(published: true)</code>{' '}
+              と書くと、Rails が値を列の型に合わせて SQL を組み立てます。型変換や SQL を意識せず、この1行で検索できます。普段はこの書き方を使い、計測して必要になったときに SQL や接続の動きを調べます（
+              <ChapterLink n={12} />）。
             </li>
           </ul>
         </>
@@ -1370,15 +1365,15 @@ end
             <code>actionmailbox</code> は受信したメールを Rails の処理へ振り分ける gem です。
           </p>
           <p>
-            gem の名前と、その gem が定義するモジュールの名前は対応しています。activerecord gem は <code>ActiveRecord</code>、actionpack gem は <code>ActionDispatch</code>・<code>ActionController</code>・
-            <code>AbstractController</code> を定義します。<code>ActiveSupport::Concern</code> の <code>::</code> は、ActiveSupport というモジュールの中に定義された Concern を指す書き方です。
+            gem の名前と、その gem が定義するモジュール名は対応します。activerecord gem は <code>ActiveRecord</code>、actionpack gem は <code>ActionDispatch</code>・<code>ActionController</code>・
+            <code>AbstractController</code> を定義します。<code>ActiveSupport::Concern</code> の <code>::</code> は、モジュール内の定数を指す書き方です。
           </p>
           <p>
-            この表はエラーの調査で場所の見当を付けるときに使えます。エラーのときに表示される呼び出しの履歴（バックトレース）には、<code>actionpack-8.1.4.1/lib/action_dispatch/…</code>{' '}
-            のように gem の名前を含むファイルのパスが並びます。gem の名前が actionpack で、ディレクトリが action_dispatch なら、表から、ミドルウェアかルーティングの処理の中だと分かります。
+            この表はエラー調査で場所の見当を付けるのに使えます。バックトレースには <code>actionpack-8.1.4.1/lib/action_dispatch/…</code>{' '}
+            のように gem 名を含むパスが並ぶため、actionpack と action_dispatch からミドルウェアかルーティングの処理だと分かります。
           </p>
           <p>
-            図2-5 は、これらの gem が実行時にどの gem に依存しているかを示したものです。各 gem の gemspec（gem の名前・バージョン・依存する gem を書いたファイル）に書かれた依存関係（開発時だけの依存を除く）から作りました
+            図2-5 は、各 gem の gemspec（名前・バージョン・依存する gem を書いたファイル）の実行時の依存関係（開発時だけのものを除く）を示します
             <Ref n={10} />
             <Ref n={11} />。
           </p>
@@ -1392,14 +1387,14 @@ end
           <p>図から読み取れることを3点挙げます。</p>
           <ol>
             <li>
-              activesupport はすべての gem から使われます。<code>ActiveSupport::Concern</code> や <code>ActiveSupport::Callbacks</code> は、コントローラーにもモデルにも出てくるため、
+              activesupport はすべての gem から使われます。<code>ActiveSupport::Concern</code> や <code>Callbacks</code> はコントローラーにもモデルにも出るため、
               <ChapterLink n={5} />で先に説明します。
             </li>
             <li>
-              railties は activerecord に依存していません。ActiveRecord は「Rails アプリに組み込まれるための設定」（Railtie）を持ち、アプリの初期化時にその設定が読み込まれることで Rails
-              と結び付きます。このため、Rails アプリから ActiveRecord を外すこともできます。この仕組みは<ChapterLink n={7} />で説明します。
+              railties は activerecord に依存しません。ActiveRecord が「Rails アプリに組み込まれるための設定」（Railtie）を持ち、初期化時に読み込まれることで結び付くため、Rails
+              アプリから ActiveRecord を外すこともできます。この仕組みは<ChapterLink n={7} />で説明します。
             </li>
-            <li>actionpack は actionview に依存しています。コントローラーの描画処理が ActionView を呼び出すためです。</li>
+            <li>actionpack は actionview に依存します。コントローラーの描画処理が ActionView を呼ぶためです。</li>
           </ol>
           <Callout title="依存関係の確かめ方">
             <p>
@@ -1415,7 +1410,7 @@ end
       body: (
         <>
           <p>
-            Rails は David Heinemeier Hansson が Basecamp の開発で使った仕組みを取り出し、2004年に公開しました。その後に入った機能を時系列で知ると、既存アプリや記事で異なる書き方に出会った理由がわかります。<Ref n={24} />
+            Rails は David Heinemeier Hansson が Basecamp で使った仕組みを取り出し、2004年に公開しました。機能の時系列を知ると、既存アプリや記事で異なる書き方に出会う理由が分かります。<Ref n={24} />
           </p>
           <div className="table-wrap">
             <table>
@@ -1455,18 +1450,18 @@ end
               scaffold：モデル・マイグレーション・コントローラー・ビュー・ルーティングを一度に作るジェネレーターです（<code>bin/rails generate scaffold</code>）。
             </li>
             <li>
-              リソース中心のルーティング：「1つの要求を処理する順番」の節で見た <code>resources :articles</code> の書き方です（<ChapterLink n={9} section="resources" />）。
+              リソース中心のルーティング：<code>resources :articles</code> の書き方です（<ChapterLink n={9} section="resources" />）。
             </li>
             <li>Merb：Rails とは別に開発されていた Ruby の Web フレームワークです。</li>
             <li>
-              Bundler と Arel：Bundler は Gemfile に書いた gem をインストールするツールです（「Rails を構成する gem」の節）。Arel は ActiveRecord が SQL を組み立てるときに内部で使うライブラリです（
+              Bundler と Arel：Bundler は Gemfile の gem をインストールするツール（「Rails を構成する gem」の節）、Arel は ActiveRecord が SQL を組み立てる内部のライブラリです（
               <ChapterLink n={12} section="arel" />）。
             </li>
             <li>
               Strong Parameters：フォームなどから受け取ってよい値の名前を、コントローラーで指定する仕組みです（<ChapterLink n={10} section="params" />）。
             </li>
             <li>
-              Action Cable と WebSocket：WebSocket は、ブラウザーとサーバーが接続をつないだまま、どちらからでもデータを送れる通信の方式です。Action Cable は Rails で WebSocket を扱う機能です（Nginx の設定は
+              Action Cable と WebSocket：WebSocket は接続をつないだまま双方向にデータを送れる通信方式で、Action Cable は Rails でこれを扱う機能です（Nginx の設定は
               <ChapterLink n={24} section="websocket" />）。
             </li>
             <li>
@@ -1476,7 +1471,7 @@ end
               credentials：API キーやパスワードのような秘密の値を、暗号化したファイルに保存する仕組みです（<ChapterLink n={21} section="secrets" />）。
             </li>
             <li>
-              Webpacker は、JavaScript ファイルをまとめる webpack を Rails から使うための gem です。importmap を使うと、ブラウザーがモジュール名に対応する URL から個別にファイルを読み込めます（<ChapterLink n={16} section="assets" />）。
+              Webpacker は webpack を Rails から使うための gem です。importmap では、ブラウザーがモジュール名に対応する URL から個別にファイルを読み込みます（<ChapterLink n={16} section="assets" />）。
             </li>
             <li>
               ジョブ・キャッシュ・WebSocket を DB で支える構成：これらの処理を、Redis のような別のソフトウェアを使わずに DB のテーブルで動かす gem（Solid Queue・Solid Cache・Solid Cable）を指します（
@@ -1488,14 +1483,14 @@ end
             </li>
           </ul>
           <p>
-            検索で見つけた記事や、以前から続いているアプリケーションのコードを読むときは、先に Rails のバージョンを確かめます。アプリケーションのバージョンは Gemfile.lock の rails の行で分かります（「Rails を構成する
-            gem」の節）。記事は、書かれた日付と、本文に出てくる語から世代を見分けます。たとえば、<code>app/javascript/packs</code> や <code>config/webpacker.yml</code>{' '}
-            が出てくる説明は Webpacker を使う構成のもので、importmap を使うアプリケーションには当てはまりません。業務のアプリケーションがどの構成かは、Gemfile に webpacker・importmap-rails・jsbundling-rails
-            のどの gem が書かれているかで分かります。
+            検索で見つけた記事や既存アプリのコードを読むときは、先に Rails のバージョンを確かめます。バージョンは Gemfile.lock の rails の行で分かります（「Rails を構成する
+            gem」の節）。記事は書かれた日付と語から世代を見分けます。たとえば <code>app/javascript/packs</code> や <code>config/webpacker.yml</code>{' '}
+            が出る説明は Webpacker の構成で、importmap のアプリには当てはまりません。業務アプリの構成は、Gemfile に webpacker・importmap-rails・jsbundling-rails
+            のどれがあるかで分かります。
           </p>
           <p>
-            アプリケーションのコードをサーバーに配置して、利用者が使える状態で動かす作業をデプロイと呼びます。PaaS はデプロイや実行環境の用意をサービス事業者に任せるサービスです。Rails 8 の「No PaaS Required」は、PaaS を使わずに自前で用意したサーバーにもデプロイできる一式を提供する方針です。
-            ただし、アプリをどこに置くかと、Solid Queue などの Rails の機能を使うかどうかは、別々に選べます。そのため既存のアプリケーションでは、どの構成を導入しているかを調べてから、それに合う手順を読みます（<ChapterLink n={29} section="kamal-thruster">Kamal と Thruster の位置付け</ChapterLink>）<Ref n={25} />。
+            コードをサーバーに配置し、利用者が使える状態で動かす作業をデプロイと呼びます。PaaS はデプロイや実行環境の用意を事業者に任せるサービスです。Rails 8 の「No PaaS Required」は、PaaS を使わず自前で用意したサーバーにもデプロイできる一式を提供する方針です。
+            ただし、アプリの置き場所と Solid Queue などの機能を使うかは別々に選べるため、既存アプリでは構成を調べてから合う手順を読みます（<ChapterLink n={29} section="kamal-thruster">Kamal と Thruster の位置付け</ChapterLink>）<Ref n={25} />。
           </p>
         </>
       ),
@@ -1541,11 +1536,11 @@ end
             </table>
           </div>
           <p>
-            CRuby は C 言語で書かれた Ruby の処理系（Ruby のプログラムを読んで実行するプログラム）で、ruby コマンドとしてインストールされるものです。Nginx の stable は安定版を指します。
+            CRuby は C 言語で書かれた Ruby の処理系（プログラムを読んで実行するプログラム）で、ruby コマンドとしてインストールされます。Nginx の stable は安定版です。
           </p>
           <p>
-            Puma、Rack など、その他のソフトウェアのバージョンは<a href="#/">目次ページの「対象バージョン」</a>に載せています。本文のサンプルコードは Ruby 4.0.9 と Rails 8.1.4.1
-            の環境で実行して出力を確認しました。オブジェクトの ID のように実行ごとに変わる値は、手元の結果と一致しません。
+            Puma、Rack などのバージョンは<a href="#/">目次ページの「対象バージョン」</a>にあります。サンプルコードは Ruby 4.0.9 と Rails 8.1.4.1
+            で実行して出力を確認しました。オブジェクトの ID など実行ごとに変わる値は手元と一致しません。
           </p>
           <h3>Rails のバージョン番号とサポート期間</h3>
           <p>
@@ -1559,16 +1554,16 @@ end
           </p>
           <h3>Rails 7.2 との違いの示し方</h3>
           <p>
-            業務のアプリは Rails 7.x 系です。本書は Rails 8.1 を基準に書きますが、Rails 7.2 と挙動や既定値が異なる箇所には、次のような枠で違いを示します。7.2
-            より前のバージョンとの違いは影響の大きいものだけを補足します。
+            業務のアプリは Rails 7.x 系です。本書は Rails 8.1 を基準にしますが、7.2 と挙動や既定値が異なる箇所は次の枠で示します。7.2
+            より前との違いは影響の大きいものだけを補足します。
           </p>
           <Callout kind="v72">
             <p>この枠には Rails 7.2 で同じ処理がどう動くか、どのバージョンでいつ変わったかを書きます。</p>
           </Callout>
           <p>
-            1つ注意があります。Rails をバージョンアップしても、<code>config/application.rb</code> の <code>config.load_defaults</code>{' '}
-            に古いバージョンの番号が書かれていると、一部の設定は古いバージョンの既定値のまま動きます。そのため、Rails 8.1 にアップグレードしたアプリでも、設定によっては Rails 7.2
-            と同じ挙動をします。<code>load_defaults</code> の仕組みは<ChapterLink n={7} />で説明します。
+            注意点として、<code>config/application.rb</code> の <code>config.load_defaults</code>{' '}
+            に古い番号が書かれていると、一部の設定はそのバージョンの既定値のまま動きます。Rails 8.1 に上げたアプリでも、設定によっては 7.2
+            と同じ挙動です。仕組みは<ChapterLink n={7} />で説明します。
           </p>
           <Callout kind="note" title="本書のデモのアプリケーション">
             <p>
@@ -1589,12 +1584,12 @@ end
           </p>
           <ul>
             <li>
-              <code>obj.method(:name)</code>：オブジェクト <code>obj</code> に対して呼ばれるメソッドを、<code>Method</code> オブジェクトとして取り出します。<code>article.title</code> の <code>article</code>{' '}
-              のように、メソッドを呼ぶ相手のオブジェクトをレシーバと呼びます。レシーバを付けて外から呼べない private メソッドも取り出せます。
+              <code>obj.method(:name)</code>：<code>obj</code> に対して呼ばれるメソッドを、<code>Method</code> オブジェクトとして取り出します。<code>article.title</code> の <code>article</code>{' '}
+              のような、呼ぶ相手をレシーバと呼びます。外から呼べない private メソッドも取り出せます。
             </li>
             <li>
-              <code>Klass.instance_method(:name)</code>：クラス <code>Klass</code> のインスタンスに対して呼ばれるメソッドを、インスタンスを作らずに取り出します。返るのは{' '}
-              <code>UnboundMethod</code> というクラスのオブジェクトで、次の <code>owner</code>・<code>source_location</code>・<code>super_method</code> を <code>Method</code> オブジェクトと同じように使えます。
+              <code>Klass.instance_method(:name)</code>：クラス <code>Klass</code> のインスタンスに対して呼ばれるメソッドを、インスタンスを作らずに取り出します。返る UnboundMethod でも、次の{' '}
+              <code>owner</code>・<code>source_location</code>・<code>super_method</code> を <code>Method</code> オブジェクトと同じように使えます。
             </li>
             <li>
               <code>owner</code>：そのメソッドが定義されているクラスまたはモジュールを返します。
@@ -1607,8 +1602,8 @@ end
             </li>
           </ul>
           <p>
-            Rails のアプリケーションで試します。デモの <code>Article</code> モデルには <code>has_many :comments</code> を書いています。これは、記事が複数のコメントを持つことを宣言する1行で、書くと{' '}
-            <code>article.comments</code> でその記事のコメントを取り出せます。では、<code>has_many</code> と <code>comments</code> はどこに定義されているのでしょうか。次の例で、両方の定義場所を調べます。
+            Rails のアプリケーションで試します。デモの <code>Article</code> モデルの <code>has_many :comments</code> は、記事が複数のコメントを持つ宣言で、{' '}
+            <code>article.comments</code> でその記事のコメントを取り出せます。<code>has_many</code> と <code>comments</code> の定義場所を調べます。
           </p>
           <Code
             lang="ruby"
@@ -1631,19 +1626,19 @@ Article.instance_method(:comments).source_location
 `}
           />
           <p>
-            <code>has_many :comments</code> はクラスの本体に書くので、Article クラスに対する呼び出しです。そのため <code>Article.method(:has_many)</code> で取り出します。<code>comments</code> は{' '}
-            <code>article.comments</code> のように1件の記事（インスタンス）に対して呼ぶので、<code>Article.instance_method(:comments)</code> で取り出します。<code>source_location</code>{' '}
-            の戻り値は配列で、1つ目がファイルのパス、2つ目が行番号です。
+            <code>has_many :comments</code> はクラスの本体に書くため Article クラスへの呼び出しで、<code>Article.method(:has_many)</code> で取り出します。<code>comments</code> は{' '}
+            <code>article.comments</code> のように1件の記事に対して呼ぶため <code>Article.instance_method(:comments)</code> です。<code>source_location</code>{' '}
+            は [ファイルのパス, 行番号] を返します。
           </p>
           <p>
-            <code>has_many</code> は <code>ActiveRecord::Associations::ClassMethods</code> というモジュールに定義されています。一方、<code>comments</code> は Article
+            <code>has_many</code> は <code>ActiveRecord::Associations::ClassMethods</code> モジュールに定義されています。一方、<code>comments</code> は Article
             クラスにも、Rails のどのファイルにも、そのままの形では書かれていません。<code>has_many</code> を呼んだときに <code>Article::GeneratedAssociationMethods</code>{' '}
-            というモジュールの中に作られたメソッドです。モジュールがクラスのメソッドとして使える理由は<ChapterLink n={3} />、メソッドが実行時に作られる仕組みは
+            の中に作られるメソッドです。モジュールがクラスのメソッドとして使える理由は<ChapterLink n={3} />、実行時にメソッドが作られる仕組みは
             <ChapterLink n={5} />で説明します。
           </p>
           <p>
-            <code>source_location</code> が返したファイルの行を開くと、定義を読めます。<code>has_many</code> の 1427 行目からの4行は「コードと図の表記」の節に引用しています。<code>comments</code>{' '}
-            の 104 行目は、次の引用の3行目です。
+            <code>source_location</code> のファイルと行を開くと定義を読めます。<code>has_many</code> の 1427 行目からの4行は「コードと図の表記」の節に、<code>comments</code>{' '}
+            の 104 行目（次の引用の3行目）はここに示します。
           </p>
           <Code
             lang="ruby"
@@ -1666,23 +1661,23 @@ Article.instance_method(:comments).source_location
               <code>has_many :comments</code> から呼ばれたとき、引数の <code>mixin</code> は <code>Article::GeneratedAssociationMethods</code>、<code>name</code> は <code>:comments</code> です。
             </li>
             <li>
-              2行目の <code>&lt;&lt;-CODE</code> から8行目の <code>CODE</code> までは、複数行の文字列です。<code>{'#{name}'}</code> の位置に comments が入るので、文字列の中身は <code>def comments</code> で始まるメソッドの定義になります。
+              2行目の <code>&lt;&lt;-CODE</code> から8行目の <code>CODE</code> までは複数行の文字列で、<code>{'#{name}'}</code> に comments が入るため、<code>def comments</code> で始まる定義になります。
             </li>
             <li>
-              <code>class_eval</code> は渡した文字列を Ruby のコードとして <code>mixin</code> の中で実行します。結果は <code>Article::GeneratedAssociationMethods</code> の中に <code>def comments</code>{' '}
+              <code>class_eval</code> は渡した文字列を Ruby コードとして <code>mixin</code> 内で実行します。結果は <code>Article::GeneratedAssociationMethods</code> に <code>def comments</code>{' '}
               を書いたのと同じです。
             </li>
             <li>
-              <code>__FILE__, __LINE__ + 1</code> は、作ったメソッドの定義場所として、このファイルの次の行（104 行目）を記録させる引数です。<code>source_location</code> が 104 を返したのはこのためです。
+              <code>__FILE__, __LINE__ + 1</code> は、作ったメソッドの定義場所としてこのファイルの次の行（104 行目）を記録させる引数です。<code>source_location</code> が 104 を返すのはこのためです。
             </li>
           </ul>
           <p>
-            アプリケーションや gem のコードを <code>def comments</code> で検索しても見つからないメソッドは、このように実行時に作られています。<code>owner</code> と <code>source_location</code>{' '}
-            を使うと、作ったコードの場所が分かります。
+            アプリケーションや gem のコードを <code>def comments</code> で検索しても見つからないメソッドは、このように実行時に作られます。<code>owner</code> と <code>source_location</code>{' '}
+            で作ったコードの場所が分かります。
           </p>
           <p>
-            次の図は <code>has_many :comments</code> の1行から <code>comments</code> の定義ができるまでを、メソッドが呼ばれる順に並べたものです。左上の has_many の呼び出しから、右の列を上から下へたどってください。左下の{' '}
-            <code>article.comments</code> は、最後にできた comments を呼びます。
+            次の図は <code>has_many :comments</code> から <code>comments</code> の定義ができるまでを、呼ばれる順に並べたものです。左上から右の列を下へたどり、左下の{' '}
+            <code>article.comments</code> が最後にできた comments を呼びます。
           </p>
           <Figure
             title="has_many :comments から comments の定義ができるまで"
@@ -1692,8 +1687,8 @@ Article.instance_method(:comments).source_location
           </Figure>
           <h3>super でたどられる順序を調べる</h3>
           <p>
-            Rails では、同じ名前のメソッドが複数のモジュールに定義され、それぞれが <code>super</code> で次の定義を呼ぶ形がよく使われます。この形にすると、1つのメソッドの処理に、計測や例外の処理といった別々の機能を、モジュールごとに重ねて加えられます。
-            <code>super_method</code> を繰り返し呼ぶと、その順序を一覧にできます。次の例は、コントローラーがアクションを実行するときに呼ばれる <code>process_action</code> を調べたものです。
+            Rails では、同じ名前のメソッドを複数のモジュールに定義し、それぞれが <code>super</code> で次を呼ぶ形がよく使われます。計測や例外処理などをモジュールごとに重ねられます。
+            <code>super_method</code> を繰り返すと順序を一覧にでき、次の例はコントローラーがアクションを実行するときの <code>process_action</code> を調べたものです。
           </p>
           <Code
             lang="ruby"
@@ -1738,16 +1733,16 @@ AbstractController::Base  actionpack-8.1.4.1/lib/abstract_controller/base.rb:220
 `}
           />
           <p>
-            <code>process_action</code> という1つのメソッド名に対して7つの定義があり、上から順に呼ばれます。各定義は <code>super</code> で次の定義を呼ぶ前後に自分の処理を加えます。最後の{' '}
-            <code>AbstractController::Base</code> がアクションのメソッド（<code>index</code> や <code>show</code>）を呼び出します。図2-6 は、各定義が何をしているかをソースから読み取って並べたものです。
+            <code>process_action</code> には7つの定義があり、上から順に呼ばれます。各定義は <code>super</code> の前後に自分の処理を加え、最後の{' '}
+            <code>AbstractController::Base</code> がアクション（<code>index</code> や <code>show</code>）を呼びます。図2-6 は各定義の処理をソースから読み取って並べたものです。
           </p>
           <Figure n="2-6" title="ApplicationController#process_action の super の連鎖" caption="右側の説明は、各定義のソースを読んで要約したものです。">
             <ProcessActionChainFigure />
           </Figure>
           <p>
-            たとえば、<code>before_action</code>（アクションの前に実行する処理を登録する宣言）で登録した処理は、5番目の <code>AbstractController::Callbacks</code> で実行されます。
-            その1つ前の4番目の <code>ActionController::Rescue</code> は、<code>super</code> で5番目以降を呼んでいる間に起きた例外を捕まえ、<code>rescue_from</code>（例外が起きたときの処理を登録する宣言）で登録した処理に渡します。
-            このため、<code>before_action</code> の中で発生した例外も <code>rescue_from</code> で処理できます。この順序がどう決まるかは<ChapterLink n={3} />、それぞれの処理の中身は<ChapterLink n={10} />で扱います。
+            たとえば、<code>before_action</code>（アクションの前に実行する処理の宣言）で登録した処理は、5番目の <code>AbstractController::Callbacks</code> で実行されます。
+            1つ前の4番目の <code>ActionController::Rescue</code> は、<code>super</code> で5番目以降を呼ぶ間に起きた例外を捕まえ、<code>rescue_from</code>（例外時の処理の宣言）で登録した処理に渡します。
+            このため、<code>before_action</code> の中で発生した例外も <code>rescue_from</code> で処理できます。順序の決まり方は<ChapterLink n={3} />、各処理の中身は<ChapterLink n={10} />で扱います。
           </p>
           <h3>gem のソースファイルを開く</h3>
           <p>アプリが使っている gem のソースは、Bundler のコマンドで場所を調べられます。</p>
@@ -1763,12 +1758,12 @@ bundle open activerecord
           />
           <p>
             <code>bundle info --path</code> は gem のパスを表示し<Ref n={6} />、<code>bundle open</code> はそのディレクトリをエディタで開きます
-            <Ref n={7} />。環境変数はシェル（ターミナルでコマンドを受け付けるプログラム）から起動するプログラムに渡す、名前の付いた値です。<code>EDITOR=code bundle open activerecord</code>{' '}
-            のようにコマンドの前に書くと、その1回だけ指定できます（code は VS Code を開くコマンドです）。手元のファイルはアプリが実際に読み込んでいるバージョンなので、業務のアプリ（Rails 7.x）で調べるときは、本書が引用する 8.1.4.1 のソースと行番号や内容が異なることがあります。
+            <Ref n={7} />。環境変数はシェル（ターミナルでコマンドを受け付けるプログラム）から起動するプログラムに渡す名前付きの値で、<code>EDITOR=code bundle open activerecord</code>{' '}
+            のようにコマンドの前へ書くとその1回だけ指定できます（code は VS Code）。手元のファイルはアプリが実際に読み込むバージョンなので、Rails 7.x の業務アプリでは、本書の 8.1.4.1 と行番号や内容が異なることがあります。
           </p>
           <p>
-            本書で Rails のソースを引用するときは、コードの見出しに GitHub 上の該当ファイルへのリンクを付けます。リンク先はタグ <code>v8.1.4.1</code>{' '}
-            に固定しているので、Rails の開発が進んでもリンク先の内容は変わりません。
+            Rails のソースを引用するときは、見出しに GitHub の該当ファイルへのリンクを付けます。タグ <code>v8.1.4.1</code>{' '}
+            に固定しているため、Rails の開発が進んでも内容は変わりません。
           </p>
         </>
       ),
@@ -1781,11 +1776,10 @@ bundle open activerecord
           <p>
             ここからは、Rails のアプリケーションで実行中の処理を追う2つの方法を紹介します。
           </p>
-          <p>不具合の再現から修正確認までの具体的な手順と、Pry・Better Errors・Bulletなどの使い分けは<ChapterLink n={28} />で扱います。</p>
+          <p>不具合の再現から修正確認までの手順と、Pry・Better Errors・Bullet の使い分けは<ChapterLink n={28} />で扱います。</p>
           <h3>debug gem で止めて調べる</h3>
           <p>
-            Rails 7 以降で新しく作ったアプリの Gemfile には、Ruby 公式のデバッガである debug gem が入っています
-            <Ref n={9} />。Rails 8.1.4.1 の <code>rails new</code> で作った Gemfile では次のように書かれています。
+            Rails 7 以降の新規アプリの Gemfile には、Ruby 公式のデバッガ debug gem が入っています<Ref n={9} />。Rails 8.1.4.1 の <code>rails new</code> では次のように書かれます。
           </p>
           <Code
             lang="ruby"
@@ -1798,14 +1792,14 @@ end
 `}
           />
           <p>
-            <code>group :development, :test</code> は、開発環境とテスト環境でだけこの gem を読み込む指定です。本番環境では読み込まれません。<code>platforms:</code> は、この gem を使う Ruby の処理系を、C 言語で書かれた CRuby（mri）と
+            <code>group :development, :test</code> は開発環境とテスト環境だけで読み込む指定で、本番では読み込まれません。<code>platforms:</code> は、この gem を使う処理系を CRuby（mri）と
             Windows 版に限る指定です。
           </p>
           <p>
             止めたい行に <code>debugger</code>（<code>binding.break</code> の別名）を書き、その行を通るリクエストを送ると、<code>bin/rails server</code>{' '}
-            を実行している端末でデバッガのプロンプト（コマンドの入力を待つ表示）が開きます
+            の端末にデバッガのプロンプト（コマンド入力を待つ表示）が開きます
             <Ref n={8} />
-            <Ref n={9} />。プロンプトでは Ruby の式を評価できるほか、次のようなコマンドが使えます
+            <Ref n={9} />。Ruby の式を評価できるほか、次のコマンドが使えます
             <Ref n={8} />。
           </p>
           <div className="table-wrap">
@@ -1881,24 +1875,24 @@ end
           />
           <p>
             この状態で /articles/1 を開くと、<code>debugger</code> の行で実行が止まり、<code>bin/rails server</code> の端末に <code>(rdbg)</code>{' '}
-            というプロンプトが出ます。止まっている間、ブラウザーや curl は応答を待ったままです。プロンプトに <code>params[:id]</code> と入力すると、その時点の値が表示されます。<code>n</code>{' '}
-            で1行ずつ進めると、<code>Article.find</code> の実行後に <code>@article</code> に入った記事も確かめられます。<code>c</code> で実行を再開すると、応答が返ります。止めて値を見る操作の実例は
+            プロンプトが出ます。止まっている間、ブラウザーや curl は応答を待ったままです。<code>params[:id]</code> でその時点の値、<code>n</code>{' '}
+            で1行進めて <code>Article.find</code> 後の <code>@article</code>、<code>c</code> で再開して応答を確かめられます。実例は
             <ChapterLink n={28} section="debug" />にあります。
           </p>
           <p>
-            Rails の内部を調べるときは、アプリのアクションに <code>debugger</code> を置いて止め、<code>bt</code> で呼び出し履歴を見るのが手軽です。履歴には、Puma
-            からミドルウェア、ルーティング、コントローラーを経てアクションに至るまでのメソッドが並びます。この履歴の各行が何をしているかを説明することが、第2部の内容です。
+            Rails の内部を調べるときは、アプリのアクションに <code>debugger</code> を置いて止め、<code>bt</code> で呼び出し履歴を見るのが手軽です。履歴には Puma
+            からミドルウェア、ルーティング、コントローラーを経てアクションまでのメソッドが並び、この各行の説明が第2部の内容です。
           </p>
           <h3>TracePoint で呼ばれたメソッドを記録する</h3>
           <p>
-            debugger は止めた1か所で値を詳しく見るのに向いています。一方、1行のコードを実行したときにどのメソッドが順に呼ばれたかを一覧にしたいときは、TracePoint を使います。
-            <code>TracePoint</code> はメソッドの呼び出しや例外の発生などのイベントが起きるたびにブロックを実行する Ruby の標準機能です
+            <code>debugger</code> は止めた1か所で値を詳しく見るのに向きます。1行のコードでどのメソッドが順に呼ばれたかを一覧にするには <code>TracePoint</code> を使います。
+            <code>TracePoint</code> は、メソッド呼び出しや例外などのイベントごとにブロックを実行する Ruby の標準機能です
             <Ref n={12} />。
           </p>
           <p>
-            デモの Article モデルには <code>scope :published, -&gt; {'{ where(published: true) }'}</code> を書いていて、<code>Article.published</code> で published の列が true
-            の記事を取り出す条件を作れます。次の例は、<code>Article.published</code> の実行中に呼ばれた Ruby のメソッドを記録します。<code>:call</code> は Ruby で定義されたメソッドの呼び出しを表すイベントです。C
-            で実装されたメソッドの呼び出しは <code>:c_call</code> という別のイベントになるので、この例では記録しません。
+            デモの Article モデルの <code>scope :published, -&gt; {'{ where(published: true) }'}</code> により、<code>Article.published</code> で published が true
+            の記事の条件を作れます。次の例は、その実行中に呼ばれた Ruby のメソッドを記録します。<code>:call</code> は Ruby で定義されたメソッドの呼び出しのイベントで、C
+            実装の呼び出しは <code>:c_call</code> になるため記録しません。
           </p>
           <Code
             lang="ruby"
@@ -1919,11 +1913,11 @@ puts calls.first(5)
               1行目で <code>Article.published</code> を一度呼んでおくのは、初回だけ実行される準備の処理を記録に入れないためです。
             </li>
             <li>
-              <code>TracePoint.new(:call) do |tp| … end</code> は記録の設定を作るだけで、この時点ではまだ記録を始めません。ブロックは Ruby で定義されたメソッドが呼ばれるたびに実行されます。
+              <code>TracePoint.new(:call) do |tp| … end</code> は設定を作るだけで、まだ記録しません。ブロックは Ruby 定義のメソッドが呼ばれるたびに実行されます。
             </li>
             <li>
-              ブロックの中では <code>tp</code> から4つの値を取り出して1行の文字列にし、<code>calls</code> に加えます。<code>defined_class</code> は呼ばれたメソッドが定義されているクラスまたはモジュール、
-              <code>method_id</code> はメソッド名、<code>path</code> と <code>lineno</code> は定義されているファイルと行番号です。
+              ブロックでは <code>tp</code> の4つの値から1行の文字列を作り、<code>calls</code> に加えます。<code>defined_class</code> は定義元のクラスかモジュール、
+              <code>method_id</code> はメソッド名、<code>path</code> と <code>lineno</code> は定義ファイルと行番号です。
             </li>
             <li>
               <code>trace.enable {'{ Article.published }'}</code> は、ブロックを実行している間だけ記録します。
@@ -1943,15 +1937,14 @@ ActiveRecord::Scoping::ClassMethods#current_scope  activerecord-8.1.4.1/lib/acti
 `}
           />
           <p>
-            出力の1行目は記録した呼び出しの数です。2行目からは呼ばれた順に「定義されているクラスまたはモジュール#メソッド名」と「ファイル:行番号」を並べています。published、all、current_scope
-            の順に呼ばれたことと、<code>scope</code> で作った published の定義が activerecord の lib/active_record/scoping/named.rb の 174 行目にあることが分かります。1行のコードに関係する Rails
-            のファイルが分かるので、ソースをどのファイルから読むかを決められます。
+            出力の1行目は記録した数です。2行目からは呼ばれた順に「定義されているクラスまたはモジュール#メソッド名」と「ファイル:行番号」を並べています。published、all、current_scope
+            の順に呼ばれ、<code>scope</code> で作った published が activerecord の lib/active_record/scoping/named.rb の 174 行目にあると分かります。関係するファイルが分かるため、ソースを読む順を決められます。
           </p>
           <p>
-            <code>scope :published, -&gt; {'{ where(published: true) }'}</code> と1行書いただけの処理でも、108回の Ruby メソッド呼び出しが起きています。
-            特異クラスは、1つのオブジェクトだけが使うメソッドを置くクラスです。<code>Article.published</code> のようなクラスメソッドは、Article クラスの特異クラスに置かれます。出力の2行目（記録した1件目）の{' '}
-            <code>#&lt;Class:Article(...)&gt;</code> はこの「Article クラスの特異クラス」を表す表記で、<code>published</code> がクラスメソッドとして定義されていることを示しています。特異クラスは
-            <ChapterLink n={3} />で、<code>scope</code> の中のブロックが、検索条件や並び順を保持するオブジェクト（Relation）を self として実行される仕組みは<ChapterLink n={4} />で説明します。
+            <code>scope :published, -&gt; {'{ where(published: true) }'}</code> と1行書いただけでも、108回の Ruby メソッド呼び出しが起きます。
+            特異クラスは1つのオブジェクトだけが使うメソッドの置き場所で、<code>Article.published</code> のようなクラスメソッドは Article クラスの特異クラスに置かれます。出力の2行目（記録した1件目）の{' '}
+            <code>#&lt;Class:Article(...)&gt;</code> はこの「Article クラスの特異クラス」を表す表記で、<code>published</code> がクラスメソッドとして定義されていることが分かります。特異クラスは
+            <ChapterLink n={3} />、<code>scope</code> の中のブロックが、検索条件や並び順を保持するオブジェクト（Relation）を self として実行される仕組みは<ChapterLink n={4} />で説明します。
           </p>
           <Callout kind="warn">
             <p>
@@ -1973,10 +1966,9 @@ ActiveRecord::Scoping::ClassMethods#current_scope  activerecord-8.1.4.1/lib/acti
               <code># =&gt;</code> の後ろには、その式の戻り値（または <code>p</code> で表示される内容）を書きます。
             </li>
             <li>
-              Rails や Ruby のソースを引用するときは、見出しにファイル名と行番号を書き、バージョンを固定した GitHub へのリンクを付けます。引用中のコメントは原文のままです。途中の行を省略した箇所には{' '}
-              <code># ...（省略）</code> と書きます。
+              Rails や Ruby のソースを引用するときは、見出しにファイル名と行番号を書き、バージョン固定の GitHub リンクを付けます。引用中のコメントは原文のままで、省略した行には <code># ...（省略）</code> と書きます。
             </li>
-            <li>アプリ側のサンプルコードは説明に必要な部分だけを示します。</li>
+            <li>アプリ側のコードは必要な部分だけを示します。</li>
           </ul>
           <p>引用の例を示します。見出しのリンクから GitHub 上の該当行を開けます。</p>
           <Code
@@ -1991,7 +1983,7 @@ ActiveRecord::Scoping::ClassMethods#current_scope  activerecord-8.1.4.1/lib/acti
 `}
           />
           <p>
-            この4行は「メソッドの定義場所を調べる」の節で <code>Article.method(:has_many).source_location</code> が返した 1427 行目からの定義です。次のように読みます。
+            この4行は「メソッドの定義場所を調べる」で <code>Article.method(:has_many).source_location</code> が返した 1427 行目からの定義です。次のように読みます。
           </p>
           <ul>
             <li>
@@ -1999,7 +1991,7 @@ ActiveRecord::Scoping::ClassMethods#current_scope  activerecord-8.1.4.1/lib/acti
               のような「名前: 値」の形の引数をまとめて受け取る書き方、<code>&amp;extension</code> は has_many に付けたブロックを受け取る書き方です。
             </li>
             <li>
-              2行目：<code>self</code> は has_many を呼んだクラス（Article）です。<code>Builder::HasMany.build</code> の中で、<code>comments</code> などのメソッドが作られます。「メソッドの定義場所を調べる」の節で読んだ <code>define_readers</code> は、この build から呼ばれます。戻り値の <code>reflection</code>{' '}
+              2行目：<code>self</code> は has_many を呼んだクラス（Article）です。<code>Builder::HasMany.build</code> で <code>comments</code> などのメソッドが作られ、「メソッドの定義場所を調べる」の節で読んだ <code>define_readers</code> はこの build から呼ばれます。戻り値の <code>reflection</code>{' '}
               は、この関連の名前や設定を持つオブジェクトです。
             </li>
             <li>
@@ -2012,7 +2004,7 @@ ActiveRecord::Scoping::ClassMethods#current_scope  activerecord-8.1.4.1/lib/acti
             <LegendFigure />
           </Figure>
           <p>
-            図の多くは仕組みを説明するための模式図です。クラスの数やモジュールの並びを省略している場合は、図の説明文にその旨を書きます。
+            図の多くは模式図です。クラス数やモジュールの並びを省略した場合は、説明文に書きます。
           </p>
         </>
       ),
@@ -2026,7 +2018,7 @@ ActiveRecord::Scoping::ClassMethods#current_scope  activerecord-8.1.4.1/lib/acti
             HTTP の要求はメソッド・パス・ヘッダーからなり、応答はステータスコード・ヘッダー・本文からなります。GET はページなどを取り出す要求、POST はフォームの内容などを本文に入れて送る要求です。
           </li>
           <li>
-            rails new は、モデル・コントローラー・ビュー・ルーティング・マイグレーションなどを置く場所を決めたアプリケーションを作ります。Article モデルは articles テーブルに対応し、テーブルの1行が1つのインスタンスになります。
+            rails new は、モデル・コントローラー・ビュー・ルーティング・マイグレーションの置き場所が決まったアプリを作ります。Article モデルは articles テーブルに対応し、1行が1インスタンスです。
           </li>
           <li>
             GET /articles は、routes.rb の対応で ArticlesController#index に渡り、index が条件を作り、ビューが記事を表示するときに SQL が実行され、HTML の応答が返ります。この分担を MVC と呼びます。

@@ -339,13 +339,13 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            注文画面に「配送中」と表示するには、Rails アプリが配送業者のシステムに問い合わせます。ほかのサービスがプログラムからの問い合わせや依頼を受け付ける仕組みを<Term en="external API">外部 API</Term>と呼びます。決済サービスへの支払い依頼や、住所を緯度・経度に変換する地図サービスでも使われます。この章では HTTP で呼び出す外部 API を扱います。
+            注文画面に「配送中」と表示するには、Rails アプリが配送業者のシステムに問い合わせます。プログラムからの問い合わせや依頼を受け付ける仕組みを<Term en="external API">外部 API</Term>と呼び、決済や地図サービスでも使われます。この章では HTTP の外部 API を扱います。
           </p>
           <p>
-            配送業者のサーバーはネットワークの先にあるため、通信が遅れたり、相手のサービスが止まったりすることがあります。注文画面は、配送状況を取得できない場合にも何を表示するか決めておきます。この章の試験用 API では、配送番号42を指定した <code>GET /shipments?id=42</code> に、配送中を示す <code>{'{"status":"in_transit"}'}</code> が返ります。
+            配送業者のサーバーはネットワークの先にあり、通信の遅れや停止が起こります。注文画面は、配送状況を取得できない場合の表示も決めておきます。試験用 API では <code>GET /shipments?id=42</code> に、配送中を示す <code>{'{"status":"in_transit"}'}</code> が返ります。
           </p>
           <p>
-            この教材では、URL や認証ヘッダーを組み立て、応答のステータスと本文を読むクラスを<Term>API クライアント</Term>と呼びます。配送業者が JSON の項目名を変えたら、このクラスで読み方を直します。注文の持ち主かを確認する処理はコントローラーなどに置きます。配送状況が分からないときに「一時的に表示できません」と出すか、最後に取得した値を出すかは画面の要件で決めます。
+            URL や認証ヘッダーを組み立て、応答のステータスと本文を読むクラスを<Term>API クライアント</Term>と呼びます。配送業者が JSON の項目名を変えたらこのクラスで直し、注文の持ち主かの確認はコントローラーなどに置きます。配送状況が分からないときの表示は画面の要件で決めます。
           </p>
           <p>
             複数の配送業者を扱う場合は、業者ごとに異なる要求や応答を共通の形式に変換する <ChapterLink n={42}>Adapter（アダプター）</ChapterLink> を用意する方法があります。
@@ -381,10 +381,10 @@ const chapter: Chapter = {
             </div>
           </Figure>
           <p>
-            クラスの置き場所はプロジェクトでそろえます。通信だけを担当するクラスには <code>app/clients/</code> が一案です。業務手順をまとめるサービスには通信の設定を持たせず、クライアントを引数で受け取ると、成功と失敗のそれぞれをテストで再現できます。
+            通信だけのクラスは <code>app/clients/</code> が一案です。業務手順のサービスには通信設定を持たせず、クライアントを引数で受け取ると、成功と失敗をテストで再現できます。
           </p>
           <p>
-            依存する契約には URL と JSON の項目名のほかに、認証方式、失敗したときの応答、送ってよい要求の頻度が含まれます。相手から配送状況に新しい値が加わる場合、表示上の意味が分からなくても注文そのものを表示できるかを考えます。API のバージョンを変更するときは、アプリが利用している項目と実際に返る応答を先に照合します。
+            依存する契約には URL と JSON の項目名のほか、認証方式、失敗時の応答、送ってよい要求の頻度が含まれます。相手が項目を増やしても注文そのものを表示できるかを考え、API のバージョン変更時は利用中の項目と実際の応答を先に照合します。
           </p>
         </>
       ),
@@ -395,7 +395,7 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            実際の配送業者に対し、試験のたびに応答を遅らせたり、サーバーの異常を表す 500 を返してもらったりすることはできません。そこで遅延や失敗を返せる試験用の API を Docker のコンテナで動かし、別のコンテナにいるクライアントから要求を送ります。試験用の API は、Puma で動かす Rack アプリケーションです。Rack は Ruby の Web サーバーとアプリケーションの間の決まりで、<code>call(env)</code> が返す配列にステータス・ヘッダー・本文を入れます
+            実際の配送業者に試験のたびの遅延や 500 を頼むことはできません。そこで遅延や失敗を返す試験用 API を Docker で動かし、別コンテナのクライアントから要求を送ります。Puma で動かす Rack アプリで、Rack は Web サーバーとアプリの間の決まり、<code>call(env)</code> がステータス・ヘッダー・本文の配列を返します
             <Ref n={14} />。
           </p>
           <Code
@@ -437,7 +437,7 @@ docker run --rm --network rbdemo -v "$GEMS":/usr/local/bundle:ro -v "$PWD":/work
             <LabFigure />
           </Figure>
           <p>
-            偽の API は受け取った要求を <code>12:14:25.231 GET /slow?sec=5&amp;key=r1 key=- n=1 -&gt; 200</code> のように1行ずつ記録します。クライアントの側で見えた結果と、サーバーが実際に受け取った回数を並べると、送り直しが起きたかどうかが分かります。実験の Ruby は 4.0.9、標準ライブラリの net-http は 0.9.1、Faraday は 2.15.1 です。
+            偽の API は要求を <code>12:14:25.231 GET /slow?sec=5&amp;key=r1 key=- n=1 -&gt; 200</code> のように記録します。クライアントの結果とサーバーの受信回数を並べると送り直しが分かります。Ruby 4.0.9、net-http 0.9.1、Faraday 2.15.1 です。
           </p>
         </>
       ),
@@ -448,28 +448,22 @@ docker run --rm --network rbdemo -v "$GEMS":/usr/local/bundle:ro -v "$PWD":/work
       body: (
         <>
           <p>
-            Ruby の標準ライブラリの <code>Net::HTTP</code> は、HTTP の要求を送り応答を受け取るクラスです。<code>Net::HTTP.new(ホスト, ポート)</code> で接続の設定を作り、<code>Net::HTTP::Get</code> や <code>Net::HTTP::Post</code> の要求を <code>request</code> に渡すと、応答のステータスに対応したクラス（200 なら <code>Net::HTTPOK</code>、429 なら <code>Net::HTTPTooManyRequests</code>）のインスタンスが返ります
+            標準ライブラリの <code>Net::HTTP</code> は HTTP の要求を送り応答を受け取ります。<code>Net::HTTP.new(ホスト, ポート)</code> で接続を作り、<code>Net::HTTP::Get</code> などの要求を <code>request</code> に渡すと、ステータスに対応したクラス（200 なら <code>Net::HTTPOK</code>、429 なら <code>Net::HTTPTooManyRequests</code>）のインスタンスが返ります
             <Ref n={1} />。
           </p>
           <p>
-            何も設定しないと、<code>Net::HTTP</code> は接続・読み込み・書き込みをそれぞれ 60 秒まで待ち、失敗した GET などを1回だけ自動で送り直します。実際に <code>Net::HTTP.new("example.test")</code> の設定を表示すると <code>{'{open_timeout: 60, read_timeout: 60, write_timeout: 60, max_retries: 1}'}</code> でした（net-http 0.9.1 の <code>http.rb</code> の 1150〜1161 行目）
-            <Ref n={3} />。画面の要求の中で外部 API を呼ぶと、相手が止まっている間、利用者は最大で数分待たされることになります。
+            何も設定しないと <code>Net::HTTP</code> は接続・読み込み・書き込みをそれぞれ 60 秒まで待ち、失敗した GET などを1回自動で送り直します。<code>Net::HTTP.new("example.test")</code> の設定は <code>{'{open_timeout: 60, read_timeout: 60, write_timeout: 60, max_retries: 1}'}</code> でした（net-http 0.9.1 の <code>http.rb</code> 1150〜1161 行目）
+            <Ref n={3} />。画面の要求で外部 API を呼ぶと、相手が止まっている間、利用者は最大で数分待ちます。
           </p>
           <p>
-            次のクラスは配送状況の取得と配送の登録を受け持つクライアントです。接続先は Rails の設定から固定し、リクエストで受け取った値は配送番号としてクエリ文字列に符号化します。接続先のホストやスキームを利用者の入力から組み立てないようにすると、アプリケーションが意図しないネットワークへ要求する経路を減らせます。
+            次のクラスは配送状況の取得と登録を受け持ちます。接続先は設定から固定し、受け取った値は配送番号としてクエリ文字列に符号化します。接続先を利用者の入力から組み立てないことで、意図しないネットワークへの要求を減らせます。
           </p>
           <Code
             lang="ruby"
-            title="app/clients/shipping_client.rb"
+            title="app/clients/shipping_client.rb（require と一部コメントを省略）"
             code={`
-require "json"
-require "net/http"
-require "time"
-require "uri"
-
 class ShippingClient
   class Error < StandardError; end
-  # 時間をおいて送り直せば成功する見込みがある失敗
   class Retryable < Error; end
   class Unavailable < Retryable; end
   class RateLimited < Retryable
@@ -479,7 +473,6 @@ class ShippingClient
       @retry_after = retry_after
     end
   end
-  # 送り直しても結果が変わらない失敗
   class Permanent < Error; end
   class AuthenticationFailed < Permanent; end
   class NotFound < Permanent; end
@@ -487,9 +480,7 @@ class ShippingClient
 
   def initialize(endpoint:, token:, open_timeout: 2, read_timeout: 3, write_timeout: 3, allow_http: false)
     @endpoint = URI.parse(endpoint)
-    unless (@endpoint.scheme == "https" || allow_http) && @endpoint.host && @endpoint.userinfo.nil?
-      raise ArgumentError, "HTTPS endpoint required"
-    end
+    raise ArgumentError, "HTTPS endpoint required" unless (@endpoint.scheme == "https" || allow_http) && @endpoint.host && @endpoint.userinfo.nil?
     @token = token
     @timeouts = { open_timeout:, read_timeout:, write_timeout: }
   end
@@ -527,16 +518,16 @@ class ShippingClient
       classify(response)
     end
   rescue Net::OpenTimeout, Errno::ECONNREFUSED, SocketError => e
-    raise Unavailable, "connection failed (#{e.class})" # 要求は相手に届いていない
+    raise Unavailable, "connection failed (#{e.class})"
   rescue Net::ReadTimeout, Net::WriteTimeout, Errno::ECONNRESET, EOFError => e
-    raise Unavailable, "no response (#{e.class})"        # 相手が処理したかは分からない
+    raise Unavailable, "no response (#{e.class})"
   end
 
   def http
     h = Net::HTTP.new(@endpoint.host, @endpoint.port)
     h.use_ssl = @endpoint.scheme == "https"
     @timeouts.each { |k, v| h.public_send("#{k}=", v) }
-    h.max_retries = 0 # 送り直す判断は呼び出し側で行う
+    h.max_retries = 0
     h
   end
 
@@ -571,16 +562,16 @@ end
 `}
           />
           <p>
-            このクラスでは、通信の各段階で待つ時間の上限を既定の 60 秒より短くします。<code>max_retries = 0</code> は、<code>Net::HTTP</code> 自体の自動での送り直しを止める設定です。送り直す条件と回数を呼び出し側で決めるためです。
+            このクラスでは通信の各段階の待ち時間を既定の 60 秒より短くし、<code>max_retries = 0</code> で <code>Net::HTTP</code> の自動送り直しを止めます。送り直す条件と回数は呼び出し側で決めるためです。
           </p>
           <p>
-            少し待てば直る可能性がある失敗は <code>Retryable</code> に分類します。認証情報の修正が必要な失敗などは <code>Permanent</code> です。呼び出し側は <code>rescue ShippingClient::Retryable</code> で一時的な失敗だけを処理できます。要求ごとに <code>ActiveSupport::Notifications</code> で通知を出すため、通信にかかった時間や結果はクライアントの外で記録できます。
+            少し待てば直る可能性がある失敗は <code>Retryable</code>、認証情報の修正が必要な失敗などは <code>Permanent</code> です。呼び出し側は <code>rescue ShippingClient::Retryable</code> で一時的な失敗だけを処理できます。<code>ActiveSupport::Notifications</code> の通知で通信時間や結果を外で記録できます。
           </p>
           <p>
-            <code>allow_http</code> はこの章の偽の API（HTTP）に接続するためだけの引数です。本番の設定で渡さなければ、<code>http://</code> の URL は <code>ArgumentError: HTTPS endpoint required</code> になりました。HTTPS の証明書の検証は <code>Net::HTTP</code> の既定で有効です。クライアントはリダイレクトに従わず、2xx 以外は失敗に分類します。
+            <code>allow_http</code> は偽の API（HTTP）に接続するためだけの引数で、本番で渡さなければ <code>http://</code> の URL は <code>ArgumentError: HTTPS endpoint required</code> になります。HTTPS の証明書検証は <code>Net::HTTP</code> の既定で有効で、リダイレクトには従わず 2xx 以外は失敗に分類します。
           </p>
           <p>
-            要求ごとに <code>Net::HTTP</code> の接続を作ると、通信のたびに TCP と TLS の接続を確立する費用がかかります。繰り返し同じ接続先を呼ぶ場合は接続を再利用するクライアントも候補です。その場合は、タイムアウト後の接続の扱いと、複数のスレッドが同時に使えるかを確認します。
+            要求ごとに接続を作ると TCP と TLS の確立費用がかかります。同じ接続先を繰り返すなら接続再利用も候補で、タイムアウト後の接続の扱いと複数スレッドでの利用を確認します。
           </p>
         </>
       ),
@@ -594,16 +585,14 @@ end
             HTTP で配送状況を取得するときは、まず名前解決でホスト名に対応する IP アドレスを調べます。相手に接続して要求を送り、応答を読みます。一定の時間が過ぎたら待つのをやめる設定をタイムアウトと呼びます。
           </p>
           <p>
-            <code>Net::HTTP</code> では、接続を開くまでが <code>open_timeout</code>、1回の書き込みが <code>write_timeout</code>、1回の読み込みが <code>read_timeout</code> の対象です。<Ref n={1} /> 次の実験では、返事をしない接続先や、接続してもデータを読まないサーバーを使います。どの段階で止まったかを例外の名前で確かめます。
+            <code>Net::HTTP</code> では接続を開くまでが <code>open_timeout</code>、1回の書き込みが <code>write_timeout</code>、1回の読み込みが <code>read_timeout</code> の対象です<Ref n={1} />。返事をしない接続先やデータを読まないサーバーを使い、どの段階で止まったかを例外名で確かめます。
           </p>
           <Code
             lang="ruby"
             title="exp_timeouts.rb（抜粋）"
             code={`
 def http(host: "ag-101-fake", port: 9292, **opts)
-  h = Net::HTTP.new(host, port)
-  opts.each { |k, v| h.public_send("#{k}=", v) }
-  h
+  Net::HTTP.new(host, port).tap { |h| opts.each { |k, v| h.public_send("#{k}=", v) } }
 end
 
 http(read_timeout: 1, max_retries: 0).get("/slow?sec=5&key=r0")
@@ -633,14 +622,14 @@ write_timeout 1、読まない相手に 20MB       1.09 秒  Net::WriteTimeout
             <PhaseFigure />
           </Figure>
           <p>
-            この実験で閉じたポートに接続したときは、接続拒否を示す <code>Errno::ECONNREFUSED</code> が 0.00 秒で発生しました。応答のない IP アドレスでは、指定した <code>open_timeout</code> の 2 秒後に <code>Net::OpenTimeout</code> になりました。この値の既定値は 60 秒です。
+            閉じたポートでは <code>Errno::ECONNREFUSED</code> が 0.00 秒で発生し、応答のない IP では指定した <code>open_timeout</code> の 2 秒後に <code>Net::OpenTimeout</code> になりました。既定値は 60 秒です。
           </p>
           <p>
-            書き込みの実験では、接続を受け付けてもデータを読まないポート 9393 に 20MB を送りました。送信待ちのデータを置くバッファーがいっぱいになると、その先を書き込めなくなります。約 1 秒後に <code>Net::WriteTimeout</code> が発生しました。
+            接続を受け付けてもデータを読まないポート 9393 に 20MB を送ると、送信バッファーがいっぱいになり、約 1 秒後に <code>Net::WriteTimeout</code> が発生しました。
           </p>
           <h3>read_timeout は応答全体の上限ではない</h3>
           <p>
-            <code>/trickle</code> は 0.5 秒ごとに1文字を返します。<code>read_timeout</code> を 1 秒にしても、各読み込みで次の文字を 1 秒以内に受け取るため、時間切れになりませんでした。10文字すべてが届くまでには 5.01 秒かかりました。要求を送り直さない場合でも、<code>read_timeout</code> だけで応答全体の時間は制限できません。
+            <code>/trickle</code> は 0.5 秒ごとに1文字を返すため、<code>read_timeout</code> が 1 秒でも各読み込みは間に合い、10文字そろうまで 5.01 秒かかりました。要求を送り直さなくても、<code>read_timeout</code> だけでは応答全体を制限できません。
           </p>
           <h3>Net::HTTP は GET を自動で送り直す</h3>
           <p>
@@ -659,11 +648,12 @@ write_timeout 1、読まない相手に 20MB       1.09 秒  Net::WriteTimeout
             <AutoRetryFigure />
           </Figure>
           <p>
-            net-http 0.9.1 の <code>transport_request</code> は、<code>Net::ReadTimeout</code>・<code>EOFError</code>・<code>Errno::ECONNRESET</code> などが起きると、条件に合う要求を送り直します。送り直した回数が <code>max_retries</code> より少なく、メソッドが GET・HEAD・PUT・DELETE・OPTIONS・TRACE のいずれかなら、接続を閉じてもう一度送ります（<code>http.rb</code> の 2433〜2475 行目）。<Ref n={3} />
-            RFC 9110 では、同じ要求を繰り返したときに、要求した操作がサーバーに与える効果が1回の場合と同じであることを冪等と呼びます。<Ref n={2} /> <code>Net::HTTP</code> は POST を自動で送り直しません。
+            net-http 0.9.1 の <code>transport_request</code> は <code>Net::ReadTimeout</code>・<code>EOFError</code>・<code>Errno::ECONNRESET</code> などで、送り直し回数が <code>max_retries</code> 未満かつ GET・HEAD・PUT・DELETE・OPTIONS・TRACE なら接続を閉じて再送します（<code>http.rb</code> の 2433〜2475 行目）
+            <Ref n={3} />。RFC 9110 では、繰り返しても効果が1回と同じ操作を冪等と呼びます
+            <Ref n={2} />。<code>Net::HTTP</code> は POST を自動で送り直しません。
           </p>
           <p>
-            呼び出し側が初回を含めて3回試し、各試行で <code>Net::HTTP</code> が1回ずつ自動で送り直すと、要求は合計で最大6回届きます。毎回、応答が一度も届かず読み込みが時間切れになれば、読み込みだけで <code>read_timeout</code> の6倍の時間がかかります。この章では <code>max_retries = 0</code> にして、送り直しの回数と待ち時間を呼び出し側で決めます。Faraday の Net::HTTP アダプターも、この値を 0 に設定しています
+            呼び出し側が3回試し、各試行で <code>Net::HTTP</code> が1回自動送り直しすると、要求は最大6回届きます。毎回読み込みが時間切れなら <code>read_timeout</code> の6倍かかります。この章では <code>max_retries = 0</code> にし、Faraday の Net::HTTP アダプターも 0 です
             <Ref n={7} />。
           </p>
         </>
@@ -675,7 +665,7 @@ write_timeout 1、読まない相手に 20MB       1.09 秒  Net::WriteTimeout
       body: (
         <>
           <p>
-            外部 API の失敗には、HTTP のステータスがある失敗と、ない失敗があります。接続できなかった場合や応答が届かなかった場合はステータスがありません。応答が届いた場合は、コードやヘッダーで失敗の意味を調べられます。前の節のクライアントで、偽の API が返す各種の応答を分類しました。
+            外部 API の失敗には HTTP ステータスがあるものとないものがあります。接続・応答なしはステータスがなく、応答が届けばコードやヘッダーで意味を調べられます。前節のクライアントで偽の API の各種応答を分類しました。
           </p>
           <Code
             lang="text"
@@ -715,19 +705,19 @@ write_timeout 1、読まない相手に 20MB       1.09 秒  Net::WriteTimeout
             </div>
           </Figure>
           <p>
-            接続できなかった場合、HTTP の要求は相手に届いていません。読み込みが時間切れになった場合は、相手が要求を受け取り、処理まで終えている可能性があります。たとえば配送の登録を送った直後に読み込みが時間切れになると、もう一度送ったときに配送が2件登録されることがあります。クライアントの例外のメッセージには、接続の失敗と読み込みの失敗をログで見分けられるよう、元の例外のクラス名を残します。
+            接続できなかった場合、HTTP の要求は相手に届いていません。読み込みが時間切れなら相手が処理を終えている可能性があり、配送登録の直後なら再送で2件登録されることがあります。例外メッセージには元の例外クラス名を残し、ログで見分けられるようにします。
           </p>
           <h3>429 と Retry-After</h3>
           <p>
-            429 Too Many Requests は、クライアントが一定時間に送った要求が多すぎることを表すステータスで、相手は <code>Retry-After</code> ヘッダーで次に送ってよいまでの時間を示せます
-            <Ref n={4} />。<code>Retry-After</code> の値は秒数（<code>120</code>）か HTTP の日付（<code>Fri, 27 Nov 2026 12:00:30 GMT</code>）のどちらかです
-            <Ref n={2} />。クライアントの <code>parse_retry_after</code> は両方を秒数に直し、読めない値は nil にしています。値が大きすぎる場合に従うかどうかは呼び出し側が決めます。画面の要求の中で 120 秒待つことはできないので、その場合は待たずに失敗として扱い、ジョブなら指定の時間の後に再実行を予約します。
+            429 Too Many Requests は一定時間の要求が多すぎることを表し、<code>Retry-After</code> で次に送ってよいまでの時間を示せます
+            <Ref n={4} />。値は秒数（<code>120</code>）か HTTP の日付（<code>Fri, 27 Nov 2026 12:00:30 GMT</code>）のどちらかで
+            <Ref n={2} />、クライアントの <code>parse_retry_after</code> は両方を秒数に直し、読めない値は nil にします。値が大きすぎるとき従うかは呼び出し側が決め、画面で 120 秒待てないなら失敗として扱い、ジョブなら後で再実行します。
           </p>
           <p>
-            自社の画面への利用者の認証と、配送業者 API へのアプリの認証は分かれています。外部 API が <code>401</code> を返したからといって、画面の利用者にログインし直してもらっても API キーの失効は直りません。また、偽の API が保守中の HTML を 200 で返した例のように、ステータスが成功でも中身が期待と違うことがあります。<code>Content-Type</code> を確かめずに <code>JSON.parse</code> すると、<code>JSON::ParserError</code> が呼び出し側まで届き、通信の失敗と区別できなくなります。
+            自社の画面の認証と配送業者 API の認証は別です。外部 API の <code>401</code> で利用者に再ログインを求めても API キーの失効は直りません。保守中の HTML を 200 で返す例のように成功でも中身が違うことがあり、<code>Content-Type</code> を確かめずに <code>JSON.parse</code> すると <code>JSON::ParserError</code> が呼び出し側まで届き、通信の失敗と区別できなくなります。
           </p>
           <p>
-            証明書の検証に失敗したときは、接続先や証明書の状態を調べます。その例外を一時的な失敗と見なして送り直しても、証明書の期限や信頼設定の問題は解決しません。回復方法が異なる失敗を同じエラー名にまとめると、ジョブが繰り返し送ったり、対処を要する失敗に気付きにくくなったりします。分類を増やす場合は、利用者への表示、再試行、運用への連絡のどれを変えるかを基準にします。
+            証明書の検証失敗は接続先や証明書の状態を調べます。一時的な失敗として送り直しても期限や信頼設定は直りません。回復方法が違う失敗を同じ名前にまとめると、ジョブの繰り返しや対処漏れにつながるため、分類を増やすときは表示・再試行・運用連絡のどれを変えるかで決めます。
           </p>
         </>
       ),
@@ -738,10 +728,10 @@ write_timeout 1、読まない相手に 20MB       1.09 秒  Net::WriteTimeout
       body: (
         <>
           <p>
-            一時的な失敗なら、時間をおいて送り直すと成功することがあります。多くのアプリが同時に失敗してすぐ送り直すと、相手への要求が集中します。そこで失敗が続くほど、次の試行までの待ち時間を長くします。たとえば基準の待ち時間を 0.5 秒、1 秒、2 秒と増やす方法を指数バックオフ（exponential backoff）と呼びます。各アプリが送る時刻をずらすためにランダムなばらつきを加えます。このばらつきがジッターです。
+            一時的な失敗は時間をおくと成功することがあります。同時に失敗したアプリがすぐ送り直すと要求が集中するため、失敗が続くほど待ち時間を長くします。0.5 秒、1 秒、2 秒と倍にする方法を指数バックオフ（exponential backoff）と呼び、時刻をずらすランダムなばらつきがジッターです。
           </p>
           <p>
-            次のコードでは <code>attempts</code> が最初の試行を含む回数、<code>max_wait</code> が1回の待ち時間の上限です。<code>deadline</code> は次の試行を始めてもよい期限を決めます。すでに始まった通信はこの期限では打ち切りません。
+            次のコードでは <code>attempts</code> が最初の試行を含む回数、<code>max_wait</code> が1回の待ち時間の上限、<code>deadline</code> が次の試行を始めてよい期限です。始まった通信はこの期限では打ち切りません。
           </p>
           <Code
             lang="ruby"
@@ -774,19 +764,17 @@ end
           </p>
           <Code
             lang="text"
-            title="exp_retry.rb の実行結果"
+            title="exp_retry.rb の実行結果（一部省略）"
             code={`
 == 503 が2回続く /flaky
- 0.02 秒  1 回目: Unavailable HTTP 503 → 0.38 秒待つ
- 0.40 秒  2 回目: Unavailable HTTP 503 → 0.79 秒待つ
+ 0.02 秒  1 回目 → 0.38 秒待つ
+ 0.40 秒  2 回目 → 0.79 秒待つ
  1.20 秒  結果 200
 == 429（Retry-After: 2）が2回続く /limited
- 1.20 秒  1 回目: RateLimited HTTP 429 → 2 秒待つ
- 3.21 秒  2 回目: RateLimited HTTP 429 → 2 秒待つ
+ 1.20 秒  1 回目 → 2 秒待つ
+ 3.21 秒  2 回目 → 2 秒待つ
  5.21 秒  結果 200
 == 500 が続く /error（3回であきらめる）
- 5.21 秒  1 回目: Unavailable HTTP 500 → 0.26 秒待つ
- 5.47 秒  2 回目: Unavailable HTTP 500 → 0.59 秒待つ
  6.06 秒  ShippingClient::Unavailable: HTTP 500
 == Retry-After が上限を超える場合（max_wait: 1）
  6.06 秒  ShippingClient::RateLimited: HTTP 429（待たずに失敗）
@@ -796,27 +784,21 @@ end
             <RetryTimelineFigure />
           </Figure>
           <p>
-            /flaky では待ち時間が 0.38 秒、0.79 秒と延び、3回目に成功しました。/limited では計算した待ち時間を使わず、<code>Retry-After</code> の 2 秒ずつ待っています。/error では3回目も 500 だったので、それ以上は待たずに例外を上げました。<code>max_wait: 1</code> の場合、<code>Retry-After: 2</code> は上限を超えるので1回目で諦めています。画面の要求の中で再試行するなら、利用者を待たせてよい時間から <code>deadline</code> を決めます。
+            /flaky は待ち時間が 0.38 秒、0.79 秒と延びて3回目に成功し、/limited は <code>Retry-After</code> の 2 秒ずつ待ちました。/error は3回目も 500 なので諦め、<code>max_wait: 1</code> では <code>Retry-After: 2</code> が上限を超えるため1回目で諦めています。画面で再試行するなら、利用者を待たせてよい時間から <code>deadline</code> を決めます。
           </p>
           <h3>POST を送り直すと二重に登録される</h3>
           <p>
-            配送の登録（POST）では、応答が返る前に読み込みのタイムアウトになっても、相手は登録を終えているかもしれません。偽の API の <code>POST /shipments?delay=2</code> は配送を登録してから 2 秒待って応答します。<code>read_timeout</code> を 1 秒にしたクライアントで、<code>with_retries</code> を使って登録しました。
+            POST では応答前に読み込みが時間切れになっても相手は登録を終えているかもしれません。偽の API の <code>POST /shipments?delay=2</code> は登録後に2秒待って応答します。<code>read_timeout</code> 1 秒のクライアントで <code>with_retries</code> を使って登録しました。
           </p>
           <Code
             lang="text"
-            title="exp_idem.rb の実行結果（ログの行を一部省略）"
+            title="exp_idem.rb の実行結果（一部省略）"
             code={`
 == 冪等性キーなしで再試行
-12:17:01.327 shipping_api method=POST path=/shipments status=- duration_ms=1003.5 error=Net::ReadTimeout
-12:17:01.327 retry attempt=1 error=ShippingClient::Unavailable wait=2.12
-12:17:04.445 shipping_api method=POST path=/shipments status=- duration_ms=1002.4 error=Net::ReadTimeout
-12:17:04.445 retry attempt=2 error=ShippingClient::Unavailable wait=4.21
-12:17:09.661 shipping_api method=POST path=/shipments status=- duration_ms=1002.2 error=Net::ReadTimeout
+  3回とも ReadTimeout（各 1,002〜1,003 ms）
 結果: ShippingClient::Unavailable: no response (Net::ReadTimeout) / 登録された配送: 3 件
 == 同じ冪等性キーで再試行
-12:17:13.168 shipping_api method=POST path=/shipments status=- duration_ms=1002.1 error=Net::ReadTimeout
-12:17:13.168 retry attempt=1 error=ShippingClient::Unavailable wait=1.42
-12:17:14.591 shipping_api method=POST path=/shipments status=201 duration_ms=1.8 upstream_request_id=c85f27fd
+  1回目 ReadTimeout → 2回目 201（duration_ms=1.8）
 結果: ["201", "true", {"id" => 8, "order_id" => 8}] / 登録された配送: 1 件
 `}
           />
@@ -824,14 +806,14 @@ end
             <IdempotencyFigure />
           </Figure>
           <p>
-            冪等性キーがない場合、クライアントは3回とも応答を受け取れませんでした。相手には配送が3件登録されました。同じキーを付けた場合は、2回目の要求で相手が保存済みの結果を返し、登録は1件でした。
+            冪等性キーがない場合、クライアントは3回とも応答を受け取れず、配送が3件登録されました。同じキーでは2回目に保存済みの結果が返り、登録は1件でした。
           </p>
           <p>
-            <Term en="idempotency key">冪等性キー</Term>は、同じ操作の再試行だと相手に伝えるための値です。この例では <code>order-7-shipment</code> のように注文番号と操作の種類を使います。最初の試行の前に UUID を生成して保存する方法もあります。送り直すときは同じキーを使います。相手が受け付けるヘッダー名と動作は API の仕様で確かめます。IETF には <code>Idempotency-Key</code> の仕様案があります
+            <Term en="idempotency key">冪等性キー</Term>は同じ操作の再試行だと相手に伝える値です。この例では <code>order-7-shipment</code> のように注文番号と操作の種類を使い、送り直すときは同じキーを使います。最初の試行前に UUID を生成して保存する方法もあり、ヘッダー名と動作は API 仕様で確かめます。IETF には <code>Idempotency-Key</code> の仕様案があります
             <Ref n={13} />。
           </p>
           <p>
-            API が冪等性キーに対応していない場合は、相手側で操作の結果を検索できるかを確認します。たとえば注文番号で配送を検索できるなら、送り直す前に登録済みかを調べられます。どちらもできない場合は、POST を自動では送り直さず、結果が分からない状態として記録し、運用で照合します。冪等性キーを受け取る側（自社の API）の設計は <ChapterLink n={52} />、待ち時間を延ばしながら再試行する仕組みは <ChapterLink n={54} />で詳しく扱います。
+            API が冪等性キーに対応しない場合は、注文番号で配送を検索できるかなど、相手側で結果を検索できるかを確認します。どちらもできなければ POST を自動で送り直さず、結果不明として記録し運用で照合します。受け取る側の設計は <ChapterLink n={52} />、待ち時間を延ばす再試行は <ChapterLink n={54} />で扱います。
           </p>
         </>
       ),
@@ -842,8 +824,8 @@ end
       body: (
         <>
           <p>
-            いくつかの API を呼び出す場合、応答の JSON を読み取る処理や再試行の設定を共通にできると、それぞれに同じコードを書かずに済みます。Faraday はこうした処理を組み合わせられる HTTP クライアントのライブラリです。実際の通信は <code>Net::HTTP</code> などを呼ぶアダプターが担当します。通信の前後で動く共通の部品を<Term en="middleware">ミドルウェア</Term>と呼びます
-            <Ref n={5} />。再試行は faraday-retry、JSON の変換や例外への変換は Faraday 本体のミドルウェアで書けます。Gemfile に <code>faraday</code> と <code>faraday-retry</code> を加えて使います。
+            複数の API を呼ぶとき、JSON の読み取りや再試行の設定を共通にできると、同じコードを書かずに済みます。Faraday は処理を組み合わせられる HTTP クライアントで、実際の通信は <code>Net::HTTP</code> などのアダプターが担当します。通信の前後で動く共通部品を<Term en="middleware">ミドルウェア</Term>と呼びます
+            <Ref n={5} />。再試行は faraday-retry、JSON 変換や例外変換は Faraday 本体のミドルウェアで書け、Gemfile に <code>faraday</code> と <code>faraday-retry</code> を加えます。
           </p>
           <Code
             lang="ruby"
@@ -854,42 +836,37 @@ conn = Faraday.new(url: "http://ag-101-fake:9292",
   f.response :raise_error # 再試行を終えた後の応答を例外にする（retry より先に書く）
   f.request :retry, max: 3, interval: 0.5, backoff_factor: 2, interval_randomness: 0.5,
                     max_interval: 5, retry_statuses: [429, 503],
-                    retry_block: ->(env:, options:, retry_count:, exception:, will_retry_in:) {
-                      Rails.logger.info("retry #{env.url.request_uri} #{env.status || exception.class} in #{will_retry_in}")
-                    }
+                    retry_block: ->(env:, will_retry_in:, **) { Rails.logger.info("retry #{env.url.request_uri} in #{will_retry_in}") }
 end
 conn.get("/limited", key: "faraday2")
 `}
           />
           <Code
             lang="text"
-            title="実行結果（左の秒数は、最初の要求を送ってからの経過時間）"
+            title="実行結果（一部省略。左の秒数は最初の要求からの経過時間）"
             code={`
- 0.01 秒  GET /limited?key=faraday2 が 429 → 2.0 秒後に再試行（1 回目）
- 2.01 秒  GET /limited?key=faraday2 が 429 → 2.0 秒後に再試行（2 回目）
+ 0.01 秒  /limited 429 → 2.0 秒後に再試行（1 回目）
+ 2.01 秒  /limited 429 → 2.0 秒後に再試行（2 回目）
  4.01 秒  結果 200
- 4.02 秒  GET /flaky?key=faraday2 が 503 → 0.51 秒後に再試行（1 回目）
- 4.53 秒  GET /flaky?key=faraday2 が 503 → 1.04 秒後に再試行（2 回目）
+ 4.02 秒  /flaky 503 → 0.51 秒後に再試行（1 回目）
+ 4.53 秒  /flaky 503 → 1.04 秒後に再試行（2 回目）
  5.57 秒  結果 200
- 8.59 秒  GET /slow?key=faraday2&sec=5 が Faraday::TimeoutError → 0.67 秒後に再試行（1 回目）
-12.26 秒  GET /slow?key=faraday2&sec=5 が Faraday::TimeoutError → 1.21 秒後に再試行（2 回目）
-16.47 秒  GET /slow?key=faraday2&sec=5 が Faraday::TimeoutError → 2.08 秒後に再試行（3 回目）
-21.56 秒  Faraday::TimeoutError
-24.56 秒  POST: Faraday::TimeoutError（POST は再試行しない）
-24.56 秒  Faraday::ServerError: 500
+ 8.59 秒  /slow TimeoutError → 0.67 秒後に再試行（1 回目）
+21.56 秒  Faraday::TimeoutError（計 4 回）
+24.56 秒  POST は再試行せず TimeoutError、500 は Faraday::ServerError
 `}
           />
           <p>
-            faraday-retry は 429 の <code>Retry-After</code> を読み、計算した待ち時間（0.5 秒、1 秒…）より長ければそちらを使いました。<code>retry_statuses</code> に入れていない 500 は送り直さず、<code>raise_error</code> が <code>Faraday::ServerError</code> にしています。既定で送り直すメソッドは GET・HEAD・PUT・DELETE・OPTIONS で、POST は送り直しませんでした
+            faraday-retry は 429 の <code>Retry-After</code> を読み、計算した待ち時間より長ければそちらを使いました。<code>retry_statuses</code> にない 500 は送り直さず、<code>raise_error</code> が <code>Faraday::ServerError</code> にします。既定で送り直すのは GET・HEAD・PUT・DELETE・OPTIONS で、POST は送り直しませんでした
             <Ref n={6} />。
           </p>
           <p>
-            <code>/slow</code> の行は、通算 5.57 秒の時点で試行が始まり、21.56 秒の時点で例外になったことを示します。差は約 16 秒です。1回の読み込みは 3 秒で時間切れになります。今回は初回と再試行を合わせて4回の読み込みがあり、再試行の間にも待ち時間が入るため、利用者は15秒以上待つことになります。
+            <code>/slow</code> は 5.57 秒に始まり 21.56 秒で例外になり、差は約 16 秒です。1回の読み込みは 3 秒で時間切れになり、4回の読み込みと待ち時間で利用者は15秒以上待ちます。
           </p>
           <p>
-            相手に接続できない場合は結果が変わります。同じ設定の Faraday で、応答しない IP アドレスに GET を送ると、2.00 秒で <code>Faraday::ConnectionFailed</code> が上がり、再試行しませんでした。faraday-net_http は <code>Net::OpenTimeout</code> を <code>Faraday::ConnectionFailed</code> に変えます（<code>net_http.rb</code> の 44 行目と 81〜84 行目）
-            <Ref n={7} />。faraday-retry が既定で再試行する例外（<code>middleware.rb</code> の 22 行目の <code>DEFAULT_EXCEPTIONS</code>）には、このクラスが入っていません
-            <Ref n={16} />。<code>exceptions:</code> に <code>Faraday::ConnectionFailed</code> を足すと、4回試して 11.98 秒かかりました。
+            応答しない IP への GET は 2.00 秒で <code>Faraday::ConnectionFailed</code> になり、再試行しませんでした。faraday-net_http は <code>Net::OpenTimeout</code> を <code>Faraday::ConnectionFailed</code> に変えます（<code>net_http.rb</code> の 44 行目と 81〜84 行目）
+            <Ref n={7} />。faraday-retry が既定で再試行する例外（<code>middleware.rb</code> の 22 行目）にこのクラスは入っておらず
+            <Ref n={16} />、<code>exceptions:</code> に足すと4回試して 11.98 秒かかりました。
           </p>
           <Code
             lang="text"
@@ -901,7 +878,7 @@ GET /slow（read_timeout 3、max 3）           16.16 秒  Faraday::TimeoutError
 `}
           />
           <p>
-            図 {figureNumber(101, 8)} で、読み込みのタイムアウトを 3 秒、再試行を 3 回にしたまま、接続の失敗も再試行する設定を切り替えてください。相手が要求を受け取ってから応答しない場合は、相手に同じ要求が繰り返し届きます。接続できなかった場合、要求の数は0のままです。
+            図 {figureNumber(101, 8)} で、read_timeout 3 秒・再試行3回のまま接続失敗も再試行する設定を切り替えてください。相手が要求を受け取って応答しない場合は同じ要求が繰り返し届き、接続できなかった場合は要求の数が0のままです。
           </p>
           <WorstTimeModel />
           <Callout kind="warn" title="ミドルウェアを書く順序">
@@ -911,7 +888,7 @@ GET /slow（read_timeout 3、max 3）           16.16 秒  Faraday::TimeoutError
             </p>
           </Callout>
           <p>
-            <code>Net::HTTP</code> と Faraday のどちらを使うかは、必要な機能と依存の量で決めます。呼ぶ API が1つで、この章のクライアントのように分類と再試行を自分で書けるなら、標準ライブラリだけで足ります。複数の API を呼び、JSON の変換、再試行、ログ、計測を共通にしたい場合は、Faraday のミドルウェアで設定をそろえられます。どちらでも、タイムアウトを短くし、再試行を1か所に決める点は同じです。
+            <code>Net::HTTP</code> と Faraday は必要な機能と依存の量で選びます。API が1つで分類と再試行を自分で書けるなら標準ライブラリで足り、複数 API の JSON 変換・再試行・ログ・計測を共通にしたいなら Faraday のミドルウェアが向きます。どちらもタイムアウトを短くし、再試行を1か所に決めます。
           </p>
         </>
       ),
@@ -922,7 +899,7 @@ GET /slow（read_timeout 3、max 3）           16.16 秒  Faraday::TimeoutError
       body: (
         <>
           <p>
-            画面の要求の中で外部 API を呼ぶと、相手の応答を待つ間、その要求を処理している Puma のスレッドが待ち続けます。スレッドの数には上限があるので、相手が遅くなると、外部 API と関係のない画面の要求までスレッドの空きを待つようになります（Puma のスレッドの仕組みは <ChapterLink n={23} section="thread" />）。配送状況のように少し古くてもよい値は、ジョブで定期的に取得して自社のデータベースに保存し、画面はその値と最終取得時刻を表示する方法があります。
+            画面の要求で外部 API を呼ぶと、応答を待つ間 Puma のスレッドが待ち続け、遅くなると無関係な画面の要求まで待ちます（<ChapterLink n={23} section="thread" />）。配送状況のように少し古くてもよい値は、ジョブで定期的に取得して DB に保存し、画面は値と最終取得時刻を表示する方法があります。
           </p>
           <Code
             lang="ruby"
@@ -932,7 +909,7 @@ class SyncShipmentStatusJob < ApplicationJob
   retry_on ShippingClient::Unavailable, wait: :polynomially_longer, attempts: 5
   rescue_from ShippingClient::RateLimited do |error|
     raise error if executions >= 5
-    retry_job wait: (error.retry_after || 60).seconds   # 相手が指定した待ち時間を使う
+    retry_job wait: (error.retry_after || 60).seconds
   end
   discard_on ShippingClient::NotFound
 
@@ -944,9 +921,9 @@ end
 `}
           />
           <p>
-            <code>retry_on</code> は指定した例外が起きたとき、待ち時間を決めてジョブを登録し直します。<code>:polynomially_longer</code> の待ち時間は「実行回数の4乗 + 2 秒」に、設定したばらつき（jitter）を加えた値です（Active Job 8.1.4.1 の <code>exceptions.rb</code> の 171〜190 行目）
-            <Ref n={9} />。<code>discard_on</code> は指定した例外のときにジョブを捨てます
-            <Ref n={8} />。Active Job のテスト用のアダプターで、偽の API に対して実行しました。
+            <code>retry_on</code> は指定した例外で待ち時間を決めてジョブを登録し直し、<code>:polynomially_longer</code> は「実行回数の4乗 + 2 秒」にばらつき（jitter）を加えた値です（Active Job 8.1.4.1 の <code>exceptions.rb</code> の 171〜190 行目）
+            <Ref n={9} />。<code>discard_on</code> は指定した例外でジョブを捨てます
+            <Ref n={8} />。
           </p>
           <Code
             lang="text"
@@ -965,13 +942,13 @@ end
 `}
           />
           <p>
-            3 秒、18 秒、83 秒、258 秒と待ち時間が延び、5 回目の失敗で例外がジョブの外へ上がりました。この実験は Rails アプリの外で Active Job だけを読み込んだので、ばらつきは 0 でした。Rails の新しいアプリの既定の設定では <code>config.active_job.retry_jitter</code> が 0.15 になり、待ち時間に最大 15% のばらつきが加わります。
+            3 秒、18 秒、83 秒、258 秒と延び、5 回目の失敗で例外がジョブの外へ上がりました。Rails アプリの外で Active Job だけを読み込んだためばらつきは 0 で、新しい Rails アプリの既定 <code>config.active_job.retry_jitter</code> は 0.15（最大 15%）です。
           </p>
           <p>
-            ジョブの外へ上がった例外をどう扱うかは、キューのバックエンドで決まります。Sidekiq は、ジョブから上がった例外を自分の仕組みでも再試行します（<ChapterLink n={18} section="retry" />）。<code>retry_on</code> の5回と Sidekiq の再試行が重なると、相手への要求の回数と期間は想定より大きくなります。どちらで再試行するかを1つに決め、もう一方は止めるか回数を絞ります。401 や想定外の応答は再試行しても直らないので、<code>retry_on</code> に含めず、エラーの通知で運用に知らせます。
+            ジョブの外へ上がった例外はキューのバックエンドが扱います。Sidekiq も自分の仕組みで再試行するため（<ChapterLink n={18} section="retry" />）、<code>retry_on</code> の5回と重なると要求の回数と期間が想定より大きくなります。どちらで再試行するかを1つに決め、401 や想定外の応答は <code>retry_on</code> に含めず通知で運用に知らせます。
           </p>
           <p>
-            ジョブで配送の登録（POST）をする場合は、ジョブ自体も2回以上実行されることがあります（<ChapterLink n={18} section="idempotency" />）。冪等性キーはジョブの再実行でも変わらない値（注文の番号など）から作るか、最初の実行の前にデータベースに保存しておきます。ジョブの中で毎回 <code>SecureRandom.uuid</code> を作ると、再実行のたびに別のキーになり、二重の登録を防げません。
+            ジョブで POST する場合、ジョブ自体も2回以上実行されることがあります（<ChapterLink n={18} section="idempotency" />）。冪等性キーは注文番号など再実行でも変わらない値から作るか、最初の実行前に DB に保存します。毎回 <code>SecureRandom.uuid</code> を作ると再実行で別キーになり、二重登録を防げません。
           </p>
         </>
       ),
@@ -982,8 +959,8 @@ end
       body: (
         <>
           <p>
-            配送業者が発行した API キーは、コードやリポジトリに書かず、Rails の credentials に置きます。credentials は暗号化したファイル（<code>config/credentials.yml.enc</code>）と、それを復号する鍵（<code>config/master.key</code> や環境変数 <code>RAILS_MASTER_KEY</code>）の組で、<code>bin/rails credentials:edit</code> で編集します
-            <Ref n={12} />。仕組みと環境ごとの分け方は <ChapterLink n={99} section="credentials" />で扱いました。
+            配送業者の API キーはコードやリポジトリに書かず、Rails の credentials に置きます。credentials は暗号化ファイル（<code>config/credentials.yml.enc</code>）と復号鍵（<code>config/master.key</code> や <code>RAILS_MASTER_KEY</code>）の組で、<code>bin/rails credentials:edit</code> で編集します
+            <Ref n={12} />。環境ごとの分け方は <ChapterLink n={99} section="credentials" />で扱いました。
           </p>
           <Code
             lang="yaml"
@@ -1007,11 +984,11 @@ end
 `}
           />
           <p>
-            クライアントを作る場所を1つにすると、キーを読む場所も1つになり、キーを交換するときに探す範囲が限られます。キーがない環境では起動時や最初の呼び出しで例外になるので、設定漏れに気付けます。
+            クライアントを作る場所を1つにするとキーを読む場所も1つになり、交換時に探す範囲が限られます。キーがない環境では起動時か最初の呼び出しで例外になり、設定漏れに気付けます。
           </p>
           <h3>ログに残す項目と残さない項目</h3>
           <p>
-            外部 API の調査では、いつ、どの操作で、どれだけ時間がかかり、何が返ったかが必要です。この章のクライアントは要求ごとに <code>request.shipping_client</code> の通知を出すので、購読する側で1行のログにしました。
+            外部 API の調査には、いつ・どの操作で・どれだけかかり・何が返ったかが必要です。クライアントは要求ごとに <code>request.shipping_client</code> の通知を出すので、購読側で1行のログにしました。
           </p>
           <Code
             lang="ruby"
@@ -1034,11 +1011,11 @@ end
 `}
           />
           <p>
-            例外が起きると、<code>ActiveSupport::Notifications</code> は payload の <code>:exception</code> に例外のクラス名とメッセージを入れます
-            <Ref n={10} />。ステータスがない失敗（status=-）と、相手が返した失敗を同じ行の形で区別できます。<code>upstream_request_id</code> は相手が応答に付けた識別子で、配送業者に問い合わせるときに使えます。
+            例外が起きると <code>ActiveSupport::Notifications</code> は payload の <code>:exception</code> にクラス名とメッセージを入れます
+            <Ref n={10} />。ステータスなしの失敗（status=-）と相手が返した失敗を同じ行で区別でき、<code>upstream_request_id</code> は相手への問い合わせに使えます。
           </p>
           <p>
-            残さないものは、<code>Authorization</code> ヘッダー、API キー、要求と応答の本文全体です。本文には利用者の住所や氏名が入ることがあります。Rails の <code>config.filter_parameters</code> は、Rails がログに出すリクエストのパラメーターなどを伏せる設定で、アプリが自分で組み立てたログの文字列には適用されません。クエリ文字列にキーを入れる API では、URL 全体ではなくパスだけを記録します。
+            残さないのは <code>Authorization</code> ヘッダー、API キー、要求と応答の本文全体です。本文には住所や氏名が入ることがあり、<code>config.filter_parameters</code> は Rails がログに出すパラメーターを伏せる設定で、自作のログ文字列には適用されません。クエリ文字列にキーを入れる API では URL 全体ではなくパスだけを記録します。
           </p>
         </>
       ),
@@ -1049,10 +1026,10 @@ end
       body: (
         <>
           <p>
-            実際の配送業者を呼ぶテストでは、相手が遅いだけで失敗することがあります。そこで相手の応答をテスト用に決めておき、成功・失敗・タイムアウトのそれぞれを確かめます。
+            実際の配送業者を呼ぶテストは相手が遅いだけで失敗します。そこで応答を固定し、成功・失敗・タイムアウトを確かめます。
           </p>
           <p>
-            配送番号が URL に正しく入るかを調べるときは、HTTP の応答を差し替えます。失敗時にジョブが再試行するかを調べるときは、クライアントのメソッドを差し替えて例外を発生させます。調べたい処理によって差し替える場所を選びます。
+            URL の組み立てを調べるときは HTTP の応答を、ジョブの再試行を調べるときはクライアントのメソッドを差し替えます。調べたい処理で場所を選びます。
           </p>
           <h3>WebMock で HTTP の応答を固定する</h3>
           <p>
@@ -1060,9 +1037,7 @@ end
             <Ref n={11} />。
           </p>
           <p>
-            次のテストは RSpec で書いています。<code>RSpec.describe ShippingClient do … end</code> がテストのまとまりで、その中の <code>it "…" do … end</code> が1つの例（確かめる内容）です。<code>let(:client) &#123; … &#125;</code> は、例の中で <code>client</code> を最初に参照したときにブロックを実行し、同じ例の中では同じ値を返すメソッドを定義します。例が変わると作り直します
-            <Ref n={18} />。<code>described_class</code> は <code>describe</code> に渡したクラス（ここでは ShippingClient）を返します
-            <Ref n={17} />。<code>expect(値).to eq(期待値)</code> は値が等しいことを、<code>expect &#123; 処理 &#125;.to raise_error(クラス)</code> は処理がその例外を起こすことを確かめます。後のジョブのテストにある <code>before &#123; … &#125;</code> は、各例の前に実行する準備です。RSpec の書き方と実行の方法は <ChapterLink n={20} section="first-spec" /> で詳しく扱います。
+            次のテストは RSpec です。<code>RSpec.describe … end</code> がまとまり、<code>it "…" do … end</code> が1つの例です。<code>let(:client) &#123; … &#125;</code> は例の中で最初に参照したときにブロックを実行し、同じ例では同じ値を返します。<code>described_class</code> は <code>describe</code> に渡したクラス、<code>expect(値).to eq(期待値)</code> は等しいこと、<code>expect &#123; 処理 &#125;.to raise_error(クラス)</code> は例外を確かめます。<code>before &#123; … &#125;</code> は各例の前の準備です。RSpec の書き方は <ChapterLink n={20} section="first-spec" />で扱います。
           </p>
           <Code
             lang="ruby"
@@ -1117,12 +1092,12 @@ end
 `}
           />
           <p>
-            「500 は1回だけ」の例は、クライアントが <code>max_retries = 0</code> で自動の送り直しを止めていることを確かめています。この設定を消すと、GET の読み込みのタイムアウトで要求が2回になる動作が戻るので、<code>to_raise(Net::ReadTimeout)</code> の例でも回数を確かめると変更に気付けます。
+            「500 は1回だけ」の例は、<code>max_retries = 0</code> で自動送り直しを止めていることを確かめています。この設定を消すと読み込みタイムアウトで要求が2回になるので、<code>to_raise(Net::ReadTimeout)</code> の例でも回数を確かめると変更に気付けます。
           </p>
           <h3>instance_double でジョブからクライアントを差し替える</h3>
           <p>
-            ジョブのテストでは、HTTP の内容はクライアントのテストに任せ、クライアントが返す結果や例外ごとにジョブがどう動くかを確かめます。RSpec の <code>instance_double(ShippingClient)</code> は、実際のクラスにないメソッドをスタブしようとすると失敗する<Term en="verifying double">検証付きのテストダブル</Term>です
-            <Ref n={15} />。ここではジョブがクライアントを <code>class_attribute :client</code> から受け取るようにして差し替えました。
+            ジョブのテストでは HTTP の内容をクライアントのテストに任せ、結果や例外ごとにジョブの動作を確かめます。RSpec の <code>instance_double(ShippingClient)</code> は、実際のクラスにないメソッドをスタブすると失敗する<Term en="verifying double">検証付きのテストダブル</Term>です
+            <Ref n={15} />。ジョブは <code>class_attribute :client</code> からクライアントを受け取り、差し替えます。
           </p>
           <Code
             lang="ruby"
@@ -1158,33 +1133,20 @@ end
           />
           <Code
             lang="text"
-            title="rspec spec --format documentation の結果"
+            title="rspec spec --format documentation の結果（一部省略）"
             code={`
-ShippingClient
-  200 の応答から配送状況を返す
-  429 を RateLimited にして Retry-After の秒数を渡す
-  読み込みのタイムアウトを Unavailable にする
-  500 は Unavailable にして、クライアント自身は送り直さない
-  登録の要求に冪等性キーを付ける
-  スタブしていない通信は WebMock が止める
-
-SyncShipmentStatusJob
-  相手が一時的に使えないときは再実行を予約する
-  配送が存在しないときは再実行しない
+ShippingClient: 6 examples
+SyncShipmentStatusJob: 3 examples, 1 failure
   存在しないメソッドをスタブすると instance_double が知らせる (FAILED - 1)
-
-  1) SyncShipmentStatusJob 存在しないメソッドをスタブすると instance_double が知らせる
-     Failure/Error: allow(client).to receive(:fetch_status)
-       the ShippingClient class does not implement the instance method: fetch_status
-
+  the ShippingClient class does not implement the instance method: fetch_status
 9 examples, 1 failure
 `}
           />
           <p>
-            最後の例はわざと失敗させたものです。クライアントのメソッド名を <code>status</code> から変えたのにジョブのテストのスタブを直し忘れると、<code>double</code> では気付けませんが、<code>instance_double</code> ならこの形で失敗します。Rails アプリでは rspec-rails の <code>have_enqueued_job</code> マッチャーも使えます（<ChapterLink n={20} section="test-doubles" />）。
+            最後の例はわざと失敗させたものです。クライアントのメソッド名を <code>status</code> から変えてジョブのスタブを直し忘れると、<code>double</code> では気付けませんが <code>instance_double</code> ならこの形で失敗します。Rails では rspec-rails の <code>have_enqueued_job</code> も使えます（<ChapterLink n={20} section="test-doubles" />）。
           </p>
           <p>
-            これらのテストで分かるのは、アプリの解釈と要求の組み立てが想定どおりかです。認証設定や実環境の TLS、相手が応答形式を守っているかは、提供元のテスト環境（サンドボックス）に対して少数の連携テストを実行して確認します。テスト環境では配送依頼のような副作用を実データへ起こさない設定を使います。
+            これらのテストで分かるのは、アプリの解釈と要求の組み立てが想定どおりかです。認証設定、実環境の TLS、相手の応答形式は、提供元のサンドボックスで少数の連携テストを実行して確認します。配送依頼のような副作用を実データに起こさない設定を使います。
           </p>
         </>
       ),
@@ -1195,7 +1157,7 @@ SyncShipmentStatusJob
       body: (
         <>
           <p>
-            タイムアウトが短いと一時的な遅れでも失敗が増え、長いと相手が止まった間も利用者やスレッドを待たせます。次の表で、何を測って設定を決めるかを整理します。
+            タイムアウトが短いと一時的な遅れでも失敗し、長いと相手の停止中に利用者やスレッドを待たせます。次の表で測る項目を整理します。
           </p>
           <Figure n={figureNumber(101, 9)} title="外部 API の呼び出しで決める項目" caption="値は例です。相手の API の仕様、通常時に相手が応答するまでの時間の分布、画面やジョブの要件から決めます。">
             <div className="table-wrap">
@@ -1220,13 +1182,13 @@ SyncShipmentStatusJob
             </div>
           </Figure>
           <p>
-            配送状況が数分古くてもよい画面なら、ジョブで定期的に取得し、画面は保存した値を表示できます。表示するたびに問い合わせる必要がある場合は、利用者を何秒待たせてよいかを決めます。送り直す条件は、一時的な失敗か、相手が処理を終えた可能性があるかを見て決めます。POST を自動で送り直す場合は、相手が対応している冪等性キーを使うか、前の処理が実行されていないことを確認します。失敗の種類と時間をログに残し、テストでは分類ごとに処理を確かめます。
+            配送状況が数分古くてもよいなら、ジョブで定期取得して画面は保存値を表示できます。表示のたびに問い合わせるなら、利用者を何秒待たせてよいかを決めます。送り直す条件は一時的な失敗か、相手が処理を終えた可能性があるかで決めます。POST を自動送り直すなら冪等性キーを使うか、前の処理が実行されていないことを確認します。失敗の種類と時間をログに残し、テストでは分類ごとに処理を確かめます。
           </p>
           <p>
-            この章の時間の値は同じマシンの Docker のネットワーク内で測ったものです。実際の外部 API では、TLS の接続、インターネットの経路、相手の負荷が加わり、通常時の応答時間もばらつきます。本番の値はログに残した duration_ms の分布を見てから決め直します。
+            時間は同じマシンの Docker ネットワーク内で測った値です。実際の外部 API では TLS、インターネットの経路、相手の負荷が加わり、通常時の応答もばらつきます。本番の値はログの duration_ms の分布を見て決め直します。
           </p>
           <p>
-            関連する章：ジョブの仕組みと再試行は <ChapterLink n={18} />、冪等性キーの受け取り側の設計は <ChapterLink n={52} />、待ち時間を延ばす再試行の設計は <ChapterLink n={54} />、複数の外部サービスの違いを吸収する設計は <ChapterLink n={42} />、Puma のスレッドと待ちの関係は <ChapterLink n={23} />、テストダブルの使い分けは <ChapterLink n={20} section="test-doubles" />で扱います。
+            関連章：ジョブの仕組みと再試行は <ChapterLink n={18} />、冪等性キーの受け取り側は <ChapterLink n={52} />、待ち時間を延ばす再試行は <ChapterLink n={54} />、複数サービスの違いを吸収する設計は <ChapterLink n={42} />、Puma のスレッドと待ちの関係は <ChapterLink n={23} />、テストダブルの使い分けは <ChapterLink n={20} section="test-doubles" />。
           </p>
         </>
       ),

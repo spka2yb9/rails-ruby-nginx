@@ -40,11 +40,10 @@ const chapter: Chapter = {
             Rails で <code>User.find_by(email: "alice@example.com")</code> と書くと、この形の SQL が DB に送られます。行の少ない開発環境ではすぐに結果が返る SQL が、行の多い本番環境では遅くなることがあります。この節で説明する行の探し方が、その理由の1つです。
           </p>
           <p>
-            users テーブルの行は主キーの id の順に格納されています。SQLite では表の各行に rowid という整数の番号が付き、行は rowid の順に格納されます。users の id のように INTEGER PRIMARY KEY
-            と定義した列は、rowid と同じ値を指す別の名前になります
-            <Ref n={2} />。MySQL の InnoDB（MySQL が既定で使う、テーブルの行を保存して読み書きする部分）も、行を主キーの順に並べて格納します
-            <Ref n={7} />。email の値は格納の順と関係がないので、DB は alice@example.com の行がどこにあるかを知りません。そこで先頭の行から最後の行まで1行ずつ読み、email が一致するかを確かめます。これを
-            <Term en="full table scan">全件の走査</Term>と呼びます。8行なら8回の確認で済みますが、100万行あれば100万行を読みます。一致する行が1行しかなくても、ほかに一致する行が無いことを確かめるために最後まで読みます
+            users の行は主キー id の順に格納されます。SQLite は各行に rowid を付け、INTEGER PRIMARY KEY の列は rowid の別名です
+            <Ref n={2} />。MySQL の InnoDB（行を保存し読み書きする部分）も主キー順に格納します
+            <Ref n={7} />。email は格納順と無関係なので、DB は該当行の位置を知らず、先頭から最後まで1行ずつ確かめます。これを
+            <Term en="full table scan">全件の走査</Term>と呼び、8行なら8回、100万行なら100万行を読み、1行見つかっても一致がほかに無いことを確かめるため最後まで読みます
             <Ref n={4} />。
           </p>
           <p>
@@ -71,18 +70,9 @@ const chapter: Chapter = {
             <Ref n={2} />。
           </p>
           <p>
-            図 19-1 のように値を1列に並べた配列のままでは、行を追加して途中に値を1つ入れるたびに、それより後ろの値をすべてずらす必要があります。そこで実際の DB は、インデックスを<Term>B-tree</Term>
-            という木の形のデータで持ち、行の追加や削除があっても値の順を保ちます。木の形は、上の1か所から下へ枝分かれしていく形です。MySQL の主なインデックス（PRIMARY KEY・UNIQUE・INDEX）は B-tree
-            に格納されます
-            <Ref n={4} />。B-tree はインデックスの項目を<Term en="page">ページ</Term>という決まった大きさの単位に分けて持ちます。InnoDB の既定では1ページが 16KB です。ページには次の2種類があります。
+            配列のままでは、途中に値を入れるたびに後ろをすべてずらす必要があります。実際の DB はインデックスを<Term>B-tree</Term> という木で持ち、追加・削除後も値の順を保ちます。MySQL の PRIMARY KEY・UNIQUE・INDEX は B-tree に格納されます
+            <Ref n={4} />。B-tree は項目を<Term en="page">ページ</Term>という単位に分け、InnoDB の既定は1ページ 16KB です。ページは、項目が値の順に入る葉のページと、区切りの値と下のページ番号が入る途中のページの2種類です。探索は根から始まり、区切りの値との比較で次に読むページが1つに決まります。
           </p>
-          <ul>
-            <li>葉のページ（leaf page）：インデックスの項目（列の値と行の位置の組）が、値の順に入っています。</li>
-            <li>
-              途中のページ（interior page）：区切りの値と、下にあるページの番号が入っています。探す値を区切りの値と比べると、次に読むページが1つに決まります。いちばん上にある1つのページを根（root
-              page）と呼び、探索は根から始めます。
-            </li>
-          </ul>
           <p>
             次の図は、図 19-1 の age 列のインデックスを、1ページに3項目までしか入らないと仮定して B-tree の形にしたものです。<code>WHERE age = 20</code> では、根のページで 20
             を区切りの値と比べて、中央の葉のページに進みます。そのページの中で 20 の項目を2つ読み、次の項目が 24 なので読み終えます。読んだページは根と葉の2ページで、左右の葉のページは読みません。
@@ -94,18 +84,15 @@ const chapter: Chapter = {
             <BTreeFigure />
           </Figure>
           <p>
-            1つのページから下に分かれる数は2つに限りません。たとえば根から100ページに分かれ、その各ページからさらに100ページに分かれるとすると、3段目の葉のページは 100 × 100 = 1万ページになります。葉の1ページに100項目が入れば、合計で100万項目です。この場合、100万行の表でも、根、2段目、葉の3ページを読めば目的の項目に着きます。二分探索が1回の比較で範囲を2分の1にするのに対し、この例の
-            B-tree は1ページを読むごとに範囲を100分の1にします。
+            ページの分岐は2つに限りません。根から100ページ、各ページからさらに100ページに分かれ、葉1ページに100項目入れば100万項目です。100万行でも根・2段目・葉の3ページで目的の項目に着きます。二分探索が1回で範囲を半分にするのに対し、B-tree は1ページで100分の1にします。
           </p>
           <p>
             行を追加するときは、主にその値が入る葉のページを書き換えるだけで済み、配列のように後ろの値をすべてずらす必要がありません。項目が値の順に並んでいる点は配列と同じです。そのため B-tree のインデックスは =
             の検索だけでなく、BETWEEN や不等号での範囲の検索にも使えます。後の節で扱う複合インデックスの列の順や、インデックスが使われない条件も、項目がどの値の順に並んでいるかから説明できます。この後の図は木の形を省略し、値の並びだけを示します。
           </p>
           <p>
-            インデックスの項目が持つ「行の位置」の中身は DB によって異なります。SQLite では rowid です。MySQL の InnoDB では、表の行そのものも主キーの順に並んだ B-tree のインデックスに入っています。これを
-            <Term en="clustered index">クラスタインデックス</Term>と呼びます。email のインデックスのように、それ以外の列に作ったインデックスは
-            <Term en="secondary index">セカンダリインデックス</Term>と呼び、その各項目は行の位置として主キーの値を持ちます
-            <Ref n={7} />。そのため、email のインデックスで1行を探すときは、次の図のように B-tree を2回たどります。1回目は email のインデックスで主キーの値を見つけ、2回目はその値でクラスタインデックスから行を読みます。
+            行の位置は DB で異なり、SQLite は rowid です。InnoDB は表の行そのものを主キー順の B-tree に持ち、これを<Term en="clustered index">クラスタインデックス</Term>と呼びます。それ以外の列のインデックスは<Term en="secondary index">セカンダリインデックス</Term>で、各項目は行の位置として主キーの値を持ちます
+            <Ref n={7} />。そのため email の検索では、email のインデックスで主キーを見つけ、その値でクラスタインデックスから行を読む2回の B-tree 探索になります。
           </p>
           <Figure
             title="InnoDB でセカンダリインデックスから行を読む流れ"
@@ -130,7 +117,7 @@ const chapter: Chapter = {
             と呼びます。インデックスが実際に使われたかどうかは SQL の結果からはわからないので、実行計画を表示して確かめます。SQLite では SQL の前に EXPLAIN QUERY PLAN を、MySQL では EXPLAIN
             を付けると、結果の行の代わりに実行計画が返ります
             <Ref n={1} />
-            <Ref n={9} />。次の節では SQLite の実行計画で、全件の走査を表す <code>SCAN</code> と、インデックスなどで読む範囲を絞る <code>SEARCH</code> を見分けます。読み方の詳細は後の EXPLAIN の節で扱います。
+            <Ref n={9} />。次の節では SQLite の <code>SCAN</code> と <code>SEARCH</code> を見分け、詳細は後の EXPLAIN 節で扱います。
           </p>
         </>
       ),
@@ -170,24 +157,21 @@ DROP INDEX IF EXISTS idx_users_email;
           </p>
           <ol>
             <li>
-              入力欄に入っている「①メール検索」の SELECT を実行します。結果は Alice の1行で、「EXPLAIN · 実際のSQLite実行計画」には全件の走査を表す <code>SCAN users</code> が出ます。
+              「①メール検索」を実行すると Alice の1行で、実行計画は <code>SCAN users</code> です。
             </li>
             <li>
-              Example の選択欄で「②Index作成」を選び、「サンプルSQL挿入」を押して実行します。CREATE INDEX は結果の行を返しません。実行計画の欄は直前に実行した SELECT（監視中の SQL）の計画を取り直し、Before に{' '}
-              <code>SCAN users</code>、After に <code>SEARCH users USING INDEX idx_users_email (email=?)</code> と「計画が変化」を表示します。Index一覧にも idx_users_email が加わります。
+              「②Index作成」を実行すると CREATE INDEX は行を返しません。計画欄は監視中の SELECT を取り直し、Before に <code>SCAN users</code>、After に <code>SEARCH users USING INDEX idx_users_email (email=?)</code> と「計画が変化」を表示し、Index一覧に idx_users_email が加わります。
             </li>
             <li>
-              「Table / Schema / Index」の「Generate 10,000 rows」を押すと、users に10,000行が加わり 10,008 行になります。加わる行は name が「User 番号」、email が「user番号@example.com」、age が 18〜67 の繰り返し、department_id
-              が NULL です。計画は変わらないので「計画は同じ」と表示されます。追加は合計 20,000 行までで、10,008 行のときにもう一度 10,000 行を追加しようとすると「教材の上限は20,000行です」と表示されます。
+              「Generate 10,000 rows」で users は10,008行になります。加わる行は name が「User 番号」、email が「user番号@example.com」、age が 18〜67 の繰り返し、department_id が NULL です。計画は「計画は同じ」と表示され、追加は合計20,000行までです。10,008行でもう一度押すと「教材の上限は20,000行です」と表示されます。
             </li>
           </ol>
           <SqlLab lesson="Index" title="SQL を実行する：Index" openIndex />
           <p>
-            実行計画の下の「探索をイメージする」には、総行数、email の Cardinality（列の異なる値の数）、Selectivity（条件に一致する行の割合）と2つの比較図が出ます。8行のときは「Indexなし · 全行確認モデル」が確認対象 8 行、「Indexあり · 順序付きキーの探索モデル」が
-            dave@example.com → bob@example.com → alice@example.com の3回の比較で、図 19-2 と同じです。10,008 行では確認対象が 10,008 行、比較が13回になります。
+            「探索をイメージする」には総行数、Cardinality（列の異なる値の数）、Selectivity（一致する行の割合）と比較図が出ます。8行では全行確認が8行、インデックス探索が dave → bob → alice の3回で図 19-2 と同じです。10,008行では 10,008行と13回になります。
           </p>
           <p>
-            行が多い状態で Before と After を比べるには、「③Index削除」、「①メール検索」（SCAN users）、「②Index作成」の順に実行します。「サンプルDB初期化」を押すと users は8行に戻り、作ったインデックスも消えます。このデータベースは同じページのほかの実行欄と共有していて、ページを再読み込みすると初期の状態に戻ります。
+            行が多い状態で比べるには「③Index削除」→「①メール検索」→「②Index作成」の順に実行します。「サンプルDB初期化」で users は8行に戻り、インデックスも消えます。DB は同じページの実行欄で共有し、再読み込みでも初期状態に戻ります。
           </p>
 
           <h3>なぜそうなるか</h3>
@@ -200,10 +184,10 @@ DROP INDEX IF EXISTS idx_users_email;
             Cardinality は列の異なる値の数で、ここでの Selectivity（該当率）は条件に一致する行の割合です。10,008 行のうち alice@example.com は1行なので、該当率は 0.01% です。該当率が低い検索ほど、インデックスで候補を絞る効果が大きくなります。
           </p>
           <p>
-            反対に、該当率が高い検索では、この効果が小さくなります。たとえば orders の status のように値が数種類しか無い列では、1つの値に表の何割もの行が一致します。インデックスを使うと、見つけた項目ごとに表の行を読みにいく処理が加わります。ほとんどの行を読むなら、表を先頭から順に読むほうが速くなります。そのため、全件に近い行を取り出す検索や小さな表では、インデックスがあっても全件の走査が選ばれることがあります
+            該当率が高い検索では効果が小さくなります。status のように値が数種類の列では1つの値に多くの行が一致し、インデックスの項目ごとに表の行を読む処理が加わるため、ほとんどの行を読むなら全件走査のほうが速くなります
             <Ref n={4} />
-            <Ref n={6} />。SQLite はこのサンプルの8行でも SEARCH を選びましたが、MySQL の資料は、10行未満で1行の短い表ではインデックスを使うより全件の走査のほうが速いことがよくあるとしています
-            <Ref n={11} />。どちらを選ぶかは DB ごとに異なるので、実際の実行計画で確かめます。
+            <Ref n={6} />。SQLite は8行でも SEARCH を選びましたが、MySQL は10行未満の短い表では全件走査が速いことがよくあるとしています
+            <Ref n={11} />。実際の実行計画で確かめます。
           </p>
           <p>
             比較図はソート済みの配列を二分探索するモデルで、SQLite の測定値や B+Tree の内部の構造を示すものではありません。実行欄の注記にある B+Tree は B-tree の一種です。同じ値が複数あるときにそれらをすべて読む処理と、表の行を読む処理も図には含まれていません。実行計画、結果の行、Cardinality、該当率は実行欄の
@@ -288,9 +272,8 @@ EXPLAIN SELECT \`users\`.* FROM \`users\` WHERE \`users\`.\`email\` = 'alice@exa
 `}
           />
           <p>
-            <code>type</code> の <code>ALL</code> は表全体の走査で SQLite の SCAN に当たり、<code>key</code> の NULL は使うインデックスが無いことを表します。<code>rows</code>{' '}
-            は読む必要があると MySQL が見積もった行数で、実際の 20,008 行と少し違う 20,168 になっています。InnoDB の表では見積もりなので、正確な値とは限りません
-            <Ref n={8} />。最後の行の (0.00 sec) は EXPLAIN 自体にかかった時間で、SELECT の実行時間ではありません。
+            <code>type</code> の <code>ALL</code> は表全体の走査（SQLite の SCAN）、<code>key</code> の NULL はインデックス無しを表します。<code>rows</code> は MySQL の見積もりで、実際の 20,008 行と少し違う 20,168 です
+            <Ref n={8} />。最後の (0.00 sec) は EXPLAIN 自体の時間で、SELECT の実行時間ではありません。
           </p>
           <p>
             <code>explain(:analyze)</code> と書くと、Rails は EXPLAIN ANALYZE を送ります。MySQL は SQL を実際に実行し、実行計画の各段階で返した行の数と時間を、木の形（TREE 形式）で表示します
@@ -396,9 +379,7 @@ User.create!(name: "Alice2", email: "alice@example.com", age: 30)
       body: (
         <>
           <p>
-            インデックスを作っても、すべての SQL が速くなるわけではなく、SQL の結果も変わりません。インデックスは表とは別のデータなので格納領域を使い、INSERT・UPDATE・DELETE
-            のたびに、表に加えてインデックスも更新する処理が加わります。MySQL の資料も、不要なインデックスは領域と、どのインデックスを使うかを決める時間を無駄にし、各インデックスの更新が INSERT・UPDATE・DELETE
-            の費用を増やすとしています
+            インデックスは SQL の結果を変えず、すべてを速くするわけでもありません。表とは別のデータなので領域を使い、INSERT・UPDATE・DELETE のたびにインデックスも更新します。MySQL の資料も、不要なインデックスは領域と計画選択の時間を無駄にし、更新費用を増やすとしています
             <Ref n={12} />。
           </p>
           <p>
@@ -492,8 +473,7 @@ SELECT age, name FROM users WHERE age = 20 AND name = 'Alice';
             <CompositeFigure />
           </Figure>
           <p>
-            図 19-3 の左は8行から作った (age, name) の項目です。A は 20 の項目が連続しているので2項目だけを読み、B は age 20 の中が name の順に並んでいるので1項目に絞れます。C は name が age
-            ごとに並んでいるだけで、全体では Hana、Carol、Alice、Frank、Bob の順なので、Alice の位置を決められません。
+            図 19-3 の左は (age, name) の項目です。A は age 20 が連続する2項目だけ、B は age 20 の中で name 順なので1項目に絞れます。C は name が age ごとにしか並ばず、全体では Alice の位置を決められません。
           </p>
 
           <h3>実行欄で試す</h3>
@@ -505,19 +485,13 @@ SELECT age, name FROM users WHERE age = 20 AND name = 'Alice';
           <p>見る場所と、8行のサンプル DB で表示された内容は次のとおりです。</p>
           <ul>
             <li>
-              この実行欄の実行計画の欄は、最初から「先頭列だけ」の SELECT（<code>WHERE age = 20</code>）を監視しています。「複合Index作成」を実行すると、その SELECT の計画を取り直し、Before に <code>SCAN users</code>、After に{' '}
-              <code>SEARCH users USING INDEX idx_users_age_name (age=?)</code> を表示します。Index一覧にも idx_users_age_name が加わります。
+              「複合Index作成」を実行すると、監視中の「先頭列だけ」の計画が Before <code>SCAN users</code>、After <code>SEARCH users USING INDEX idx_users_age_name (age=?)</code> に変わり、Index一覧に加わります。
             </li>
             <li>
-              「先頭列だけ」は Alice と Frank の2行を返し、計画は <code>SEARCH users USING INDEX idx_users_age_name (age=?)</code> です。前の実行欄で 10,000 行を追加していれば、age が 20
-              の生成行も含めて202行が一致し、結果の表には先頭の200行が表示されます。
-            </li>
-            <li>「両方の条件」は Alice の1行で、計画は <code>(age=? AND name=?)</code> になり、2つの列でインデックスを使っています。</li>
-            <li>
-              「後続列だけ」は同じ1行を返しますが、計画は <code>SCAN users</code> です。「探索をイメージする」の比較図は name の値だけを並べ替えたモデルなので、この SQL では実行計画と一致しません。実行計画のほうを見ます。
+              「先頭列だけ」は Alice と Frank の2行（10,000行追加時は202行で先頭200行を表示）、「両方の条件」は Alice の1行で計画は <code>(age=? AND name=?)</code>、「後続列だけ」は同じ1行でも <code>SCAN users</code> です。比較図は name だけを並べ替えたモデルなので計画と一致せず、計画のほうを見ます。
             </li>
             <li>
-              「Covering Index」は age と name だけを返し、計画は <code>SEARCH users USING COVERING INDEX idx_users_age_name (age=? AND name=?)</code> です。
+              「Covering Index」は age と name だけを返し、<code>SEARCH users USING COVERING INDEX idx_users_age_name (age=? AND name=?)</code> になります。
             </li>
           </ul>
           <p>
@@ -788,7 +762,7 @@ SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;
                   <td>
                     <code>SEARCH users USING INDEX i (email=?)</code>
                   </td>
-                  <td>インデックス i を使い、表の行の一部だけを読む。括弧の中はインデックスを使った条件</td>
+                  <td>インデックス i で表の行の一部だけを読む。括弧内はインデックスの条件</td>
                 </tr>
                 <tr>
                   <td>
@@ -800,19 +774,19 @@ SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;
                   <td>
                     <code>… USING COVERING INDEX i</code>
                   </td>
-                  <td>インデックスだけで必要な列がそろい、表の行を読まない</td>
+                  <td>インデックスだけで必要な列がそろい、表を読まない</td>
                 </tr>
                 <tr>
                   <td>
                     <code>SCAN users USING COVERING INDEX i</code>
                   </td>
-                  <td>インデックスを先頭から順にすべて読む。インデックスを使っても、読む範囲を絞る SEARCH とは異なる</td>
+                  <td>インデックスを先頭からすべて読む。範囲を絞る SEARCH とは異なる</td>
                 </tr>
                 <tr>
                   <td>
                     <code>USE TEMP B-TREE FOR ORDER BY</code>
                   </td>
-                  <td>並べ替えのために一時的な B-tree を作る。GROUP BY・DISTINCT のときも同じ形で出る</td>
+                  <td>並べ替え用の一時 B-tree を作る。GROUP BY・DISTINCT でも同じ形で出る</td>
                 </tr>
               </tbody>
             </table>
@@ -854,8 +828,7 @@ SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;
             SEARCH と表示されても、その SQL がすぐに終わるとは限りません。SEARCH は計画上の読み方を示すだけで、かかる時間は条件に一致する行の数、表の行を読む回数、JOIN の相手の表の読み方などで決まります。たとえば (age, name) のインデックスがあり 10,008 行のときの <code>age = 20</code> は SEARCH ですが、一致する202行それぞれについて表の行を読みます。
           </p>
           <p>
-            この計画は SQLite のもので、MySQL の EXPLAIN とは出力の形式も、計画を選ぶ仕組み（オプティマイザー）も異なるため、そのまま MySQL の計画として読むことはできません。次の節で MySQL の EXPLAIN
-            と対応させます。
+            SQLite と MySQL は EXPLAIN の形式も計画選択の仕組みも異なるため、そのまま読み替えられません。次の節で対応させます。
           </p>
         </>
       ),
@@ -971,9 +944,7 @@ SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;
 
           <h3>Relation#explain の動き</h3>
           <p>
-            <code>explain</code> は ExplainProxy というオブジェクトを返すだけで、この時点では SQL を送りません。SQL を送るのは、ExplainProxy の <code>inspect</code>{' '}
-            が呼ばれたときです。inspect はオブジェクトを表示用の文字列にする Ruby のメソッドです。ExplainProxy の inspect は Relation の SELECT を実際に実行し、その間に送られた SQL を集めてから、SQL
-            ごとに EXPLAIN を付けて実行します
+            <code>explain</code> は ExplainProxy を返すだけで SQL を送りません。<code>inspect</code>（オブジェクトを表示用文字列にする Ruby のメソッド）が呼ばれると Relation の SELECT を実行し、その間に送られた SQL を集めて、SQL ごとに EXPLAIN を実行します
             <Ref n={18} />
             <Ref n={19} />。
           </p>
@@ -1159,35 +1130,22 @@ end
           </div>
           <ul>
             <li>
-              列に関数をかけると、インデックスは使われません。インデックスが持っているのは email の値で、LOWER(email) の値ではないからです。MySQL 8.4 では式の値をインデックスにできます（関数インデックス）。
-              <code>add_index :users, "(lower(email))", name: "index_users_on_lower_email"</code> で作ると、同じ式の条件で <code>ref</code> になりました。インデックスを使うには、WHERE
-              に同じ式を書きます
+              列に関数をかけるとインデックスは使われません。インデックスは email の値を持ち、LOWER(email) の値を持たないためです。MySQL 8.4 の関数インデックスを同じ式で作れば <code>ref</code> になります
               <Ref n={13} />。
             </li>
+            <li>照合順序 utf8mb4_0900_ai_ci は大文字小文字を区別しないので、<code>ALICE@example.com</code> でも <code>ref</code> でした。SQLite の <code>=</code> は区別し、同じ条件で0行でした。</li>
             <li>
-              文字列を比べるときの規則を照合順序と呼びます。検証した表の照合順序（MySQL 8.4 の既定の utf8mb4_0900_ai_ci）は大文字と小文字を区別しないので、<code>User.where(email: "ALICE@example.com")</code> も alice@example.com の行を返し、計画は ref
-              でした。大文字と小文字を区別しない比較のために LOWER を使う必要は、MySQL では通常ありません。実行欄の SQLite の = は大文字と小文字を区別し、同じ条件で0行でした。
-            </li>
-            <li>
-              LIKE は、パターンが % や _ で始まらない定数なら、インデックスで範囲を読めます。先頭が % だと、どこから読めばよいか決まらないので、全件の走査になります
-              <Ref n={6} />。SQLite の LIKE は既定で大文字と小文字を区別しないので、通常の（区別する）インデックスは <code>LIKE 'alice%'</code> にも使われず、実行欄では SCAN users でした
+              LIKE は先頭が % や _ でなければ範囲で読め、先頭 % は全件走査です
+              <Ref n={6} />。SQLite の LIKE は既定で区別しないため、通常のインデックスは <code>alice%</code> にも使われず <code>SCAN users</code> でした
               <Ref n={3} />。
             </li>
             <li>
-              文字列の列を数値と比べると、値の変換が要るので、インデックスを使えないことがあります
-              <Ref n={4} />。<code>email = 0</code> は key が NULL でした。Rails の <code>where(email: 0)</code> は値を列の型（文字列）に変換するので、このずれは主に SQL を文字列で書いたときに起きます。
+              文字列の列を数値と比べると変換が要り、<code>email = 0</code> は key が NULL でした。Rails の <code>where(email: 0)</code> は型変換するので、主に SQL 文字列で起きます
+              <Ref n={4} />。
             </li>
-            <li>
-              OR でつないだ条件の片方の列にインデックスが無いと、表全体を読みます
-              <Ref n={6} />。両方の列にインデックスがあると、MySQL は2つのインデックスの結果を合わせる計画（type が index_merge）を選ぶことがあり、<code>email</code> と <code>age</code> の OR
-              ではそうなりました。
-            </li>
-            <li>
-              一致する行が表の大部分になる条件では、インデックスがあっても全件の走査が選ばれます。age が 18 以上の行は全行なので ALL、66 以上の行は 800 行なので range でした。ALL のときも possible_keys
-              にはインデックスが出ていて、使えるのに使わなかったことがわかります
-              <Ref n={6} />
-              <Ref n={11} />。
-            </li>
+            <li>OR の片方にインデックスが無いと全表走査です。両方にあれば <code>index_merge</code> を選ぶことがあります<Ref n={6} />。</li>
+            <li>一致行が大部分なら全件走査です。age が 18 以上は ALL、66 以上は range で、ALL でも possible_keys に候補が出ます<Ref n={6} />
+              <Ref n={11} />。</li>
           </ul>
           <p>
             どれも、インデックスを足す前に <code>explain</code> で key と rows を確かめれば見つけられます。遅い要求の中から時間のかかる SQL を探す手順は <ChapterLink n={22} section="slow-parts" /> で扱います。
@@ -1201,24 +1159,21 @@ end
       body: (
         <>
           <p>
-            最後の実行欄は決まったレッスンを持たない自由入力の欄（SQL Sandbox）で、<ChapterLink n={35} />・<ChapterLink n={36} /> とこの章の SQL を続けて試せます。この章の実行欄は SQL の教材「RailsエンジニアのためのSQL/データベース」の実行欄を本書の章の中に置いたもので、SQL の実行には
-            sql.js（ブラウザー上で動く SQLite。この実行欄の SQLite は 3.49.1）を使っています
+            最後の実行欄は自由入力の SQL Sandbox で、<ChapterLink n={35} />・<ChapterLink n={36} /> とこの章の SQL を続けて試せます。教材「RailsエンジニアのためのSQL/データベース」の実行欄を置いたもので、sql.js（ブラウザー上の SQLite 3.49.1）で実行します
             <Ref n={25} />。
           </p>
           <SqlLab lesson="sandbox" title="SQL Sandbox" openIndex />
           <h3>使い方</h3>
           <ul>
             <li>
-              入力欄に SQL を書き、「実行 · Ctrl + Enter」を押すか、Ctrl + Enter（Mac では ⌘ + Enter）で実行します。; で区切った複数の文は順に実行し、途中の文でエラーになっても、それより前の文は取り消しません。結果は先頭の200行まで表示します。
+              入力欄に SQL を書き、「実行 · Ctrl + Enter」か Ctrl + Enter（Mac は ⌘ + Enter）で実行します。<code>;</code> で区切った複数の文は順に実行し、途中のエラーより前の文は取り消しません。結果は先頭200行までです。
             </li>
             <li>
-              Example の選択欄には全件の SELECT、JOIN（LEFT・INNER・CROSS）、WHERE と HAVING、Subquery（WHERE IN・FROM 内・相関 EXISTS）、この章の Index・Composite Index・EXPLAIN
-              のサンプルが入っています。選んで「サンプルSQL挿入」を押すと、入力欄に入ります。
+              Example には全件 SELECT、JOIN、WHERE/HAVING、Subquery、Index、Composite Index、EXPLAIN のサンプルがあり、選んで「サンプルSQL挿入」で入力欄に入ります。
             </li>
             <li>
-              「SQLリセット」は入力欄を空にするだけです。「サンプルDB初期化」は departments・users・orders・accounts の4つの表を最初の行に戻し、作ったインデックスや追加した行を消します。この操作は同じページのほかの実行欄にも反映されます。
+              「SQLリセット」は入力欄を空にし、「サンプルDB初期化」は4つの表を初期行に戻して作ったインデックスと追加行を消します（ほかの実行欄にも反映）。実行すると結果表、SQLの構造、処理順、JOIN対応図、グループ、Subquery、EXPLAIN、Schema/Index一覧が表示されます。
             </li>
-            <li>実行すると、結果の表、SQL の構造、論理的な処理の順、JOIN の対応図、グループのメンバー、Subquery の内側の結果、EXPLAIN、表・Schema・Index の一覧が表示されます。</li>
           </ul>
           <h3>試すとよい SQL</h3>
           <p>
@@ -1244,9 +1199,7 @@ EXPLAIN QUERY PLAN SELECT department_id, COUNT(*) FROM users GROUP BY department
 `}
           />
           <p>
-            結果は <code>SCAN users</code> と <code>USE TEMP B-TREE FOR GROUP BY</code> の2行で、department_id ごとにまとめるための一時 B-tree が出ます。<code>CREATE INDEX idx_users_department_id ON
-            users(department_id);</code> を実行してから同じ SQL を実行すると、<code>SCAN users USING COVERING INDEX idx_users_department_id</code> の1行になります。インデックスは department_id
-            の順に並んでいるので、同じ値の行を順に数えるだけで済みます。
+            結果は <code>SCAN users</code> と <code>USE TEMP B-TREE FOR GROUP BY</code> の2行です。department_id にインデックスを作ると <code>SCAN users USING COVERING INDEX</code> の1行になり、同じ値の行を順に数えるだけで済みます。
           </p>
           <Code
             lang="sql"
@@ -1259,33 +1212,15 @@ ANALYZE;                                    -- 統計を作る
 `}
           />
           <p>
-            SELECT の後で ANALYZE を実行すると、実行計画の欄は監視中の SELECT の計画を取り直し、Before に <code>SCAN users</code>、After に{' '}
-            <code>SEARCH users USING INDEX idx_users_age_name (ANY(age) AND name=?)</code> を表示します。CREATE INDEX と SELECT を一度に実行すると、CREATE INDEX IF NOT EXISTS
-            の解析に失敗して、実行計画の欄が SELECT に切り替わらないことがあるので、1文ずつ実行します。age の値は51種類で、ほとんどの値に約200行ある、という統計から、SQLite は age の値ごとに name を探す skip-scan を選びました
-            <Ref n={3} />。複合インデックスの節で見た MySQL の Skip Scan と同じ考え方です。統計は「サンプルDB初期化」で消えます。
+            ANALYZE を実行すると、計画欄は Before に <code>SCAN users</code>、After に <code>SEARCH users USING INDEX idx_users_age_name (ANY(age) AND name=?)</code> を表示します。CREATE INDEX と SELECT を一度に実行すると計画欄が切り替わらないことがあるため、1文ずつ実行します。age が51種類でほとんどの値に約200行ある統計から、SQLite は skip-scan を選びました（Ref）。統計は初期化で消えます。
           </p>
           <h3>学習用の範囲と制限</h3>
           <ul>
-            <li>
-              SQL を実行するのは SQLite です。MySQL とは型、照合順序（文字列の比べ方）、関数、AUTO_INCREMENT、GROUP BY の制約（MySQL の ONLY_FULL_GROUP_BY）、DDL（CREATE TABLE など表の構造を変える文）の暗黙の COMMIT
-              などが違うので、実行欄の結果が MySQL でも同じになるとは限りません。
-            </li>
-            <li>
-              SQL の構造の解析には MySQL の構文の解析器を使っています。<code>EXPLAIN QUERY PLAN</code> や <code>CREATE INDEX IF NOT EXISTS</code> のように、SQLite では実行できても解析に失敗する SQL
-              があります。解析に失敗しても SQL の実行は止めません。
-            </li>
-            <li>
-              論理的な処理の順の表示は解析結果から作った SELECT を段階ごとに実行し直したもので、DB が実際に処理した順の記録ではありません。複数の文を実行したときは、最後の SELECT を、すべての文を実行した後の状態で表示します。段階の表示は基本的な SELECT
-              が対象で、CTE・UNION・ウィンドウ関数は最終結果と EXPLAIN だけを表示します。
-            </li>
-            <li>表示する行には上限があります（結果は200行、段階の表示は40行、JOIN の対応は30行、グループの図は先頭200行から最大20グループ・各6行）。集計そのものは DB が全行で計算します。</li>
-            <li>
-              sql.js はブラウザーのメインスレッドで動きます。表示の上限は計算量の上限ではないので、大きな CROSS JOIN、重い並べ替え、再帰の SQL などを実行すると、終わるまでブラウザーが操作を受け付けなくなることがあります。中断するボタンはありません。
-            </li>
-            <li>
-              BEGIN・COMMIT・ROLLBACK は SQLite の1つの接続の中で動きます。2つのトランザクションの同時実行は <ChapterLink n={38} /> のシミュレーターで扱います。
-            </li>
-            <li>データはメモリー上にあり、ページを再読み込みすると、作った表・インデックス・追加した行は消えます。</li>
+            <li>実行するのは SQLite 3.49.1 で、MySQL とは型・照合順序・関数・AUTO_INCREMENT・ONLY_FULL_GROUP_BY・DDL の暗黙の COMMIT などが異なり、結果が MySQL と一致するとは限りません。</li>
+            <li>構造解析は MySQL の構文解析器を使うため、<code>EXPLAIN QUERY PLAN</code> や <code>CREATE INDEX IF NOT EXISTS</code> は解析に失敗することがありますが、実行は止めません。</li>
+            <li>論理的な処理順は SELECT を段階ごとに実行し直した表示で、実際の処理順ではありません。複数文では最後の SELECT を全実行後の状態で表示し、CTE・UNION・ウィンドウ関数は最終結果と EXPLAIN だけです。</li>
+            <li>表示上限は結果200行、段階40行、JOIN対応30行、グループは先頭200行から最大20グループ・各6行です。集計は DB が全行で計算します。</li>
+            <li>sql.js はメインスレッドで動くため、大きな CROSS JOIN や重い並べ替えは画面を止めます。中断するボタンはありません。BEGIN/COMMIT/ROLLBACK は1接続内で、2つのトランザクションの同時実行は <ChapterLink n={38} /> のシミュレーターで扱います。データはメモリー上にあり、再読み込みで消えます。</li>
           </ul>
         </>
       ),
@@ -1295,8 +1230,7 @@ ANALYZE;                                    -- 統計を作る
       title: 'まとめ',
       body: (
         <ul>
-          <li>インデックスは表とは別に、列の値と行の位置の組を値の順に並べたデータです。並んでいるので二分探索で位置を決められ、全件の走査より読む行を減らせます。</li>
-          <li>インデックスでの探索は、インデックスで位置を探す段階と表の行を読む段階に分かれます。一致する行が表の大部分なら、全件の走査のほうが速いことがあります。</li>
+          <li>インデックスは列の値と行の位置を値の順に並べた別データで、二分探索で位置を決められます。探索はインデックスで位置を探す段階と表の行を読む段階に分かれ、一致行が大部分なら全件走査のほうが速いことがあります。</li>
           <li>
             Rails では <code>add_index :users, :email</code> でインデックスを作り、名前は index_users_on_email になります。<code>unique: true</code> で一意インデックスになり、<code>t.references</code>{' '}
             は外部キーの列のインデックスも作ります。

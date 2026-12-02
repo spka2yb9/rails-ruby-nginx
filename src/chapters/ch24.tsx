@@ -576,17 +576,16 @@ const ch24: Chapter = {
       body: (
         <>
           <p>
-            ブラウザーでページを開くと、ブラウザーはサーバーのコンピューターに HTTP の要求（リクエスト）を送り、サーバーは要求に応じた応答（レスポンス）を返します。HTTP は要求と応答をどんな形式で書いて送るかを決めた通信の取り決めです。要求を受け取って応答を返すプログラムを
-            <Term en="web server">Web サーバー</Term>と呼びます。Nginx（エンジンエックス）は Web サーバーの1つで、指定したディレクトリのファイルを返すことも、受け取った要求を別のサーバーに転送することもできます
+            ブラウザーはサーバーに HTTP の要求（リクエスト）を送り、サーバーは要求に応じた応答（レスポンス）を返します。HTTP はその形式を決めた通信の取り決めです。要求を受けて応答を返すプログラムを
+            <Term en="web server">Web サーバー</Term>と呼び、Nginx（エンジンエックス）は指定したディレクトリのファイルを返すことも、要求を別のサーバーに転送することもできます
             <Ref n={1} />。
           </p>
           <p>
-            Nginx 1.30.6 を Docker で起動して、ファイルを返させました。Docker はプログラムと動かすのに必要なファイルをまとめたもの（イメージ）から、ほかのプログラムと分けた環境（コンテナ）でプログラムを動かす道具です。Nginx
-            の公式イメージはコンテナの中の /usr/share/nginx/html にあるファイルを返す設定になっています。
+            Nginx 1.30.6 を Docker で起動してファイルを返させました。Docker はイメージからコンテナという分離した環境でプログラムを動かす道具で、公式イメージは /usr/share/nginx/html のファイルを返します。
           </p>
           <p>
-            ポートは1台のコンピューターで動く複数のプログラムを区別する番号で、コンテナの中の Nginx はポート 80 で要求を待ちます。次のコマンドの <code>-p 127.0.0.1:8080:80</code>{' '}
-            は、手元のマシンのポート 8080 への接続をコンテナのポート 80 に渡す指定です。<code>-v</code> は手元の site ディレクトリをコンテナの中の /usr/share/nginx/html として見せる指定です
+            ポートは1台のコンピューターで複数のプログラムを区別する番号で、コンテナの Nginx はポート 80 で待ちます。<code>-p 127.0.0.1:8080:80</code>{' '}
+            は手元の 8080 をコンテナの 80 に渡し、<code>-v</code> は site ディレクトリを /usr/share/nginx/html として見せます
             <Ref n={14} />。
           </p>
           <Code
@@ -622,22 +621,21 @@ $ curl -sv http://127.0.0.1:8080/hello.html
 `}
           />
           <p>
-            127.0.0.1 はコマンドを実行しているマシン自身を指す IP アドレス（ネットワークの中でコンピューターを区別する番号。<ChapterLink n={104} section="layers" />
-            ）です。curl の <code>-v</code> は送った要求の行に「&gt;」、受け取った応答の行に「&lt;」を付けて表示します（図 40-1）。
+            127.0.0.1 は実行中のマシン自身を指す IP アドレス（ネットワークでコンピューターを区別する番号。<ChapterLink n={104} section="layers" />
+            ）です。curl の <code>-v</code> は送った要求に「&gt;」、受け取った応答に「&lt;」を付けます（図 40-1）。
           </p>
           <p>
-            要求の1行目はメソッド（GET はデータを取り出す要求）、パス（/hello.html）、HTTP のバージョンです。2行目からはヘッダーで、「名前: 値」の形で要求に情報を添えます。Host は接続先のホスト名とポート番号、User-Agent
-            は要求を送ったプログラム、Accept は受け取れるデータの種類（<code>*/*</code> はすべて）です。空の行でヘッダーが終わります。GET の要求には本文がありませんが、フォームの内容を POST
-            で送るときは、空の行の後に本文が続きます
+            要求の1行目はメソッド（GET はデータを取り出す要求）、パス（/hello.html）、HTTP のバージョンです。2行目からは「名前: 値」のヘッダーで、Host は接続先のホスト名とポート、User-Agent
+            は送信したプログラム、Accept は受け取れる種類（<code>*/*</code> はすべて）です。空行でヘッダーが終わり、GET に本文はありませんが、POST では空行の後に本文が続きます
             <Ref n={10} />。
           </p>
           <p>
-            応答の1行目にある 200 は、要求が成功したことを表すステータスコードです（ステータスコードの分類は <ChapterLink n={94} section="status" /> で扱いました）
-            <Ref n={11} />。ヘッダーの Server は応答を返したプログラム、Content-Type は本文の種類（text/html は HTML）、Content-Length は本文のバイト数です。空の行の後が本文で、hello.html
-            の中身がそのまま届きました。
+            応答の1行目の 200 は要求の成功を表すステータスコードです（分類は <ChapterLink n={94} section="status" />）
+            <Ref n={11} />。Server は応答したプログラム、Content-Type は本文の種類（text/html は HTML）、Content-Length は本文のバイト数です。空行の後の本文として hello.html
+            の中身が届きました。
           </p>
           <p>
-            無いファイル（/nothing.html）も要求してから、Nginx のログを見ました。公式イメージの Nginx はログを標準出力（プログラムが文字を書き出す既定の出力先）に書くので、コンテナの外から <code>docker logs</code> で読めます。
+            無いファイル（/nothing.html）も要求し、Nginx のログを見ました。公式イメージはログを標準出力（プログラムが文字を書き出す既定の出力先）に書くので、<code>docker logs</code> で読めます。
           </p>
           <Code
             lang="text"
@@ -652,12 +650,12 @@ $ docker logs ch24-web
 `}
           />
           <p>
-            1行目と3行目はアクセスログ（access.log）の行です。要求ごとに、接続の相手の IP アドレス、時刻、要求の1行目、ステータスコード、本文のバイト数、User-Agent を1行に書きます。2行目はエラーログ（error.log）の行で、
-            /usr/share/nginx/html/nothing.html が無い（No such file or directory）ので、404（見つからない）を返したことがわかります。
+            1行目と3行目はアクセスログ（access.log）で、要求ごとに相手の IP、時刻、要求の1行目、ステータスコード、本文のバイト数、User-Agent を書きます。2行目はエラーログ（error.log）で、
+            /usr/share/nginx/html/nothing.html が無い（No such file or directory）ため 404 を返したことがわかります。
           </p>
           <p>
-            hello.html のように、要求のたびに同じ内容を返すファイルを<Term>静的ファイル</Term>と呼びます。静的ファイルなら、Nginx はファイルを読むだけで応答を作れます。記事の一覧のように、要求のたびにデータベースを読んで HTML
-            を作るページは、Rails でなければ作れません。そのようなページの要求は、次の節のように Nginx から Puma に転送します。
+            hello.html のように毎回同じ内容を返すファイルを<Term>静的ファイル</Term>と呼び、Nginx はファイルを読むだけで応答を作れます。記事一覧のように要求のたびに DB を読んで HTML
+            を作るページは Rails でなければ作れないため、次の節のように Puma に転送します。
           </p>
           <Figure n="40-1" title="HTTP の要求と応答" caption="curl -sv で hello.html を要求したときの出力（Nginx 1.30.6）をもとにした図。">
             <MessageFigure />
@@ -671,15 +669,15 @@ $ docker logs ch24-web
       body: (
         <>
           <p>
-            <ChapterLink n={23} section="app-server" /> で見たとおり、Rails のアプリケーションでは、Puma がポート（ここでは 3000）で要求を待ち、Rails を呼んで応答を返します。Puma の前に Nginx
-            を置くと、ブラウザーの要求はまず Nginx に届きます。Nginx は同じ内容の要求を Puma に送り、Puma の応答を受け取ってブラウザーに返します。このように、受け取った要求を後ろのサーバーに転送し、そのサーバーの応答をクライアント（要求を送った側）に返すサーバーを
+            Puma がポート（ここでは 3000）で要求を待ち、Rails を呼んで応答を返すことは <ChapterLink n={23} section="app-server" /> で見ました。Puma の前に Nginx
+            を置くと、ブラウザーの要求はまず Nginx に届き、Nginx が同じ内容を Puma に送って応答をブラウザーに返します。このように要求を後ろのサーバーに転送し、その応答をクライアント（要求を送った側）に返すサーバーを
             <Term en="reverse proxy">リバースプロキシ</Term>と呼びます
             <Ref n={1} />。
           </p>
           <p>
-            Puma の README は、リバースプロキシなしで運用できると書いています
-            <Ref n={9} />。Rails 8.1 の rails new が作る Dockerfile は、Nginx ではなく Thruster というプロキシを Puma の前で動かします（<ChapterLink n={29} section="kamal-thruster" />
-            ）。この章の構成で Puma の前に Nginx を置くのは、次のことを Nginx に任せるためです。
+            Puma の README はリバースプロキシなしでも運用できると書いています
+            <Ref n={9} />。Rails 8.1 の Dockerfile は Nginx ではなく Thruster を Puma の前に置きます（<ChapterLink n={29} section="kamal-thruster" />
+            ）。この章で Nginx を置くのは、次のことを任せるためです。
           </p>
           <ul>
             <li>画像・CSS・JavaScript などの静的ファイルを、Rails を通さずに返す（「静的ファイルとアセット」の節）</li>
@@ -688,8 +686,8 @@ $ docker logs ch24-web
             <li>パスごとに、ファイルを返すか Puma に転送するかを決める（「location の選択」の節）</li>
           </ul>
           <p>
-            まず、すべての要求を Puma に転送するだけの設定で、要求と応答の流れを確かめます。転送先は本番環境の設定で動かしている Puma（ホスト名 puma、ポート 3000）です。Nginx と Puma は別々のコンテナで動かし、2つのコンテナを同じ Docker
-            のネットワーク（rbdemo）につないで、Nginx から puma という名前で Puma に接続できるようにしています。設定は conf.d/default.conf に書きました。
+            まず、すべての要求を Puma に転送するだけの設定で流れを確かめます。転送先は本番設定の Puma（ホスト名 puma、ポート 3000）です。Nginx と Puma は別コンテナで動かし、同じ Docker
+            ネットワーク（rbdemo）につないで名前 puma で接続できるようにしました。設定は conf.d/default.conf に書きます。
           </p>
           <Code
             lang="nginx"
@@ -705,9 +703,9 @@ server {
 `}
           />
           <p>
-            <code>listen 80</code> はポート 80 で要求を待つ指定です。<code>location /</code> は、パスが / で始まるすべての要求をこのブロックの設定で処理する指定です。<code>proxy_pass</code>{' '}
-            には転送先の URL を書きます。書き方の決まりは次の節で扱います。この設定で Nginx を起動し、/articles を要求しました。curl の <code>-D -</code> は応答のヘッダーを表示する指定、<code>-o /dev/null</code>{' '}
-            は本文を捨てる指定です。
+            <code>listen 80</code> はポート 80 で待ち、<code>location /</code> は / で始まるすべての要求をこのブロックで処理します。<code>proxy_pass</code>{' '}
+            に転送先の URL を書き、詳しい決まりは次の節で扱います。この設定で /articles を要求しました。<code>-D -</code> は応答ヘッダーの表示、<code>-o /dev/null</code>{' '}
+            は本文の破棄を指定します。
           </p>
           <Code
             lang="text"
@@ -724,8 +722,8 @@ x-runtime: 0.113286
 `}
           />
           <p>
-            Server は Nginx が付けたヘッダーで、x-request-id（要求ごとに付ける ID）と x-runtime（Rails の処理にかかった秒数）は Rails が付けたヘッダーです。Nginx が Puma
-            から受け取った応答を返したことがわかります。Nginx と Rails のログも比べました。
+            Server は Nginx が付け、x-request-id（要求ごとの ID）と x-runtime（Rails の処理秒数）は Rails が付けています。Nginx が Puma
+            の応答を返したことがわかります。両方のログも比べました。
           </p>
           <Code
             lang="text"
@@ -741,8 +739,8 @@ x-runtime: 0.113286
 `}
           />
           <p>
-            Nginx のログの相手は curl を実行したマシン（172.29.0.1）ですが、Rails のログの <code>for 172.29.0.15</code> は Nginx のコンテナの IP アドレスです。ブラウザーと Nginx の間、Nginx と
-            Puma の間で別々の接続が作られ、Puma から見ると要求を送ってきたのは Nginx だからです（図 40-2）。元のブラウザーの IP アドレスを Rails に伝える方法は「proxy_set_header」の節で扱います。
+            Nginx のログの相手は curl のマシン（172.29.0.1）ですが、Rails の <code>for 172.29.0.15</code> は Nginx のコンテナの IP です。ブラウザーと Nginx、Nginx と
+            Puma の間で別々の接続ができ、Puma から見た送信元は Nginx だからです（図 40-2）。元の IP を伝える方法は「proxy_set_header」の節で扱います。
           </p>
           <Figure n="40-2" title="リバースプロキシの流れ" caption="最小の設定で /articles を要求したときの実測（IP アドレスはデモの値）と、後の節で加える静的ファイルの配信をもとにした模式図。">
             <ProxyFigure />
@@ -756,7 +754,7 @@ x-runtime: 0.113286
       body: (
         <>
           <p>
-            前の節の conf.d/default.conf を例に、Nginx の設定ファイルの書き方を確かめます。設定ファイルには Nginx への指示を1つずつ並べます。1つ1つの指示を<Term en="directive">ディレクティブ</Term>と呼びます。ディレクティブには2種類あります。単純なディレクティブは名前と値を空白で区切って並べ、セミコロン（;）で終えます。ブロックのディレクティブはセミコロンの代わりに波括弧（{'{'}{' '}と{' '}{'}'}）で別のディレクティブを囲みます
+            前の節の conf.d/default.conf を例に書き方を確かめます。Nginx への指示を1つずつ並べたものを<Term en="directive">ディレクティブ</Term>と呼び、名前と値を空白で区切ってセミコロン（;）で終える単純なものと、波括弧（{'{'}{' '}と{' '}{'}'}）で別のディレクティブを囲むブロックのものがあります
             <Ref n={1} />。
           </p>
           <Code
@@ -786,9 +784,9 @@ server {                            # ブロック：1つの Web サーバーの
             <Ref n={1} />。
           </p>
           <p>
-            conf.d/default.conf には http ブロックがありませんが、Nginx はこのファイルの内容を http の中に書いたものとして読みます。公式イメージの /etc/nginx/nginx.conf の http ブロックに、conf.d
-            のファイルを読み込む include の行があるからです。include は指定したファイルの内容をその位置に書いたものとして扱うディレクティブです
-            <Ref n={13} />。次のコマンドの <code>docker exec</code> は動いているコンテナの中でコマンドを実行します。
+            conf.d/default.conf に http ブロックが無くても、Nginx は内容を http の中に書いたものとして読みます。公式イメージの /etc/nginx/nginx.conf の http ブロックに、conf.d
+            を読み込む include の行があるためです。include は指定ファイルの内容をその位置に書いたものとして扱います
+            <Ref n={13} />。<code>docker exec</code> は動いているコンテナの中でコマンドを実行します。
           </p>
           <Code
             lang="text"
@@ -799,8 +797,8 @@ $ docker exec ch24-nginx grep -n include /etc/nginx/nginx.conf
 `}
           />
           <p>
-            設定ファイルを書き換えても、動いている Nginx にはすぐには反映されません。<code>nginx -t</code> で誤りが無いかを確かめてから、<code>nginx -s reload</code> で読み込ませます
-            <Ref n={12} />。reload を使うと、Nginx を止めずに新しい設定に切り替えられます。設定に誤りがあったらどうなるかを、proxy_pass の行の末尾のセミコロンを消して確かめました。
+            設定ファイルを書き換えても動いている Nginx にはすぐ反映されません。<code>nginx -t</code> で誤りを確かめてから <code>nginx -s reload</code> で読み込ませると、止めずに切り替えられます
+            <Ref n={12} />。誤りがあった場合を、proxy_pass の末尾のセミコロンを消して確かめました。
           </p>
           <Code
             lang="text"
@@ -823,14 +821,12 @@ $ docker exec ch24-nginx nginx -s reload
 `}
           />
           <p>
-            セミコロンが無いので、Nginx は次の行の {'}'} までを proxy_pass の値の続きとして読もうとし、6行目の {'}'}{' '}
-            で誤りと判断しました。報告される行が直す行（5行目）の次の行になることがあります。誤りがあると <code>nginx -s reload</code> も同じ誤りを表示して止まり、動いている Nginx は前の設定のまま要求を処理し続けました（ステータスコード
-            200）。説明書によると、reload のシグナルを受けた Nginx も新しい設定を確かめ、使えない設定なら古い設定のまま動き続けます
+            セミコロンが無いため Nginx は次の行の {'}'} までを値の続きとして読もうとし、6行目の {'}'}{' '}
+            で誤りと判断しました。報告される行は直す行（5行目）の次になることがあります。誤りがあると <code>nginx -s reload</code> も同じ誤りで止まり、動いている Nginx は前の設定のまま処理を続けました（
+            200）。reload を受けた Nginx も新設定を確かめ、使えないなら古い設定で動き続けます
             <Ref n={1} />。
           </p>
-          <p>
-            Nginx の設定はこのように main・events・http・server・location のコンテキストを入れ子にして組み立てます。
-          </p>
+
         </>
       ),
     },
@@ -884,11 +880,11 @@ http {
 `}
           />
           <p>
-            設定は、一番外側（main）、<code>events</code>、<code>http</code>、その中の <code>server</code>、さらにその中の <code>location</code> という階層になっています（図 40-3）。
+            設定は main・<code>events</code>・<code>http</code>・<code>server</code>・<code>location</code> の階層です（図 40-3）。
           </p>
           <p>
-            Rails のための設定は、conf.d に置いた次のファイルに書きました。この章の実測はすべてこの設定（と一部を変えたもの）で行っています。upstream app は転送先の Puma のアドレスを、location @app は Puma への転送を受け持ちます。ほかの location
-            の受け持ちは設定の中のコメント（# の行）に書きました。ここでは、upstream と server が http の中（include で読み込まれる位置）にあり、location が server の中にあることを確かめます。
+            Rails 用の設定は conf.d の次のファイルに書き、この章の実測はすべてこの設定（と一部変更）で行いました。upstream app は Puma のアドレスを、location @app は Puma への転送を受け持ち、ほかの location
+            はコメントに書いています。upstream と server が http の中、location が server の中にあることを確かめます。
           </p>
           <Code
             lang="nginx"
@@ -936,11 +932,11 @@ server {
 `}
           />
           <p>
-            下の階層は上の階層の設定を引き継ぎます。たとえば、server に書いた <code>root /app/public;</code> は、その中の location /assets/ と location / でも使われます。
+            下の階層は上の設定を引き継ぎます。server の <code>root /app/public;</code> は location /assets/ と location / でも使われます。
           </p>
           <p>
-            ただし、例外があります。<code>proxy_set_header</code> は Puma に送る要求のヘッダーを指定するディレクティブです（「proxy_set_header」の節で扱います）。proxy_set_header は「その階層に proxy_set_header が1つも無い場合に限り」上の階層の値を引き継ぎます
-            <Ref n={2} />。応答にヘッダーを加える add_header も同じです。server に2行、location に1行だけ書いた設定で確かめました。/lab/headers と /lab/echo は、受け取った要求のヘッダーを表示するデモのアプリのパスです。
+            例外もあります。<code>proxy_set_header</code>（Puma に送る要求ヘッダーの指定。「proxy_set_header」の節）は、その階層に1つも無い場合に限り上を引き継ぎます
+            <Ref n={2} />。応答ヘッダーを加える add_header も同じです。server に2行、location に1行だけ書いた設定で確かめました。/lab/headers と /lab/echo は要求ヘッダーを表示するデモのパスです。
           </p>
           <Code
             lang="text"
@@ -983,12 +979,12 @@ HTTP_HOST="app"         HTTP_X_FORWARDED_FOR="172.29.0.1"   HTTP_X_FORWARDED_PRO
             </li>
             <li>正規表現が1つも一致しなければ、覚えておいた接頭辞の location を使う</li>
           </ul>
-          <p>次の図は、この順を上から下へ並べたものです。左の列を上からたどり、「はい」になった所で右の箱の location に決まります。</p>
+          <p>図 40-5 はこの順を上から並べ、左の列で「はい」になった所の location に決まります。</p>
           <Figure title="location を探す順" caption="Nginx の説明書の手順をもとにした模式図。太い青の矢印は、デモの設定で /assets/application-8b441ae0.css を要求したときの経路です。">
             <LocationSearchFigure />
           </Figure>
           <p>
-            正規表現を使わなければ、「最も長く一致する接頭辞」で決まります。デモの設定で、要求ごとに選ばれた location をヘッダー（<code>X-Location</code>）に出して確かめました
+            正規表現を使わなければ「最も長く一致する接頭辞」で決まります。デモでは選ばれた location を <code>X-Location</code> ヘッダーに出して確かめました
             <Ref n={3} />。
           </p>
           <Code
@@ -1003,22 +999,22 @@ HTTP_HOST="app"         HTTP_X_FORWARDED_FOR="172.29.0.1"   HTTP_X_FORWARDED_PRO
 `}
           />
           <p>
-            同じ 200 でも、<code>/robots.txt</code> の <code>X-Location: root</code> と <code>/articles/1</code> の <code>X-Location: app</code> は意味が違います。どちらも location / に決まり、<code>try_files $uri @app</code> で処理されました。
-            <code>try_files</code> は書いた順にファイルを探し、見つかったファイルを返す指定です。どれも見つからなければ、最後に書いた先に移ります。<code>$uri</code> は要求のパスで、Nginx は <code>root</code> に指定したディレクトリ（/app/public）の下でそのファイルを探します。
+            同じ 200 でも <code>/robots.txt</code> の <code>X-Location: root</code> と <code>/articles/1</code> の <code>X-Location: app</code> は意味が違います。どちらも location / で <code>try_files $uri @app</code> が処理します。
+            <code>try_files</code> は書いた順にファイルを探して返し、どれも無ければ最後の先へ移ります。<code>$uri</code> は要求のパスで、<code>root</code> のディレクトリ（/app/public）の下を探します。
           </p>
           <p>
-            /robots.txt なら /app/public/robots.txt を探します。このファイルはあるので、Nginx が返します。/articles/1 には対応するファイルがないので、最後の <code>@app</code> に移り、Puma に要求を送ります（図 40-4）。
+            /robots.txt は /app/public/robots.txt があるので Nginx が返し、/articles/1 はファイルが無いので <code>@app</code> に移って Puma に送ります（図 40-4）。
           </p>
           <p>
-            <code>/assets/nothing.css</code> も存在しないファイルですが、この場合は <code>location /assets/</code> が選ばれます。そこの <code>try_files $uri =404</code> は、見つからなければ Nginx から 404 を返す指定です。
-            たとえば、デプロイで CSS のファイル名が変わった後に、古い HTML を表示しているブラウザーが前の名前の CSS を要求することがあります。そのファイルがすでに無ければ、要求は Rails まで届かず、Nginx が 404 を返します。
+            <code>/assets/nothing.css</code> も存在しませんが、この場合は <code>location /assets/</code> が選ばれ、<code>try_files $uri =404</code> が見つからなければ Nginx から 404 を返します。
+            デプロイで CSS の名前が変わった後、古い HTML のブラウザーが前の名前を要求しても、ファイルが無ければ Rails まで届かず Nginx が 404 を返します。
           </p>
           <Figure n="40-4" title="要求の振り分け" caption="デモの設定（Nginx 1.30.6）で、要求ごとに選ばれた location を X-Location ヘッダーで確かめた結果。">
             <RoutingFigure />
           </Figure>
           <h3>=・^~・正規表現を加えた設定で順を確かめる</h3>
           <p>
-            デモの設定には <code>=</code>・<code>^~</code>・正規表現の location がありません。次の設定はデモの設定に3か所を加えた例です。<code>/up</code> は Rails 8.1 の新しいアプリケーションが用意するヘルスチェック（アプリケーションが応答できる状態かを定期的に確かめるための要求）の経路で、<code>icon.png</code> と <code>icon.svg</code> は public に置かれる画像です
+            デモには <code>=</code>・<code>^~</code>・正規表現の location がありません。次の設定は3か所を加えた例です。<code>/up</code> は Rails 8.1 が用意するヘルスチェック（応答できる状態かを定期確認する要求）の経路で、<code>icon.png</code> と <code>icon.svg</code> は public の画像です
             <Ref n={15} />。
           </p>
           <Code
@@ -1034,11 +1030,11 @@ location @app { … }                     # デモと同じ
 `}
           />
           <p>
-            <code>~*</code> は大文字と小文字を区別しない正規表現の指定で、<code>~</code> は区別する指定です。図 40-5 では要求のパスを選び、location が決まるまでの段階を順に確かめられます。たとえば <code>/assets/</code> の下の画像は正規表現の location にも一致しますが、<code>^~</code> があるので正規表現を調べる前に決まります。
+            <code>~*</code> は大文字小文字を区別しない正規表現、<code>~</code> は区別する指定です。図 40-5 ではパスごとに location が決まる段階を確かめられます。<code>/assets/</code> の下の画像は正規表現にも一致しますが、<code>^~</code> があるため正規表現の前に決まります。
           </p>
           <p>
-            名前付きの location（<code>@app</code>）は <code>try_files</code> などから移るときだけ使われ、パスで探す対象になりません
-            <Ref n={3} />。また、接頭辞は文字列として先頭を比べるので、<code>/cables</code> のようなパスも <code>location /cable</code> に一致しました。
+            名前付き location（<code>@app</code>）は <code>try_files</code> などから移るときだけ使われ、パス検索の対象になりません
+            <Ref n={3} />。接頭辞は文字列の先頭を比べるため、<code>/cables</code> も <code>location /cable</code> に一致しました。
           </p>
           <LocationStepFigure />
         </>
@@ -1050,16 +1046,16 @@ location @app { … }                     # デモと同じ
       body: (
         <>
           <p>
-            デモの設定（「プロセスと設定の階層」の節）では、転送先を upstream ブロックで指定しました。<code>upstream app</code> は Puma のアドレスに app という名前を付け、<code>proxy_pass http://app;</code> がそこへ要求を送ります。デモの設定では location /cable と location @app の2か所から同じ Puma に転送するので、Puma のアドレスが変わっても、直すのは upstream の1か所だけで済みます。
+            デモの設定（「プロセスと設定の階層」の節）では、転送先を upstream ブロックで指定しました。<code>upstream app</code> は Puma のアドレスに app という名前を付け、<code>proxy_pass http://app;</code> がそこへ送ります。location /cable と location @app の2か所から同じ Puma に転送するので、アドレスが変わっても upstream の1か所を直すだけで済みます。
           </p>
           <p>
-            デモの Nginx と Puma は別のコンテナなので TCP で接続しました。同じサーバーで動かす場合は、Puma
+            デモの Nginx と Puma は別コンテナなので TCP で接続しました。同じサーバーで動かす場合は、Puma
             を Unix ソケットで待ち受けさせ（<code>bind "unix:///app/tmp/sockets/puma.sock"</code>）、<code>server unix:/app/tmp/sockets/puma.sock;</code> と書く構成もよく使われます。Puma
-            の説明書の Nginx の設定例も Unix ソケットを使っています
+            の説明書の Nginx の例も Unix ソケットです
             <Ref n={4} />。
           </p>
           <p>
-            Nginx から Puma への接続が使い回されているかを、Puma で見た相手のポート番号で確かめました。1本の TCP 接続は両端の IP アドレスとポート番号の組で区別され、Nginx の側のポート番号は接続を作るたびに OS が選びます。そのため、同じ番号が続けば、同じ接続を使い回していると判断できます。
+            Nginx から Puma への接続が使い回されているかを、Puma で見た相手のポート番号で確かめました。TCP 接続は両端の IP とポートの組で区別され、Nginx 側のポートは接続を作るたびに OS が選ぶため、同じ番号が続けば同じ接続を使い回しています。
           </p>
           <p>
             Nginx 1.30.6 の既定の設定のまま、12回要求しました。左の数はその相手のポート番号から届いた要求の数です。最後の行の SERVER_PROTOCOL は、Nginx が Puma への要求に使った HTTP のバージョンです。
@@ -1076,9 +1072,9 @@ SERVER_PROTOCOL="HTTP/1.1"
           />
           <p>
             説明書によると、Nginx 1.29.7 から、転送に使う HTTP のバージョン（<code>proxy_http_version</code>）の既定値が 1.0 から 1.1 に変わりました。upstream への接続を閉じずに残す <code>keepalive</code>{' '}
-            も、既定で有効（32本）になりました
+            も既定で有効（32本）です
             <Ref n={2} />
-            <Ref n={5} />。Nginx のワーカーは4つあり、それぞれが自分の接続を持つので、最初の数回は新しい接続が作られています。
+            <Ref n={5} />。Nginx のワーカーは4つあり、それぞれが自分の接続を持つので、最初の数回は新しい接続が作られます。
           </p>
           <Callout kind="warn" title="Nginx 1.29.7 より前の場合">
             <p>
@@ -1099,9 +1095,9 @@ SERVER_PROTOCOL="HTTP/1.1"
       body: (
         <>
           <p>
-            Nginx は元の要求の Host ヘッダーをそのまま転送しません。既定では <code>proxy_set_header Host $proxy_host;</code>、つまり proxy_pass に書いた名前（ここでは <code>app</code>
+            Nginx は元の Host ヘッダーをそのまま転送せず、既定では <code>proxy_set_header Host $proxy_host;</code>、つまり proxy_pass に書いた名前（ここでは <code>app</code>
             ）を送ります
-            <Ref n={2} />。Rails の側で受け取った値を、デモのアプリの /lab/headers で表示しました。
+            <Ref n={2} />。受け取った値をデモの /lab/headers で表示しました。
           </p>
           <Code
             lang="text"
@@ -1115,13 +1111,13 @@ HTTP_HOST="127.0.0.1:3200"
 `}
           />
           <p>
-            Rails はリダイレクト先などの URL を作るときに Host の値を使います。Host が <code>app</code> のままだと、<code>redirect_to</code> や <code>*_url</code> のヘルパーが作る URL が http://app/… になり、ブラウザーはその URL を開けません。
-            また、本番環境で <code>config.hosts</code>（要求を受け付けるホスト名の一覧）を設定していれば、一覧に無い Host の要求は HostAuthorization という Rails の仕組みに 403（アクセスを拒否したことを表すステータスコード）で拒否されます（<ChapterLink n={21} section="host-ssl-csp" />
+            Rails はリダイレクト先などの URL に Host を使うため、<code>app</code> のままだと <code>redirect_to</code> や <code>*_url</code> が作る URL をブラウザーが開けません。
+            本番環境で <code>config.hosts</code>（要求を受け付けるホスト名の一覧）を設定していれば、一覧に無い Host は HostAuthorization に 403（アクセス拒否）で拒否されます（<ChapterLink n={21} section="host-ssl-csp" />
             ）。
           </p>
           <p>
-            <code>$host</code> は要求の Host ヘッダーからポート番号を除いた値で、<code>$http_host</code> は Host ヘッダーそのままです。デモはポート 8080 で受けているので、$host
-            ではポート番号が落ちました。通常の 80・443 番で公開する場合は、どちらでも同じになります。後で見る WebSocket では、この違いが問題になります。
+            <code>$host</code> は Host からポートを除いた値、<code>$http_host</code> は Host そのままです。デモはポート 8080 で受けるため $host
+            ではポートが落ちました。80・443 番で公開する場合は同じですが、後で見る WebSocket ではこの違いが問題になります。
           </p>
           <p>その他のヘッダーは Rails の次の部分に使われます。</p>
           <div className="table-wrap">
@@ -1160,19 +1156,19 @@ HTTP_HOST="127.0.0.1:3200"
           </div>
           <p>
             デモでは <code>HTTP_X_FORWARDED_FOR="172.29.0.1"</code> が届き、<code>request.remote_ip</code>{' '}
-            は Nginx のコンテナの IP（REMOTE_ADDR）ではなく、ブラウザー側の IP（172.29.0.1）になりました。X-Forwarded-For はブラウザーが自分で書いて送ることもできるので、RemoteIp は、要求を送ってきた相手が信頼するプロキシのときだけ X-Forwarded-For の値を使います。
-            デモでは、Nginx のアドレスが RemoteIp の信頼するプロキシ（プライベートな IP アドレス。会社や家庭の中のネットワークで使う範囲のアドレスで、<ChapterLink n={25} section="ip-port" /> で扱います）に含まれていました。
+            は Nginx のコンテナの IP（REMOTE_ADDR）ではなくブラウザー側の IP になりました。X-Forwarded-For はブラウザーも書けるため、RemoteIp は送信元が信頼するプロキシのときだけこの値を使います。
+            デモでは Nginx のアドレスが信頼するプロキシ（プライベートな IP アドレス。社内や家庭のネットワークで使う範囲で、<ChapterLink n={25} section="ip-port" /> で扱います）に含まれていました。
           </p>
           <p>
-            <code>$msec</code> は Nginx の変数で、1970年1月1日からの経過時間を秒単位で表し、小数点以下3桁のミリ秒まで含みます。この設定で Nginx 1.30.6 から Puma 8.0.2 に送ると、アプリには <code>HTTP_X_REQUEST_START="1795801858.233"</code> が届きました。
-            Puma 8.0.2 のソース（lib/puma）にはこのヘッダーを読む処理がありません。値を読んで差を取るのは、アプリケーションに加える Rack のミドルウェア（要求がコントローラーに届く前に順に通る部品）や監視サービスのエージェントです。
+            <code>$msec</code> は Nginx の変数で、1970年1月1日からの経過秒数を小数点以下3桁のミリ秒まで表します。Nginx 1.30.6 から Puma 8.0.2 に送ると <code>HTTP_X_REQUEST_START="1795801858.233"</code> が届きました。
+            Puma 8.0.2 のソース（lib/puma）はこのヘッダーを読みません。値を読んで差を取るのは、Rack のミドルウェア（要求がコントローラーに届く前に順に通る部品）や監視サービスのエージェントです。
           </p>
           <p>
-            値の形は説明書の例によって違います。Puma 8.0.2 の説明書の Nginx の例は <code>"$&#123;msec&#125;"</code> で、前に <code>t=</code> を付けません
-            <Ref n={16} />。HAProxy（Nginx と同じくプロキシとして使われるソフトウェア）の例だけが <code>t=</code> を付けた形です。Puma はどちらの形でも値を変えずにアプリへ渡します。形は、値を読むミドルウェアやエージェントが受け付けるものに合わせます。
+            値の形は説明書の例で違います。Puma 8.0.2 の Nginx の例は <code>"$&#123;msec&#125;"</code> で <code>t=</code> を付けず
+            <Ref n={16} />、HAProxy（Nginx と同じくプロキシに使うソフトウェア）の例だけが付けます。Puma はどちらも変えずにアプリへ渡すため、値を読むミドルウェアやエージェントが受け付ける形に合わせます。
           </p>
           <p>
-            次の図は、接続 1 から分かる値が、接続 2 のどのヘッダーに入って Rails に届くかを、デモの値で並べたものです。中段の左の箱の各行から、右の箱の同じ高さの行へ矢印が向いています。
+            図は接続 1 の値が接続 2 のどのヘッダーで Rails に届くかをデモの値で並べ、中段の左の各行から右の同じ高さの行へ矢印を向けています。
           </p>
           <Figure
             title="接続 1 の値を接続 2 のヘッダーで送る"
@@ -1189,12 +1185,12 @@ HTTP_HOST="127.0.0.1:3200"
       body: (
         <>
           <p>
-            デモの設定では、assets:precompile で public/assets に出力したファイルを、location /assets/ で Nginx が直接返します。デモで /assets/ のファイルを要求したとき、Puma のログに /assets/ の要求は1件もありませんでした。
-            ファイルの内容を変えるとダイジェストが変わり、HTML が参照する URL も変わるので、ブラウザーは新しい URL で新しいファイルを要求します。そのため <code>Cache-Control: public, max-age=31536000, immutable</code> で、ブラウザーに1年間保存させても問題ありません。
+            デモでは assets:precompile で public/assets に出力したファイルを location /assets/ で Nginx が直接返し、/assets/ の要求は Puma のログに1件もありませんでした。
+            内容を変えるとダイジェストと URL が変わり、ブラウザーは新しい URL を要求するため、<code>Cache-Control: public, max-age=31536000, immutable</code> で1年間保存させても問題ありません。
           </p>
           <p>
-            <code>gzip_static on</code> は、要求されたファイルと同じディレクトリに、名前の末尾に .gz を付けたファイルがあれば、それを Content-Encoding: gzip で返す設定です
-            <Ref n={6} />。application-8b441ae0.css なら application-8b441ae0.css.gz を探します。デモで確かめました。
+            <code>gzip_static on</code> は、同じディレクトリに末尾 .gz のファイルがあれば、それを Content-Encoding: gzip で返します
+            <Ref n={6} />。application-8b441ae0.css なら .css.gz を探します。デモで確かめました。
           </p>
           <Code
             lang="text"
@@ -1208,9 +1204,9 @@ GET /assets/…js（Accept-Encoding: gzip） → Content-Length: 28542  Content-
 `}
           />
           <p>
-            .gz を置く前は 105579 バイトだった本文が、置いた後は gzip で圧縮された 28542 バイトで届きました。Propshaft（Rails 8 の新しいアプリケーションがアセットの配信に使うライブラリ）は .gz を作らない（<ChapterLink n={16} section="assets" />
-            ）ので、gzip_static を書いただけでは何も変わりません。デプロイの手順で .gz を作るか、Nginx の <code>gzip on;</code> と <code>gzip_types</code>{' '}
-            で要求のたびに圧縮するか、前段の CDN（利用者に近い場所に置いたサーバーからファイルを配信するサービス）に圧縮させます。Rails 7.2 までの既定だった Sprockets は、README によると既定で CSS や JavaScript の .gz も作るので<Ref n={8} />、Sprockets のアプリケーションでは gzip_static がそのまま効きます。
+            .gz を置く前は 105579 バイトだった本文が、置いた後は 28542 バイトで届きました。Propshaft（Rails 8 のアセット配信ライブラリ）は .gz を作らない（<ChapterLink n={16} section="assets" />
+            ）ため、gzip_static だけでは変わりません。デプロイで .gz を作るか、Nginx の <code>gzip on;</code> と <code>gzip_types</code>{' '}
+            で都度圧縮するか、前段の CDN（利用者に近いサーバーから配信するサービス）に圧縮させます。Rails 7.2 までの既定 Sprockets は README によると既定で CSS や JavaScript の .gz も作るので<Ref n={8} />、Sprockets では gzip_static がそのまま効きます。
           </p>
         </>
       ),
@@ -1221,11 +1217,11 @@ GET /assets/…js（Accept-Encoding: gzip） → Content-Length: 28542  Content-
       body: (
         <>
           <p>
-            Nginx の <code>proxy_buffering</code> は、Puma が返した応答を一時保存する設定です（既定は on）。<Ref n={2} />on なら、Nginx は Puma の応答をできるだけ速く受け取ってメモリーや一時ファイルに保存し、そこからブラウザーに送ります。
+            Nginx の <code>proxy_buffering</code> は、Puma の応答を一時保存する設定です（既定は on）<Ref n={2} />。on なら応答をできるだけ速く受け取ってメモリーや一時ファイルに保存し、そこからブラウザーに送ります。
           </p>
           <p>
-            Puma をワーカー1・スレッド3 にして、64MB の応答を 200KB/s で受け取るクライアントを3つ動かしました。クライアントを3つにしたのは、off のときに3本のスレッドがすべてふさがるかを見るためです。その間、3秒ごとに別の要求（/lab/info）を送って、応答までの時間を測りました（Docker のネットワークの中から実行）。
-            出力の busy_threads は要求を処理中の Puma のスレッドの数、backlog はスレッドの空きを待っている要求の数です。
+            Puma をワーカー1・スレッド3 にし、64MB の応答を 200KB/s で受け取るクライアントを3つ動かしました。3つにしたのは、off で3本のスレッドがすべてふさがるかを見るためです。その間、3秒ごとに別の要求（/lab/info）を送って応答時間を測りました（Docker のネットワーク内から実行）。
+            busy_threads は処理中の Puma のスレッド数、backlog はスレッドの空きを待つ要求数です。
           </p>
           <Code
             lang="text"
@@ -1241,15 +1237,15 @@ GET /assets/…js（Accept-Encoding: gzip） → Content-Length: 28542  Content-
 `}
           />
           <p>
-            Puma の統計は数秒おきに更新されるので、少し遅れて表示されます。buffering on では、3つの大きな応答を Nginx がすぐに受け取ったので、6秒後にはスレッドがすべて空き、別の要求もすぐに処理されました。off
-            では3つのスレッドが応答の書き込みでふさがり、3秒後に送った要求は空きを 8.6 秒待ちました（図 40-6）。その後スレッドが1つ空いた理由は確かめていませんが、残りの2つは書き込みを続けています。
+            Puma の統計は数秒おきに更新されるため少し遅れて表示されます。on では3つの大きな応答を Nginx がすぐ受け取り、6秒後にはスレッドがすべて空いて別の要求もすぐ処理されました。off
+            では3本が応答の書き込みでふさがり、3秒後の要求は空きを 8.6 秒待ちました（図 40-6）。その後1本空いた理由は確かめていませんが、残り2本は書き込みを続けています。
           </p>
           <p>
-            反対向きの転送を扱うのが <code>proxy_request_buffering</code> です。既定の on では、画像のアップロードなどでブラウザーから届く要求の本文を Nginx が受け取り終えてから Puma に送ります。<code>request</code> が付くほうはブラウザーから送るデータ、付かないほうは Rails が返すデータに適用されます。
+            反対向きの <code>proxy_request_buffering</code> は、既定の on では画像アップロードなどの要求本文を Nginx が受け取り終えてから Puma に送ります。<code>request</code> 付きはブラウザーから送るデータ、付かないほうは Rails が返すデータに適用されます。
           </p>
           <p>
-            <code>ActionController::Live</code>（応答の本文を少しずつ書き出せる Rails の機能）や Server-Sent Events（1つの応答でサーバーからイベントを順に送り続ける方式）のように少しずつ送る応答は、一時保存すると、途中のデータがブラウザーにすぐには届かないことがあります。その応答だけ Rails で{' '}
-            <code>X-Accel-Buffering: no</code> のヘッダーを付けると、Nginx はその応答のバッファリングをやめます
+            <code>ActionController::Live</code>（応答を少しずつ書き出せる Rails の機能）や Server-Sent Events（1つの応答でイベントを順に送り続ける方式）のように少しずつ送る応答は、一時保存すると途中のデータがすぐ届かないことがあります。その応答だけ Rails で{' '}
+            <code>X-Accel-Buffering: no</code> を付けると、Nginx はバッファリングをやめます
             <Ref n={2} />。
           </p>
           <Figure n="40-6" title="バッファリングの有無" caption="Nginx 1.30.6・Puma 8.0.2（1ワーカー・3スレッド）での実測をもとにした模式図。">
@@ -1279,9 +1275,9 @@ $ curl -X POST --data-binary @2mb.bin http://127.0.0.1:8080/lab/headers
 `}
           />
           <p>
-            Nginx が 413 を返し、Rails には要求が届いていません。Rails のログに何も出ないので、画像のアップロードが「たまに失敗する」ときは Nginx の error.log を確かめます。ファイルをアップロードする画面があるなら、上限をその用途に合わせて上げます。または、ActiveStorage（ファイルを添付・保存する Rails の機能）の直接アップロード（
+            Nginx が 413 を返し、Rails には要求が届いていません。Rails のログに何も出ないため、画像アップロードが「たまに失敗する」ときは Nginx の error.log を確かめます。アップロード画面があるなら上限を用途に合わせて上げるか、ActiveStorage（ファイルを添付・保存する Rails の機能）の直接アップロード（
             <ChapterLink n={19} section="direct-upload" />
-            ）を使い、ブラウザーからファイルの保存先へ直接送って Nginx を通さないようにします。
+            ）でブラウザーから保存先へ直接送り、Nginx を通さないようにします。
           </p>
         </>
       ),
@@ -1292,8 +1288,8 @@ $ curl -X POST --data-binary @2mb.bin http://127.0.0.1:8080/lab/headers
       body: (
         <>
           <p>
-            この切り替えには HTTP/1.1 の Upgrade の仕組みを使います。Upgrade と Connection は1本の接続の両端（ここではブラウザーと Nginx）の間だけで意味を持つヘッダーです。このようなヘッダーを
-            <Term en="hop-by-hop header">ホップバイホップのヘッダー</Term>と呼びます。そのため Nginx は、ブラウザーから受け取ったこの2つを Puma への接続には写しません。説明書は、次のように proxy_set_header で明示的に設定するよう書いています
+            この切り替えには HTTP/1.1 の Upgrade を使います。Upgrade と Connection は1本の接続の両端（ここではブラウザーと Nginx）の間だけで意味を持つヘッダーで、
+            <Term en="hop-by-hop header">ホップバイホップのヘッダー</Term>と呼びます。そのため Nginx はこの2つを Puma への接続に写さず、説明書のとおり proxy_set_header で明示的に設定します
             <Ref n={7} />。
           </p>
           <Code
@@ -1309,10 +1305,10 @@ location /chat/ {
 `}
           />
           <p>
-            <code>$http_upgrade</code> はブラウザーが送った Upgrade ヘッダーの値です。$http_ に続けてヘッダーの名前（小文字にし、- は _ に替える）を書くと、要求のそのヘッダーの値になります<Ref n={3} />。例の中のコメントの行は、1.29.7 より前の Nginx では <code>proxy_http_version 1.1;</code> も必要だったことを表します。
+            <code>$http_upgrade</code> はブラウザーが送った Upgrade の値です。$http_ に続けてヘッダー名（小文字、- は _）を書くとその値になります<Ref n={3} />。コメントの行は、1.29.7 より前の Nginx では <code>proxy_http_version 1.1;</code> も必要だったことを表します。
           </p>
           <p>
-            本番環境の設定の Puma の前に Nginx を置き、Chrome から /cable への接続を3通りの設定で確かめました。Upgrade と Connection を送り Host を $host にした設定、同じく Host を $http_host にした設定、Upgrade と Connection を送らない設定です。判断に使うログを抜粋します。socketerror と ws← の行はブラウザーの側で見た結果です。
+            本番設定の Puma の前に Nginx を置き、Chrome から /cable への接続を3通りで確かめました。Upgrade と Connection を送って Host を $host にした設定、Host を $http_host にした設定、Upgrade と Connection を送らない設定です。判断に使うログを抜粋し、socketerror と ws← はブラウザー側の結果です。
           </p>
           <Code
             lang="text"
@@ -1333,11 +1329,11 @@ socketerror Error during WebSocket handshake: Unexpected response code: 404
             Upgrade のヘッダーが無いと、ActionCable は WebSocket の要求と認めず 404 を返します。Upgrade があっても、Host を $host にした設定では Origin の検査で拒否されました。
           </p>
           <p>
-            allowed_request_origins は、接続を許す Origin の一覧を書く ActionCable の設定です。デモの本番環境ではこれを設定していないので、ActionCable は Origin と Host
-            が同じかどうかで判断します（<code>allow_same_origin_as_host</code>、既定で true）。ブラウザーの Origin は http://localhost:8080 で、$host はポート番号を落とした localhost
-            なので一致しませんでした。<code>$http_host</code> にすると接続できました。本番環境では、allowed_request_origins に公開する URL を書いておくのが確実です。そうすれば、Nginx が送る Host の値に関係なく、書いた Origin からの接続を受け付けます。
+            allowed_request_origins は接続を許す Origin の一覧を書く ActionCable の設定です。デモの本番環境では未設定なので、ActionCable は Origin と Host
+            が同じかで判断します（<code>allow_same_origin_as_host</code>、既定で true）。ブラウザーの Origin は http://localhost:8080 で、$host はポートを落とした localhost
+            なので一致せず、<code>$http_host</code> にすると接続できました。本番環境では allowed_request_origins に公開 URL を書くのが確実で、Nginx が送る Host に関係なくその Origin を受け付けます。
           </p>
-          <p>次の図は、/cable の要求が通る検査を上から順に並べ、3通りの設定がそれぞれどこで止まったかを示したものです。左の列を上からたどり、「いいえ」のときは右の箱の 404 で止まります。</p>
+          <p>図は /cable の要求が通る検査を上から並べ、3通りの設定がどこで止まったかを示します。左の列で「いいえ」のときは右の 404 で止まります。</p>
           <Figure
             title="/cable の要求が通る検査"
             caption="本番環境の設定の Puma（allowed_request_origins は未設定）に、Chrome から3通りの設定で接続した結果をもとにした図。太い青の矢印は、接続できた設定の経路です。右の箱と一番下の箱の2行目は Rails のログの文言です。"
@@ -1345,8 +1341,8 @@ socketerror Error during WebSocket handshake: Unexpected response code: 404
             <CableCheckFigure />
           </Figure>
           <p>
-            説明書によると、プロキシ先から60秒間データが来ないと、Nginx は WebSocket の接続を閉じます（<code>proxy_read_timeout</code>
-            ）。ActionCable はサーバーから3秒ごとに ping（接続が切れていないことを確かめる短いメッセージ）を送るので、この既定値のままで切れません。
+            説明書によると、プロキシ先から60秒データが来ないと Nginx は WebSocket を閉じます（<code>proxy_read_timeout</code>
+            ）。ActionCable は3秒ごとに ping（接続が切れていないかを確かめる短いメッセージ）を送るので、既定値のままで切れません。
           </p>
           <Callout kind="v72">
             <p>
@@ -1363,17 +1359,17 @@ socketerror Error during WebSocket handshake: Unexpected response code: 404
       title: 'まとめ',
       body: (
         <ul>
-          <li>HTTP の要求は1行目（メソッド・パス・バージョン）・ヘッダー・本文、応答は1行目（ステータスコード）・ヘッダー・本文でできています。Nginx は静的ファイルなら自分で応答を作り、それ以外はリバースプロキシとして Puma に転送します。</li>
-          <li>リバースプロキシを通すと、ブラウザーと Nginx、Nginx と Puma の間に別々の接続ができ、Rails から見た相手は Nginx になります。</li>
-          <li>設定はディレクティブ（; で終える）とブロック（{'{ }'} で囲む）で書き、nginx -t で確かめてから nginx -s reload で読み込ませます。誤りがあれば、動いている Nginx は前の設定のまま動き続けます。</li>
-          <li>Nginx はマスターと複数のワーカーで動き、設定は main・events・http・server・location の階層です。proxy_set_header と add_header は、その階層に1つでも書くと上の値を引き継ぎません。</li>
-          <li>location は最も長く一致する接頭辞で選ばれ、try_files で public のファイルと Rails（@app）に振り分けます。/assets/ の下に無いファイルは Rails に渡さず、Nginx が 404 を返します。</li>
-          <li>Host を指定しないと proxy_pass の名前が Rails に届きます。$host はポート番号を含まず、$http_host は含みます。</li>
-          <li>Nginx 1.29.7 以降は、upstream に HTTP/1.1 で接続を使い回すのが既定です。それより前のバージョンでは明示的に設定します。</li>
-          <li>Propshaft は .gz を作らないので、gzip_static を効かせるには自分で圧縮するか、gzip on を使います。</li>
-          <li>proxy_buffering（既定で on）は、遅いクライアントに応答を送る間、Puma のスレッドがふさがるのを防ぎます。</li>
+          <li>HTTP の要求は1行目（メソッド・パス・バージョン）・ヘッダー・本文、応答は1行目（ステータスコード）・ヘッダー・本文です。Nginx は静的ファイルを自分で返し、それ以外はリバースプロキシとして Puma に転送します。</li>
+          <li>リバースプロキシではブラウザーと Nginx、Nginx と Puma の間に別々の接続ができ、Rails から見た相手は Nginx になります。</li>
+          <li>設定はディレクティブ（; で終える）とブロック（{'{ }'}）で書き、nginx -t で確かめてから nginx -s reload で読み込みます。誤りがあれば動いている Nginx は前の設定のままです。</li>
+          <li>Nginx はマスターと複数のワーカーで動き、設定は main・events・http・server・location の階層です。proxy_set_header と add_header は、その階層に1つでも書くと上を引き継ぎません。</li>
+          <li>location は最も長く一致する接頭辞で選ばれ、try_files で public のファイルと Rails（@app）に振り分けます。/assets/ の下に無いファイルは Nginx が 404 を返します。</li>
+          <li>Host を指定しないと proxy_pass の名前が Rails に届きます。$host はポートを含まず、$http_host は含みます。</li>
+          <li>Nginx 1.29.7 以降は upstream に HTTP/1.1 で接続を使い回すのが既定で、それより前は明示的に設定します。</li>
+          <li>Propshaft は .gz を作らないので、gzip_static を効かせるには自分で圧縮するか gzip on を使います。</li>
+          <li>proxy_buffering（既定 on）は、遅いクライアントへの送信中に Puma のスレッドがふさがるのを防ぎます。</li>
           <li>client_max_body_size（既定 1MB）を超えると Nginx が 413 を返し、Rails にはログが残りません。</li>
-          <li>WebSocket には Upgrade と Connection の転送が必要です。Origin の検査のために、Host の扱いか allowed_request_origins を合わせます。</li>
+          <li>WebSocket には Upgrade と Connection の転送が必要です。Origin の検査に合わせて Host の扱いか allowed_request_origins を設定します。</li>
         </ul>
       ),
     },

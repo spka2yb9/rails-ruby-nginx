@@ -713,15 +713,11 @@ const chapter: Chapter = {
           <p>
             コンテナの中で <code>ps</code> を実行すると、<code>sleep</code> が PID 1、<code>ps</code> 自身が PID 7 でした。ホストで <code>docker inspect</code> を実行すると、同じ <code>sleep</code> はホストでは PID 32050 です。ホスト名もホストとは別の値（コンテナ ID の先頭）になっています。一方、<code>uname -r</code> が返すカーネルのバージョンはコンテナの中とホストで同じです。コンテナの中のプロセスもホストの Linux カーネルにシステムコールを送って動いています。
           </p>
-          <p>
-            この見え方の違いは Linux の<Term en="namespace">名前空間</Term>が作ります。名前空間は、プロセス番号の一覧、ホスト名、ネットワークのインターフェース、マウントしているファイルシステムなどを、プロセスのグループごとに別々に見せるカーネルの機能です。<code>--memory 256m</code> で指定したメモリーの上限は、cgroup（プロセスのグループごとにリソースの利用量を集計し制限する機能）で設定されます。cgroup と、ホストから見たプロセスのメモリーの読み方は<ChapterLink n={103} section="memory" />にあります。
-          </p>
+          <p>この違いは Linux の<Term en="namespace">名前空間</Term>が作ります。名前空間はプロセス番号、ホスト名、ネットワークインターフェース、マウントなどをグループごとに別々に見せる機能です。<code>--memory 256m</code> の上限は cgroup（グループごとに利用量を集計・制限する機能）で設定します。cgroup とメモリーの読み方は<ChapterLink n={103} section="memory" />にあります。</p>
           <Figure n={figure(1)} title="ホストのカーネルとコンテナ" caption="上の実行結果をもとにした模式図。右のコンテナは、後で動かす Rails のイメージを例にしたもの。名前空間には、ここに挙げたほかにユーザーや IPC などの種類もある。">
             <NamespaceFigure />
           </Figure>
-          <p>
-            Rails の運用で PID 1 が関係するのは、コンテナを止めるときです。<code>docker stop</code> や ECS のタスクの停止では、まずコンテナの PID 1 に SIGTERM が送られ、決められた時間内に終わらなければ SIGKILL で強制的に止められます。PID 1 がシェルのままで Puma や Sidekiq がその子プロセスになっていると、シェルがシグナルを子に伝えないため、Puma が処理中の要求を終えてから止まる手順を踏めない場合があります。後で読む Rails の <code>bin/docker-entrypoint</code> が最後に <code>exec</code> を使うのは、起動するコマンド自身を PID 1 にするためです。
-          </p>
+          <p>PID 1 が関係するのは停止時です。<code>docker stop</code> や ECS のタスク停止では PID 1 に SIGTERM が送られ、時間内に終わらなければ SIGKILL になります。PID 1 がシェルのままで Puma や Sidekiq が子プロセスだと、シグナルが伝わらず、処理中の要求を終えてから止まる手順を踏めない場合があります。<code>bin/docker-entrypoint</code> が最後に <code>exec</code> を使うのは、起動コマンド自身を PID 1 にするためです。</p>
           <p>同じイメージから、実行するコマンドだけを変えて複数のコンテナを起動できます。</p>
           <Code lang="text" title={"同じ Rails イメージを使う二つのプロセス"} code={"Web コンテナ      → ./bin/thrust ./bin/rails server（Puma）\nジョブ処理コンテナ → bundle exec sidekiq"} />
           <p>これは Puma と Sidekiq の gem を含むイメージの例です。Web 用とジョブ用のコンテナを分ければ、それぞれの数を独立して変えられます。停止の手順や監視はそれぞれに必要です。</p>
@@ -738,9 +734,7 @@ const chapter: Chapter = {
           </p>
           <Code lang="text" title="Dockerfile（ag107-layers）" code={layerDockerfile} />
           <Code lang="bash" title="層の一覧（実行結果。COMMENT の列は省略）" code={layerHistory} />
-          <p>
-            下の2行は元にした <code>alpine:latest</code> の層で、ADD でファイル一式（8.42MB）を入れています。その上に、<code>apk add</code> で curl を入れた層（5.28MB）、<code>COPY</code> で app.rb を写した層（13B）、<code>RUN echo</code> でファイルを作った層（6B）が重なります。<code>CMD</code> は起動時のコマンドという設定だけを持ち、ファイルの層を作らないので 0B です。<code>RootFS.Layers</code> の数はファイルを持つ4つの層の数と一致しました。
-          </p>
+          <p>下の2行は元の <code>alpine:latest</code> の層で、ADD でファイル一式（8.42MB）を入れます。その上に <code>apk add</code> の curl（5.28MB）、<code>COPY</code> の app.rb（13B）、<code>RUN echo</code> のファイル（6B）が重なります。<code>CMD</code> は設定だけでファイルの層を作らないため 0B です。<code>RootFS.Layers</code> はファイルを持つ4層と一致しました。</p>
           <p>
             コンテナを起動すると、Docker はこれらの層を下から順に重ねて、1つのファイルシステムに見せます。同じホストで同じ層を使うイメージが複数あっても、層のファイルは1つだけ保存されます。レジストリからイメージを取得するときも、ホストにない層だけを転送します<Ref n={7} />。
           </p>
@@ -807,9 +801,7 @@ const chapter: Chapter = {
             コンテナは自分のネットワーク名前空間を持ち、自分の IP アドレスとポートの一覧を持ちます。Docker でユーザーが作ったネットワーク（ユーザー定義のブリッジ）に複数のコンテナをつなぐと、コンテナ名を名前解決して互いの IP アドレスを得られます<Ref n={10} />。
           </p>
           <Code lang="bash" title="ネットワークと名前解決（実行結果）" code={networkRun} />
-          <p>
-            <code>ag107-net</code> につないだコンテナからは、<code>ag-107-db</code> という名前が 192.168.80.2 に解決されました。コンテナの <code>/etc/resolv.conf</code> は 127.0.0.11 を DNS サーバーに指定しており、これは Docker がユーザー定義のネットワークに用意する DNS サーバーです。<code>--network</code> を付けずに起動したコンテナは既定のブリッジにつながり、コンテナ名を名前解決できませんでした。<code>--network none</code> ではループバックのインターフェースしかなく、外へ通信できません。
-          </p>
+          <p><code>ag107-net</code> のコンテナからは <code>ag-107-db</code> が 192.168.80.2 に解決されました。コンテナの <code>/etc/resolv.conf</code> は 127.0.0.11 を指定し、これは Docker がユーザー定義ネットワークに用意する DNS です。<code>--network</code> なしのコンテナは既定ブリッジで名前解決できず、<code>--network none</code> ではループバックしかなく外へ通信できません。</p>
           <p>
             本書の検証環境では、Rails のコンテナと MySQL のコンテナを <code>rbdemo</code> という同じネットワークにつなぎ、Rails の設定では DB のホスト名を <code>rbdemo-mysql</code> と書いています。ホストの外からコンテナのポートに接続するには、<code>-p 8107:80</code> のようにホストのポートとコンテナのポートを対応づけます。名前解決と TCP 接続のしくみは<ChapterLink n={105} section="dns" />と<ChapterLink n={104} section="tcp" />で扱っています。
           </p>
@@ -829,25 +821,25 @@ const chapter: Chapter = {
           </p>
           <Code lang="text" title="Dockerfile（10〜28行目：base ステージ）" href={`${TPL}/Dockerfile.tt`} code={dockerfileBase} />
           <p>
-            base ステージはほかの2つのステージの元になります。<code>ruby:4.0.9-slim</code> は Debian に Ruby だけを入れた小さめのイメージです。そこに実行時に必要なパッケージを入れます。<code>curl</code> はヘルスチェックなどに、<code>default-mysql-client</code> は mysql コマンドに、<code>libjemalloc2</code> はメモリーの割り当てを jemalloc に替えるために、<code>libvips</code> は Active Storage の画像の変換に使います。<code>rm -rf /var/lib/apt/lists …</code> を同じ <code>RUN</code> の中で実行しているのは、パッケージの一覧を層に残さないためです。別の <code>RUN</code> で消しても、前の層にファイルが残ります（「秘密情報」の節で確かめます）。<code>ENV</code> の <code>BUNDLE_WITHOUT="development"</code> は、development グループの gem を入れない指定です。
+            <p>base ステージは他の2つの元になります。<code>ruby:4.0.9-slim</code> は Debian に Ruby を入れた小さめのイメージで、実行時に必要なパッケージを追加します。<code>curl</code> はヘルスチェック、<code>default-mysql-client</code> は mysql コマンド、<code>libjemalloc2</code> はメモリー割り当ての jemalloc 化、<code>libvips</code> は Active Storage の画像変換に使います。<code>rm -rf /var/lib/apt/lists …</code> を同じ <code>RUN</code> で実行するのは、パッケージ一覧を層に残さないためです。別の <code>RUN</code> で消しても前の層に残ります（「秘密情報」の節で確かめます）。<code>ENV</code> の <code>BUNDLE_WITHOUT="development"</code> は development グループの gem を入れない指定です。</p>
           </p>
           <Code lang="text" title="Dockerfile（30〜55行目：build ステージ）" href={`${TPL}/Dockerfile.tt`} code={dockerfileBuild} />
           <p>
-            build ステージは gem とアセットを作るための段階です。mysql2 などネイティブ拡張を持つ gem は、インストール時に C のコードをコンパイルするので、コンパイラー（build-essential）や MySQL のヘッダーファイル（default-libmysqlclient-dev）が要ります。前の節で見たとおり、Gemfile と Gemfile.lock を先に写して <code>bundle install</code> を実行し、<code>COPY . .</code> は後にしています。
+            <p>build ステージは gem とアセットを作る段階です。mysql2 などネイティブ拡張を持つ gem はインストール時に C をコンパイルするため、build-essential や default-libmysqlclient-dev が要ります。前の節のとおり、Gemfile と Gemfile.lock を先に写して <code>bundle install</code> し、<code>COPY . .</code> は後にします。</p>
           </p>
           <p>
-            最後の <code>SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile</code> は、CSS や JavaScript などのアセットを production 用にまとめて <code>public/assets</code> に書き出します。Rails は production で起動するときに <code>secret_key_base</code> を必要としますが、ビルドの時点では本物の値（credentials を復号する <code>RAILS_MASTER_KEY</code>）を渡したくありません。<code>SECRET_KEY_BASE_DUMMY</code> を設定すると、Rails はこのコマンドの間だけ仮の値を使います。本物の鍵がビルドの環境やイメージに入らないようにするための指定です。
+            <p>最後の <code>SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile</code> は、CSS や JavaScript を production 用に <code>public/assets</code> へ書き出します。production の起動には <code>secret_key_base</code> が必要ですが、ビルド時に本物の値（credentials を復号する <code>RAILS_MASTER_KEY</code>）は渡したくありません。<code>SECRET_KEY_BASE_DUMMY</code> を設定すると、Rails はこのコマンドの間だけ仮の値を使います。本物の鍵をビルド環境やイメージに入れないための指定です。</p>
           </p>
           <Code lang="text" title="Dockerfile（60〜77行目：最終ステージ）" href={`${TPL}/Dockerfile.tt`} code={dockerfileFinal} />
           <p>
-            最終ステージは <code>FROM base</code> からもう一度始めます。build ステージで入れたコンパイラーやヘッダーファイルは引き継がず、<code>COPY --from=build</code> で、インストール済みの gem（<code>/usr/local/bundle</code>）と、アセットをプリコンパイルしたアプリのディレクトリ（<code>/rails</code>）だけを写します。gem のネイティブ拡張は build ステージですでにコンパイル済みなので、実行時にはコンパイラーが要りません。build ステージだけを <code>--target build</code> で別にビルドして大きさを比べました。
+            <p>最終ステージは <code>FROM base</code> から再び始めます。build ステージのコンパイラーやヘッダーは引き継がず、<code>COPY --from=build</code> で gem（<code>/usr/local/bundle</code>）とプリコンパイル済みアプリ（<code>/rails</code>）だけを写します。ネイティブ拡張は build でコンパイル済みなので、実行時にコンパイラーは不要です。build ステージだけを <code>--target build</code> でビルドして大きさを比べました。</p>
           </p>
           <Code lang="bash" title="段階ごとのイメージの大きさ（実行結果）" code={imageSizes} />
           <p>
-            build ステージまで含んだイメージは 1.03GB、最終イメージは 465MB でした。差の大部分はコンパイラーや開発用のヘッダーファイル、gem のビルドで使った一時ファイルです。最終イメージで <code>gcc</code> を探すと見つかりません。イメージが小さいと、新しいタスクを起動するときにレジストリから取得するデータが減るので、起動までの時間を短くできます（この差はここでは測っていません）。使わないプログラムが少ないほど、脆弱性の調査や更新の対象も減ります。
+            <p>build まで含むイメージは 1.03GB、最終は 465MB でした。差の大部分はコンパイラー、開発用ヘッダー、gem ビルドの一時ファイルです。最終イメージに <code>gcc</code> はありません。小さいほどレジストリからの取得量が減り起動を短くできます（ここでは未測定）。使わないプログラムが少ないほど脆弱性の調査・更新の対象も減ります。</p>
           </p>
           <p>
-            <code>USER 1000:1000</code> は、以降の命令とコンテナのプロセスを root ではなく <code>rails</code> ユーザーで実行する指定です。実行結果の <code>id</code> も uid=1000 でした。アプリに脆弱性があってコマンドを実行されても、root の権限で動いている場合よりできることが限られます。<code>COPY --chown=rails:rails</code> で、写したファイルの所有者もこのユーザーにしています。
+            <p><code>USER 1000:1000</code> は、以降の命令とコンテナのプロセスを root ではなく <code>rails</code> ユーザーで実行します。実行結果の <code>id</code> も uid=1000 でした。脆弱性でコマンドを実行されても、root よりできることが限られます。<code>COPY --chown=rails:rails</code> で写したファイルの所有者も揃えます。</p>
           </p>
           <Figure n={figure(4)} title="rails new の Dockerfile の3つの段階" caption="Dockerfile と上の実行結果をもとにした図。大きさは docker image ls の表示（圧縮前）。">
             <MultiStageFigure />
@@ -857,14 +849,14 @@ const chapter: Chapter = {
           </p>
           <Code lang="bash" title="bin/docker-entrypoint（rails new が生成）" href={`${TPL}/docker-entrypoint.tt`} code={entrypoint} />
           <p>
-            起動するコマンドの最後の2つの引数が <code>./bin/rails</code> と <code>server</code> のときだけ <code>db:prepare</code> を実行します。<code>db:prepare</code> は、DB がなければ作ってスキーマを読み込み、あれば未実行のマイグレーションを実行します。<code>sidekiq</code> や <code>rails console</code> を起動するときは実行しません。最後の <code>exec "$&#123;@&#125;"</code> は、スクリプトのプロセスを指定したコマンドに置き換えるので、<code>CMD</code> の <code>./bin/thrust</code> が PID 1 になります。Thruster は Puma の前で動く HTTP のプロキシで、本書の ALB と Nginx の構成との関係は<ChapterLink n={29} section="kamal-thruster" />にあります。
+            <p>最後の2引数が <code>./bin/rails</code> と <code>server</code> のときだけ <code>db:prepare</code> を実行します。<code>db:prepare</code> は DB がなければ作り、あれば未実行のマイグレーションを実行します。sidekiq や rails console では実行しません。最後の <code>exec "$&#123;@&#125;"</code> はスクリプトのプロセスを指定コマンドに置き換え、<code>CMD</code> の <code>./bin/thrust</code> を PID 1 にします。Thruster は Puma の前の HTTP プロキシで、ALB と Nginx の構成との関係は<ChapterLink n={29} section="kamal-thruster" />にあります。</p>
           </p>
           <p>
             このイメージを検証環境の MySQL につないで起動しました。DB 名を <code>ag_107</code> にするために config/database.yml の production の DB 名だけを変えてビルドし直し（<code>ag107-store:v2</code>）、<code>RAILS_MASTER_KEY</code> の代わりに <code>SECRET_KEY_BASE</code> を環境変数で渡しています。
           </p>
           <Code lang="bash" title="Rails のイメージを起動する（実行結果）" code={serverRun} />
           <p>
-            ログから、<code>bin/docker-entrypoint</code> の <code>db:prepare</code> が DB を作ってから Puma が起動したことがわかります。Thruster はポート 80 で受けて、ポート 3000 の Puma に転送しています。<code>/up</code> は rails new の config/routes.rb にあるヘルスチェック用の経路で、アプリが起動して例外なく応答できれば 200 を返します。ALB のヘルスチェックの設定に使えます。ただし、本番で <code>db:prepare</code> を Web のコンテナの起動ごとに実行すると、複数のタスクが同時にマイグレーションを始める場合があります。ECS では、マイグレーションを1回だけ実行する専用のタスクに分ける運用もあります（<a href="#/linux/case37">第6部の演習「マイグレーションを run-task で一度だけ流す」</a>）。
+            <p>ログから、entrypoint の <code>db:prepare</code> が DB を作ってから Puma が起動したことがわかります。Thruster は 80 番で受け、3000 番の Puma へ転送します。<code>/up</code> はヘルスチェック用の経路で、起動して例外なく応答できれば 200 を返し、ALB のヘルスチェックに使えます。ただし本番で <code>db:prepare</code> を Web の起動ごとに実行すると、複数タスクが同時にマイグレーションを始める場合があります。ECS では専用タスクで1回だけ実行する運用もあります（<a href="#/linux/case37">第6部の演習「マイグレーションを run-task で一度だけ流す」</a>）。</p>
           </p>
         </>
       ),
@@ -875,12 +867,12 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            Rails の <code>config/master.key</code> は credentials を復号する鍵で、DB のパスワードや外部 API の鍵を読むのに使います。この鍵をイメージに入れると、イメージを取得できる人なら誰でも鍵を取り出せます。Dockerfile で鍵を写した後、別の <code>RUN</code> で消した場合にどうなるかを試しました（鍵の中身はデモ用の文字列）。
+            <p>Rails の <code>config/master.key</code> は credentials を復号し、DB のパスワードや外部 API の鍵を読む鍵です。イメージに入れると、取得できる人なら誰でも取り出せます。Dockerfile で写した後に別の <code>RUN</code> で消すとどうなるかを試しました（中身はデモ用の文字列）。</p>
           </p>
           <Code lang="text" title="Dockerfile（ag107-secret:v1）" code={secretDockerfile} />
           <Code lang="bash" title="消したはずの鍵を取り出す（実行結果。tar のディレクトリ名は一部省略）" code={secretRun} />
           <p>
-            コンテナの中の <code>/app/config</code> は空で、鍵は消えたように見えます。しかし <code>docker save</code> でイメージを tar に書き出し、<code>COPY</code> の層の <code>layer.tar</code> を開くと、鍵の中身を読めました。後の <code>RUN rm</code> の層には、ファイルの代わりに <code>.wh.master.key</code> という空のファイルが入っています。これは「下の層のこのファイルを見せない」という削除の印（whiteout）で、下の層のファイル自体は残っています。<code>--build-arg</code> で渡した値も、<code>docker image history</code> の <code>RUN</code> の行に <code>API_TOKEN=tok_demo_123</code> として表示されました。
+            <p>コンテナ内の <code>/app/config</code> は空で、鍵は消えたように見えます。しかし <code>docker save</code> の tar を開き、<code>COPY</code> の層の <code>layer.tar</code> を見ると鍵の中身を読めました。後の <code>RUN rm</code> の層には <code>.wh.master.key</code> という空ファイルがあり、これは下の層のファイルを見せない削除の印（whiteout）で、ファイル自体は残っています。<code>--build-arg</code> の値も <code>docker image history</code> の <code>RUN</code> 行に <code>API_TOKEN=tok_demo_123</code> と表示されました。</p>
           </p>
           <Figure n={figure(5)} title="消したはずの master.key が残る仕組み" caption="上の実行結果をもとにした図。層の中身は docker save で書き出した tar の一覧。">
             <SecretLayerFigure />
@@ -888,7 +880,7 @@ const chapter: Chapter = {
           <p>秘密情報をイメージに入れないために、次の3つを組み合わせます。</p>
           <ul>
             <li>
-              ビルドに送るファイルから外す：<code>docker build</code> は、カレントディレクトリのファイルをビルドの入力（ビルドコンテキスト）として送ります。rails new が作る <code>.dockerignore</code> には <code>/config/master.key</code>、<code>/config/credentials/*.key</code>、<code>/.env*</code> が書かれており、<code>COPY . .</code> でもこれらは写されません<Ref n={12} />。
+              ビルドに送るファイルから外す：<code>docker build</code> はカレントディレクトリをビルドコンテキストとして送ります。rails new の <code>.dockerignore</code> には <code>/config/master.key</code>、<code>/config/credentials/*.key</code>、<code>/.env*</code> があり、<code>COPY . .</code> でも写されません <Ref n={12} />。
             </li>
             <li>
               ビルド中にだけ使う値は、BuildKit のシークレットとして渡す：<code>RUN --mount=type=secret</code> で、その <code>RUN</code> の間だけ <code>/run/secrets/</code> にファイルとして見せられます<Ref n={9} />。
@@ -900,11 +892,11 @@ const chapter: Chapter = {
             ビルド中には値を読めた（長さ 12）一方で、<code>history</code> にはコマンドの文字列しか残らず、値は表示されませんでした。
           </p>
           <p>
-            ECS では、タスク定義の <code>secrets</code> に Secrets Manager のシークレットか Systems Manager の Parameter Store のパラメーターを指定すると、コンテナの起動時に値を取り出して環境変数として渡します<Ref n={25} />。値を取り出すのはタスク実行ロール（ECS がイメージの取得やログの送信に使う IAM ロール）です。次はその指定の例です（ARN などの値は例）。
+            <p>ECS では、タスク定義の <code>secrets</code> に Secrets Manager か Parameter Store の値を指定すると、起動時に取り出して環境変数として渡します <Ref n={25} />。取り出すのはタスク実行ロール（イメージ取得やログ送信に使う IAM ロール）です。次は指定例です（ARN は例）。</p>
           </p>
           <Code lang="json" title="タスク定義の例（抜粋。実行していない設定例）" code={ecsSecrets} />
           <p>
-            AWS のドキュメントは、シークレットの値を変えたら、新しいデプロイを強制するかタスクを起動し直さないと新しい値を取り出さない、と説明しています<Ref n={25} />。動いているタスクの環境変数は起動した時点の値のままです。また、環境変数の値は <code>docker inspect</code> やプロセスの環境（<code>/proc/PID/environ</code>）から読めるので、同じドキュメントは環境変数より漏えいしにくい方法（ファイルとして渡すなど）も挙げています。EC2 で systemd の EnvironmentFile から値を読む構成で、値を変えた後に何が起きるかは<a href="#/linux/case44">第6部の演習「Parameter Store の値を変えたのに、メールが送れないまま」</a>で確かめられます。credentials の仕組みそのものは<ChapterLink n={21} section="secrets" />にあります。
+            <p>AWS のドキュメントは、シークレットを変えたら新しいデプロイを強制するかタスクを起動し直さないと新しい値を取り出さないと説明しています <Ref n={25} />。動いているタスクの環境変数は起動時点のままです。環境変数は <code>docker inspect</code> や <code>/proc/PID/environ</code> から読めるため、同ドキュメントはファイルとして渡すなど漏えいしにくい方法も挙げています。EC2 の EnvironmentFile で値を変えた後に何が起きるかは<a href="#/linux/case44">第6部の演習「Parameter Store の値を変えたのに、メールが送れないまま」</a>で確かめられます。credentials の仕組みは<ChapterLink n={21} section="secrets" />にあります。</p>
           </p>
         </>
       ),
@@ -915,26 +907,26 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            AWS のデータセンターは地域ごとに<Term en="Region">リージョン</Term>（例：東京の ap-northeast-1）にまとまっており、リージョンは互いに独立して動くよう設計されています。1つのリージョンには、互いに隔離された複数の<Term en="Availability Zone">アベイラビリティーゾーン</Term>（AZ。例：ap-northeast-1a）があります。AWS のドキュメントは、EC2 のインスタンスを複数の AZ に分けて起動すれば、リージョンの中の1か所の障害からアプリを守れると説明しています<Ref n={13} />。
+            <p>AWS のデータセンターは地域ごとの<Term en="Region">リージョン</Term>（例：東京の ap-northeast-1）にまとまり、互いに独立しています。1つのリージョンには隔離された複数の<Term en="Availability Zone">アベイラビリティーゾーン</Term>（AZ。例：ap-northeast-1a）があります。AWS のドキュメントは、EC2 を複数 AZ に分ければリージョン内の1か所の障害からアプリを守れると説明しています <Ref n={13} />。</p>
           </p>
           <p>
-            <Term en="Virtual Private Cloud">VPC</Term> は、リージョンの中に作る自分専用の仮想ネットワークで、<code>10.0.0.0/16</code> のように IP アドレスの範囲を決めて作ります。VPC の中を、AZ ごとに<Term en="subnet">サブネット</Term>（IP アドレスの範囲を分けたもの）に区切ります。サブネットは1つの AZ の中に収まり、AZ をまたげません<Ref n={14} />。EC2 のインスタンス、Fargate のタスク、RDS の DB インスタンス、ALB のノードは、どれもいずれかのサブネットに IP アドレスを持って置かれます。
+            <p><Term en="Virtual Private Cloud">VPC</Term> はリージョン内に作る専用の仮想ネットワークで、<code>10.0.0.0/16</code> のように IP 範囲を決めます。VPC 内は AZ ごとの<Term en="subnet">サブネット</Term>（IP 範囲を分けたもの）に区切り、サブネットは1つの AZ に収まってまたげません <Ref n={14} />。EC2、Fargate のタスク、RDS、ALB のノードは、いずれかのサブネットに IP を持ちます。</p>
           </p>
           <p>
-            サブネットから出ていく通信の行き先は、そのサブネットに対応づけた<Term en="route table">ルートテーブル</Term>が決めます。ルートテーブルの各行は送信先の範囲とターゲットの組で、すべてのルートテーブルに VPC の中への <code>local</code> の経路があります。送信先に複数の行が当てはまるときは、範囲がもっとも狭い行（最長一致）が使われます<Ref n={15} />。
+            <p>サブネットから出る通信の行き先は、対応づけた<Term en="route table">ルートテーブル</Term>が決めます。各行は送信先の範囲とターゲットの組で、すべてに VPC 内への <code>local</code> 経路があります。複数の行が当てはまるときは、範囲が最も狭い行（最長一致）を使います <Ref n={15} />。</p>
           </p>
           <Code lang="text" title={`図 ${figure(6)} の構成のルートテーブルの例（ID は例）`} code={routeTables} />
           <p>
-            AWS のドキュメントは、サブネットの種類をルートテーブルの経路で区別しています<Ref n={14} />。<code>0.0.0.0/0</code>（VPC の外すべて）の経路が<Term en="internet gateway">インターネットゲートウェイ</Term>に向いているサブネットがパブリックサブネットで、そこに置いたリソースはパブリック IP アドレスがあればインターネットと直接通信できます。インターネットゲートウェイへの直接の経路を持たないサブネットがプライベートサブネットで、インターネットに出るには NAT ゲートウェイを通します。VPC の外への経路をまったく持たないサブネットは、隔離されたサブネット（isolated subnet）と呼ばれます。図 {figure(6)} では DB 用のサブネットをこの形にしています。
+            <p>AWS はサブネットの種類をルートテーブルで区別します <Ref n={14} />。<code>0.0.0.0/0</code>（VPC の外すべて）が<Term en="internet gateway">インターネットゲートウェイ</Term>に向くのがパブリックサブネットで、パブリック IP があればインターネットと直接通信できます。インターネットゲートウェイへの直接経路がなく、外に出るには NAT ゲートウェイを通すのがプライベートサブネットです。VPC の外への経路をまったく持たないのが隔離サブネット（isolated subnet）で、図 {figure(6)} の DB 用サブネットはこの形です。</p>
           </p>
           <p>
-            <Term en="NAT gateway">NAT ゲートウェイ</Term>は、プライベートサブネットのインスタンスが VPC の外のサービスに接続できるようにし、外からはそのインスタンスへの接続を始められないようにするサービスです。パブリックサブネットに作り、Elastic IP アドレス（固定のパブリック IP アドレス）を付けます<Ref n={16} />。NAT ゲートウェイは作った AZ の中で冗長化されますが、1つの NAT ゲートウェイを全 AZ で共有すると、その AZ の障害でほかの AZ のリソースもインターネットに出られなくなります。そのため AWS のドキュメントは、AZ ごとに NAT ゲートウェイを作り、同じ AZ の NAT ゲートウェイを使うように経路を設定することを勧めています<Ref n={16} />。Rails のタスクが外部の決済 API やメールの送信サービスに接続する場合、この経路を通ります。
+            <p><Term en="NAT gateway">NAT ゲートウェイ</Term>は、プライベートサブネットから VPC 外へ接続できるようにし、外からは接続を始められないようにします。パブリックサブネットに作り、Elastic IP（固定のパブリック IP）を付けます <Ref n={16} />。作った AZ 内では冗長化されますが、1つを全 AZ で共有するとその AZ の障害で他 AZ も外に出られなくなります。AWS は AZ ごとに作り、同じ AZ の NAT を使う経路を勧めています <Ref n={16} />。Rails が外部の決済 API やメール送信サービスへ接続する経路です。</p>
           </p>
           <Figure n={figure(6)} title="AWS 上の Rails の構成と通信の向き" caption="2つの AZ にまたがる構成の例（模式図）。ALB はクロスゾーン負荷分散が既定で有効なので、AZ a のノードから AZ c の Web タスクにも転送する（図では省略）。ジョブのタスクから ElastiCache、Web タスクから ElastiCache への矢印なども一部を省略した。S3 にはゲートウェイエンドポイント、ECR・CloudWatch・Parameter Store には NAT ゲートウェイか VPC のインターフェースエンドポイントを経由して接続する。">
             <AwsFigure />
           </Figure>
           <p>
-            図 {figure(6)} の矢印は、接続を始める向きです。ブラウザーから始まる接続はインターネットゲートウェイを通って ALB のノードまでしか入らず、Web タスクのあるプライベートサブネットには ALB が別の接続を張ります。Web タスクが DB に接続するとき、DB は応答を返すだけで、DB からタスクへ接続を始めることはありません。プライベートサブネットのタスクから外への接続は NAT ゲートウェイを通り、外から NAT ゲートウェイを通ってタスクに接続を始めることはできません。どの区間で誰が接続を始めるかがわかると、ルートテーブルとセキュリティグループに何を書けばよいかが決まります。
+            <p>図 {figure(6)} の矢印は接続を始める向きです。ブラウザーの接続はインターネットゲートウェイから ALB までしか入らず、ALB が Web タスクへ別の接続を張ります。Web タスクが DB に接続しても、DB からタスクへ接続を始めることはありません。タスクから外へは NAT ゲートウェイを通り、外から NAT を通ってタスクへ入ることはできません。誰が接続を始めるかがわかれば、ルートテーブルとセキュリティグループに書く内容が決まります。</p>
           </p>
           <p>
             ALB だけで要求の転送と TLS の終端を受け持つ構成もあります。ALB の後ろに Nginx を置く場合は、アプリに届く前のバッファリングや配信のルールなど、Nginx にどの処理を任せるかを決めます。段階が増えるほど、通信の制限時間とログも段階ごとに管理します（<ChapterLink n={25} section="load-balancer" />、<ChapterLink n={24} section="reverse-proxy" />）。
@@ -948,17 +940,17 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            <Term en="security group">セキュリティグループ</Term>は、関連づけたリソース（EC2 のインスタンス、Fargate のタスクの ENI、RDS、ALB など）に届く通信と出ていく通信を許可するルールの集まりです<Ref n={17} />。受信のルールには送信元・ポートの範囲・プロトコルを、送信のルールには送信先・ポートの範囲・プロトコルを書きます。ルールは許可だけを書き、拒否は書けません。どのルールにも当てはまらない通信は通りません。
+            <p><Term en="security group">セキュリティグループ</Term>は、EC2、Fargate のタスク ENI、RDS、ALB などに届く通信と出る通信を許可するルールの集まりです <Ref n={17} />。受信は送信元・ポート範囲・プロトコル、送信は送信先・ポート範囲・プロトコルを書きます。許可だけを書き、拒否は書けず、どれにも当てはまらない通信は通りません。</p>
           </p>
           <p>
-            セキュリティグループは<Term en="stateful">ステートフル</Term>です。AWS のドキュメントは、インスタンスから送った要求に対する応答は受信ルールに関係なく届き、許可した受信の通信に対する応答は送信ルールに関係なく出ていける、と説明しています<Ref n={17} />。このため、ルールは「どちらが接続を始めるか」の向きだけで書けば足ります。Web タスクから DB への接続を許すなら、DB のセキュリティグループに受信ルールを書き、DB からタスクへの応答のためのルールは書きません。
+            <p>セキュリティグループは<Term en="stateful">ステートフル</Term>です。AWS のドキュメントによると、インスタンスから送った要求への応答は受信ルールに関係なく届き、許可した受信への応答は送信ルールに関係なく出られます <Ref n={17} />。そのため「どちらが接続を始めるか」の向きだけで書けます。Web から DB を許すなら DB 側に受信ルールを書き、DB からタスクへの応答用ルールは書きません。</p>
           </p>
           <p>
             送信元には IP アドレスの範囲のほかに、別のセキュリティグループを指定できます。次の表は図 {figure(6)} の構成の例です。
           </p>
           <Code lang="text" title="セキュリティグループのルールの例" code={sgRules} />
           <p>
-            <code>db-sg</code> の受信ルールの送信元を <code>web-sg</code> にすると、「web-sg を付けたネットワークインターフェースから来た 3306 番ポートへの接続」だけを許可します。Web タスクの数が増えたり、置き換えで IP アドレスが変わったりしても、新しいタスクに web-sg が付いていればルールを変える必要がありません。送信元を <code>10.0.1.0/24</code> のような IP アドレスの範囲で書くと、別の AZ のサブネット（10.0.2.0/24）に置いたタスクは入れません。この違いで1台だけが DB に接続できなくなる障害は、<a href="#/linux/case45">第6部の演習「web-2 だけが DB につながらない」</a>で調べられます。
+            <p><code>db-sg</code> の受信元を <code>web-sg</code> にすると、web-sg を付けた ENI から 3306 番への接続だけを許可します。タスクが増えたり IP が変わったりしても、web-sg が付いていればルール変更は不要です。送信元を <code>10.0.1.0/24</code> のような IP 範囲にすると、別 AZ の <code>10.0.2.0/24</code> のタスクは入れません。この違いで1台だけ DB につながらない障害は、<a href="#/linux/case45">第6部の演習「web-2 だけが DB につながらない」</a>で調べられます。</p>
           </p>
           <Figure n={figure(7)} title="1件の要求が通る経路とセキュリティグループの判定" caption="段階ごとに、どの接続を誰が始め、どのルールで許可されるかを示す概念モデル。実際には ALB とタスクの間の接続は複数の要求で使い回され、DB の接続も接続プールで使い回される。">
             <Stepper steps={sgSteps} />
@@ -989,19 +981,19 @@ const chapter: Chapter = {
             </table>
           </div>
           <p>
-            ALB（Application Load Balancer）は、有効にした AZ ごとにノードを作るので、2つ以上の AZ のサブネットを指定する必要があります<Ref n={18} />。ALB は要求を処理するとき、ブラウザーとの接続（フロントエンド）と、ターゲットとの接続（バックエンド）の2つを持ちます。そのため ALB のセキュリティグループは、リスナーのポート（443）での受信と、ターゲットのポートとヘルスチェックのポートへの送信の両方を許可する必要があります<Ref n={18} />。リスナー、ルール、ターゲットグループ、ヘルスチェックの考え方は<ChapterLink n={25} section="health" />で扱っています<Ref n={4} />。
+            <p>ALB は有効にした AZ ごとにノードを作るため、2つ以上の AZ のサブネットが必要です <Ref n={18} />。ブラウザーとの接続（フロントエンド）とターゲットとの接続（バックエンド）を持つので、セキュリティグループではリスナーの 443 の受信と、ターゲットとヘルスチェックのポートへの送信の両方を許可します。リスナー、ルール、ターゲットグループ、ヘルスチェックは<ChapterLink n={25} section="health" />で扱っています <Ref n={4} />。</p>
           </p>
           <p>
-            RDS の DB インスタンスは、DB サブネットグループ（DB を置いてよいサブネットの集まり）の中のサブネットに置かれます。DB サブネットグループには2つ以上の AZ のサブネットを入れます。Multi-AZ 配置で切り替えが起きたときに別の AZ に待機系を作れるようにするためです<Ref n={5} />。Aurora の DB クラスターは、1つのライター（読み書きを受け持つ DB インスタンス）と最大 15 のリーダー（Aurora レプリカ）と、複数の AZ にまたがるクラスターボリュームからなり、各 AZ がデータの複製を持ちます<Ref n={19} />。ライターが使えなくなると、Aurora はリーダーの1つをライターに切り替えます。AWS のドキュメントは、切り替えで DB の IP アドレスが変わるので、接続には IP アドレスではなく DNS 名（エンドポイント）を使うよう勧めています<Ref n={5} />。切り替えの後に Rails の古い接続が書き込みに失敗する状況は<a href="#/linux/case42">第6部の演習「フェイルオーバーのあと、書き込みだけがときどき失敗する」</a>で、DB の接続数の上限は<a href="#/linux/case40">「ときどき Too many connections が出る」</a>で扱います。MySQL サーバーそのものの仕組みは<ChapterLink n={106} section="mysql" />にあります。
+            <p>RDS の DB インスタンスは、DB サブネットグループ（DB を置けるサブネットの集まり）内に置きます。グループには2つ以上の AZ のサブネットを入れ、Multi-AZ の切り替えで別 AZ に待機系を作れるようにします <Ref n={5} />。Aurora のクラスターは、1つのライターと最大15のリーダー、複数 AZ にまたがるクラスターボリュームからなり、各 AZ がデータを複製します <Ref n={19} />。ライターが使えなくなるとリーダーの1つをライターに切り替えます。切り替えで IP が変わるため、AWS は IP ではなく DNS 名（エンドポイント）での接続を勧めています <Ref n={5} />。切り替え後に Rails の古い接続が書き込みに失敗する状況は<a href="#/linux/case42">第6部の演習「フェイルオーバーのあと、書き込みだけがときどき失敗する」</a>、接続数の上限は<a href="#/linux/case40">「ときどき Too many connections が出る」</a>で扱います。MySQL の仕組みは<ChapterLink n={106} section="mysql" />にあります。</p>
           </p>
           <p>
-            ElastiCache は、AWS が管理するメモリー上のデータストアで、Valkey・Memcached・Redis OSS のエンジンを選べます。容量を自動で調整するサーバーレスと、ノードの種類と数を自分で選ぶノードベースのクラスターがあります<Ref n={20} />。Rails のキャッシュと Sidekiq のキューを同じ Redis に置くと何が起きるかは、<ChapterLink n={106} section="redis" />と<a href="#/linux/case49">第6部の演習「予約した公開のジョブが、まとめて消えた」</a>で確かめられます。
+            <p>ElastiCache は AWS が管理するメモリー上のデータストアで、Valkey・Memcached・Redis OSS を選べます。容量を自動調整するサーバーレスと、ノードの種類と数を選ぶノードベースがあります <Ref n={20} />。キャッシュと Sidekiq を同じ Redis に置く影響は<ChapterLink n={106} section="redis" />と<a href="#/linux/case49">第6部の演習「予約した公開のジョブが、まとめて消えた」</a>で確かめられます。</p>
           </p>
           <p>
-            S3 はファイルをオブジェクトとして保存するサービスで、VPC の外にあります。プライベートサブネットから S3 に接続するとき、S3 用のゲートウェイエンドポイントを作ってルートテーブルに経路を足すと、インターネットゲートウェイや NAT ゲートウェイを通らずに接続でき、ゲートウェイエンドポイントには追加の料金がかかりません<Ref n={21} />。S3 が要求を受け付けるかどうかは、セキュリティグループではなく IAM のポリシー（タスクロールやバケットポリシー）で決まります。権限が足りずに保存だけが失敗する状況は<a href="#/linux/case43">第6部の演習「履歴書のアップロードだけが AccessDenied になる」</a>にあります。
+            <p>S3 はオブジェクトを保存する VPC 外のサービスです。プライベートサブネットからは、S3 用ゲートウェイエンドポイントを作ってルートテーブルに経路を足すと、インターネットゲートウェイや NAT を通らずに接続でき、追加料金もかかりません <Ref n={21} />。S3 が要求を受け付けるかはセキュリティグループではなく、IAM のタスクロールやバケットポリシーで決まります。権限が足りず保存だけが失敗する状況は<a href="#/linux/case43">第6部の演習「履歴書のアップロードだけが AccessDenied になる」</a>にあります。</p>
           </p>
           <p>
-            CloudWatch は、AWS のリソースとアプリのメトリクスを集め、しきい値を超えたら通知や自動の操作をするアラームを設定できるサービスです。CloudWatch Logs は、ログをロググループとログストリームに分けて保存し、検索できます<Ref n={22} />。ECS のタスク定義で <code>awslogs</code> のログドライバーを指定すると、コンテナの標準出力と標準エラー出力がそのまま CloudWatch Logs に送られます<Ref n={23} />。Rails 8.1 の production のログが標準出力に出るのは、この形に合わせた設定です。ログを request_id で追う手順は<a href="#/linux/case34">第6部の演習「CloudWatch Logs で、通知のリクエストを追う」</a>、アラームが鳴らなかった原因を調べる手順は<a href="#/linux/case48">「30分サイトが落ちていたのに、アラームが鳴らなかった」</a>で扱います。
+            <p>CloudWatch は AWS のリソースとアプリのメトリクスを集め、しきい値で通知や自動操作をするアラームを設定できます。CloudWatch Logs はログをロググループとストリームに分けて保存・検索します <Ref n={22} />。ECS のタスク定義で <code>awslogs</code> を指定すると、コンテナの標準出力と標準エラーがそのまま送られます <Ref n={23} />。Rails 8.1 の production ログが標準出力に出るのはこの形に合わせた設定です。request_id でログを追う手順は<a href="#/linux/case34">第6部の演習「CloudWatch Logs で、通知のリクエストを追う」</a>、アラームが鳴らなかった原因は<a href="#/linux/case48">「30分サイトが落ちていたのに、アラームが鳴らなかった」</a>で扱います。</p>
           </p>
         </>
       ),
@@ -1012,20 +1004,20 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            ECS のサービスは指定した数（desiredCount）のタスクを動かし続けます。新しいイメージを使うタスク定義のリビジョンでサービスを更新すると、ローリング更新では古いタスクを新しいタスクに順に置き換えます<Ref n={6} />。置き換えの間に動かすタスクの数は2つの値で決まります。<code>minimumHealthyPercent</code> は、デプロイ中に動いていて正常なタスクの数の下限を desiredCount に対する割合で表し、切り上げます。<code>maximumPercent</code> は、動かすタスクの数の上限を同じく割合で表し、切り捨てます。たとえば desiredCount が 2、minimumHealthyPercent が 100、maximumPercent が 200 なら、正常なタスクを 2 つより減らさず、最大 4 つまで動かせるので、新しいタスクを 2 つ起動してから古いタスクを止めます。
+            <p>ECS のサービスは <code>desiredCount</code> のタスクを動かし続けます。新しいタスク定義のリビジョンで更新すると、ローリング更新では古いタスクを順に置き換えます <Ref n={6} />。<code>minimumHealthyPercent</code> は正常なタスク数の下限を desiredCount に対する割合で表し切り上げ、<code>maximumPercent</code> はタスク数の上限を割合で表し切り捨てます。desiredCount 2、minimum 100、maximum 200 なら、正常2つを保ちつつ最大4つ動かせるので、新しい2つを起動してから古い2つを止めます。</p>
           </p>
           <p>次の図ではこの例のローリング更新を5つの段階に分け、各タスクの状態とタスクの数がどう変わるかを順に確かめられます。</p>
           <Figure n={figure(8)} title="ローリング更新で旧版と新版が並ぶ期間（段階送り）" caption="ターゲットの状態とタスクの数の変化を示す概念モデル。実際には2つの新タスクが同時にヘルスチェックに合格するとは限らず、合格するまでの時間や登録解除の待ち時間は設定とアプリによって変わる。">
             <Stepper steps={rolloutSteps} />
           </Figure>
           <p>
-            新しいタスクは起動しただけではまだ要求に応答できない場合があります。Rails の読み込みや DB への接続が終わり、ALB のヘルスチェックに合格してから、ALB は新しいタスクに転送し始めます。古いタスクを止めるときは、まずターゲットグループから登録を解除して新しい要求を送らないようにし（draining）、処理中の要求が終わるのを待ってから SIGTERM を送ります。Puma は SIGTERM を受けると新しい接続の受け付けを止め、処理中の要求を終えてから終了します。決められた時間（ECS のコンテナの stopTimeout）を過ぎると SIGKILL で止められるので、Sidekiq の終了待ちの時間との関係を合わせて設定します（<a href="#/linux/case39">第6部の演習「デプロイのあと、処理中だったジョブが消えた」</a>）。
+            <p>新しいタスクは起動直後には応答できない場合があります。Rails の読み込みと DB 接続が終わり、ALB のヘルスチェックに合格してから転送が始まります。古いタスクは、ターゲットグループから登録解除して新規要求を止め（draining）、処理中が終わるのを待って SIGTERM を送ります。Puma は SIGTERM で新規受け付けを止め、処理中を終えてから終了します。stopTimeout を過ぎると SIGKILL になるので、Sidekiq の終了待ちと合わせて設定します（<a href="#/linux/case39">第6部の演習「デプロイのあと、処理中だったジョブが消えた」</a>）。</p>
           </p>
           <p>
-            新しいタスクが起動しては止まる、ヘルスチェックに合格せず入れ替わりが終わらない、といった失敗は、ECS のサービスのイベントと停止したタスクの理由から調べます。ECS にはデプロイの失敗を検知して前のリビジョンに戻すデプロイサーキットブレーカーと、CloudWatch のアラームで失敗を判断する方法があります<Ref n={6} />。起動し直した回数、ヘルスチェックの状態、置き換わる間のエラー率を別々に観測すると、入れ替えのどこで失敗したかがわかります。調査の手順は<a href="#/linux/case35">第6部の演習「デプロイしたのに、新しいタスクが起動しては止まる」</a>と<a href="#/linux/case36">「デプロイが終わらず、新しいタスクが入れ替わり続ける」</a>で練習できます。
+            <p>新しいタスクが起動しては止まる、ヘルスチェックに合格せず入れ替わらない、といった失敗は、ECS のサービスイベントと停止理由で調べます。ECS には失敗を検知して前のリビジョンに戻すデプロイサーキットブレーカーと、CloudWatch アラームで判断する方法があります <Ref n={6} />。再起動回数、ヘルスチェック、入れ替え中のエラー率を別々に見ると、どこで失敗したかわかります。調査は<a href="#/linux/case35">第6部の演習「デプロイしたのに、新しいタスクが起動しては止まる」</a>と<a href="#/linux/case36">「デプロイが終わらず、新しいタスクが入れ替わり続ける」</a>で練習できます。</p>
           </p>
           <p>
-            古いタスクと新しいタスクは同じ DB を使うため、片方のコードだけが扱えるスキーマへの変更を同時に行うと、入れ替え中にエラーが起こります。列名を変える場合には、先に新しい列を追加し、両方を扱うコードの配布とデータ移行を経て、古いコードが消えてから不要な列を削除する、という手順があります。コードを元に戻してもスキーマやデータが自動的に戻るわけではありません。戻すときに古いコードが動く条件を先に決めておきます（<ChapterLink n={27} section="live-change" />）。
+            <p>新旧のタスクは同じ DB を使うため、片方のコードだけが扱えるスキーマ変更を同時に行うと、入れ替え中にエラーが起きます。列名変更なら、新しい列を追加し、両方を扱うコードの配布とデータ移行を経て、古いコードが消えてから不要な列を削除します。コードを戻してもスキーマやデータは戻らないので、戻すときに古いコードが動く条件を先に決めます（<ChapterLink n={27} section="live-change" />）。</p>
           </p>
         </>
       ),
@@ -1056,7 +1048,7 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            Rails アプリを AWS で動かす代表的な構成として、EC2 のインスタンスに Nginx・Puma・Sidekiq を入れて Capistrano で配備する構成と、イメージを ECS の Fargate で動かす構成を比べます。EC2 と Capistrano の構成では、サーバーに入ってリリースのディレクトリやプロセスを調べます（<a href="#/linux/case13">「currentがどのreleaseを向いているか確認する」</a>、<a href="#/linux/case14">「古いPuma processが残っていないか確認する」</a>、<a href="#/linux/case20">「メンテナンスページを出してロールバックする」</a>など）。ECS の構成では、AWS CLI でサービスとタスクを調べます（<a href="#/linux/case33">「ECS上の本番で、どのコードが動いているか確かめる」</a>から<a href="#/linux/case39">「デプロイのあと、処理中だったジョブが消えた」</a>までの演習）。
+            <p>EC2 に Nginx・Puma・Sidekiq を入れて Capistrano で配備する構成と、イメージを ECS Fargate で動かす構成を比べます。EC2 ではサーバーに入ってリリースとプロセスを調べ（<a href="#/linux/case13">「currentがどのreleaseを向いているか確認する」</a>、<a href="#/linux/case14">「古いPuma processが残っていないか確認する」</a>、<a href="#/linux/case20">「メンテナンスページを出してロールバックする」</a>など）、ECS では AWS CLI でサービスとタスクを調べます（<a href="#/linux/case33">「ECS上の本番で、どのコードが動いているか確かめる」</a>から<a href="#/linux/case39">「デプロイのあと、処理中だったジョブが消えた」</a>までの演習）。</p>
           </p>
           <Figure n={figure(9)} title="EC2＋Capistrano と ECS on Fargate の構成" caption="同じ Rails アプリを2つの方法で動かした場合の模式図。DB・キャッシュ・S3 などは両方に共通なので省略した。">
             <PlacementFigure />
@@ -1077,25 +1069,25 @@ const chapter: Chapter = {
             </table>
           </div>
           <p>
-            EC2 の構成では、サーバーが長く動き続けるので、OS の更新とディスクの空き、プロセスの状態を運用者が管理します。セキュリティ更新の後にどのプロセスを再起動するかを判断する手順は<a href="#/linux/case50">第6部の演習「セキュリティ更新のあと、何を再起動するか」</a>にあります。サーバーへの接続には Session Manager を使え、受信のポートを開けず、踏み台のサーバーや SSH の鍵を管理しなくて済みます<Ref n={28} />。Capistrano のリリースのディレクトリ、共有ファイル、ロールバックの手順は<ChapterLink n={32} section="capistrano-deploy" />で詳しく扱っています。
+            <p>EC2 ではサーバーが長く動くため、OS 更新、ディスク空き、プロセス状態を運用者が管理します。セキュリティ更新後に何を再起動するかは<a href="#/linux/case50">第6部の演習「セキュリティ更新のあと、何を再起動するか」</a>にあります。接続には Session Manager を使えば、受信ポートを開けず、踏み台や SSH 鍵も不要です <Ref n={28} />。Capistrano のリリース、共有ファイル、ロールバックは<ChapterLink n={32} section="capistrano-deploy" />で扱っています。</p>
           </p>
           <p>
-            Fargate の構成では、AWS のドキュメントのとおり、コンテナを動かすサーバー（EC2 のクラスター）の用意・設定・台数の調整が要りません。カーネルやランタイムの更新は Fargate のプラットフォームのリビジョンとして提供され、新しく起動したタスクは最新のリビジョンで動きます。脆弱なリビジョンで動いているタスクは、AWS が止めて置き換える（リタイア）ことがあります<Ref n={26} />。その代わりに、イメージのビルドと ECR への配布、タスク実行ロールとタスクロールの権限、タスク定義、VPC のエンドポイントや NAT ゲートウェイといった、EC2 の構成にはなかった設定が増えます。動いているコンテナを調べるには ECS Exec を使います。ECS Exec は Systems Manager の Session Manager を使ってコンテナに接続するので、受信のポートや SSH の鍵は要らず、タスクロールに Session Manager の権限が必要です<Ref n={27} />（<a href="#/linux/case38">第6部の演習「本番の rails console を ECS Exec で開く」</a>）。
+            <p>Fargate では、コンテナを動かす EC2 クラスターの用意・設定・台数調整が不要です。カーネルとランタイムの更新はプラットフォームのリビジョンで提供され、新しく起動したタスクは最新で動きます。脆弱なリビジョンのタスクは AWS が止めて置き換える（リタイア）ことがあります <Ref n={26} />。代わりに、イメージのビルドと ECR、タスク実行ロールとタスクロール、タスク定義、VPC エンドポイントや NAT などの設定が増えます。コンテナの調査には ECS Exec を使い、Session Manager 経由なので受信ポートや SSH 鍵は不要で、タスクロールに Session Manager の権限が必要です <Ref n={27} />（<a href="#/linux/case38">第6部の演習「本番の rails console を ECS Exec で開く」</a>）。</p>
           </p>
-          <p>次は、EC2＋Capistrano と ECS Fargate のどちらを選ぶかを決めるときの判断の目安です。費用や人数の条件は組織ごとに違うので、一般的な傾向として読んでください。</p>
+          <p>どちらを選ぶかの目安です。費用や人数の条件は組織ごとに違うので、一般的な傾向として読んでください。</p>
           <ul>
             <li>
-              EC2＋Capistrano が合う場合：サーバーが1〜数台で、すでに Capistrano と systemd での運用手順がそろっている。Linux のサーバーの管理に慣れた人がいる。サーバーに入って調べる作業が多く、ホストのファイルやプロセスに直接触れたい。
+              EC2＋Capistrano が合う場合：サーバーが1〜数台で、Capistrano と systemd の運用手順がそろっている。Linux サーバーの管理に慣れた人がいる。ホストのファイルやプロセスに直接触れて調べたい。
             </li>
             <li>
-              ECS Fargate が合う場合：タスクの数を負荷やデプロイに合わせて頻繁に変える。OS の更新や台数の管理にかける時間を減らしたい。開発・CI・本番で同じイメージを使い、環境の差をなくしたい。Web とジョブなど役割ごとに台数と設定を分けたい。
+              ECS Fargate が合う場合：タスク数を負荷やデプロイに合わせて頻繁に変える。OS 更新と台数管理の時間を減らしたい。開発・CI・本番で同じイメージを使い、環境差をなくしたい。Web とジョブなど役割ごとに台数と設定を分けたい。
             </li>
             <li>
-              どちらでも必要なこと：注文などのデータと添付ファイルを、プロセスやサーバーの寿命から切り離して保存する。新旧のコードが同時に動いても壊れない DB の変更の手順を決める。DB の接続数の上限をデプロイ中の台数で見積もる。ログとメトリクスを、サーバーやタスクが消えた後も残る場所に送る。
+              どちらでも必要なこと：データと添付ファイルをプロセスやサーバーの寿命から切り離す。新旧コードが同時に動いても壊れない DB 変更手順を決める。DB 接続数の上限をデプロイ中の台数で見積もる。ログとメトリクスをサーバーやタスクが消えた後も残る場所へ送る。
             </li>
           </ul>
           <p>
-            どちらの構成でも、障害時の停止時間、更新の頻度、運用する人数と経験を基準に比べます。Rails 8 には、イメージを SSH でつないだサーバーに配置する Kamal という方法もあり、EC2 にコンテナで配備する中間の構成として選べます（<ChapterLink n={32} section="container-deploy" />）。
+            <p>どちらも、障害時の停止時間、更新頻度、運用人数と経験で比べます。Rails 8 には、SSH でつないだサーバーにイメージを置く Kamal もあり、EC2 にコンテナで配備する中間の構成として選べます（<ChapterLink n={32} section="container-deploy" />）。</p>
           </p>
           <p>
             関連する章：<ChapterLink n={103} />（プロセスとメモリー）、<ChapterLink n={25} />（ロードバランサー）、<ChapterLink n={26} />（ログで要求を追う）、<ChapterLink n={32} />（デプロイと再起動）、<ChapterLink n={27} />（稼働中の DB を変更する）、<ChapterLink n={113} />（Puma と接続枠の設計）。

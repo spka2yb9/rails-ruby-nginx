@@ -468,16 +468,16 @@ const ch23: Chapter = {
       body: (
         <>
           <p>
-            Web アプリケーションには、多くの利用者から要求が同時に届きます。1件ずつ順に処理すると、前の要求が終わるまで次の利用者を待たせることになります。Rails のアプリケーションに要求を渡す Puma
-            は、プロセスとスレッドという2つの仕組みを組み合わせて、複数の要求を同時に処理します。
+            Web アプリケーションには多くの利用者から要求が同時に届きます。1件ずつ処理すると次の利用者を待たせるため、Rails に要求を渡す Puma
+            はプロセスとスレッドを組み合わせて複数の要求を同時に処理します。
           </p>
           <p>
-            プログラムはファイルに書いた命令の集まりです。<code>ruby hello.rb</code> のように実行すると、OS（Linux や macOS）はそのプログラム用のメモリーを用意し、命令を順に実行し始めます。実行中のプログラムを
-            <Term en="process">プロセス</Term>と呼びます。同じ hello.rb を2回実行すれば、プロセスが2つできます。OS はプロセスごとに PID（プロセス ID）という番号を付けて区別します。
+            実行中のプログラムを<Term en="process">プロセス</Term>と呼びます。OS（Linux や macOS）はプログラム用のメモリーを用意して命令を実行し、プロセスごとに
+            PID（プロセス ID）を付けて区別します。同じ hello.rb を2回実行すれば、プロセスは2つできます。
           </p>
           <p>
-            Ruby の変数やオブジェクトはそのプロセスのメモリーに置かれます。メモリーはプロセスごとに分かれているので、あるプロセスで変数を書き換えても、別のプロセスの変数は変わりません。Ruby の <code>fork</code>{' '}
-            で確かめます。fork は実行中のプロセスを複製して新しいプロセスを作るメソッドです。作られたほうを子プロセス、元のほうを親プロセスと呼びます。fork に渡したブロックは、子プロセスだけが実行します
+            Ruby の変数やオブジェクトはプロセスのメモリーにあり、プロセスごとに分かれているので、あるプロセスで書き換えても別のプロセスの値は変わりません。Ruby の <code>fork</code>{' '}
+            は実行中のプロセスを複製して子プロセスを作り、渡したブロックは子プロセスだけが実行します。元のプロセスを親プロセスと呼びます
             <Ref n={8} />。
           </p>
           <Code
@@ -506,13 +506,13 @@ puts "親プロセスで見た count = #{count}"
 `}
           />
           <p>
-            子プロセスは、fork した時点の親プロセスのメモリーの内容（<code>count = 0</code>）を受け継いで始まります。子プロセスが count を1にしても、親プロセスの count は0のままでした。
-            <code>Process.wait</code> は子プロセスが終わるまで親プロセスを待たせるメソッドです。
+            子プロセスは fork 時点の親のメモリー（<code>count = 0</code>）を引き継ぎます。子が count を1にしても親の count は0のままでした。
+            <code>Process.wait</code> は子プロセスの終了を待つメソッドです。
           </p>
           <p>
-            メモリーが分かれていることには、利点と欠点があります。利点は、1つのプロセスが異常終了しても、ほかのプロセスは動き続けることです。欠点は、メモリーの使用量です。同じ Rails
-            のアプリケーションを複数のプロセスで動かすと、プロセスごとにアプリケーションのコードとデータをメモリーに読み込むので、プロセスの数に応じてメモリーの使用量が増えます（一部を共有する方法は「preload_app!
-            とコピーオンライト」の節で扱います）。Puma で要求を処理するプロセスを<Term>ワーカー</Term>と呼び、ワーカーの数を決めるときにこの利点と欠点の両方が関わります。
+            メモリーが分かれている利点は、1つのプロセスが異常終了してもほかが動き続けることです。欠点は使用量で、同じ Rails
+            アプリを複数プロセスで動かすとプロセスごとにコードとデータを読み込むため、数に応じてメモリーが増えます（一部を共有する方法は「preload_app!
+            とコピーオンライト」の節で扱います）。Puma で要求を処理するプロセスを<Term>ワーカー</Term>と呼び、ワーカー数を決めるときにこの利点と欠点が関わります。
           </p>
         </>
       ),
@@ -523,8 +523,8 @@ puts "親プロセスで見た count = #{count}"
       body: (
         <>
           <p>
-            1つのプロセスの中で、命令を順に実行していく流れを<Term en="thread">スレッド</Term>と呼びます。プロセスが始まったときのスレッドは1本で、これをメインスレッドと呼びます。Ruby では{' '}
-            <code>Thread.new</code> で2本目以降のスレッドを作れます。作ったスレッドは渡したブロックをメインスレッドと並行して実行します。<code>join</code> はそのスレッドが終わるまで待つメソッドです
+            1つのプロセスで命令を順に実行していく流れを<Term en="thread">スレッド</Term>と呼びます。開始時の1本をメインスレッドと呼びます。Ruby では{' '}
+            <code>Thread.new</code> でスレッドを作り、渡したブロックをメインスレッドと並行して実行します。<code>join</code> はそのスレッドの終了を待つメソッドです
             <Ref n={9} />。
           </p>
           <Code
@@ -555,8 +555,8 @@ puts format("かかった時間: %.2f 秒", Time.now - start)
 `}
           />
           <p>
-            <code>sleep 1</code> を順に3回実行すると3秒かかりますが、3本のスレッドで実行すると約1秒で終わりました。1本が待っている間に、ほかのスレッドも待ちを始められるためです。Web
-            アプリケーションの処理には、データベースや外部の API の応答を待つ時間が多く含まれます。1件の要求が応答を待っている間にほかの要求を進められるように、Web サーバーは複数のスレッドで要求を処理します。
+            <code>sleep 1</code> を順に3回実行すると3秒ですが、3本のスレッドなら約1秒で終わりました。1本が待つ間にほかも待てるためです。1件の要求が応答を待つ間も、別の要求を進められます。DB
+            や外部 API の応答待ちの間に別の要求を進めるため、Web サーバーは複数のスレッドで要求を処理します。
           </p>
           <p>同じプロセスのスレッドはメモリーを共有します。fork の例と同じように、スレッドの中で変数を書き換えました。</p>
           <Code
@@ -571,11 +571,11 @@ puts "メインのスレッドで見た count = #{count}"
 `}
           />
           <p>
-            スレッドが書き換えた count は、メインスレッドからも1に見えました（図 39-1）。メモリーを共有するので、スレッドを増やしてもアプリケーションを読み込み直す必要がなく、プロセスを増やすよりメモリーの増え方は小さくなります。その代わり、複数のスレッドが同じ変数を書き換えると、ある要求の値が別の要求の処理に混ざることがあります。この問題は「Executor
-            とスレッド安全性」の節で扱います。
+            スレッドが書き換えた count はメインスレッドからも1に見えました（図 39-1）。メモリーを共有するため、アプリを読み直さずにスレッドを増やせ、プロセスを増やすよりメモリーの増加は小さくなります。一方、複数のスレッドが同じ変数を書き換えると要求の値が混ざることがあります（「Executor
+            とスレッド安全性」の節）。
           </p>
           <p>
-            Linux の <code>ps</code> コマンドに <code>nlwp</code> を指定すると、NLWP の列にプロセスごとのスレッドの数が表示されます。スレッドを3本作って5秒待つプログラム（ps_demo.rb）と、スレッドを作らずに5秒待つプログラムを同時に動かしました。
+            Linux の <code>ps</code> に <code>nlwp</code> を指定すると、プロセスごとのスレッド数（NLWP）が出ます。スレッドを3本作って5秒待つプログラム（ps_demo.rb）と、作らずに5秒待つプログラムを同時に動かしました。
           </p>
           <Code
             lang="text"
@@ -592,11 +592,11 @@ $ ps -o pid,ppid,nlwp,cmd -C ruby
 `}
           />
           <p>
-            スレッドを作らないプログラムでも、OS から見たスレッドは2本あります。Ruby の <code>Thread.list</code> で数えると1本なので、もう1本は Ruby の処理系が内部で使うスレッドです。ps_demo.rb
-            はこれにメインスレッドと作った3本を加えて5本です。
+            スレッドを作らないプログラムでも、OS から見たスレッドは2本あります。Ruby の <code>Thread.list</code> では1本なので、もう1本は処理系が内部で使います。ps_demo.rb
+            はこれにメインと3本を加えて5本です。
           </p>
           <p>
-            スレッドを増やしても速くならない処理もあります。CPU は命令を実行する装置で、CPU のコア1つが同時に実行できる命令の流れは1つです。OS は実行するスレッドを短い間隔で切り替えて、コアの数より多いスレッドを動かします。コアが4つのマシンで、計算だけを続ける処理を順に3回実行した場合と、3本のスレッドで実行した場合を比べました。
+            計算だけの処理は、スレッドを増やしても速くならない場合があります。CPU のコア1つが同時に実行できる命令の流れは1つで、OS はスレッドを短い間隔で切り替えます。4コアのマシンで、計算を順に3回実行した場合と3本のスレッドで実行した場合を比べました。
           </p>
           <Code
             lang="ruby"
@@ -625,9 +625,8 @@ puts format("3つのスレッドで同時に: %.2f 秒", Time.now - start)
 `}
           />
           <p>
-            待つ処理と違い、計算の処理は3本のスレッドで実行しても、順に実行したときとほぼ同じ時間がかかりました。コアは4つあるのに、3本の計算が同時に進まなかったことになります。CRuby（標準の Ruby
-            の処理系）では、1つのプロセスの中で Ruby のコードを実行できるスレッドが同時に1本だけだからです。この仕組みを GVL と呼び、「GVL と I/O 待ち」の節で詳しく扱います。Ruby
-            の計算を同時に進めるには、プロセスを増やします。
+            計算の処理は3本のスレッドでも、順に実行したときとほぼ同じ時間でした。コアは4つあるのに3本が同時に進まなかったのは、CRuby（標準の Ruby
+            の処理系）では1プロセス内で Ruby コードを実行できるスレッドが同時に1本だけだからです。これを GVL と呼び、「GVL と I/O 待ち」の節で扱います。計算を同時に進めるにはプロセスを増やします。
           </p>
           <Figure n="39-1" title="プロセスとスレッドのメモリー" caption="process.rb と thread_share.rb の実行結果をもとにした模式図。PID は実行例の値。">
             <MemoryFigure />
@@ -641,13 +640,13 @@ puts format("3つのスレッドで同時に: %.2f 秒", Time.now - start)
       body: (
         <>
           <p>
-            ブラウザーで Rails のアプリケーションのページを開くと、ブラウザーはサーバーに HTTP の要求（リクエスト）を送り、サーバーは HTML などを応答（レスポンス）として返します。このやり取りのうち、Rails
-            のアプリケーションが受け持つのは、要求の内容から応答の内容を作る部分です。接続を待ち、届いたデータを HTTP の要求として読み取り、できた応答を送り返す部分は、別のプログラムが受け持ちます（
+            ブラウザーはサーバーに HTTP の要求（リクエスト）を送り、サーバーは HTML などを応答（レスポンス）として返します。Rails
+            が受け持つのは要求から応答の内容を作る部分で、接続を待ち、要求を読み取り、応答を送り返す部分は別のプログラムが受け持ちます（
             <ChapterLink n={6} section="server-and-app" />）。
           </p>
           <p>
-            rails new で作ったアプリケーションでは、この部分を Puma が受け持ちます。<code>bin/rails server</code> は Puma を起動するコマンドです
-            <Ref n={10} />。Puma はポート（同じコンピューターで動く複数のプログラムを区別する通信用の番号）で要求を待ち、届いた要求を Rails に渡し、Rails が作った応答を送り返します（図 39-2）。
+            rails new のアプリケーションではこの部分を Puma が受け持ちます。<code>bin/rails server</code> は Puma を起動するコマンドです
+            <Ref n={10} />。Puma はポート（同じコンピューターで動く複数のプログラムを区別する通信用の番号）で要求を待ち、Rails に渡し、できた応答を送り返します（図 39-2）。
           </p>
           <p>
             デモのアプリケーションを開発環境で <code>bin/rails server</code> で起動し、ブラウザーの代わりに curl で <code>/articles</code> を要求しました。
@@ -679,18 +678,18 @@ Completed 200 OK in 110ms (Views: 31.9ms | ActiveRecord: 20.0ms (1 query, 0 cach
 `}
           />
           <p>
-            前半は Puma の起動時の表示です。single mode はプロセス1つで動く起動方法（シングルモード）です。Min threads と Max threads は要求を処理するスレッドの数で、ここでは3本です。PID
-            はこのプロセスの番号、Listening on は要求を受け付けるアドレスとポート番号（3000）です。<code>Started GET "/articles"</code>{' '}
-            から後ろは、Puma から呼ばれた Rails が要求を処理したときのログで、どのコントローラーのどのアクションが動き、どんな SQL を実行し、何ミリ秒で応答したかが出ています。
+            前半は Puma の起動表示です。single mode はプロセス1つで動くシングルモード、Min/Max threads は処理スレッド数（3本）、PID
+            はプロセス番号、Listening on は待受アドレスとポート（3000）です。<code>Started GET "/articles"</code>{' '}
+            以降は Rails の処理ログで、コントローラーのアクション、SQL、応答時間が出ています。
           </p>
           <p>
-            Puma の設定は config/puma.rb に書きます。rails new が作るファイルでは、<code>threads</code> でスレッドの数を、<code>port</code>{' '}
-            でポート番号を指定しています（内容は「ワーカー数・スレッド数・DB の接続数」の節で示します）。ワーカーの数は書かれておらず、環境変数（プログラムの外から渡す設定の値）の WEB_CONCURRENCY
-            で指定しなければ、Puma は1つのプロセスで動きます。
+            Puma の設定は config/puma.rb に書きます。rails new のファイルは <code>threads</code> でスレッド数、<code>port</code>{' '}
+            でポートを指定します（内容は「ワーカー数・スレッド数・DB の接続数」の節）。ワーカー数は書かれておらず、環境変数の WEB_CONCURRENCY
+            が無ければ1プロセスで動きます。
           </p>
           <p>
-            1つのプロセスに3本のスレッドなら、同時に処理できる要求は3件です。4件目の要求はどれかのスレッドが空くまで待ちます。同時に処理できる要求を増やすには、スレッドを増やす方法と、プロセスを増やす方法があります。前の2つの節で見たとおり、スレッドはメモリーをあまり増やしませんが
-            Ruby の計算は同時に進まず、プロセスはメモリーを多く使いますが計算も同時に進みます。Puma の説明書は、本番環境ではプロセスを複数にするクラスタモードを勧めています
+            1プロセス3スレッドなら同時に処理できる要求は3件で、4件目はスレッドが空くまで待ちます。同時処理を増やすにはスレッドかプロセスを増やします。前の2節のとおり、スレッドはメモリーの増加が小さく
+            Ruby の計算は同時に進まず、プロセスはメモリーを多く使いますが計算も同時に進みます。Puma の説明書は本番でクラスタモードを勧めています
             <Ref n={3} />。
           </p>
           <Figure n="39-2" title="Puma と Rails の分担" caption="bin/rails server で起動したときの要求と応答の流れ。">
@@ -705,11 +704,11 @@ Completed 200 OK in 110ms (Views: 31.9ms | ActiveRecord: 20.0ms (1 query, 0 cach
       body: (
         <>
           <p>
-            config/puma.rb でワーカーの数を指定する <code>workers</code> が1以上ならクラスタモード、0ならシングルモードになります。デモのアプリケーションを本番環境の設定で、ワーカー2・スレッド3
-            にして起動し、プロセスとスレッドの名前を Linux の /proc から読みました。/proc は、動いているプロセスの名前や親の PID、スレッドの数などを、Linux がファイルの形で見せるディレクトリです。
+            config/puma.rb でワーカー数を指定する <code>workers</code> が1以上ならクラスタモード、0ならシングルモードです。デモを本番設定のワーカー2・スレッド3
+            で起動し、/proc（Linux がプロセスの名前や親の PID、スレッド数をファイルで見せるディレクトリ）からプロセスとスレッドの名前を読みました。
           </p>
           <p>
-            次の出力の前半は Puma の起動ログです。その下の3行は、プロセスごとの PID、親プロセスの PID（ppid）、スレッドの数、プロセスの名前です。最後は、ワーカー 0 の中にあるスレッドの名前と、その名前のスレッドの数です。
+            出力の前半は起動ログ、次の3行は PID・親 PID（ppid）・スレッド数・プロセス名、最後はワーカー 0 のスレッド名と本数です。
           </p>
           <Code
             lang="text"
@@ -742,21 +741,21 @@ pid=15 ppid=1 threads=11 puma: cluster worker 1: 1 [demo]
 `}
           />
           <p>
-            PID 12 と 15 の ppid はどちらも 1 なので、2つのワーカーは PID 1 のマスターが fork で作ったプロセスです。マスターは要求を処理せず、ワーカーの起動と監視をします。マスターは、ポート 3000
-            で接続を待つソケット（プログラムがネットワークでデータを送受信するときに操作する対象。<ChapterLink n={104} section="socket" />）を開いてから、ワーカーを fork
-            します。fork で作られた子プロセスは親が開いていたソケットを受け継ぐので、どのワーカーも同じポート 3000 に届いた新しい接続を受け取れます。<Ref n={1} />
+            PID 12 と 15 の ppid はどちらも 1 なので、ワーカーは PID 1 のマスターが fork で作ったプロセスです。マスターは要求を処理せず、ワーカーの起動と監視をします。マスターがポート 3000
+            の待受ソケット（プログラムがネットワークでデータを送受信するときに操作する対象。<ChapterLink n={104} section="socket" />）を開いてから fork
+            するので、子はソケットを引き継ぎ、どのワーカーも新しい接続を受け取れます。<Ref n={1} />
           </p>
           <p>
-            スレッドの名前のうち、<code>puma srv tp 001</code>〜<code>003</code> の3本が要求を処理するスレッドです。Puma は設定した数（ここでは3本）のスレッドを先に作っておき、届いた要求を空いているスレッドに渡します。このように作っておいたスレッドの集まりを
+            スレッドの名前のうち、<code>puma srv tp 001</code>〜<code>003</code> の3本が要求を処理するスレッドです。Puma は設定数（3本）のスレッドを先に作り、空いているスレッドに要求を渡します。この集まりを
             <Term>スレッドプール</Term>と呼びます。
           </p>
           <p>
-            ワーカーは受け付けた接続を <code>todo</code> という待ち行列に入れ、スレッドプールのスレッドが1つずつ取り出して要求のデータを読みます。ただし、接続を受け付けた時点で、要求のデータがすべて届いているとは限りません。回線の遅い利用者や大きなファイルの送信では、データが少しずつ届きます（
-            <ChapterLink n={104} section="stream-boundary" />）。スレッドがデータの到着を待ち続けると、その間は別の要求を処理できません。
+            ワーカーは接続を <code>todo</code> の待ち行列に入れ、スレッドが1つずつ取り出して要求を読みます。接続時点で要求のデータがすべて届いているとは限らず、回線の遅い利用者や大きなファイルでは少しずつ届きます（
+            <ChapterLink n={104} section="stream-boundary" />）。スレッドが到着を待ち続けると、その間は別の要求を処理できません。
           </p>
           <p>
-            そこで Puma は、既定の設定では、データがそろっていない接続を <code>puma reactor</code> という受信待ち専用のスレッド（以下 reactor）に預けます。reactor
-            がデータを最後まで受け取ると、接続は待ち行列に戻り、空いたスレッドが Rails を呼びます。データを待つ間、スレッドプールのスレッドは別の要求を処理できます（図 39-3）。<Ref n={21} />
+            そこで Puma は既定で、データがそろっていない接続を <code>puma reactor</code> という受信待ち専用スレッド（以下 reactor）に預けます。reactor
+            が最後まで受け取ると接続は待ち行列に戻り、空いたスレッドが Rails を呼びます。待つ間、スレッドプールのスレッドは別の要求を処理できます（図 39-3）。<Ref n={21} />
           </p>
           <p>
             一方、応答は Rails を呼んだスレッドがそのまま書き込みます。そのため、大きな本文を遅い回線に送る間、そのスレッドは次の要求を処理できないことがあります。Puma の前に置いた Nginx が応答を受け取って一時保存する構成は{' '}
@@ -773,8 +772,8 @@ pid=15 ppid=1 threads=11 puma: cluster worker 1: 1 [demo]
 `}
           />
           <p>
-            <code>backlog</code> は todo の長さ、つまりスレッドの空きを待っている接続の数です（<ChapterLink n={104} section="backlog" />）。上の出力では2つのワーカーとも <code>backlog</code> と{' '}
-            <code>busy_threads</code> が 0 で、各ワーカーに3本（<code>max_threads</code>）ある処理用のスレッドは空いています。待ち行列が続けて伸びるときは、<code>busy_threads</code> と Rails の SQL や処理時間を見比べると、どの仕事がスレッドを長く使っているかを絞れます。
+            <code>backlog</code> は todo の長さ、つまりスレッドの空きを待つ接続数です（<ChapterLink n={104} section="backlog" />）。出力では両ワーカーとも <code>backlog</code> と{' '}
+            <code>busy_threads</code> が 0 で、<code>max_threads</code> の3本は空いています。待ち行列が伸びるときは、<code>busy_threads</code> と Rails の SQL や処理時間を見比べ、どの仕事がスレッドを長く使うか絞れます。
           </p>
           <Figure n="39-3" title="プロセスとスレッドの構成" caption="Puma 8.0.2（ワーカー2・スレッド3）の例。新しい接続は右の待ち行列に入り、すぐに読み切れないときは破線の先の reactor がデータを待つ。">
             <ClusterFigure />
@@ -788,11 +787,11 @@ pid=15 ppid=1 threads=11 puma: cluster worker 1: 1 [demo]
       body: (
         <>
           <p>
-            CRuby の <Term en="Global VM Lock">GVL</Term> により、1つのプロセスの中で Ruby のコードを実行できるスレッドは同時に1つだけです
-            <Ref n={2} />。Rails のアプリケーションで確かめるため、デモに2つのアクションを用意しました。DB で 0.2 秒待つアクション（<code>/lab/io</code>。SQL は{' '}
-            <code>SELECT SLEEP(0.2)</code>）と、Ruby で計算を続けるアクション（<code>/lab/cpu</code>）です。ワーカー1・スレッド3 の Puma に、同じアクションへの要求を同時に送りました。
+            CRuby の <Term en="Global VM Lock">GVL</Term> により、1プロセス内で Ruby コードを実行できるスレッドは同時に1つだけです
+            <Ref n={2} />。デモに、DB で 0.2 秒待つアクション（<code>/lab/io</code>。SQL は{' '}
+            <code>SELECT SLEEP(0.2)</code>）と、Ruby で計算するアクション（<code>/lab/cpu</code>）を用意し、ワーカー1・スレッド3 の Puma に同時に要求を送りました。
           </p>
-          <p>出力の各項目は、要求を処理したワーカーの PID、スレッドの番号（tid）、1件の応答にかかった時間です。「全体」は、すべての応答がそろうまでの時間です。</p>
+          <p>各項目は処理したワーカーの PID、スレッド番号（tid）、1件の応答時間です。「全体」は全応答がそろうまでの時間です。</p>
           <Code
             lang="text"
             code={`
@@ -811,15 +810,15 @@ cpu pid=12 … 428ms  430ms  307ms   cpu pid=16 … 529ms  520ms  622ms   全体
 `}
           />
           <p>
-            DB の待ちは3つのスレッドで同時に進みました。1本のスレッドが2件ずつ処理したので、6件は 0.2 秒の待ちの2回分（約 0.4 秒）で終わりました。
+            DB の待ちは3スレッドで同時に進み、1本が2件ずつ処理したので、6件は 0.2 秒の待ち2回分（約 0.4 秒）で終わりました。
           </p>
           <p>
-            Ruby の計算は、1件だけなら 286ms ですが、3件を同時に受けると1件あたりの時間が約 680ms に延びました。3件の全体の時間（879ms）は、1件ずつ3回処理した時間（約 860ms）とほとんど変わりません。スレッドを増やしても計算は速くならず、1件ごとの応答が遅くなるだけです（図
-            39-4）。ワーカー（プロセス）を2つにすると、2つのプロセスが別の CPU で同時に計算できるので、6件の全体の時間は約 2.2 秒から約 0.95 秒に短くなりました。
+            計算は1件なら 286ms ですが、3件同時では1件あたり約 680ms に延びました。3件全体（879ms）は1件ずつ3回処理した時間（約 860ms）とほぼ同じで、スレッドを増やしても計算は速くならず、1件ごとの応答が遅くなるだけです（図
+            39-4）。ワーカーを2つにすると2プロセスが別の CPU で計算し、6件全体は約 2.2 秒から約 0.95 秒に短くなりました。
           </p>
           <p>
-            Rails のガイドは、N+1 や遅い SQL の無いアプリケーションの I/O 待ちは処理時間の50%を超えないことが多く、プロセスあたり3スレッドを超えても効果は少ないとしています
-            <Ref n={2} />。外部の API を呼んで応答を待つ時間が長いアプリケーションのように、I/O 待ちの割合が大きい場合は、スレッドを増やす効果があります。
+            Rails のガイドは、N+1 や遅い SQL の無いアプリでは I/O 待ちが処理時間の50%を超えないことが多く、プロセスあたり3スレッドを超えても効果は少ないとしています
+            <Ref n={2} />。外部 API の応答待ちが長いなど I/O 待ちの割合が大きい場合は、スレッドを増やす効果があります。
           </p>
           <Figure n="39-4" title="GVL と I/O 待ち" caption="ワーカー1・スレッド3（4 CPU のマシン上の Docker）での実測値をもとにした模式図。">
             <GvlFigure />
@@ -846,17 +845,16 @@ pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
 `}
           />
           <p>
-            1行目は環境変数 <code>RAILS_MAX_THREADS</code> の値を読み、設定されていなければ3を使います。2行目の <code>threads</code> は、スレッドプールのスレッドの最小数と最大数を指定します。両方に同じ値を渡しているので、スレッドは常に3本です。3行目の{' '}
-            <code>port</code> は待ち受けるポート番号です。
+            1行目は <code>RAILS_MAX_THREADS</code>（無ければ3）、2行目の <code>threads</code> はスレッドプールの最小・最大数で、同じ値なので常に3本、3行目の{' '}
+            <code>port</code> は待受ポートです。
           </p>
           <p>
-            ワーカーの数はこのファイルに書かれていません。Puma 自身が環境変数 <code>WEB_CONCURRENCY</code> を読んで決めます（configuration.rb の <code>puma_options_from_env</code>）。設定が無ければ0で、シングルモードになります。Puma
-            の説明書は、ワーカーの数を CPU のコア数に合わせ（<code>workers :auto</code>）、スレッドの数は同時に処理したい要求の数をワーカーの数で割った値にするよう勧めています
-            <Ref n={3} />。Puma 自身のスレッドの既定値は5ですが、Rails のテンプレートは「GVL と I/O 待ち」の節で見た Rails のガイドの考え方に沿って3にしています。
+            ワーカー数はファイルになく、Puma が環境変数 <code>WEB_CONCURRENCY</code> を読みます（configuration.rb の <code>puma_options_from_env</code>）。無ければ0でシングルモードです。説明書は、ワーカー数を CPU コア数に合わせ（<code>workers :auto</code>）、スレッド数を同時に処理したい要求数÷ワーカー数にするよう勧めています
+            <Ref n={3} />。Puma の既定は5ですが、Rails のテンプレートは「GVL と I/O 待ち」の節のガイドに沿って3です。
           </p>
           <p>
-            Rails の DB の設定（config/database.yml）にも <code>max_connections</code> という項目があります。MySQL の max_connections と名前は同じですが、こちらは1つの接続プールに置ける接続の上限です。デモで{' '}
-            <code>/lab/info</code> を見ると、プールの上限は RAILS_MAX_THREADS と同じ3でした。接続プールがワーカーごとにあることを確かめるため、ワーカー2・スレッド3 で DB を使う要求を12件同時に処理した後、MySQL
+            config/database.yml の <code>max_connections</code> は MySQL 全体の上限と同名ですが、1つの接続プールに置ける上限です。デモの{' '}
+            <code>/lab/info</code> では RAILS_MAX_THREADS と同じ3でした。プールがワーカーごとにあることを確かめるため、ワーカー2・スレッド3 で DB を使う要求を12件同時に処理した後に MySQL
             の接続を数えました。
           </p>
           <Code
@@ -868,15 +866,15 @@ pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
 `}
           />
           <p>
-            この例では、同じ DB に対して各ワーカーが接続を最大3本持てます。要求が12件来ても、ワーカー2個で作った接続は合計6本でした。接続は使うときに作り、返却後もプールに残して次の要求で使います。プールの上限をスレッド数より小さく設定すると、スレッドに空きがあっても DB を使うところで接続を待つ場合があります（
+            各ワーカーは同じ DB に最大3本持てるため、12件でも接続は合計6本でした。接続は使うときに作り、返却後もプールに残して次の要求で使います。プール上限をスレッド数より小さくすると、スレッドが空いていても DB 接続を待つ場合があります（
             <ChapterLink n={15} section="pool" />）。
           </p>
           <p>
-            図 39-5 ではサーバーを2台に増やし、各台にワーカーを4つ、各ワーカーに上限3本のプールを用意しています。Web 用には最大 2 × 4 × 3 = 24 本です。別プロセスで動く Sidekiq の分は別に足します。ActionCable（ブラウザーとの接続を開いたままにして通知を送る
-            Rails の機能）を Puma と同じプロセスで動かす場合は、Puma と同じプールから借りるので、両方が同時に使う本数を見積もってプールの大きさを決めます。
+            図 39-5 はサーバー2台、各台ワーカー4、各ワーカーのプール上限3本で、Web 用は最大 2 × 4 × 3 = 24 本です。Sidekiq など別プロセスの分は別に足します。ActionCable（ブラウザーとの接続を開いたまま通知を送る
+            Rails の機能）を Puma と同じプロセスで動かす場合は同じプールを借りるので、同時に使う本数を見積もってプールを決めます。
           </p>
           <p>
-            MySQL の <code>max_connections</code>（DB サーバー全体で受け付ける上限）と比べるときは、Puma の分に加えて、同じサーバーを使うジョブや運用作業の接続も合計に含めます。Solid Cache や Solid
+            MySQL の <code>max_connections</code> と比べるときは、Puma の分に同じサーバーを使うジョブや運用作業の接続も足します。Solid Cache や Solid
             Queue（キャッシュやジョブを DB に保存する Rails の仕組み）で別の接続先を使うときは、接続先ごとに数えます。
           </p>
           <Figure n="39-5" title="スレッド数と接続数" caption="ワーカーごとに接続プールを持つこと（デモでの実測）をもとにした計算の例。台数・ワーカー数などの値は例。">
@@ -891,13 +889,11 @@ pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
       body: (
         <>
           <p>
-            Puma で、アプリケーションを読み込んでから fork するための設定が、config/puma.rb に書く <code>preload_app!</code> です。指定すると、マスターがアプリケーションを読み込んでからワーカーを fork
-            します。fork した直後のワーカーは、<Term en="copy-on-write">コピーオンライト</Term>によってマスターのメモリーをそのまま共有し、書き換えたページだけが複製されます。
+            config/puma.rb の <code>preload_app!</code> は、マスターがアプリを読み込んでからワーカーを fork します。fork 直後のワーカーは<Term en="copy-on-write">コピーオンライト</Term>によりマスターのメモリーを共有し、書き換えたページだけを複製します。
           </p>
           <p>
-            Puma 8 では次の3つの条件をすべて満たすと、書かなくても有効になります。ワーカーが2つ以上あること、<code>prune_bundler</code>（「Puma のコマンドと再起動方式」の節で扱う設定）を指定していないこと、Ruby
-            の実行環境で fork が使えること（Linux 上の CRuby なら使えます）です
-            <Ref n={4} />。Puma 8.0.2 で設定を読み込ませて確かめたところ、ワーカー2つに <code>prune_bundler</code> を加えた場合と、ワーカーが1つの場合は、既定で無効でした。
+            Puma 8 では、ワーカーが2つ以上、<code>prune_bundler</code>（「Puma のコマンドと再起動方式」の節）を指定しない、fork が使える、の3条件を満たすと書かなくても有効です
+            <Ref n={4} />。8.0.2 で確かめると、ワーカー2つに <code>prune_bundler</code> を加えた場合とワーカー1つの場合は既定で無効でした。
           </p>
           <p>デモで、preload_app! がある場合とない場合について、20回要求した後の各プロセスのメモリー（プロセスのメモリーの使用量をまとめた /proc の smaps_rollup）を比べました。</p>
           <Code
@@ -914,10 +910,9 @@ puma: cluster worker 1             Rss=114MB Pss=100MB Shared=22MB Private=92MB
 `}
           />
           <p>
-            Pss は、共有しているページをプロセスの数で割って配分した値です。Rss を足し合わせると共有しているページを何度も数えてしまうので、全体の使用量は Pss の合計で比べます。preload ありでは、ワーカーの Private（そのプロセスだけが使うメモリー）が 36〜49MB で、合計の Pss は約 196MB でした。preload
-            なしでは各ワーカーが自分でアプリケーションを読み込むので、Private が約 93MB になり、合計は約 223MB でした。ワーカーが多いほど差が大きくなります。
+            Pss は共有ページをプロセス数で割った値で、Rss の合計は共有ページを重複して数えるため、全体は Pss の合計で比べます。preload ありはワーカーの Private（そのプロセスだけが使うメモリー）が 36〜49MB、Pss 合計約 196MB、なしは Private 約 93MB、合計約 223MB でした。ワーカーが多いほど差が広がります。
           </p>
-          <p>次の図は、上の出力の Shared と Private を、プロセスごとに1本の横棒に積んだものです。上の3本が preload_app! あり、下の3本がなしです。</p>
+          <p>図は上の出力の Shared と Private をプロセスごとに積んだもので、上3本があり、下3本がなしです。</p>
           <Figure
             title="preload_app! の有無と各プロセスのメモリー"
             caption="上の出力（20回要求した後の smaps_rollup）の値を MB 単位で描いた図。棒の長さは Rss で、Shared と Private を足した値です。"
@@ -925,15 +920,14 @@ puma: cluster worker 1             Rss=114MB Pss=100MB Shared=22MB Private=92MB
             <PreloadMemoryFigure />
           </Figure>
           <p>
-            fork で子プロセスが受け継ぐのはメモリーの内容だけではありません。親プロセスが開いていた DB の接続も受け継ぎます。fork の前にマスターで開いた DB の接続をワーカーがそのまま使うと、複数のプロセスが1本の接続を共有し、正常に使えなくなります。そのため
-            ActiveRecord は fork を検知して、ワーカーの側で接続プールを捨てて作り直します
-            <Ref n={5} />。Redis（データをメモリーに保存するサーバー）に接続するライブラリ redis 5.x（redis-client）も、接続を使うときにプロセス ID が変わったことを検知して接続を作り直します<Ref n={24} />（
-            <ChapterLink n={115} section="workers" />で実行して確かめています）。fork を検知しないライブラリでマスターが開いた接続やソケットだけは、<code>before_worker_boot</code>
-            （ワーカーが起動するたびに、そのワーカーの中で実行する処理を登録する設定）で開き直します。デモの設定ファイルにも、このフックで PID を出力する行を書きました。
+            fork で子は親が開いた DB 接続も引き継ぎます。マスターの接続をワーカーがそのまま使うと複数プロセスが1本を共有して正常に使えないため、ActiveRecord は fork を検知してワーカー側で接続プールを作り直します
+            <Ref n={5} />。Redis（データをメモリーに保存するサーバー）に接続する redis 5.x（redis-client）も、プロセス ID の変化を検知して接続を作り直します<Ref n={24} />（
+            <ChapterLink n={115} section="workers" />で実行して確かめています）。fork を検知しないライブラリでマスターが開いた接続やソケットは、<code>before_worker_boot</code>
+            （ワーカー起動時に実行する処理の登録）で開き直します。デモの設定にも PID を出力する行を書きました。
           </p>
           <p>
             起動ログの <code>Restarts: (✖) phased</code> は、<ChapterLink n={23} section="puma-commands">phased restart</ChapterLink> が使えないことを示します。phased restart
-            は、マスターを動かしたままワーカーを1つずつ作り直して、新しいコードに入れ替える再起動の方法です。preload_app! が有効だと、作り直したワーカーもマスターが起動時に読み込んだコードを受け継ぐので、新しいコードになりません。
+            はマスターを動かしたままワーカーを1つずつ作り直す方法ですが、preload_app! が有効だと新ワーカーもマスターの古いコードを引き継ぐため、新しいコードになりません。
           </p>
         </>
       ),
@@ -969,8 +963,8 @@ puma: cluster worker 1             Rss=114MB Pss=100MB Shared=22MB Private=92MB
       body: (
         <>
           <p>
-            利用者の名前を、クラスの属性 <code>last_user</code> と <code>Current</code> の両方に入れ、0.1 秒待ってから両方の値を返すアクションです。
-            <code>Current</code> は ActiveSupport::CurrentAttributes を継承したクラスで、要求ごとの値を入れるために使います。このアクションに、alice・bob・carol の3人分の要求を同時に送りました。
+            利用者の名前をクラスの属性 <code>last_user</code> と <code>Current</code> の両方に入れ、0.1 秒待ってから両方を返すアクションです。
+            <code>Current</code> は ActiveSupport::CurrentAttributes を継承し、要求ごとの値を入れます。alice・bob・carol の3人分の要求を同時に送りました。
           </p>
           <Code
             lang="ruby"
@@ -999,7 +993,7 @@ u=carol class_var=carol current=carol
 `}
           />
           <p>
-            次の図は、3件の要求を処理する3本のスレッドを上から並べ、左から右へ時間の順に描いたものです。下の行は、3本が共有するクラスの属性 last_user の値の移り変わりです。
+            図は3件を処理する3本のスレッドを時間順に並べ、下の行に共有する last_user の移り変わりを示します。
           </p>
           <Figure
             title="クラスの属性に入れた値が別の要求に混ざる順序"
@@ -1008,15 +1002,15 @@ u=carol class_var=carol current=carol
             <ClassAttrRaceFigure />
           </Figure>
           <p>
-            クラスの属性は最後に書いた carol で上書きされ、alice と bob の応答に carol が出ました。ログインした利用者の情報で起きれば、他人のデータを表示する事故になります。開発環境でもスレッドは3つあるので起こりえますが、同時に要求を送らないと気づきにくい問題です。
+            クラスの属性は最後の carol で上書きされ、alice と bob の応答に carol が出ました。ログイン利用者の情報なら他人のデータを表示する事故になります。開発環境でもスレッドは3つあるため起こりえますが、同時に要求を送らないと気づきにくい問題です。
           </p>
           <p>
-            CurrentAttributes の値はスレッド（設定によっては、スレッドの中で動く Fiber という実行の単位）ごとに分かれていて、混ざりませんでした。ただし、スレッドプールのスレッドは次の要求でも使われるので、値を消さなければ前の要求の値が次の要求に残ります。
+            CurrentAttributes の値はスレッド（設定によっては、スレッド内で動く Fiber という実行の単位）ごとに分かれ、混ざりませんでした。ただしスレッドプールのスレッドは次の要求でも使われるため、消さなければ前の値が残ります。
           </p>
           <p>
-            CurrentAttributes の値を消すのは Rails の Executor です。Executor は、Rails がアプリケーションのコードを実行する前と後に、決まった準備と後片付けを行う仕組みです（<ChapterLink n={8} section="executor" />
-            ）。要求の処理が終わるたびに値を消すので、値は次の要求に持ち越されません
-            <Ref n={7} />。次のソースでは、<code>app.executor.to_complete</code> のブロックが処理の終わりに呼ばれ、<code>CurrentAttributes.clear_all</code> で値を消しています。
+            値を消すのは Rails の Executor です。Executor はアプリのコード実行の前後に決まった準備と後片付けをします（<ChapterLink n={8} section="executor" />
+            ）。要求の終わりに値を消すので、次に持ち越しません
+            <Ref n={7} />。次のソースでは <code>app.executor.to_complete</code> のブロックで <code>CurrentAttributes.clear_all</code> を呼んでいます。
           </p>
           <Code
             lang="ruby"
@@ -1043,9 +1037,9 @@ u=carol class_var=carol current=carol
 `}
           />
           <p>
-            クラスのレベルで <code>@cache ||= …</code> と書き、一度計算した結果を保存して使い回す書き方（メモ化）にも注意が要ります。最初の計算が終わる前に複数のスレッドが呼ぶと、それぞれが計算する可能性があるからです。結果が同じなら害はありませんが、配列や Hash
-            を少しずつ書き換える場合は、Mutex（同時に1つのスレッドだけが処理を進められるようにする Ruby のロック）で同時の書き換えを防ぐか、起動時に作っておきます。DB の接続はスレッドごとにプールから借りるので（<ChapterLink n={15} section="pool" />
-            ）、ActiveRecord を普通に使う範囲では、スレッドの間で接続が混ざることはありません。
+            クラスレベルで <code>@cache ||= …</code> と一度計算した結果を保存するメモ化にも注意が要ります。最初の計算が終わる前に複数スレッドが呼ぶと、それぞれ計算する可能性があるためです。結果が同じなら害はありませんが、配列や Hash
+            を書き換える場合は、Mutex（同時に1スレッドだけ進める Ruby のロック）で防ぐか、起動時に作ります。DB 接続はスレッドごとにプールから借りるので（<ChapterLink n={15} section="pool" />
+            ）、ActiveRecord を普通に使う範囲で接続は混ざりません。
           </p>
           <Callout kind="v72">
             <p>
@@ -1097,9 +1091,9 @@ u=carol class_var=carol current=carol
             </table>
           </div>
           <p>
-            worker_timeout について、Puma の dsl.rb のコメントは「リクエストのタイムアウトではなく、応答の無いプロセスを守るためのもの」と書いています
-            <Ref n={4} />。そのため、1件の要求の処理が長く続くと、Puma のスレッドはその間ずっと使われます。遅い要求を打ち切るのは、Puma の前に置く Nginx やロードバランサー（AWS の ALB など）のタイムアウトです（
-            <ChapterLink n={25} />）。ただし、Nginx などが接続を切っても、Puma に渡った処理がその時点で中断されるとは限りません。接続の再利用とタイムアウトの設定は <ChapterLink n={25} section="timeouts" /> で扱います。
+            worker_timeout は、Puma の dsl.rb のコメントにもあるとおり、要求のタイムアウトではなく応答の無いプロセスを守るためのものです
+            <Ref n={4} />。1件の要求の処理が長引くと Puma のスレッドはその間ずっと使われます。遅い要求を打ち切るのは、前に置く Nginx やロードバランサー（AWS の ALB など）のタイムアウトです（
+            <ChapterLink n={25} />）。ただし Nginx が接続を切っても、Puma に渡った処理がその時点で中断されるとは限りません。接続の再利用とタイムアウトは <ChapterLink n={25} section="timeouts" /> で扱います。
           </p>
         </>
       ),
@@ -1110,8 +1104,7 @@ u=carol class_var=carol current=carol
       body: (
         <>
           <p>
-            Rails の本番環境は起動時にアプリケーションのコードを読み込みます（<ChapterLink n={8} />）。そのため、サーバー上のコードを新しいものに置き換えても、動いている Puma は読み込み済みの古いコードで要求を処理し続けます。
-            新しいコードを反映するには、それを読み込む Puma のプロセスを起動します。再起動の方法によって、入れ替わるプロセスと、再起動中に届いた要求の扱いが違います。
+            Rails の本番環境は起動時にコードを読み込みます（<ChapterLink n={8} />）。コードを置き換えても動いている Puma は古いコードで処理を続けるため、新しいコードを読み込む Puma を起動します。再起動の方法で、入れ替わるプロセスと再起動中の要求の扱いが違います。
             Puma を起動するコマンドは <code>puma</code>、起動中の Puma に操作を指示するコマンドは <code>pumactl</code> です。ここでは Linux 上の CRuby と Puma 8.0.2 を使います。
           </p>
           <h3>起動と状態確認</h3>
@@ -1119,9 +1112,9 @@ u=carol class_var=carol current=carol
             開発中に Rails から起動するなら <code>bin/rails server</code> を使います。Rails アプリのディレクトリで Puma を直接起動する例では、次の設定を <code>config/puma.rb</code> に追加します。
           </p>
           <p>
-            <code>state_path</code> には、<code>pumactl</code> が読む状態ファイルのパスを指定します。このファイルには PID と制御用の接続先、認証トークンが入ります。<code>state_permission 0o600</code>{' '}
-            は、このファイルを所有者だけが読み書きできるようにします。<code>activate_control_app</code> は、pumactl からの操作を受け付ける制御用の接続先（「クラスタモードの構成」の節で <code>/stats</code>{' '}
-            を返したコントロールサーバー）を開きます。ここでは接続先に Unix ソケットを使います。Unix ソケットは、同じサーバー内のプロセス同士を、ネットワークのアドレスの代わりにファイルのパスでつなぐソケットです
+            <code>state_path</code> は <code>pumactl</code> が読む状態ファイル（PID・制御用の接続先・認証トークン）のパス、<code>state_permission 0o600</code>{' '}
+            は所有者だけの読み書き、<code>activate_control_app</code> は pumactl の操作を受ける制御用の接続先（「クラスタモードの構成」の節で <code>/stats</code>{' '}
+            を返したコントロールサーバー）を開きます。ここでは Unix ソケット（同一サーバー内のプロセスをファイルのパスでつなぐソケット）を使います
             <Ref n={4} /><Ref n={11} /><Ref n={12} />。
           </p>
           <Code
@@ -1147,8 +1140,8 @@ bundle exec pumactl -S tmp/pids/puma.state stats
 `}
           />
           <p>
-            <code>-C</code> は Puma の設定ファイル、<code>-S</code> は起動した Puma が書いた状態ファイルを指定します。<code>bundle exec pumactl --help</code> で使える操作を一覧できます。
-            状態ファイルに制御用の接続先があれば、pumactl はそこへ操作を送ります。PID で操作する場合は、たとえばクラスタのマスターの PID を指定して <code>kill -USR2 "$puma_pid"</code> でシグナルを送れます
+            <code>-C</code> は設定ファイル、<code>-S</code> は起動した Puma が書いた状態ファイルを指定します。<code>bundle exec pumactl --help</code> で操作一覧を表示できます。
+            状態ファイルに制御用の接続先があれば pumactl はそこへ送り、PID で操作する場合は <code>kill -USR2 "$puma_pid"</code> のようにシグナルを送ります
             <Ref n={6} /><Ref n={11} />。
           </p>
           <div className="table-wrap">
@@ -1198,16 +1191,14 @@ bundle exec pumactl -S tmp/pids/puma.state phased-restart
 `}
           />
           <p>
-            <strong>Hot restart</strong> は、実行中のプログラムを置き換える OS の機能 <code>exec</code> で、Puma を同じ PID のまま起動し直します。
-            Puma 本体やマスターが読み込む設定を更新するときに使えます。Linux 上の CRuby では、接続を待ち受けるソケットを閉じずに、起動し直した Puma に引き継ぎます。
-            そのため、再起動中に届いた新しい接続は OS の待ち行列に入り（<ChapterLink n={104} section="backlog" />）、Rails の起動が終わるまで待ちます。待つ時間が Nginx や ALB の待ち時間を超えれば、利用者にはエラーとして返ります
+            <strong>Hot restart</strong> は OS の <code>exec</code> で Puma を同じ PID のまま起動し直し、Puma 本体やマスターが読む設定の更新に使えます。Linux 上の CRuby では待受ソケットを閉じずに引き継ぐため、再起動中の新規接続は OS の待ち行列に入り（<ChapterLink n={104} section="backlog" />）、Rails の起動が終わるまで待ちます。待ち時間が Nginx や ALB の待ち時間を超えると、利用者にはエラーになります
             <Ref n={6} /><Ref n={12} />（<ChapterLink n={25} section="timeouts" />）。
           </p>
           <p>
-            <strong>Phased restart</strong> は、マスターを動かしたまま、ワーカーを1つずつ入れ替えます。マスターは旧ワーカーを1つ停止し、代わりのワーカーの起動を確認してから次を停止します。
-            アプリケーションの更新に使うには、クラスタで <code>preload_app! false</code> と <code>prune_bundler</code> を設定します。preload_app! を無効にするのは、有効だと新しいワーカーもマスターが読み込んだ古いコードを受け継ぐからです（
-            <ChapterLink n={23} section="preload" />）。prune_bundler は、ワーカーが自分でそのリリースの gem を読み込めるようにする設定です。
-            入れ替え中の要求をほかのワーカーで処理するには、ワーカーが2つ以上あり、残るワーカーに余力が必要です。Puma 本体やマスターが読み込んだ gem を更新するときは、マスターも起動し直します
+            <strong>Phased restart</strong> は、マスターを動かしたままワーカーを1つずつ入れ替えます。旧ワーカーを1つ止め、代わりの起動を確認してから次を止めます。
+            アプリ更新に使うには、クラスタで <code>preload_app! false</code> と <code>prune_bundler</code> を設定します。preload_app! が有効だと新ワーカーもマスターの古いコードを引き継ぐためです（
+            <ChapterLink n={23} section="preload" />）。prune_bundler は、ワーカーがそのリリースの gem を自分で読み込めるようにします。
+            入れ替え中の要求を他ワーカーで処理するには、ワーカー2つ以上と残るワーカーの余力が必要です。Puma 本体やマスターが読む gem の更新ではマスターも起動し直します
             <Ref n={4} /><Ref n={6} />。
           </p>
           <Figure n="39-6" title="再起動方式ごとに入れ替わるプロセス" caption="Linux 上の CRuby と2ワーカー構成の模式図。hot restart の起動待ちと、phased restart で新旧ワーカーが重なる区間を比較。">
@@ -1219,8 +1210,8 @@ bundle exec pumactl -S tmp/pids/puma.state phased-restart
             <Ref n={12} />。
           </p>
           <p>
-            コマンドを送った後はログや <code>stats</code> で完了を確認します。phased restart では <code>phase</code> が操作前より進み、<code>old_workers</code> が 0、
-            <code>booted_workers</code> が設定したワーカー数になれば、入れ替えが完了しています。
+            送信後はログや <code>stats</code> で完了を確認します。phased restart では <code>phase</code> が進み、<code>old_workers</code> が 0、
+            <code>booted_workers</code> が設定数になれば完了です。
           </p>
           <p>デモでは preload なしでワーカーを2つ起動し、0.05秒ごとに要求を送りながら phased restart を指示するシグナル <code>SIGUSR1</code> を送っています。</p>
           <Code
@@ -1237,20 +1228,19 @@ bundle exec pumactl -S tmp/pids/puma.state phased-restart
 `}
           />
           <p>
-            1つ目のワーカーが PID 56 で起動してから、2つ目の入れ替えに進みました。この実行では219件すべてが成功しました。
-            入れ替え中は新旧のコードが同時に動くため、DB の列を削除するような変更は両方のコードが動くように段階を分けます（<ChapterLink n={27} section="deploy-order" />）。
+            1つ目のワーカーが PID 56 で起動してから2つ目に進み、219件すべて成功しました。
+            入れ替え中は新旧のコードが同時に動くため、DB の列削除のような変更は両方のコードが動くよう段階を分けます（<ChapterLink n={27} section="deploy-order" />）。
           </p>
           <p>
-            デプロイのたびに新しいディレクトリにコードを置き、<code>current</code> などの名前のシンボリックリンク（別のディレクトリを指す特別なファイル）で使う版を指す構成があります。この構成では、Puma
-            の設定 <code>directory</code> に current を指定しておき、phased restart の前に current を新版へ向けます。
-            phased restart が始まると、マスターがそのリンク先へ移動し、新しいワーカーが新版を読み込みます。操作に使う状態ファイルと制御ソケットは、リリースのディレクトリの外の、リリース間で共通のパスに置きます
+            デプロイごとに新しいディレクトリにコードを置き、<code>current</code> などのシンボリックリンク（別のディレクトリを指す特別なファイル）で使う版を指す構成では、Puma
+            の <code>directory</code> に current を指定し、phased restart の前に current を新版へ向けます。
+            phased restart が始まるとマスターがリンク先へ移動し、新ワーカーが新版を読み込みます。状態ファイルと制御ソケットは、リリース外の共通パスに置きます
             <Ref n={6} />。
           </p>
           <h3>systemd で管理している場合</h3>
           <p>
-            systemd は、Linux でサービス（動かし続けるプログラム）の起動や停止を管理するプログラムです。Puma を systemd に登録している環境では <code>systemctl status puma.service</code> で状態を確認できます。
-            <code>systemctl restart puma.service</code> はサービスを停止し、登録した起動コマンド <code>ExecStart</code> で起動します。停止させたままにする場合は <code>systemctl stop puma.service</code> を使います。
-            Puma の代わりに systemd が待受ソケットを開いておき（<code>puma.socket</code>）、起動した Puma に渡す構成をソケットアクティベーションと呼びます。この構成では <code>puma.service</code> だけを再起動する間もソケットを開いておけます
+            systemd は Linux でサービスの起動・停止を管理します。Puma を登録していれば <code>systemctl status puma.service</code> で状態を確認でき、<code>systemctl restart puma.service</code> はサービスを停止して <code>ExecStart</code> で起動します。停止したままにするなら <code>systemctl stop</code> です。
+            systemd が待受ソケット（<code>puma.socket</code>）を開いて Puma に渡すソケットアクティベーションでは、<code>puma.service</code> だけを再起動する間もソケットを開いておけます
             <Ref n={13} />。
           </p>
         </>
@@ -1262,59 +1252,56 @@ bundle exec pumactl -S tmp/pids/puma.state phased-restart
       body: (
         <>
           <p>
-            新しい Ruby をインストールしたり、<code>.ruby-version</code>（アプリで使う Ruby のバージョンを書いたファイル）を変えたりしても、実行中の Puma は起動時の Ruby を使い続けます。
-            phased restart で作られるワーカーも、<code>fork</code> したマスターの Ruby を受け継ぎます。新しい Ruby を使うには、その Ruby で Puma のマスターから起動します
+            新しい Ruby をインストールしたり、<code>.ruby-version</code>（アプリで使う Ruby のバージョンを書いたファイル）を変えても、実行中の Puma は起動時の Ruby を使い続けます。
+            phased restart のワーカーも <code>fork</code> したマスターの Ruby を引き継ぐため、新しい Ruby で Puma のマスターから起動します
             <Ref n={8} /><Ref n={14} />。
           </p>
           <p>
-            Puma 8.0.2 の hot restart は、既定で <code>Gem.ruby</code>（動いている Ruby の実行ファイルのパス）を使って起動し直します。たとえば rbenv（Ruby のバージョンごとに別々のディレクトリにインストールして切り替えるツール）を使っていると、端末で{' '}
-            <code>ruby -v</code> が新版を示しても、Puma は元の版のパスで起動し直します。Puma の <code>restart_command</code> で起動コマンドを指定することもできます。新しい Ruby の Puma
-            を別に起動してから要求の送り先を切り替える方法なら、動作を確認するまで旧版に要求を任せられます
+            Puma 8.0.2 の hot restart は既定で <code>Gem.ruby</code>（動いている Ruby の実行ファイルのパス）で起動し直します。rbenv（Ruby をバージョン別ディレクトリで切り替えるツール）では、端末で{' '}
+            <code>ruby -v</code> が新版でも Puma は元の版のパスで起動します。<code>restart_command</code> で起動コマンドを指定でき、新しい Ruby の Puma
+            を別に起動してから送り先を切り替えれば、確認まで旧版に任せられます
             <Ref n={4} /><Ref n={12} /><Ref n={14} />。
           </p>
           <h3>新しい Ruby で起動できる状態を作る</h3>
           <ol>
             <li>
-              Ruby と Rails の更新を分けます。更新作業用の環境で、アプリが使う <code>.ruby-version</code> や <code>Gemfile</code> の Ruby の指定をそろえます。
+              Ruby と Rails の更新を分けます。更新作業用の環境で、<code>.ruby-version</code> と <code>Gemfile</code> の Ruby 指定をそろえます。
               <code>Gemfile.lock</code> に Ruby の記録があれば、新しい Ruby で <code>bundle update --ruby</code> を実行し、変更をリリースに含めます（<ChapterLink n={29} section="upgrade" />）
               <Ref n={15} /><Ref n={16} />。
             </li>
             <li>
-              新しい Ruby で <code>bundle install</code> し、Puma や <code>mysql2</code> など Ruby に読み込まれるネイティブ拡張（C などで書かれた部分）も新しい環境に導入して、テストを通します。
-              旧版の Ruby・gem・リリースは、切り戻して動かせるように残します
+              新しい Ruby で <code>bundle install</code> し、Puma や <code>mysql2</code> などのネイティブ拡張（C などで書かれた gem の部分）も導入してテストを通します。
+              旧版の Ruby・gem・リリースは切り戻せるように残します
               <Ref n={17} />。
             </li>
             <li>
-              systemd で起動する場合は <code>systemctl cat puma.service</code> で <code>ExecStart</code> と環境の指定を確認し、新版を使う設定を用意します。
-              サービスの設定ファイルを変えたら <code>systemctl daemon-reload</code> を実行します。起動後に <code>journalctl -u puma.service -n 30</code> などで Puma のログを読み、実際に使った Ruby の版を確かめます
+              systemd なら <code>systemctl cat puma.service</code> で <code>ExecStart</code> と環境の指定を確認し、新版の設定を用意します。
+              設定を変えたら <code>systemctl daemon-reload</code> を実行し、起動後に <code>journalctl -u puma.service -n 30</code> などでログを読み、使った Ruby の版を確かめます
               <Ref n={13} />。
             </li>
           </ol>
           <h3>複数台なら ALB から1台ずつ外す</h3>
           <p>
-            ロードバランサーは、届いた要求を複数のサーバーに振り分ける機器やサービスです。たとえば AWS のロードバランサーである ALB（Application Load Balancer）が2台の Nginx に振り分け、各 Nginx が同じサーバー内の Puma に転送する構成を考えます。
-            1台を外している間も、残る台で通常のリクエストを処理できることが前提です。1台ずつ更新する方法をローリングデプロイと呼びます（<ChapterLink n={25} section="load-balancer" />）。
+            ロードバランサーは要求を複数サーバーに振り分けます。AWS の ALB（Application Load Balancer）が2台の Nginx に振り分け、各 Nginx が同じサーバー内の Puma に転送する構成を考えます。
+            1台を外している間も残る台で通常のリクエストを処理できることが前提です。1台ずつ更新する方法をローリングデプロイと呼びます（<ChapterLink n={25} section="load-balancer" />）。
           </p>
           <ol>
             <li>
-              更新する1台を ALB の転送先から登録解除します。新しい要求の振り分けを止め、処理中の要求が終わるのを待ちます。この待機をドレインと呼びます。
-              ALB で登録解除が完了するまで待ってから Puma を入れ替えます
+              更新する1台を ALB の転送先から登録解除し、新規の振り分けを止めて処理中の要求の完了を待ちます（ドレイン）。登録解除の完了を待ってから Puma を入れ替えます
               <Ref n={18} />。
             </li>
             <li>
-              対象の1台で <code>systemctl restart puma.service</code> などを使って、新しい Ruby で Puma を起動します。
-              ログの Ruby の版、<code>/up</code> の 200、DB を使う代表的な画面や API の応答を確認します。<code>/up</code> は Rails の起動確認に使えます（<ChapterLink n={25} section="health" />）。
+              <code>systemctl restart puma.service</code> などで新しい Ruby の Puma を起動し、ログの Ruby 版、<code>/up</code> の 200、DB を使う代表的な画面や API の応答を確認します（<ChapterLink n={25} section="health" />）。
             </li>
             <li>
-              ALB に再登録し、正常と判定されてから HTTP 5xx の割合と応答時間を見ます。問題がなければ次の1台に進みます。
-              問題が出たら展開を止め、その台を外して旧 Ruby と旧リリースで起動し、動作を確認してから戻します
+              ALB に再登録し、正常判定後に HTTP 5xx の割合と応答時間を見て次の1台へ進みます。問題があれば展開を止め、その台を外して旧 Ruby と旧リリースで起動し、確認してから戻します
               <Ref n={18} />。
             </li>
           </ol>
           <h3>1台なら Nginx の転送先を切り替える</h3>
           <p>
-            旧 Puma が <code>127.0.0.1:3000</code> で要求を受けている間に、新しい Ruby で別の Puma を <code>127.0.0.1:3001</code> に起動します。
-            2つの Puma を同時に動かす間は、待受先・PID ファイル・制御ソケット・状態ファイルのパスを分け、メモリーと DB 接続数に余裕を持たせます（<ChapterLink n={23} section="sizing" />）。
+            旧 Puma が <code>127.0.0.1:3000</code> で受ける間に、新しい Ruby の Puma を <code>127.0.0.1:3001</code> に起動します。
+            同時に動かす間は、待受先・PID ファイル・制御ソケット・状態ファイルのパスを分け、メモリーと DB 接続数に余裕を持たせます（<ChapterLink n={23} section="sizing" />）。
           </p>
           <Figure n="39-7" title="新旧 Puma を並べて Ruby を切り替える" caption="左は新版の起動を確認している間、右は reload 後に新しい要求を新版へ送る経路。処理中の接続は旧側に残ることがあります。">
             <RuntimeSwitchFigure />
@@ -1343,10 +1330,10 @@ upstream app {
           />
           <Code lang="bash" code="sudo nginx -t && sudo nginx -s reload" />
           <p>
-            <code>nginx -t</code> で設定を検査し、<code>reload</code> で設定を読み込み直します。Nginx も要求を処理するワーカーのプロセスを持っています。reload すると、新しい設定で新しいワーカーを起動し、古いワーカーは処理中の接続を終えてから止まります。Nginx
-            経由の応答やエラー率を確認し、Nginx の古いワーカーが処理中の接続を終えるまで旧 Puma を残します。
-            確認中に異常が出たら、旧 Puma が応答できる状態で転送先をポート <code>3000</code> に戻し、再び <code>reload</code> します。
-            WebSocket などでは接続が長く続くため、切り替え後に旧 Puma を止める時点とクライアントの再接続も確認します
+            <code>nginx -t</code> で設定を検査し、<code>reload</code> で読み込み直します。Nginx もワーカープロセスを持ち、reload すると新設定で新ワーカーを起動し、旧ワーカーは処理中の接続を終えてから止まります。Nginx
+            経由の応答とエラー率を確認し、旧ワーカーの接続が終わるまで旧 Puma を残します。
+            異常が出たら旧 Puma が応答できる状態で転送先を <code>3000</code> に戻して <code>reload</code> します。
+            WebSocket など長い接続では、旧 Puma を止める時点とクライアントの再接続も確認します
             <Ref n={19} /><Ref n={20} />（<ChapterLink n={24} section="websocket" />）。
           </p>
           <p>
@@ -1364,8 +1351,8 @@ upstream app {
 `}
           />
           <p>
-            1台で Puma を2つ動かせない場合は、systemd のソケットアクティベーションで、新しい Ruby での起動中も接続を待受キューに入れられます。
-            キューに収まる件数や Nginx が応答を待つ時間には上限があるので、切り替え前に起動時間と負荷を測ります。待受を Puma だけが持つ構成で停止と起動を行う場合は、待受が途切れる時間を見込んで作業します
+            1台で Puma を2つ動かせない場合は、systemd のソケットアクティベーションで新 Ruby の起動中も接続を待受キューに入れられます。
+            キュー件数と Nginx の待ち時間には上限があるため、切り替え前に起動時間と負荷を測ります。待受を Puma だけが持つ構成で停止・起動する場合は、待受が途切れる時間を見込みます
             <Ref n={13} />（<ChapterLink n={25} section="timeouts" />）。
           </p>
           <p>
@@ -1381,16 +1368,16 @@ upstream app {
       title: 'まとめ',
       body: (
         <ul>
-          <li>プロセスはメモリーが別々で、Ruby の計算も同時に進みます。スレッドは同じプロセスのメモリーを共有し、待ちの間にほかのスレッドが進めますが、Ruby の計算は同時に1本だけです。</li>
-          <li>Puma はポートで要求を待ち、スレッドで Rails を呼んで、Rails が作った応答を送り返します。</li>
-          <li>クラスタモードでは、マスターがワーカーを fork して監視し、各ワーカーのスレッドが Rails を呼んで応答を書き込みます。要求のデータがそろっていない接続は、既定の設定では reactor に預け、その間スレッドは別の要求を処理します。</li>
-          <li>GVL のため、Ruby の計算はスレッドを増やしても速くならず、1件ごとの応答が遅くなります。I/O 待ちの間は別のスレッドが Ruby の処理を進められます。並行して計算するにはワーカーを増やします。</li>
-          <li>DB の接続プールはワーカーごとにあります。同じ DB にそれぞれ最大何本つなぐかを足し合わせ、ジョブなど別プロセスの接続も含めて見積もります。</li>
-          <li>preload_app! はワーカーの間でメモリーを共有させます（ワーカーが2つ以上で prune_bundler を指定していなければ既定で有効）。phased restart とは両立しません。</li>
-          <li>クラスやグローバルな変数に要求ごとの値を入れると、別の要求に混ざります。要求ごとの値は CurrentAttributes に入れ、Executor が要求の終わりに消します。</li>
-          <li>Puma の worker_timeout は要求のタイムアウトではありません。遅い要求は Puma の前に置いた Nginx などのタイムアウトで打ち切られますが、Rails の処理は続きます。</li>
-          <li><code>pumactl restart</code> は Puma を起動し直します。<code>pumactl phased-restart</code> は同じマスターからワーカーを順に作り直します。</li>
-          <li>Ruby 更新では、新しい Ruby でマスターから起動します。複数台なら ALB で1台ずつ外し、1台で新旧 Puma を並べられるなら Nginx で転送先を切り替えます。</li>
+          <li>プロセスはメモリーが別々で Ruby の計算も同時に進みます。スレッドは同じプロセスのメモリーを共有し、待ちの間は他スレッドが進みますが、Ruby の計算は同時に1本だけです。</li>
+          <li>Puma はポートで要求を待ち、スレッドで Rails を呼び、Rails が作った応答を送り返します。</li>
+          <li>クラスタではマスターがワーカーを fork・監視し、各ワーカーのスレッドが Rails を呼んで応答を書きます。要求のデータがそろっていない接続は既定で reactor に預け、その間スレッドは別の要求を処理します。</li>
+          <li>GVL のため Ruby の計算はスレッドを増やしても速くならず、1件ごとの応答が遅くなります。I/O 待ちの間は別スレッドが進められます。計算を並行するにはワーカーを増やします。</li>
+          <li>DB の接続プールはワーカーごとにあり、同じ DB への最大接続数をジョブなど別プロセスも含めて足し合わせます。</li>
+          <li>preload_app! はワーカー間でメモリーを共有します（ワーカー2つ以上で prune_bundler が無ければ既定で有効）。phased restart とは両立しません。</li>
+          <li>クラスやグローバル変数に要求ごとの値を入れると別の要求に混ざります。要求ごとの値は CurrentAttributes に入れ、Executor が要求の終わりに消します。</li>
+          <li>Puma の worker_timeout は要求のタイムアウトではありません。遅い要求は Nginx などのタイムアウトで打ち切られますが、Rails の処理は続きます。</li>
+          <li><code>pumactl restart</code> は Puma を起動し直し、<code>phased-restart</code> は同じマスターからワーカーを順に作り直します。</li>
+          <li>Ruby 更新では新しい Ruby でマスターから起動します。複数台なら ALB で1台ずつ外し、1台で新旧 Puma を並べられるなら Nginx で転送先を切り替えます。</li>
         </ul>
       ),
     },

@@ -26,35 +26,29 @@ const ch35: Chapter = {
       body: (
         <>
           <p>
-            Web アプリケーションは利用者や注文のようなデータを保存しておき、必要になったときに取り出して画面に表示します。たとえば利用者が会員登録をすると、その人の名前とメールアドレスを保存し、次にログインしたときに読み出します。このデータはアプリケーションを再起動した後も残っている必要があります。また、多くの利用者からの要求が同じデータを読み書きします。
+            Web アプリケーションは利用者や注文のデータを保存し、必要に応じて取り出して画面に表示します。会員登録で保存した名前とメールアドレスは、次にログインしたときに読み出し、再起動後も残り、多くの利用者の要求が同じデータを読み書きします。
           </p>
           <p>
-            こうしたデータを保存し、条件に合うデータを探して返すソフトウェアを<Term en="database">データベース</Term>と呼びます。このソフトウェアの正確な名前はデータベース管理システムです。本書のデモでは
-            MySQL 8.4 を使います。この章には SQL を試せる欄（実行欄）があり、実行欄ではブラウザーの中で動く SQLite というデータベースを使います。
+            データを保存し、条件に合うデータを探して返すソフトウェアを<Term en="database">データベース</Term>（正確にはデータベース管理システム）と呼びます。本書のデモは MySQL 8.4、この章の実行欄はブラウザーで動く SQLite を使います。
           </p>
           <p>
-            MySQL と SQLite は、データを行と列からなる表の形で保存するリレーショナルデータベースです。この表を<Term en="table">テーブル</Term>と呼びます。この章のサンプル DB には、利用者の users、部署の
-            departments、注文の orders、口座の accounts の4つのテーブルがあります。users テーブルの中身を図 17-1 に示します。
+            MySQL と SQLite は、データを行と列の表で保存するリレーショナルデータベースです。この表を<Term en="table">テーブル</Term>と呼び、サンプル DB には users・departments・orders・accounts の4つがあります。users の中身は図 17-1 のとおりです。
           </p>
           <Figure n="17-1" title="users テーブルの行・列・主キー" caption="サンプル DB の users テーブル（8行）のうち4行を描いた図。">
             <UsersTableFigure />
           </Figure>
           <p>
-            表の横の並びを<Term en="row">行</Term>と呼び、1行が1人の利用者を表します。行はレコードとも呼びます。縦の並びを<Term en="column">列</Term>
-            と呼び、name（名前）、email（メールアドレス）、age（年齢）、department_id（所属する部署の番号）が利用者の項目です。列ごとに入れる値の種類が決まっていて、これを
-            <Term en="data type">型</Term>と呼びます。age には整数を、name には文字列を入れます。
+            横の並びを<Term en="row">行</Term>（レコード）と呼び、1行が1人です。縦の並びを<Term en="column">列</Term>と呼び、name（名前）・email（メールアドレス）・age（年齢）・department_id（部署の番号）が項目です。列ごとに入れる値の種類を
+            <Term en="data type">型</Term>と呼び、age は整数、name は文字列です。
           </p>
           <p>
-            id は行を1つに特定するための番号で、この列を<Term en="primary key">主キー</Term>と呼びます。名前は同じ人が2人いることがあるので、行を指す目印には使えません。主キーの列には2つの行に同じ値を入れることも、値を入れずにおくこともできません。そのため「id が 3
-            の利用者」と書けば、Carol の行だけを指せます。
+            id は行を1つに特定する<Term en="primary key">主キー</Term>です。名前は同じ人が2人いることがあるので、目印に使えません。主キーは重複も NULL も許さないため、「id が 3 の利用者」は Carol の行だけを指します。
           </p>
           <p>
-            Hana の department_id は NULL です。<Term>NULL</Term> は値が無いこと（値が分からないこと）を表す特別な値です。数値の 0 とも空の文字列とも違います。ここでは、Hana
-            がどの部署にも所属していないことを表しています。NULL を入れてよいかは列ごとに決めます。users の name・email・age は NULL を入れられない列（NOT NULL の列）です。
+            Hana の department_id は NULL です。<Term>NULL</Term> は値が無い（分からない）ことを表す特別な値で、0 とも空文字列とも違います。ここでは未所属を表します。NULL を入れてよいかは列ごとに決め、users の name・email・age は NOT NULL です。
           </p>
           <p>
-            department_id の値は departments テーブルの id を指しています。Alice の department_id は 1 なので、Alice は departments の id が 1 の行（Engineering）に所属しています。このように、別のテーブルの主キーの値を入れて行を指す列を
-            <Term en="foreign key">外部キー</Term>と呼びます。部署の名前は departments に1回だけ書き、users には部署の番号だけを入れます。部署の名前が必要なときは、その番号を使って departments から読み出せます。部署の名前を変えるときは departments の1行を書き換えれば済み、所属する利用者の行を1つずつ直す必要はありません。外部キーで2つのテーブルを組み合わせて読む方法は<ChapterLink n={36} />で、MySQL の列の型は
+            department_id は departments の id を指します。Alice の department_id が 1 なら、Alice は Engineering に所属します。別のテーブルの主キーを入れて行を指す列を<Term en="foreign key">外部キー</Term>と呼びます。部署名は departments に1回だけ書き、users には番号だけを持つので、名前を変えるときも1行の書き換えで済みます。2つのテーブルを組み合わせて読む方法は<ChapterLink n={36} />、MySQL の列の型は
             <ChapterLink n={11} section="table" />で扱います。
           </p>
         </>
@@ -99,49 +93,43 @@ const ch35: Chapter = {
       body: (
         <>
           <p>
-            SELECT・WHERE・INSERT・UPDATE・DELETE の節には、SQL を書いて実行できる欄（実行欄）を置いています。実行欄は教材「RailsエンジニアのためのSQL/データベース」の実行画面をレッスンごとに置いたものです。SQL
-            はサーバーに送らず、sql.js（SQLite をブラウザーで動くようにしたライブラリ。1.13.0、SQLite 3.49.1）がブラウザーのメモリーの中のデータベースで実行します
-            <Ref n={1} />。行を削除したり書き換えたりしても、変わるのはこのブラウザーの中のデータだけです。
+            SELECT・WHERE・INSERT・UPDATE・DELETE の節には、SQL を書いて実行できる欄（実行欄）を置いています。教材「RailsエンジニアのためのSQL/データベース」の実行画面をレッスンごとに置いたもので、SQL はサーバーに送らず、sql.js（1.13.0、SQLite 3.49.1）がブラウザーのメモリー内で実行します
+            <Ref n={1} />。変わるのはこのブラウザー内のデータだけです。
           </p>
           <ul>
             <li>
-              実行欄を表示した時点で、Example の先頭の例の SQL が入力欄に入っています。ほかの例は、Example で選んで「サンプルSQL挿入」を押すと入力欄に入ります。入力欄は自由に書き換えられます。
+              実行欄を表示すると先頭の例が入力済みです。ほかの例は Example で選んで「サンプルSQL挿入」を押すと入り、入力欄は自由に書き換えられます。
             </li>
             <li>
-              「実行」か Ctrl + Enter（Mac では ⌘ + Enter）で実行します。<code>;</code> で区切った複数の文は上から順に実行し、文ごとに「結果 1」「結果 2」…を表示します。SELECT
-              は先頭200行までの表を、INSERT・UPDATE・DELETE は変更行数を表示します。
+              「実行」か Ctrl + Enter（Mac は ⌘ + Enter）で実行します。<code>;</code> で区切った複数の文は上から実行し、文ごとに「結果 1」「結果 2」…を表示します。SELECT は先頭200行、INSERT・UPDATE・DELETE は変更行数を表示します。
             </li>
-            <li>途中の文がエラーになると、エラーの内容を表示して止まります。エラーより前の文の変更は取り消されません。</li>
-            <li>「SQLリセット」は入力欄を空にします。「サンプルDB初期化」はデータベースを初期状態に戻し、入力欄の SQL は残します。</li>
+            <li>途中の文がエラーになると、内容を表示して止まります。エラーより前の変更は取り消されません。</li>
+            <li>「SQLリセット」は入力欄を空にし、「サンプルDB初期化」は DB を初期状態に戻して入力欄は残します。</li>
           </ul>
-          <p>結果の下の「SQLの構造と内部処理」には、「記述順」と「論理的な処理順」の2つの表示があります。</p>
+          <p>結果の下の「SQLの構造と内部処理」には、「記述順」と「論理的な処理順」があります。</p>
           <ul>
             <li>
-              「記述順」は、入力した SQL を node-sql-parser（5.3.8）で MySQL の文法として解析し、SELECT・FROM・WHERE などの句に分けて表示したものです
+              「記述順」は、入力した SQL を node-sql-parser（5.3.8）で MySQL の文法として解析し、句ごとに表示します
               <Ref n={2} />。
             </li>
             <li>
-              「論理的な処理順」は、句を当てはめていく順に並べたボタン（FROM → WHERE → SELECT …）です。ボタンを押すと、その段階までを当てはめた行を40行まで表示します。この順の考え方は WHERE の節で説明します。この表示は SELECT を段階ごとの SQL
-              に作り直して実行したもので、データベースが実際に行った処理の記録ではありません。
+              「論理的な処理順」は FROM → WHERE → SELECT … のボタンで、押すとその段階の行を40行まで表示します。この順は WHERE の節で説明します。SELECT を段階ごとに作り直して実行した表示で、DB の実際の処理記録ではありません。
             </li>
           </ul>
-          <p>複数の文を実行したときは、すべての文を実行した後のデータベースで、最後の SELECT を分解します。</p>
+          <p>複数の文を実行したときは、最後の SELECT を全実行後の DB で分解します。</p>
           <p>
-            「Index と実行計画・Table / Schema の一覧」を開くと、テーブルごとの列の定義（Schema）と先頭30行（Data）を確かめられます。Schema の notnull が 1 の列は NOT NULL、pk が 1
-            の列は主キーです。同じ欄には実行計画（データベースが SQL を処理する手順。EXPLAIN という文で表示する）と索引（値から行を早く探すための仕組み）も表示されます。この2つは
+            「Index と実行計画・Table / Schema の一覧」では、テーブルごとの列定義（Schema）と先頭30行（Data）、実行計画（SQL を処理する手順。EXPLAIN で表示する）、索引（値から行を早く探す仕組み）を確かめられます。Schema の notnull が 1 なら NOT NULL、pk が 1 なら主キーです。実行計画と索引は
             <ChapterLink n={37} />で扱います。
           </p>
           <p>
-            このページの実行欄はすべて同じ1つのデータベースを使うので、INSERT の節で追加した行は後の節の実行欄でも見えます。結果が本文と違うときは「サンプルDB初期化」を押してください。初期化はほかの実行欄にも反映され、ページを再読み込みしても初期状態に戻ります。とても大きな結果を作る
-            SQL を実行すると、終わるまで画面を操作できなくなることがあります。
+            実行欄はすべて同じ1つの DB を使うので、INSERT の節で追加した行は後の節でも見えます。本文と違うときは「サンプルDB初期化」を押してください。初期化はほかの実行欄にも反映され、再読み込みでも初期状態に戻ります。大きな結果を作る SQL は、終わるまで画面を操作できなくなることがあります。
           </p>
           <h3>サンプル DB</h3>
           <p>
-            サンプル DB のテーブルと列は図 17-2 のとおりです。図は中央の users から見てください。破線の矢印は外部キーで、users の department_id が departments の id を、orders と accounts の
-            user_id が users の id を指しています。
+            サンプル DB のテーブルと列は図 17-2 のとおりです。中央の users から見ると、破線の矢印は外部キー（users.department_id → departments.id、orders・accounts.user_id → users.id）を表します。
           </p>
           <p>
-            データベースは列やテーブルに付けた決まりに合わない行の追加や書き換えを拒否します。この決まりを<Term en="constraint">制約</Term>と呼びます。アプリケーションのコードに誤りがあっても、名前の無い利用者や、存在しない部署を指す利用者が保存されないようにするためのものです。サンプル DB には次の4種類があります。
+            データベースは列やテーブルの決まりに合わない追加・書き換えを拒否します。この決まりを<Term en="constraint">制約</Term>と呼び、コードに誤りがあっても名前の無い利用者や存在しない部署を指す行を保存しないために置きます。サンプル DB には次の4種類があります。
           </p>
           <div className="table-wrap">
             <table>
@@ -160,27 +148,27 @@ const ch35: Chapter = {
                 </tr>
                 <tr>
                   <td>主キー</td>
-                  <td>ほかの行と同じ値になる書き込み、NULL になる書き込み</td>
+                  <td>ほかの行と同じ値、または NULL になる書き込み</td>
                   <td>4つのテーブルの id</td>
                 </tr>
                 <tr>
                   <td>外部キー</td>
-                  <td>指す先のテーブルに無い値を入れる書き込み、指されている行の削除</td>
+                  <td>指す先に無い値の書き込み、参照されている行の削除</td>
                   <td>users の department_id、orders と accounts の user_id</td>
                 </tr>
                 <tr>
                   <td>CHECK</td>
-                  <td>書いた条件に合わない値になる書き込み</td>
+                  <td>条件に合わない値の書き込み</td>
                   <td>
-                    accounts の balance（残高）の <code>balance &gt;= 0</code>。残高を 0 未満にできない
+                    accounts の balance（残高）の <code>balance &gt;= 0</code>。0 未満にできない
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p>
-            SQLite は外部キーの検査を既定では行わないので、実行欄はデータベースを作るときに <code>PRAGMA foreign_keys = ON</code> で検査を有効にしています
-            <Ref n={6} />。PRAGMA は SQLite の設定を変える文です。制約に合わない SQL を実行したときのエラーは、INSERT・UPDATE・DELETE の節で確かめます。
+            SQLite は外部キー検査を既定で行わないため、実行欄は DB 作成時に <code>PRAGMA foreign_keys = ON</code> で有効にしています
+            <Ref n={6} />。PRAGMA は SQLite の設定を変える文です。違反時のエラーは INSERT・UPDATE・DELETE の節で確かめます。
           </p>
           <Figure n="17-2" title="サンプル DB の4つのテーブル" caption="実行欄のサンプル DB の構造。列の型は SQLite での型。">
             <SampleDbFigure />
@@ -200,7 +188,7 @@ const ch35: Chapter = {
               <tbody>
                 <tr>
                   <td>列の型と違う値</td>
-                  <td>INTEGER の列に 'twenty' を入れると文字列のまま保存する</td>
+                  <td>INTEGER の列に 'twenty' を入れると文字列のまま保存</td>
                   <td>エラー（既定の strict モード）</td>
                   <td>INSERT</td>
                 </tr>
@@ -218,8 +206,8 @@ const ch35: Chapter = {
                 </tr>
                 <tr>
                   <td>外部キーの検査</td>
-                  <td>PRAGMA foreign_keys = ON のときだけ行う</td>
-                  <td>InnoDB は foreign_key_checks が有効（既定）の間行う</td>
+                  <td><code>PRAGMA foreign_keys = ON</code> のときだけ行う</td>
+                  <td>InnoDB は <code>foreign_key_checks</code> が有効（既定）の間行う</td>
                   <td>DELETE</td>
                 </tr>
                 <tr>
@@ -233,18 +221,16 @@ const ch35: Chapter = {
           </div>
           <p>表の中の用語の意味は次のとおりです。詳しくは右端の節で実際に試しながら説明します。</p>
           <ul>
-            <li>strict モードは列の型に合わない値などをエラーにする MySQL の動作です。</li>
-            <li>照合順序は文字列の比べ方の規則です。</li>
-            <li>AUTO_INCREMENT は行を追加するたびに MySQL が次の番号を id の列に入れる指定です。</li>
+            <li>strict モードは、列の型に合わない値などをエラーにする MySQL の動作です。</li>
+            <li>照合順序は、文字列の比べ方の規則です。</li>
+            <li>AUTO_INCREMENT は、行を追加するたびに MySQL が次の番号を id に入れる指定です。</li>
             <li>
-              InnoDB は MySQL が既定で使うストレージエンジン（テーブルの行を保存し、読み書きする部分）です。MySQL 8.4 で作るテーブルは、指定しなければ InnoDB になります。foreign_key_checks
-              は外部キーを検査するかどうかを決める MySQL の設定の名前です。
+              InnoDB は MySQL の既定のストレージエンジン（行を保存し読み書きする部分）で、MySQL 8.4 では指定しなければ InnoDB になります。foreign_key_checks は外部キーを検査するか決める設定です。
             </li>
-            <li>mysql コマンドは MySQL に付属するコマンドで、入力した SQL を MySQL に送って結果を表示します。</li>
+            <li>mysql コマンドは、MySQL に SQL を送って結果を表示するコマンドです。</li>
           </ul>
           <p>
-            このほか、2つの違いがあります。1つは GROUP BY（値が同じ行をまとめて集計する句）を使うときの制限で、<ChapterLink n={36} />で扱います。もう1つは、CREATE TABLE
-            などの文がトランザクション（複数の変更をまとめて確定するか、まとめて取り消す仕組み）を確定させる動作で、<ChapterLink n={38} />で扱います。
+            ほかに2つの違いがあります。GROUP BY（同じ値の行をまとめて集計する句）を使うときの制限は<ChapterLink n={36} />、CREATE TABLE などがトランザクション（複数の変更をまとめて確定・取り消しする仕組み）を確定させる動作は<ChapterLink n={38} />で扱います。
           </p>
         </>
       ),
@@ -255,18 +241,15 @@ const ch35: Chapter = {
       body: (
         <>
           <p>
-            Rails のアプリケーションでは SQL を直接書く代わりに Active Record のモデルのメソッドを呼びます。読み出した行は Ruby のオブジェクトとして受け取れるので、アプリケーションのコードで SQL
-            の文字列を組み立てたり、返ってきた表を読み解いたりせずに済みます。
+            Rails では SQL の代わりに Active Record のモデルのメソッドを呼びます。行は Ruby のオブジェクトで返るので、SQL 文字列の組み立てや表の読み解きが不要になります。
           </p>
           <p>
-            モデルは ApplicationRecord を継承したクラスで、1つのモデルが1つのテーブルに対応します。User クラスは users テーブルに、User のインスタンスは users
-            の1行に対応します。インスタンスの name や age（属性）はその行の列の値を返します（<ChapterLink n={11} section="model" />
-            ）。テーブル名はクラス名を複数形にしたもので、Rails が決めます
+            モデルは ApplicationRecord を継承し、1クラスが1テーブル、インスタンスが1行に対応します。<code>name</code> や <code>age</code>（属性）は列の値を返します（<ChapterLink n={11} section="model" />
+            ）。テーブル名はクラス名の複数形で、Rails が決めます
             <Ref n={21} />。
           </p>
           <p>
-            この章ではサンプル DB と同じ構造のテーブルを MySQL 8.4.13 に create_table で作って同じ行を入れ、Rails 8.1.4.1 の Active Record（Ruby 4.0.9）から操作しました。使ったのは Rails
-            のアプリケーション全体ではなく、Active Record だけを読み込む Ruby のスクリプトです。そのため、新しく作った Rails 8.1 のアプリケーションと同じ動作になるように、2つの設定を加えています
+            サンプル DB と同じ構造のテーブルを MySQL 8.4.13 に create_table で作り、Rails 8.1.4.1 の Active Record（Ruby 4.0.9）で操作しました。Rails 全体ではなく Active Record だけを読むスクリプトなので、新しい Rails 8.1 アプリと同じ動作になるよう2つの設定を加えています
             <Ref n={30} />。
           </p>
           <Code
@@ -323,35 +306,29 @@ end
           <p>このスクリプトの各部分は次のことをしています。先頭の2行の設定はテーブルとモデルの後に説明します。</p>
           <ul>
             <li>
-              <code>ActiveRecord::Schema.define</code> のブロックは db/schema.rb（データベースの構造を表すファイル）と同じ書き方で、create_table がテーブルを作ります。id
-              の列は書いていませんが、create_table が主キーの id を作ります。
+              <code>ActiveRecord::Schema.define</code> のブロックは db/schema.rb と同じ書き方で、create_table がテーブルと主キーの id を作ります。
             </li>
             <li>
               <code>null: false</code> を付けた列は NOT NULL になります。
             </li>
             <li>
-              <code>t.references :department, foreign_key: true</code> は、department_id の列と、departments の id を指す外部キーの制約を作ります。null: false
-              を付けていないので、department_id には NULL を入れられます。orders と accounts の <code>t.references :user</code> には null: false を付けたので、user_id は NOT NULL です。
+              <code>t.references :department, foreign_key: true</code> は department_id と、departments の id を指す外部キーを作ります。null: false が無いので NULL を入れられます。orders と accounts の <code>t.references :user</code> は null: false 付きで、user_id は NOT NULL です。
             </li>
             <li>
               <code>t.check_constraint "balance &gt;= 0"</code> は CHECK 制約を作ります。
             </li>
             <li>
-              モデルのクラスの belongs_to と has_many は、テーブルどうしのつながり（関連）の宣言です。User の <code>belongs_to :department, optional: true</code> の optional: true
-              は、department_id が nil の User も保存できるようにする指定です。関連は<ChapterLink n={13} section="basics" />で扱います。
+              belongs_to と has_many はテーブルどうしの関連の宣言です。<code>belongs_to :department, optional: true</code> は department_id が nil の User も保存できる指定で、関連は<ChapterLink n={13} section="basics" />で扱います。
             </li>
             <li>
-              先頭の2行は、新しく作った Rails 8.1 のアプリケーションで有効になっている設定です。<code>partial_inserts = false</code> にすると、行を追加するメソッド（create! や save。後の節で扱います）が送る
-              INSERT に、値を渡さなかった department_id のような列も書きます。<code>belongs_to_required_by_default = true</code> にすると、belongs_to
-              の関連に「関連先の行が存在しなければ保存しない」という検査が付きます。保存する前に Rails が値を検査するこの仕組みを、バリデーションと呼びます。どちらの動作も「create! と save」の節のログで確かめます。
+              先頭の2行は新しい Rails 8.1 アプリで有効な設定です。<code>partial_inserts = false</code> は、create! や save が送る INSERT に値を渡さなかった列も書きます。<code>belongs_to_required_by_default = true</code> は、belongs_to の関連先の行が存在しなければ保存しない検査（バリデーション）を付けます。どちらも「create! と save」の節のログで確かめます。
             </li>
           </ul>
           <p>
             列の型はサンプル DB と違いますが、行の値と制約はそろえています。たとえば id は bigint（大きな整数の型）の列で、MySQL が番号を入れる AUTO_INCREMENT が付いています。
           </p>
           <p>
-            「Rails で実行」の結果はどれもこの環境で記録したものです。1行目が実行した Ruby の式、字下げした行が Active Record のログ（送った SQL。括弧の中はかかった時間）、<code># =&gt;</code>{' '}
-            の後が式の値です。例外が起きたときは <code># !!</code> の後に例外のクラスとメッセージを書きます。
+            「Rails で実行」の結果はこの環境で記録したものです。1行目が Ruby の式、字下げした行が Active Record のログ（送った SQL とかかった時間）、<code># =&gt;</code> の後が値です。例外は <code># !!</code> の後にクラスとメッセージを書きます。
           </p>
           <Code
             lang="text"
@@ -368,13 +345,10 @@ User.all.to_sql
 `}
           />
           <p>
-            <code>column_names</code> は Rails がデータベースから読んだ列の名前で、name の列は NOT NULL なので <code>columns_hash</code> の null が false です。<code>to_sql</code>{' '}
-            は組み立てた SQL をデータベースに送らずに文字列で返すので、ログに SQL が出ていません。名前を囲む <code>`</code>（バッククォート）は MySQL で名前を表す記号です。Active Record は列の名前の前にテーブルの名前を付けて SQL
-            を組み立てるので、<code>`users`.*</code> は users テーブルのすべての列、後の節に出てくる <code>`users`.`name`</code> は users テーブルの name 列を表します。
+            <code>column_names</code> は DB から読んだ列名で、name は NOT NULL なので <code>columns_hash</code> の null が false です。<code>to_sql</code> は SQL を送らずに文字列で返すため、ログに SQL が出ません。名前を囲む <code>`</code> は MySQL で名前を表す記号です。Active Record は列名にテーブル名を付けるので、<code>`users`.*</code> は users の全列、<code>`users`.`name`</code> は users の name 列を表します。
           </p>
           <p>
-            メソッドを呼んでから結果が Ruby の値になるまでを図 17-3 に示します。図は左上の Ruby のコードから右へ読みます。Active Record が SQL を組み立てて MySQL
-            に送り、返ってきた行を Ruby の値にして、左下の戻り値として返します。図のコードの where・order・pluck は後の節で扱います。
+            図 17-3 は、左上の Ruby のコードから Active Record が SQL を組み立てて MySQL に送り、返った行を Ruby の値にして左下の戻り値とする流れを示します。where・order・pluck は後の節で扱います。
           </p>
           <Figure n="17-3" title="Active Record のメソッドと SQL" caption="この章の実測をもとにした模式図。破線は SQL を送らずに確かめる経路を表す。">
             <ArFlowFigure />
@@ -399,19 +373,18 @@ SELECT name, age FROM users;
 `}
           />
           <p>
-            実行欄で Example の「全列」を実行すると、users の8行が6列すべて表示されます。次に Example で「列を選ぶ」を選んで「サンプルSQL挿入」を押し、実行すると、name と age の2列だけの8行になります。
+            Example の「全列」では users の8行が6列すべて、「列を選ぶ」では name と age の2列だけの8行になります。
           </p>
           <SqlLab lesson="SELECT" title="SQL を実行する：SELECT" />
           <p>
-            「論理的な処理順」の FROM を押すと users の8行が6列のまま表示され、SELECT を押すと name と age の2列になります。FROM が対象の行を用意し、SELECT が出力する列を決める、と考えると結果の形を説明できます。「記述順」には
-            SELECT の後に <code>`name`, `age`</code>、FROM の後に users と、書いた句が分かれて表示されます。
+            「論理的な処理順」の FROM では8行6列、SELECT では name と age の2列になります。FROM が行を用意し、SELECT が出力列を決めると考えると結果の形を説明できます。「記述順」では SELECT の後に <code>`name`, `age`</code>、FROM の後に users と、句ごとに表示されます。
           </p>
           <p>
             <code>SELECT *</code> は列を書かずに済みますが、使わない列も読み出して送ります。実務のコードでは必要な列に絞ると、データベースから送るデータの量を抑えられます。
           </p>
           <p>
-            結果の行は id の順に並んでいますが、この順は保証されていません。SQLite のマニュアルは ORDER BY の無い SELECT が返す行の順を未定義としています
-            <Ref n={3} />。決まった順で受け取りたいときは、次の節の ORDER BY で指定します。
+            結果は id 順に見えますが、この順は保証されません。SQLite のマニュアルは ORDER BY の無い SELECT の行順を未定義としています
+            <Ref n={3} />。決まった順が必要なら、次の節の ORDER BY を使います。
           </p>
         </>
       ),
@@ -436,10 +409,8 @@ User.all.map(&:name)
 `}
           />
           <p>
-            <code>User.all</code> が返すのは、どのテーブルからどの条件で行を読むかを覚えておくオブジェクト（Relation）です。Relation は作っただけでは SQL を送らず、<code>map</code> や{' '}
-            <code>to_a</code> で中身を使うときに SELECT を送り、返ってきた8行を8つの User のインスタンスにします（<ChapterLink n={96} section="relation" />、
-            <ChapterLink n={12} section="chain" />）。ログの先頭の User Load は Active Record が SQL に付けた名前で、User の行を読み込む SQL であることを表します。この名前は操作ごとに変わり、pluck では User Pluck、後の節の
-            create! では User Create になります。
+            <code>User.all</code> は、どのテーブルからどの条件で読むかを覚えた Relation を返します。Relation は作っただけでは SQL を送らず、<code>map</code> や <code>to_a</code> で使うときに SELECT を送り、8行を8つの User にします（<ChapterLink n={96} section="relation" />、
+            <ChapterLink n={12} section="chain" />）。ログ先頭の User Load は Active Record が付けた SQL の名前で、pluck では User Pluck、create! では User Create に変わります。
           </p>
           <p>
             列を絞るときは <code>select</code> を、列の値だけが必要なときは <code>pluck</code> を使います。
@@ -464,17 +435,15 @@ User.pluck(:name, :age).first(3)
 `}
           />
           <p>
-            <code>select(:name, :age)</code> は SELECT の列を name と age にします。1つ目の式は先頭の2件を返す first(2) を付けたので、SQL の末尾に{' '}
-            <code>ORDER BY `users`.`id` ASC LIMIT 2</code> が加わりました。ORDER BY … ASC は id の小さい順に並べる指定で、次の節で扱います。LIMIT 2
-            は結果を先頭の2行までにする指定です。戻り値は User のインスタンスですが、読み込んだ name と age しか持たず、id は nil です。
+            <code>select(:name, :age)</code> は SELECT の列を絞ります。1つ目は <code>first(2)</code> により SQL の末尾に <code>ORDER BY `users`.`id` ASC LIMIT 2</code> が加わりました。ORDER BY … ASC は id の小さい順、LIMIT 2 は先頭2行までで、どちらも次の節で扱います。戻り値は name と age だけを持つ User で、id は nil です。
           </p>
           <p>
-            2つ目の式は take で1行を読み、その email を読もうとしています。SELECT で読んでいない email を読むと ActiveModel::MissingAttributeError になります
-            <Ref n={22} />。アプリケーションでこの例外が出たときは、そのインスタンスを読んだ select に、読もうとした列が入っているかを確かめます。
+            2つ目は take で読んだ1行の email を読もうとしています。SELECT で読んでいない列を読むと ActiveModel::MissingAttributeError になるので、この例外では select に読む列が入っているか確かめます
+            <Ref n={22} />。
           </p>
           <p>
-            <code>pluck</code> は User のインスタンスを作らずに、列の値を Ruby の配列で返します
-            <Ref n={22} />。列が1つなら値の配列、2つ以上なら行ごとの配列の配列です。名前の一覧だけが必要なときは、インスタンスを作らないぶん select より処理が少なくなります。
+            <code>pluck</code> は User を作らずに列の値を配列で返します
+            <Ref n={22} />。1列なら値の配列、2列以上なら行ごとの配列の配列です。インスタンスを作らないぶん、名前の一覧だけなら select より処理が少なくなります。
           </p>
           <Code
             lang="text"
@@ -489,9 +458,7 @@ User.take
 `}
           />
           <p>
-            <code>first</code> は主キーの順に並べる <code>ORDER BY `users`.`id` ASC</code> を付けて先頭の1行を返し、<code>take</code> は並べずに1行を返します。take
-            も Alice を返しましたが、この順は保証されていません。<code>all</code> や <code>where</code> は ORDER BY を付けないので、順が必要なら <code>order</code>{' '}
-            を書きます（first・find・count などの SQL は<ChapterLink n={12} section="finders" />）。
+            <code>first</code> は <code>ORDER BY `users`.`id` ASC</code> を付けて先頭の1行を返し、<code>take</code> は並べずに1行を返します。take も Alice を返しましたが、この順は保証されません。<code>all</code> や <code>where</code> は ORDER BY を付けないので、順が必要なら <code>order</code> を書きます（<ChapterLink n={12} section="finders" />）。
           </p>
           <div className="table-wrap">
             <table>
@@ -567,13 +534,11 @@ ORDER BY age DESC, id;
 `}
           />
           <p>
-            実行欄で Example の「絞り込みとソート」を実行すると、結果は Grace・Dave・Eve・Bob・Alice・Frank の6行です。「論理的な処理順」には FROM → WHERE → SELECT → ORDER BY
-            が並びます。FROM では8行、WHERE を押すと age が 20 未満の Carol（19）と Hana（17）が除かれた6行になり、SELECT で2列に、ORDER BY で年齢の大きい順になります。
+            「絞り込みとソート」の結果は Grace・Dave・Eve・Bob・Alice・Frank の6行です。「論理的な処理順」は FROM → WHERE → SELECT → ORDER BY で、FROM の8行から WHERE で Carol（19）と Hana（17）が除かれ、SELECT で2列、ORDER BY で年齢の大きい順になります。
           </p>
           <SqlLab lesson="WHERE" title="SQL を実行する：WHERE" />
           <p>
-            次に、入力欄の <code>age &gt;= 20</code> を <code>age &gt;= 30</code> に書き換えて実行し、WHERE の段階で残る行を比べます。残るのは Dave（32）と Grace（35）の2行です。「記述順」の
-            ORDER BY には <code>`age` DESC, `id` null</code> と表示されます。id の後の null は並べる向きを書かなかったことを表し、このとき id は ASC で並びます。
+            <code>age &gt;= 20</code> を <code>age &gt;= 30</code> に変えると、WHERE で残るのは Dave（32）と Grace（35）の2行です。「記述順」の ORDER BY は <code>`age` DESC, `id` null</code> で、id の後の null は向きの指定が無いことを表し、ASC で並びます。
           </p>
           <p>
             SQL は SELECT・FROM・WHERE・ORDER BY の順に書きますが、結果は FROM・WHERE・SELECT・ORDER BY の順に処理したと考えると説明できます（図 17-4）。WHERE は GROUP BY
@@ -597,10 +562,8 @@ SELECT name, department_id FROM users WHERE department_id <> 1;
             1つ目は0行で、Hana は <code>= NULL</code> では見つかりません。「部署1以外」を探す2つ目は Carol・Dave・Eve・Grace の4行で、Hana は含まれません。
           </p>
           <p>
-            SQL の条件の結果には、TRUE（真）と FALSE（偽）のほかに UNKNOWN（不明）があります。NULL は値が分からないことを表すので、NULL を <code>=</code> や <code>&lt;&gt;</code>{' '}
-            で比べた結果は TRUE にも FALSE にもならず、NULL（UNKNOWN）になります
-            <Ref n={10} />。Hana の department_id についても、1 と等しいかどうか、等しくないかどうかのどちらの比較も UNKNOWN になります。WHERE は条件が TRUE の行だけを残し、FALSE と UNKNOWN
-            の行を除くので、Hana は2つの SQL のどちらでも除かれました。
+            SQL の条件の結果は TRUE（真）・FALSE（偽）・UNKNOWN（不明）の3つです。NULL は値が分からないことを表すため、<code>=</code> や <code>&lt;&gt;</code> で比べても TRUE にも FALSE にもならず、UNKNOWN になります
+            <Ref n={10} />。Hana の department_id は 1 と等しいとも等しくないとも判定されず、WHERE は TRUE の行だけを残すので、Hana はどちらの SQL でも除かれます。
           </p>
           <p>
             NULL の行は <code>IS NULL</code> で、NULL でない行は <code>IS NOT NULL</code> で探します。NULL と 0 は別の値なので、<code>department_id = 0</code> でも Hana は見つかりません。
@@ -646,8 +609,7 @@ SELECT name, department_id FROM users WHERE department_id <> 1;
           </div>
           <h3>同じ値の並び順と括弧</h3>
           <p>
-            Alice と Frank はどちらも20歳で、<code>ORDER BY age DESC</code> だけでは2人の順は決まりません。MySQL のマニュアルも、ORDER BY
-            の列の値が同じ行は、実行計画によってどの順でも返り得ると書いています
+            Alice と Frank はどちらも20歳で、<code>ORDER BY age DESC</code> だけでは2人の順は決まりません。MySQL のマニュアルも、ORDER BY の値が同じ行は実行計画によってどの順でも返り得るとしています
             <Ref n={11} />。サンプルは2つ目に id を加え、Alice（id 1）、Frank（id 6）の順に決めています。
           </p>
           <p>AND と OR を混ぜるときは括弧を付けます。次の2つの SQL を実行して、行の数を比べてください。</p>
@@ -662,9 +624,8 @@ WHERE (department_id = 1 OR department_id = 2) AND age >= 25;
 `}
           />
           <p>
-            1つ目は Alice・Bob・Dave・Eve・Frank の5行、2つ目は Dave と Eve の2行です。AND は OR より先に結び付くので、1つ目は{' '}
-            <code>department_id = 1 OR (department_id = 2 AND age &gt;= 25)</code> と同じ意味になり、部署1の利用者は年齢に関係なく残ります
-            <Ref n={12} />。「部署1か2で、25歳以上」という意図なら、2つ目のように括弧で OR の範囲を示します。
+            1つ目は Alice・Bob・Dave・Eve・Frank の5行、2つ目は Dave と Eve の2行です。AND は OR より先に結び付くため、1つ目は <code>department_id = 1 OR (department_id = 2 AND age &gt;= 25)</code> と同じ意味になり、部署1の利用者は年齢に関係なく残ります
+            <Ref n={12} />。「部署1か2で、25歳以上」なら、2つ目のように括弧で OR の範囲を示します。
           </p>
         </>
       ),
@@ -690,20 +651,16 @@ User.where("age >= :min", min: 20).to_sql
 `}
           />
           <p>
-            where に渡した文字列は括弧で囲まれて WHERE に入ります。文字列の中の <code>?</code> を<Term en="placeholder">プレースホルダー</Term>
-            と呼びます。Active Record は2つ目の引数の値をクォートして、<code>?</code> の位置に入れます。クォートは値を SQL の値として安全な形に変換することです。たとえば文字列なら <code>'</code>{' '}
-            で囲み、中にある <code>'</code> の前には <code>\</code> を付けます。<code>:min</code> のように名前も付けられます。order には「列の名前: :desc」の形で並べ方を渡します
-            <Ref n={22} />。結果は実行欄と同じ6人で、順も同じです。
+            where の文字列は括弧で囲まれて WHERE に入ります。文字列中の <code>?</code> を<Term en="placeholder">プレースホルダー</Term>と呼び、Active Record が2つ目の引数の値をクォートして <code>?</code> の位置に入れます。クォートは値を SQL の値として安全な形に変換することで、文字列は <code>'</code> で囲み、中の <code>'</code> の前には <code>\</code> を付けます。<code>:min</code> のように名前も付けられ、order には「列の名前: :desc」の形で並べ方を渡します
+            <Ref n={22} />。結果は実行欄と同じ6人です。
           </p>
           <p>
-            SQL の中で、値の 20 が <code>'20'</code> と文字列になっています。MySQL のアダプター（Active Record のうち、MySQL に合わせた SQL
-            を作って送る部分）が、プレースホルダーに入れる数値を文字列としてクォートするためです。Rails のソースのコメントはその目的を、問い合わせを書き換える攻撃を防ぐためと説明しています
+            SQL では 20 が <code>'20'</code> と文字列になっています。MySQL アダプター（MySQL 用の SQL を作る部分）が、プレースホルダーの数値を文字列としてクォートするためです。Rails のソースは、その目的を問い合わせを書き換える攻撃の防止と説明しています
             <Ref n={28} />。
           </p>
           <p>
-            数値のまま入れると何が起きるかを、文字列の列 email で確かめます。MySQL は文字列と数値を比べるとき、どちらも数値に変換してから比べます。そのため email を数値の 0
-            と比べる条件では、数値に変換すると 0 になる email がすべて条件に合います
-            <Ref n={32} />。条件の文字列に 0 を直接書いた場合と、プレースホルダーに 0 を渡した場合を比べます。
+            文字列の列 email で、数値をそのまま入れた場合を確かめます。MySQL は文字列と数値を比べるとき両方を数値に変換するため、email = 0 では数値にすると 0 になる email がすべて合います
+            <Ref n={32} />。0 を直接書いた場合とプレースホルダーに渡した場合を比べます。
           </p>
           <Code
             lang="text"
@@ -718,8 +675,7 @@ User.where("email = ?", 0).count
 `}
           />
           <p>
-            1つ目は SQL に数値の 0 がそのまま入りました。MySQL は 'alice@example.com' のように数値として読めない文字列を 0 に変換して比べるので、8行すべてが条件に合いました。2つ目は
-            Active Record が 0 を <code>'0'</code> という文字列にしたので、email が '0' という文字列と等しい行を探す条件になり、0行でした。文字列の列を探す条件のプレースホルダーに数値が渡されても、すべての行に合う条件にはなりません。
+            1つ目は 0 が数値のまま入り、'alice@example.com' のような文字列が 0 に変換されるので8行すべてが合いました。2つ目は 0 が <code>'0'</code> になり、email が '0' の行を探すので0行です。文字列の列のプレースホルダーに数値を渡しても、全行に合う条件にはなりません。
           </p>
           <p>整数の列 age と <code>'20'</code> の比較も数値どうしになるので、結果は <code>age &gt;= 20</code> と同じです。</p>
           <h3>ハッシュの条件と NULL</h3>
@@ -741,8 +697,7 @@ User.where("department_id = ?", nil).count
 `}
           />
           <p>
-            範囲の <code>20..</code>（20以上）は <code>&gt;= 20</code> になり、整数はクォートされません。nil は <code>IS NULL</code> になって Hana が見つかり、配列の中の nil は{' '}
-            <code>IS NULL</code> の条件として OR でつながります。文字列の条件にはこの変換が無く、<code>?</code> に nil を渡すと <code>= NULL</code> になって1行も見つかりません。
+            範囲の <code>20..</code> は <code>&gt;= 20</code> になり、整数はクォートされません。nil は <code>IS NULL</code> になり、配列中の nil は OR でつながります。文字列の条件ではこの変換が無く、<code>?</code> に nil を渡すと <code>= NULL</code> になって1行も見つかりません。
           </p>
           <p>
             次に、前の節の「部署1以外」（<code>department_id &lt;&gt; 1</code>）を where.not で書きます。
@@ -783,8 +738,7 @@ User.where("department_id = 1 OR department_id = 2 AND age >= 25").pluck(:name)
 `}
           />
           <p>
-            Active Record は <code>or</code> でつないだ条件を括弧で囲んでから AND で次の条件をつなぐので、結果は前の節の括弧を付けた SQL と同じ Dave と Eve です。文字列の条件は全体を括弧で囲むだけなので、中の括弧は自分で付けます。付けなければ、前の節の括弧の無い
-            SQL と同じ5人が返ります。
+            Active Record は <code>or</code> の条件を括弧で囲んでから AND でつなぐので、結果は括弧を付けた SQL と同じ Dave と Eve です。文字列の条件は全体を括弧で囲むだけなので、中の括弧は自分で付けます。付けなければ括弧の無い SQL と同じ5人が返ります。
           </p>
           <h3>値を条件の文字列に埋め込まない</h3>
           <p>
@@ -804,10 +758,8 @@ User.where("name = ?", name).count
 `}
           />
           <p>
-            埋め込んだ SQL は <code>name = 'x' OR '1'='1'</code> となり、<code>'1'='1'</code> は常に TRUE なので8行すべてが合いました。入力の中の <code>'</code>{' '}
-            が文字列の終わりとして読まれ、その後ろの <code>OR '1'='1'</code> が条件として働いたためです。プレースホルダーやハッシュで渡すと、値の中の <code>'</code> は <code>\'</code>{' '}
-            に変換されます（エスケープ）。<code>\'</code> は文字列の終わりではなく文字の <code>'</code> として読まれるので、名前がその文字列の利用者を探す条件のままです。入力が SQL の命令の一部として解釈されるこの攻撃を SQL インジェクションと呼びます
-            <Ref n={22} />。対策の全体は<ChapterLink n={21} section="sqli" />で扱います。
+            埋め込んだ SQL は <code>name = 'x' OR '1'='1'</code> となり、<code>'1'='1'</code> が常に TRUE なので8行すべてが合いました。入力中の <code>'</code> が文字列の終わりとして読まれ、後ろの <code>OR '1'='1'</code> が条件として働いたためです。プレースホルダーやハッシュなら値中の <code>'</code> は <code>\'</code> にエスケープされ、文字として読まれるので、名前がその文字列の行を探す条件のままです。この攻撃を SQL インジェクションと呼び
+            <Ref n={22} />、対策は<ChapterLink n={21} section="sqli" />で扱います。
           </p>
           <h3>文字列の大文字と小文字</h3>
           <p>先頭を小文字にした alice で、name が Alice の行を探します。</p>
@@ -821,8 +773,8 @@ User.where(name: "alice").pluck(:id, :name)
 `}
           />
           <p>
-            MySQL 8.4 の既定の照合順序（文字列の比べ方の規則）utf8mb4_0900_ai_ci は大文字と小文字を区別しないので、<code>name = 'alice'</code> が Alice の行に合いました
-            <Ref n={19} />。実行欄で <code>SELECT id, name FROM users WHERE name = 'alice';</code> を実行すると0行です。SQLite の既定の比べ方（BINARY）はバイトをそのまま比べるので、大文字と小文字を区別します
+            MySQL 8.4 の既定の照合順序 utf8mb4_0900_ai_ci は大文字と小文字を区別しないため、<code>name = 'alice'</code> が Alice に合いました
+            <Ref n={19} />。実行欄の同じ SELECT は0行です。SQLite の既定の BINARY はバイトをそのまま比べるので区別します
             <Ref n={4} />。
           </p>
         </>
@@ -834,8 +786,7 @@ User.where(name: "alice").pluck(:id, :name)
       body: (
         <>
           <p>
-            INSERT は新しい行を追加する文です。INSERT INTO の後にテーブル名と値を入れる列の名前を括弧で並べ、VALUES の後に値を同じ順で並べます。列の名前を書くと、どの値がどの列に入るかを読み取れます。書かなかった列にはその列の既定値（値を指定しなかったときに入れる値として、列ごとに決めておく値）が入り、既定値の無い列には
-            NULL が入ります
+            INSERT は行を追加する文です。INSERT INTO の後にテーブル名と列名を括弧で並べ、VALUES の後に同じ順で値を並べます。列名を書くと値の対応が読め、書かなかった列には既定値（列ごとに決めた値）が入り、既定値が無ければ NULL が入ります
             <Ref n={13} />。
           </p>
           <Code
@@ -847,17 +798,16 @@ SELECT * FROM users WHERE name = 'Iris';
 `}
           />
           <p>
-            実行欄の Example「追加して確認」を実行すると、結果 1 に「変更行数 1」が、結果 2 に Iris の行が表示されます。id は書いていませんが 9 が入り、created_at には既定値の 2026-01-01
-            が入っています。もう一度実行すると id が 10 の Iris が追加され、結果 2 は Iris の2行になります。Table / Schema の一覧の users でも確かめられます。
+            「追加して確認」では結果1が「変更行数 1」、結果2が Iris の行です。id は 9、created_at は既定値の 2026-01-01 になります。もう一度実行すると id 10 の Iris が増え、結果2は2行になります。
           </p>
           <SqlLab lesson="INSERT" title="SQL を実行する：INSERT" />
           <p>
-            「SQLの構造と内部処理」の段階のボタンは SELECT にだけ表示されます。INSERT だけを実行すると INSERT の文だけが表示されるので、サンプルのように SELECT を続けて、追加した後の表で段階を確かめます。
+            段階のボタンは SELECT にだけ表示されるため、サンプルのように SELECT を続けて、追加後の表で確かめます。
           </p>
           <h3>id の割り当て</h3>
           <p>
-            サンプル DB の id の列は SQLite の INTEGER PRIMARY KEY で、SQLite が行ごとに持つ番号（rowid）の別名です。id を書かなければ、ふつうはその時点の最大の番号に1を足した値が入ります。そのため、最大の番号の行を削除すると、同じ番号がまた使われることがあります
-            <Ref n={5} />。Example を2回実行した後に次の SQL を実行すると、新しい Iris の id も 10 になります。
+            サンプル DB の id は SQLite の INTEGER PRIMARY KEY で、行ごとの番号 rowid の別名です。id を書かなければ通常は最大値+1が入るため、最大の行を削除すると同じ番号がまた使われることがあります
+            <Ref n={5} />。Example を2回実行した後に次を実行すると、新しい Iris の id も 10 になります。
           </p>
           <Code
             lang="sql"
@@ -869,9 +819,7 @@ SELECT id, name FROM users WHERE name = 'Iris';
 `}
           />
           <p>
-            MySQL の AUTO_INCREMENT は一度割り当てた番号を再び使いません。同じ操作を、mysql コマンド（入力した SQL を MySQL に送って結果を表示するコマンド）で MySQL に対して行いました。
-            <code>mysql&gt;</code> の後が入力した SQL、<code>-&gt;</code> で始まる行はその続き、罫線で囲んだ表が結果です。MySQL のテーブルの created_at
-            には既定値が無いので、今の日時を返す <code>NOW(6)</code>（6 は秒の小数点以下の桁数）を書いています。
+            MySQL の AUTO_INCREMENT は割り当てた番号を再び使いません。同じ操作を mysql コマンドで行いました。<code>mysql&gt;</code> の後が入力 SQL、<code>-&gt;</code> は続き、罫線の表が結果です。created_at に既定値が無いので、今の日時を返す <code>NOW(6)</code>（6 は秒の小数点以下の桁数）を書いています。
           </p>
           <Code
             lang="text"
@@ -900,9 +848,8 @@ mysql> SELECT id, name FROM users WHERE name = 'Iris';
             LAST_INSERT_ID() は直前の INSERT で割り当てた番号を返す関数です。MySQL は削除した 9 を使わずに 10 を割り当てました。
           </p>
           <p>
-            データベースへの変更は、確定させる前なら取り消せます。この取り消しをロールバックと呼び、次の節のログで確かめます。InnoDB はロールバックした INSERT
-            が割り当てた番号も再び使いません。そのため、id には抜けができることがあります
-            <Ref n={17} />。本番のテーブルで id の番号が飛んでいても、行が削除されたとは限りません。
+            変更は確定前なら取り消せます。これをロールバックと呼び、次の節のログで確かめます。InnoDB はロールバックした INSERT の番号も再び使わないため、id に抜けができることがあります
+            <Ref n={17} />。本番で id が飛んでいても、行が削除されたとは限りません。
           </p>
           <h3>制約に合わない行</h3>
           <p>次の SQL を1つずつ実行して、エラーを確かめます。</p>
@@ -915,9 +862,7 @@ VALUES ('Jack', 'jack@example.com', 30, 99);
 `}
           />
           <p>
-            1つ目は name を書いていないので name が NULL になり、「NOT NULL constraint failed: users.name」で失敗します。NOT NULL の列に NULL を入れようとしても、空の文字列や 0
-            に置き換えられることはなく、制約のエラーになります。2つ目は存在しない部署 99 を指そうとして「FOREIGN KEY constraint failed」で失敗します。どちらも行は追加されません。MySQL
-            では次のエラーになりました。
+            1つ目は name が NULL になり「NOT NULL constraint failed: users.name」、2つ目は存在しない部署 99 を指して「FOREIGN KEY constraint failed」で失敗します。どちらも行は追加されず、NULL が空文字列や 0 に置き換わることはなく、制約のエラーになります。MySQL では次のエラーになりました。
           </p>
           <Code
             lang="text"
@@ -934,18 +879,15 @@ ERROR 1366 (HY000): Incorrect integer value: 'twenty' for column 'age' at row 1
 `}
           />
           <p>
-            ERROR の後の 1048 や 1452 は MySQL のエラー番号で、その後がメッセージです。外部キーのエラーの括弧の中は、違反した制約を表します。<code>`ch35`.`users`</code> は ch35
-            というデータベースの users テーブル、fk_rails_f29bf9cdf2 は Rails が外部キーの制約に付けた名前です。<code>FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`)</code>{' '}
-            は、department_id が departments の id を指す制約であることを表します。Rails の例外にも同じメッセージが入るので、この部分から、どのテーブルのどの列が存在しない行を指したかを読み取れます。
+            ERROR の後の 1048 や 1452 は MySQL のエラー番号で、その後がメッセージです。括弧の中は違反した制約で、<code>`ch35`.`users`</code> は ch35 の users、fk_rails_... は Rails が付けた制約名、<code>FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`)</code> は department_id が departments.id を指すことを表します。Rails の例外にも同じメッセージが入るので、どの列が存在しない行を指したか分かります。
           </p>
           <p>
-            最後の例は整数の列 age に 'twenty' を入れようとしてエラーになりました。MySQL 8.4 の既定の SQL モード（SQL の文法や値の検査のしかたを切り替える MySQL の設定）には strict
-            モード（STRICT_TRANS_TABLES）が含まれます。strict モードでは、不正な値や足りない値はエラーになり、その文は取り消されます
+            最後は整数の age に 'twenty' を入れてエラーになりました。MySQL 8.4 の既定の SQL モードには strict モード（STRICT_TRANS_TABLES）が含まれ、不正な値や足りない値はエラーになって文が取り消されます
             <Ref n={18} />。
           </p>
           <p>
-            SQLite は列の型を厳密には検査せず、INTEGER の列に数値として読めない文字列を入れると、文字列のまま保存します
-            <Ref n={4} />。実行欄で同じ値の INSERT と、age の値とその型を表示する SELECT を実行します。
+            SQLite は型を厳密に検査せず、INTEGER の列に数値として読めない文字列を入れると文字列のまま保存します
+            <Ref n={4} />。実行欄で同じ INSERT と、age と型を表示する SELECT を実行します。
           </p>
           <Code
             lang="sql"
@@ -968,8 +910,8 @@ SELECT id, name FROM users WHERE id > 8;
 `}
           />
           <p>
-            2つ目の INSERT のエラーで止まりますが、結果 1 の Leo の行は取り消されずに残ります。すべての文が成功したときだけ確定させるには、複数の文をまとめて確定するか、まとめて取り消す仕組みであるトランザクションを使います（
-            <ChapterLink n={38} section="transaction" />）。試した後は「サンプルDB初期化」で元に戻すと、次の節からの結果が本文と合います。
+            2つ目の INSERT のエラーで止まりますが、結果1の Leo は取り消されずに残ります。すべて成功したときだけ確定するには、複数の変更をまとめて確定・取り消しするトランザクションを使います（
+            <ChapterLink n={38} section="transaction" />）。試した後は「サンプルDB初期化」で戻すと、次の節からの結果が本文と合います。
           </p>
         </>
       ),
@@ -999,14 +941,11 @@ User.create!(name: "Iris", email: "iris@example.com", age: 26, department_id: 3)
 `}
           />
           <p>
-            create! は BEGIN でトランザクションを始め、INSERT を送って COMMIT で確定します。BEGIN の後に送った SQL の変更は、最後に COMMIT を送ると確定し、代わりに ROLLBACK
-            を送るとすべて取り消されます。渡していない created_at には Rails
-            が今の日時を入れました。戻り値は保存した User で、MySQL が割り当てた id が入っています。new・save・create の使い分けは<ChapterLink n={11} section="crud" />で扱います。
+            create! は BEGIN でトランザクションを始め、INSERT を送って COMMIT で確定します。BEGIN 後の変更は COMMIT で確定し、ROLLBACK ですべて取り消されます。created_at には Rails が今の日時を入れ、戻り値の User には MySQL の id が入ります。new・save・create の使い分けは<ChapterLink n={11} section="crud" />で扱います。
           </p>
           <h3>DB の制約が止めるもの</h3>
           <p>
-            この時点の User には保存する前に値を検査する規則（バリデーション）を書いていません。そのため Active Record は値を検査せずに INSERT を送ります。name を nil
-            にしたり、存在しない部署を指したりすると、MySQL の制約が INSERT を拒否します。
+            この時点の User にはバリデーション（保存前の検査）が無いため、Active Record は値を検査せず INSERT を送ります。name が nil や存在しない部署では、MySQL の制約が拒否します。
           </p>
           <Code
             lang="text"
@@ -1027,9 +966,7 @@ User.create!(name: "Jack", email: "jack@example.com", age: 30, department_id: 99
 `}
           />
           <p>
-            name が nil のときは INSERT に NULL が入り、MySQL が拒否しました。Active Record はこのエラーを ActiveRecord::NotNullViolation の例外にして、トランザクションを ROLLBACK
-            で取り消します。外部キーのエラーは ActiveRecord::InvalidForeignKey になりました。渡していない department_id も NULL として INSERT に入っています。これが partial_inserts =
-            false の動作です。
+            name が nil なら INSERT の NULL を MySQL が拒否し、Active Record は ActiveRecord::NotNullViolation にして ROLLBACK します。外部キーは ActiveRecord::InvalidForeignKey になります。渡していない department_id も NULL として INSERT に入るのが partial_inserts = false の動作です。
           </p>
           <p>一方、空の文字列 "" は NULL ではないので、NOT NULL の制約を通り、名前が空の利用者が保存されました。</p>
           <h3>バリデーションが止めるもの</h3>
@@ -1065,33 +1002,29 @@ Order.create!(user_id: 999, amount: 1000, status: "paid")
 `}
           />
           <p>
-            presence は値が nil、空の文字列、空白だけの文字列のときに失敗します
-            <Ref n={23} />。失敗すると、save は SQL を送らずに false を返し、理由を errors に入れます。save! と create! は ActiveRecord::RecordInvalid の例外を投げます。空の文字列も、今度は保存されません。
+            presence は nil・空文字列・空白だけの文字列で失敗します
+            <Ref n={23} />。save は SQL を送らず false を返して理由を errors に入れ、save! と create! は ActiveRecord::RecordInvalid を投げます。空文字列も保存されません。
           </p>
           <p>
             save(validate: false) や insert_all（複数の行を1つの INSERT で追加するメソッド）は、バリデーションを実行しません
             <Ref n={23} />。<code>b.save(validate: false)</code> はバリデーションを飛ばして INSERT を送り、MySQL の NOT NULL の制約が NULL を止めました。
           </p>
           <p>
-            新しく作る Rails のアプリケーションでは、belongs_to の関連に、関連先が存在することを確かめるバリデーションが付きます。Order の user_id に存在しない 999 を入れると、Active Record が SELECT
-            で users を探し、見つからないので「User must exist」で止めました。この章のスクリプトでは、belongs_to_required_by_default = true がこのバリデーションを付けています。User の
-            belongs_to :department には optional: true を書いたのでこのバリデーションが無く、前の例の存在しない部署 99 は MySQL の外部キーの制約で止まりました。
+            新しい Rails アプリでは belongs_to に「関連先が存在しなければ保存しない」バリデーションが付きます。Order の user_id に 999 を入れると SELECT で users を探し、「User must exist」で止まりました。belongs_to_required_by_default = true がこれを付けます。User の belongs_to :department は optional: true なのでこの検査が無く、部署 99 は MySQL の外部キーで止まりました。
           </p>
           <h3>2つの検査の使い分け</h3>
           <p>バリデーションと DB の制約は検査する場所と止める範囲が違います（図 17-5）。</p>
           <p>
-            バリデーションは SQL を送る前に Rails のプロセス（実行中の Rails のアプリケーション）の中で値を検査します。利用者に見せるエラーメッセージを作れるのが利点です。ただし、バリデーションを実行しないメソッドや、別のアプリケーション・mysql
-            コマンドからの書き込みは検査しません。2つの処理が同時に同じメールアドレスを保存すると、重複を見つけられないこともあります（<ChapterLink n={14} section="uniqueness" />
-            ）。両方の処理が、相手が保存する前に重複の有無を確かめると、どちらも「重複なし」と判定するからです。この重複は、同じ値を2つの行に入れられなくする一意の索引を DB に作って止めます。
+            バリデーションは SQL を送る前に Rails プロセス内で値を検査し、利用者向けのエラーメッセージを作れます。ただしバリデーションを実行しないメソッドや、別のアプリケーション・mysql コマンドからの書き込みは検査しません。2つの処理が同時に同じメールアドレスを保存すると、どちらも相手の保存前に重複なしと判定して見逃すことがあります（<ChapterLink n={14} section="uniqueness" />
+            ）。この重複は、一意の索引を DB に作って止めます。
           </p>
           <p>DB の制約は、どの経路から来た書き込みも MySQL が検査します。ただし違反は例外として Rails に届くので、そのままでは利用者に分かるメッセージになりません。</p>
           <p>
-            どちらの検査で止まったかは、例外のクラスで見分けられます。ActiveRecord::RecordInvalid は、バリデーションが止めた保存です。ActiveRecord::NotNullViolation や
-            ActiveRecord::InvalidForeignKey は、SQL が MySQL まで届いてから制約に拒否されたことを表します。バリデーションを通らないメソッドを使ったか、その規則をバリデーションに書いていなかったかのどちらかです。
+            どちらで止まったかは例外のクラスで分かります。ActiveRecord::RecordInvalid はバリデーション、ActiveRecord::NotNullViolation や ActiveRecord::InvalidForeignKey は MySQL の制約が拒否したことを表し、バリデーションを通らないメソッドを使ったか、規則をバリデーションに書いていなかったかのどちらかです。
           </p>
           <p>
-            Rails ガイドもモデルのバリデーションを勧めたうえで、ほかのアプリケーションが同じデータベースを使う場合はデータベースの制約も使うとよいと書いています
-            <Ref n={23} />。NOT NULL・外部キー・CHECK を DB に置き、利用者に理由を示したい規則はバリデーションにも書けば、一方を通らない経路でも、もう一方で止められます。
+            Rails ガイドもモデルのバリデーションを勧め、ほかのアプリケーションが同じ DB を使う場合は DB の制約も使うとよいとしています
+            <Ref n={23} />。NOT NULL・外部キー・CHECK を DB に置き、利用者に理由を示したい規則はバリデーションにも書けば、片方を通らない経路ももう片方で止められます。
           </p>
           <Figure n="17-5" title="バリデーションと DB の制約" caption="この節の実行結果をまとめた模式図。破線の箱は保存できなかった場合を表す。">
             <TwoChecksFigure />
@@ -1118,7 +1051,7 @@ SELECT id, name, age FROM users WHERE id = 1;
 `}
           />
           <p>
-            実行欄の Example「1行を更新」を実行すると、結果 1 は「変更行数 1」、結果 2 は age が 21 になった Alice の行です。WHERE の <code>id = 1</code> に合う1行だけが変わりました。
+            「1行を更新」では結果1が「変更行数 1」、結果2が age 21 の Alice です。<code>id = 1</code> の1行だけが変わります。
           </p>
           <SqlLab lesson="UPDATE" title="SQL を実行する：UPDATE" />
           <p>
@@ -1219,8 +1152,7 @@ Account.find(3).update!(balance: -1)
           />
           <h3>update_all でまとめて書き換える</h3>
           <p>
-            条件に合う複数の行を1つの UPDATE で書き換えるときは、where で作った Relation に update_all を呼びます。1つ目の式は部署の無い利用者（Hana）の department_id を 3
-            にします。2つ目以降は、前の節の「部署1の利用者の年齢を1ずつ増やす」操作です。update_all の前に、同じ Relation の to_sql と count で WHERE と対象の行の数を確かめています。
+            複数行を1つの UPDATE で書き換えるときは、where で作った Relation に update_all を呼びます。1つ目は Hana の department_id を 3 にし、2つ目以降は「部署1の年齢を1ずつ増やす」操作です。update_all の前に、同じ Relation の to_sql と count で WHERE と行数を確かめています。
           </p>
           <Code
             lang="text"
@@ -1240,15 +1172,12 @@ rel.update_all("age = age + 1")
 `}
           />
           <p>
-            update_all は Relation の条件を WHERE にした UPDATE を1回だけ送り、変わった行の数を返します。行を読み込まず、User のインスタンスも作りません。そのため、バリデーションもコールバックも実行しません。コールバックは保存や削除の前後に実行するようにモデルに登録した処理です。また、モデルを通して保存すると
-            Rails は更新日時の updated_at の列も書き換えますが、update_all は書き換えません
-            <Ref n={25} />（サンプルの users には updated_at の列がありません）。文字列を渡すとそのまま SET に入るので、<code>age = age + 1</code> のように今の値を使って書き換えられます。
+            update_all は Relation の条件を WHERE にした UPDATE を1回送り、変わった行数を返します。行を読まず User も作らないため、バリデーションとコールバックを実行せず、<code>updated_at</code> も書き換えません
+            <Ref n={25} />（サンプルの users に updated_at はありません）。文字列はそのまま SET に入るので、<code>age = age + 1</code> のように今の値を使えます。
           </p>
           <h3>WHERE の無い更新</h3>
           <p>
-            Relation に条件が無ければ、update_all は WHERE の無い UPDATE を送ります。すべての行が書き換わっても元に戻せるように、ここではトランザクションの中で実行し、ActiveRecord::Rollback で取り消しました。transaction
-            のブロックの中で ActiveRecord::Rollback を raise すると、Active Record はブロックの中で送った変更を ROLLBACK で取り消し、この例外をブロックの外には伝えません。次のログでは、2つの式のどちらも最後が
-            ROLLBACK で、行は書き換わっていません。
+            Relation に条件が無ければ WHERE の無い UPDATE になります。すべての行が書き換わっても戻せるよう、ここではトランザクション内で実行し、ActiveRecord::Rollback で取り消しました。transaction のブロックでこれを raise すると変更を ROLLBACK し、例外は外に伝わりません。次のログでは2つとも最後が ROLLBACK で、行は変わっていません。
           </p>
           <Code
             lang="text"
@@ -1270,9 +1199,8 @@ ActiveRecord::Base.transaction { User.update(age: 30); raise ActiveRecord::Rollb
 `}
           />
           <p>
-            <code>User.update_all(age: 0)</code> は <code>UPDATE `users` SET `users`.`age` = 0</code> を送り、条件を付け忘れるとすべての行が書き換わることが分かります。クラスの update に id
-            を渡さずに属性だけを渡した場合も、すべての行が対象です。<code>User.update(age: 30)</code> は全員を読み込み、1行ずつ update します
-            <Ref n={29} />。1行だけを書き換えるつもりなら、<code>User.update(1, age: 23)</code> のように id を渡すか、find で読んでから update します。
+            <code>User.update_all(age: 0)</code> は <code>UPDATE `users` SET `users`.`age` = 0</code> を送るので、条件を忘れると全行が書き換わります。クラスの update に id を渡さず属性だけを渡した場合も全行が対象です。<code>User.update(age: 30)</code> は全員を読み、1行ずつ update します
+            <Ref n={29} />。1行だけなら <code>User.update(1, age: 23)</code> のように id を渡すか、find で読んでから update します。
           </p>
         </>
       ),
@@ -1295,9 +1223,7 @@ SELECT * FROM users;
 `}
           />
           <p>
-            実行欄の Example「参照のない行を削除」は、注文も口座も持たない Hana（id 8）を削除してから users を表示します。変更行数は 1 で、結果 2 は Hana のいない7行です。次に Example
-            の「外部キー制約を試す」（<code>DELETE FROM users WHERE id = 1;</code>）を実行すると、「FOREIGN KEY constraint failed」で失敗し、「SQLは完了しませんでした」と表示されます。Alice
-            の行は残ったままです。
+            「参照のない行を削除」は注文も口座も持たない Hana（id 8）を削除し、変更行数は1、結果2は7行です。「外部キー制約を試す」（<code>DELETE FROM users WHERE id = 1;</code>）は「FOREIGN KEY constraint failed」で失敗し、「SQLは完了しませんでした」と表示されます。Alice は残ります。
           </p>
           <SqlLab lesson="DELETE" title="SQL を実行する：DELETE" />
           <p>
@@ -1305,8 +1231,7 @@ SELECT * FROM users;
             の節で存在しない部署 99 を指す行の追加を拒否したのと同じ規則です。
           </p>
           <p>
-            次の図は、実行欄で試した2つの DELETE と、users の行を参照する orders・accounts の行を並べたものです。中央の users の行から見てください。Alice の行は右の3行から参照され、Hana
-            の行はどの行からも参照されていません。
+            図は2つの DELETE と、users を参照する orders・accounts の行を並べたものです。Alice は右の3行から参照され、Hana はどこからも参照されていません。
           </p>
           <Figure
             title="Alice を参照する子の行と2つの DELETE"
@@ -1320,9 +1245,7 @@ SELECT * FROM users;
             <Ref n={16} />。サンプル DB は ON DELETE を書いていないので、削除は拒否されます。
           </p>
           <p>
-            WHERE を省いた <code>DELETE FROM users;</code> も外部キーのエラーで失敗します。続けて <code>SELECT COUNT(*) FROM users;</code>{' '}
-            を実行すると、参照されていない行も含めて1行も削除されていないことが分かります。1つの文がエラーで止まると、その文が途中までに行った変更も取り消されるためです。参照されていないテーブルなら、WHERE の無い DELETE はすべての行を削除します。未払い（status が pending）の注文だけを削除するなら、WHERE
-            を付けます。
+            WHERE の無い <code>DELETE FROM users;</code> も外部キーで失敗し、<code>COUNT(*)</code> は1行も削除されていないことを示します。1つの文がエラーで止まると、その文が途中までに行った変更も取り消されるためです。参照されていないテーブルなら WHERE 無しで全行を削除でき、未払い（pending）の注文だけなら WHERE を付けます。
           </p>
           <Code
             lang="sql"
@@ -1392,10 +1315,8 @@ User.where(id: 6).delete_all
 `}
           />
           <p>
-            destroy は読み込んだインスタンスに対して呼び、トランザクションの中で DELETE を送ります。戻り値は削除したインスタンスで、destroyed? が true になります。参照されている Alice
-            では、外部キーのエラーが ActiveRecord::InvalidForeignKey になって ROLLBACK され、destroy! も同じ例外でした。destroy! が自分で投げる例外は ActiveRecord::RecordNotDestroyed
-            で、これはコールバックが削除を中断したときに使われます
-            <Ref n={26} />。Alice の削除を止めたのはコールバックではなく MySQL の外部キーの制約なので、destroy! でも InvalidForeignKey になりました。
+            destroy は読み込んだインスタンスに対して呼び、トランザクション内で DELETE を送ります。戻り値は削除したインスタンスで、destroyed? が true です。参照される Alice では外部キーのエラーが ActiveRecord::InvalidForeignKey になり、ROLLBACK され、destroy! も同じ例外でした。destroy! 自身が投げる ActiveRecord::RecordNotDestroyed は、コールバックが削除を中断したときのものです
+            <Ref n={26} />。Alice を止めたのは外部キーなので InvalidForeignKey になりました。
           </p>
           <p>
             クラスの delete は id を指定して DELETE を直接送ります。行を読み込まず、コールバックも実行しません
@@ -1436,9 +1357,8 @@ User.count
 `}
           />
           <p>
-            destroy_all は条件に合う行を SELECT で読み込み、1行ずつ destroy します。1行ごとに BEGIN と COMMIT があるので、途中の行の削除が失敗しても、それより前に削除した行は削除されたままです。全体をまとめて確定させたいときは
-            transaction のブロックで囲みます（<ChapterLink n={15} section="transaction" />
-            ）。行の数だけ SQL を送るので、多くの行を削除するときは時間がかかります
+            destroy_all は条件に合う行を SELECT で読み、1行ずつ destroy します。1行ごとに BEGIN と COMMIT があるので、途中で失敗してもそれ以前に削除した行は残ります。まとめて確定するには transaction のブロックで囲みます（<ChapterLink n={15} section="transaction" />
+            ）。行数だけ SQL を送るため、多くの行の削除には時間がかかります
             <Ref n={25} />。
           </p>
           <p>
@@ -1505,14 +1425,13 @@ carol.errors.full_messages
         <>
           <p>UPDATE と DELETE は条件を間違えると多くの行を一度に変えるので、コードが送る SQL と対象の行を次の方法で確かめます。</p>
           <ul>
-            <li>where・order・select などで作った Relation は SQL を送らない to_sql で確かめます。</li>
-            <li>呼んだ時点で SQL を送る update_all と delete_all は、同じ Relation の to_sql と count で WHERE と行の数を確かめてから呼びます。</li>
+            <li>where・order・select で作った Relation は、SQL を送らない <code>to_sql</code> で確かめます。</li>
+            <li><code>update_all</code> と <code>delete_all</code> は SQL を送るので、同じ Relation の <code>to_sql</code> と <code>count</code> で WHERE と行数を確かめてから呼びます。</li>
             <li>
-              create! や update! などが送る SQL は、開発環境のログ（log/development.log）や bin/rails console（アプリケーションを読み込んだ状態で Ruby の式を実行できるコマンド）の表示で確かめます。
+              <code>create!</code> や <code>update!</code> の SQL は、<code>log/development.log</code> や <code>bin/rails console</code>（アプリを読み込んで Ruby の式を実行するコマンド）の表示で確かめます。
             </li>
             <li>
-              データを残さずに試すときは、transaction のブロックの中で実行して ActiveRecord::Rollback で取り消すか、bin/rails console --sandbox を使います。--sandbox
-              のコンソールはデータベースへの操作をトランザクションで囲み、終了するときにロールバックします
+              残さず試すには、transaction 内で <code>ActiveRecord::Rollback</code> するか、<code>bin/rails console --sandbox</code> を使います。--sandbox は操作をトランザクションで囲み、終了時にロールバックします
               <Ref n={31} />。
             </li>
           </ul>
@@ -1527,18 +1446,14 @@ carol.errors.full_messages
       title: 'まとめ',
       body: (
         <ul>
+          <li>1行が1件、列が項目です。主キーは行を特定し、外部キーは別のテーブルの行を指します。NULL は値が無いことで、0 とも空文字列とも違います。</li>
+          <li>SELECT の行順は ORDER BY が無ければ保証されません。WHERE は TRUE の行だけを残し、NULL との比較は UNKNOWN になるので IS NULL で探します。AND と OR を混ぜるときは括弧を付けます。</li>
           <li>
-            テーブルの1行が1件のデータ、列が項目です。主キーは行を1つに特定し、外部キーは別のテーブルの行を指します。NULL は値が無いことを表し、0 とも空の文字列とも違います。
+            where のハッシュは nil を IS NULL にしますが、文字列の <code>?</code> に nil を渡すと <code>= NULL</code> になります。値はプレースホルダーかハッシュで渡します。
           </li>
-          <li>SELECT の結果の順は、ORDER BY が無ければ保証されません。</li>
-          <li>WHERE は条件が TRUE の行だけを残します。NULL との比較は UNKNOWN になるので、NULL は IS NULL で探します。AND と OR を混ぜるときは括弧を付けます。</li>
-          <li>
-            where のハッシュの条件は nil を IS NULL にしますが、文字列の <code>?</code> に nil を渡すと <code>= NULL</code> になります。値はプレースホルダーかハッシュで渡します。
-          </li>
-          <li>NOT NULL・外部キー・CHECK の違反は MySQL が例外にし、バリデーションの違反は INSERT・UPDATE を送る前に止まります。どちらかを通らない経路があるので、両方を使います。</li>
-          <li>UPDATE と DELETE は、WHERE を省くとすべての行が対象です。同じ条件の SELECT や count・to_sql で対象を確かめてから実行します。</li>
-          <li>update_all・delete・delete_all は SQL を1つ送るだけで、バリデーションもコールバックも実行しません。destroy と destroy_all はコールバック（dependent を含む）を実行します。</li>
-          <li>外部キーは存在しない行を指す行の追加と、参照されている行の削除を拒否します。</li>
+          <li>NOT NULL・外部キー・CHECK の違反は MySQL が例外にし、バリデーションは INSERT・UPDATE の前に止まります。通らない経路があるので両方を使います。</li>
+          <li>UPDATE と DELETE は WHERE を省くと全行が対象です。同じ条件の SELECT や count・to_sql で対象を確かめてから実行します。</li>
+          <li>update_all・delete・delete_all は SQL を1つ送るだけで、バリデーションもコールバックも実行しません。destroy と destroy_all はコールバック（dependent を含む）を実行します。外部キーは存在しない行の追加と、参照される行の削除を拒否します。</li>
         </ul>
       ),
     },

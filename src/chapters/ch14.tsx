@@ -383,8 +383,8 @@ const ch14: Chapter = {
       body: (
         <>
           <p>
-            Web アプリケーションでは、利用者がフォームに入力した値から記事などのレコードを作り、データベースに保存します。入力は空のことも、範囲外の数値のこともあります。デモの articles テーブルの title
-            列は空の文字列も NULL も受け付けるので、何も確かめずに保存すると、タイトルの無い記事ができます。
+            Web アプリケーションでは、利用者が入力した値から記事などのレコードを作り、保存します。入力は空のことも範囲外の数値のこともあります。デモの articles の title
+            列は空の文字列も NULL も受け付けるので、確かめずに保存するとタイトルの無い記事ができます。
           </p>
           <Code
             lang="ruby"
@@ -398,8 +398,8 @@ a.save   # => true
 `}
           />
           <p>
-            保存する前に値が正しいかを確かめること（検証）を<Term en="validation">バリデーション</Term>と呼びます。Rails ではモデルに <code>validates</code>{' '}
-            で検証の規則を書きます。規則をコントローラーではなくモデルに書くと、どのコントローラーやバッチ処理から save しても、同じ規則で確かめられます。
+            保存する前に値を確かめることを<Term en="validation">バリデーション</Term>と呼びます。Rails ではモデルに <code>validates</code>{' '}
+            で規則を書くので、どのコントローラーやバッチ処理から save しても同じ規則で確かめられます。
           </p>
           <p>
             <code>presence: true</code> は値が空でないこと、<code>numericality</code> は値が数値であることを確かめる規則です。<code>numericality</code> に{' '}
@@ -444,20 +444,19 @@ b.persisted?             # => true
 `}
           />
           <p>
-            <code>valid?</code> は規則を順に確かめ、問題が無ければ true を返します。見つかった問題は <code>errors</code> に属性ごとに記録され、<code>full_messages</code>{' '}
-            は属性の名前を付けた文の配列を返します。タイトルも閲覧数も規則に合わない c では、2つの問題がまとめて記録されました。
+            <code>valid?</code> は規則を順に確かめ、問題が無ければ true を返します。問題は <code>errors</code> に属性ごとに記録され、<code>full_messages</code>{' '}
+            は属性名を付けた文の配列を返します。c では2つの問題がまとめて記録されました。
           </p>
           <p>
-            <code>save</code> は保存の前に検証を行い、通らなければ SQL を1つも送らずに false を返します。<code>persisted?</code>（保存済みかどうか）も false のままです。<code>save!</code>{' '}
-            は、同じ場合に ActiveRecord::RecordInvalid の例外を投げます。タイトルを入れ直すと検証に通り、INSERT が送られました（図 24-1）
+            <code>save</code> は保存前に検証し、通らなければ SQL を送らずに false を返します。<code>persisted?</code> も false のままです。<code>save!</code>{' '}
+            は同じ場合に ActiveRecord::RecordInvalid を投げます。タイトルを入れ直すと検証に通り、INSERT が送られました（図 24-1）
             <Ref n={5} />。
           </p>
           <Figure n="24-1" title="検証の結果と save" caption="上の実行結果をまとめた図。">
             <ValidateFlowFigure />
           </Figure>
           <p>
-            コントローラーでは save の戻り値で処理を分けます。Rails のジェネレーター（ひな形のファイルを作るコマンド）の scaffold_controller は、コントローラーとビューのひな形を作ります。Article
-            について作ると、create アクションとフォームのテンプレートは次のようになりました
+            コントローラーでは save の戻り値で処理を分けます。scaffold_controller が Article 用に作った create アクションとフォームは次のとおりです
             <Ref n={9} />。
           </p>
           <Code
@@ -494,13 +493,12 @@ b.persisted?             # => true
 `}
           />
           <p>
-            保存できれば記事のページへ移動し（redirect_to）、保存できなければ入力フォーム（new）を、ステータスコード 422 Unprocessable Content で表示し直します。フォームは <code>article.errors</code>{' '}
-            の問題を1件ずつ <code>full_message</code> で並べるので、利用者はどの入力を直せばよいかが分かります。
+            保存できれば記事のページへ移動し、できなければ 422 Unprocessable Content でフォームを再表示します。<code>article.errors</code>{' '}
+            は <code>full_message</code> で並びます。
           </p>
           <p>
-            バッチ処理やテストで save が false を返した理由を調べるときも、同じ <code>errors</code> を見ます。Rails コンソールで同じ値のレコードを作り、<code>valid?</code> と{' '}
-            <code>errors.full_messages</code> を実行すると、どの属性がどの規則に合わなかったかが分かります。<code>errors</code> が空なのに save が false
-            を返す場合は、検証ではなくコールバックが保存を中断しています（「保存の中断」の節）。
+            save が false を返した理由も <code>errors</code> で調べます。<code>valid?</code> と{' '}
+            <code>errors.full_messages</code> で、どの属性がどの規則に合わなかったかが分かります。<code>errors</code> が空なら、コールバックが保存を中断しています（「保存の中断」の節）。
           </p>
         </>
       ),
@@ -565,49 +563,9 @@ a.update!(views_count: 1)
           <Figure n="24-2" title="コールバックが呼ばれた位置" caption="上の実行結果を図にしたもの。">
             <CallbackFlowFigure />
           </Figure>
-          <p>コールバックの名前は before_（前）か after_（後）と、どの処理の前後かを組み合わせたものです。主なものを挙げます。</p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>コールバック</th>
-                  <th>呼ばれる時点</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <code>before_validation</code>・<code>after_validation</code>
-                  </td>
-                  <td>検証の前・後</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>before_save</code>・<code>after_save</code>
-                  </td>
-                  <td>新規作成と更新の両方で、INSERT・UPDATE の前・後</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>before_create</code>・<code>after_create</code>
-                  </td>
-                  <td>新規作成の INSERT の前・後</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>before_update</code>・<code>after_update</code>
-                  </td>
-                  <td>更新の UPDATE の前・後</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>after_commit</code>
-                  </td>
-                  <td>COMMIT の後</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <p>
+            コールバックの名前は before_（前）か after_（後）と、どの処理の前後かを組み合わせたものです。主なものは、<code>before_validation</code>・<code>after_validation</code>（検証の前後）、<code>before_save</code>・<code>after_save</code>（INSERT と UPDATE の前後）、<code>before_create</code>・<code>after_create</code>（INSERT の前後）、<code>before_update</code>・<code>after_update</code>（UPDATE の前後）、<code>after_commit</code>（COMMIT の後）です。
+          </p>
           <p>
             デモの Comment には <code>{'after_create_commit -> { broadcast_append_to article, target: "comments" }'}</code> が書かれています。after_create_commit
             は、新しいコメントの INSERT が COMMIT された後に呼ばれるコールバックです
@@ -654,8 +612,7 @@ _create_record:
 `}
           />
           <p>
-            この一覧は、<ChapterLink n={1} section="find-source" />の方法（<code>super_method</code> を nil になるまで繰り返し呼ぶ）で出したものです。各行は、そのメソッドを定義しているモジュールと、定義のあるファイルと行です。上の行のメソッドが{' '}
-            <code>super</code> を呼ぶと、すぐ下の行のメソッドが実行されます。
+            この一覧は、<ChapterLink n={1} section="find-source" />の方法（<code>super_method</code> を nil になるまで繰り返し呼ぶ）で出したもので、各行は定義しているモジュールとファイル・行です。上の行のメソッドが <code>super</code> を呼ぶと、すぐ下の行が実行されます。
           </p>
           <p>
             次の図は上の一覧の3つのメソッドを左から列に並べたものです。左の列の Suppressor から下へ super をたどり、列の一番下の Persistence から、太い矢印で次の列の一番上へ移ります。
@@ -667,78 +624,16 @@ _create_record:
             <SuperChainFigure />
           </Figure>
           <p>
-            一覧が <code>save</code>・<code>create_or_update</code>・<code>_create_record</code> の3つに分かれているのは、メソッドの名前が途中で変わるためです。<code>save</code> の一番下にある Persistence の{' '}
-            <code>save</code> は <code>create_or_update</code> を呼び、<code>create_or_update</code> の一番下にある Persistence の定義は、新規作成なら <code>_create_record</code>
-            、更新なら <code>_update_record</code> を呼びます。3つのメソッドのどれも、複数のモジュールが同じ名前で定義して <code>super</code>{' '}
-            でつないでいます。各モジュールがこの連鎖の中でしていることは次のとおりです。
+            一覧が <code>save</code>・<code>create_or_update</code>・<code>_create_record</code> の3つに分かれているのは、メソッド名が途中で変わるためです。<code>save</code> の一番下の Persistence は <code>create_or_update</code> を呼び、<code>create_or_update</code> は新規なら <code>_create_record</code>
+            、更新なら <code>_update_record</code> を呼びます。どれも複数のモジュールが同じ名前で定義し、<code>super</code>{' '}
+            でつないでいます。
           </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>モジュール</th>
-                  <th>この連鎖の中でしていること</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Suppressor</td>
-                  <td>
-                    <code>Article.suppress {'{ … }'}</code> のブロックの中で呼ばれたときだけ、保存せずに true を返す。それ以外は何もせずに super を呼ぶ
-                  </td>
-                </tr>
-                <tr>
-                  <td>Transactions</td>
-                  <td>内側をトランザクションの中で実行する</td>
-                </tr>
-                <tr>
-                  <td>Validations</td>
-                  <td>検証し、通らなければ内側を呼ばない</td>
-                </tr>
-                <tr>
-                  <td>Callbacks</td>
-                  <td>before_save や after_create などのコールバックを、内側の前後で実行する</td>
-                </tr>
-                <tr>
-                  <td>Timestamp</td>
-                  <td>
-                    <code>created_at</code>・<code>updated_at</code> に現在の時刻を入れる
-                  </td>
-                </tr>
-                <tr>
-                  <td>Dirty</td>
-                  <td>
-                    保存が終わった後で、属性の変更の記録（<ChapterLink n={11} section="dirty" />）を保存済みの状態に切り替える
-                  </td>
-                </tr>
-                <tr>
-                  <td>Encryption::EncryptableRecord</td>
-                  <td>暗号化を宣言した属性を、INSERT する列に必ず含める</td>
-                </tr>
-                <tr>
-                  <td>Locking::Optimistic</td>
-                  <td>
-                    楽観的ロックの列（<code>lock_version</code>。<ChapterLink n={15} section="optimistic" />）を、INSERT する列に必ず含める
-                  </td>
-                </tr>
-                <tr>
-                  <td>CounterCache</td>
-                  <td>
-                    INSERT の後で、counter_cache を指定した関連の親の件数の列を1増やす（<ChapterLink n={13} section="counter-inverse" />）
-                  </td>
-                </tr>
-                <tr>
-                  <td>Persistence</td>
-                  <td>
-                    <code>save</code> から <code>create_or_update</code> を呼び、新規作成か更新かを判定して、INSERT か UPDATE を送る
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
           <p>
-            この節では、保存の順序を決めている Transactions・Validations・Callbacks・Persistence の4つを読みます。Transactions の <code>save</code>{' '}
-            は、内側をトランザクションの中で呼びます。次の引用では、内側（検証から INSERT まで）がどの行で実行されるかと、その戻り値が偽のときに何が起きるかを確かめます。
+            Transactions は内側をトランザクションで実行し、Validations は検証して通らなければ内側を呼ばず、Callbacks は保存の前後でコールバックを実行します。Persistence が <code>save</code> から <code>create_or_update</code> を呼び、新規か更新かを判定して INSERT か UPDATE を送ります。ほかに Suppressor（suppress 中は保存しない）、Timestamp（日時）、Dirty（変更の記録。<ChapterLink n={11} section="dirty" />）、Encryption（暗号化属性を INSERT に含める）、Locking（<code>lock_version</code>。<ChapterLink n={15} section="optimistic" />）、CounterCache（親の件数。<ChapterLink n={13} section="counter-inverse" />）が入ります。
+          </p>
+          <p>
+            この節では、順序を決める Transactions・Validations・Callbacks・Persistence の4つを読みます。Transactions の <code>save</code>{' '}
+            は内側をトランザクションで呼ぶので、内側（検証から INSERT まで）が実行される行と、戻り値が偽のときの動作を確かめます。
           </p>
           <Code
             lang="ruby"
@@ -769,30 +664,12 @@ _create_record:
     end
 `}
           />
-          <ul>
-            <li>
-              <code>def save(**)</code> は、括弧の中の2つのアスタリスクで、<code>validate: false</code> のようなキーワード引数を名前を付けずに受け取ります。引数を書かない <code>super</code>{' '}
-              は、受け取った引数をそのまま次の <code>save</code>（Validations の定義）に渡します。<code>{'{ super }'}</code> はブロックなので、この行ではまだ実行されません。
-            </li>
-            <li>
-              <code>with_transaction_returning_status</code> の最初の2行（<code>with_connection</code> と <code>with_pool_transaction_isolation_level</code>
-              ）は、データベースへの接続を取り出し、トランザクションの分離レベルを指定する処理です。保存の順序には関係しません（接続と分離レベルは
-              <ChapterLink n={15} />）。
-            </li>
-            <li>
-              <code>connection.transaction do … end</code> が、ブロックの中をトランザクションとして実行します。
-            </li>
-            <li>
-              <code>status = yield</code> の <code>yield</code> が、<code>save</code> から渡されたブロック <code>{'{ super }'}</code>{' '}
-              を実行します。検証、コールバック、INSERT はすべてこの1行の中で実行され、その結果（true か false）が <code>status</code> に入ります。
-            </li>
-            <li>
-              最後の行の <code>status</code> が、このメソッドの戻り値です。<code>save</code> はそれをそのまま返します。
-            </li>
-          </ul>
           <p>
-            内側が false を返すと、<code>raise ActiveRecord::Rollback unless status</code> の行が <code>ActiveRecord::Rollback</code>（トランザクションを取り消すための Rails
-            の例外）を投げ、トランザクションを取り消します。この例外は <code>transaction</code> メソッドの中で受け止められるので、<code>save</code> を呼んだ側には届きません。呼んだ側には、戻り値の false だけが返ります。
+            <code>def save(**)</code> の2つのアスタリスクは、<code>validate: false</code> のようなキーワード引数を名前を付けずに受け取ります。引数を書かない <code>super</code> は受け取った引数をそのまま Validations の <code>save</code> に渡し、<code>{'{ super }'}</code> はブロックなのでまだ実行されません。
+            最初の <code>with_connection</code> と分離レベルの指定は保存の順序に関係しません（<ChapterLink n={15} />）。<code>connection.transaction</code> がブロックをトランザクションで実行し、<code>status = yield</code> が検証・コールバック・INSERT を実行して結果を <code>status</code> に入れ、最後にその <code>status</code> を返します。
+          </p>
+          <p>
+            内側が false を返すと、<code>raise ActiveRecord::Rollback unless status</code> が <code>ActiveRecord::Rollback</code>（トランザクションを取り消す例外）を投げます。この例外は <code>transaction</code> の中で受け止められるので、呼んだ側には届かず、戻り値の false だけが返ります。
           </p>
           <p>
             <code>add_to_transaction</code> は、このレコードを現在のトランザクションに登録する処理です。Rails は COMMIT の後に、ここで登録したレコードの after_commit（
@@ -832,25 +709,10 @@ _create_record:
             <code>_update_record</code> を呼びます
             <Ref n={2} />。引用の中の次の4か所が、save の動作を決めています。
           </p>
-          <ul>
-            <li>
-              <code>perform_validations(options) ? super : false</code> は、<code>perform_validations</code> が真なら <code>super</code>（Persistence の <code>save</code>
-              ）を呼び、偽なら false を返します。<code>perform_validations</code> は <code>valid?</code> を呼ぶメソッドで、<code>save(validate: false)</code>{' '}
-              と呼ばれたときだけ、検証せずに真を返します。
-            </li>
-            <li>
-              Persistence の <code>save</code> の <code>rescue ActiveRecord::RecordInvalid</code> は、<code>create_or_update</code> の中でこの例外が起きたときに false
-              を返します。たとえば、コールバックの中で別のレコードを <code>save!</code> して、そのレコードが検証に通らなかった場合です。
-            </li>
-            <li>
-              <code>new_record?</code> は、まだ INSERT していないレコードで真になります。<code>Article.new</code> で作ったレコードは <code>_create_record</code> に、
-              <code>Article.find</code> などで読み込んだレコードは <code>_update_record</code> に進みます。
-            </li>
-            <li>
-              <code>result != false</code> は、内側の結果を true か false に直す式です。<code>_create_record</code> は id を、<code>_update_record</code>{' '}
-              は更新した行数を返すので、内側が false を返したとき以外は true になります。<code>save</code> が id ではなく true を返すのはこの行のためです。
-            </li>
-          </ul>
+          <p>
+            <code>perform_validations(options) ? super : false</code> は、<code>perform_validations</code> が真なら Persistence の <code>save</code> を呼び、偽なら false を返します。<code>perform_validations</code> は <code>valid?</code> を呼び、<code>save(validate: false)</code> のときだけ検証せずに真を返します。
+            Persistence の <code>save</code> は、<code>create_or_update</code> で RecordInvalid が起きたら false を返します（コールバックの中で別レコードの <code>save!</code> が失敗した場合など）。<code>create_or_update</code> は、まだ INSERT していないレコードで真になる <code>new_record?</code> で <code>_create_record</code> か <code>_update_record</code> を選び、<code>result != false</code> で結果を true か false に直します。<code>_create_record</code> は id、<code>_update_record</code> は更新行数を返すため、false 以外は true になり、<code>save</code> は id ではなく true を返します。
+          </p>
           <p>
             Callbacks モジュールの <code>create_or_update</code>・<code>_create_record</code>・<code>_update_record</code> は、コールバックを実行し、その間で{' '}
             <code>super</code>（連鎖の次にある同じ名前のメソッド）を呼びます。
@@ -875,9 +737,8 @@ _create_record:
           />
           <p>
             <code>_run_save_callbacks</code> は、<ChapterLink n={5} />で見た ActiveSupport::Callbacks が <code>define_model_callbacks :save</code> から生成したメソッドです
-            <Ref n={3} />。<code>{'_run_save_callbacks { super }'}</code> は、before_save のコールバック、ブロック、after_save のコールバックの順に実行します。ブロックの中の{' '}
-            <code>super</code> は Persistence の <code>create_or_update</code> です。そこから呼ばれる <code>_create_record</code> も Callbacks の定義が先に見つかるので、INSERT は
-            before_create と after_create の間で送られます。before のコールバックが保存を中断したときは、<code>_run_save_callbacks</code>{' '}
+            <Ref n={3} />。<code>{'_run_save_callbacks { super }'}</code> は before_save、ブロック、after_save の順に実行し、ブロックの中の <code>super</code> は Persistence の <code>create_or_update</code> です。そこから呼ばれる <code>_create_record</code> も Callbacks の定義が先に見つかるので、INSERT は
+            before_create と after_create の間で送られます。before のコールバックが中断したときは、<code>_run_save_callbacks</code>{' '}
             はブロックを実行せずに false を返します（「保存の中断」の節）。
           </p>
           <p>ここまでをまとめると図 24-3 のようになります。外側の枠から内側へ、呼ばれる順に並べています。内側の処理が終わると、逆の順に外側へ戻ります。</p>
@@ -887,19 +748,16 @@ _create_record:
           <p>この入れ子から、業務のコードで起きる次の動作を説明できます。</p>
           <ul>
             <li>
-              before_save は Validations より内側にあるので、検証の後に呼ばれます。before_save で値を補っても、その値は検証に間に合いません。空のときに既定の値を入れるような処理は
-              before_validation に書きます。
+              before_save は Validations より内側なので検証の後に呼ばれ、値を補っても検証に間に合いません。既定値を入れる処理は before_validation に書きます。検証に通らなければ Validations より内側は呼ばれず、before_save も after_save も実行されません。
             </li>
-            <li>検証に通らなかったときは Validations より内側が呼ばれないので、before_save も after_save も実行されません。</li>
             <li>
-              after_save と after_create は Transactions の内側にあるので、呼ばれた時点ではまだ COMMIT されていません（「after_save と after_commit」の節）。
+              after_save と after_create は Transactions の内側なので、呼ばれた時点ではまだ COMMIT されていません（「after_save と after_commit」の節）。
             </li>
-            <li>検証も Transactions の内側にあるので、検証が送る SELECT は save のトランザクションの中で実行されます（「一意性の検証と競合」の節）。</li>
+            <li>検証も Transactions の内側なので、検証の SELECT は save のトランザクションの中で実行されます（「一意性の検証と競合」の節）。</li>
           </ul>
           <p>
-            コールバックや INSERT の中で例外が起きると、バックトレース（例外が起きた時点で呼び出し中だったメソッドの一覧）には、persistence.rb、callbacks.rb、validations.rb、transactions.rb
-            の <code>save</code> や <code>create_or_update</code> の行が内側から順に並びます。この並びは上の連鎖と同じです。調査では、その前後にあるアプリケーションの行（app/
-            で始まるパス）を探すと、例外を起こしたコールバックと、save を呼んだ場所が分かります。
+            コールバックや INSERT で例外が起きると、バックトレース（例外時の呼び出し中のメソッド一覧）には、persistence.rb、callbacks.rb、validations.rb、transactions.rb
+            の <code>save</code> や <code>create_or_update</code> が内側から順に並びます。前後にあるアプリケーションの行（app/ で始まるパス）を見ると、例外を起こしたコールバックと save を呼んだ場所が分かります。
           </p>
         </>
       ),
@@ -910,8 +768,7 @@ _create_record:
       body: (
         <>
           <p>
-            Article に保存に関わる主なコールバックを登録し、それぞれが呼ばれたときに名前を記録するようにしました。送られた SQL も同じ一覧に記録したので、コールバックと SQL が実行された順に並びます。around
-            のコールバックは、yield を呼ぶ前と後の2回記録しています。新規作成（create!）と更新（update!）の結果は次のとおりです。
+            Article に保存に関わる主なコールバックを登録し、呼ばれた名前と送られた SQL を同じ一覧に記録しました。around は yield の前後の2回記録しています。新規作成（create!）と更新（update!）の結果は次のとおりです。
           </p>
           <Code
             lang="text"
@@ -958,13 +815,11 @@ _create_record:
             </li>
             <li>after_save は COMMIT の前、つまりトランザクションの中で実行され、after_commit は COMMIT の後に実行されます。</li>
             <li>
-              around_save（前）から around_save（後）までの間に、create のコールバックと INSERT が入っています。図 24-3 で、save のコールバックの層が create
-              のコールバックの層を包んでいるのと同じ並びです。
+              around_save（前）から（後）までの間に create のコールバックと INSERT が入り、図 24-3 の層の包み方と同じです。
             </li>
           </ul>
           <p>
-            コールバックに書いた処理が期待した時点で動いているかを調べるときは、開発環境のログ（log/development.log）で、その処理が出したログの行と BEGIN・INSERT・COMMIT
-            の行の前後を見ます。処理の行が COMMIT より前にあれば、その処理はトランザクションの中で実行されています。
+            コールバックが期待した時点で動くかは、log/development.log で処理の行と BEGIN・INSERT・COMMIT の前後を見ます。COMMIT より前ならトランザクションの中です。
           </p>
         </>
       ),
@@ -984,9 +839,8 @@ _create_record:
             検証の中には SQL を実行するものがあります。<code>belongs_to</code> の関連は、既定で相手の存在を検証します。外部キーだけが設定されていると、相手を読み込んで確かめます。
           </p>
           <p>
-            この既定を決めているのは <code>belongs_to_required_by_default</code> という設定です。config/application.rb の <code>load_defaults</code>{' '}
-            は、どのバージョンの Rails の既定の設定を使うかを決める指定で、<code>load_defaults 5.0</code> 以降ではこの設定が true になります。<code>belongs_to :article, optional: true</code>{' '}
-            と書いた関連では、この検証は実行されません。デモの Comment は <code>belongs_to :article</code> を持つので、次の3つのコメントで確かめました。
+            この既定を決めるのが <code>belongs_to_required_by_default</code> で、config/application.rb の <code>load_defaults</code>{' '}
+            （使う Rails の既定設定のバージョン）が 5.0 以降なら true です。<code>optional: true</code> の関連では検証されません。デモの <code>belongs_to :article</code> を持つ Comment で3つを確かめました。
           </p>
           <Code
             lang="text"
@@ -998,8 +852,7 @@ Comment.new(body: "x", article_id: 999999).valid? # => false  ["Article must exi
 `}
           />
           <p>
-            1行目は article_id が nil なので、SELECT を送らずに「Article must exist」になります。2行目は article_id が 1 なので、articles テーブルから id が 1 の行を SELECT
-            し、見つかったので検証に通りました。3行目も同じ形の SELECT を送りますが（上の出力には載せていません）、id が 999999 の行が無いので、1行目と同じエラーになります。
+            1行目は article_id が nil なので、SELECT を送らずに「Article must exist」になります。2行目は id が 1 の行を SELECT して見つかったので通ります。3行目も同じ SELECT を送りますが、id 999999 の行が無いので1行目と同じエラーです。
           </p>
           <p>
             コメントを大量に作る処理では、この確認の SELECT が1件ごとに実行されます。親のレコードを読み込んでから <code>article.comments.build</code> のように関連を通して作れば、読み込み済みの親が使われます。
@@ -1019,63 +872,28 @@ Comment.new(body: "x", article_id: 999999).valid? # => false  ["Article must exi
           <p>
             <code>validates</code> には、空欄と数値の確認のほかにも、よく使う規則が用意されています。<code>validates :属性, 規則</code> の「規則」の部分に、次のように書きます。<Ref n={10} />
           </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>書き方の例</th>
-                  <th>確かめること</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <code>length: &#123; maximum: 120 &#125;</code>
-                  </td>
-                  <td>文字数が120以下であること</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>format: &#123; with: /\A[a-z0-9-]+\z/ &#125;</code>
-                  </td>
-                  <td>値が正規表現（文字の並び方の条件を表す書き方）に合うこと。この例では、英小文字・数字・ハイフンだけでできていること</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>inclusion: &#123; in: %w[public private] &#125;</code>
-                  </td>
-                  <td>値が候補（この例では public か private）のどれかであること</td>
-                </tr>
-                <tr>
-                  <td>
-                    <code>comparison: &#123; greater_than: :starts_at &#125;</code>
-                  </td>
-                  <td>値が別の属性（この例では starts_at）より大きいこと</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
           <p>
-            入力が任意の項目では、値が無いときに検証を省く指定を加えます。<code>allow_nil: true</code> は値が <code>nil</code> のとき、<code>allow_blank: true</code>{' '}
-            は空文字なども含めた空の値のときに、その検証を省きます。<Ref n={10} />
+            <code>length: &#123; maximum: 120 &#125;</code> は文字数が120以下、<code>format: &#123; with: /\A[a-z0-9-]+\z/ &#125;</code> は値が正規表現（文字の並び方の条件を表す書き方）に合うこと（例では英小文字・数字・ハイフンのみ）、<code>inclusion: &#123; in: %w[public private] &#125;</code> は候補（public か private）のどれか、<code>comparison: &#123; greater_than: :starts_at &#125;</code> は別の属性（starts_at）より大きいことを確かめます。
+          </p>
+          <p>
+            任意の項目では、値が無いときに検証を省く指定を加えます。<code>allow_nil: true</code> は <code>nil</code> のとき、<code>allow_blank: true</code>{' '}
+            は空文字などを含む空の値のときに、その検証を省きます。<Ref n={10} />
           </p>
           <p>
             検証を特定の条件や場面に限ることもできます。<Ref n={10} />
           </p>
           <ul>
             <li>
-              公開済みの記事だけ本文を必須にするなら、<code>validates :body, presence: true, if: :published?</code> と書きます。<code>if:</code> に指定したメソッドが真のときだけ検証します。
+              公開済みの記事だけ本文を必須にするなら、<code>validates :body, presence: true, if: :published?</code> と書きます。<code>if:</code> のメソッドが真のときだけ検証します。
             </li>
+            <li><code>on: :create</code> を付けた検証は、新規作成のときだけ実行されます。</li>
             <li>
-              <code>on: :create</code> を付けた検証は、新規作成のときだけ実行されます。
-            </li>
-            <li>
-              <code>on: :publish</code> のように独自の名前（文脈）を付けた検証は、通常の save では実行されません。<code>valid?(:publish)</code> や <code>save(context: :publish)</code>{' '}
-              のように文脈を指定して呼んだときだけ実行されます。
+              <code>on: :publish</code> のように独自の文脈を付けた検証は、通常の save では実行されません。<code>valid?(:publish)</code> や <code>save(context: :publish)</code>{' '}
+              のように文脈を指定したときだけ実行されます。
             </li>
           </ul>
           <p>
-            条件や文脈で限った検証は、その条件に合わない保存では実行されません。また、検証を通らずに保存するメソッドもあります（「検証とコールバックを通らないメソッド」の節）。そのため、どの経路で保存しても守るべき条件は特定の画面や文脈に限らず、DB
+            条件や文脈で限った検証は、条件に合わない保存では実行されません。検証を通らずに保存するメソッドもあるため（「検証とコールバックを通らないメソッド」の節）、どの経路でも守る条件は DB
             の制約（NOT NULL や一意の索引など）も組み合わせます。<Ref n={10} />
           </p>
           <p>
@@ -1104,9 +922,9 @@ end
             になります。上の例では、publish_at と expires_at の両方に値があり、期限が公開日時以前のときだけ、expires_at に問題を記録します。何も記録しなければ、この規則には通ったことになります。
           </p>
           <p>
-            同じ種類の検証を複数のモデルで使うこともあります。たとえば、メールアドレスの形式を Author と別のモデルの両方で確かめる場合です。このときは <code>ActiveModel::EachValidator</code>{' '}
-            を継承したクラスを作り、<code>validate_each(record, attribute, value)</code> に規則を書けます。1つのモデルでしか使わない規則なら、<code>validate</code>{' '}
-            のメソッドに書くほうが、どこで使われるかを把握しやすくなります。<Ref n={10} />
+            同じ検証を複数のモデルで使うときは、<code>ActiveModel::EachValidator</code>{' '}
+            を継承し、<code>validate_each(record, attribute, value)</code> に規則を書きます。1つのモデルでしか使わないなら、<code>validate</code>{' '}
+            のメソッドに書くほうが使われる場所を把握しやすいです。<Ref n={10} />
           </p>
           <Code
             lang="ruby"
@@ -1153,8 +971,8 @@ Author.new(name: "x", email: "author1@example.com").valid?   # => false ["Email 
             この SELECT と INSERT の間には時間の差があるので、同時に同じ値を保存すると、両方が確認に通ることがあります。
           </p>
           <p>
-            デモでは、2つの要求を同時に処理する状況を2つのスレッドで再現しました。スレッドは、1つのプログラムの中で並行して進む処理の流れです（<ChapterLink n={23} section="thread" />
-            ）。2つのスレッドから同じメールアドレスで <code>Author.create!</code> を実行し、両方の SELECT が相手の INSERT より前に実行されるように、検証の後に 0.3 秒待つコールバックを入れました。
+            デモでは、2つの要求を同時に処理する状況を2つのスレッド（1つのプログラム内で並行して進む処理の流れ。<ChapterLink n={23} section="thread" />
+            ）で再現しました。同じメールアドレスで <code>Author.create!</code> を実行し、両方の SELECT が相手の INSERT より前になるよう、検証の後に 0.3 秒待つコールバックを入れました。
           </p>
           <Code
             lang="text"
@@ -1175,9 +993,9 @@ Author.new(name: "x", email: "author1@example.com").valid?   # => false ["Email 
             <RaceFigure />
           </Figure>
           <p>
-            1行目の「結果」は、2つのスレッドの <code>create!</code> の結果です。片方は成功し、もう片方は例外になりました。その下は各スレッドが送った SQL です。T1 も T2 も、BEGIN の次に検証の
-            SELECT を送っています。save は最初にトランザクションを始め、その中で検証するので（図 24-3）、この SELECT がそのトランザクションの最初の SQL になるからです。どちらの SELECT も、相手の INSERT
-            より前に実行されたので0件でした（図 24-5）。
+            1行目の「結果」は2つのスレッドの <code>create!</code> の結果で、片方は成功し、もう片方は例外になりました。その下は各スレッドが送った SQL です。T1 も T2 も BEGIN の次に検証の{' '}
+            SELECT を送っています。save は最初にトランザクションを始めてその中で検証するため（図 24-3）、この SELECT が最初の SQL になります。どちらも相手の INSERT
+            より前だったので0件でした（図 24-5）。
           </p>
           <p>
             両方のスレッドが検証に通り、2件目の INSERT は authors テーブルの一意の索引（<code>index_authors_on_email</code>）で止められました。Rails ガイドも、uniqueness
@@ -1204,9 +1022,8 @@ Author.new(name: "x", email: "author1@example.com").valid?   # => false ["Email 
 `}
           />
           <p>
-            <code>save</code> は検証の失敗では false を返しますが、一意の索引の違反は検証を通った後の INSERT で起きるので、false ではなく例外になります。<code>errors.add(:email, :taken)</code>{' '}
-            は、uniqueness の検証が失敗したときと同じ「has already been taken」の問題を email に記録します。uniqueness
-            の検証を書いたモデルで、本番のログに ActiveRecord::RecordNotUnique が出ているときは、まずこの競合を疑います。
+            <code>save</code> は検証の失敗では false を返しますが、一意の索引の違反は INSERT で起きるので、false ではなく例外になります。<code>errors.add(:email, :taken)</code>{' '}
+            は、uniqueness の検証が失敗したときと同じ「has already been taken」を email に記録します。本番のログに ActiveRecord::RecordNotUnique が出たら、まずこの競合を疑います。
           </p>
         </>
       ),
@@ -1217,8 +1034,8 @@ Author.new(name: "x", email: "author1@example.com").valid?   # => false ["Email 
       body: (
         <>
           <p>
-            before で始まるコールバックの中で <code>throw :abort</code> を実行すると、保存が中断されます（<ChapterLink n={5} />）。デモでは、<code>halt</code>{' '}
-            属性が真なら中断する before_save を、記録用の around_save より後に登録しました。中断するコールバックは、たとえば次のように書きます。
+            before で始まるコールバックで <code>throw :abort</code> を実行すると保存が中断されます（<ChapterLink n={5} />）。デモでは <code>halt</code>{' '}
+            属性が真なら中断する before_save を、記録用の around_save より後に登録しました。中断するコールバックは次のように書きます。
           </p>
           <Code
             lang="ruby"
@@ -1252,11 +1069,11 @@ c.save!   # => ActiveRecord::RecordNotSaved: Failed to save the record
           />
           <p>
             create のコールバックと INSERT は実行されず、SQL は1つも送られませんでした。<code>save</code> は false を返し、<code>save!</code> は{' '}
-            <code>ActiveRecord::RecordNotSaved</code> を投げます。検証の失敗で <code>save!</code> が投げるのは <code>ActiveRecord::RecordInvalid</code> なので、例外のクラスで原因を区別できます。around_save
-            の後半が実行されているのは、<ChapterLink n={5} />で見た「around は、それより後に登録したコールバックと本体を包む」規則のとおりです。
+            <code>ActiveRecord::RecordNotSaved</code> を投げます。検証の失敗では <code>RecordInvalid</code> なので、例外のクラスで原因を区別できます。around_save
+            の後半が実行されるのは、<ChapterLink n={5} />の「around は、それより後に登録したコールバックと本体を包む」規則のとおりです。
           </p>
           <p>
-            次の図は上の出力を実行された順に上から並べ、around_save が包む範囲を外側の枠で示したものです。中断した before_save は内側の枠（yield の中）にあり、throw :abort の後、処理は太い矢印のとおり around_save（後）に戻ります。
+            次の図は上の出力を実行順に並べ、around_save が包む範囲を外側の枠で示しています。中断した before_save は yield の中にあり、throw :abort の後は around_save（後）に戻ります。
           </p>
           <Figure
             title="throw :abort で中断した save"
@@ -1283,50 +1100,13 @@ c.save!   # => ActiveRecord::RecordNotSaved: Failed to save the record
             <code>throw :abort</code> は <code>errors</code> に何も記録しません。そのため、中断された save は false を返しますが、<code>errors.full_messages</code>{' '}
             は空の配列です。save が false を返したときは、次の順に確かめます。
           </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>errors の状態</th>
-                  <th>false になった理由</th>
-                  <th>次に確かめること</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <code>errors.full_messages</code> に文がある
-                  </td>
-                  <td>検証に通らなかった</td>
-                  <td>文が示す属性の値と、その属性の validates の規則</td>
-                </tr>
-                <tr>
-                  <td rowSpan={2}>
-                    <code>errors</code> が空
-                  </td>
-                  <td>
-                    before のコールバックが <code>throw :abort</code> を実行した
-                  </td>
-                  <td>
-                    モデルと、モデルが include しているモジュールの中の <code>throw :abort</code>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    コールバックの中で、別のレコードの <code>save!</code> や <code>create!</code> が RecordInvalid を投げた（「save が通るモジュール」の節で読んだ Persistence の{' '}
-                    <code>save</code> の rescue）
-                  </td>
-                  <td>
-                    同じ値で <code>save!</code> を呼び、例外のメッセージとバックトレースを見る
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
           <p>
-            <code>errors</code> が空のときは、<code>save</code> を <code>save!</code> に変えて実行すると、例外のクラスで2つの理由を区別できます。before_save・before_create・before_update
-            での中断なら RecordNotSaved、別のレコードの検証の失敗なら、そのレコードの RecordInvalid です。どのコールバックが登録されているかは、Rails コンソールで次の式を実行すると分かります。before_save
-            に登録したメソッドの名前（ブロックで登録したものは Proc）を、登録した順に並べた配列が返ります。Rails や gem が登録したコールバックが含まれることもあります。
+            <code>errors.full_messages</code> に文があれば検証の失敗で、属性の値と <code>validates</code> の規則を確かめます。空なら、before のコールバックの <code>throw :abort</code> か、コールバック内で別レコードの <code>save!</code> や <code>create!</code> が RecordInvalid を投げた場合です。前者はモデルと include したモジュールの <code>throw :abort</code>、後者は <code>save!</code> の例外メッセージとバックトレースを確かめます。
+          </p>
+          <p>
+            <code>errors</code> が空なら <code>save!</code> に変えると、例外のクラスで理由を区別できます。before_save・before_create・before_update
+            での中断なら RecordNotSaved、別レコードの検証の失敗なら RecordInvalid です。登録済みのコールバックは、Rails コンソールで次の式を実行すると分かります。before_save
+            のメソッド名（ブロックは Proc）を登録順に並べた配列が返り、Rails や gem の登録も含まれることがあります。
           </p>
           <Code
             lang="ruby"
@@ -1340,8 +1120,8 @@ Article._save_callbacks.select { |cb| cb.kind == :before }.map(&:filter)
             <code>_create_callbacks</code>、検証のコールバックなら <code>_validation_callbacks</code> を使います。
           </p>
           <p>
-            中断した理由を呼び出し側に伝えたいときは、<code>throw :abort</code> の前に <code>errors.add</code> で理由を記録します。<code>errors.add</code>{' '}
-            だけでは保存は止まりません。before_save が呼ばれる時点では検証がすでに終わっていて、その後に <code>errors</code> を調べる処理が無いためです。
+            中断した理由を呼び出し側に伝えるには、<code>throw :abort</code> の前に <code>errors.add</code> で理由を記録します。<code>errors.add</code>{' '}
+            だけでは保存は止まりません。before_save の時点では検証が終わっていて、その後に <code>errors</code> を調べる処理が無いためです。
           </p>
           <Code
             lang="ruby"
@@ -1465,8 +1245,8 @@ end
             <OuterTxFigure />
           </Figure>
           <p>
-            <code>after_save</code> は UPDATE の直後、「ブロックの最後」より前にあります。ここで更新通知を送ると、ブロックの残りで例外が起きてタイトルが元に戻っても、通知は相手に届いてしまいます。
-            <code>after_commit</code> はログの <code>SQL COMMIT</code> の後にあります。こちらから通知を送れば、記事の変更が取り消された場合には通知の処理も呼ばれません。<Ref n={4} />
+            <code>after_save</code> は UPDATE の直後で「ブロックの最後」より前にあり、ここで更新通知を送ると、ブロックの残りで例外が起きてタイトルが戻っても通知は届いてしまいます。
+            <code>after_commit</code> は <code>SQL COMMIT</code> の後なので、変更が取り消された場合は通知も呼ばれません。<Ref n={4} />
             ジョブで更新後の記事を読む場合の例は<ChapterLink n={18} section="transaction" />にあります。
           </p>
           <Callout kind="v72">
@@ -1501,14 +1281,11 @@ end
       title: 'まとめ',
       body: (
         <ul>
-          <li>validates で書いた規則は valid? と save で確かめられ、問題は errors に記録されます。検証に通らなければ save は SQL を送らずに false を返し、save! は RecordInvalid を投げます。</li>
-          <li>コールバックは保存の決まった時点で呼ばれるメソッドです。before_validation は検証の前、after_create は INSERT の後、after_commit は COMMIT の後に呼ばれます。</li>
+          <li>validates の規則は valid? と save で確かめられ、問題は errors に記録されます。通らなければ save は SQL を送らずに false を返し、save! は RecordInvalid を投げます。belongs_to の存在確認と uniqueness は SELECT を実行し、uniqueness だけでは同時の保存で重複が起きるので一意の索引が必要です。</li>
+          <li>コールバックは保存の決まった時点で呼ばれるメソッドで、before_validation は検証の前、after_create は INSERT の後、after_save は COMMIT の前、after_commit は COMMIT の後に呼ばれます。</li>
           <li>save は Transactions → Validations → Callbacks → Persistence の順の入れ子で、検証とコールバックはトランザクションの中で実行されます。BEGIN は最初の SQL の直前に送られます。</li>
-          <li>コールバックは、検証、save、create（update）の順に内側へ入り、after_save は COMMIT の前、after_commit は COMMIT の後に実行されます。</li>
-          <li>belongs_to の存在確認と uniqueness の検証は SELECT を実行します。uniqueness だけでは同時の保存で重複が起きるので、一意の索引が必要です。</li>
           <li>before のコールバックの throw :abort で保存は中断され、save は false、save! は RecordNotSaved になります。</li>
-          <li>新規作成の INSERT にはすべての列が入り、UPDATE には変更した列だけが入ります。</li>
-          <li>update_column・update_all・insert_all などは検証とコールバックを通りません。update_all は lock_version を自動で増やします。</li>
+          <li>新規作成の INSERT にはすべての列が入り、UPDATE には変更した列だけが入ります。update_column・update_all・insert_all などは検証とコールバックを通らず、update_all は lock_version を自動で増やします。</li>
           <li>外部に影響する処理は after_commit に書きます。</li>
         </ul>
       ),

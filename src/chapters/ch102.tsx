@@ -246,10 +246,10 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            著者の alice がブログの管理画面で下書きを開く場面を考えます。まず、サーバーは相手が誰かを確認します。ログイン画面ではパスワードを照合します。後の要求では、ログイン時に発行した Cookie などを使います。このように利用者を確かめる処理が<Term en="authentication">認証</Term>です。
+            著者の alice がブログの管理画面で下書きを開く場面を考えます。まずサーバーは相手が誰かを確認します。ログイン画面ではパスワードを照合し、後の要求ではログイン時に発行した Cookie などを使います。このように利用者を確かめる処理が<Term en="authentication">認証</Term>です。
           </p>
           <p>
-            次に、サーバーはその人が要求した操作をしてよいかを調べます。たとえば記事の持ち主だけが下書きを読める決まりなら、alice 自身の下書きは表示し、bob の下書きは表示しません。対象と操作に応じて許可を判断する処理が<Term en="authorization">認可</Term>です。
+            次に、その人が要求した操作をしてよいかを調べます。記事の持ち主だけが下書きを読めるなら、alice の下書きは表示し、bob の下書きは表示しません。対象と操作に応じて許可を判断する処理が<Term en="authorization">認可</Term>です。
           </p>
           <Figure n={figureNumber(102, 1)} title="下書きを表示する前の二つの判断" caption="認証の結果が同じ利用者でも、どの記事を要求したかによって認可の結果は変わります。">
             <div className="table-wrap">
@@ -282,17 +282,17 @@ const chapter: Chapter = {
             </div>
           </Figure>
           <p>
-            この章では、Rails 8.1.4.1 で作った練習用のアプリ（<code>rails new blog --minimal -d mysql</code>）に認証ジェネレーターを実行し、著者の alice と bob、管理者の admin、alice の下書き（id 1）と公開記事（id 2）、bob の下書き（id 3）を用意しました。アプリを Docker のコンテナで起動し、curl で要求を送って結果を確かめます。
+            この章では、Rails 8.1.4.1 の練習用アプリ（<code>rails new blog --minimal -d mysql</code>）に認証ジェネレーターを実行し、alice・bob・admin、alice の下書き（id 1）と公開記事（id 2）、bob の下書き（id 3）を用意しました。Docker で起動し、curl で要求を送って確かめます。
           </p>
           <Figure n={figureNumber(102, 2)} title="認証と認可を通る要求の流れ" caption="この章のアプリでの実測の結果を書き込んでいます。認証の処理は ApplicationController に取り込んだ Authentication モジュールが、認可の処理は各コントローラーとポリシーが受け持ちます。">
             <AuthFlowFigure />
           </Figure>
           <p>
-            応答のステータスは判定の結果に合わせて選びます。ブラウザーの画面では、ログインしていない利用者をログイン画面へ 302 で移動させます。API では有効な認証情報がないときに 401 と、認証方式を示す <code>WWW-Authenticate</code> ヘッダーを返します
-            <Ref n={5} />。認証できても操作を許可しないときは 403 が候補です。他人の下書きのように、対象の存在自体を知らせたくないときは 404 を返す設計にできます。
+            応答のステータスは判定に合わせます。画面では未ログインの利用者をログイン画面へ 302 で移動します。API では有効な認証情報がないときに 401 と <code>WWW-Authenticate</code> ヘッダーを返します
+            <Ref n={5} />。認証できても操作を許可しないときは 403、他人の下書きのように存在自体を知らせたくないときは 404 にできます。
           </p>
           <p>
-            画面のボタンを表示するかどうかは補助的な制御です。ボタンがなくても、利用者は URL を直接打ったり curl で要求を送ったりできます。サーバーは受け取った要求ごとに、認証と認可を独立に行います。脆弱性として何が起きるかの全体像は <ChapterLink n={21} section="authentication" />と <ChapterLink n={21} section="object-authorization" />で扱います。この章はそれを実装して動かす手順に絞ります。
+            画面のボタン表示は補助的な制御で、なくても URL を直接叩けます。サーバーは要求ごとに認証と認可を独立に行います。脆弱性の全体像は <ChapterLink n={21} section="authentication" />と <ChapterLink n={21} section="object-authorization" />で扱い、この章は実装して動かす手順に絞ります。
           </p>
         </>
       ),
@@ -303,8 +303,8 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            ログインするときに必要なのは、入力されたパスワードが登録時のものと一致するかを確かめることです。そこで登録時は、パスワードを計算にかけて得たハッシュ値を保存します。ログイン時には入力された値からも同じ手順で計算し、保存した値と照合します。Rails の <code>has_secure_password</code> はこの計算に bcrypt を使い、照合に必要な情報を <code>password_digest</code> 列に保存します
-            <Ref n={3} />。bcrypt は、計算に時間がかかるように繰り返しの回数（コスト）を決められるハッシュ関数で、利用者ごとに異なるランダムな値（ソルト）を混ぜます。
+            ログインでは、入力されたパスワードが登録時と一致するかを確かめます。登録時はパスワードを計算にかけたハッシュ値を保存し、ログイン時は入力から同じ手順で計算して照合します。Rails の <code>has_secure_password</code> は bcrypt を使い、照合に必要な情報を <code>password_digest</code> 列に保存します
+            <Ref n={3} />。bcrypt は計算に時間がかかるようコストを決められ、利用者ごとに異なるソルトを混ぜます。
           </p>
           <Code
             lang="ruby"
@@ -322,7 +322,7 @@ alice.authenticate("correct horse battery")  # => alice
             <DigestFigure />
           </Figure>
           <p>
-            コストを1増やすと計算時間が約2倍になります。1回の照合に時間をかけると、保存したデータが漏れたときにも、大量の候補を試す費用が高くなります。この環境での <code>User.authenticate_by</code> は1回約 0.28〜0.32 秒でした。Rails はテスト環境では <code>ActiveModel::SecurePassword.min_cost</code> を真にし、最小のコストで計算します。
+            コストを1増やすと計算時間は約2倍になり、データが漏れたときの総当たり費用も上がります。この環境の <code>User.authenticate_by</code> は1回約 0.28〜0.32 秒でした。テスト環境では <code>ActiveModel::SecurePassword.min_cost</code> が真になり、最小コストで計算します。
           </p>
           <h3>登録されていないメールアドレスでも同じ時間をかける</h3>
           <Code
@@ -335,16 +335,16 @@ alice.authenticate("correct horse battery")  # => alice
 `}
           />
           <p>
-            <code>authenticate_by</code> はメールアドレスに一致する利用者がいない場合も、渡されたパスワードで新しいインスタンスを作り、bcrypt の計算を1回行ってから nil を返します（<code>secure_password.rb</code> の 41〜58 行目）
-            <Ref n={4} />。登録されていないアドレスだけ応答が速いと、時間を測ってアドレスが登録済みかを推測できるからです。実測でも3つの時間は同程度でした。<code>User.find_by(email_address:)&amp;.authenticate(password)</code> と書くと、未登録のときに bcrypt の計算を飛ばすので、この対策が失われます。
+            <code>authenticate_by</code> は一致する利用者がいなくても、渡されたパスワードで bcrypt を1回計算してから nil を返します（<code>secure_password.rb</code> の 41〜58 行目）
+            <Ref n={4} />。未登録だけ応答が速いと、時間から登録済みかを推測できるためです。実測でも3つの時間は同程度でした。<code>find_by(...)&amp;.authenticate</code> では未登録時に計算を飛ばすので、この対策が失われます。
           </p>
           <h3>72 バイトの上限</h3>
           <p>
-            bcrypt は 72 バイトを超える部分を無視します。そのため <code>has_secure_password</code> は、72 バイトを超えるパスワードを検証のエラーにします（<code>MAX_PASSWORD_LENGTH_ALLOWED = 72</code>）
-            <Ref n={3} />。上限は文字数ではなくバイト数です。「あ」は UTF-8 で 3 バイトなので、24 文字（72 バイト）は通り、25 文字（75 バイト）では <code>Password is too long</code> になりました。日本語を含むパスワードを受け付ける画面では、入力欄で制限する文字数と、この上限のバイト数を取り違えないようにします。
+            bcrypt は 72 バイトを超える部分を無視するため、<code>has_secure_password</code> は超えるパスワードを検証エラーにします（<code>MAX_PASSWORD_LENGTH_ALLOWED = 72</code>）
+            <Ref n={3} />。上限は文字数ではなくバイト数です。「あ」は UTF-8 で 3 バイトなので、24 文字（72 バイト）は通り、25 文字（75 バイト）では <code>Password is too long</code> になりました。入力欄の文字数制限とこのバイト数を取り違えないようにします。
           </p>
           <p>
-            ログインの入力値、保存したハッシュ値、リセット用のトークンは、ログや通常の JSON の応答に出しません。実際にこのアプリのログでは、ログインの要求のパラメーターが <code>{'{"email_address" => "[FILTERED]", "password" => "[FILTERED]"}'}</code> と伏せられていました。新しいアプリの <code>config/initializers/filter_parameter_logging.rb</code> が、名前に password や email を含むパラメーターを伏せる設定を持つからです。
+            ログインの入力値、保存したハッシュ値、リセット用トークンはログや JSON に出しません。このアプリのログでは <code>{'{"email_address" => "[FILTERED]", "password" => "[FILTERED]"}'}</code> と伏せられていました。<code>config/initializers/filter_parameter_logging.rb</code> が名前に password や email を含むパラメーターを伏せるからです。
           </p>
         </>
       ),
@@ -355,9 +355,9 @@ alice.authenticate("correct horse battery")  # => alice
       body: (
         <>
           <p>
-            ログイン画面を作るには、入力を受け取るコントローラーに加え、利用者とログインの記録を保存する表が必要です。Rails 8.0 から使える <code>bin/rails generate authentication</code> は、そうした基本部分をアプリ内のファイルとして作ります。生成されたコードを読んで必要な処理を加えられます
+            ログイン画面には、入力を受け取るコントローラーと、利用者・ログイン記録の表が必要です。Rails 8.0 からの <code>bin/rails generate authentication</code> が基本部分をアプリ内のファイルとして作り、生成コードを読んで加筆できます
             <Ref n={1} />
-            <Ref n={13} />。練習用のアプリで実行した出力は次のとおりです。
+            <Ref n={13} />。実行出力は次のとおりです。
           </p>
           <Code
             lang="text"
@@ -428,8 +428,8 @@ end
 `}
           />
           <p>
-            <code>Current</code> は <code>ActiveSupport::CurrentAttributes</code> を継承したクラスで、属性の値は要求ごとに分かれ、要求の処理が終わるとリセットされます
-            <Ref n={8} />。Puma の複数のスレッドが同時に別の利用者の要求を処理しても、<code>Current.user</code> が混ざりません（クラスの属性に入れた値が混ざる例は <ChapterLink n={23} section="thread-safety" />）。
+            <code>Current</code> は <code>ActiveSupport::CurrentAttributes</code> を継承し、属性は要求ごとに分かれて終了時にリセットされます
+            <Ref n={8} />。Puma の複数スレッドが別利用者の要求を処理しても <code>Current.user</code> は混ざりません（クラス属性が混ざる例は <ChapterLink n={23} section="thread-safety" />）。
           </p>
           <Code
             lang="ruby"
@@ -471,7 +471,7 @@ end
 `}
           />
           <p>
-            5 行目の <code>before_action</code> で、すべてのアクションがログインを要求します。ログインなしで開ける画面にするには、コントローラーで <code>allow_unauthenticated_access</code> を宣言します。生成された <code>SessionsController</code> は <code>new</code> と <code>create</code> に、<code>PasswordsController</code> は全体にこれを宣言しています。ログインを要求しない画面を足し忘れる誤りより、ログインを要求し忘れる誤りのほうが被害が大きいので、既定を「要求する」側に倒した作りです。
+            5 行目の <code>before_action</code> で全アクションがログインを要求します。ログイン不要の画面では <code>allow_unauthenticated_access</code> を宣言し、生成された <code>SessionsController</code> は <code>new</code> と <code>create</code> に、<code>PasswordsController</code> は全体に宣言しています。要求し忘れる誤りの被害が大きいため、既定を「要求する」側に倒しています。
           </p>
         </>
       ),
@@ -482,7 +482,7 @@ end
       body: (
         <>
           <p>
-            ログイン後に記事を開いたとき、サーバーは再びパスワードの入力を求めずに、ログイン中の利用者を確かめます。生成コードではログインに成功すると <code>sessions</code> 表に1行を作り、その行の ID を署名付き Cookie でブラウザーに渡します。後の要求では、ブラウザーが送った Cookie の署名を確かめ、対応する行から利用者を調べます。次の出力では、ログインの前後とログアウト後で、下書きへの要求の結果がどう変わったかを見ます。
+            ログイン後に記事を開いても、サーバーはパスワードを再入力させずに利用者を確かめます。生成コードはログイン成功時に <code>sessions</code> 表へ1行作り、その ID を署名付き Cookie でブラウザーに渡します。後の要求では Cookie の署名を確かめ、対応する行から利用者を調べます。次の出力はログイン前後とログアウト後の下書き要求の結果です。
           </p>
           <Code
             lang="text"
@@ -507,13 +507,13 @@ DELETE /session 303 http://localhost:3000/session/new
             <LoginSequenceFigure />
           </Figure>
           <p>
-            ログイン前に <code>/drafts/1</code> を開くと、<code>request_authentication</code> が開こうとした URL をセッションに記録してから、ログイン画面へ移動させました。ログインに成功すると、記録した <code>/drafts/1</code> へ戻されています。そのときの sessions 表には <code>[2, 2, "127.0.0.1", "curl/8.14.1"]</code>（id・user_id・ip_address・user_agent）の行ができました。利用者の画面に「ログイン中の端末」を並べ、端末ごとにログアウトさせる機能は、この表を使って作れます。
+            ログイン前に <code>/drafts/1</code> を開くと、<code>request_authentication</code> が URL をセッションに記録してログイン画面へ移動し、成功後に <code>/drafts/1</code> へ戻しました。sessions 表には <code>[2, 2, "127.0.0.1", "curl/8.14.1"]</code>（id・user_id・ip_address・user_agent）の行ができました。この表で「ログイン中の端末」を並べ、端末ごとにログアウトさせられます。
           </p>
           <p>
-            <code>session_id</code> の Cookie の値は <code>--</code> の前後に分かれます。前半を Base64 として読むと <code>{'{"_rails":{"message":"Mg==","exp":"2046-11-27T12:31:17.531Z","pur":"cookie.session_id"}}'}</code> で、<code>Mg==</code> は Session の id の "2" です。この値は暗号化されておらず、誰でも読めます。後半は <code>secret_key_base</code> から作った署名で、値を書き換えると署名が合わなくなり、<code>cookies.signed[:session_id]</code> は nil を返します。<code>permanent</code> を付けたので、有効期限は20年後です。
+            <code>session_id</code> の Cookie は <code>--</code> の前後で、前半を Base64 で読むと <code>{'{"_rails":{"message":"Mg==","exp":"2046-11-27T12:31:17.531Z","pur":"cookie.session_id"}}'}</code> で、<code>Mg==</code> は Session の id "2" です。値は暗号化されておらず誰でも読めますが、後半は <code>secret_key_base</code> による署名で、書き換えると <code>cookies.signed[:session_id]</code> は nil になります。<code>permanent</code> により有効期限は20年後です。
           </p>
           <p>
-            ログアウトでは <code>terminate_session</code> が <code>sessions</code> の行を削除します。古い Cookie に正しい署名があっても、その ID に対応する行がなく、利用者を確認できなくなります。このデモでは、ログイン画面へ移動しました。
+            ログアウトでは <code>terminate_session</code> が sessions の行を削除するため、古い Cookie の署名が正しくても対応する行がなく、利用者を確認できません。このデモではログイン画面へ移動しました。
           </p>
           <p>
             アプリの要件に合わせて、長く使われていないセッションを削除するジョブや、重要な操作の前にパスワードをもう一度照合する仕組みを加えられます。
@@ -525,7 +525,7 @@ DELETE /session 303 http://localhost:3000/session/new
             <Stepper steps={authSteps} />
           </Figure>
           <p>
-            Rails の <code>session</code>（CookieStore）に利用者の id を入れる方式とは、失効のさせ方が違います。両者の比較、セッション固定攻撃への対策は <ChapterLink n={21} section="session-protection" />で扱います。Cookie をブラウザーが自動で送る画面では、変更要求の送信元を検証する <ChapterLink n={21} section="csrf">CSRF 対策</ChapterLink>も必要です。実際、curl で記事を更新する要求に、ログインのフォームに埋め込まれたトークンを付けて送ったところ、<code>ActionController::InvalidAuthenticityToken</code> で 422 になりました。新しいアプリはフォームごとに別のトークンを使う設定なので、ログインの POST 用のトークンは記事の PATCH には使えません。画面の <code>csrf-token</code> のメタタグの値を付けると通りました。
+            Rails の <code>session</code>（CookieStore）に利用者 id を入れる方式とは失効のさせ方が違い、比較とセッション固定攻撃の対策は <ChapterLink n={21} section="session-protection" />で扱います。Cookie を自動送信する画面では <ChapterLink n={21} section="csrf">CSRF 対策</ChapterLink>も必要です。curl で記事更新にログインのフォームのトークンを付けても <code>ActionController::InvalidAuthenticityToken</code> で 422 になり、新しいアプリはフォームごとに別トークンを使うため、<code>csrf-token</code> メタタグの値なら通りました。
           </p>
         </>
       ),
@@ -536,7 +536,7 @@ DELETE /session 303 http://localhost:3000/session/new
       body: (
         <>
           <p>
-            生成された <code>SessionsController</code> は、決められた時間に受け付けるログインの要求数を <code>rate_limit</code> で制限します。誤ったパスワードの入力を際限なく試せると、サーバーはすべて照合することになります。回数に上限を設け、その間は超過した要求の照合を行わないようにします。
+            生成された <code>SessionsController</code> は <code>rate_limit</code> でログイン要求数を制限します。誤ったパスワードを際限なく試せるとすべて照合することになるため、上限を設けて超過分は照合しません。
           </p>
           <Code lang="ruby" title="app/controllers/sessions_controller.rb（3 行目）" code={`rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_session_path, alert: "Try again later." }`} />
           <p>
@@ -556,15 +556,15 @@ Try again later.
 `}
           />
           <p>
-            11 回目から「Try again later.」に変わり、制限の間は正しいパスワードでもログインできませんでした。<code>rate_limit</code> は既定で <code>request.remote_ip</code> ごとに数えます。<code>rate_limiting</code> の処理はキャッシュのストアの <code>increment</code> で「rate-limit:コントローラー名:接続元」のキーを1増やし、<code>within</code> の期間で期限を切ります（<code>rate_limiting.rb</code> の 72〜90 行目）
+            11 回目から「Try again later.」に変わり、制限中は正しいパスワードでもログインできませんでした。<code>rate_limit</code> は既定で <code>request.remote_ip</code> ごとに数え、キャッシュストアの <code>increment</code> で「rate-limit:コントローラー名:接続元」を1増やし、<code>within</code> の期間で期限を切ります（<code>rate_limiting.rb</code> の 72〜90 行目）
             <Ref n={6} />。
           </p>
           <p>
-            ログイン要求の件数はキャッシュストアという保存先に記録します。このアプリの開発環境で使う <code>:memory_store</code> は、Rails を動かすプロセスごとに件数を保存します。Puma のワーカーが複数ある場合は、どのワーカーが受け取ったかで件数が分かれます。本番で全ワーカーが同じ上限を使うには、Solid Cache や Redis など、件数を共有できる保存先を選びます。<code>rate_limit</code> の <code>store:</code> で制限専用の保存先も渡せます
+            件数はキャッシュストアに記録します。開発環境の <code>:memory_store</code> はプロセスごとなので、Puma のワーカーが複数あると件数が分かれます。本番で全ワーカーが同じ上限を使うには Solid Cache や Redis など共有できる保存先を選び、<code>rate_limit</code> の <code>store:</code> で制限専用の保存先も渡せます
             <Ref n={6} />。
           </p>
           <p>
-            接続元の IP アドレスで数える方式には限界もあります。同じ会社の利用者が1つの IP アドレスから接続していると、誰かの誤入力が続いたときに、同じ IP アドレスから接続している利用者がログインできなくなります。逆に、多くの IP アドレスから少しずつ試す攻撃は止められません。アカウントごとの失敗回数も数える、多要素認証を使うといった対策は、要件と運用の手間を比べて決めます（<ChapterLink n={21} section="mfa-and-federation" />）。Nginx の前段で IP アドレスごとの要求数を制限する方法もあります。
+            IP アドレスで数える方式には限界があります。同じ会社の利用者が1つの IP を共有していると、誰かの誤入力で全員がログインできなくなり、多くの IP から少しずつ試す攻撃は止められません。アカウントごとの失敗回数や多要素認証は要件と運用の手間で決めます（<ChapterLink n={21} section="mfa-and-federation" />）。Nginx の前段で IP ごとに制限する方法もあります。
           </p>
         </>
       ),
@@ -575,11 +575,11 @@ Try again later.
       body: (
         <>
           <p>
-            別のサービスやスマートフォンのアプリが Rails の API を呼ぶときは、Cookie の代わりに <code>Authorization</code> ヘッダーで<Term en="bearer token">Bearer トークン</Term>を送る方式がよく使われます。Bearer は「持参人」の意味で、その値を持っている人なら誰でも使えます
-            <Ref n={5} />。値は HTTPS で送り、URL のクエリやログに記録しないようにします。
+            別のサービスやスマートフォンアプリが API を呼ぶときは、Cookie の代わりに <code>Authorization</code> ヘッダーで<Term en="bearer token">Bearer トークン</Term>を送る方式がよく使われます。Bearer は「持参人」で、値を持っている人なら誰でも使えます
+            <Ref n={5} />。HTTPS で送り、URL のクエリやログに記録しません。
           </p>
           <p>
-            このアプリは、十分に長いランダムなトークンを発行し、利用者に一度だけ渡します。<code>api_tokens</code> 表に保存するのは、SHA-256 で計算したダイジェスト（照合用の値）です。ランダムな値は元のトークンの候補を絞りにくいため、パスワード用の bcrypt を使わなくても、ダイジェストから元の値を見つけるのは困難です。要求が来たら、同じ計算を行い、索引でダイジェストに一致する行を探します。
+            このアプリは十分に長いランダムなトークンを一度だけ渡し、<code>api_tokens</code> 表には SHA-256 のダイジェストだけを保存します。ランダム値は候補を絞りにくいので bcrypt は不要で、要求時は同じ計算をして索引で一致行を探します。
           </p>
           <Code
             lang="ruby"
@@ -635,11 +635,11 @@ $ curl -H "Authorization: Bearer $(cat tmp/api_token.txt)" http://localhost:3000
 `}
           />
           <p>
-            <code>authenticate_with_http_token</code> は <code>Authorization</code> ヘッダーからトークンを取り出してブロックに渡すだけで、検証はブロックの中でアプリが行います
-            <Ref n={7} />。ヘッダーの形式は <code>/^(Token|Bearer)\s+/</code> の正規表現で判定するので、<code>Bearer</code> と <code>Token</code> のどちらも受け付けます（<code>http_authentication.rb</code> の 427 行目）。<code>request_http_token_authentication</code> は 401 と <code>WWW-Authenticate: Token realm="Application"</code> を返しました。OAuth 2.0 の Bearer トークンの規約（RFC 6750）に合わせる API なら、このヘッダーを <code>Bearer</code> の形式で返すように書き換えます。
+            <code>authenticate_with_http_token</code> は <code>Authorization</code> ヘッダーからトークンを取り出してブロックに渡すだけで、検証はアプリ側で行います
+            <Ref n={7} />。形式は <code>/^(Token|Bearer)\s+/</code> で判定し、<code>Bearer</code> と <code>Token</code> の両方を受け付けます（<code>http_authentication.rb</code> の 427 行目）。<code>request_http_token_authentication</code> は 401 と <code>WWW-Authenticate: Token realm="Application"</code> を返しました。OAuth 2.0 の Bearer トークンの規約（RFC 6750）に合わせるなら <code>Bearer</code> 形式で返すよう書き換えます。
           </p>
           <p>
-            期限は <code>expires_at</code> で、失効は行の削除で行えます。利用者ごと・クライアントごとに発行しておけば、漏れたトークンだけを止められます。1つの API キーを全員で共有する設計では、交換するときにすべてのクライアントを同時に更新する必要があります。<code>last_used_at</code> を記録しておくと、使われていないトークンを見つけて削除できます。
+            期限は <code>expires_at</code>、失効は行の削除です。利用者ごと・クライアントごとに発行すれば漏れたトークンだけを止められ、1つの API キーを全員で共有すると交換時に全クライアントを同時更新する必要があります。<code>last_used_at</code> で未使用トークンを見つけて削除できます。
           </p>
         </>
       ),
@@ -650,8 +650,8 @@ $ curl -H "Authorization: Bearer $(cat tmp/api_token.txt)" http://localhost:3000
       body: (
         <>
           <p>
-            メールアドレスの確認リンクは、発行したときのアドレスが現在も登録されている間だけ使えるようにできます。Active Record の <code>generates_token_for</code> は、モデルの値と有効期限を結び付けたトークンを、専用の列を追加せずに作ります
-            <Ref n={9} />。ブロックの戻り値がトークンに埋め込まれ、検証のときにレコードの現在の値と比べられます。値が変わっていれば、トークンは使えなくなります。
+            メールアドレスの確認リンクは、発行時のアドレスが現在も登録されている間だけ使えるようにできます。<code>generates_token_for</code> はモデルの値と有効期限を結び付けたトークンを専用列なしで作ります
+            <Ref n={9} />。ブロックの戻り値が埋め込まれ、検証時にレコードの現在値と比べるので、値が変われば使えなくなります。
           </p>
           <Code
             lang="ruby"
@@ -680,8 +680,8 @@ travel(16.minutes) { User.find_by_token_for(:email_confirmation, t) }  # => nil�
 `}
           />
           <p>
-            最後の行にアドレスが出ているのは、このトークンに署名が付き、ブロックの戻り値は読める形で入るためです。署名は内容の書き換えを検出するために使います。アドレスなどの値が読まれると困る用途では、秘密にしたい値をブロックの戻り値に含めません。<code>has_secure_password</code> が用意する <code>password_reset_token</code> は、ブロックでパスワードのソルトの末尾10文字を返します（<code>secure_password.rb</code> の 171〜179 行目）
-            <Ref n={3} />。実際に、パスワードを変更した後は古い再設定のトークンで <code>find_by_password_reset_token</code> が nil を返しました。期限の既定は 15 分です。
+            最後の行にアドレスが出るのは、トークンに署名が付き、ブロックの戻り値が読める形で入るためです。署名は書き換え検出用で、読まれると困る値はブロックに含めません。<code>has_secure_password</code> の <code>password_reset_token</code> はソルトの末尾10文字を返し（<code>secure_password.rb</code> の 171〜179 行目）
+            <Ref n={3} />、パスワード変更後は古いトークンで <code>find_by_password_reset_token</code> が nil になりました。期限の既定は 15 分です。
           </p>
           <p>
             このトークンは発行の記録を持たないので、ブロックの値が変わるか期限が来るまで、個別に失効させることはできません。API のトークンのように長く使い、端末ごとに止めたいものには、前の節のように表で管理する方式が向いています。
@@ -695,7 +695,7 @@ travel(16.minutes) { User.find_by_token_for(:email_confirmation, t) }  # => nil�
       body: (
         <>
           <p>
-            複数のサービスが同じトークンを受け付ける構成では、署名とトークンの内容を各サービスで確認する方法があります。この節で扱う署名付きの JWT（JSON Web Token）は、ヘッダー・ペイロード・署名を <code>.</code> でつないだ形式です。ペイロードには利用者の番号や権限、期限などの値を入れます。受け取る側は署名に加えて、想定する発行者・宛先・有効期限を確認します。各サービスがトークンを確認するために発行元のデータベースを検索する手間を減らせます。JWT の構造と失効の考え方は <ChapterLink n={21} section="mfa-and-federation" /> でも扱います。ここでは jwt gem（3.3.1）の検証結果を比べます
+            複数のサービスが同じトークンを受け付ける構成では、各サービスが署名と内容を確認できます。JWT（JSON Web Token）はヘッダー・ペイロード・署名を <code>.</code> でつないだ形式で、ペイロードに利用者番号・権限・期限などを入れます。受け取る側は署名に加えて発行者・宛先・有効期限を確認し、発行元 DB の検索を減らせます。構造と失効は <ChapterLink n={21} section="mfa-and-federation" />でも扱い、ここでは jwt gem 3.3.1 の検証結果を比べます
             <Ref n={14} />。
           </p>
           <Code
@@ -723,11 +723,11 @@ JWT.decode(token, SECRET, true,
 `}
           />
           <p>
-            ペイロードは Base64 なので誰でも読めます。パスワードや個人情報を入れてはいけません。<code>JWT.decode(token, nil, false)</code> のように検証を無効にすると、<code>sub</code> を 4（管理者）に、<code>scope</code> を admin に書き換えたトークンをそのまま受け入れました。署名を検証しないコードはデバッグ用でも本番の経路に残さないようにします。受け入れる方式を固定しておくと、ヘッダーで <code>alg: none</code>（署名なし）を名乗るトークンも拒否されました。方式・発行者・宛先を固定して検証することは、JWT の運用の推奨事項（RFC 8725）にも挙げられています
+            ペイロードは Base64 で誰でも読めるため、パスワードや個人情報を入れてはいけません。<code>JWT.decode(token, nil, false)</code> と検証を無効にすると、<code>sub</code> を 4、<code>scope</code> を admin に書き換えたトークンを受け入れました。署名を検証しないコードはデバッグ用でも本番に残しません。方式を固定すると <code>alg: none</code> も拒否され、方式・発行者・宛先の固定は RFC 8725 の推奨事項です
             <Ref n={15} />。
           </p>
           <p>
-            署名と期限だけで検証する JWT は、発行後に権限を外したりログアウトしたりしても、有効期限までは受け付けられます。期限より早く止めるなら、無効にしたトークンの識別子（<code>jti</code>）をサーバーで管理し、受け取るたびに照合する方法があります。有効期限を数分にし、更新用のトークンを別に管理する方法では、追加の発行を止めて、発行済みのものが使える時間を短くできます。1つの Rails アプリの API なら、この章で扱った表で管理する方式でも、行の削除でトークンを無効にできます。
+            署名と期限だけで検証する JWT は、発行後に権限を外しても期限まで受け付けられます。早く止めるには無効化したトークン識別子（<code>jti</code>）をサーバーで管理して照合するか、有効期限を数分にして更新用トークンを別管理し、発行済みが使える時間を短くします。1つの Rails アプリなら、この章の表で管理して行削除でも無効にできます。
           </p>
         </>
       ),
@@ -738,7 +738,7 @@ JWT.decode(token, SECRET, true,
       body: (
         <>
           <p>
-            著者が自分の下書きを読む画面では、記事の id を URL から受け取ります。このとき、ログインしているかだけを確かめて <code>Article.find(params[:id])</code> で探すと、URL の数字を変えるだけで他人の記事を読めてしまいます。この種の欠陥を<Term en="Insecure Direct Object Reference">IDOR</Term>と呼びます。練習用のアプリに、持ち主を確かめない悪い例と、確かめる例の2つのコントローラーを用意しました。
+            著者が自分の下書きを読む画面では記事 id を URL から受け取ります。ログインだけを確かめて <code>Article.find(params[:id])</code> で探すと、数字を変えるだけで他人の記事を読める<Term en="Insecure Direct Object Reference">IDOR</Term>になります。練習用アプリに、持ち主を確かめない例と確かめる例を用意しました。
           </p>
           <Code
             lang="ruby"
@@ -770,13 +770,13 @@ end
 `}
           />
           <p>
-            悪い例では、alice が bob の下書きを読めました。<code>Current.user.articles</code> から探す例では、SQL が <code>WHERE articles.user_id = 2 AND articles.published = FALSE AND articles.id = 3 LIMIT 1</code> になり（開発環境のログで確認）、該当する行がないので <code>ActiveRecord::RecordNotFound</code> から 404 になりました。404 にすると、bob の下書きが存在することも alice に知られません。利用者の id は URL やフォームの値から取らず、認証の結果の <code>Current.user</code> から取ります。
+            悪い例では alice が bob の下書きを読めました。<code>Current.user.articles</code> から探す例では SQL が <code>WHERE articles.user_id = 2 AND articles.published = FALSE AND articles.id = 3 LIMIT 1</code> になり、該当行がないため <code>ActiveRecord::RecordNotFound</code> から 404 になりました。404 なら下書きの存在も知られません。利用者 id は URL やフォームではなく認証結果の <code>Current.user</code> から取ります。
           </p>
           <p>
-            一覧、詳細、更新、削除のすべてのアクションで同じ範囲を使います。一覧だけ絞って詳細で絞り忘れると、一覧に出ない記事を URL で開けます。管理者は全記事を見られる、公開記事は誰でも見られる、のように条件が増えてくると、条件をアクションごとに書く方式では漏れが出やすくなります。次の節では、条件を1つのクラスにまとめる Pundit を使います。
+            一覧・詳細・更新・削除のすべてで同じ範囲を使います。一覧だけ絞って詳細で忘れると、一覧に出ない記事を URL で開けます。管理者は全記事、公開記事は誰でも、と条件が増えるとアクションごとの記述は漏れやすいので、次の節で条件を1つのクラスにまとめる Pundit を使います。
           </p>
           <p>
-            権限は変わることがあります。編集者が所属先を離れた場合、セッションがまだ有効でも、現在の所属に基づいて次の編集を拒否できるようにします。権限をログイン時に Cookie やトークンへ記録する設計では、その値をいつ更新するか、変更後から更新までの間も編集を許してよいかを決めます。毎回の要求でデータベースの現在の値から判定すれば、この問題は起きません。
+            権限は変わります。編集者が所属先を離れた場合、セッションが有効でも現在の所属で次の編集を拒否できるようにします。権限を Cookie やトークンに記録する設計では、更新の時機と、変更後から更新まで許してよいかを決めます。毎回 DB の現在値で判定すればこの問題は起きません。
           </p>
         </>
       ),
@@ -787,8 +787,8 @@ end
       body: (
         <>
           <p>
-            管理画面では、一覧に表示できる記事を選ぶ処理と、選んだ記事の更新を許すかを判断する処理があります。Pundit は、モデルごとの認可の規則を<Term en="policy">ポリシー</Term>というクラスに置く gem です
-            <Ref n={10} />。ポリシーは「この利用者がこの記事にこの操作をしてよいか」を <code>update?</code> のような真偽のメソッドで答え、<code>Scope</code> は「この利用者が見てよい記事の集合」を Relation で返します。前者は1件の操作、後者は一覧の検索に使います。
+            管理画面には、一覧に出す記事を選ぶ処理と、選んだ記事の更新可否を判断する処理があります。Pundit はモデルごとの認可規則を<Term en="policy">ポリシー</Term>クラスに置く gem です
+            <Ref n={10} />。ポリシーは <code>update?</code> のような真偽メソッドで1件の操作を、<code>Scope</code> は見てよい記事の集合を Relation で返し、一覧の検索に使います。
           </p>
           <Code
             lang="ruby"
@@ -861,7 +861,7 @@ end
 `}
           />
           <p>
-            Pundit は既定で <code>current_user</code> を呼んで利用者を得ますが、Rails の認証ジェネレーターのコードには <code>current_user</code> がありません。そこで <code>pundit_user</code> を定義して <code>Current.user</code> を渡しました。<code>allow_unauthenticated_access</code> を宣言したアクションでは <code>require_authentication</code> が動かないので、ログイン中の利用者を使いたい一覧では <code>resume_session</code> を呼んでいます。呼ばないと、ログインしていても <code>Current.user</code> は nil のままです。
+            Pundit は既定で <code>current_user</code> を呼びますが、認証ジェネレーターのコードにはないため、<code>pundit_user</code> を定義して <code>Current.user</code> を渡しました。<code>allow_unauthenticated_access</code> のアクションでは <code>require_authentication</code> が動かないので、ログイン中も使う一覧では <code>resume_session</code> を呼びます。呼ばないと <code>Current.user</code> は nil のままです。
           </p>
           <p>
             <code>verify_authorized</code> はアクションの中で <code>authorize</code> を一度も呼ばなかったときに例外を上げます。新しいアクションを足して認可を書き忘れても、開発中に気付けます。curl で alice として送った結果は次のとおりでした。
@@ -887,7 +887,7 @@ end
             </div>
           </Figure>
           <p>
-            更新を拒否したときに 403 と 404 のどちらを返すかは、記事の存在を知られてよいかで決めます。公開記事の更新を拒否する場合は記事が見えているので 403 で問題ありません。下書きのように存在自体を隠したい場合は、<code>policy_scope(Article).find(params[:id])</code> で探してから <code>authorize</code> すると、範囲外の記事は 404 になります。
+            更新拒否時の 403 と 404 は記事の存在を知られてよいかで決めます。公開記事の更新拒否は記事が見えるので 403 で問題ありません。下書きのように存在を隠す場合は <code>policy_scope(Article).find(params[:id])</code> で探してから <code>authorize</code> すると、範囲外は 404 になります。
           </p>
         </>
       ),
@@ -898,7 +898,7 @@ end
       body: (
         <>
           <p>
-            認可のテストは2段に分けます。ポリシーのテストでは、利用者と記事の組み合わせごとに <code>update?</code> や <code>Scope</code> の結果を確かめます。リクエストスペックでは、実際の要求で 403・404・200 が返り、拒否したときに記事が変わらないことを確かめます。ログインは生成された <code>SessionsController</code> に POST して行い、以降の要求は発行された Cookie を引き継ぎます（RSpec の準備は <ChapterLink n={20} />）。
+            認可のテストは2段です。ポリシーのテストでは利用者と記事の組み合わせごとに <code>update?</code> や <code>Scope</code> を確かめ、リクエストスペックでは実際の要求で 403・404・200 と、拒否時に記事が変わらないことを確かめます。ログインは <code>SessionsController</code> に POST し、以降は発行された Cookie を引き継ぎます（RSpec の準備は <ChapterLink n={20} />）。
           </p>
           <Code
             lang="ruby"
@@ -1008,7 +1008,7 @@ API のトークン認証
             <Ref n={11} />。テスト環境では CSRF の検証も無効なので、PATCH や DELETE にトークンを付けずに送れます。
           </p>
           <p>
-            認可のテストでは、公開から下書きに戻した直後や、管理者の権限を外した直後など、拒否すべき時点を決めて確かめます。たとえば「著者が他人の記事を更新する要求」を送ったら、応答で拒否を知らせ、記事の内容も変わっていないことを確かめます。この章の修正版は、利用者の範囲に他人の下書きがなければ 404 を返します。
+            認可のテストでは、公開から下書きに戻した直後や管理者権限を外した直後など、拒否すべき時点を決めて確かめます。「著者が他人の記事を更新する要求」なら、拒否の応答と記事が変わっていないことの両方を見ます。この章の修正版は、利用者の範囲に他人の下書きがなければ 404 を返します。
           </p>
         </>
       ),
@@ -1019,11 +1019,11 @@ API のトークン認証
       body: (
         <>
           <p>
-            ブラウザーの管理画面なら、Rails の認証ジェネレーターが作るセッションとパスワード認証を出発点にできます。生成されたコントローラーとモデルは、この章の --minimal のアプリで数えて 110 行ほどで、動かしながら全体を読めます。その代わり、利用者の自己登録、メールアドレスの確認、アカウントのロック、多要素認証、外部サービスでのログインは含まれていないので、必要なら自分で足します。
+            ブラウザーの管理画面なら、認証ジェネレーターのセッションとパスワード認証を出発点にできます。生成されるコントローラーとモデルは --minimal のアプリで約110行なので全体を読めますが、自己登録、メール確認、アカウントロック、多要素認証、外部ログインは含まれないため必要なら足します。
           </p>
           <p>
-            これらの機能が最初から必要なら、Devise の提供範囲と比べます
-            <Ref n={12} />。Devise は登録（registerable）、メール確認（confirmable）、ロック（lockable）などをモジュールとして選んで使えます。導入すると決めたら、採用するモジュールの既定値、Rails のバージョンとの互換性、生成されたファイルにどこまで手を入れるかを確認します。Devise を使う構成の具体例は <ChapterLink n={21} section="authentication" />で扱います。
+            最初から必要なら Devise と比べます
+            <Ref n={12} />。登録・メール確認・ロックなどをモジュールとして選べるので、採用するモジュールの既定値、Rails との互換性、生成ファイルへの変更範囲を確認します。具体例は <ChapterLink n={21} section="authentication" />で扱います。
           </p>
           <Figure n={figureNumber(102, 8)} title="利用するクライアントと認証情報の管理" caption="ログアウト、失効、期限切れをどこで実施するかは方式ごとに決めます。">
             <div className="table-wrap">
@@ -1047,13 +1047,13 @@ API のトークン認証
             </div>
           </Figure>
           <p>
-            認可の仕組みも同じように選びます。条件が「自分の記事だけ」程度なら、<code>Current.user.articles</code> から探すスコープで足ります。管理者、編集者、閲覧者のような役割があり、同じ規則を一覧と詳細と更新で使う場合は、Pundit のようにポリシーを1か所にまとめると、規則とテストの対応が見えやすくなります。どちらの場合も、認可の判定はサーバーで毎回の要求ごとに行い、テストでは拒否される場合を中心に確かめます。
+            認可も同じです。「自分の記事だけ」程度なら <code>Current.user.articles</code> のスコープで足ります。管理者・編集者・閲覧者の役割があり、同じ規則を一覧・詳細・更新で使うなら、Pundit のようにポリシーを1か所にまとめると規則とテストが対応します。どちらも判定はサーバーで毎回行い、テストでは拒否される場合を中心に確かめます。
           </p>
           <p>
-            同じ利用者が画面と API の両方を使うアプリでは、画面のログアウトと API トークンの失効を一緒に行うかも決めます。端末だけをログアウトさせたい場合と、アカウントを停止したい場合では範囲が異なります。アカウントの停止では、sessions と api_tokens の行をすべて削除し、パスワードの再設定のトークンもパスワードの変更で無効にします。
+            画面と API の両方を使うアプリでは、画面のログアウトと API トークンの失効を一緒に行うかも決めます。端末だけのログアウトとアカウント停止では範囲が違い、停止では sessions と api_tokens をすべて削除し、パスワード再設定トークンもパスワード変更で無効にします。
           </p>
           <p>
-            関連する章：Cookie とセッションの仕組みは <ChapterLink n={10} section="cookie-session" />、認証と認可にかかわる脆弱性は <ChapterLink n={21} />、Puma のスレッドと <code>Current</code> の関係は <ChapterLink n={23} section="thread-safety" />、RSpec のリクエストスペックは <ChapterLink n={20} />で扱います。
+            関連章：Cookie とセッションの仕組みは <ChapterLink n={10} section="cookie-session" />、認証と認可の脆弱性は <ChapterLink n={21} />、Puma のスレッドと <code>Current</code> の関係は <ChapterLink n={23} section="thread-safety" />、RSpec のリクエストスペックは <ChapterLink n={20} />。
           </p>
         </>
       ),

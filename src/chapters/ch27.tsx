@@ -345,13 +345,12 @@ const ch27: Chapter = {
       body: (
         <>
           <p>
-            Rails のアプリケーションは記事や著者などのデータを MySQL などのデータベース（DB）のテーブルに保存します（テーブル・行・列は <ChapterLink n={35} section="database" />
-            ）。デモのアプリケーションでは著者を authors テーブルに、記事を articles テーブルに保存しています。ActiveRecord
-            のモデルのクラスが1つのテーブルに対応し、Author のオブジェクト1つが authors テーブルの1行に当たります（<ChapterLink n={11} />）。
+            Rails のアプリケーションは記事や著者を MySQL などのデータベース（DB）のテーブルに保存します（テーブル・行・列は <ChapterLink n={35} section="database" />
+            ）。デモでは著者を authors、記事を articles に保存し、ActiveRecord
+            のモデルのクラスが1つのテーブル、Author のオブジェクト1つが1行に対応します（<ChapterLink n={11} />）。
           </p>
           <p>
-            テーブルの作りは MySQL の <code>SHOW CREATE TABLE</code> で確かめられます<Ref n={12} />。この章の実験はデモのアプリケーションをコピーし、別のデータベース（demo_ch27）を作って行いました。そのコピーの
-            authors テーブルを表示しました。
+            テーブルの作りは MySQL の <code>SHOW CREATE TABLE</code> で確かめられます<Ref n={12} />。この章の実験はデモをコピーした別の DB（demo_ch27）で行い、その authors テーブルを表示しました。
           </p>
           <Code
             lang="sql"
@@ -375,11 +374,11 @@ CREATE TABLE \`authors\` (
             <code>NOT NULL</code> は、その列に値が必要という決まりです。末尾の <code>PRIMARY KEY</code> は <code>id</code> で行を一意に識別する指定です。<code>UNIQUE KEY</code> は、同じメールアドレスを持つ行が2件できないようにします。
           </p>
           <p>
-            メールアドレスを指定して著者を探すとき、MySQL はメールアドレスの値から行を探せる<Term>索引</Term>（インデックス）を使えます。検索に使える索引がなければ、テーブルの行を順に調べます。実際にどの索引を使うかは <code>EXPLAIN</code> で確認できます（<ChapterLink n={37} section="what-is-index" />）。<Ref n={10} />
+            メールアドレスで著者を探すとき、MySQL は値から行を探せる<Term>索引</Term>（インデックス）を使えます。索引がなければ行を順に調べます。どの索引を使うかは <code>EXPLAIN</code> で確認できます（<ChapterLink n={37} section="what-is-index" />）。<Ref n={10} />
           </p>
           <p>
-            NOT NULL や UNIQUE のように、列に入れてよい値を DB が確かめる決まりを<Term en="constraint">制約</Term>と呼びます。articles テーブルの author_id には<Term en="foreign key">外部キー</Term>
-            の制約があり、authors テーブルに有る id だけを入れられます<Ref n={11} />。制約に反する行を保存しようとすると、MySQL がエラーを返し、ActiveRecord はそれを例外に変えます。
+            NOT NULL や UNIQUE のように、列に入れてよい値を DB が確かめる決まりを<Term en="constraint">制約</Term>と呼びます。articles の author_id には<Term en="foreign key">外部キー</Term>
+            制約があり、authors に有る id だけを入れられます<Ref n={11} />。制約に反する行を保存しようとすると MySQL がエラーを返し、ActiveRecord は例外に変えます。
           </p>
           <Code
             lang="ruby"
@@ -411,8 +410,8 @@ name なし: ActiveRecord::NotNullViolation
 `}
           />
           <p>
-            3つとも MySQL が保存を断り、行は増えませんでした。アプリケーションのコードに誤りがあっても、制約があれば矛盾したデータは DB に入りません。テーブルの列・型・索引・制約をまとめて、テーブルの構造と呼びます（図
-            46-1）。この章で扱うマイグレーションは、この構造を変えるためのコードです。
+            3つとも MySQL が保存を断り、行は増えませんでした。コードに誤りがあっても、制約があれば矛盾したデータは DB に入りません。列・型・索引・制約をまとめてテーブルの構造と呼びます（図
+            46-1）。マイグレーションはこの構造を変えるコードです。
           </p>
           <Figure n="46-1" title="テーブルの構造" caption="デモのコピーの authors と articles テーブル（列の一部）。">
             <TableFigure />
@@ -426,16 +425,16 @@ name なし: ActiveRecord::NotNullViolation
       body: (
         <>
           <p>
-            同じ著者が10本の記事を書いたとします。どの記事にも著者名を保存すると、著者が改名したときに10行を書き換えます。1行でも漏れると、記事によって違う名前が表示されます。著者名を <code>authors</code> に持たせ、記事には著者の ID（<code>articles.author_id</code>）を入れれば、直す著者名は1か所です。記事とタグの組は、別の <code>taggings</code> テーブルに置けます。
+            同じ著者が10本の記事を書いたとき、どの記事にも著者名を保存すると改名で10行を書き換え、1行でも漏れると表示が食い違います。著者名を <code>authors</code> に持たせ、記事には <code>articles.author_id</code> を入れれば直すのは1か所です。記事とタグの組は別の <code>taggings</code> テーブルに置けます。
           </p>
           <p>
-            このように、同じ情報の重複や更新漏れを減らすため、役割ごとにテーブルを分けることを<Term>正規化</Term>と呼びます。毎回数えると時間がかかるリアクション数を記事に保存する場合は、どの記録を元に数え、どの操作で集計値を更新するかを決めます（<ChapterLink n={13} section="counter-inverse">カウンターキャッシュ</ChapterLink>）。
+            重複や更新漏れを減らすため役割ごとにテーブルを分けることを<Term>正規化</Term>と呼びます。毎回数えると遅いリアクション数を記事に保存する場合は、どの記録を元に数え、どの操作で集計値を更新するかを決めます（<ChapterLink n={13} section="counter-inverse">カウンターキャッシュ</ChapterLink>）。
           </p>
           <p>
-            <code>t.references :author, null: false, foreign_key: true</code> は、記事に必須の <code>author_id</code> を追加し、存在する著者だけを指定できるようにします。<code>taggings</code> には記事とタグの ID を置きます。同じ記事に同じタグを2回付けられない仕様なら、2列の組が重複しないように複合一意索引を作ります。著者が削除された後も記事を残すかなど、関連する行の扱いに合わせて、空欄や削除の規則を決めます（<ChapterLink n={13} section="association-lifecycle">関連と削除</ChapterLink>）。<Ref n={1} />
+            <code>t.references :author, null: false, foreign_key: true</code> は必須の <code>author_id</code> を追加し、存在する著者だけを許します。<code>taggings</code> には記事とタグの ID を置き、同じ記事に同じタグを2回付けないなら2列の組に複合一意索引を作ります。著者の削除後も記事を残すかなどに合わせ、空欄や削除の規則を決めます（<ChapterLink n={13} section="association-lifecycle">関連と削除</ChapterLink>）。<Ref n={1} />
           </p>
           <p>
-            アプリの検証は入力を直すためのメッセージを返せます。DB の <code>NOT NULL</code>、一意索引、外部キー、<code>CHECK</code> は一括更新などモデルを経由しない経路からも制約を適用します。たとえば注文数の下限を <code>add_check_constraint :order_items, "quantity &gt; 0", name: "positive_order_item_quantity"</code> で表現できます。長い履歴から制約を追加する場合は、既存行が満たすかを先に検査します。<Ref n={1} /><Ref n={14} />
+            アプリの検証は入力を直すメッセージを返せます。DB の <code>NOT NULL</code>、一意索引、外部キー、<code>CHECK</code> は一括更新などモデルを経由しない経路にも効きます。注文数の下限は <code>add_check_constraint :order_items, "quantity &gt; 0", name: "positive_order_item_quantity"</code> で表せます。制約を追加する前に既存行が満たすか検査します。<Ref n={1} /><Ref n={14} />
           </p>
         </>
       ),
@@ -446,13 +445,13 @@ name なし: ActiveRecord::NotNullViolation
       body: (
         <>
           <p>
-            記事が下書き、公開済み、保存済みのいずれかの状態を取る例を考えます。整数の列を <code>enum :status, &#123; draft: 0, published: 1, archived: 2 &#125;, default: :draft, validate: true</code> と指定すると、DB の <code>1</code> を Ruby では <code>published</code> として扱えます。候補を配列で指定する方法では、途中に候補を足すと、保存済みの番号の意味が変わります。この例のように番号を明示すると、既存の番号を保てます。
+            記事が下書き、公開済み、保存済みの状態を取る例です。整数列を <code>enum :status, &#123; draft: 0, published: 1, archived: 2 &#125;, default: :draft, validate: true</code> と指定すると、DB の <code>1</code> を Ruby では <code>published</code> として扱えます。配列で候補を指定すると途中に足したとき保存済みの番号の意味が変わるため、番号を明示して既存の番号を保ちます。
           </p>
           <p>
-            <code>validate: true</code> では、候補にない値を入力したときに検証エラーになります。「下書きの記事は編集者が公開できる」のような、誰がどう状態を変えられるかの規則は、アプリの操作や必要な制約として定めます。<Ref n={15} />
+            <code>validate: true</code> は候補にない値を検証エラーにします。「下書きは編集者が公開できる」のような状態遷移の規則は、アプリの操作や制約として定めます。<Ref n={15} />
           </p>
           <p>
-            たとえば記事の通常版と特集版で多くの列を共有し、Ruby の処理を分けたい場合に、<Term>STI（単一テーブル継承）</Term>が使えます。親クラスと子クラスが同じテーブルを使い、Active Record は行の <code>type</code> に保存された値を見てどのクラスのオブジェクトを作るか決めます。種類ごとに列や制約が大きく違うと、1つのテーブルでは空欄が増えるため、テーブルを分ける方法も検討します。STI や、異なる種類のモデルを参照できるポリモーフィック関連では、保存済みのクラス名があるため、クラスの改名時に既存データも確認します。<Ref n={16} />
+            通常版と特集版で多くの列を共有し Ruby の処理を分けたい場合は、<Term>STI（単一テーブル継承）</Term>が使えます。親子クラスが同じテーブルを使い、Active Record は行の <code>type</code> でどのクラスを作るか決めます。種類ごとに列や制約が大きく違うなら、空欄が増えるためテーブル分割も検討します。STI とポリモーフィック関連は保存済みのクラス名を持つため、クラス改名時に既存データも確認します。<Ref n={16} />
           </p>
           <div className="table-wrap">
             <table>
@@ -483,7 +482,7 @@ name なし: ActiveRecord::NotNullViolation
             </table>
           </div>
           <p>
-            論理削除を使う画面を <code>kept</code> などの明示的なスコープにすると、管理画面やデータ補正で、無効化済みの行を含める判断が見えます。注文の複数の状態を一つの enum に詰め込む場合も、配送と返金のように独立して進む状態は別の列・レコードへ分けられます。<Ref n={17} />
+            論理削除の画面を <code>kept</code> などの明示的なスコープにすると、管理画面やデータ補正で無効化済みの行を含める判断が見えます。注文の状態も、配送と返金のように独立して進むものは別の列やレコードに分けられます。<Ref n={17} />
           </p>
         </>
       ),
@@ -494,9 +493,8 @@ name なし: ActiveRecord::NotNullViolation
       body: (
         <>
           <p>
-            テーブルの構造を変えるには、DB に ALTER TABLE などの SQL を送ります。Rails ではこの変更を<Term en="migration">マイグレーション</Term>と呼ぶ Ruby のクラスに書き、
-            <code>bin/rails db:migrate</code> で実行します。ファイルは決まった形のファイルを作るコマンド（ジェネレーター）で作れます。デモのコピーで、articles テーブルに文字列の列 display_title
-            を追加するマイグレーションを作りました<Ref n={1} />。
+            テーブルの構造を変えるには ALTER TABLE などの SQL を送ります。Rails ではこの変更を<Term en="migration">マイグレーション</Term>という Ruby のクラスに書き、
+            <code>bin/rails db:migrate</code> で実行します。ファイルはジェネレーターで作れます。デモのコピーで articles に文字列の display_title を追加するマイグレーションを作りました<Ref n={1} />。
           </p>
           <Code
             lang="text"
@@ -519,9 +517,9 @@ end
 `}
           />
           <p>
-            ファイル名の先頭の 20261116070437 は、ファイルを作った日時（UTC の 2026年11月16日 07:04:37）です。この数字がマイグレーションの番号（バージョン）になります。<code>add_column</code>{' '}
-            は列を追加するメソッドで、テーブル名・列名・型を渡します。<code>:string</code> は MySQL では varchar(255) になります。<code>Migration[8.1]</code> の 8.1 は、このファイルを Rails 8.1
-            の動作で実行するという指定で、MySQL のバージョンとは関係ありません。
+            ファイル名先頭の 20261116070437 は作成日時（UTC の 2026年11月16日 07:04:37）で、これがマイグレーション番号（バージョン）になります。<code>add_column</code>{' '}
+            はテーブル名・列名・型を渡して列を追加し、<code>:string</code> は MySQL では varchar(255) です。<code>Migration[8.1]</code> の 8.1 は Rails 8.1
+            の動作で実行する指定で、MySQL のバージョンとは関係ありません。
           </p>
           <p>
             ファイルを作った段階では、変更はまだ DB に適用されていません。<code>bin/rails db:migrate:status</code> の <code>down</code> は未適用、<code>up</code> は適用済みです。
@@ -551,7 +549,7 @@ $ bin/rails db:migrate:status
 `}
           />
           <p>
-            db:migrate は未適用のマイグレーションを番号の順に実行し、呼んだメソッド（add_column）とかかった時間を表示します。このとき Rails が MySQL に送った SQL は、ログ（log/development.log）に残ります。
+            db:migrate は未適用のマイグレーションを番号順に実行し、呼んだメソッドとかかった時間を表示します。Rails が MySQL に送った SQL は log/development.log に残ります。
           </p>
           <Code
             lang="text"
@@ -562,8 +560,8 @@ $ bin/rails db:migrate:status
 `}
           />
           <p>
-            1行目が列を追加する SQL です。2行目は適用したマイグレーションの番号を schema_migrations というテーブルに記録する SQL で、db:migrate:status の up と down はこの記録から決まります。db:migrate
-            は最後に、DB の今の構造を db/schema.rb に Ruby の形で書き出します。実行の前後で schema.rb を比べました。
+            1行目が列を追加する SQL、2行目が適用した番号を schema_migrations に記録する SQL で、db:migrate:status の up と down はこの記録で決まります。db:migrate
+            は最後に現在の構造を db/schema.rb に Ruby の形で書き出します。前後で schema.rb を比べました。
           </p>
           <Code
             lang="text"
@@ -578,13 +576,12 @@ $ bin/rails db:migrate:status
 `}
           />
           <p>
-            version が今回のマイグレーションの番号に変わり、articles の定義に display_title の行が増えました。schema.rb
-            の先頭のコメントは、このファイルをバージョン管理（Git など）に含めるよう勧めています。新しい環境で DB を作るときは、古いマイグレーションをすべて実行し直す代わりに、
+            version が今回の番号に変わり、articles に display_title が増えました。schema.rb はバージョン管理に含めます。新しい環境では古いマイグレーションを全部実行せず、
             <code>bin/rails db:schema:load</code> で schema.rb から構造を作ります<Ref n={1} />。
           </p>
           <p>
-            適用を取り消すには <code>bin/rails db:rollback</code> を実行します。最後に適用したマイグレーションの change が逆向きに実行され、add_column の逆の remove_column
-            で列が消えました。schema_migrations の記録も消え、schema.rb も書き直されます（図 46-2）。
+            適用を取り消すには <code>bin/rails db:rollback</code> を実行します。最後の change が逆向きに実行され、add_column の逆の remove_column
+            で列が消え、schema_migrations の記録も消えて schema.rb も書き直されます（図 46-2）。
           </p>
           <Code
             lang="text"
@@ -609,12 +606,12 @@ $ bin/rails db:rollback
       body: (
         <>
           <p>
-            開発環境では、マイグレーションを実行するのは自分だけで、失敗してもやり直せます。本番環境では、利用者の要求を処理しているアプリケーションが、変更している間も同じテーブルを使い続けます。新しいコードを本番環境に置いて動かすこと（デプロイ）は、ふつう、マイグレーションの実行と、アプリケーションのプロセス（実行中のプログラム）の入れ替えを含みます。プロセスを1つずつ入れ替える方法では、入れ替えの途中で、古いコードのプロセスと新しいコードのプロセスが同時に動きます（
+            開発環境では自分だけが実行し、失敗してもやり直せます。本番では、利用者の要求を処理するアプリケーションが変更中も同じテーブルを使い続けます。デプロイは通常、マイグレーションの実行とプロセスの入れ替えを含み、1つずつ入れ替えると古いコードと新しいコードが同時に動きます（
             <ChapterLink n={23} section="puma-commands" />）。
           </p>
           <p>
-            このとき起きることを、デモのコピーで確かめました。まず、古いコードのプロセスを起動して記事を読みます。次に、別のプロセスで articles の title 列を display_title
-            に改名するマイグレーションを実行し、その後で古いプロセスに同じ処理を続けさせました。
+            これをデモのコピーで確かめました。古いコードのプロセスで記事を読み、別のプロセスで articles の title を display_title
+            に改名し、その後で古いプロセスに同じ処理を続けさせました。
           </p>
           <Code
             lang="ruby"
@@ -674,14 +671,14 @@ $ ruby script/ch27_new.rb      # マイグレーションの後に起動する
 `}
           />
           <p>
-            ActiveRecord のモデルは、最初にテーブルを使うときに列の一覧を DB から読み込み、その後は読み込んだ一覧を使い続けます（<ChapterLink n={11} section="schema" />
-            ）。古いプロセスの一覧には title が残っているので、改名の後に読んだ行から title を取り出せずに MissingAttributeError になりました。保存では、無くなった title 列への INSERT を MySQL
-            が断りました。改名の後に起動したプロセスは新しい一覧を読むので、display_title で読み書きできました。本番環境なら、入れ替えが終わるまでの間、古いプロセスが受けた要求がこの例外で失敗します。
+            ActiveRecord のモデルは最初にテーブルを使うときに列一覧を DB から読み、その後もその一覧を使います（<ChapterLink n={11} section="schema" />
+            ）。古いプロセスの一覧には title が残るため、改名後に読んだ行から title を取り出せず MissingAttributeError になり、保存では無くなった title への INSERT を MySQL
+            が断りました。改名後に起動したプロセスは新しい一覧を読むので display_title で読み書きできます。本番なら、入れ替えが終わるまで古いプロセスが受けた要求がこの例外で失敗します。
           </p>
           <p>
-            もう1つは、変更している間の待ちです。DB は、ある処理が使っているデータをほかの処理が同時に変えないように、<Term en="lock">ロック</Term>
-            をかけます。ロックは、使っている処理が終わるまで、ほかの処理を待たせる仕組みです。テーブルの構造を変える SQL も、変え終わるまでそのテーブルへの一部の操作を待たせます。デモのコピーの articles に
-            786,432 行を入れ、views_count 列の型を int から bigint（より大きな整数）に変えるマイグレーションを実行し、その途中で別のプロセスから同じテーブルを読み書きしました。
+            もう1つは変更中の待ちです。DB は処理が使っているデータをほかが同時に変えないよう<Term en="lock">ロック</Term>
+            をかけ、使っている処理が終わるまで待たせます。構造を変える SQL も、終わるまでそのテーブルへの一部の操作を待たせます。デモの articles に
+            786,432 行を入れ、views_count の型を int から bigint（より大きな整数）に変える途中で、別プロセスから同じテーブルを読み書きしました。
           </p>
           <Code
             lang="ruby"
@@ -731,16 +728,16 @@ Time  State                            Info
 `}
           />
           <p>
-            この型変更では、MySQL が新しい定義のテーブルに全行をコピーしました。<code>SHOW PROCESSLIST</code> の <code>copy to tmp table</code> がコピー中を表します。この間、同じテーブルへの書き込みは待たされます。<Ref n={3} />
+            この型変更では MySQL が新しい定義のテーブルに全行をコピーし、<code>SHOW PROCESSLIST</code> の <code>copy to tmp table</code> がその状態です。この間、同じテーブルへの書き込みは待たされます。<Ref n={3} />
           </p>
           <p>
-            変更にかかった約21秒の間に、<code>SELECT</code> は 0.57 秒で返りました。<code>UPDATE</code> は <code>Waiting for table metadata lock</code> になり、<code>ALTER TABLE</code> が終わるまで約18秒待ちました（図 46-3）。本番で記事を保存する要求でも、同じ場所で応答を返せずに待つ可能性があります。
+            約21秒の変更中、<code>SELECT</code> は 0.57 秒で返りましたが、<code>UPDATE</code> は <code>Waiting for table metadata lock</code> になり、<code>ALTER TABLE</code> の終了まで約18秒待ちました（図 46-3）。本番で記事を保存する要求も、同じ場所で待つ可能性があります。
           </p>
           <p>
-            同じ 786,432 行のテーブルでも、この実験の <code>add_column</code> は 0.0939 秒で終わりました。MySQL 8.4 は、この列追加では <code>INSTANT</code> 方式で定義を書き換え、行をコピーしませんでした。<Ref n={3} />
+            同じ 786,432 行でも、この実験の <code>add_column</code> は 0.0939 秒で終わりました。MySQL 8.4 はこの列追加を <code>INSTANT</code> 方式で行い、行をコピーしませんでした。<Ref n={3} />
           </p>
           <p>
-            このように、本番環境のマイグレーションでは変更の内容に加えて、変更の間に動いているコードと、変更にかかる時間とロックを考えます。
+            本番のマイグレーションでは、変更内容に加えて、変更中に動くコードと、かかる時間・ロックを考えます。
           </p>
           <Figure n="46-3" title="動いているアプリケーションとテーブルの変更" caption="デモのコピー（Rails 8.1.4.1・MySQL 8.4）での実測をもとにした模式図。">
             <LiveChangeFigure />
@@ -750,8 +747,8 @@ Time  State                            Info
       ),
     },
     { id: 'basics', title: 'マイグレーションはDBの構造を変更するコード', body: <>
-      <p>テーブル、列、型、索引、制約などのDBの構造を<Term en="schema">スキーマ</Term>と呼びます。マイグレーションはこの構造を変更するSQLを対象の環境で実行します。本章では「何を変更するか」に加え「いつ、どのコードと組み合わせて変更するか」を扱います。</p>
-      <p><code>schema_migrations</code> テーブルは、どの変更を適用したかを番号で覚えています。番号は通常、ファイル名の先頭の日時です。<code>db/schema.rb</code> は、適用した結果どんな構造になったかを Ruby で記録するファイルです。たとえば記事テーブルの列を再現できますが、書き込まれた記事を取り戻すにはデータのバックアップが必要です。DB 固有の構造も記録する場合は SQL 形式の <code>structure.sql</code> を選べます。<Ref n={1} /></p>
+      <p>テーブル、列、型、索引、制約などのDBの構造を<Term en="schema">スキーマ</Term>と呼びます。マイグレーションはこの構造を変更するSQLを対象の環境で実行します。本章では「何を変更するか」に加え「いつ、どのコードと組み合わせるか」を扱います。</p>
+      <p><code>schema_migrations</code> は適用した変更を番号で覚え、番号は通常ファイル名先頭の日時です。<code>db/schema.rb</code> は適用後の構造を Ruby で記録しますが、書き込まれたデータは復元できず、バックアップが必要です。DB 固有の構造も記録するなら SQL 形式の <code>structure.sql</code> を選べます。<Ref n={1} /></p>
       <Code lang="bash" title="開発用DBで適用状況と構造の変更を確認する" code={`
 bin/rails generate migration AddDisplayTitleToArticles display_title:string
 bin/rails db:migrate:status
@@ -762,7 +759,7 @@ bin/rails db:migrate
       <Callout title="この章の実例の範囲"><p>実測は、業務アプリと接続しない検証用DBで行いました。Ruby 4.0.9、ActiveRecord 8.1.4.1、MySQL 8.4.13です。実測と明記していないコードは説明用です。小さなテーブルで成功したことは、本番と同じ時間や負荷で終わることを保証しません。</p></Callout>
     </> },
     { id: 'reversible', title: 'change・up/down と戻せるものの範囲', body: <>
-      <p>change に書いた操作の逆をRailsが判断できる場合、ロールバックでは逆の操作が実行されます。例えば add_column の逆は列の削除です。up と down を使うと、適用時と戻すときの処理をそれぞれ書けます。逆の操作が分かることと、元のデータを取り戻せることは別です。<Ref n={1} /></p>
+      <p>change の逆を Rails が判断できる場合、ロールバックでは逆の操作が実行されます（add_column の逆は remove_column）。up と down を使えば適用時と戻すときを別々に書けますが、逆操作が分かることと元のデータが戻ることは別です。<Ref n={1} /></p>
       <Code lang="ruby" title="列を追加するマイグレーションの例" code={`
 class AddDisplayTitleToArticles < ActiveRecord::Migration[8.1]
   def change
@@ -770,7 +767,7 @@ class AddDisplayTitleToArticles < ActiveRecord::Migration[8.1]
   end
 end
 `} />
-      <p>検証用の lab_articles テーブルでは、適用後に display_title が存在し、逆方向の実行後には存在しなくなることを確認しました。追加した列に値を書いていた場合、その値も削除されます。remove_column に型を添えて逆に列を作れるようにしても、消えた値までは復元されません。</p>
+      <p>検証用の lab_articles では、適用後に display_title が存在し、逆方向の実行後に消えることを確認しました。追加した列の値も削除され、remove_column に型を添えて列を作り直しても値は戻りません。</p>
       <p><code>ALTER TABLE</code> のように、データベースの構造を変える SQL を<Term en="Data Definition Language">DDL</Term>と呼びます。MySQL では多くの DDL が、先に進行中のトランザクションを確定します。そのため、マイグレーションで列を追加した直後に次の操作が失敗しても、追加済みの列が残ることがあります（<ChapterLink n={15} section="transaction" />）。MySQL の atomic DDL が一まとまりとして成功・失敗を扱う単位は、対応する DDL 文1つです。<Ref n={2} /><Ref n={7} /></p>
       <Code lang="text" title="隔離したDBでの実測：列の追加に続けて不正なSQLを実行" code={`
 add_column :lab_articles, :display_title, :string  # 成功
@@ -778,17 +775,16 @@ execute "INVALID SQL FOR LAB"                     # 失敗
 # 例外を捕捉した後の column_exists? => true
 `} />
       <p>
-        この出力で <code>column_exists?</code> が true になったのは、2行目で例外が起きる前に、1行目の列の追加が MySQL で確定したからです。一方、Rails がマイグレーション番号を適用済みとして記録するのは、処理が最後まで成功したときです。
+        <code>column_exists?</code> が true なのは、2行目の例外より前に1行目の列追加が MySQL で確定したためです。Rails が番号を適用済みとして記録するのは最後まで成功したときだけです。
       </p>
       <p>
-        そのため <code>bin/rails db:migrate:status</code> では down でも、列は存在することがあります。この例なら実際の DB で <code>SHOW CREATE TABLE lab_articles</code> の列定義も見ます。そのまま同じファイルを実行し直すと、今度は1行目が「列がすでに存在する」という理由で失敗します。
+        そのため <code>db:migrate:status</code> が down でも列は存在することがあります。実際の DB で <code>SHOW CREATE TABLE</code> の列定義も見てください。同じファイルを再実行すると、今度は「列がすでに存在する」で失敗します。
       </p>
-      <p>次の図は、transaction の ROLLBACK で取り消されるデータの変更（左）と、途中で失敗したマイグレーションの後に残るもの（右）を並べたものです。右の列は、上の実測を上から順に追ったものです。</p>
       <Figure title="ROLLBACK で戻るデータの変更と、途中で失敗したマイグレーション" caption="模式図。左は説明用の例、右は隔離したDB（MySQL 8.4）での実測をもとにしています。実線の矢印は実行の順を表します。"><DdlRollbackFigure /></Figure>
     </> },
     { id: 'deploy-order', title: '列名を変えるときは複数回の変更に分ける', body: <>
-      <p>デプロイでWebプロセスを順番に入れ替える間は、旧コードと新コードが同時に動きます。Sidekiqのワーカー（ジョブを実行する別のプロセス。<ChapterLink n={18} section="sidekiq" />）や定期処理も、Webとは別に古いコードを実行していることがあります。title をいきなり display_title に改名すると、まだ title を読む旧コードは失敗します。</p>
-      <p>そこで、先に使える構造を増やし、コードとデータを移してから不要な構造を減らします。この進め方は expand/contract と呼ばれます。図46-4は、名前を変えるために新しい列を追加する例です。矢印の各段階を、一度のデプロイに詰め込まずに進めます。<Ref n={6} /></p>
+      <p>Web プロセスを順番に入れ替える間は旧コードと新コードが同時に動きます。Sidekiq のワーカー（<ChapterLink n={18} section="sidekiq" />）や定期処理も古いコードで動くことがあり、title をいきなり display_title に改名すると旧コードが失敗します。</p>
+      <p>そこで、先に使える構造を増やし、コードとデータを移してから不要な構造を減らします。この進め方を expand/contract と呼びます。図46-4 の各段階は一度のデプロイに詰め込まずに進めます。<Ref n={6} /></p>
       <Figure n="46-4" title="列とコードを段階的に切り替える" caption="模式図。両方の列へ書く処理は、すべての書き込み経路で必要です。"><DeploymentFigure /></Figure>
       <p>新しい列は、まずNULLを許す状態で追加します。その後、両方の列に同じ値を書くコードを配布します。古い書き込み処理が残っていると、新しい列に値がある行でも旧列だけが変更されて不一致になります。Web・ジョブ・バッチの切替完了を確認してから、過去の行を補完します。</p>
       <Code lang="ruby" title="同じ更新で両方の列を保存する例" code={`
@@ -798,7 +794,7 @@ article.update!(title: new_title, display_title: new_title)
         例として、新旧のコードが混在する間に、ある記事の両方の列に「春号」と書いたとします。その後、旧コードから「春号・訂正版」に変更すると、<code>title</code> だけが更新され、<code>display_title</code> は「春号」のままです。新列に値が入っているため、NULL の行だけを探してもこの差は見つかりません。
       </p>
       <p>
-        この段階で正しいのは、すべての書き込み元が使ってきた旧列 <code>title</code> です。両方へ書く版に切り替わったことを確かめ、未補完の行と値の違う行をそれぞれ合わせてから、新列を読む版へ進みます。旧コードへ戻す余地を残す期間は、旧列への書き込みも続けます。
+        この段階で正しいのは、すべての書き込み元が使ってきた旧列 <code>title</code> です。両方へ書く版に切り替わったことを確かめ、未補完の行と値の違う行を合わせてから新列を読む版へ進みます。旧コードへ戻す余地を残す間は、旧列への書き込みも続けます。
       </p>
     </> },
     { id: 'backfill', title: '既存のデータは分割して補完する', body: <>
@@ -817,19 +813,18 @@ BackfillArticle.where(display_title: nil).in_batches(of: 500) do |batch|
 end
 `} />
       <p>500件と0.1秒は設定例です。1回の時間、DBの負荷を見て調整します。更新を複製する別のDB（レプリカ）がある構成では、そちらへの反映の遅れも確認します。全体を1つの transaction で囲むと、分割しても長いトランザクションになってしまいます。進捗は処理件数やIDの範囲で記録し、記事の内容などをログに出す必要はありません。</p>
-      <p>次の図は、100万行を更新するときにロックを持つ期間を、3つの方法で比べたものです。上から、1回の UPDATE、in_batches で500件ずつ更新する場合、in_batches 全体を transaction で囲んだ場合です。</p>
       <Figure title="更新の分け方とロックを持つ期間" caption="模式図。横は時間で、長さは実測ではありません。棒はロックを持っている期間で、細い棒1本が500件のまとまり1つです（まとまりの数は省略）。ロックを持っている間、同じ行を更新するほかの処理は待たされます。"><BackfillLockFigure /></Figure>
       <p>この例は「両列へ書くコードが全プロセスに行き渡っている」「NULLは未処理を意味する」という前提です。値を意図的にNULLにする仕様なら、別の進捗管理が必要です。隔離したDBでは、未補完の2行がコピーされ、再実行しても新列に書かれた編集済みの値が上書きされないことを確認しました。</p>
       <p>update_all は検証とコールバックを呼びません（<ChapterLink n={14} />）。それが適切な更新かを判断し、必要な日時や関連データの更新は別途設計します。アプリの現在のモデルに依存したデータ更新を古いマイグレーションに埋め込むと、将来そのモデルが変わったときに再実行できなくなる点にも注意します。分割処理自体にも同時更新の競合があるため、条件と完了後の照合が必要です。<Ref n={8} /></p>
     </> },
     { id: 'ddl-locks', title: 'MySQLの変更方式とメタデータロック', body: <>
-      <p>DDLの実行時間は、Railsのコードの行数では決まりません。MySQLがどの方式で変更するか、テーブルの大きさ、他の接続が何をしているかで変わります。ALGORITHM は変更方式を指定するオプションです。<Ref n={3} /></p>
+      <p>DDL の実行時間は Rails のコード量では決まらず、MySQL の変更方式、テーブルの大きさ、他の接続の状態で変わります。ALGORITHM は変更方式の指定です。<Ref n={3} /></p>
       <div className="table-wrap"><table><thead><tr><th>方式</th><th>意味</th><th>注意点</th></tr></thead><tbody>
         <tr><td>INSTANT</td><td>対応する変更を、主に定義情報の更新で行う</td><td>すべての列変更に使えるわけではない。ロック待ちは起こり得る</td></tr>
         <tr><td>INPLACE</td><td>従来のテーブルコピー方式を避けて変更する</td><td>操作によっては内部でテーブルを再構築し、多くの時間や領域を使う</td></tr>
         <tr><td>COPY</td><td>変更後のテーブルへデータをコピーする</td><td>書き込みへの影響と作業領域を考慮する</td></tr>
       </tbody></table></div>
-      <p>MySQLのオンラインDDLは、対応する構造変更を通常の読み書きと並行して進める仕組みです。ただし、テーブルの列などの定義を保護する<Term en="metadata lock">メタデータロック</Term>は必要です。行を更新していないSELECTでも、トランザクションが終わるまでこのロックを保持する場合があります。図46-5のように、待っているDDLが後続の処理を待たせることもあります。<Ref n={4} /></p>
+      <p>MySQL のオンラインDDLは構造変更を通常の読み書きと並行して進めますが、列などの定義を守る<Term en="metadata lock">メタデータロック</Term>は必要です。行を更新しない SELECT でも、トランザクションが終わるまでロックを保持する場合があり、待っている DDL が後続の処理を待たせます（図46-5）。<Ref n={4} /></p>
       <Figure n="46-5" title="オンラインDDLでも起こるロック待ち" caption="模式図。破線は、一方の処理が他方を待たせる関係を表します。"><LockFigure /></Figure>
       <Code lang="sql" title="隔離したDBで確認した、待ち時間を制限する例" code={`
 -- 接続A（SELECT後、まだトランザクションを終えない）
@@ -844,18 +839,18 @@ ALTER TABLE lab_articles ADD COLUMN extra_note VARCHAR(255), ALGORITHM=INSTANT;
 -- 接続A：検証後に終了する
 ROLLBACK;
 `} />
-      <p>この実測では1秒で待ちを打ち切りました。lock_wait_timeout はメタデータロックの待ち時間の設定で、行ロック用の innodb_lock_wait_timeout とは別です。また、DDLの作業時間全体の上限でもありません。接続に設定する値なので、接続をプール（作った接続をためておき、使い回す仕組み。<ChapterLink n={15} section="pool" />）へ戻す運用では変更前の値へ戻す扱いも必要です。<Ref n={9} /></p>
+      <p>この実測では1秒で打ち切りました。lock_wait_timeout はメタデータロックの待ち時間で、行ロック用の innodb_lock_wait_timeout とは別であり、DDL 全体の作業時間の上限でもありません。接続に設定する値なので、接続をプール（<ChapterLink n={15} section="pool" />）へ戻す運用では元の値に戻す扱いも必要です。<Ref n={9} /></p>
     </> },
     { id: 'indexes-constraints', title: '索引・NOT NULL・一意制約を追加する', body: <>
-      <p>索引を追加すると、検索条件によってはクエリ（DBへの問い合わせのSQL）が速くなります。ただし、索引の作成時には既存のデータを読みます。主キー以外の通常の索引（セカンダリー索引）を追加するとき、MySQLでは INPLACE と LOCK=NONE を明示できる場合があります。対応できない変更ならエラーになり、意図せずより強いロックの方式へ切り替わることを避けられます。対象のDBのバージョンと操作の組み合わせを確認します。<Ref n={3} /></p>
+      <p>索引を追加すると検索が速くなる場合がありますが、作成時には既存データを読みます。主キー以外の索引（セカンダリー索引）は、MySQL で INPLACE と LOCK=NONE を明示できる場合があります。対応できない変更ならエラーになり、より強いロックへ意図せず切り替わるのを防げます。DB のバージョンと操作の組み合わせを確認します。<Ref n={3} /></p>
       <Code lang="sql" title="隔離した検証用テーブルで実行した例" code={`
 ALTER TABLE lab_articles
   ADD INDEX idx_lab_title (title),
   ALGORITHM=INPLACE, LOCK=NONE;
 `} />
-      <p>LOCK=NONE は、主な処理中に読み書きを許す指定であり、メタデータロックが不要になる意味ではありません。Railsで execute を使うなら、逆のSQLを down に用意するか、戻せない理由を明示します。PostgreSQL向けの algorithm: :concurrently をMySQLにそのまま持ち込むこともできません。</p>
-      <p>NOT NULL は、既存行の補完と、新たなNULLを書かないコードの配布が済んでから付けます。NULLが0件だった一時点の確認だけでは、確認直後の書き込みを防げません。MySQLのNOT NULLへの変更は、INPLACEでも再構築を伴う場合があり、単なる設定値の更新とは限りません。</p>
-      <p>一意制約も同様です。<ChapterLink n={14} section="uniqueness" />で見たとおり、アプリの uniqueness 検証だけでは同時登録を防げません。まず、どの組み合わせを一意にするかを決め、既存の重複を解消し、新しい重複が入らないよう書き込みを制御してから索引を作ります。作成に失敗したら、重複の再発や、文字列の比較規則（照合順序）も調べます。例えば、大文字と小文字を区別しない設定では、見た目が異なる文字列も同じ値と判定されます。</p>
+      <p>LOCK=NONE は処理中の読み書きを許す指定で、メタデータロックが不要になるわけではありません。Rails で execute を使うなら逆の SQL を down に用意するか、戻せない理由を明示します。PostgreSQL の algorithm: :concurrently は MySQL にそのまま使えません。</p>
+      <p>NOT NULL は、既存行の補完と NULL を書かないコードの配布が済んでから付けます。NULL が0件だった一時点の確認だけでは、直後の書き込みを防げません。MySQL の NOT NULL 変更は INPLACE でも再構築を伴う場合があります。</p>
+      <p>一意制約も同様です。<ChapterLink n={14} section="uniqueness" />で見たとおり、アプリの uniqueness 検証だけでは同時登録を防げません。どの組み合わせを一意にするかを決め、既存の重複を解消し、新しい重複を防ぐ書き込み制御をしてから索引を作ります。失敗したら重複の再発や照合順序も調べます。大文字小文字を区別しない設定では、見た目が違う文字列も同じ値になります。</p>
       <Code lang="sql" title="会社内でコードを一意にする場合の、重複の調査例" code={`
 SELECT company_id, external_code, COUNT(*) AS total
 FROM articles
@@ -863,17 +858,17 @@ WHERE external_code IS NOT NULL
 GROUP BY company_id, external_code
 HAVING COUNT(*) > 1;
 `} />
-      <p>上の列は説明用です。NULLを許すことと一意であることは別の条件なので、NULLも禁止したいならNOT NULLを別途検討します。外部キーを追加するときも、参照先のない行の有無を先に確認します。制約を付ける前の調査と、DBが実際に制約を受け入れたことの確認を両方行います。</p>
+      <p>上の列は説明用です。NULL を許すことと一意なことは別なので、NULL も禁止するなら NOT NULL を検討します。外部キーも参照先のない行を先に確認し、制約を付ける前の調査と、DB が実際に受け入れたことの確認を両方行います。</p>
     </> },
     { id: 'remove-columns', title: '列を削除する前にコードから参照をなくす', body: <>
-      <p>削除予定の列をコードから参照しなくなったとしても、長く動いているプロセスは列の情報をキャッシュしています（読み込んだ列の一覧を使い続けること。『動いているアプリケーションのテーブルを変える』の節）。Railsには、対象の列をモデルが扱わないよう指定する ignored_columns があります。削除を先に実行するのではなく、列を無視するコードを配布して全プロセスの切替を確認してから、列を削除します。<Ref n={5} /></p>
+      <p>参照をなくしても、長く動くプロセスは列情報をキャッシュしています（『動いているアプリケーションのテーブルを変える』の節）。Rails の ignored_columns で対象列をモデルから外せます。先に削除せず、無視するコードを配布して全プロセスの切替を確認してから削除します。<Ref n={5} /></p>
       <Code lang="ruby" title="旧列の利用を終えた段階でArticleモデルに指定する" code={`
 class Article < ApplicationRecord
   self.ignored_columns += ["title"]
 end
 `} />
-      <p>フォーム、ビュー、検索条件、並び順、直接書いたSQL、シリアライズ（値を文字列などに変えて列に保存すること）、バッチの参照も先に除きます。この指定は、SQL文字列の中の title を自動で直すものではありません。また、列をまだ必要とする旧コードへ戻す予定がある間は削除できません。</p>
-      <p>strong_migrations は、危険になりやすい変更を見つけて説明する補助gemです。MySQLにも対応する確認項目がありますが、アプリ独自の書き込み経路や、本番のデータ量まで保証するものではありません。本章では補助として紹介し、参照した業務アプリへの導入や、このgemによる実行検証は行っていません。<Ref n={6} /></p>
+      <p>フォーム、ビュー、検索条件、並び順、直接書いた SQL、シリアライズ（値を文字列などにして列に保存すること）、バッチの参照も先に除きます。ignored_columns は SQL 文字列中の title を直すものではなく、旧コードへ戻す予定がある間は削除できません。</p>
+      <p>strong_migrations は危険な変更を見つける補助 gem です。MySQL 向けの確認項目もありますが、アプリ独自の書き込み経路や本番のデータ量までは保証しません。本章では補助として紹介し、導入や実行検証はしていません。<Ref n={6} /></p>
     </> },
     {
       id: 'schema-and-data-repair',
@@ -881,24 +876,24 @@ end
       body: (
         <>
           <p>
-            先の節で触れた SQL 形式を選び、DB 固有の関数、トリガー、ビューなども再現したい場合は、<code>config.active_record.schema_format = :sql</code> を使い、DB が出力する <code>structure.sql</code> を保存する選択肢があります。採用するほうをコミットし、別の環境で同じ構造を作れるか確かめます。<code>db:prepare</code> はまだ準備されていない DB を初期化し、必要なマイグレーションも適用する入口です。<Ref n={1} />
+            DB 固有の関数、トリガー、ビューも再現するなら、<code>config.active_record.schema_format = :sql</code> で <code>structure.sql</code> を保存できます。採用するほうをコミットし、別の環境で同じ構造を作れるか確かめます。<code>db:prepare</code> は未準備の DB を初期化し、必要なマイグレーションも適用します。<Ref n={1} />
           </p>
           <p>
-            既存データを補う作業を長期にわたって再実行するなら、スキーマの変更とは別のバッチやタスクにできます。対象件数を先に確認し、少量の単位で更新し、どこまで進んだかを記録します。すでに更新済みの行は条件で外して再実行に備えます。過去の環境で現在のモデルを呼ぶマイグレーションは、後からモデルの検証や列が変わると動作が変わるため、データを変更するコードが依存する列と条件を固定します（<ChapterLink n={27} section="backfill">既存データの補完</ChapterLink>）。<Ref n={1} />
+            既存データの補完を長期に再実行するなら、スキーマ変更とは別のバッチやタスクにします。対象件数を先に確認し、少量ずつ更新して進捗を記録し、更新済みの行は条件で外して再実行に備えます。現在のモデルを呼ぶマイグレーションは後から動作が変わるため、依存する列と条件を固定します（<ChapterLink n={27} section="backfill">既存データの補完</ChapterLink>）。<Ref n={1} />
           </p>
           <p>
-            本書の主な DB は MySQL です。PostgreSQL では大きなテーブルへの索引追加に <code>algorithm: :concurrently</code> を使う場合があり、この方式はトランザクションブロックの外で実行するため、マイグレーションの <code>disable_ddl_transaction!</code> と組み合わせます。MySQL のオンライン DDL は別の方式です。DB・索引の種類・変更内容で、待機時間や再実行時の扱いを調べます。<Ref n={1} /><Ref n={18} />
+            本書の主な DB は MySQL です。PostgreSQL では大きなテーブルの索引追加に <code>algorithm: :concurrently</code> を使い、トランザクション外で実行するため <code>disable_ddl_transaction!</code> と組み合わせます。MySQL のオンライン DDL は別方式なので、DB・索引の種類・変更内容ごとに待機時間と再実行時の扱いを調べます。<Ref n={1} /><Ref n={18} />
           </p>
-          <p>不可逆なデータ変換の down では <code>raise ActiveRecord::IrreversibleMigration</code> と書くと、元の値を復元できない操作だとわかります。既存行を大量に補正する場合は、スキーマの適用とは別に再実行できるタスクを用意します。maintenance_tasks のように進捗を保存する仕組みを使う場合も、対象の選び方、処理済みの識別、中断後の再開位置、修正前後の件数を決めます。</p>
+          <p>不可逆なデータ変換の down では <code>raise ActiveRecord::IrreversibleMigration</code> と書き、元の値を復元できないことを示します。大量の補正はスキーマ適用とは別の再実行可能なタスクにし、maintenance_tasks など進捗を保存する仕組みでも、対象の選び方、処理済みの識別、再開位置、修正前後の件数を決めます。</p>
         </>
       ),
     },
     { id: 'recovery', title: '失敗したら定義・データ・コードを分けて確認する', body: <>
-      <p>たとえば列を追加した後にマイグレーションが止まった場合は、再実行の前に、失敗した環境の状態を調べます。<code>db:migrate:status</code> で適用履歴を見て、実行ログで最後に成功した SQL を探します。<code>SHOW CREATE TABLE</code> で実際に残った列・索引・制約を確認し、現在動いているコードがどれを必要とするかを照合します。<code>schema.rb</code> はファイルを書き出した時点の記録です。</p>
+      <p>列を追加した後に止まった場合は、再実行の前に状態を調べます。<code>db:migrate:status</code> で履歴を見て実行ログの最後の成功 SQL を探し、<code>SHOW CREATE TABLE</code> で残った列・索引・制約と、動いているコードが必要とするものを照合します。<code>schema.rb</code> は書き出した時点の記録です。</p>
       <Figure n="46-6" title="途中失敗から復旧方法を選ぶ" caption="模式図。列が残る現象は、本章のMySQL検証でも確認しました。"><RecoveryFigure /></Figure>
-      <p>問題が新しいコードだけにあり、DBは旧コードと互換なら、コードだけ戻す選択肢があります。一方、列を削除した後に旧コードへ戻しても動きません。DBの逆操作を実行する場合も、その操作でさらにデータを失わないか、実行に必要な時間とロックを確認します。</p>
-      <p>削除・変換で失った値は、バックアップや更新履歴からの復元が必要です。バックアップの取得時点以降の更新をどう扱うかまで含めて復旧方法を考えます。適用履歴を手で書き換えて成功したことにする、エラーを無条件で無視する、といった対処では、環境ごとの状態の違いが残ります。</p>
-      <p>事前検証では、本番に近いテーブル定義とデータ量を用意し、旧コード・新コードとの組み合わせを確かめます。所要時間だけでなく、待ち時間、追加領域、更新中の読み書き、失敗後の状態も観察します。変更を中止する条件と復旧担当を決めておくと、待ち続けるDDLを前に判断が遅れることを防げます。</p>
+      <p>問題が新コードだけで DB が旧コードと互換なら、コードだけ戻せます。一方、列を削除した後は旧コードへ戻しても動きません。DB の逆操作も、さらにデータを失わないか、必要な時間とロックを確認します。</p>
+      <p>削除・変換で失った値はバックアップや更新履歴から復元します。取得時点以降の更新の扱いまで含めて復旧方法を決めます。適用履歴を手で書き換えたりエラーを無視したりすると、環境ごとの状態の違いが残ります。</p>
+      <p>事前検証では本番に近い定義とデータ量で旧コード・新コードの組み合わせを確かめ、所要時間だけでなく待ち時間、追加領域、更新中の読み書き、失敗後の状態も観察します。中止条件と復旧担当を決めておくと、待ち続ける DDL を前に判断が遅れません。</p>
       <Callout kind="v72"><p>段階的なデプロイ、MySQLのDDL、ロック、データ復元という考え方はRails 7.2でも必要です。マイグレーションの継承元に書く [7.2] や [8.1] は、そのバージョンの互換動作を選ぶ指定です。既存ファイルの番号を一括で書き換えて新しいバージョンに合わせるものではありません。<Ref n={1} /></p></Callout>
     </> },
     {
@@ -907,22 +902,22 @@ end
       body: (
         <>
           <p>
-            削除した列をマイグレーションで作り直しても、そこに入っていた値は戻りません。値が必要なら、データの複製（スナップショット）や書き出しファイル（ダンプ）から復元します。バックアップを取った後の時点まで戻す場合は、環境に応じて更新のログや復旧サービスを使います。記事に添付があるなら、DB にあるファイル名などの情報に加えて、オブジェクトストレージに置いたファイル本体と、暗号化している場合に必要な鍵も確認します。<Ref n={19} /><Ref n={20} />
+            削除した列を作り直しても値は戻りません。必要ならスナップショットやダンプから復元し、取得後の時点まで戻すなら更新ログや復旧サービスを使います。添付ファイルがあるなら、DB のファイル名などに加えてオブジェクトストレージの本体と、暗号化している場合の鍵も確認します。<Ref n={19} /><Ref n={20} />
           </p>
           <p>
-            定期的に別の DB へ復元し、スキーマ、代表的な件数、アプリからの読み出しまで確認します。「最大どれだけのデータを失ってよいか」と「何分・何時間でサービスを戻す必要があるか」からバックアップの頻度と復元手順を決めます。リリースで破壊的な変更を避けると、アプリの切り戻しに DB の復元が必要になる場面を減らせます（<ChapterLink n={27} section="deploy-order">互換性を保った変更</ChapterLink>）。<Ref n={19} />
+            定期的に別の DB へ復元し、スキーマ、代表的な件数、アプリからの読み出しを確認します。「最大どれだけ失ってよいか」と「何分・何時間で戻すか」から頻度と手順を決めます。破壊的な変更を避ければ、切り戻しに DB 復元が必要になる場面を減らせます（<ChapterLink n={27} section="deploy-order">互換性を保った変更</ChapterLink>）。<Ref n={19} />
           </p>
         </>
       ),
     },
     { id: 'summary', title: 'まとめ', body: <ul>
-      <li>テーブルの構造は列・型・索引・制約からなり、制約に反する行はDBが保存を断ります。db:migrate はマイグレーションのSQLを実行し、番号を schema_migrations に記録し、構造を schema.rb に書き出します。</li>
-      <li>古いコードのプロセスは、読み込んだ列の一覧で動き続けます。列名を一度に変えると古いプロセスが失敗し、行を写す変更の間は書き込みが待たされます。</li>
-      <li>スキーマの変更、データの補完、コードの切替を分け、旧コードが動く期間を考慮します。</li>
-      <li>changeで逆操作ができても、削除されたデータが戻るとは限りません。MySQLではDDLの途中失敗後にも変更が残り得ます。</li>
+      <li>テーブルの構造は列・型・索引・制約からなり、制約に反する行は DB が断ります。db:migrate は SQL を実行し、番号を schema_migrations に記録し、構造を schema.rb に書き出します。</li>
+      <li>古いプロセスは読み込んだ列一覧で動き続けます。列名を一度に変えると旧プロセスが失敗し、行を写す変更の間は書き込みが待たされます。</li>
+      <li>スキーマ変更、データ補完、コード切替を分け、旧コードが動く期間を考慮します。</li>
+      <li>change で逆操作ができても削除データは戻らず、MySQL では DDL の途中失敗後にも変更が残り得ます。</li>
       <li>バックフィルは分割し、同時更新を上書きしない条件と、再開・完了確認の方法を用意します。</li>
-      <li>INPLACEやLOCK=NONEでも負荷とメタデータロック待ちは起こります。実際のDBのバージョンと変更内容で検証します。</li>
-      <li>制約を付ける前に既存データと書き込み経路を整え、列を消す前に全プロセスから参照をなくします。</li>
+      <li>INPLACE や LOCK=NONE でも負荷とメタデータロック待ちは起こるため、DB のバージョンと変更内容で検証します。</li>
+      <li>制約の前に既存データと書き込み経路を整え、列を消す前に全プロセスから参照をなくします。</li>
     </ul> },
   ],
   sources: [

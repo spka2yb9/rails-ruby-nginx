@@ -394,12 +394,10 @@ const ch22: Chapter = {
       body: (
         <>
           <p>
-            Web アプリケーションの速さを測るときは、まず応答時間を見ます。応答時間はブラウザーが要求を送ってから応答を受け取り終えるまでの時間です。1秒の1000分の1を1ミリ秒（ms）と呼び、Rails
-            のログも処理の時間をミリ秒で出します。
+            Web アプリケーションの速さは、まず応答時間で見ます。これはブラウザーが要求を送ってから応答を受け取り終えるまでの時間です。1秒の1000分の1を1ミリ秒（ms）と呼び、Rails のログもミリ秒で出します。
           </p>
           <p>
-            curl の <code>-w</code> オプションを使うと、応答時間（time_total、単位は秒）を表示できます
-            <Ref n={9} />。デモの記事のページを要求し、応答ヘッダーの x-runtime も表示しました。
+            curl の <code>-w</code> で応答時間（time_total、秒）を表示できます<Ref n={9} />。デモの記事ページを要求し、x-runtime ヘッダーも表示しました。
           </p>
           <Code
             lang="text"
@@ -430,34 +428,16 @@ Completed 200 OK in 7ms (Views: 3.6ms | ActiveRecord: 1.3ms (2 queries, 0 cached
 `}
           />
           <p>
-            Started の行は要求を受け取ったこと、Processing by の行はどのコントローラーのどのアクションが動いたかを表します。Article Load と Comment Load の行は実行した SQL
-            とその時間、Rendered の行は描画したテンプレートとその時間です。最後の Completed の行がこの要求のまとめです
-            <Ref n={7} />。
-          </p>
-          <ul>
-            <li>
-              <code>200 OK</code>：応答のステータスコード
-            </li>
-            <li>
-              <code>in 7ms</code>：コントローラーがアクションを処理するのにかかった時間
-            </li>
-            <li>
-              <code>Views: 3.6ms</code>：テンプレートの描画にかかった時間（描画の途中で実行した SQL の時間を除く）
-            </li>
-            <li>
-              <code>ActiveRecord: 1.3ms (2 queries, 0 cached)</code>：SQL の時間の合計（0.6ms と 0.7ms）と回数。cached は同じ SQL の結果を使い回した回数（
-              <ChapterLink n={12} section="query-cache" />）
-            </li>
-            <li>
-              <code>GC: 0.4ms</code>：使わなくなったオブジェクトのメモリーを回収する処理（GC、ガベージコレクション）にかかった時間
-            </li>
-          </ul>
-          <p>
-            3つの時間を比べると、curl の 11.2ms、x-runtime の 8.7ms、Completed の 7ms の順に短くなっています。x-runtime は Rack::Runtime というミドルウェア（要求の前後に処理を挟む部品）が付けるヘッダーで、そのミドルウェアから内側の処理にかかった時間です
-            <Ref n={8} />。Completed の時間は、コントローラーがアクションを処理した時間で、その外側のミドルウェアの処理は含みません。curl の時間には、さらに通信と Puma の処理が加わります（図 34-1）。利用者が待つのは、いちばん外側の時間です。
+            Started は受付、Processing by はコントローラーとアクションを表します。Article Load と Comment Load は実行した SQL と時間、Rendered は描画したテンプレートと時間です。最後の Completed が要求のまとめです<Ref n={7} />。
           </p>
           <p>
-            Completed の 7ms のうち、Views と ActiveRecord を足すと 4.9ms で、残りの約 2ms はどちらにも入りません。コントローラーの Ruby の処理などが、この残りに入ります。
+            Completed の <code>200 OK</code> はステータス、<code>in 7ms</code> はアクションの時間、<code>Views: 3.6ms</code> は描画時間（途中の SQL を除く）、<code>ActiveRecord: 1.3ms (2 queries, 0 cached)</code> は SQL の合計（0.6ms と 0.7ms）と回数（<code>cached</code> は使い回した回数、<ChapterLink n={12} section="query-cache" />）、<code>GC: 0.4ms</code> はガベージコレクションの時間です。
+          </p>
+          <p>
+            3つの時間は、curl の 11.2ms、x-runtime の 8.7ms、Completed の 7ms の順に短くなります。x-runtime は Rack::Runtime ミドルウェア（要求の前後に処理を挟む部品）が付け、その内側の処理時間を表します<Ref n={8} />。Completed はコントローラーのアクションの時間で、外側のミドルウェアを含みません。curl にはさらに通信と Puma の処理が加わります（図 34-1）。利用者が待つのは最も外側の時間です。
+          </p>
+          <p>
+            Completed の 7ms のうち Views と ActiveRecord は 4.9ms、残り約 2ms はコントローラーなどの Ruby です。
           </p>
           <Figure n="34-1" title="応答時間と、Rails が測る時間" caption="デモの GET /articles/1 を1回要求したときの実測値（curl・x-runtime・ログ）をもとにした模式図。">
             <ResponseTimeFigure />
@@ -471,8 +451,7 @@ Completed 200 OK in 7ms (Views: 3.6ms | ActiveRecord: 1.3ms (2 queries, 0 cached
       body: (
         <>
           <p>
-            遅い要求を見つけたら、まず Completed の行で、時間が Views・ActiveRecord・それ以外のどこにかかっているかを確かめます。デモには DB の応答を 0.2 秒待つアクション（/lab/io。
-            <code>SELECT SLEEP(0.2)</code> を実行する）と、Ruby で計算を続けるアクション（/lab/cpu）があります。それぞれ3回ずつ要求したときの Completed の行です。
+            遅い要求を見つけたら、Completed の行で Views・ActiveRecord・それ以外のどこに時間がかかっているかを確かめます。デモには DB の応答を 0.2 秒待つ /lab/io（<code>SELECT SLEEP(0.2)</code> を実行）と、Ruby で計算する /lab/cpu があります。3回ずつ要求した Completed の行です。
           </p>
           <Code
             lang="text"
@@ -487,13 +466,10 @@ Completed 200 OK in 7ms (Views: 3.6ms | ActiveRecord: 1.3ms (2 queries, 0 cached
 `}
           />
           <p>
-            /lab/io は約 202ms のほとんどが ActiveRecord で、SQL の応答を待つ時間でした。/lab/cpu は 475〜596ms かかりましたが、Views も ActiveRecord もほぼ 0
-            で、残りはすべてコントローラーの中の Ruby の計算です（図 34-2）。ActiveRecord が長ければ SQL を、Views が長ければテンプレートを調べます。どちらも短ければ、コントローラーやモデルの Ruby
-            のコードや、外部の API の応答を待つ時間を調べます。
+            /lab/io は約 202ms のほとんどが、SQL の応答を待つ ActiveRecord でした。/lab/cpu は 475〜596ms かかりましたが、Views も ActiveRecord もほぼ 0 で、残りはコントローラー内の Ruby の計算です（図 34-2）。ActiveRecord が長ければ SQL、Views ならテンプレート、どちらも短ければ Ruby や外部 API の待ち時間を調べます。
           </p>
           <p>
-            SQL の回数も確かめます。一覧のページで記事ごとに関連のコメントを読むと、記事の数だけ SQL が増えます（N+1 問題。<ChapterLink n={13} section="n-plus-one" />
-            ）。記事を50件並べて各記事のコメントの数を出すページを rails runner の中で作り、関連をまとめて読む <code>includes</code> の有無で比べました。
+            SQL の回数も確かめます。一覧で記事ごとに関連のコメントを読むと、記事の数だけ SQL が増えます（N+1 問題。<ChapterLink n={13} section="n-plus-one" />）。記事50件と各コメント数を出すページを rails runner 内で作り、<code>includes</code> の有無で比べました。
           </p>
           <Code
             lang="ruby"
@@ -525,12 +501,10 @@ end
 `}
           />
           <p>
-            includes が無いと、SQL が 51 回（記事の一覧で1回と、記事ごとのコメントで50回）実行され、80〜215ms かかりました。includes でコメントをまとめて読むと SQL は2回になり、8〜42ms
-            になりました。どちらも1回目は長く、2回目以降で落ち着いています。ActiveRecord だけでなく Views も減ったのは、読み込んだ行からオブジェクトを作る処理など、SQL の実行の前後の Ruby
-            の処理も、描画の途中で行われると Views に数えられるからです。変更の前と後で同じ要求を何回か測って比べると、変更の効果を確かめられます。
+            includes が無いと SQL は51回（一覧1回と記事ごとのコメント50回）で80〜215ms、includes でまとめて読むと2回で8〜42ms になりました。1回目は長く、2回目以降は落ち着きます。Views も減ったのは、読み込んだ行からオブジェクトを作るなど、SQL の前後の Ruby の処理も描画中なら Views に数えられるためです。変更の前後で同じ要求を何回か測ると効果を確かめられます。
           </p>
           <p>
-            Completed の行の Views と ActiveRecord の値は、Rails の中の各処理が発行するイベントから計算されています。
+            Completed の Views と ActiveRecord は、Rails の各処理が発行するイベントから計算されます。
           </p>
           <Figure n="34-2" title="時間のかかる場所の違い" caption="デモの開発環境で、3つの要求を処理したときの Completed の行（/lab/cpu は 546ms の回）をもとにした図。">
             <SlowPartsFigure />
@@ -545,7 +519,7 @@ end
       body: (
         <>
           <p>
-            Rails のログには、リクエストごとに次のような行が出ます。デモのアプリケーション（開発環境、MySQL）で <code>GET /articles/1</code> を処理したときのものです。
+            デモ（開発環境、MySQL）で <code>GET /articles/1</code> を処理したときの Completed の行です。
           </p>
           <Code
             lang="text"
@@ -554,7 +528,7 @@ Completed 200 OK in 5ms (Views: 2.9ms | ActiveRecord: 1.1ms (2 queries, 0 cached
 `}
           />
           <p>
-            下の記録の左端は要求を受けてからの経過時間、隣はその行の処理にかかった時間です。たとえば <code>+1.61ms　0.52ms</code> は、1.61ms の時点で記事を読む SQL が始まり、0.52ms かかったという意味です。Rails が処理ごとに出す通知（<Term>ActiveSupport::Notifications</Term> のイベント）を同じ要求の間だけ記録して並べました。<code>!</code> で始まる内部用のイベントは除いています。
+            下の記録の左端は要求からの経過時間、隣はその処理の時間です。たとえば <code>+1.61ms　0.52ms</code> は、1.61ms 時点で記事を読む SQL が始まり、0.52ms かかった意味です。Rails が処理ごとに出す通知（<Term>ActiveSupport::Notifications</Term> のイベント）を同じ要求の間だけ記録しました。<code>!</code> で始まる内部イベントは除いています。
           </p>
           <Code
             lang="text"
@@ -576,14 +550,10 @@ Completed 200 OK in 5ms (Views: 2.9ms | ActiveRecord: 1.1ms (2 queries, 0 cached
 `}
           />
           <p>
-            コメントを読む SQL は、テンプレートの描画の途中（+4.21ms）で実行されています。ビューで関連をたどると、そこで初めて SQL が送られるからです（<ChapterLink n={12} section="lazy" />
-            ）。render_template などのイベントの時間にはこの SQL も含まれますが、ログの Views は描画の時間から描画中の SQL の時間を引いた値で、引いた分は ActiveRecord に加えられます（activerecord の
-            controller_runtime.rb の <code>cleanup_view_runtime</code>）。デモでも、ActiveRecord の 1.1ms は2つの SQL（0.52ms と 0.61ms）の合計でした（図 34-3）。Views と ActiveRecord
-            は重ならないので、どちらが長いかで、描画と SQL のどちらに時間がかかったかを判断できます。
+            コメントを読む SQL は、テンプレートの描画中（+4.21ms）に実行されています。ビューで関連をたどると、そこで初めて SQL が送られるからです（<ChapterLink n={12} section="lazy" />）。render_template などの時間にはこの SQL も含まれますが、ログの Views は描画時間から描画中の SQL を引いた値で、引いた分は ActiveRecord に加えられます（activerecord の controller_runtime.rb の <code>cleanup_view_runtime</code>）。デモの ActiveRecord 1.1ms も2つの SQL（0.52ms と 0.61ms）の合計でした（図 34-3）。Views と ActiveRecord は重ならないため、どちらが長いかで描画と SQL のどちらが重いか判断できます。
           </p>
           <p>
-            Server-Timing は、開発環境の設定ファイルの <code>config.server_timing = true</code> で入る ActionDispatch::ServerTiming のミドルウェアが付けるヘッダーで、イベントの名前ごとの合計時間です
-            <Ref n={1} />。ブラウザーの開発者ツールのネットワークの画面で、サーバー側の内訳として表示されます。
+            Server-Timing は、開発環境の <code>config.server_timing = true</code> で入る ActionDispatch::ServerTiming ミドルウェアが付ける、イベント名ごとの合計時間のヘッダーです<Ref n={1} />。ブラウザーの開発者ツールのネットワーク画面に、サーバー側の内訳として表示されます。
           </p>
           <Figure n="34-3" title="1リクエストの処理時間の内訳" caption="デモアプリケーション（Rails 8.1.4.1、開発環境、MySQL 8.4）での GET /articles/1 の実測。1回の計測なので、値は目安。">
             <BreakdownFigure />
@@ -597,9 +567,7 @@ Completed 200 OK in 5ms (Views: 2.9ms | ActiveRecord: 1.1ms (2 queries, 0 cached
       body: (
         <>
           <p>
-            Notifications は処理を <code>instrument</code> で包んで名前付きのイベントを発行し、<code>subscribe</code> したブロックに、名前・開始と終了の時刻・ペイロード（SQL の文字列やテンプレートのパスなど）を渡す仕組みです
-            <Ref n={2} />。ログの出力（LogSubscriber）、Server-Timing、<ChapterLink n={16} section="compile" />
-            で使った描画の記録も、すべてこの購読で作られています。自分のコードの処理を計測するには、次のように書きます。
+            Notifications は、処理を <code>instrument</code> で包んで名前付きイベントを発行し、<code>subscribe</code> したブロックへ名前・開始と終了の時刻・ペイロード（SQL の文字列やテンプレートのパスなど）を渡します<Ref n={2} />。ログ（LogSubscriber）、Server-Timing、<ChapterLink n={16} section="compile" />の描画の記録も、すべてこの購読で作られています。計測は次のように書きます。
           </p>
           <Code
             lang="ruby"
@@ -616,11 +584,9 @@ end
 `}
           />
           <p>
-            New Relic や Datadog などの APM（アプリケーションの性能の監視サービス）の Ruby のエージェントや、rack-mini-profiler も、Rails のイベントを購読して処理時間を集めています。本番環境で遅いリクエストを調べるときは、こうしたツールで、遅いリクエストのイベントの内訳を見ます。
+            New Relic や Datadog などの APM（アプリケーションの性能監視サービス）の Ruby エージェントや rack-mini-profiler も、Rails のイベントを購読して処理時間を集めます。本番で遅いリクエストを調べるときは、こうしたツールでイベントの内訳を見ます。
           </p>
-          <p>
-            次の図はイベントを発行する処理を左に、受け取る側を右に並べたものです。左の処理が instrument で発行したイベントは、中央の ActiveSupport::Notifications を通って、そのイベントの名前を購読している右の箱に渡されます。
-          </p>
+
           <Figure
             title="イベントを発行する処理と、購読する側"
             caption="模式図。実線の矢印はイベントが渡る向き。右の箱が受け取るのは、購読した名前のイベントだけ。左右の箱はこの章に出てきた例で、Rails が発行するイベントと購読する側はほかにもある。"
@@ -628,9 +594,7 @@ end
             <NotificationsFigure />
           </Figure>
           <p>
-            <ChapterLink n={19} section="variants" />のデモのログの SQL には、<code>/*action='show',application='Demo',controller='redirect'*/</code>（ActiveStorage の RedirectController の要求）のようなコメントが付いていました。開発環境の設定ファイルの{' '}
-            <code>config.active_record.query_log_tags_enabled = true</code> による ActiveRecord::QueryLogs の機能です。MySQL のスロークエリログ（実行に時間がかかった SQL を記録するログ）にもこのコメントが残るので、遅い SQL
-            を送ったコントローラーとアクションを特定できます。
+            <ChapterLink n={19} section="variants" />のデモの SQL には、<code>/*action='show',application='Demo',controller='redirect'*/</code>（ActiveStorage の RedirectController 宛て）のようなコメントが付いていました。開発環境の <code>config.active_record.query_log_tags_enabled = true</code> による ActiveRecord::QueryLogs の機能です。MySQL のスロークエリログにも残るので、遅い SQL を送ったコントローラーとアクションを特定できます。
           </p>
         </>
       ),
@@ -640,14 +604,13 @@ end
       title: 'DB・メモリー・YJIT',
       body: (
         <>
-          <p>遅い要求を調べるときは、ログの ActiveRecord の時間と SQL の回数から、DB を先に確かめます。第3部で扱った内容が、そのまま確かめる手順になります。</p>
+          <p>遅い要求では、ActiveRecord の時間と SQL の回数から DB を先に確かめます。第3部で扱った内容がそのまま手順になります。</p>
           <ul>
             <li>
-              SQL の回数：ログの <code>(2 queries, 0 cached)</code> が表示件数に応じて増えるなら、N+1 を疑い、繰り返される SQL と呼び出し元を確認します（<ChapterLink n={13} section="n-plus-one" />
-              ）。関連の遅延読み込みは strict_loading でも検出できますが、count などの集計や直接の find は SQL ログでも確認します
+              SQL の回数：<code>(2 queries, 0 cached)</code> が表示件数に応じて増えるなら N+1 を疑い、繰り返される SQL と呼び出し元を確認します（<ChapterLink n={13} section="n-plus-one" />）。遅延読み込みは strict_loading でも検出できますが、count などの集計や直接の find は SQL ログで確認します
             </li>
             <li>
-              SQL の1回の実行時間：実行時間の長い SQL は EXPLAIN で索引が使われているかを確かめます（<ChapterLink n={37} section="explain-rails" />
+              SQL の1回の実行時間：実行時間の長い SQL は EXPLAIN で索引の使用を確かめます（<ChapterLink n={37} section="explain-rails" />
               ）
             </li>
             <li>
@@ -656,16 +619,10 @@ end
             </li>
           </ul>
           <p>
-            ログの <code>GC:</code> は、そのリクエストの間に GC（ガベージコレクション）に使った時間です。デモの <code>/articles/1</code> は1回で約3000個のオブジェクトを割り当てていました。GC の実行中は同じプロセスのすべてのスレッドが止まります
-            <Ref n={3} />。デモの別の計測では、<code>GC: 16.7ms</code> の行もありました。大量のレコードを <code>each</code> で読むと、1件ごとにオブジェクトができるので、<code>find_each</code> で分けるか、
-            <code>pluck</code> で必要な列だけを読みます。
+            ログの <code>GC:</code> は、そのリクエストで GC（ガベージコレクション）に使った時間です。デモの <code>/articles/1</code> は1回で約3000個のオブジェクトを割り当て、別の計測では <code>GC: 16.7ms</code> の行もありました。GC 中は同じプロセスのすべてのスレッドが止まります<Ref n={3} />。大量のレコードを <code>each</code> で読むと1件ごとにオブジェクトができるので、<code>find_each</code> で分けるか <code>pluck</code> で必要な列だけを読みます。
           </p>
           <p>
-            YJIT はメモリーを多めに使う代わりに Ruby のコードの実行を速くします。ガイドによると、Rails 7.2 以降は Ruby 3.3 以上で YJIT が自動で有効になります
-            <Ref n={3} />。<ChapterLink n={7} section="app-class" />
-            で見たとおり、<code>load_defaults 8.1</code> では <code>config.yjit = !Rails.env.local?</code>（開発環境とテスト環境以外で有効）になるので、デモの開発環境では無効（
-            <code>RubyVM::YJIT.enabled?</code> が false）でした。Puma のスレッドと GVL の関係は
-            <ChapterLink n={23} />で扱います。
+            YJIT はメモリーを多めに使う代わりに Ruby の実行を速くします。ガイドによると、Rails 7.2 以降は Ruby 3.3 以上で自動的に有効です<Ref n={3} />。<ChapterLink n={7} section="app-class" />で見たとおり、<code>load_defaults 8.1</code> では <code>config.yjit = !Rails.env.local?</code>（開発・テスト以外で有効）なので、デモの開発環境では無効（<code>RubyVM::YJIT.enabled?</code> が false）でした。Puma のスレッドと GVL は <ChapterLink n={23} />で扱います。
           </p>
         </>
       ),
@@ -676,10 +633,10 @@ end
       body: (
         <>
           <p>
-            一覧画面では、一度に表示する件数を決めます。ページ番号を使うページネーションでは、決まった順に並べて <code>LIMIT</code> と <code>OFFSET</code> を設定します。Kaminari なら <code>Article.order(created_at: :desc, id: :desc).page(params[:page]).per(25)</code> のようにし、ビューで <code>paginate</code> を使えます。並び順の値が同じ行にも ID で順序を付けておくと、順番が安定します。深いページや、表示中にも増えるデータなら、最後に受け取った行の日時と ID を次の取得条件にする方法もあります。<Ref n={10} /><Ref n={11} />
+            一覧では表示件数を決めます。ページ番号式なら、決まった順に並べて <code>LIMIT</code> と <code>OFFSET</code> を設定します。Kaminari では <code>Article.order(created_at: :desc, id: :desc).page(params[:page]).per(25)</code> とし、ビューで <code>paginate</code> を使えます。並び順の値が同じ行にも ID で順序を付けると安定します。深いページや増え続けるデータでは、最後に受け取った行の日時と ID を次の取得条件にできます。<Ref n={10} /><Ref n={11} />
           </p>
           <p>
-            <ChapterLink n={13} section="n-plus-one-check">関連の件数を数える例</ChapterLink> のように、明細が不要な一覧では集計済みの値だけを読み取れます（GROUP BY で行をまとめて数える SQL は <ChapterLink n={36} section="group-by" />）。加えて、要求のたびに大量のデータから集計する必要があるかを考えます。多少古くてもよいランキングなら定期ジョブで計算して保存でき、更新直後に必要な件数なら DB の集計や整合性を保つカウンターを選べます。時間がかかる出力ファイルはジョブへ回し、画面には受付済み・完了・失敗を区別して返します。<Ref n={12} />
+            <ChapterLink n={13} section="n-plus-one-check">関連の件数を数える例</ChapterLink> のように、明細が不要な一覧では集計済みの値だけを読めます（GROUP BY で行をまとめて数える SQL は <ChapterLink n={36} section="group-by" />）。要求のたびに大量のデータから集計する必要があるかも考えます。多少古くてよいランキングは定期ジョブで計算して保存でき、更新直後の件数なら DB の集計や整合性を保つカウンターを選べます。時間のかかる出力ファイルはジョブへ回し、画面には受付済み・完了・失敗を区別して返します。<Ref n={12} />
           </p>
         </>
       ),
@@ -690,8 +647,7 @@ end
       body: (
         <>
           <p>
-            同じ計算や同じ問い合わせを何度も繰り返すと、そのたびに時間がかかります。キャッシュは一度作った結果を保存しておき、次に同じものが必要になったときに、作り直さずに保存した結果を使う仕組みです
-            <Ref n={5} />。Ruby の Hash で試しました。
+            同じ計算や問い合わせを繰り返すと、そのたびに時間がかかります。キャッシュは一度作った結果を保存し、次に同じものが必要になったときに作り直さず使う仕組みです<Ref n={5} />。Ruby の Hash で試しました。
           </p>
           <Code
             lang="ruby"
@@ -727,12 +683,10 @@ puts "記事を追加した後: #{cache[:article_count]} 件（実際は #{artic
 `}
           />
           <p>
-            1回目は 0.5 秒かけて数え、結果を <code>cache[:article_count]</code> に保存しました。2回目と3回目は保存した値を返したので、ほぼ0秒でした。キャッシュに値が見つかることをヒット、見つからずに元の処理をすることをミスと呼びます。一方、記事を追加した後もキャッシュの値は2件のままで、実際の3件と食い違いました。保存した結果は、元のデータが変わっても自動では変わりません。
+            1回目は 0.5 秒かけて結果を <code>cache[:article_count]</code> に保存し、2回目と3回目はほぼ0秒でした。値が見つかることをヒット、見つからず元の処理をすることをミスと呼びます。記事を追加してもキャッシュは2件のままで、保存した結果は元のデータが変わっても自動では変わりません。
           </p>
           <p>
-            Rails では <code>Rails.cache</code> でキャッシュを使います。<code>Rails.cache.fetch</code> はキー（保存した結果を区別する名前）で値を探し、無ければブロックを実行して、その結果を保存してから返します。
-            <code>expires_in</code> は有効期限で、期限を過ぎた値は使わずに作り直します
-            <Ref n={5} />。
+            Rails では <code>Rails.cache</code> を使います。<code>Rails.cache.fetch</code> はキー（結果を区別する名前）で値を探し、無ければブロックを実行して結果を保存してから返します。<code>expires_in</code> は有効期限で、過ぎた値は使わず作り直します<Ref n={5} />。
           </p>
           <Code
             lang="ruby"
@@ -765,11 +719,10 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
 `}
           />
           <p>
-            1回目はミスで、ブロックを実行して約 530ms かかりました。2回目と3回目はヒットで、0.1ms 以下でした。有効期限の1秒を過ぎた4回目は、もう一度ブロックを実行しました（図 34-4）。有効期限は、古い値が使われる時間を区切ります。元のデータが変わったときにキーを変えて、古い値を使わないようにする方法もあり、「フラグメントキャッシュ」の節で扱います。値の保存先をキャッシュストアと呼び、デモの開発環境はプロセスのメモリーに保存する
-            MemoryStore です（「Rails.cache とキャッシュストア」の節）。
+            1回目はミスで約 530ms、2回目と3回目はヒットで 0.1ms 以下、期限切れの4回目は再びブロックを実行しました（図 34-4）。有効期限は古い値を使う時間を区切り、データ変更時にキーを変える方法は「フラグメントキャッシュ」で扱います。保存先をキャッシュストアと呼び、開発環境は MemoryStore です（「Rails.cache とキャッシュストア」の節）。
           </p>
           <p>
-            キャッシュはブラウザー、ブラウザーと Rails の間のサーバー、Rails の中の各所に置けます（図 34-5）。ブラウザーに近いところで応答を返せるほど、その後ろの処理を省けます。
+            キャッシュはブラウザー、その間のサーバー、Rails 内に置けます（図 34-5）。ブラウザーに近いほど後ろの処理を省けます。
           </p>
           <Figure n="34-4" title="キャッシュのヒットとミス" caption="デモでの Rails.cache.fetch（MemoryStore、有効期限1秒）の実測をもとにした模式図。">
             <CacheFigure />
@@ -783,7 +736,7 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
       body: (
         <>
           <p>
-            では、記事を更新せずに同じページをもう一度開いたら、描画も省けるでしょうか。デモでは Rails の標準のミドルウェア Rack::ETag と Rack::ConditionalGet を使い、最初の応答でもらった ETag を次の要求の <code>If-None-Match</code> に入れました。
+            同じページを開き直したら、描画も省けるでしょうか。デモでは標準の Rack::ETag と Rack::ConditionalGet を使い、最初の応答の ETag を次の要求の <code>If-None-Match</code> に入れました。
           </p>
           <Code
             lang="text"
@@ -794,12 +747,10 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
 `}
           />
           <p>
-            同じ ETag を送ったのに 200 が返りました。Rack::ETag は、描画を終えた本文全体のダイジェストを ETag にします
-            <Ref n={4} />。レイアウトの CSRF のメタタグ（<ChapterLink n={21} section="csrf" />
-            ）が描画のたびに値を変えるので、本文が毎回違い、ETag も一致しません。仮に一致して 304 になったとしても、テンプレートの描画は済んだ後なので、サーバーの処理時間は減りません。
+            同じ ETag を送ったのに 200 が返りました。Rack::ETag は描画後の本文全体のダイジェストを ETag にします<Ref n={4} />。レイアウトの CSRF メタタグ（<ChapterLink n={21} section="csrf" />）が描画のたびに変わるため本文が毎回違い、ETag も一致しません。仮に 304 になっても描画は済んだ後なので、サーバーの処理時間は減りません。
           </p>
           <p>
-            描画も省くには、コントローラーで <code>fresh_when</code> か <code>stale?</code> を使い、描画の前に判定します。次の引用の最後にある <code>request.fresh?(response)</code> が、ブラウザーの持つ版がまだ使えるかを確かめる行です。使えれば <code>head :not_modified</code> が本文のない 304 を返します。
+            描画も省くには、コントローラーで <code>fresh_when</code> か <code>stale?</code> を使い、描画前に判定します。引用の最後の <code>request.fresh?(response)</code> が、ブラウザーの版をまだ使えるか確かめる行です。使えれば <code>head :not_modified</code> が本文なしの 304 を返します。
           </p>
           <Code
             lang="ruby"
@@ -829,7 +780,7 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
 `}
           />
           <p>
-            次の図は2つのデモで要求を受けてから応答を返すまでの処理を、上から順に並べたものです。紫の箱が If-None-Match と比べる所で、左の Rack::ETag では描画の後に、右の fresh_when では描画の前にあります。
+            次の図は、2つのデモで要求から応答までの処理を上から並べています。紫の箱が If-None-Match と比べる所で、左の Rack::ETag は描画の後、右の fresh_when は描画の前にあります。
           </p>
           <Figure
             title="Rack::ETag と fresh_when が If-None-Match と比べる時点"
@@ -838,9 +789,7 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
             <EtagTimingFigure />
           </Figure>
           <p>
-            <code>fresh_when @article</code> は、記事の <code>cache_key_with_version</code>（id と updated_at）とテンプレートのダイジェストから ETag を作り、要求の If-None-Match
-            と一致すれば <code>head :not_modified</code> で応答します。記事を読む SQL の1回だけで、描画をせずに1ms で返りました。既定の Cache-Control は <code>private</code>{' '}
-            なので、利用者のブラウザーに保存でき、複数の利用者で共有するキャッシュには保存できません。ログインした利用者ごとに内容が違うページを <code>public: true</code> にすると、CDN（配信する内容の複製を多数のサーバーに置いて返すサービス）などで他の利用者に同じ応答が返るので注意します。
+            <code>fresh_when @article</code> は、記事の <code>cache_key_with_version</code>（id と updated_at）とテンプレートのダイジェストから ETag を作り、If-None-Match と一致すれば <code>head :not_modified</code> で応答します。記事を読む SQL 1回だけで、描画せず1ms で返りました。既定の Cache-Control は <code>private</code> なので利用者のブラウザーには保存できますが、共有キャッシュには保存できません。ログイン利用者ごとに内容が違うページを <code>public: true</code> にすると、CDN（内容の複製を多数のサーバーに置いて返すサービス）などで他の利用者に同じ応答が返るので注意します。
           </p>
           <Figure n="34-5" title="キャッシュの層" caption="Caching with Rails（ガイド）と、この章の実測をもとにまとめた図。">
             <LayersFigure />
@@ -853,7 +802,7 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
       title: 'フラグメントキャッシュ',
       body: (
         <>
-          <p>デモでは次の2つの書き方を試しました。</p>
+          <p>2つの書き方を試しました。</p>
           <Code
             lang="erb"
             title="app/views/cached_articles/show.html.erb と index.html.erb（デモ）"
@@ -900,12 +849,10 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
             </li>
           </ul>
           <p>
-            ログの Read fragment にはバージョン（<code>-20261111…</code>）付きの名前が出ていますが、キャッシュストアのキー自体はバージョンを含みません。<code>touch</code>{' '}
-            で updated_at が変わると、同じキーで読んでもバージョンが一致しないのでキャッシュミス（hit=false）になり、新しい内容で上書きされます。キーの数が増え続けないようにするための仕組みです（cache versioning）
-            <Ref n={5} />。
+            ログの Read fragment にはバージョン（<code>-20261111…</code>）付きの名前が出ますが、キャッシュストアのキー自体はバージョンを含みません。<code>touch</code> で updated_at が変わると、同じキーでもバージョンが一致せずキャッシュミス（hit=false）になり、新しい内容で上書きされます。キーが増え続けないようにする仕組みです（cache versioning）<Ref n={5} />。
           </p>
           <p>
-            次の図は touch の前と後で同じキーを読んだときに比べる値を、左右に並べたものです。上のキーは前と後で同じで、その下の2つのバージョンが一致するかどうかで、ヒットとミスが決まります。
+            次の図は、touch の前後で同じキーを読むときに比べる値を左右に並べています。キーは同じで、下の2つのバージョンが一致するかでヒットとミスが決まります。
           </p>
           <Figure
             title="touch の前後で比べるバージョン"
@@ -914,10 +861,7 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
             <FragmentVersionFigure />
           </Figure>
           <p>
-            <code>cached: true</code> のコレクションの描画は、全要素のキーを <code>read_multi</code> でまとめて1回で読み、無かった分だけを描画して <code>write_multi</code>{' '}
-            で書き込みます。2回目は3件とも見つかり（hits=3）、パーシャルは描画されませんでした。コメントの描画を記事のキャッシュの中に入れ子にする場合は、Comment に{' '}
-            <code>belongs_to :article, touch: true</code> と書き、コメントの変更で記事の updated_at も更新されるようにします（Russian doll caching）
-            <Ref n={5} />。
+            <code>cached: true</code> のコレクション描画は、全要素のキーを <code>read_multi</code> で1回にまとめて読み、無かった分だけ描画して <code>write_multi</code> で書きます。2回目は3件とも見つかり（hits=3）、パーシャルは描画されませんでした。コメントを記事のキャッシュに入れ子にする場合は、Comment に <code>belongs_to :article, touch: true</code> と書き、コメントの変更で記事の updated_at も更新します（Russian doll caching）<Ref n={5} />。
           </p>
         </>
       ),
@@ -928,7 +872,7 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
       body: (
         <>
           <p>
-            フラグメントキャッシュは <code>Rails.cache</code> に保存されます。描画以外の計算結果は、<code>Rails.cache.fetch</code> で直接保存できます。Redis のストアで確かめました。
+            フラグメントキャッシュは <code>Rails.cache</code> に保存されます。描画以外の計算結果は、<code>Rails.cache.fetch</code> で直接保存できます。Redis で確かめました。
           </p>
           <Code
             lang="ruby"
@@ -973,26 +917,23 @@ store.fetch("ranking/top", expires_in: 10.minutes) { Article.order(views_count: 
                 <tr>
                   <td>MemCacheStore・RedisCacheStore</td>
                   <td>Memcached・Redis</td>
-                  <td>複数プロセスで共有できる。Redis 8 のデモの既定値は <code>maxmemory=0</code>、<code>maxmemory-policy=noeviction</code>。上限を設定するときは、同時にどのキーを削除できるかを決める。<Ref n={18} /></td>
+                  <td>複数プロセスで共有できる。Redis 8 のデモの既定は <code>maxmemory=0</code>、<code>maxmemory-policy=noeviction</code>。上限を設定するときは、削除できるキーも決める。<Ref n={18} /></td>
                 </tr>
                 <tr>
                   <td>Solid Cache</td>
                   <td>データベース</td>
-                  <td>Rails 8 の新規アプリケーションの既定。メモリーより大きな容量を持てる</td>
+                  <td>Rails 8 の新規アプリの既定。メモリーより大きな容量を持てる</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p>
-            MemoryStore はプロセスごとのメモリーに保存するので、Puma のクラスタモードで複数のワーカーを動かすと、ワーカーごとに別々のキャッシュになります<Ref n={5} />。コンソールで <code>Rails.cache.clear</code> を実行しても、動いているサーバーのキャッシュは消えません。
+            MemoryStore はプロセスごとのメモリーなので、Puma のクラスタモードで複数ワーカーを動かすと、ワーカーごとに別のキャッシュになります<Ref n={5} />。コンソールで <code>Rails.cache.clear</code> を実行しても、動いているサーバーのキャッシュは消えません。
           </p>
-          <p>Redis をキャッシュ専用にする場合、上限到達時に最終アクセスが古いと見なしたキーを削除する <code>allkeys-lru</code> などを選べます。ジョブのキューと同じインスタンスに置くと、キャッシュ容量の都合でジョブに必要なキーまで削除される構成になり得ます。また、Redis に接続できないと Rails の RedisCacheStore ではキャッシュミスが増え、普段キャッシュから返せていた要求も DB に届きます。<Ref n={18} /><Ref n={19} />（<ChapterLink n={106} />）。</p>
+          <p>Redis をキャッシュ専用にする場合、上限到達時に最終アクセスが古いキーを削除する <code>allkeys-lru</code> などを選べます。ジョブのキューと同じインスタンスに置くと、キャッシュ容量の都合でジョブに必要なキーまで削除され得ます。Redis に接続できないと RedisCacheStore ではキャッシュミスが増え、普段キャッシュから返せていた要求も DB に届きます<Ref n={18} /><Ref n={19} />（<ChapterLink n={106} />）。</p>
           <Callout kind="v72">
             <p>
-              Notifications、Server-Timing、ETag、フラグメントキャッシュの仕組みは Rails 7.2.4 でも同じです。Rails 8.0 から、新規のアプリケーションの本番環境のキャッシュストアは Solid Cache
-              になりました
-              <Ref n={6} />。7.2 で作ったアプリケーションの本番環境の設定ファイルでは <code>config.cache_store</code> がコメントになっていて、明示的に設定していなければ既定のストアが使われます。業務のアプリケーションでは、production.rb の{' '}
-              <code>config.cache_store</code> の値を確かめます。
+              Notifications、Server-Timing、ETag、フラグメントキャッシュの仕組みは Rails 7.2.4 でも同じです。Rails 8.0 から、新規アプリの本番キャッシュストアは Solid Cache になりました<Ref n={6} />。7.2 で作ったアプリの production.rb では <code>config.cache_store</code> がコメントで、明示しなければ既定のストアが使われます。業務アプリではこの値を確かめます。
             </p>
           </Callout>
         </>
@@ -1004,15 +945,15 @@ store.fetch("ranking/top", expires_in: 10.minutes) { Article.order(views_count: 
       body: (
         <>
           <p>
-            関連を <code>preload</code> すると、親の ID を使う <code>IN (...)</code> の問い合わせが作られます。大量の ID を一度に渡すと、MySQL の通信サイズの制限に達したり、範囲を最適化するメモリーの上限を超えて実行計画が変わったりすることがあります。管理バッチでは件数を分けて読み、ページの表示では必要な範囲だけを取得します。<Ref n={13} /><Ref n={14} />（<ChapterLink n={13} section="preload">先読みの SQL</ChapterLink>）。
+            <code>preload</code> は親の ID を使う <code>IN (...)</code> の問い合わせを作ります。大量の ID を一度に渡すと、MySQL の通信サイズ制限や、範囲最適化のメモリー上限で実行計画が変わることがあります。管理バッチでは件数を分け、ページでは必要な範囲だけを取得します。<Ref n={13} /><Ref n={14} />（<ChapterLink n={13} section="preload">先読みの SQL</ChapterLink>）。
           </p>
           <p>
             一覧の読み取りが重いときは、<ChapterLink n={37} section="explain-rails">MySQL の実行計画</ChapterLink>で、索引を使うか、どの段階で何行を処理するかを確認します。<code>EXPLAIN ANALYZE</code> では推定行数と実測行数、<code>loops</code>（繰り返し回数）を比べられます。対象の文を実行するため、負荷や変更の影響を確認した環境で使います。<Ref n={15} />
           </p>
           <p>
-            関連の読み込み回数を減らしても重い処理にはキャッシュを検討できます。 Solid Cache を使うときは、<code>config/cache.yml</code> の <code>max_age</code> や <code>max_size</code> などで、有効期間・容量に合う保管量を決めます。<Ref n={16} /><code>Rails.cache.fetch</code> で検索結果を保存するなら、検索条件・利用者に見せてよい範囲・有効期限をキーや設計に反映します。無効化条件とヒット率を見て、保存する費用に見合うかを確かめます。<Ref n={10} /><Ref n={17} />
+            関連の読み込みを減らしても重い処理は、キャッシュを検討できます。Solid Cache では <code>config/cache.yml</code> の <code>max_age</code> や <code>max_size</code> などで、有効期間・容量に合う保管量を決めます<Ref n={16} />。<code>Rails.cache.fetch</code> で検索結果を保存するなら、検索条件・利用者に見せてよい範囲・有効期限をキーや設計に反映します。無効化条件とヒット率から、保存費用に見合うか確かめます<Ref n={10} /><Ref n={17} />。
           </p>
-          <p>前日分のランキングなら有効期限まで同じ計算結果を使えます。記事本文なら <code>cache_key_with_version</code> にレコードのバージョンを含め、更新後の要求で別のキーを使えます。記事とコメントをまとめた結果では、コメントだけの更新でもバージョンが変わるよう、コメントの変更をキーに反映します。古い情報を表示できない権限判定では、失効を即時に反映できる経路を先に決めます。<Ref n={5} /></p>
+          <p>前日分のランキングなら有効期限まで同じ結果を使えます。記事本文なら <code>cache_key_with_version</code> にレコードのバージョンを含め、更新後は別のキーを使えます。記事とコメントをまとめた結果では、コメントだけの更新でも変わるよう、コメントの変更をキーに反映します。古い情報を表示できない権限判定では、失効を即時反映できる経路を先に決めます。<Ref n={5} /></p>
         </>
       ),
     },
@@ -1021,14 +962,14 @@ store.fetch("ranking/top", expires_in: 10.minutes) { Article.order(views_count: 
       title: 'まとめ',
       body: (
         <ul>
-          <li>応答時間はブラウザーが要求を送ってから応答を受け取り終えるまでの時間です。curl の time_total、x-runtime、ログの Completed の行の順に、測る範囲が内側になります。</li>
-          <li>Completed の行の Views は描画、ActiveRecord は SQL の時間と回数で、どちらにも入らない残りはコントローラーなどの Ruby の処理です。SQL の回数が表示件数とともに増えるなら N+1 を疑います。</li>
-          <li>ログの Completed の行と Server-Timing は、ActiveSupport::Notifications のイベントから作られます。イベントを購読すれば処理の内訳を時刻順に調べられます。</li>
-          <li>ビューの中で関連をたどると、SQL はテンプレートの描画の途中で実行されます。ログの Views はその SQL の時間を除いた値で、SQL の時間は ActiveRecord に入ります。</li>
-          <li>遅さの原因は、SQL の回数・1回の時間・ロックの待ち・GC の順に確かめます。SQL のコメント（QueryLogs）で、遅い SQL を送ったアクションがわかります。</li>
-          <li>キャッシュは一度作った結果をキーで保存して使い回します。元のデータが変わっても保存した値は変わらないので、有効期限やキーの変更で古い値を使わないようにします。</li>
+          <li>応答時間は要求を送ってから応答を受け取り終えるまでです。curl の time_total、x-runtime、Completed の行の順に測る範囲が内側になります。</li>
+          <li>Completed の Views は描画、ActiveRecord は SQL の時間と回数、残りはコントローラーなどの Ruby です。SQL が表示件数とともに増えるなら N+1 を疑います。</li>
+          <li>Completed と Server-Timing は ActiveSupport::Notifications のイベントから作られ、購読すれば内訳を時刻順に調べられます。</li>
+          <li>ビューで関連をたどると SQL は描画の途中で実行され、Views はその時間を除いた値、SQL の時間は ActiveRecord に入ります。</li>
+          <li>遅さは SQL の回数・1回の時間・ロックの待ち・GC の順に確かめます。QueryLogs のコメントで、遅い SQL を送ったアクションがわかります。</li>
+          <li>キャッシュは結果をキーで保存して使い回します。元のデータが変わっても値は変わらないので、有効期限やキーの変更で古い値を避けます。</li>
           <li>Rack::ETag は描画後の本文から ETag を作るので処理時間は減らず、CSRF のメタタグがあると一致もしません。fresh_when・stale? なら描画の前に 304 を返せます。</li>
-          <li>フラグメントキャッシュのキーはテンプレートのパスとダイジェストとレコードのキーからなり、updated_at はバージョンとして別に比べられます。cached: true は read_multi でまとめて読みます。</li>
+          <li>フラグメントキャッシュのキーはテンプレートのパス・ダイジェスト・レコードのキーからなり、updated_at はバージョンとして別に比べます。cached: true は read_multi でまとめて読みます。</li>
           <li>MemoryStore はプロセスごとです。複数のプロセスで共有するには Redis・Memcached・Solid Cache を使います。</li>
         </ul>
       ),

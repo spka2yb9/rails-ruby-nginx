@@ -357,15 +357,12 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            書いたコードを本番のサーバーに置き、動いているアプリケーションを新しいコードに切り替える作業を<Term>配備</Term>（デプロイ）と呼びます。この章では、ALB の後ろの仮想マシン（VM）で Nginx と Puma が動く構成（
-            <ChapterLink n={25} section="composition">ロードバランサー配下の構成</ChapterLink>）に、記事アプリの新しいコードを Capistrano で配る手順を扱います。
+            書いたコードを本番のサーバーに置き、動いているアプリを新しいコードに切り替える作業を<Term>配備</Term>（デプロイ）と呼びます。この章では、ALB 配下の VM で Nginx と Puma が動く構成（
+            <ChapterLink n={25} section="composition">ロードバランサー配下の構成</ChapterLink>）に、記事アプリの新コードを Capistrano で配ります。
           </p>
           <h3>手作業で配備するとき</h3>
           <p>
-            記事一覧の表示を直したコードが Git に入ったとします。下の例では、手元の端末から <code>ssh</code> で配備先に接続します。2行目以降はそのサーバー上で実行するコマンドです。
-          </p>
-          <p>
-            この例では記事アプリを <code>/srv/articles</code> に置き、Linux でサービスの起動・停止を管理する systemd に Puma を登録しています。最後の <code>systemctl restart</code> で、新しいコードを読む Puma に入れ替わります。
+            記事一覧の表示を直したコードを、手元から <code>ssh</code> で配備先に接続して配ります。2行目以降はサーバー上で実行し、記事アプリは <code>/srv/articles</code>、Puma は Linux のサービス管理である systemd に登録済みで、最後の <code>systemctl restart</code> で入れ替えます。
           </p>
           <Code
             lang="bash"
@@ -383,11 +380,10 @@ sudo systemctl restart puma.service               # Puma に新しいコード�
           <p>この手順には次の問題があります。</p>
           <ul>
             <li>
-              <code>git pull</code> は、Puma が読み込んでいるディレクトリのファイルをその場で書き換えます。途中で <code>bundle install</code> が失敗すると、新しいコードと古い gem が混ざったディレクトリが残ります。
+              <code>git pull</code> は Puma が読むディレクトリをその場で書き換えます。途中で <code>bundle install</code> が失敗すると、新しいコードと古い gem が混ざったディレクトリが残ります。
             </li>
-            <li>前のコードに戻すには、どのコミットだったかを調べて <code>git checkout</code> し、gem とアセットを作り直します。</li>
-            <li>台数分同じ操作を繰り返し、マイグレーションは1台だけ、Puma は1台ずつといった順序も担当者が覚えておくことになります。</li>
-            <li>いつ誰がどのコミットを配備したかが、サーバーに残りません。</li>
+            <li>前のコードに戻すには、コミットを調べて <code>git checkout</code> し、gem とアセットを作り直します。</li>
+            <li>台数分の操作と、マイグレーションは1台だけ、Puma は1台ずつという順序を担当者が覚えておくことになり、いつ誰がどのコミットを配備したかもサーバーに残りません。</li>
           </ul>
           <h3>Capistrano が行うこと</h3>
           <p>
@@ -396,55 +392,24 @@ sudo systemctl restart puma.service               # Puma に新しいコード�
           </p>
           <ol>
             <li>
-              配備のたびに <code>releases/</code> の下にディレクトリを作り、そこにコードを展開します。このディレクトリを<Term en="release">リリース</Term>と呼びます。稼働中のディレクトリは書き換えず、準備が済んでから <code>current</code> というシンボリックリンクのリンク先を新しいリリースに替えます。
+              配備のたびに <code>releases/</code> の下へコードを展開し、これを<Term en="release">リリース</Term>と呼びます。稼働中のディレクトリは書き換えず、準備後に <code>current</code> のリンク先を新リリースへ替えます。
             </li>
-            <li>準備・公開・後片付けの段階を決まった順に進め、各段階の前後にプラグインや自作のタスクを加えられます。gem の導入、アセットの作成、マイグレーション、Puma の再起動は、プラグインのタスクとして加えます。</li>
+            <li>準備・公開・後片付けの段階を決まった順に進め、前後にプラグインや自作タスクを加えられます。gem の導入、アセット作成、マイグレーション、Puma の再起動はプラグインのタスクとして加えます。</li>
             <li>
-              配備したコミットを <code>revisions.log</code> と各リリースの <code>REVISION</code> ファイルに記録し、<code>deploy:rollback</code> で <code>current</code> を前のリリースに戻せます
+              配備したコミットを <code>revisions.log</code> と各リリースの <code>REVISION</code> に記録し、<code>deploy:rollback</code> で <code>current</code> を前のリリースに戻せます
               <Ref n={1} />
               <Ref n={2} />。
             </li>
           </ol>
           <h3>Capistrano が行わないこと</h3>
           <p>
-            Capistrano は用意済みのサーバーにアプリケーションを配る道具です。OS のパッケージ、Ruby 本体、Nginx の設定、systemd のユニットファイル、MySQL のクライアントライブラリ、deploy ユーザーと SSH の鍵は、Capistrano を動かす前に別の手段で用意します。
-            構築の手順を Ansible などの構成管理ツールや手順書に残しておけば、新しいサーバーにも同じ構成を作れます。Ruby のバージョンを上げるときも、新しい Ruby を各サーバーに入れる作業は Capistrano の外で行います（
-            <ChapterLink n={32} section="ruby-gems">Ruby と gem をそろえる</ChapterLink>）。
+            Capistrano は用意済みのサーバーにアプリを配る道具です。OS のパッケージ、Ruby 本体、Nginx の設定、systemd のユニット、MySQL のクライアントライブラリ、deploy ユーザーと SSH の鍵は、動かす前に Ansible などの構成管理ツールや手順書で用意します。
           </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">作業</th>
-                  <th scope="col">担当</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>OS・Ruby・Nginx・systemd のユニット・DB クライアントの導入</td>
-                  <td>構成管理ツールや手順書（Capistrano の外）</td>
-                </tr>
-                <tr>
-                  <td>コードの取得と展開、共有ファイルへのリンク、<code>current</code> の切り替え、古いリリースの削除</td>
-                  <td>Capistrano 本体</td>
-                </tr>
-                <tr>
-                  <td>gem の導入、アセットの作成、マイグレーション</td>
-                  <td>capistrano-bundler・capistrano-rails</td>
-                </tr>
-                <tr>
-                  <td>Puma・Sidekiq の再起動</td>
-                  <td>capistrano3-puma・capistrano-sidekiq、または自作のタスク</td>
-                </tr>
-                <tr>
-                  <td>新しいリリースが正しく応答するかの確認</td>
-                  <td>自作のタスク（本体とこれらのプラグインには無い）</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
           <p>
-            capistrano3-puma の <code>puma:install</code> のように systemd のユニットファイルを書き出すタスクもありますが、サーバーごとに一度だけ実行する準備の作業で、毎回の配備には含まれません
+            本体がコードの取得・展開、<code>shared/</code> へのリンク、<code>current</code> の切り替え、古いリリースの削除を担います。capistrano-bundler と capistrano-rails が gem・アセット・マイグレーション、capistrano3-puma と capistrano-sidekiq（または自作タスク）が Puma・Sidekiq の再起動を担い、応答確認は自作タスクです。
+          </p>
+          <p>
+            capistrano3-puma の <code>puma:install</code> のように systemd のユニットを書き出すタスクもありますが、サーバーごとに一度だけの準備で、毎回の配備には含まれません
             <Ref n={15} />。
           </p>
         </>
@@ -459,8 +424,8 @@ sudo systemctl restart puma.service               # Puma に新しいコード�
             配備先で <code>/srv/articles/current</code> を開くと、今回使う版のファイルが見えます。この <code>current</code> は別のディレクトリを指す名前（シンボリックリンク）です。設定の <code>deploy_to</code> は、これらをまとめて置く場所で、この例では <code>/srv/articles</code> です。
           </p>
           <p>
-            この章の実行例は Docker の3台のコンテナで確かめたものです。cap を実行する ctl と、SSH で接続する配備先の app1・app2 を用意し、配備先に Ruby 4.0.9 と rbenv を入れて、Rails 8.1.4.1 の記事アプリ（DB は SQLite の最小構成）を配りました。設定ファイルは
-            <ChapterLink n={32} section="capistrano-config">次の節</ChapterLink>で示します。下は配備を4回行った後の app1 です。
+            実行例は Docker の3台（ctl・app1・app2）で、Ruby 4.0.9、rbenv、Rails 8.1.4.1 の SQLite 構成の記事アプリを使いました。設定は
+            <ChapterLink n={32} section="capistrano-config">次の節</ChapterLink>、下は4回配備後の app1 です。
           </p>
           <Code
             lang="text"
@@ -480,16 +445,16 @@ $ ls /srv/articles/releases
           />
           <ul>
             <li>
-              <code>releases/</code> には配備ごとに1つリリースを作ります。名前は配備を始めた時刻（UTC）の年月日時分秒を並べた14桁です。<code>keep_releases</code> を3にしているので、4回のうち最も古い1つは削除されています。
+              <code>releases/</code> には配備ごとに1つ、配備開始時刻（UTC）の14桁の名前でリリースを作ります。<code>keep_releases</code> が3なので、4回のうち最古の1つは削除済みです。
             </li>
             <li>
-              <code>ls -l</code> の <code>current -&gt; …/20261120093914</code> は、current を通ってファイルを開くと、末尾が 093914 のリリースの中を読むという意味です。Nginx の <code>root</code> や Puma の作業ディレクトリには、<code>current</code> の下のパスを指定します。
+              <code>current -&gt; …/20261120093914</code> は、current 経由で末尾が 093914 のリリースを読む意味です。Nginx の <code>root</code> と Puma の作業ディレクトリには <code>current</code> 下のパスを指定します。
             </li>
             <li>
-              <code>repo/</code> は Git リポジトリのミラー（作業ツリーの無い bare リポジトリ）です。配備のたびに clone し直さずにここを更新し、<code>git archive</code> でリリースに展開します。
+              <code>repo/</code> は作業ツリーの無い bare の Git ミラーです。配備のたびに clone せずここを更新し、<code>git archive</code> でリリースへ展開します。
             </li>
             <li>
-              <code>shared/</code> にはリリースをまたいで使うファイルとディレクトリを置き、各リリースからシンボリックリンクで参照します。
+              <code>shared/</code> はリリースをまたいで使うファイルを置き、各リリースからリンクします。
             </li>
             <li>
               <code>revisions.log</code> は配備と切り戻しの履歴です
@@ -501,11 +466,10 @@ $ ls /srv/articles/releases
             <ReleaseLayoutFigure />
           </Figure>
           <p>
-            図{F}-1はリリースごとに作られるものと、配備しても残るものを分けて示すために置きました。左の <code>current</code> から出る破線が、稼働中のリリースへのリンクです。中央の <code>releases/</code> は配備のたびに増え、右の <code>shared/</code> は残ります。
-            新しいリリースの <code>config/master.key</code> や <code>log</code> は <code>shared/</code> へのリンクで、gem は <code>shared/bundle</code> に入ります。
+            図{F}-1は、<code>current</code> の参照先、配備ごとに増える <code>releases/</code>、残る <code>shared/</code> と、<code>config/master.key</code> や <code>log</code> のリンク、<code>shared/bundle</code> の gem を示します。
           </p>
           <p>
-            どのコミットを配備したかは、<code>revisions.log</code> と各リリースの <code>REVISION</code> に残ります。<code>git archive</code> で展開したリリースには <code>.git</code> が無いので、リリースの中では <code>git log</code> を使えません。<code>REVISION_TIME</code> にはコミットの時刻が UNIX 時間（1970年からの秒数）で入ります
+            配備したコミットは <code>revisions.log</code> と各リリースの <code>REVISION</code> に残ります。<code>git archive</code> のリリースには <code>.git</code> が無いため <code>git log</code> は使えません。<code>REVISION_TIME</code> はコミット時刻の UNIX 時間（1970年からの秒数）です
             <Ref n={7} />。
           </p>
           <Code
@@ -522,7 +486,7 @@ $ cat /srv/articles/current/REVISION
 `}
           />
           <p>
-            1行目の末尾が空なのは、1回目の配備で cap を実行したシェルに環境変数 <code>USER</code> が無かったためです。<code>by</code> の後には cap を実行した利用者の名前（既定では <code>USER</code> の値）が入ります
+            1行目の <code>by</code> の後が空なのは、1回目の cap を実行したシェルに <code>USER</code> が無かったためです。<code>by</code> には実行者の名前（既定は <code>USER</code>）が入ります
             <Ref n={9} />。
           </p>
         </>
@@ -547,8 +511,7 @@ end
 `}
           />
           <p>
-            Capistrano は開発者の PC や CI で動かす道具で、本番の Rails プロセスは使いません。<code>development</code> グループに入れておけば、<code>development</code> と <code>test</code> を除いて実行する配備先の <code>bundle install</code> では入りません。
-            <code>require: false</code> は開発環境で Rails を起動したときに <code>Bundler.require</code> でこれらの gem を読み込まないための指定です。cap コマンドは設定を <code>Capfile</code> から読み込みます。
+            Capistrano は開発者の PC や CI で動かし、本番の Rails プロセスでは使いません。<code>development</code> グループなら、<code>development</code> と <code>test</code> を除く配備先の <code>bundle install</code> には入りません。<code>require: false</code> は開発環境の <code>Bundler.require</code> で読み込まない指定で、cap は設定を <code>Capfile</code> から読みます。
           </p>
           <h3>cap install が作るファイル</h3>
           <Code
@@ -565,8 +528,7 @@ Capified
 `}
           />
           <p>
-            <code>config/deploy/staging.rb</code> と <code>production.rb</code> は<Term en="stage">ステージ</Term>のファイルです。ステージは本番やステージングのような配備先ごとの設定で、<code>cap production deploy</code> の <code>production</code> がその名前です。
-            cap は共通の <code>config/deploy.rb</code> を読んだ後に <code>config/deploy/production.rb</code> を読みます。作るステージは <code>cap install STAGES=staging,production</code> のように選べます
+            <code>config/deploy/staging.rb</code> と <code>production.rb</code> は<Term en="stage">ステージ</Term>（配備先ごとの設定）のファイルで、<code>cap production deploy</code> の <code>production</code> が名前です。cap は <code>config/deploy.rb</code> の後に <code>production.rb</code> を読み、作るステージは <code>cap install STAGES=staging,production</code> のように選べます
             <Ref n={4} />
             <Ref n={10} />。
           </p>
@@ -590,8 +552,8 @@ Dir.glob("lib/capistrano/tasks/*.rake").each { |r| import r }
 `}
           />
           <p>
-            <code>capistrano/scm/git</code> はリポジトリの取得に Git を使うプラグインで、<code>install_plugin</code> でフックを登録します。assets と migrations は <code>require "capistrano/rails"</code> の1行でまとめて読み込むこともでき、この1行は capistrano/bundler も読み込みます。
-            最後の行が <code>lib/capistrano/tasks</code> の自作のタスクを読み込みます
+            <code>capistrano/scm/git</code> は Git でリポジトリを取得するプラグインで、<code>install_plugin</code> がフックを登録します。assets と migrations は <code>require "capistrano/rails"</code> の1行でも読め、その行は capistrano/bundler も読み込みます。
+            最後の行が <code>lib/capistrano/tasks</code> の自作タスクを読み込みます
             <Ref n={9} />
             <Ref n={13} />。
           </p>
@@ -619,13 +581,13 @@ set :conditionally_migrate, true
 `}
           />
           <p>
-            <code>lock</code> には、この設定が想定する Capistrano のバージョンを書きます。合わないバージョンで実行すると止まります。<code>set</code> は変数に値を入れ、<code>append</code> は配列の変数に値を足します。
-            capistrano-rails が <code>linked_dirs</code> に <code>public/assets</code> を足すように、プラグインも同じ変数を使うので、配列は <code>set</code> で上書きせずに <code>append</code> で足します
+            <code>lock</code> は、この設定が想定する Capistrano のバージョンで、合わないと実行が止まります。<code>set</code> は変数への代入、<code>append</code> は配列への追加です。
+            capistrano-rails も <code>linked_dirs</code> に <code>public/assets</code> を足すため、配列は <code>set</code> で上書きせず <code>append</code> で足します
             <Ref n={10} />
             <Ref n={13} />。
           </p>
           <p>
-            既定値にも注意します。<code>deploy_to</code> を書かないと <code>/var/www/アプリケーション名</code>、<code>branch</code> を書かないと <code>master</code> になるので、<code>main</code> で開発しているリポジトリでは <code>branch</code> を必ず設定します。<code>keep_releases</code> の既定値は5です
+            既定値にも注意します。<code>deploy_to</code> は <code>/var/www/アプリケーション名</code>、<code>branch</code> は <code>master</code>、<code>keep_releases</code> は5です。<code>main</code> で開発するリポジトリでは <code>branch</code> を必ず設定します
             <Ref n={9} />。
           </p>
           <h3>config/deploy/production.rb</h3>
@@ -644,7 +606,7 @@ set :ssh_options, {
 `}
           />
           <p>
-            ステージのファイルには、そのステージのサーバーと、ステージだけで変える値を書きます。<code>config/deploy.rb</code> と同じ <code>set</code> も書けます。
+            ステージのファイルには、そのステージのサーバーと、ステージだけで変える値を <code>set</code> で書きます。
           </p>
         </>
       ),
@@ -655,47 +617,42 @@ set :ssh_options, {
       body: (
         <>
           <p>
-            <code>server</code> の <code>roles</code> に書く<Term en="role">ロール</Term>は、タスクを実行するサーバーを選ぶための名前です。Capistrano の説明書は <code>app</code> と <code>db</code> を「プレースホルダー」と呼び、意味はプラグインを使ったときに決まると書いています
-            <Ref n={4} />。主なプラグインの既定値では、次のタスクがロールで実行先を選びます。
+            <code>server</code> の <code>roles</code> に書く<Term en="role">ロール</Term>は、タスクの実行先を選ぶ名前です。Capistrano の説明書は <code>app</code> と <code>db</code> を「プレースホルダー」と呼び、意味はプラグインが決めるとしています
+            <Ref n={4} />。主な既定値は次のとおりです。
           </p>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th scope="col">ロール</th>
-                  <th scope="col">そのロールを使うタスク（既定値）</th>
+                  <th scope="col">使うタスク（既定値）</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <th scope="row"><code>web</code></th>
-                  <td>capistrano-rails のアセットの作成（<code>assets_roles</code>）、capistrano3-puma の Puma の操作（<code>puma_role</code>）</td>
+                  <td>アセット作成（<code>assets_roles</code>）、Puma 操作（<code>puma_role</code>）</td>
                 </tr>
                 <tr>
                   <th scope="row"><code>db</code></th>
-                  <td>capistrano-rails のマイグレーション（<code>migration_role</code>）。実行するのは primary の1台だけ</td>
+                  <td>マイグレーション（<code>migration_role</code>）。実行するのは primary の1台だけ</td>
                 </tr>
                 <tr>
                   <th scope="row"><code>worker</code></th>
-                  <td>capistrano-sidekiq の Sidekiq の操作（<code>sidekiq_roles</code>）</td>
-                </tr>
-                <tr>
-                  <th scope="row"><code>app</code></th>
-                  <td>本体と上のプラグインの既定では使わない。自作のタスクでアプリのプロセスを操作するときに使うことが多い</td>
+                  <td>Sidekiq 操作（<code>sidekiq_roles</code>）</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p>
-            アセットは <code>web</code> の台でしか作られないので、Nginx と Puma を同じ台に置くこの章の構成では、各台に <code>web</code> と <code>app</code> の両方を付けます
+            <code>app</code> ロールは本体とプラグインの既定では使わず、自作タスクでプロセスを操作するときによく使います。アセットは <code>web</code> の台でしか作られないため、Nginx と Puma を同じ台に置くこの章の構成では各台に <code>web</code> と <code>app</code> を付けます
             <Ref n={13} />
             <Ref n={15} />
             <Ref n={16} />。
           </p>
           <h3>primary と no_release</h3>
           <p>
-            <code>db</code> ロールはマイグレーションを実行する台を選ぶ名前で、MySQL が動くサーバーを指すものではありません。マイグレーションはリリースのディレクトリで <code>rake db:migrate</code> を実行するので、コードが配られる台に付けます。
-            次の例では説明のためにわざと MySQL のサーバー db1 にも <code>db</code> を付けています。
+            <code>db</code> ロールはマイグレーションを実行する台を選ぶ名前で、MySQL のサーバーを指すものではありません。マイグレーションはリリースのディレクトリで <code>rake db:migrate</code> を実行するため、コードが配られる台に付けます。
           </p>
           <Code
             lang="ruby"
@@ -719,19 +676,18 @@ release_roles(:db)   ["app1"]
 `}
           />
           <p>
-            <code>roles(:db)</code> は <code>db</code> を持つすべての台を返し、<code>primary(:db)</code> は <code>primary: true</code> を付けた台を、無ければ最初に書いた台を返します。<code>no_release: true</code> を付けた台は <code>release_roles</code> から除かれます。
-            コードの展開、リンク、<code>current</code> の切り替え、古いリリースの削除といった本体のタスクは <code>release_roles</code> を使うので、db1 にはリリースが作られません
+            <code>roles(:db)</code> は <code>db</code> を持つ全台、<code>primary(:db)</code> は <code>primary: true</code> の台（無ければ最初の台）を返します。<code>no_release: true</code> の台は <code>release_roles</code> から除かれ、本体の展開・リンク・<code>current</code> 切り替え・削除は <code>release_roles</code> を使うので、db1 にはリリースができません
             <Ref n={7} />
             <Ref n={10} />。
           </p>
           <p>
-            一方、capistrano-rails のマイグレーションは <code>primary(:db)</code> の1台で実行するので、この例のままではリリースの無い db1 が実行先になります。実際の設定では db1 を書かず、app1 だけに <code>db</code> を付けます
+            一方、capistrano-rails のマイグレーションは <code>primary(:db)</code> の1台で実行するため、この例ではリリースの無い db1 が実行先になります。実際は db1 を書かず、app1 だけに <code>db</code> を付けます
             <Ref n={13} />。
           </p>
           <h3>タスクの中で実行先を選ぶ</h3>
           <p>
-            タスクの中では <code>on roles(:app) do … end</code> のように、ブロックを実行する台を指定します。<code>on</code> は渡された台のそれぞれに SSH で接続し、既定では全台で同時にブロックを実行します。
-            cap に <code>--roles=web</code> や <code>--hosts=app2</code> を付けるか環境変数 <code>ROLES</code> を設定すると、<code>on</code> が受け取った台のうち条件に合う台だけで実行します
+            タスクでは <code>on roles(:app) do … end</code> で実行先を指定します。<code>on</code> は各台に SSH で接続し、既定では全台で同時にブロックを実行します。
+            cap の <code>--roles=web</code>・<code>--hosts=app2</code> か環境変数 <code>ROLES</code> を付けると、<code>on</code> が受け取った台のうち条件に合う台だけで実行します
             <Ref n={6} />
             <Ref n={10} />
             <Ref n={11} />。
@@ -740,27 +696,27 @@ release_roles(:db)   ["app1"]
           <p>配備では2種類の SSH 接続を使います。</p>
           <ol>
             <li>
-              cap を実行する PC や CI から配備先への接続です。配備先の deploy ユーザーの <code>~/.ssh/authorized_keys</code> に、配備する人や CI の公開鍵を1行ずつ登録し、ファイルの権限を0600、<code>.ssh</code> ディレクトリを0700にします
+              cap を実行する PC や CI から配備先への接続です。配備先の deploy ユーザーの <code>~/.ssh/authorized_keys</code> に公開鍵を1行ずつ登録し、ファイルを0600、<code>.ssh</code> を0700にします
               <Ref n={5} />。
             </li>
             <li>
-              配備先から Git のホストへの接続です。<code>git:check</code> の <code>git ls-remote</code> や <code>repo/</code> の clone と更新は配備先で実行されるので、配備先がリポジトリを読める必要があります。
+              配備先から Git のホストへの接続です。<code>git:check</code> の <code>git ls-remote</code> と <code>repo/</code> の clone・更新は配備先で実行するため、配備先がリポジトリを読める必要があります。
             </li>
           </ol>
           <p>
-            2つ目の接続には2つの方法があります。<code>forward_agent: true</code> で SSH のエージェント転送を使うと、配備する人の鍵で配備先から Git のホストに接続できます。ただし Capistrano の説明書は、管理者を信頼できないサーバーにはエージェントを転送しないよう書いています。
-            もう一つは、読み取り専用の<Term en="deploy key">デプロイキー</Term>をリポジトリに登録し、その秘密鍵を各配備先に置く方法です。CI から配備するときも、この方法なら CI の鍵を配備先へ転送せずに済みます
+            2つ目の接続には2つの方法があります。<code>forward_agent: true</code> の SSH エージェント転送なら、配備する人の鍵で配備先から Git のホストに接続できます。ただし Capistrano の説明書は、管理者を信頼できないサーバーには転送しないよう注意しています。
+            もう一つは、読み取り専用の<Term en="deploy key">デプロイキー</Term>をリポジトリに登録し、秘密鍵を各配備先に置く方法です。CI から配備するときも、CI の鍵を配備先へ転送せずに済みます
             <Ref n={5} />。
           </p>
           <p>
-            次の図は、配備で使う2つの接続を、接続を始める側から相手への矢印で表したものです。上の段の①は端末から配備先へ、②は配備先から Git のホストへの接続です。下の段には、②で使う鍵を用意する2つの方法を並べました。
+            図は、端末から配備先への接続①、配備先から Git のホストへの接続②、②で使う鍵の2つの用意の仕方を示します。
           </p>
           <Figure title="配備で使う2種類の SSH 接続" caption="模式図。実線の矢印は、接続を始める側から相手への向きを表す。②は配備先から始まる接続なので、太い青の矢印にした。破線は、配備先の deploy ユーザーの ~/.ssh に置くファイルを表す。">
             <SshConnectionsFigure />
           </Figure>
           <p>
-            Capistrano は SSHKit を通して Ruby の net-ssh で接続し、<code>~/.ssh/config</code> の設定も読み込みます。<code>cap install</code> が作る <code>config/deploy.rb</code> には、初めて接続する前にホスト鍵を手で確かめるための <code>verify_host_key</code> の設定例がコメントで入っています。
-            なお、Git のプラグインが配備先に置く <code>git:wrapper</code> のスクリプトは <code>StrictHostKeyChecking=no</code> を付けて ssh を呼ぶので、配備先から Git のホストへの接続ではホスト鍵を確かめません
+            Capistrano は SSHKit 経由で net-ssh を使い、<code>~/.ssh/config</code> も読みます。<code>cap install</code> が作る <code>config/deploy.rb</code> には、初回接続前にホスト鍵を手で確かめる <code>verify_host_key</code> の設定例がコメントで入っています。
+            なお、Git のプラグインが配備先に置く <code>git:wrapper</code> は <code>StrictHostKeyChecking=no</code> で ssh を呼ぶため、配備先から Git のホストへの接続ではホスト鍵を確かめません
             <Ref n={8} />
             <Ref n={9} />
             <Ref n={11} />。
@@ -802,7 +758,8 @@ end
 `}
           />
           <p>
-            framework.rake の8つのタスクは、どれも中身が空です。Capistrano のタスクは Rake のタスクなので、同じ名前のタスクを別のファイルでもう一度定義すると、後から定義した処理が続けて実行されます。deploy.rake はこの仕組みで、5つの段階に実際の処理を加えています
+            framework.rake の8タスクは中身が空です。Capistrano のタスクは Rake なので、同名タスクを後から定義すると処理が追加され、deploy.rake が5段階に実際の処理を加えます。started・updated・published は自作タスクを流れに加えるためのタスクだと説明書が述べています
+            <Ref n={2} />
             <Ref n={7} />。
           </p>
           <Code
@@ -837,14 +794,11 @@ namespace :deploy do
   end
 `}
           />
-          <p>
-            <code>started</code>・<code>updated</code>・<code>published</code> には本体の処理がありません。説明書はこれらを、自作のタスクを流れに加えるためのタスクと説明しています
-            <Ref n={2} />。
-          </p>
+
           <h3>フックの登録</h3>
           <p>
-            あるタスクの前後に別のタスクを実行させることを<Term en="hook">フック</Term>と呼びます。<code>before "deploy:updated", "bundler:install"</code> と書くと、<code>deploy:updated</code> の前に <code>bundler:install</code> が実行されます。<code>after</code> は元のタスクの処理が終わった後に実行させます。
-            Git のプラグインは新しいリリースのパスを決める <code>deploy:new_release_path</code> の後にコードの展開を加えています
+            タスクの前後に別のタスクを実行させることを<Term en="hook">フック</Term>と呼びます。<code>before "deploy:updated", "bundler:install"</code> なら前に、<code>after</code> なら元の処理の後に実行します。
+            Git のプラグインは、新リリースのパスを決める <code>deploy:new_release_path</code> の後にコードの展開を加えています
             <Ref n={8} />
             <Ref n={10} />。
           </p>
@@ -861,7 +815,7 @@ namespace :deploy do
   end
 `}
           />
-          <p>プラグインも同じ方法でタスクを加えます。capistrano-bundler と capistrano-rails は次のように登録しています。</p>
+          <p>プラグインも同じ方法で登録します。</p>
           <Code
             lang="ruby"
             title="capistrano-bundler 2.2.0 の hooks.cap と、capistrano-rails 1.7.0 の assets.rake・migrations.rake（抜粋）"
@@ -882,7 +836,7 @@ after 'deploy:updated', 'deploy:migrate'
 `}
           />
           <p>
-            capistrano-rbenv と capistrano-bundler は、ステージのタスク（<code>production</code>）の後に、コマンドの前置きを準備するタスクを加えます。capistrano3-puma は <code>deploy:published</code> の後に Puma の再起動を加え、capistrano-sidekiq は複数の段階に Sidekiq の操作を加えます
+            capistrano-rbenv と capistrano-bundler はステージのタスク（<code>production</code>）の後にコマンドの前置きを準備し、capistrano3-puma は <code>deploy:published</code> の後に Puma を再起動し、capistrano-sidekiq は複数の段階に Sidekiq の操作を加えます
             <Ref n={12} />
             <Ref n={13} />
             <Ref n={14} />
@@ -893,8 +847,7 @@ after 'deploy:updated', 'deploy:migrate'
             <DeployFlowFigure />
           </Figure>
           <p>
-            図{F}-2は本体の処理とプラグインの処理がどの段階で実行されるかを1枚で見るために置きました。左の列を上から読むと時間の順になり、中央の列が本体、右の列がプラグインの処理です。<code>before:</code> はその段階の前、<code>after:</code> は後に実行されます。
-            色を付けた <code>publishing</code> で <code>current</code> が新しいリリースを指し、それより上の処理は稼働中のリリースに手を加えずに新しいリリースを準備します。
+            図{F}-2は、本体とプラグインの処理がどの段階で走るかを時系列で示します。<code>before:</code> は段階の前、<code>after:</code> は後に実行され、色を付けた <code>publishing</code> で <code>current</code> が新しいリリースを指します。それ以前は稼働中のリリースを変えずに準備します。
           </p>
           <h3>current の切り替え</h3>
           <Code
@@ -913,11 +866,11 @@ after 'deploy:updated', 'deploy:migrate'
 `}
           />
           <p>
-            新しいリリースへのリンクを <code>releases/current</code> にいったん作り、それを <code>/srv/articles</code> に <code>mv</code> します。同じファイルシステムの中の <code>mv</code> はファイル名を付け替える操作（rename）なので、<code>current</code> が無い瞬間を作らずにリンク先が替わります。
+            新リリースへのリンクを <code>releases/current</code> に作り、<code>/srv/articles</code> へ <code>mv</code> します。同一ファイルシステム内の <code>mv</code> は rename なので、<code>current</code> が無い瞬間なくリンク先が替わります。
           </p>
           <h3>実際の配備のログ</h3>
           <p>
-            次はマイグレーションを1つ加えたコミットを配備したときの出力の抜粋です。段階ごとに経過時間とタスク名が出て、その下に配備先で実行したコマンドが番号付きで並びます。チェックマーク（✔）の行はコマンドを実行した台とかかった時間です（一部の ✔ の行を省きました）。
+            マイグレーションを1つ加えたコミットの配備出力です。段階ごとに経過時間とタスク名、配備先で実行したコマンドが番号付きで並び、✔ の行は実行した台とかかった時間です（一部省略）。
           </p>
           <Code
             lang="text"
@@ -964,18 +917,17 @@ after 'deploy:updated', 'deploy:migrate'
           />
           <ul>
             <li>
-              <code>bundler:install</code> は先に <code>bundle check</code> を実行し、必要な gem がそろっていれば <code>bundle install</code> を省きます。
+              <code>bundler:install</code> は先に <code>bundle check</code> を実行し、gem がそろっていれば <code>bundle install</code> を省きます。
             </li>
             <li>
-              アセットは <code>web</code> を持つ app1 と app2 の両方で作られ、マイグレーションは <code>primary(:db)</code> の app1 だけで実行されています。
+              アセットは <code>web</code> の app1・app2 両方で、マイグレーションは <code>primary(:db)</code> の app1 だけで実行されています。
             </li>
             <li>
-              <code>conditionally_migrate</code> を有効にすると、新しいリリースと <code>current</code> の <code>db</code> ディレクトリを <code>diff -qr</code> で比べ、違いがあるときだけ <code>db:migrate</code> を実行します。比べる範囲は <code>db/migrate</code> だけでなく、<code>db</code> ディレクトリ全体です。
-              マイグレーションを含まない前の配備では <code>Skip `deploy:migrate` (nothing changed in db)</code> と表示されて省かれました
+              <code>conditionally_migrate</code> は新リリースと <code>current</code> の <code>db</code> ディレクトリ全体を <code>diff -qr</code> で比べ、違いがあるときだけ <code>db:migrate</code> を実行します。変更が無ければ <code>Skip `deploy:migrate` (nothing changed in db)</code> と表示して省きます
               <Ref n={13} />。
             </li>
             <li>
-              <code>puma:phased_restart</code> はこの実行例のために作った自作のタスクです（<ChapterLink n={32} section="custom-tasks">独自タスクの書き方</ChapterLink>）。
+              <code>puma:phased_restart</code> は実行例用の自作タスクです（<ChapterLink n={32} section="custom-tasks">独自タスクの書き方</ChapterLink>）。
             </li>
           </ul>
         </>
@@ -987,8 +939,7 @@ after 'deploy:updated', 'deploy:migrate'
       body: (
         <>
           <p>
-            リリースは配備のたびに新しく作られるので、そこに置いたファイルは次のリリースから見えません。リポジトリに入れないファイルや、リリースをまたいで残したいディレクトリは <code>shared/</code> に置き、各リリースからリンクします。
-            リリースのディレクトリからの相対パスで、ファイルは <code>linked_files</code>、ディレクトリは <code>linked_dirs</code> に書きます
+            リリースは配備ごとに新しく作られ、前のリリースのファイルは見えません。リポジトリに入れないファイルやリリースをまたいで残すディレクトリは <code>shared/</code> に置き、リリースからの相対パスを <code>linked_files</code>（ファイル）と <code>linked_dirs</code>（ディレクトリ）に書きます
             <Ref n={1} />。
           </p>
           <div className="table-wrap">
@@ -1002,33 +953,33 @@ after 'deploy:updated', 'deploy:migrate'
               <tbody>
                 <tr>
                   <td><code>config/master.key</code>（環境別なら <code>config/credentials/production.key</code>）</td>
-                  <td>credentials を復号する鍵で、リポジトリに入れない</td>
+                  <td>credentials を復号する鍵。リポジトリに入れない</td>
                 </tr>
                 <tr>
                   <td><code>log</code></td>
-                  <td>ファイルに書くログを、リリースを替えても続けて残す</td>
+                  <td>ファイルログをリリースを替えても残す</td>
                 </tr>
                 <tr>
                   <td><code>storage</code></td>
-                  <td>Active Storage のローカルのディスクの保存先。SQLite を使う場合はその DB ファイル</td>
+                  <td>Active Storage のローカル保存先。SQLite では DB ファイル</td>
                 </tr>
                 <tr>
                   <td><code>tmp/pids</code>・<code>tmp/sockets</code>・<code>tmp/cache</code></td>
-                  <td>PID ファイル、Puma の状態ファイルと制御用ソケット、キャッシュをリリースの間で引き継ぐ</td>
+                  <td>PID、Puma の状態と制御ソケット、キャッシュをリリース間で引き継ぐ</td>
                 </tr>
                 <tr>
                   <td><code>public/system</code></td>
-                  <td>アップロードしたファイルを <code>public/</code> の下に保存するアプリケーションの保存先</td>
+                  <td><code>public/</code> 下に保存するアップロードファイルの保存先</td>
                 </tr>
                 <tr>
                   <td><code>public/assets</code></td>
-                  <td>capistrano-rails が自動で加える。切り替えの前に描画したページが参照する古いアセットも残す</td>
+                  <td>capistrano-rails が自動追加。切り替え前に描画したページが参照する古いアセットも残す</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p>
-            gem の置き場所 <code>shared/bundle</code> は <code>linked_dirs</code> ではなく、Bundler の設定 <code>BUNDLE_PATH</code> で指定します（
+            gem の置き場所 <code>shared/bundle</code> は <code>linked_dirs</code> ではなく、Bundler の <code>BUNDLE_PATH</code> で指定します（
             <ChapterLink n={32} section="ruby-gems">Ruby と gem をそろえる</ChapterLink>）。
           </p>
           <Code
@@ -1046,13 +997,12 @@ tmp/sockets -> /srv/articles/shared/tmp/sockets
 `}
           />
           <p>
-            リンクは <code>updating</code> の段階の <code>deploy:symlink:shared</code> が作ります。<code>linked_dirs</code> や <code>linked_files</code> に書いたパスがリポジトリにも入っていると、リリースの中のそのディレクトリやファイルは削除されてリンクに置き換わります
+            リンクは <code>updating</code> の <code>deploy:symlink:shared</code> が作ります。<code>linked_dirs</code>・<code>linked_files</code> のパスがリポジトリにもあると、リリース内の実体は削除されリンクに置き換わります
             <Ref n={7} />。
           </p>
           <h3>deploy:check で確かめること</h3>
           <p>
-            <code>deploy:check</code> は <code>starting</code> の段階で毎回実行され、単独でも実行できます。<code>git ls-remote</code> でリポジトリに接続できるかを確かめ、<code>shared/</code>・<code>releases/</code>・<code>linked_dirs</code> のディレクトリを作り、<code>linked_files</code> のファイルが <code>shared/</code> にあるかを確かめます。
-            初めての配備の前に実行すると、置き忘れたファイルが分かります
+            <code>deploy:check</code> は <code>starting</code> で毎回実行され、単独でも実行できます。<code>git ls-remote</code> で接続を確かめ、<code>shared/</code>・<code>releases/</code>・<code>linked_dirs</code> を作り、<code>linked_files</code> が <code>shared/</code> にあるかを確かめるので、初回配備前に置き忘れが分かります
             <Ref n={7} />。
           </p>
           <Code
@@ -1074,24 +1024,23 @@ tmp/sockets -> /srv/articles/shared/tmp/sockets
 `}
           />
           <p>
-            <code>deploy:check</code> はディレクトリを作りますが、<code>master.key</code> のような秘密の値を含むファイルは作りません。各台の <code>shared/config/master.key</code> に権限0600で置く作業は、構成管理ツールや手作業で行います。実行例では <code>scp</code> で置いてから、もう一度 <code>deploy:check</code> を実行しました。
+            <code>deploy:check</code> はディレクトリを作りますが、<code>master.key</code> のような秘密ファイルは作りません。各台の <code>shared/config/master.key</code> に0600で置く作業は構成管理ツールか手作業で行います。実行例では <code>scp</code> で置いて再実行しました。
           </p>
           <p>
-            環境変数 <code>RAILS_MASTER_KEY</code> があれば、Rails は鍵のファイルよりその値を優先します。<code>bin/rails credentials:edit --environment production</code> で作る環境別の credentials では、鍵が <code>config/credentials/production.key</code> になるので、<code>linked_files</code> にもそのパスを書きます
+            <code>RAILS_MASTER_KEY</code> があれば、Rails は鍵ファイルより優先します。<code>bin/rails credentials:edit --environment production</code> の環境別 credentials では鍵が <code>config/credentials/production.key</code> になるため、<code>linked_files</code> にもそのパスを書きます
             <Ref n={18} />（<ChapterLink n={21} section="secrets">secret_key_base と credentials</ChapterLink>）。
           </p>
           <h3>shared は台ごとにある</h3>
           <p>
-            <code>shared/</code> は台ごとにあり、ほかの台とは共有されません。実行例の1回目の配備では、トップページで記事の件数を数えていたため、app2 だけが 500 を返し、ログに <code>SELECT COUNT(*) FROM "articles"</code> の失敗が出ました。
-            マイグレーションは app1 だけで実行されるので、app2 の <code>shared/storage</code> にある SQLite の DB には表が無かったためです。全台から接続する MySQL を使う本番の構成では、この問題は起きません。
+            <code>shared/</code> は台ごとにあり、ほかの台とは共有されません。実行例の初回配備では、app2 の <code>shared/storage</code> の SQLite DB に表が無く、記事件数の <code>SELECT COUNT(*) FROM "articles"</code> が失敗して app2 だけ 500 を返しました。マイグレーションは app1 だけで実行されるためです。全台から接続する MySQL の本番構成では起きません。
           </p>
           <p>
-            アップロードしたファイルも同じで、app1 の <code>shared/storage</code> に保存した画像は app2 から読めません。複数台で同じファイルを読むには、Active Storage の保存先を S3 などのオブジェクトストレージにします（<ChapterLink n={19} section="upload">ファイルのアップロードと保存先</ChapterLink>）。
-            1台の構成でも、アップロード先を <code>linked_dirs</code> に入れ忘れると、新しいリリースからはそれまでのファイルが見えません。ファイルは古いリリースの中に残りますが、<code>keep_releases</code> を超えるとリリースごと削除されます。
+            アップロードも同じで、app1 の <code>shared/storage</code> の画像は app2 から読めません。複数台で読むには Active Storage を S3 などにします（<ChapterLink n={19} section="upload">ファイルのアップロードと保存先</ChapterLink>）。
+            1台でも <code>linked_dirs</code> に入れ忘れると新リリースからファイルが見えず、<code>keep_releases</code> を超えるとリリースごと削除されます。
           </p>
           <p>
-            <code>shared/public/assets</code> には、配備のたびに新しいアセットが足されます。<code>set :keep_assets, 2</code> のように設定すると、配備のたびに <code>assets:clean</code> で古いアセットを消します。既定値は <code>nil</code> で、消しません
-            <Ref n={13} />。Nginx が <code>current/public</code> からアセットを配る設定は、<ChapterLink n={24} section="static">静的ファイルの配信</ChapterLink>で扱いました。
+            <code>shared/public/assets</code> には配備ごとに新しいアセットが足されます。<code>set :keep_assets, 2</code> なら <code>assets:clean</code> で古いアセットを消し、既定値 <code>nil</code> では消しません
+            <Ref n={13} />。Nginx が <code>current/public</code> から配る設定は<ChapterLink n={24} section="static">静的ファイルの配信</ChapterLink>で扱いました。
           </p>
         </>
       ),
@@ -1103,8 +1052,8 @@ tmp/sockets -> /srv/articles/shared/tmp/sockets
         <>
           <h3>rbenv で Ruby を選ぶ</h3>
           <p>
-            SSHKit は、ログインシェルでも対話型でもない SSH のセッションでコマンドを実行します。そのため <code>~/.bashrc</code> で <code>PATH</code> に足した rbenv の設定は読み込まれず、<code>ruby</code> や <code>bundle</code> が OS の別の Ruby を指すことがあります
-            <Ref n={11} />。capistrano-rbenv は Ruby に関わるコマンドの前に <code>rbenv exec</code> を付け、使う Ruby を環境変数で渡します。
+            SSHKit はログインシェルでも対話型でもない SSH セッションでコマンドを実行するため、<code>~/.bashrc</code> で <code>PATH</code> に足した rbenv は読まれず、<code>ruby</code> や <code>bundle</code> が OS の別の Ruby を指すことがあります
+            <Ref n={11} />。capistrano-rbenv は Ruby 関連コマンドの前に <code>rbenv exec</code> を付け、使う Ruby を環境変数で渡します。
           </p>
           <Code
             lang="ruby"
@@ -1129,13 +1078,13 @@ end
 `}
           />
           <p>
-            rbenv の場所は、<code>rbenv_type</code> が <code>:user</code> なら <code>$HOME/.rbenv</code>、<code>:system</code> なら <code>/usr/local/rbenv</code> です。前置きが付くのは <code>rbenv_map_bins</code> の <code>rake gem bundle ruby rails</code> で、capistrano3-puma と capistrano-sidekiq が <code>puma</code>・<code>pumactl</code>・<code>sidekiq</code> を足します
+            rbenv の場所は <code>rbenv_type</code> が <code>:user</code> なら <code>$HOME/.rbenv</code>、<code>:system</code> なら <code>/usr/local/rbenv</code> です。前置きが付くのは <code>rbenv_map_bins</code> の <code>rake gem bundle ruby rails</code> で、capistrano3-puma と capistrano-sidekiq が <code>puma</code>・<code>pumactl</code>・<code>sidekiq</code> を足します
             <Ref n={14} />
             <Ref n={15} />
-            <Ref n={16} />。実行例のログの <code>$HOME/.rbenv/bin/rbenv exec bundle exec rake assets:precompile</code> は、この前置きと capistrano-bundler の <code>bundle exec</code> が付いた形です。
+            <Ref n={16} />。
           </p>
           <p>
-            <code>rbenv:validate</code> は <code>rbenv_ruby</code> の Ruby が配備先に入っているかを確かめ、入っていないバージョンを指定すると次のように止まります。
+            <code>rbenv:validate</code> は <code>rbenv_ruby</code> の Ruby が配備先にあるかを確かめ、無ければ次のように止まります。
           </p>
           <Code
             lang="text"
@@ -1146,9 +1095,9 @@ end
 `}
           />
           <p>
-            <code>rbenv_ruby</code> の値は環境変数 <code>RBENV_VERSION</code> として渡り、rbenv はリリースの <code>.ruby-version</code> よりこちらを優先します。<code>rbenv_ruby</code> を書かなければ、配備先の rbenv が <code>.ruby-version</code> などからバージョンを決めます
+            <code>rbenv_ruby</code> は環境変数 <code>RBENV_VERSION</code> として渡り、rbenv はリリースの <code>.ruby-version</code> より優先します。書かなければ配備先の rbenv が <code>.ruby-version</code> などから決めます
             <Ref n={14} />
-            <Ref n={19} />。README は <code>File.read('.ruby-version').strip</code> で値を読む例を示していますが、読むのは cap を実行した手元のファイルで、配備するコミットのファイルではありません。手元と違うブランチを配備すると、2つの値がずれることがあります。
+            <Ref n={19} />。README の <code>File.read('.ruby-version').strip</code> は cap を実行する手元のファイルを読むため、配備するコミットと違うブランチだと値がずれることがあります。
           </p>
           <h3>gem の置き場所</h3>
           <p>
@@ -1164,38 +1113,36 @@ BUNDLE_WITHOUT: "development:test"
 `}
           />
           <p>
-            gem は <code>shared/bundle/ruby/4.0.0</code> のように、Ruby の ABI のバージョンごとのディレクトリに入り、リリースが替わっても同じディレクトリを使います。実行例の1回目の配備では <code>bundle install --jobs 4 --quiet</code> に app1 で約72秒、app2 で約73秒かかりました。
+            gem は <code>shared/bundle/ruby/4.0.0</code> のように Ruby の ABI ごとのディレクトリに入り、リリースが替わっても共有します。初回の <code>bundle install --jobs 4 --quiet</code> は app1 で約72秒、app2 で約73秒かかりました。
           </p>
           <p>
-            Ruby 4.0 に付属する Bundler 4.0.20 では、<code>bundle_version</code> を既定の2のままにすると <code>bundle config --local deployment true</code> の形で設定し、サブコマンドの無い <code>bundle config</code> は非推奨だという警告が出ました。
-            <code>set :bundle_version, 4</code> にすると <code>bundle config set --local …</code> の形になり、警告は出なくなりました
+            Ruby 4.0 付属の Bundler 4.0.20 では、<code>bundle_version</code> を既定の2のままにすると <code>bundle config --local deployment true</code> の形になり、サブコマンド無しの <code>bundle config</code> は非推奨という警告が出ました。<code>set :bundle_version, 4</code> なら <code>bundle config set --local …</code> の形になり、警告は出ません
             <Ref n={12} />。
           </p>
           <h3>Ruby を上げる配備の手順</h3>
           <p>
-            Ruby のバージョンを上げるときは、Capistrano の外の作業と配備を次の順で進めます。Puma 側の切り替え方は<ChapterLink n={23} section="ruby-upgrade">Ruby 更新時の Puma とトラフィックの切り替え</ChapterLink>で扱ったので、ここでは Capistrano のタスクとのつなぎ方を見ます。
+            Ruby を上げるときは、Capistrano の外の作業と配備を次の順で進めます。Puma 側の切り替えは<ChapterLink n={23} section="ruby-upgrade">Ruby 更新時の Puma とトラフィックの切り替え</ChapterLink>で扱い、ここではタスクとのつなぎ方を見ます。
           </p>
           <ol>
             <li>
-              新しい Ruby を構成管理ツールなどで全台に入れます。切り戻せるように古い Ruby は残します。入れ忘れた台があれば、配備の最初の <code>rbenv:validate</code> で止まります。
+              新しい Ruby を構成管理ツールなどで全台に入れ、切り戻せるよう古い Ruby は残します。入れ忘れた台があれば、最初の <code>rbenv:validate</code> で止まります。
             </li>
             <li>
-              <code>.ruby-version</code>、Gemfile の <code>ruby</code> の指定、<code>Gemfile.lock</code> を新しい Ruby に合わせてコミットし、<code>rbenv_ruby</code> も同じ値にします。
+              <code>.ruby-version</code>、Gemfile の <code>ruby</code>、<code>Gemfile.lock</code> を新しい Ruby に合わせてコミットし、<code>rbenv_ruby</code> も同じ値にします。
             </li>
             <li>
-              配備すると、<code>bundler:install</code> が新しい ABI のディレクトリ（3.4 から 4.0 なら <code>shared/bundle/ruby/4.0.0</code>）にすべての gem を入れます。初回の配備と同じくらい時間がかかり、配備先の CPU も使います。アセットの作成とマイグレーションも新しい Ruby で実行されます。
+              <code>bundler:install</code> が新しい ABI のディレクトリ（3.4 から 4.0 なら <code>shared/bundle/ruby/4.0.0</code>）に全 gem を入れます。初回並みの時間と CPU を使い、アセット作成とマイグレーションも新しい Ruby で実行されます。
             </li>
             <li>
-              Puma はマスターから起動し直します。phased restart で作られるワーカーは古い Ruby のマスターから fork されるので、古い Ruby のままです。古い Ruby 用の gem の置き場所に新しい <code>Gemfile.lock</code> の gem が無ければ、ワーカーの起動にも失敗します。
-              capistrano3-puma を使うなら、この配備だけ <code>puma_phased_restart</code> を無効にして <code>systemctl restart</code> を使い、ALB の配下なら1台ずつ外して起動し直します（<ChapterLink n={32} section="multi-host">複数台での実行と ALB</ChapterLink>）。
+              Puma はマスターから起動し直します。phased restart のワーカーは古い Ruby のマスターから fork されるため古いままで、新しい <code>Gemfile.lock</code> の gem が古い置き場所に無ければ起動にも失敗します。capistrano3-puma ならこの配備だけ <code>puma_phased_restart</code> を無効にして <code>systemctl restart</code> を使い、ALB の配下では1台ずつ外して起動し直します（<ChapterLink n={32} section="multi-host">複数台での実行と ALB</ChapterLink>）。
             </li>
             <li>
-              Sidekiq は capistrano-sidekiq が停止してから起動するので、新しい Ruby で動きます。起動後はログやアプリケーションの応答で、Ruby のバージョンを確かめます。
+              Sidekiq は停止してから起動するので新しい Ruby で動きます。起動後にログや応答で Ruby のバージョンを確かめます。
             </li>
           </ol>
           <Callout kind="note" title="systemd のユニットが選ぶ Ruby">
-            capistrano3-puma のユニットのテンプレートでは、<code>ExecStart</code> は <code>rbenv exec bundle exec puma</code> の形で書き出され、<code>rbenv_ruby</code> の値（<code>RBENV_VERSION</code>）は入りません。<code>puma_service_unit_env_vars</code> で指定しなければ、Puma の Ruby は作業ディレクトリ <code>current</code> の <code>.ruby-version</code> で決まります。
-            Capistrano のタスクと Puma で同じ Ruby を使うように、<code>rbenv_ruby</code> と <code>.ruby-version</code> は同じ値にします
+            capistrano3-puma の unit テンプレートの <code>ExecStart</code> は <code>rbenv exec bundle exec puma</code> の形で、<code>rbenv_ruby</code> の <code>RBENV_VERSION</code> は入りません。<code>puma_service_unit_env_vars</code> を指定しなければ、Puma の Ruby は <code>current</code> の <code>.ruby-version</code> で決まります。
+            タスクと Puma で同じ Ruby を使うよう、<code>rbenv_ruby</code> と <code>.ruby-version</code> は同じ値にします
             <Ref n={15} />。
           </Callout>
         </>
@@ -1207,7 +1154,7 @@ BUNDLE_WITHOUT: "development:test"
       body: (
         <>
           <p>
-            <code>current</code> を新しいリリースに替えても、起動済みの Puma と Sidekiq は古いコードで動き続けます。deploy.rake には <code>deploy:restart</code> という空のタスクがありますが、配備の流れからは呼ばれません。再起動はプラグインか自作のタスクで、<code>deploy:published</code> の後に加えます
+            <code>current</code> を替えても、起動済みの Puma と Sidekiq は古いコードで動き続けます。deploy.rake の <code>deploy:restart</code> は空で配備から呼ばれません。再起動はプラグインか自作タスクで <code>deploy:published</code> の後に加えます
             <Ref n={7} />。
           </p>
           <h3>capistrano3-puma</h3>
@@ -1225,13 +1172,12 @@ set :puma_phased_restart, true   # 配備のたびに phased restart を使う
 `}
           />
           <p>
-            capistrano3-puma の現行版は Puma を systemd のサービスとして操作します。最初に各台で <code>cap production puma:install</code> を一度実行し、ユニットファイルを書き出して有効にします。既定ではユーザー単位のユニットを <code>~/.config/systemd/user/</code> に置き、deploy ユーザーがログアウトしてもサービスが動き続けるように <code>sudo loginctl enable-linger</code> を実行します。
-            <code>set :puma_systemctl_user, :system</code> にすると、<code>/etc/systemd/system/</code> のユニットを sudo で操作します。ユニットの名前は <code>articles_puma_production</code> のように「アプリケーション名_puma_ステージ名」です
+            capistrano3-puma の現行版は Puma を systemd のサービスとして操作します。最初に各台で <code>cap production puma:install</code> を一度実行し、ユニットを書き出して有効にします。既定ではユーザー unit を <code>~/.config/systemd/user/</code> に置き、ログアウト後も動くよう <code>sudo loginctl enable-linger</code> を実行します。
+            <code>set :puma_systemctl_user, :system</code> なら <code>/etc/systemd/system/</code> の unit を sudo で操作します。unit 名は <code>articles_puma_production</code> のように「アプリケーション名_puma_ステージ名」です
             <Ref n={15} />。
           </p>
           <p>
-            書き出されるユニットは <code>Type=notify</code> で、<code>WorkingDirectory</code> が <code>current</code>、<code>ExecReload</code> が <code>/bin/kill -USR1 $MAINPID</code> です。Puma は <code>SIGUSR1</code> を受けると phased restart を行います（<ChapterLink n={23} section="puma-commands">Puma のコマンドと再起動方式</ChapterLink>）。
-            Puma の操作に使うロールは既定で <code>web</code> です
+            書き出される unit は <code>Type=notify</code>、<code>WorkingDirectory</code> が <code>current</code>、<code>ExecReload</code> が <code>/bin/kill -USR1 $MAINPID</code> です。Puma は <code>SIGUSR1</code> で phased restart を行います（<ChapterLink n={23} section="puma-commands">Puma のコマンドと再起動方式</ChapterLink>）。操作に使うロールは既定で <code>web</code> です
             <Ref n={15} />。
           </p>
           <Code
@@ -1257,26 +1203,26 @@ set :puma_phased_restart, true   # 配備のたびに phased restart を使う
 `}
           />
           <p>
-            <code>Capistrano::Puma::Systemd</code> は <code>deploy:published</code> の後に <code>puma:smart_restart</code> を登録します。<code>puma_phased_restart</code> が有効なら <code>puma:reload</code> で <code>systemctl reload</code>（phased restart）を、無効なら <code>puma:restart</code> で <code>systemctl restart</code>（停止して起動）を実行します。
-            既定値は無いので、何も書かなければ <code>systemctl restart</code> です。<code>puma:reload</code> は、サービスが動いていなければ <code>restart</code> に切り替えます
+            <code>Capistrano::Puma::Systemd</code> は <code>deploy:published</code> の後に <code>puma:smart_restart</code> を登録します。<code>puma_phased_restart</code> が有効なら <code>puma:reload</code> で <code>systemctl reload</code>（phased restart）、無効なら <code>puma:restart</code> で <code>systemctl restart</code>（停止して起動）を実行します。
+            既定値は無いので、書かなければ restart です。<code>puma:reload</code> はサービスが動いていなければ restart に切り替えます
             <Ref n={15} />。
           </p>
           <p>
-            <code>systemctl restart</code> は Puma を止めてから起動し直す操作です。ソケットアクティベーション（systemd が待ち受けのソケットを開いておき、起動した Puma に渡す構成）がなければ、Puma が止まった時点で待ち受けが閉じます。新しい Puma が Rails を読み込み終えて待ち受けを始めるまで、Nginx からの接続は拒否され、Nginx は利用者に 502 Bad Gateway を返します
-            <Ref n={32} />。Nginx 1.30.6 と Puma 8.0.2 のコンテナで確かめました。Rails の読み込みの代わりに起動時に4秒待つ Rack アプリを使い、Nginx 経由で 0.25 秒ごとに要求を送りながら Puma を止めて起動し直すと、止めてから新しい Puma が待ち受けを始めるまでの約4秒に送った 17 件が 502 になりました。このとき Nginx のエラーログに残ったのは <code>connect() failed (111: Connection refused)</code> です。
+            <code>systemctl restart</code> は Puma を止めてから起動し直します。ソケットアクティベーション（systemd が待ち受けソケットを開き、起動した Puma に渡す構成）がなければ、Puma が止まった時点で待ち受けが閉じ、新しい Puma が Rails を読み終えるまで Nginx は 502 Bad Gateway を返します
+            <Ref n={32} />。Nginx 1.30.6 と Puma 8.0.2 のコンテナで、起動時に4秒待つ Rack アプリを Nginx 経由で 0.25 秒ごとに叩きながら再起動すると、待ち受け開始までの約4秒に送った 17 件が 502 になり、Nginx のログには <code>connect() failed (111: Connection refused)</code> が残りました。
           </p>
           <p>
-            502 を避ける方法は2つあります。1つは <code>puma_phased_restart</code> を有効にして phased restart を使う方法です。旧ワーカーが要求を受けている間に、新しいワーカーを1つずつ起動します。ワーカー2つのクラスタ（<code>preload_app! false</code>）に同じ要求を送りながら SIGUSR1 を送ると、44 件すべてが 200 で、どれも 0.01 秒以内に返りました。
-            もう1つは systemd のソケット（<code>puma.socket</code>）を使う方法です。capistrano3-puma では <code>set :puma_enable_socket_service, true</code> にすると（既定は false）、<code>puma:install</code> がソケットのユニットも書き出します
-            <Ref n={15} />。待ち受けは systemd が開いたままにするので、<code>systemctl restart</code> の間に届いた接続はカーネルの待ち行列で待ち、新しい Puma が起動してから処理されます
-            <Ref n={32} />。systemd の代わりに Ruby のプロセスに待ち受けを持たせ、Puma に同じ方法（環境変数 <code>LISTEN_FDS</code>）で渡して試すと、502 は出ませんでした。起動中に届いた要求は最長 4.52 秒待ってから 200 になりました。起動にかかる時間は、Nginx が応答を待つ <code>proxy_read_timeout</code>（既定 60 秒）より短くしておきます。再起動の方式の違いは<ChapterLink n={23} section="puma-commands" />にあります。
+            502 を避ける方法は2つあります。phased restart では旧ワーカーが要求を受ける間に新ワーカーを1つずつ起動します。ワーカー2つ（<code>preload_app! false</code>）で同じ要求を送りながら SIGUSR1 を送ると、44 件すべてが 0.01 秒以内に 200 で返りました。
+            もう1つは systemd のソケット（<code>puma.socket</code>）です。<code>set :puma_enable_socket_service, true</code>（既定 false）にすると <code>puma:install</code> がソケットの unit も書き出し
+            <Ref n={15} />、待ち受けを systemd が開いたままにするので、restart 中の接続はカーネルの待ち行列で待って新 Puma が処理します
+            <Ref n={32} />。Ruby のプロセスに待ち受けを持たせて <code>LISTEN_FDS</code> で渡す方法でも 502 は出ず、起動中の要求は最長 4.52 秒待って 200 になりました。起動時間は Nginx の <code>proxy_read_timeout</code>（既定 60 秒）より短くします。方式の違いは<ChapterLink n={23} section="puma-commands" />にあります。
           </p>
           <p>
-            phased restart を使えるのは、<code>preload_app!</code> を無効にし、<code>prune_bundler</code> を設定した、ワーカーが2つ以上のクラスタの構成です。Puma 本体を更新するときや Ruby を上げるときは <code>restart</code> を使います。どちらの場合も、Puma が起動しただけでは、アプリケーションが正しく応答するかは分からないので、応答の確認は自作のタスクで加えます。
+            phased restart は <code>preload_app!</code> を無効にし、<code>prune_bundler</code> を設定した、ワーカー2つ以上のクラスタで使えます。Puma 本体や Ruby を更新するときは restart を使います。どちらも起動だけでは応答を確かめられないため、確認は自作タスクで加えます。
           </p>
           <h3>自作のタスクで systemctl を呼ぶ</h3>
           <p>
-            プラグインを使わず、構成管理ツールで作った <code>puma.service</code> を自作のタスクで操作することもできます。次の例は <code>app</code> の台で1台ずつ <code>systemctl reload</code> を実行します。
+            プラグインを使わず、構成管理ツールで作った <code>puma.service</code> を自作タスクで操作することもできます。次の例は <code>app</code> の台で1台ずつ <code>systemctl reload</code> を実行します。
           </p>
           <Code
             lang="ruby"
@@ -1295,8 +1241,8 @@ after "deploy:published", "puma:reload"
 `}
           />
           <p>
-            Capistrano 本体の既定のタスクは sudo を使いません。sudo を使う場合は、deploy ユーザーがパスワードなしで実行できるコマンドを、sudoers で <code>systemctl reload puma.service</code> などに限ります。説明書もパスワードなしの sudo を安易に許可しないよう書いています
-            <Ref n={5} />。この例と前の capistrano3-puma の設定は、systemd の無いこの章の Docker の環境では動かしていません。
+            Capistrano 本体の既定タスクは sudo を使いません。sudo を使うなら、deploy ユーザーがパスワードなしで実行できるコマンドを sudoers で <code>systemctl reload puma.service</code> などに限ります。説明書も安易な許可を戒めています
+            <Ref n={5} />。
           </p>
           <h3>Sidekiq の停止と起動の順序</h3>
           <Code
@@ -1316,7 +1262,7 @@ namespace :sidekiq do
 `}
           />
           <p>
-            capistrano-sidekiq 3.2.0 も Sidekiq を systemd のサービスとして操作し、<code>worker</code> ロールの台で実行します。capistrano3-puma と capistrano-sidekiq を加えた設定で <code>cap production deploy --dry-run</code> を実行すると、次のコマンドが並びました。<code>--dry-run</code> は実行するコマンドを表示するだけで、配備先では実行しません
+            capistrano-sidekiq 3.2.0 も Sidekiq を systemd のサービスとして <code>worker</code> ロールで操作します。2つのプラグインを加えて <code>cap production deploy --dry-run</code> を実行すると、次のコマンドが並びました。<code>--dry-run</code> は表示だけで配備先では実行しません
             <Ref n={16} />。
           </p>
           <Code
@@ -1341,24 +1287,21 @@ namespace :sidekiq do
 `}
           />
           <p>
-            Sidekiq は <code>TSTP</code> を受けると新しいジョブの取り出しをやめ、処理中のジョブは続けます。<code>TERM</code> を受けると起動時の <code>-t</code> の時間（既定は25秒）のうちに終了し、終わらなかったジョブは Redis に戻されて、後で再び実行されます
-            <Ref n={17} />（<ChapterLink n={18} section="job-operations">Sidekiq の停止・監視とキューの移行</ChapterLink>）。capistrano-sidekiq の順序から、次のことが分かります。
+            Sidekiq は <code>TSTP</code> で新ジョブの取り出しをやめ、処理中は続けます。<code>TERM</code> では起動時の <code>-t</code> の時間（既定25秒）に終了し、終わらなかったジョブは Redis に戻って後で再実行されます
+            <Ref n={17} />（<ChapterLink n={18} section="job-operations">Sidekiq の停止・監視とキューの移行</ChapterLink>）。順序から次のことが分かります。
           </p>
           <ul>
             <li>
-              <code>starting</code> の直後から新しいジョブを取り出さないので、gem の導入、アセットの作成、マイグレーションの間はジョブが Redis にたまります。
+              <code>starting</code> 直後から新ジョブを取り出さないので、gem 導入・アセット作成・マイグレーションの間はジョブが Redis にたまり、<code>sidekiq:stop</code> から <code>start</code> までの分も新しいコードの Sidekiq が処理します。
             </li>
             <li>
-              <code>sidekiq:stop</code> から <code>sidekiq:start</code> までは Sidekiq のプロセスがありません。この間に積まれたジョブは、新しいコードの Sidekiq が処理します。
+              古い Web が積んだジョブを新しいワーカーが処理し、phased restart 中は新旧の Web が同時に積みます。ジョブのクラス名や引数を変えるときは、新旧どちらのコードでも処理できる形にします（<ChapterLink n={27} section="deploy-order">列名を変えるときは複数回の変更に分ける</ChapterLink>）。
             </li>
             <li>
-              古いコードの Web が積んだジョブを新しいコードのワーカーが処理し、phased restart の間は新旧の Web が同時にジョブを積みます。ジョブのクラス名や引数を変えるときは、新旧どちらのコードでも処理できる形にします（<ChapterLink n={27} section="deploy-order">列名を変えるときは複数回の変更に分ける</ChapterLink>）。
+              停止期限を過ぎたジョブは再実行されるので、何度実行しても結果が変わらないように書きます（<ChapterLink n={18} section="idempotency" />）。
             </li>
             <li>
-              停止の期限を過ぎたジョブは再実行されるので、何度実行しても結果が変わらないように書きます（<ChapterLink n={18} section="idempotency" />）。
-            </li>
-            <li>
-              配備が失敗すると <code>deploy:failed</code> の後に <code>sidekiq:restart</code> が実行され、その時点の <code>current</code> のコードで Sidekiq が起動します。
+              配備が失敗すると <code>deploy:failed</code> の後に <code>sidekiq:restart</code> が実行され、その時点の <code>current</code> のコードで起動します。
             </li>
           </ul>
         </>
@@ -1370,8 +1313,8 @@ namespace :sidekiq do
       body: (
         <>
           <p>
-            自作のタスクは <code>lib/capistrano/tasks/*.rake</code> に Rake の書き方で置きます。タスクの中で <code>on</code> に実行先を渡し、ブロックの中で SSHKit のメソッドを使ってコマンドを組み立てます。
-            次の例は、公開後に各台の Puma が <code>current</code> の <code>REVISION</code> と同じコミットを返すようになったかを確かめるタスクです。実行例のトップページはリリースの名前とコミットの先頭7文字を <code>release=… revision=…</code> の形で返すようにしてあります。
+            自作タスクは <code>lib/capistrano/tasks/*.rake</code> に Rake の書き方で置き、<code>on</code> に実行先を渡してブロック内で SSHKit のメソッドを使います。
+            次の例は、公開後に各台の Puma が <code>current</code> の <code>REVISION</code> と同じコミットを返すかを確かめるタスクです。実行例のトップページはリリース名とコミットの先頭7文字を <code>release=… revision=…</code> の形で返します。
           </p>
           <Code
             lang="ruby"
@@ -1409,7 +1352,7 @@ after "puma:phased_restart", "deploy:verify_release"
 `}
           />
           <p>
-            <code>capture</code> はコマンドの標準出力を文字列で返し、<code>raise</code> で例外を出すと配備はそこで止まります。<code>desc</code> を付けたタスクは <code>cap -T</code> の一覧に出ます。SSHKit の主なメソッドは次のとおりです
+            <code>capture</code> は標準出力を返し、<code>raise</code> で配備は止まります。<code>desc</code> 付きのタスクは <code>cap -T</code> に出ます。SSHKit の主なメソッドは次のとおりです
             <Ref n={11} />。
           </p>
           <div className="table-wrap">
@@ -1423,7 +1366,7 @@ after "puma:phased_restart", "deploy:verify_release"
               <tbody>
                 <tr>
                   <th scope="row"><code>execute(:cmd, 引数…)</code></th>
-                  <td>コマンドを実行する。終了ステータスが0以外なら例外を出す</td>
+                  <td>コマンドを実行し、終了ステータスが0以外なら例外を出す</td>
                 </tr>
                 <tr>
                   <th scope="row"><code>test(…)</code></th>
@@ -1431,11 +1374,11 @@ after "puma:phased_restart", "deploy:verify_release"
                 </tr>
                 <tr>
                   <th scope="row"><code>capture(…)</code></th>
-                  <td>コマンドの標準出力を返す。前後の空白は取り除く</td>
+                  <td>標準出力を返す。前後の空白は取り除く</td>
                 </tr>
                 <tr>
                   <th scope="row"><code>within(パス) {"{ … }"}</code></th>
-                  <td>ブロックの中のコマンドの前に <code>cd パス &amp;&amp;</code> を付ける。ディレクトリが無ければ例外を出す</td>
+                  <td>ブロック内のコマンドの前に <code>cd パス &amp;&amp;</code> を付ける。ディレクトリが無ければ例外を出す</td>
                 </tr>
                 <tr>
                   <th scope="row"><code>with(rails_env: "production") {"{ … }"}</code></th>
@@ -1445,16 +1388,12 @@ after "puma:phased_restart", "deploy:verify_release"
                   <th scope="row"><code>as(:user) {"{ … }"}</code></th>
                   <td><code>sudo -u</code> で別の利用者として実行する</td>
                 </tr>
-                <tr>
-                  <th scope="row"><code>upload!</code>・<code>download!</code></th>
-                  <td>ファイルを転送する</td>
-                </tr>
               </tbody>
             </table>
           </div>
           <p>
-            <code>within</code>・<code>with</code>・<code>as</code> と rbenv や bundler の前置きが付くのは、<code>execute</code> などの最初の引数をシンボルで渡したときだけです。<code>execute "bundle exec rake db:migrate"</code> のように空白を含む1つの文字列で渡すと、SSHKit はその文字列をそのまま実行します
-            <Ref n={11} />。次は実行例の <code>log/capistrano.log</code> に残った記録です。
+            <code>within</code>・<code>with</code>・<code>as</code> と rbenv・bundler の前置きが付くのは、<code>execute</code> などの最初の引数をシンボルで渡したときだけです。<code>execute "bundle exec rake db:migrate"</code> のように空白を含む1つの文字列なら、SSHKit はそのまま実行します
+            <Ref n={11} />。次は <code>log/capistrano.log</code> の記録です。
           </p>
           <Code
             lang="text"
@@ -1465,24 +1404,24 @@ after "puma:phased_restart", "deploy:verify_release"
 `}
           />
           <p>
-            1行目は後で示す puma.rake の <code>execute :bundle</code> の記録です。<code>within current_path</code> が <code>cd</code> に、<code>with rails_env:</code> が <code>RAILS_ENV</code> の <code>export</code> に、<code>bundle</code> が capistrano-rbenv の前置き付きのコマンドになっています。2行目は verify.rake の <code>curl</code> で、前置きの無いコマンドは <code>/usr/bin/env curl</code> になります。
+            1行目は後で示す puma.rake の <code>execute :bundle</code> の記録で、<code>within current_path</code> が <code>cd</code>、<code>with rails_env:</code> が <code>RAILS_ENV</code> の <code>export</code>、<code>bundle</code> が rbenv の前置き付きコマンドになっています。2行目は verify.rake の <code>curl</code> で、前置きの無いコマンドは <code>/usr/bin/env curl</code> になります。
           </p>
           <p>
-            次の図は、1行目のコマンドを前から順に区切って縦に並べたものです。右の列を上からつなげると1行目になります。左の列は、それぞれの部分を作ったコードや設定です。
+            図は、1行目のコマンドの各部分と、それを作ったコード・設定の対応を示します。
           </p>
           <Figure title="capistrano.log の1行目と、各部分を作ったコード" caption="上の capistrano.log の1行目と、puma.rake・rbenv.rake のコードをもとにした図。灰色の箱は puma.rake に書いた部分、橙の箱は capistrano-rbenv の rbenv:map_bins が設定した部分。括弧 ( ) を省き、puma.state までのパスを … で短くした。">
             <CommandPartsFigure />
           </Figure>
           <h3>ほかのタスクを呼ぶ</h3>
           <p>
-            タスクの中から別のタスクを実行するには <code>invoke "deploy:check"</code> と書きます。1回の cap の実行の中では同じタスクは1回しか実行されず、2回目の <code>invoke</code> は警告を出して実行を省きます。もう一度実行させるには <code>invoke!</code> を使います。
-            <code>before</code> や <code>after</code> の1つ目に渡すタスクは、その行を読み込む時点で定義済みである必要があります。2つ目に渡すタスクは実行の時点で探され、見つからなければ例外になります
+            タスクから別のタスクを実行するには <code>invoke "deploy:check"</code> と書きます。1回の cap では同じタスクは1回しか実行されず、2回目の <code>invoke</code> は警告を出して省きます。再度実行するには <code>invoke!</code> を使います。
+            <code>before</code>・<code>after</code> の1つ目はその行の読み込み時点で定義済みである必要があり、2つ目は実行時に探して、無ければ例外になります
             <Ref n={10} />。
           </p>
           <h3>何度実行しても同じ結果になるタスク</h3>
           <p>
-            配備は、失敗した後に同じ内容でやり直すことがあります。途中まで処理が進んだ台でもう一度実行しても困らないように、タスクを書きます。本体のタスクも <code>mkdir -p</code> でディレクトリを作り、リンクがすでにあれば作り直さないようにしています。
-            次の例は実行例で Puma を操作するために作ったタスクです。この環境には systemd が無いので、Puma が動いていなければ起動し、動いていれば <code>pumactl phased-restart</code> を送ります。
+            配備は失敗後に同じ内容でやり直すことがあります。途中まで進んだ台でも再実行できるようにタスクを書きます。本体も <code>mkdir -p</code> を使い、リンクが既にあれば作り直しません。
+            次の例は実行例で Puma を操作するタスクです。systemd が無い環境なので、Puma が動いていなければ起動し、動いていれば <code>pumactl phased-restart</code> を送ります。
           </p>
           <Code
             lang="ruby"
@@ -1510,7 +1449,7 @@ after "deploy:published", "puma:phased_restart"
 `}
           />
           <p>
-            Puma の制御用ソケットがあるかを <code>test</code> で確かめ、結果によってコマンドを変えています。1回目の配備では Puma を起動し、2回目以降は phased restart を送りました。この Puma は <code>config/puma.rb</code> で <code>directory</code> を <code>/srv/articles/current</code> にし、状態ファイルと制御用ソケットを <code>shared/tmp/pids</code> に置いています（
+            制御用ソケットの有無を <code>test</code> で確かめ、結果でコマンドを変えます。初回は Puma を起動し、2回目以降は phased restart を送りました。この Puma は <code>config/puma.rb</code> で <code>directory</code> を <code>/srv/articles/current</code> にし、状態ファイルと制御用ソケットを <code>shared/tmp/pids</code> に置いています（
             <ChapterLink n={23} section="puma-commands">Puma のコマンドと再起動方式</ChapterLink>）。
           </p>
         </>
@@ -1535,12 +1474,12 @@ bundle exec cap production deploy:rollback
 `}
           />
           <p>
-            <code>cap -T</code> は <code>desc</code> の付いたタスクを一覧します。実行例の設定では <code>deploy:*</code>・<code>git:*</code>・<code>bundler:*</code>・<code>doctor:*</code> と自作の <code>puma:phased_restart</code> が並びました。<code>-p</code>（<code>--print-config-variables</code>）を付けて配備すると、始める前に設定の変数をすべて表示します
+            <code>cap -T</code> は <code>desc</code> 付きのタスクを一覧します。<code>-p</code>（<code>--print-config-variables</code>）を付けると、配備前に設定変数をすべて表示します
             <Ref n={10} />。
           </p>
           <h3>--dry-run で確かめられること</h3>
           <p>
-            <code>--dry-run</code> を指定すると、SSHKit の遠隔実行を担当するバックエンドが Printer に変わります。Printer は接続せずにコマンドを表示し、正常に表示できた <code>test</code> には true、<code>capture</code> には空文字列を返します。その値で分岐するタスクは実際の配備と異なる経路を通ることがあります。タスクを定義した Ruby コード自体は動くため、SSHKit を経由しないファイル操作などはタスクごとに確認します
+            <code>--dry-run</code> では SSHKit の遠隔実行バックエンドが Printer に変わります。Printer は接続せずにコマンドを表示し、<code>test</code> には true、<code>capture</code> には空文字列を返すため、その値で分岐するタスクは実際と異なる経路を通ることがあります。Ruby コード自体は動くので、SSHKit を経由しないファイル操作などはタスクごとに確認します
             <Ref n={10} />
             <Ref n={11} />。
           </p>
@@ -1557,7 +1496,7 @@ bundle exec cap production deploy:rollback
 `}
           />
           <p>
-            <code>REVISION</code> に書く値は <code>capture</code> で得るので空になり、<code>bundle check</code> は <code>test</code> なので成功した扱いです。<code>verify_release</code> は、最初の版では <code>--dry-run</code> のときも <code>curl</code> を15回繰り返し、空の応答に REVISION が含まれないので例外を出して止まりました。そこで先頭に <code>next if dry_run?</code> を加えています。
+            <code>REVISION</code> は <code>capture</code> の値なので空になり、<code>bundle check</code> は <code>test</code> なので成功扱いです。<code>verify_release</code> は最初の版で <code>--dry-run</code> でも <code>curl</code> を15回繰り返し、空の応答に REVISION が無いため例外で止まりました。そこで先頭に <code>next if dry_run?</code> を加えています。
           </p>
           <h3>doctor と配備するコミットの指定</h3>
           <Code
@@ -1580,20 +1519,20 @@ Gems
 `}
           />
           <p>
-            <code>doctor</code> はこのほかに、設定の変数の値と Ruby の環境も表示します。配備がうまくいかないときは、まずここでロールと gem のバージョンを確かめます。
+            <code>doctor</code> は設定変数と Ruby 環境も表示します。配備がうまくいかないときはまずロールと gem のバージョンを確かめます。
           </p>
           <p>
-            Git のプラグインは <code>branch</code> の値を <code>git archive</code> と <code>git rev-list</code> にそのまま渡します。<code>repo/</code> はすべてのブランチとタグを持つミラーなので、<code>branch</code> にはタグやコミットのハッシュも指定できます
-            <Ref n={8} />。実行例では <code>set :branch, ENV.fetch("BRANCH", "main")</code> にしておき、<code>BRANCH=12cef3c</code> で配備しました。<code>revisions.log</code> には次の行が残りました。
+            Git プラグインは <code>branch</code> を <code>git archive</code> と <code>git rev-list</code> にそのまま渡します。<code>repo/</code> は全ブランチとタグを持つミラーなので、<code>branch</code> にはタグやコミットハッシュも指定できます
+            <Ref n={8} />。実行例は <code>set :branch, ENV.fetch("BRANCH", "main")</code> として <code>BRANCH=12cef3c</code> で配備し、<code>revisions.log</code> に次の行が残りました。
           </p>
           <Code lang="text" code={`Branch 12cef3c (at 12cef3c76a9fc0e299acd66658715e221a4c0f63) deployed as release 20261120094457 by dev`} />
           <h3>ログと同時実行</h3>
           <p>
-            画面の出力は要約で、実行したコマンドの全文と出力は手元の <code>log/capistrano.log</code> に残ります。配備が失敗すると、画面に <code>** DEPLOY FAILED</code> と、このログの最後の20行が出ます
+            画面は要約で、コマンドの全文と出力は <code>log/capistrano.log</code> に残ります。失敗すると <code>** DEPLOY FAILED</code> とログの最後の20行が出ます
             <Ref n={9} />。
           </p>
           <p>
-            Capistrano 3.20.1 の <code>deploy</code> には、同時に始まった別の配備を止める処理がありません。2人が同時に配備すると、<code>current</code> の切り替えや Puma の再起動が交互に起きます。配備は CI の決まったジョブか決まった作業用のサーバーから実行します。GitHub Actions なら、<code>concurrency</code> で同じグループのジョブを同時に1つに限れます
+            Capistrano 3.20.1 の <code>deploy</code> は同時に始まった別の配備を止めません。2人が同時に配備すると <code>current</code> の切り替えや Puma の再起動が交互に起きます。配備は CI の決まったジョブか作業用サーバーから実行し、GitHub Actions なら <code>concurrency</code> で同じグループを同時に1つに限れます
             <Ref n={7} />
             <Ref n={22} />。
           </p>
@@ -1606,8 +1545,7 @@ Gems
       body: (
         <>
           <p>
-            <code>on</code> は既定では渡された台のすべてで同時にブロックを実行し、全台が終わるまで次へ進みません。本体のタスクはほとんどがこの既定のまま書かれているので、各段階は全台で同時に進み、<code>publishing</code> の <code>current</code> の切り替えも全台でほぼ同時に起きます。
-            実行の仕方は <code>in:</code> で選べます
+            <code>on</code> は既定で全台に同時にブロックを実行し、全台が終わるまで次へ進みません。本体のタスクはほとんどが既定のままなので、各段階と <code>publishing</code> の <code>current</code> 切り替えも全台でほぼ同時に起きます。実行の仕方は <code>in:</code> で選べます
             <Ref n={11} />。
           </p>
           <div className="table-wrap">
@@ -1625,22 +1563,22 @@ Gems
                 </tr>
                 <tr>
                   <th scope="row"><code>in: :sequence, wait: 5</code></th>
-                  <td>1台ずつ実行し、台と台の間で <code>wait</code> 秒（既定は2秒）待つ。途中の台で例外が出ると、残りの台では実行しない</td>
+                  <td>1台ずつ実行し、台の間で <code>wait</code> 秒（既定2秒）待つ。途中で例外が出ると残りの台では実行しない</td>
                 </tr>
                 <tr>
                   <th scope="row"><code>in: :groups, limit: 2, wait: 5</code></th>
-                  <td><code>limit</code> 台（既定は2台）ずつ同時に実行し、組と組の間で待つ</td>
+                  <td><code>limit</code> 台（既定2台）ずつ同時に実行し、組の間で待つ</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p>
-            Git のプラグインは <code>in: :groups</code> と <code>git_max_concurrent_connections</code>（既定は10）で、Git のホストに同時に接続する台数を抑えています
+            Git プラグインは <code>in: :groups</code> と <code>git_max_concurrent_connections</code>（既定10）で、Git ホストへの同時接続台数を抑えています
             <Ref n={8} />。
           </p>
           <h3>段階ごとのフックでは止められない例</h3>
           <p>
-            実行例では、Puma を1台ずつ入れ替える <code>puma:phased_restart</code> の後に、応答を確かめる <code>deploy:verify_release</code> をフックしていました。トップページで例外を出すコミットを配備すると、次のようになりました。
+            実行例では <code>puma:phased_restart</code> の後に <code>deploy:verify_release</code> をフックしていました。トップページで例外を出すコミットを配備すると次のようになります。
           </p>
           <Code
             lang="text"
@@ -1657,19 +1595,19 @@ SSHKit::Runner::ExecuteError: Exception while executing as deploy@app1: app1: re
 `}
           />
           <p>
-            <code>pumactl phased-restart</code> は、Puma にシグナルを送った時点で成功を返します。2つのタスクは別々の <code>on</code> なので、app1 と app2 の両方で Puma を入れ替えてから確認が始まりました。確認は app1 で失敗して止まりましたが、このとき app1 も app2 もトップページに 500 を返していました。
-            再起動と確認を1台ずつ組にして実行するには、両方を同じ <code>on … in: :sequence</code> のブロックに書きます。
+            <code>pumactl phased-restart</code> はシグナルを送った時点で成功を返します。2つのタスクは別々の <code>on</code> なので、app1 と app2 の両方を入れ替えてから確認が始まり、app1 で失敗して止まったときには両方とも 500 を返していました。
+            再起動と確認を1台ずつ組にするには、両方を同じ <code>on … in: :sequence</code> のブロックに書きます。
           </p>
           <p>
-            次の図は、2つの書き方で処理が進む順を左右に並べたものです。どちらも左の列が app1、右の列が app2 で、丸数字の順に実行されます。破線の枠が1つの <code>on</code> のブロックです。
+            図は、別々の <code>on</code> と 同じ <code>on</code> の処理順を左右に並べたものです。丸数字の順に実行され、破線の枠が1つの <code>on</code> のブロックです。
           </p>
           <Figure title="再起動と確認を別々の on に書く場合と、同じ on に書く場合" caption="左は上の実行例の出力をもとにした図、右は本文の説明をもとにした模式図。どちらも in: :sequence で1台ずつ処理し、例外が出ると残りの台には進まない。台と台の間の wait は省略した。">
             <OnBlocksFigure />
           </Figure>
           <h3>ALB から1台ずつ外して再起動する</h3>
           <p>
-            ALB の配下では、再起動する台を先に ALB の転送先から外し、処理中のリクエストが終わるのを待ってから Puma を起動し直します。phased restart を使えない Ruby の更新などで、この手順を使います（<ChapterLink n={25} section="health">ヘルスチェック（/up）</ChapterLink>、
-            <ChapterLink n={23} section="ruby-upgrade">Ruby 更新時の Puma とトラフィックの切り替え</ChapterLink>）。次のタスクは cap を実行する端末から AWS CLI で ALB を操作する例です。ALB の無い Docker の環境では動かしていません。
+            ALB の配下では、再起動する台を転送先から外し、処理中のリクエストが終わるのを待って Puma を起動し直します。phased restart を使えない Ruby 更新などで使う手順です（<ChapterLink n={25} section="health">ヘルスチェック（/up）</ChapterLink>、
+            <ChapterLink n={23} section="ruby-upgrade">Ruby 更新時の Puma とトラフィックの切り替え</ChapterLink>）。次のタスクは cap を実行する端末から AWS CLI で ALB を操作する例で、ALB の無い Docker 環境では動かしていません。
           </p>
           <Code
             lang="ruby"
@@ -1704,8 +1642,8 @@ after "deploy:published", "deploy:rolling_restart"
 `}
           />
           <p>
-            <code>server</code> に書いた <code>instance_id</code> のような独自の値は <code>host.properties.fetch(:instance_id)</code> で読めます。<code>run_locally</code> のブロックは、配備先ではなく cap を実行している端末でコマンドを実行します。この2点は実行例のコンテナで ALB を操作しないタスクを作って確かめました。
-            <code>aws elbv2 wait target-deregistered</code> は15秒ごとに状態を問い合わせて登録解除が終わるまで待ち、40回確かめても終わらなければ終了ステータス255で終わるので、そこで配備が止まります。<code>target-in-service</code> も同じ間隔で、正常と判定されるまで待ちます
+            <code>server</code> の <code>instance_id</code> のような独自の値は <code>host.properties.fetch(:instance_id)</code> で読めます。<code>run_locally</code> は配備先ではなく cap を実行する端末でコマンドを実行します。
+            <code>aws elbv2 wait target-deregistered</code> は15秒ごとに問い合わせ、40回で終わらなければ終了ステータス255で配備が止まります。<code>target-in-service</code> も同じ間隔で正常と判定されるまで待ちます
             <Ref n={20} />
             <Ref n={21} />。
           </p>
@@ -1713,11 +1651,10 @@ after "deploy:published", "deploy:rolling_restart"
             <RollingFigure />
           </Figure>
           <p>
-            図{F}-3は1台の中の4つの手順と、台から台へ進む順序を分けて示すために置きました。横に並んだ①から④が1台の中の手順で、②の再起動はその台が利用者のリクエストを受けていない間に行います。app1 の④が終わると、矢印に沿って app2 の①へ進みます。
-            途中で例外が出るとその台は ALB から外れたまま残り、残りの台には進まないので、原因を調べてから手で ALB に戻すか、前のリリースに切り戻します。
+            図{F}-3は、1台の中の①〜④の手順と台から台へ進む順序を示します。②の再起動はその台がリクエストを受けていない間に行い、app1 の④が終わると app2 の①へ進みます。途中で例外が出るとその台は ALB から外れたまま残り、残りには進まないので、原因を調べて手で戻すか前のリリースに切り戻します。
           </p>
           <p>
-            capistrano3-puma と組み合わせるときは、<code>install_plugin Capistrano::Puma::Systemd, load_hooks: false</code> のようにフックを読み込まない指定をして、<code>puma:smart_restart</code> が全台で同時に実行されないようにします
+            capistrano3-puma と組み合わせるときは、<code>install_plugin Capistrano::Puma::Systemd, load_hooks: false</code> でフックを読み込まず、<code>puma:smart_restart</code> が全台で同時に走らないようにします
             <Ref n={15} />。
           </p>
         </>
@@ -1729,12 +1666,12 @@ after "deploy:published", "deploy:rolling_restart"
       body: (
         <>
           <p>
-            配備の途中でタスクが失敗すると、Capistrano はそこで止まり、後の段階のタスクは実行しません。<code>deploy</code> の実行中なら、止まる前に <code>deploy:failed</code> を呼びます。サーバーに何が残るかは、失敗した段階で変わります
+            配備の途中でタスクが失敗すると、Capistrano はそこで止まり、後の段階を実行しません。<code>deploy</code> の実行中なら止まる前に <code>deploy:failed</code> を呼びます。サーバーに残るものは失敗した段階で変わります
             <Ref n={10} />。
           </p>
           <h3>公開の前に失敗したとき</h3>
           <p>
-            実行例で、例外を出すマイグレーションを含むコミットを配備しました。<code>deploy:migrating</code> の <code>rake</code> が終了ステータス1を返し、配備は止まりました。
+            実行例では、例外を出すマイグレーションを含むコミットの <code>deploy:migrating</code> の <code>rake</code> が終了ステータス1を返し、配備が止まりました。
           </p>
           <Code
             lang="text"
@@ -1751,23 +1688,20 @@ dev rolled back to release 20261120093900
 `}
           />
           <p>
-            <code>current</code> は前のリリースを指したままで、Puma も前のリリースで応答し続けました。新しいリリース <code>20261120094013</code> は <code>releases/</code> に残り、<code>revisions.log</code> には何も足されていません（最後の行は、その前に行った切り戻しの記録です）。
-            ただし、DB の変更は残ることがあります。MySQL では DDL がトランザクションで取り消されないので、複数の変更を含むマイグレーションが途中で失敗すると、それまでの変更は適用されたまま残ります（<ChapterLink n={27} section="recovery" />）。
+            <code>current</code> は前のリリースのままで、Puma も前のリリースで応答し続けました。新リリース <code>20261120094013</code> は <code>releases/</code> に残り、<code>revisions.log</code> には何も足されていません（最後の行は以前の切り戻しの記録です）。
+            ただし DB の変更は残ることがあります。MySQL では DDL がトランザクションで取り消されないため、複数の変更を含むマイグレーションが途中で失敗すると、それまでの変更は適用されたままです（<ChapterLink n={27} section="recovery" />）。
           </p>
           <h3>公開の後に失敗したとき</h3>
           <p>
-            <ChapterLink n={32} section="multi-host">前の節</ChapterLink>の例外を出すリリースは、<code>publishing</code> の後の確認で止まりました。このとき <code>current</code> は新しいリリースを指し、Puma もそのコードを読み込んで 500 を返していました。この配備も <code>revisions.log</code> には記録されません。
-            記録は最後の <code>finished</code> の段階で書くので、<code>revisions.log</code> の最後の行が <code>current</code> のリリースとは限りません。
+            <ChapterLink n={32} section="multi-host">前の節</ChapterLink>の例外を出すリリースは、<code>publishing</code> 後の確認で止まりました。このとき <code>current</code> は新リリースを指し、Puma もそのコードで 500 を返していました。この配備も <code>revisions.log</code> には記録されません。記録は最後の <code>finished</code> で書くため、<code>revisions.log</code> の最後の行が <code>current</code> のリリースとは限りません。
           </p>
           <Figure n={`${F}-4`} title="失敗した段階と切り戻しの後の状態" caption="実行例の app1 での実測をもとにした模式図。094115 が前のリリース、094134 が例外を出す新しいリリース。">
             <RollbackFigure />
           </Figure>
           <p>
-            図{F}-4 の左と中央は、どちらも配備が失敗した状態です。左では <code>current</code> は以前の版を指したまま、中央ではすでに新しい版を指しています。エラーの行を見た後は、各サーバーで <code>current</code> のリンク先と、実際に応答している Puma の版を照合します。
+            図{F}-4 の左と中央は失敗した状態で、左は <code>current</code> が以前の版、中央はすでに新しい版を指します。エラー後は各サーバーで <code>current</code> のリンク先と、応答している Puma の版を照合します。
           </p>
-          <p>
-            右の例で切り戻したのは、コードの参照先と再起動したプロセスです。配備の途中で DB に追加した列は残ります。以前のコードでその DB を読み書きできるかは、別に確かめます。
-          </p>
+
           <h3>deploy:rollback が行うこと</h3>
           <Code
             lang="ruby"
@@ -1806,7 +1740,7 @@ dev rolled back to release 20261120093900
 `}
           />
           <p>
-            <code>deploy:rollback</code> は <code>updating</code>・<code>updated</code> の代わりに <code>reverting</code>・<code>reverted</code> を、<code>finishing</code> の代わりに <code>finishing_rollback</code> を実行します。<code>reverting</code> で戻る先を決め、<code>publishing</code> で <code>current</code> を替え、<code>finishing_rollback</code> で最も新しいリリースを tar.gz にまとめて削除します
+            <code>deploy:rollback</code> は <code>updating</code>・<code>updated</code> の代わりに <code>reverting</code>・<code>reverted</code> を、<code>finishing</code> の代わりに <code>finishing_rollback</code> を実行します。<code>reverting</code> で戻る先を決め、<code>publishing</code> で <code>current</code> を替え、<code>finishing_rollback</code> で最新リリースを tar.gz にして削除します
             <Ref n={3} />
             <Ref n={7} />。公開の後に失敗した状態から切り戻したときの出力が次です。
           </p>
@@ -1836,24 +1770,23 @@ dev rolled back to release 20261120093900
           />
           <ul>
             <li>
-              戻る先は <code>releases/</code> を更新時刻の新しい順に並べた2番目で、<code>current</code> の1つ前とは限りません。公開の前に失敗した状態で切り戻すと、2番目は <code>current</code> 自身なので、<code>current</code> は変わらず、失敗したリリースだけが tar.gz になって削除されました。
-              戻る先を選ぶには <code>ROLLBACK_RELEASE=20261120093900</code> のようにリリースの名前を渡します。
+              戻る先は <code>releases/</code> を更新時刻の新しい順に並べた2番目で、<code>current</code> の1つ前とは限りません。公開前に失敗した状態では2番目が <code>current</code> 自身なので <code>current</code> は変わらず、失敗したリリースだけが tar.gz になって削除されました。戻る先は <code>ROLLBACK_RELEASE=20261120093900</code> のように指定できます。
             </li>
             <li>
-              <code>public/assets</code> は全リリースで共有しているので、マニフェスト（アセットの論理名とハッシュ付きのファイル名の対応表）は最後に作ったリリースのものになっています。切り戻しでは各リリースに保存した <code>assets_manifest_backup</code> からマニフェストを書き戻します。
+              <code>public/assets</code> は全リリースで共有するため、マニフェスト（アセットの論理名とハッシュ付きファイル名の対応表）は最後に作ったリリースのものになります。切り戻しでは各リリースの <code>assets_manifest_backup</code> から書き戻します。
             </li>
             <li>
               <code>bundler:install</code> は <code>deploy:reverted</code> の前にも実行され、戻る先の <code>Gemfile.lock</code> の gem がそろっているかを確かめます。
             </li>
             <li>
-              <code>deploy:published</code> にフックした Puma の再起動と確認は、切り戻しでも実行されます。capistrano-sidekiq は <code>deploy:reverted</code> の後に Sidekiq を停止し、<code>deploy:published</code> の後に起動します
+              <code>deploy:published</code> にフックした Puma の再起動と確認は切り戻しでも実行されます。capistrano-sidekiq は <code>deploy:reverted</code> の後に停止し、<code>deploy:published</code> の後に起動します
               <Ref n={16} />。
             </li>
           </ul>
           <h3>DB は戻らない</h3>
           <p>
-            Capistrano の説明書は、capistrano-rails は切り戻しでアセットを直すが、マイグレーションには何もしないと書いています
-            <Ref n={3} />。実行例でも、列 <code>body</code> を加えたリリースから前のリリースへ戻した後、DB は次の状態でした。
+            Capistrano の説明書は、capistrano-rails は切り戻しでアセットを直すがマイグレーションには何もしないと述べています
+            <Ref n={3} />。列 <code>body</code> を加えたリリースから戻した後の DB は次の状態でした。
           </p>
           <Code
             lang="text"
@@ -1864,23 +1797,21 @@ dev rolled back to release 20261120093900
 `}
           />
           <p>
-            1行目が <code>articles</code> の列、2行目が適用済みのマイグレーションの最新のバージョンです。コードは <code>body</code> を使わないリリースに戻りましたが、列とマイグレーションの記録は残っています。切り戻した先のリリースが今の DB で動くように、DB の変更は新旧どちらのコードでも動く段階に分けておきます（
-            <ChapterLink n={27} section="deploy-order">列名を変えるときは複数回の変更に分ける</ChapterLink>）。マイグレーションも戻す必要があるときは、切り戻しとは別に、影響を確かめてから行います（
+            1行目が <code>articles</code> の列、2行目が適用済みマイグレーションの最新版です。コードは <code>body</code> を使わない版に戻りましたが、列と記録は残っています。戻り先が今の DB で動くよう、DB の変更は新旧両方のコードで動く段階に分け、マイグレーションを戻すときは切り戻しと別に影響を確かめます（
+            <ChapterLink n={27} section="deploy-order">列名を変えるときは複数回の変更に分ける</ChapterLink>、
             <ChapterLink n={27} section="backup-restore">バックアップと復元</ChapterLink>）。
           </p>
           <p>
-            説明書は、切り戻すより問題のコミットを取り消すコミットを配備し直すほうがよい場合が多いとも書いています。<code>deploy:failed</code> に自動の切り戻しを加えることもできますが、十分に試さないと危険だという注意があります。切り戻しの手順は必要になる前に試しておきます
+            説明書は、切り戻すより問題のコミットを取り消すコミットを配備し直すほうがよい場合が多いとしています。<code>deploy:failed</code> に自動の切り戻しを加えることもできますが、十分に試さないと危険だと注意しています。切り戻しは必要になる前に試しておきます
             <Ref n={3} />。
           </p>
           <h3>keep_releases と cleanup</h3>
           <p>
-            <code>finishing</code> の <code>deploy:cleanup</code> は、名前が14桁の数字のリリースを数え、新しいものから <code>keep_releases</code> 個を残して残りを削除します。<code>current</code> のリリースは古くても削除しません。公開の前に失敗したリリースも数に入り、残す枠を1つ使います。
-            実行例のログの <code>Keeping 3 of 4 deployed releases</code> は、4つのうち3つを残したという表示です
+            <code>finishing</code> の <code>deploy:cleanup</code> は、14桁の数字のリリースを新しい順に <code>keep_releases</code> 個残して削除します。<code>current</code> のリリースは古くても残し、公開前に失敗したリリースも枠を1つ使います。ログの <code>Keeping 3 of 4 deployed releases</code> は4つのうち3つを残した表示です
             <Ref n={7} />。
           </p>
           <p>
-            切り戻せるのは残っているリリースまでです。リリースごとにアプリケーションのコードが入るので、残す数を増やすとディスクを使います（gem とアセットは <code>shared/</code> にあり、リリースごとには増えません）。切り戻しで作った <code>rolled-back-release-….tar.gz</code> は <code>deploy_to</code> の直下に置かれ、<code>deploy:cleanup</code> では消えません。
-            実行例でも2つ残ったので、ディスクの残りを見て削除します。
+            切り戻せるのは残っているリリースまでです。コードはリリースごとに入るため、残す数を増やすとディスクを使います（gem とアセットは <code>shared/</code> にあり増えません）。切り戻しの <code>rolled-back-release-….tar.gz</code> は <code>deploy_to</code> 直下に置かれ、<code>deploy:cleanup</code> では消えないので、実行例でも2つ残った分をディスクの残りを見て削除します。
           </p>
         </>
       ),
@@ -1894,20 +1825,20 @@ dev rolled back to release 20261120093900
             Kamal はアプリケーションと Ruby などの実行環境をコンテナイメージにまとめ、サーバーへ配備するツールです。Rails 8 の初期設定と Thruster の役割は、<ChapterLink n={29} section="kamal-thruster">Kamal と Thruster の位置付け</ChapterLink>で確認できます。<Ref n={27} />
           </p>
           <p>
-            Kamal の設定は <code>config/deploy.yml</code> から確認できます。 <code>servers</code> で Web とジョブなどの役割を分け、<code>image</code> と <code>registry</code> でイメージの配布先、<code>proxy</code> で接続先や TLS を設定します。<code>accessories</code> は DB などアプリとは別のライフサイクルを持つコンテナの設定です。秘密情報の参照は <code>.kamal/secrets</code> などに配置し、実値を公開用設定ファイルへ書きません。<Ref n={24} />
+            Kamal の設定は <code>config/deploy.yml</code> から確認できます。<code>servers</code> で Web とジョブの役割、<code>image</code> と <code>registry</code> でイメージの配布先、<code>proxy</code> で接続先や TLS を設定し、<code>accessories</code> には DB など別のライフサイクルを持つコンテナを書きます。秘密情報は <code>.kamal/secrets</code> などに置き、実値を公開用設定ファイルへ書きません。<Ref n={24} />
           </p>
           <p>
-            サーバーを構成する <code>kamal setup</code> の後は <code>kamal deploy</code> で更新を行えます。kamal-proxy は新しい Web コンテナがヘルスチェックに合格してから受け付け先を切り替え、旧コンテナに残った通信の終了を待ちます。アプリ側は <code>/up</code> などの確認経路を実際の設定で応答させます。デプロイ先で TLS を終端する位置、Rails の <code>force_ssl</code>・<code>assume_ssl</code>、DB の接続先、静的ファイルをどこから配るかも構成に合わせます（<ChapterLink n={25} section="health">ヘルスチェック</ChapterLink>、<ChapterLink n={24} section="static">静的ファイルの配信</ChapterLink>）。<Ref n={25} /><Ref n={26} />
+            <code>kamal setup</code> の後は <code>kamal deploy</code> で更新します。kamal-proxy は新 Web コンテナのヘルスチェック合格後に受け付け先を替え、旧コンテナの通信の終了を待ちます。アプリ側は <code>/up</code> などを実際の設定で応答させ、TLS 終端、<code>force_ssl</code>・<code>assume_ssl</code>、DB 接続先、静的ファイルの配信元も構成に合わせます（<ChapterLink n={25} section="health">ヘルスチェック</ChapterLink>、<ChapterLink n={24} section="static">静的ファイルの配信</ChapterLink>）。<Ref n={25} /><Ref n={26} />
           </p>
           <p>
-            Rails 8 の Solid Queue・Solid Cache・Solid Cable は、ジョブ・キャッシュ・WebSocket の配信にリレーショナル DB を使う構成を選べます。動かすサービスは減らせますが、DB の接続・I/O・容量が必要になります。キュー用やキャッシュ用の DB を分けるか、既存の Redis とジョブ基盤を残すかは、実際の負荷と運用に合わせます。<Ref n={27} /><Ref n={28} /><Ref n={29} /><Ref n={30} />
+            Rails 8 の Solid Queue・Solid Cache・Solid Cable は、ジョブ・キャッシュ・WebSocket の配信にリレーショナル DB を使えます。サービスは減りますが DB の接続・I/O・容量が必要で、キュー用・キャッシュ用 DB を分けるか Redis と既存のジョブ基盤を残すかは負荷と運用に合わせます。<Ref n={27} /><Ref n={28} /><Ref n={29} /><Ref n={30} />
           </p>
           <h3>リリースを順番に確かめる</h3>
           <p>
-            CI でテストしたリビジョンから同じイメージを作り、まずステージングで DB 変更・主要画面・ジョブを確認します。Kamal では行き先を分け、<code>kamal deploy -d staging</code> のように指定できます。本番は同時リリースを直列にし、起動ログ、主要なリクエスト、エラー率を見て先へ進みます。異常があれば <code>kamal rollback &lt;version&gt;</code> などでアプリを前の版に戻すことを検討し、戻す版が今の DB を使えることを確認します。DB やファイルの復元は配備とは別の作業です。<Ref n={25} /><Ref n={31} />（<ChapterLink n={27} section="backup-restore">バックアップと復元</ChapterLink>）。
+            CI でテストしたリビジョンから同じイメージを作り、まずステージングで DB 変更・主要画面・ジョブを確認します（Kamal では <code>kamal deploy -d staging</code> のように行き先を分けられます）。本番は同時リリースを直列にし、起動ログ・主要リクエスト・エラー率を見て進め、異常時は <code>kamal rollback &lt;version&gt;</code> などで戻して、戻す版が今の DB を使えるか確かめます。DB やファイルの復元は配備とは別です。<Ref n={25} /><Ref n={31} />（<ChapterLink n={27} section="backup-restore">バックアップと復元</ChapterLink>）。
           </p>
           <p>
-            次の図は Capistrano と Kamal で新しいバージョンを使い始める操作と、アプリケーションを戻す操作を並べたものです。どちらでも、アプリケーションを戻したときに DB の変更は戻りません。
+            図は両者の配備と切り戻しを並べたものです。どちらもアプリを戻しても DB の変更は戻りません。
           </p>
           <DeploymentComparisonFigure />
         </>
@@ -1918,24 +1849,21 @@ dev rolled back to release 20261120093900
       title: 'まとめ',
       body: (
         <ul>
-          <li>Capistrano は用意済みのサーバーに SSH で接続し、決まった順にコマンドを実行してアプリケーションを配ります。Ruby 本体、Nginx、systemd のユニットなどは構成管理ツールや手順書で用意します。</li>
+          <li>Capistrano は用意済みのサーバーに SSH で決まった順にコマンドを実行し、配備先には <code>releases/</code>・<code>current</code>・<code>shared/</code>・<code>repo/</code>・<code>revisions.log</code> ができます。新リリースを準備してから <code>current</code> を替え、リリースをまたぐファイルは <code>linked_files</code>・<code>linked_dirs</code> で <code>shared/</code> にリンクします。Ruby 本体、Nginx、systemd の unit などは構成管理ツールや手順書で用意します。</li>
           <li>
-            配備先には <code>releases/</code>・<code>current</code>・<code>shared/</code>・<code>repo/</code>・<code>revisions.log</code> ができます。新しいリリースを準備してから <code>current</code> のリンク先を替え、リリースをまたいで使うファイルは <code>linked_files</code>・<code>linked_dirs</code> で <code>shared/</code> にリンクします。
+            ロールは実行先を選ぶ名前で、アセットは <code>web</code>、マイグレーションは <code>primary(:db)</code> の1台、Sidekiq は <code>worker</code> で実行されます。<code>db</code> はリリースのある台に付けます。
           </li>
           <li>
-            ロールはタスクの実行先を選ぶ名前で、アセットは <code>web</code>、マイグレーションは <code>primary(:db)</code> の1台、Sidekiq は <code>worker</code> で実行されます。<code>db</code> はリリースのある台に付けます。
+            配備は starting から finished までの8段階で、<code>current</code> は <code>publishing</code> で替わります。gem・アセット・マイグレーションは <code>updated</code> の前後に、Puma と Sidekiq の起動は <code>published</code> の後にフックされます。
           </li>
           <li>
-            配備は starting から finished までの8段階で進み、<code>current</code> は <code>publishing</code> で替わります。gem・アセット・マイグレーションは <code>updated</code> の前後に、Puma と Sidekiq の起動は <code>published</code> の後にフックされます。
+            Ruby を上げる配備では全台に新 Ruby を先に入れ、<code>rbenv_ruby</code> と <code>.ruby-version</code> をそろえ、Puma はマスターから起動し直します。gem は <code>shared/bundle</code> の ABI ごとのディレクトリに入り直します。
           </li>
           <li>
-            Ruby を上げる配備では全台に新しい Ruby を先に入れ、<code>rbenv_ruby</code> と <code>.ruby-version</code> をそろえ、Puma はマスターから起動し直します。gem は <code>shared/bundle</code> の ABI のバージョンごとのディレクトリに入り直します。
+            自作タスクは <code>on</code> と SSHKit の <code>execute</code>・<code>test</code>・<code>capture</code> で書き、コマンドはシンボルで渡して再実行しても同じ結果にします。ALB の配下では外す・再起動・確認・戻すを同じ <code>in: :sequence</code> のブロックで1台ずつ行います。
           </li>
           <li>
-            自作のタスクは <code>on</code> と SSHKit の <code>execute</code>・<code>test</code>・<code>capture</code> で書き、コマンドはシンボルで渡し、再実行しても同じ結果になるようにします。ALB の配下では外す・再起動・確認・戻すを同じ <code>in: :sequence</code> のブロックで1台ずつ行います。
-          </li>
-          <li>
-            公開の前の失敗では <code>current</code> は前のリリースのまま、公開の後の失敗では新しいリリースを指します。<code>deploy:rollback</code> は <code>current</code>・Puma・アセットのマニフェストを戻しますが、DB は戻しません。
+            公開前の失敗では <code>current</code> は前のリリースのまま、公開後は新リリースを指します。<code>deploy:rollback</code> は <code>current</code>・Puma・アセットのマニフェストを戻しますが DB は戻しません。
           </li>
         </ul>
       ),

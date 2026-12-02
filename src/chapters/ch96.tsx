@@ -393,17 +393,17 @@ const chapter: Chapter = {
   prerequisites: [95, 4],
   sections: [
     { id: 'each', title: 'each をもとに一覧を処理する', body: <>
-      <p>Rails のアプリでは、記事の一覧から公開済みの記事だけを選ぶ、題名だけを取り出す、閲覧数を合計する、といった処理を何度も書きます。Ruby では、これらの処理を配列などに対して呼ぶ <code>each</code>・<code>map</code>・<code>select</code> などのメソッドで書きます。</p>
-      <p>記事の配列を画面に並べるときは、同じ表示処理を各記事に対して呼び出します。<code>each</code> にブロックを渡すと、配列が要素を順にブロックの引数へ渡します。<ChapterLink n={95} section="conditions" />で見たとおり、<code>Array#each</code> はブロックの戻り値を集めず、レシーバの配列をそのまま返します（<code>Array#each</code> は、Array のオブジェクトに対して呼ぶ <code>each</code> メソッドを表す書き方です）。変換結果の一覧が必要な場合は <code>map</code> を使います。</p>
+      <p>Rails では、一覧から公開済みを選ぶ、題名を取り出す、閲覧数を合計する、といった処理を <code>each</code>・<code>map</code>・<code>select</code> などで書きます。</p>
+      <p><code>each</code> にブロックを渡すと、配列が要素を順に渡します。<ChapterLink n={95} section="conditions" />で見たとおり、<code>Array#each</code> はブロックの戻り値を集めず、レシーバの配列を返します。変換結果の一覧が必要な場合は <code>map</code> を使います。</p>
       <Code lang="ruby" title="each と map の戻り値（# => の後ろは p で表示した値）" code={`
 titles = ["Ruby", "Rails"]
 p titles.each { |title| title.downcase } # => ["Ruby", "Rails"]
 p titles.map { |title| title.downcase }  # => ["ruby", "rails"]
 `} />
-      <p><code>downcase</code> は小文字に変換した新しい文字列を返します。例の <code>map</code> はその結果を新しい配列に集めるので、元の配列の文字列は変わりません。ただし、<code>map</code> を使えば元の値が必ず残るわけではありません。ブロックの中で文字列そのものを書き換えるメソッド（<code>downcase!</code> など）を呼ぶと、元の配列が指している文字列も変わります。表示のための変換では元の値を書き換えないメソッドを選ぶと、その後の処理でも元の題名を使えます。</p>
+      <p><code>downcase</code> は新しい文字列を返すので、<code>map</code> は元の配列を変えません。ただし、ブロックで <code>downcase!</code> のように書き換えるメソッドを呼ぶと元も変わります。表示用の変換では非破壊のメソッドを選びます。</p>
       <h3>Enumerable は each だけを前提にする</h3>
-      <p>配列のほかにも、ハッシュ、範囲（Range）、この章の後半で扱う Rails の検索結果など、要素を順に取り出せるオブジェクトはたくさんあります。<Term>Enumerable</Term> は選択・変換・集計のメソッドをまとめたモジュールです。要素を1つずつ取り出す <code>each</code> を持つクラスに Enumerable を取り込むと、<code>map</code> や <code>select</code> をクラスごとに定義しなくても使えるようになります。</p>
-      <p>自作のクラスで使うには、<code>include Enumerable</code> を書き（<ChapterLink n={3} section="module-include" />）、要素を順にブロックへ渡す <code>each</code> を定義します<Ref n={1} />。次の例では、記事の題名の一覧を表す ArticleList クラスで確かめます。<code>each</code> の中の <code>yield title</code> は、<code>each</code> を呼んだ側が渡したブロックを実行し、<code>title</code> をブロックの引数として渡す命令です（<ChapterLink n={4} section="block-yield" />）。<code>each</code> が何回値を渡したかを数えるため、<code>@yielded</code> を足しています。</p>
+      <p>配列、ハッシュ、Range、Rails の検索結果など、要素を順に取り出せるオブジェクトは多数あります。<Term>Enumerable</Term> は選択・変換・集計をまとめたモジュールで、<code>each</code> を持つクラスに include すると <code>map</code> や <code>select</code> が使えます。</p>
+      <p>自作クラスでは <code>include Enumerable</code> を書き（<ChapterLink n={3} section="module-include" />）、<code>each</code> を定義します<Ref n={1} />。ArticleList で確かめます。<code>each</code> の <code>yield title</code> は呼び出し側のブロックに <code>title</code> を渡し（<ChapterLink n={4} section="block-yield" />）、<code>@yielded</code> で渡した回数を数えます。</p>
       <Code lang="ruby" title="enumerable.rb" code={`
 class ArticleList
   include Enumerable
@@ -474,17 +474,17 @@ true
 61
 NoMethodError: undefined method 'each' for an instance of NoEach
 `} />
-      <p>ArticleList に書いたメソッドは <code>initialize</code> と <code>each</code> だけですが、<code>map</code>、<code>select</code>、<code>sort_by</code>、<code>min_by</code>、<code>include?</code>、<code>each_slice</code>、<code>to_a</code> が使えました。<code>&amp;:downcase</code> は各要素に <code>downcase</code> を呼ぶブロックの短い書き方です。メソッドを探す順を表す <code>ancestors</code> の結果には Enumerable があります。<code>instance_method(:map).owner</code> は <code>map</code> がどのクラスかモジュールで定義されているかを返し、ArticleList では Enumerable でした。Enumerable の <code>map</code> はレシーバの <code>each</code> を呼び、渡された値をブロックで変換して配列に集めます（図 {figureNumber(96, 1)}）。</p>
+      <p>ArticleList の定義は <code>initialize</code> と <code>each</code> だけですが、<code>map</code>、<code>select</code>、<code>sort_by</code>、<code>min_by</code>、<code>include?</code>、<code>each_slice</code>、<code>to_a</code> が使えました。<code>&amp;:downcase</code> は各要素に <code>downcase</code> を呼ぶ短い書き方です。<code>ancestors</code> に Enumerable があり、<code>instance_method(:map).owner</code> は Enumerable でした。Enumerable の <code>map</code> は <code>each</code> を呼び、値を変換して配列に集めます（図 {figureNumber(96, 1)}）。</p>
       <Figure n={figureNumber(96, 1)} title="Enumerable#map が each を呼ぶ順" caption="enumerable.rb の list.map(&amp;:downcase) を時間の順に並べた模式図。Enumerable の実際の実装は C で書かれていて、内部の呼び出しはこの図より細かい。">
         <EnumerableFigure />
       </Figure>
-      <p><code>yielded</code> の 27 は、7つのメソッドが合わせて <code>each</code> から27回値を受け取ったことを示します。<code>include?("HTTP")</code> は3つ目で見つけて止まるので3回、ほかの6つは4回ずつです。<code>find</code> も最初に条件に合った <code>"Ruby"</code> で止まり、1回でした。Enumerable のメソッドは必要な分だけ <code>each</code> を進めて止められます。</p>
-      <p>一方、Array の <code>map</code> の owner は Array でした。Array、Hash、Range は Enumerable を include していますが、よく使うメソッドは、各クラスが Ruby 本体と同じ C 言語で速く動くように書き直しています。動作は Enumerable の同じ名前のメソッドと同じです。<code>each_slice</code> のように書き直していないメソッドは、Enumerable のものが使われます。</p>
-      <p>Enumerable のメソッドは Ruby 4.0.9 で61個あります。<code>each</code> を定義しない NoEach クラスで <code>map</code> を呼ぶと、Enumerable の <code>map</code> の中から呼んだ <code>each</code> が見つからないため、NoMethodError になりました。<code>{'{ it }'}</code> の <code>it</code> は、引数が1つのブロックで、その引数を名前を付けずに参照する書き方です（Ruby 3.4 以降）。</p>
-      <p>Hash の <code>each</code> では、<code>{'hash.each { |key, value| ... }'}</code> のように書くとキーと値を受け取れます。Hash の <code>map</code> や <code>select</code> も同じようにキーと値を受け取ります（<code>select</code> は Hash を、<code>map</code> は配列を返します）。</p>
+      <p><code>yielded</code> の 27 は7つのメソッドが <code>each</code> から27回値を受け取った回数です。<code>include?("HTTP")</code> は3回で止まり、ほかの6つは4回ずつ、<code>find</code> は1回でした。必要な分だけ <code>each</code> を進めて止まれます。</p>
+      <p>一方、Array の <code>map</code> の owner は Array でした。Array、Hash、Range はよく使うメソッドを、Ruby 本体と同じ C 言語で速く動くように書き直していますが、動作は Enumerable と同じです。<code>each_slice</code> のように書き直していないメソッドは Enumerable のものが使われます。</p>
+      <p>Enumerable のメソッドは Ruby 4.0.9 で61個あります。<code>each</code> を定義しない NoEach で <code>map</code> を呼ぶと NoMethodError になりました。<code>{'{ it }'}</code> の <code>it</code> は、引数1つのブロックで引数を名付けずに参照する書き方です（Ruby 3.4 以降）。</p>
+      <p>Hash の <code>each</code>、<code>map</code>、<code>select</code> は <code>{'hash.each { |key, value| ... }'}</code> のようにキーと値を受け取ります（<code>select</code> は Hash を、<code>map</code> は配列を返します）。</p>
     </> },
     { id: 'enumerator', title: 'ブロックを渡さない each と Enumerator', body: <>
-      <p><code>each</code> や <code>map</code> をブロックなしで呼ぶと、エラーにはならず Enumerator というオブジェクトが返ります。たとえば <code>titles.each</code> が返す Enumerator は、「<code>titles</code> の <code>each</code> で要素を取り出す」ことを覚えたオブジェクトで、要素はまだ取り出していません。後からブロックを渡したり、<code>next</code> で1つずつ取り出したりできます<Ref n={4} />。この仕組みを使うと、<code>map</code> に番号を付ける <code>map.with_index</code> のように、別の機能を後ろに続けられます。</p>
+      <p><code>each</code> や <code>map</code> をブロックなしで呼ぶと、エラーではなく Enumerator が返ります。Enumerator は要素を取り出す手順を覚えたオブジェクトで、まだ取り出していません。後からブロックを渡したり <code>next</code> で取り出したりでき<Ref n={4} />、<code>map.with_index</code> のように機能を続けられます。</p>
       <Code lang="ruby" title="enumerator.rb" code={`
 titles = ["Ruby", "Rails", "HTTP"]
 e = titles.each
@@ -540,12 +540,12 @@ Enumerator
 [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
 [0, 2, 8, 34, 144]
 `} />
-      <p><code>next</code> は要素を1つずつ取り出し、最後まで進んだ後に呼ぶと StopIteration という例外が発生します。よく使うのは <code>with_index</code> です。<code>map.with_index(1)</code> は <code>map</code> のブロックに要素と1から始まる番号を渡すので、「1. Ruby」のような番号付きの一覧を作れます。<code>select.with_index</code> のように、ほかのメソッドにも番号を付けられます。</p>
-      <p>自作の <code>each</code> の先頭に <code>return to_enum(:each) unless block_given?</code> を書くと、ブロックなしで呼んだときに Enumerator を返せます。<code>block_given?</code> はブロックが渡されたかを返すメソッドで、<code>to_enum(:each)</code> は自分の <code>each</code> で要素を取り出す Enumerator を作ります。この1行がないと、ブロックなしの <code>each</code> は <code>yield</code> の行で LocalJumpError になります。LocalJumpError は渡されていないブロックを <code>yield</code> で実行しようとしたときの例外です。データベースの行を少しずつ読み込む Rails の <code>find_each</code>（「ActiveRecord::Relation と配列」の節）も、ブロックなしで呼ぶと Enumerator を返すので、<code>Article.find_each.with_index</code> と書けます<Ref n={12} />。</p>
-      <p><code>Enumerator.new</code> を使うと、<code>each</code> を持つクラスを定義せずに Enumerator を作れます。ブロックの中で <code>y &lt;&lt; a</code> と書くと、<code>a</code> が次の要素として取り出されます。例の <code>fib</code> は、直前の2つの数の和を次の数にするフィボナッチ数を順に取り出す Enumerator です。<code>loop</code> は break などで抜けるまでブロックを繰り返すので、値は終わりなく続きますが、<code>take(10)</code> は10個を受け取った時点で止めます。終わりのない Enumerator から <code>select</code> で条件に合う値だけを取り出すには、最後の行のように <code>lazy</code> を付けます（「必要な分だけ処理する」の節）。</p>
+      <p><code>next</code> は要素を1つずつ取り出し、最後の後に呼ぶと StopIteration になります。<code>map.with_index(1)</code> は要素と1から始まる番号を渡すので「1. Ruby」を作れます。<code>select.with_index</code> も同様です。たとえば <code>titles.each</code> が返す Enumerator は、<code>titles</code> の <code>each</code> で要素を取り出す手順を覚えています。</p>
+      <p>自作の <code>each</code> の先頭に <code>return to_enum(:each) unless block_given?</code> を書くと、ブロックなしで Enumerator を返せます。ないと <code>yield</code> の行で LocalJumpError になります。データベースを少しずつ読む <code>find_each</code>（「ActiveRecord::Relation と配列」の節）もブロックなしで Enumerator を返すので、<code>Article.find_each.with_index</code> と書けます<Ref n={12} />。</p>
+      <p><code>Enumerator.new</code> なら <code>each</code> を持つクラスなしで作れます。ブロック内の <code>y &lt;&lt; a</code> が次の要素です。例の <code>fib</code> はフィボナッチ数を返し、<code>loop</code> は <code>break</code> まで繰り返すので終わりなく続きますが、<code>take(10)</code> で10個取れ、<code>lazy.select(...).first(5)</code> なら必要な分だけ処理します（「必要な分だけ処理する」の節）。</p>
     </> },
     { id: 'selection', title: '見つける、選ぶ、変換する', body: <>
-      <p>公開済みの記事を一覧にするときは、公開状態を条件にして <code>select</code> を使います。最初に見つかった記事だけを使うなら <code>find</code>、該当する記事があるかだけ調べるなら <code>any?</code> を使います。<code>find</code> と <code>any?</code> は、条件に合う要素が見つかった時点で、残りの要素を調べずに止まります。条件に合う記事をすべて使う処理で <code>find</code> を選ぶと、該当する記事が複数あっても1件しか返りません。</p>
+      <p>公開済みを選ぶなら <code>select</code>、最初の1件なら <code>find</code>、あるかだけなら <code>any?</code> です。<code>find</code> と <code>any?</code> は見つかった時点で止まります。すべて使う処理で <code>find</code> を使うと1件しか返りません。</p>
       <Code lang="ruby" title="selection.rb（# => の後ろは p で表示した値）" code={`
 articles = [
   { title: "Ruby", published: true, views: 20 },
@@ -561,8 +561,8 @@ pub, draft = articles.partition { |article| article.fetch(:published) }
 p [pub.size, draft.size] # => [2, 1]
 p articles.filter_map { |a| a.fetch(:title) if a.fetch(:views) > 10 } # => ["Ruby", "HTTP"]
 `} />
-      <p>この例では、記事のハッシュに公開状態と閲覧数のキーが必ずあるものとして、キーがないと KeyError を起こす <code>fetch</code> を使っています（<ChapterLink n={95} section="collections" />）。公開状態のキーがない記事を下書きとして扱う決まりなら、<code>fetch(:published, false)</code> と書くと、キーがないときの値が false であることがコードから読み取れます。</p>
-      <p><code>reject</code> は <code>select</code> の逆で、条件に合わない要素を残します。<code>partition</code> は条件に合う要素と合わない要素の2つの配列を返すので、<code>pub, draft = ...</code> のように2つの変数で受け取れます（多重代入）。公開済みと下書きの両方を使う画面で <code>select</code> と <code>reject</code> を続けて呼ぶと配列を2回たどりますが、<code>partition</code> なら1回です。</p>
+      <p>記事には公開状態と閲覧数のキーが必ずあるものとして、なければ KeyError の <code>fetch</code> を使っています（<ChapterLink n={95} section="collections" />）。キーがない記事を下書きにするなら <code>fetch(:published, false)</code> と書き、既定値が false と分かります。</p>
+      <p><code>reject</code> は <code>select</code> の逆です。<code>partition</code> は条件に合う要素と合わない要素の2配列を返し、<code>pub, draft = ...</code> のように受け取れます（多重代入）。<code>select</code> と <code>reject</code> を続けると2回たどりますが、<code>partition</code> は1回です。</p>
       <Figure n={figureNumber(96, 2)} title="同じコレクションを処理したときの戻り値" caption="空のときや該当する要素がないときの値も、呼び出し側が必要とする形に合わせる。"><div className="table-wrap"><table><thead><tr><th>欲しい結果</th><th>メソッド</th><th>該当する値がないとき</th></tr></thead><tbody>
         <tr><td>該当する全要素</td><td><code>select</code>（<code>filter</code>）</td><td><code>[]</code></td></tr>
         <tr><td>該当しない全要素</td><td><code>reject</code></td><td><code>[]</code></td></tr>
@@ -572,11 +572,11 @@ p articles.filter_map { |a| a.fetch(:title) if a.fetch(:views) > 10 } # => ["Rub
         <tr><td>全要素の変換結果</td><td><code>map</code>（<code>collect</code>）</td><td>空配列に対しては <code>[]</code></td></tr>
         <tr><td>変換結果のうち nil と false 以外</td><td><code>filter_map</code></td><td><code>[]</code></td></tr>
       </tbody></table></div></Figure>
-      <p><code>filter_map</code> はブロックの戻り値のうち nil と false 以外を集めた配列を返すので、選択と変換を1回で行えます。ただし、変換後の値が <code>false</code> の場合も結果から除かれます。上の例では、閲覧数が10以下の記事でブロックの <code>if</code> が nil を返すので、その記事は結果に入りません。変換後の <code>false</code> に意味がある場合は、<code>select</code> と <code>map</code> を別々に呼びます。</p>
-      <p><code>select</code> のブロックが返す値は、要素を残すかどうかの判定にだけ使われ、結果の配列には入りません。たとえば例の <code>select</code> のブロックから <code>article.fetch(:title)</code> を返すと、題名の文字列は空文字列でも真と判定され、題名ではなく元の記事のハッシュ全体が残ります。題名だけの配列が欲しいなら、例の <code>published.map</code> のように <code>select</code> の後に <code>map</code> を続けるか、<code>filter_map</code> を使います。</p>
+      <p><code>filter_map</code> は nil と false 以外を集めるので、選択と変換を1回で行えます。変換後の false も除かれるため、false に意味があるなら <code>select</code> と <code>map</code> を分けます。</p>
+      <p><code>select</code> のブロックの戻り値は、要素を残すかの判定にだけ使われ、結果の配列には入りません。題名を返しても元のハッシュ全体が残ります。題名だけなら <code>select</code> の後に <code>map</code>、または <code>filter_map</code> を使います。</p>
     </> },
     { id: 'aggregation', title: '複数の値から集計結果を作る', body: <>
-      <p>集計の例では記事を <code>Struct</code> で表します。<code>Struct.new(:title, :category, :views, :published)</code> は、4つの属性を持つ小さなクラスを作り、<code>a.views</code> のように属性を読めるようにします。</p>
+      <p>集計では記事を4つの属性を持つ <code>Struct.new(:title, :category, :views, :published)</code> で表し、<code>a.views</code> で属性を読みます。</p>
       <Code lang="ruby" title="aggregate.rb" code={`
 Article = Struct.new(:title, :category, :views, :published)
 articles = [
@@ -637,20 +637,20 @@ NoMethodError: undefined method '[]=' for an instance of Integer
 nil
 "ab"
 `} />
-      <p><code>sum(&amp;:views)</code> は各記事の閲覧数を合計します。<code>sort_by</code> はブロックが返した値の小さい順に並べた新しい配列を返し、大きい順にしたいときは例のように符号を反転させるか、並べた後に <code>reverse</code> します。<code>max_by</code> と <code>min_by</code> は、ブロックの値が最大や最小の要素を返します。</p>
-      <p><code>tally</code> は同じ値が何回現れたかを数えた Hash を返し、<code>group_by</code> はブロックの値ごとに元の要素をまとめた Hash を返します。例では、<code>group_by</code> の結果の値（記事の配列）を <code>transform_values</code> で題名の配列に変えて表示しています。カテゴリごとの記事そのものを後の処理でも使うなら <code>group_by</code> が便利ですが、件数だけが必要なら、例のようにカテゴリの一覧を作って <code>tally</code> で数えられます。</p>
+      <p><code>sum(&amp;:views)</code> は閲覧数の合計、<code>sort_by</code> は小さい順の新しい配列で、大きい順は符号反転か <code>reverse</code> です。<code>max_by</code> と <code>min_by</code> は最大・最小の要素を返します。</p>
+      <p><code>tally</code> は値の出現回数の Hash、<code>group_by</code> は値ごとに要素をまとめた Hash を返します。例では <code>transform_values</code> で題名の配列にしています。記事本体が要るなら <code>group_by</code>、件数だけならカテゴリの一覧を <code>tally</code> で数えられます。</p>
       <h3>reduce と each_with_object</h3>
-      <p><code>reduce</code> は要素を順にたどりながら1つの値を作るメソッドです。ブロックの1つ目の引数（例の <code>sum</code>）には前の回までの結果が、2つ目の引数（<code>a</code>）には現在の要素が入り、ブロックの戻り値が次の回の <code>sum</code> になります。例では、<code>sum</code> が初期値の <code>0</code> から <code>20</code>、<code>28</code>、<code>42</code> に変わり、最後のブロックの戻り値 <code>73</code> が <code>reduce</code> の戻り値になりました。初期値を指定しないと、空の配列に対する <code>[].reduce(:+)</code> は nil を返します。初期値を指定すると、入力が空の場合にも結果が定まります。</p>
-      <p><code>each_with_object</code> は引数に渡したオブジェクトを各回のブロックに渡し、最後にそのオブジェクトを返します。ブロックの戻り値は使いません。カテゴリごとの閲覧数の合計を Hash に集める処理は、同じ1つの Hash を書き換え続けるので、ブロックの最後で Hash を返す式を書かずに済む <code>each_with_object</code> のほうが短く書けます（図 {figureNumber(96, 3)}）。</p>
+      <p><code>reduce</code> は前回までの結果と現在の要素から次の値を作ります。<code>sum</code> は初期値 0 から 20、28、42 と変わり、最後の戻り値 73 が <code>reduce</code> の結果です。初期値を省略すると <code>[].reduce(:+)</code> は nil ですが、指定すれば空でも結果が定まります。</p>
+      <p><code>each_with_object</code> は渡したオブジェクトを各回に渡し、最後に返します。ブロックの戻り値は使いません。Hash に集める処理は同じ Hash を書き換えるので、最後に Hash を返す式が不要な分だけ短くなります（図 {figureNumber(96, 3)}）。</p>
       <Figure n={figureNumber(96, 3)} title="reduce と each_with_object の途中の値" caption="aggregate.rb の実行結果をもとにした図。each_with_object の Hash は、図では「キー: 値」の形に簡略化して書いている。">
         <AccumulatorFigure />
       </Figure>
-      <p>2つを取り違えると、実行結果の後半に出た2つの誤りになります。まず、<code>each_with_object(0)</code> で <code>sum += a.views</code> と書くと、ブロックの変数 <code>sum</code> に新しい Integer を代入するだけで、<code>each_with_object</code> が持っている 0 は変わらないため、戻り値は 0 でした。Integer は書き換えられないオブジェクトなので、数値の合計には <code>sum</code> か <code>reduce</code> を使います。逆に <code>reduce({})</code> で Hash に代入する式をブロックの最後に書くと、代入式の値（閲覧数の Integer）が次の回の <code>h</code> になり、2回目に Integer の <code>[]=</code> を呼んで NoMethodError になりました。</p>
-      <p>同じ仕事を <code>sum</code> や <code>tally</code> で表現できるときは、何を計算しているかがメソッド名から分かります。Float の合計では <code>sum</code> と <code>reduce(:+)</code> の結果が違うことがあります。<code>sum</code> は Float の誤差を小さくする補正をしながら足すためです<Ref n={7} />（Float の誤差は <ChapterLink n={95} section="numbers" />）。文字列をつなぐ <code>sum</code> には初期値の <code>""</code> を渡します。</p>
-      <p>記事がすでに配列に入っているなら Ruby で集計できます。データベースにある全記事を件数だけ知るために読み込むと、各行を転送してオブジェクトを作る費用がかかります。Rails では、条件や集計をデータベースに任せる <code>where</code>、<code>group</code>、<code>count</code> が使えます。</p>
+      <p>2つを取り違えると、実行結果の後半の2つの誤りになります。<code>each_with_object(0)</code> で <code>sum += a.views</code> と書くと、変数 <code>sum</code> に新しい Integer を代入するだけで、持っている 0 は変わらず戻り値は 0 でした。数値の合計には <code>sum</code> か <code>reduce</code> を使います。逆に <code>reduce({})</code> で Hash への代入式を最後に書くと、代入式の Integer が次の <code>h</code> になり、2回目に Integer の <code>[]=</code> を呼んで NoMethodError になりました。</p>
+      <p><code>sum</code> や <code>tally</code> で表現できると計算内容が名前から分かります。Float の合計は <code>sum</code> と <code>reduce(:+)</code> で違うことがあり、<code>sum</code> は誤差を補正します<Ref n={7} />（<ChapterLink n={95} section="numbers" />）。文字列の連結には初期値 <code>""</code> を渡します。</p>
+      <p>配列なら Ruby で集計できますが、件数だけのために全行を読み込むと転送と生成の費用がかかります。Rails では <code>where</code>、<code>group</code>、<code>count</code> でデータベースに任せられます。</p>
     </> },
     { id: 'lazy', title: '必要な分だけ処理する', body: <>
-      <p><code>select</code> や <code>map</code> は通常、すべての要素についてブロックを実行し、結果の配列を作ってから次のメソッドに渡します。そのため、<code>(1..)</code> のように終わりを書かない範囲へ普通の <code>select</code> を使うと、処理が終わりません。<code>lazy</code> を使うと、後ろに続くメソッドが必要とする分だけブロックを実行する <code>Enumerator::Lazy</code> を作れます<Ref n={5} />。大量の入力のうち先頭の数件だけが必要なときにも使えます。</p>
+      <p><code>select</code> や <code>map</code> は通常、全要素を処理して配列を作ります。<code>(1..)</code> のような終わらない範囲では処理が終わりません。<code>lazy</code> は後続が必要とする分だけ実行する <code>Enumerator::Lazy</code> を作り、大量入力の先頭数件だけが要るときにも使えます<Ref n={5} />。</p>
       <Code lang="ruby" title="lazy_trace.rb" code={`
 log = []
 eager = (1..6).select { |n| log << "select #{n}"; n.even? }
@@ -679,7 +679,7 @@ select 1 / select 2 / map 2 / select 3 / select 4 / map 4
 Enumerator::Lazy
 [10, 20, 30, 40, 50, 60]
 `} />
-      <p>結果はどちらも <code>[20, 40]</code> ですが、ブロックが動いた順が違います。通常の書き方では、<code>select</code> が1から6まで全部を調べて <code>[2, 4, 6]</code> を作り、次に <code>map</code> が3回動いてから、<code>first(2)</code> が先頭の2件を取りました。<code>lazy</code> では1つの要素を <code>select</code> から <code>map</code> へ流し、2件そろった時点で止まりました（図 {figureNumber(96, 4)}）。<code>lazy</code> の後ろの <code>select</code> や <code>map</code> は <code>Enumerator::Lazy</code> を返すだけで、<code>first</code> や <code>to_a</code> を呼んだときに初めてブロックを実行します。</p>
+      <p>どちらも <code>[20, 40]</code> ですが順が違います。通常は <code>select</code> が1から6まで調べて <code>[2, 4, 6]</code> を作り、<code>map</code> が3回動いてから <code>first(2)</code> が2件取ります。<code>lazy</code> は1要素ずつ <code>select</code> から <code>map</code> へ流し、2件で止まりました（図 {figureNumber(96, 4)}）。<code>lazy</code> の後続は <code>Enumerator::Lazy</code> を返すだけで、<code>first</code> や <code>to_a</code> で実行されます。</p>
       <Figure n={figureNumber(96, 4)} title="通常の評価と lazy の評価の順" caption="lazy_trace.rb と lazy_count.rb の出力をもとにした図。">
         <LazyOrderFigure />
       </Figure>
@@ -687,14 +687,14 @@ Enumerator::Lazy
       <Figure n={figureNumber(96, 5)} title="ブロックが1回ずつ動く順（段階送り）" caption="lazy_trace.rb の出力の順をもとにした概念モデルです。1段階はブロックの1回の実行で、かかる時間は表していません。lazy は要素ごとに処理を受け渡す手間がかかるため、同じ回数でも実際の時間は通常の書き方と同じにはなりません。">
         <Stepper steps={lazySteps} />
       </Figure>
-      <p>要素が多いと差が大きくなります。1から1,000,000までの範囲で <code>select(&amp;:even?)</code>（偶数だけを残す）、<code>map</code>、<code>first(10)</code> を続け、ブロックが動いた回数を数えました（lazy_count.rb）。通常の書き方では select のブロックが 1,000,000 回、map のブロックが 500,000 回動き、500,000 要素の配列を2つ作りました。<code>lazy</code> では select が20回、map が10回でした。</p>
-      <p>一方、全要素を最後まで使う処理では <code>lazy</code> は速くなりません。同じ範囲で select、map、<code>sum</code> を続けて5回ずつ実行した中央値は、通常の書き方が 2,109 ms、<code>lazy</code> が 4,215 ms でした（Docker の ruby:4.0、Ruby 4.0.9、Core i7-1270P の4コアを割り当てた WSL2 上。ほかの処理も動いていて、実行中か実行を待っている処理の数の平均を表す load average は約22だったので、絶対値ではなく比を参考にしてください）。<code>lazy</code> は要素ごとに処理を受け渡す分の手間がかかるためです。</p>
-      <p>入力をすでに全件読み込んでいる場合、<code>lazy</code> を付けても、読み込みにかかった時間とメモリーは減りません。<code>File.foreach</code> のようにファイルから1行ずつ値を受け取る処理と組み合わせると、ファイル全体をメモリーに読まずに先頭の数件を探せます。データベースの行は、次の節のように SQL で対象を絞ってから読み込みます。</p>
+      <p>1から1,000,000までで <code>select(&amp;:even?)</code>（偶数だけ）、<code>map</code>、<code>first(10)</code> を続けると、通常は select 1,000,000回・map 500,000回で500,000要素の配列を2つ作り、<code>lazy</code> は select 20回・map 10回でした。</p>
+      <p>全要素を使うと <code>lazy</code> は速くなりません。同じ範囲で select、map、<code>sum</code> を5回ずつ実行した中央値は通常 2,109 ms、<code>lazy</code> 4,215 ms でした（Docker の ruby:4.0、Ruby 4.0.9、Core i7-1270P の4コアを割り当てた WSL2、load average 約22。絶対値ではなく比を参考）。要素ごとの受け渡しの手間が増えるためです。</p>
+      <p>全件読み込み済みなら <code>lazy</code> でも読み込み時間とメモリーは減りません。<code>File.foreach</code> のように1行ずつ読む処理と組み合わせれば、全体をメモリーに載せずに先頭を探せます。データベースは次の節のように SQL で絞ります。</p>
     </> },
     { id: 'relation', title: 'ActiveRecord::Relation と配列', body: <>
-      <p>Rails のアプリでは、記事はデータベースに保存されていて、モデルの Article を通して読み込みます。<code>Article.where(published: true)</code> は公開済みの記事を探す条件を作るメソッドで、記事の配列ではなく ActiveRecord::Relation（以下 Relation）というオブジェクトを返します。Relation は検索の条件を持っていて、記事の中身が必要になった時点で、その条件から SQL を作ってデータベースに送ります。</p>
-      <p>Relation も Enumerable を include しているので、配列と同じように <code>map</code> や <code>select</code> を呼べます<Ref n={8} />。ただし、同じ名前のメソッドでも、条件を SQL に加えてデータベースに行を絞らせるものと、行を全部読み込んでから Ruby で絞るものがあります。記事が数万件あるテーブルで後者を使うと、全行を転送してオブジェクトを作るので、時間とメモリーを多く使います。この節では、どの書き方がどちらになるかを、Rails がデータベースに送った SQL で見比べます。</p>
-      <p>データベースは記事などのデータを、行（記事1件）と列（題名、公開済みかどうか、閲覧数などの項目）からなる表に入れています。SQL はどの表のどの行と列を読むか、読んだ行をどう数えるかをデータベースに指示する言語です。この節の実行結果に出てくる SQL の書き方は次のとおりです。</p>
+      <p>記事は <code>Article</code> を通して読み込みます。<code>Article.where(published: true)</code> は条件を作り、配列ではなく ActiveRecord::Relation（Relation）を返します。Relation は条件を持ち、中身が必要になった時点で SQL を送ります。</p>
+      <p>Relation も Enumerable を include するので <code>map</code> や <code>select</code> を呼べます<Ref n={8} />。ただし、条件を SQL に加えるものと、全行を読み込んで Ruby で絞るものがあります。数万件で後者を使うと時間とメモリーを多く使います。この節では送信 SQL で見比べます。</p>
+      <p>データベースは行（記事1件）と列（題名、公開状態、閲覧数など）の表にデータを置きます。SQL は読む表・行・列と数え方を指示する言語です。結果に出る書き方は次のとおりです。</p>
       <ul>
         <li><code>SELECT 列 FROM 表</code>：表から指定した列を読みます。列に <code>*</code> を書くと、すべての列を読みます。</li>
         <li><code>WHERE 条件</code>：条件に合う行だけを読みます。<code>published = TRUE</code> なら公開済みの行だけです。複数の条件を <code>AND</code> でつなぐと、すべての条件に合う行だけになります。</li>
@@ -702,8 +702,8 @@ Enumerator::Lazy
         <li><code>GROUP BY 列</code>：列の値が同じ行を1つのグループにまとめ、グループごとに COUNT などを計算します。</li>
         <li><code>ORDER BY 列</code>・<code>LIMIT n</code>：行を列の値の順に並べ、先頭から n 行だけを返します。</li>
       </ul>
-      <p>実行結果の SQL では <code>`articles`.`published`</code> のように名前がバッククォートで囲まれています。これは MySQL の名前の書き方で、articles 表の published 列を表します。データベースが行を絞ったり数えたりした結果だけを Rails が受け取り、受け取った行1つごとに、その行を表す Article のオブジェクトを1件作ります。この節では、作られた Article のオブジェクトの数を「モデル 3件」のように書きます。SQL の文の書き方は <ChapterLink n={35} /> で、GROUP BY による集計は <ChapterLink n={36} section="group-by" /> で詳しく扱います。</p>
-      <p>MySQL 8.4.13 に記事を6件（公開済み3件）入れ、Active Record 8.1.4.1 から実行された SQL と、作られたモデルの数を記録しました。Rails は SQL を実行したときやモデルを作ったときに、名前の付いた通知を出します。SQL は <code>sql.active_record</code>、モデルの数は <code>instantiation.active_record</code> の通知を受け取る処理を登録して数えています。</p>
+      <p>SQL の <code>`articles`.`published`</code> は MySQL の名前の書き方で、articles 表の published 列です。Rails は絞った結果を受け取り、行ごとに Article を1件作ります。これを「モデル 3件」と書きます。SQL は <ChapterLink n={35} />、GROUP BY は <ChapterLink n={36} section="group-by" />で扱います。</p>
+      <p>MySQL 8.4.13 の記事6件（公開3件）で、Active Record 8.1.4.1 の SQL とモデル数を記録しました。SQL は <code>sql.active_record</code>、モデル数は <code>instantiation.active_record</code> の通知で数えています。</p>
       <Code lang="ruby" title="relation.rb（抜粋。接続、テーブルの作成、通知の購読は省略）" code={`
 r = Article.where(published: true)
 p r.class
@@ -759,13 +759,13 @@ Array
   SQL: SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\`published\` = TRUE AND \`articles\`.\`id\` > 3 ORDER BY \`articles\`.\`id\` ASC LIMIT 2
   モデル 3件
 `} />
-      <p><code>where</code> で作った Relation は、読み込み済みかどうかを返す <code>loaded?</code> が nil で、まだ SQL を実行していません。<code>map</code> を呼んだ時点で WHERE 付きの SQL が1回実行され、公開済みの3行からモデルが3件作られました。Relation の <code>each</code> や <code>length</code> は、読み込んだ記事の配列に処理を任せるように定義されています。そのため、最初に呼んだときに SQL を実行して記事を読み込みます<Ref n={9} />。SQL をいつ実行するかは <ChapterLink n={12} section="lazy" />で詳しく扱います。</p>
-      <p><code>Article.all</code> は条件のない、全行を対象にする Relation を返します。<code>Article.all.select(&amp;:published)</code> は結果が同じ3件でも、SQL に WHERE がなく、全6行からモデルを6件作ってから Ruby で絞りました。Relation の <code>select</code> はブロックを渡すと Enumerable の <code>select</code> を呼び、引数で列名を渡すと SQL の SELECT 句（SELECT の後ろに書く、読む列の一覧）を作ります<Ref n={10} />。<code>select(:id, :title)</code> の行では SELECT 句が2列に変わっています。同じ名前でも、ブロックがあるかどうかで SQL と Ruby のどちらで処理するかが変わります。</p>
-      <p>C の行の <code>pluck(:title)</code> は title 列だけを読み、モデルを作らずに、題名（文字列）の配列を返しました。題名だけが必要なら、<code>map(&amp;:title)</code> のように全部の列を読んでモデルを作る必要はありません（図 {figureNumber(96, 6)}）。</p>
+      <p><code>where</code> で作った Relation は <code>loaded?</code> が nil で、まだ SQL を実行していません。<code>map</code> で WHERE 付き SQL が1回実行され、公開3行からモデル3件ができました。Relation の <code>each</code> や <code>length</code> は配列に処理を任せるため、最初に呼んだとき SQL を実行します<Ref n={9} />。実行時期は <ChapterLink n={12} section="lazy" />で扱います。</p>
+      <p><code>Article.all</code> は全行対象の Relation です。<code>Article.all.select(&amp;:published)</code> は結果が同じ3件でも WHERE がなく、全6行からモデル6件を作って Ruby で絞りました。Relation の <code>select</code> はブロックなら Enumerable の <code>select</code>、引数の列名なら SELECT 句を作ります<Ref n={10} />。<code>select(:id, :title)</code> は2列になります。同じ名前でもブロックの有無で SQL と Ruby が変わります。</p>
+      <p>C の行の <code>pluck(:title)</code> は title 列だけを読み、モデルを作らず文字列の配列を返します。題名だけなら <code>map(&amp;:title)</code> のように全列を読む必要はありません（図 {figureNumber(96, 6)}）。</p>
       <Figure n={figureNumber(96, 6)} title="SQL で絞る場合と Ruby で絞る場合" caption="relation.rb の実行結果をもとにした図。モデルの数は instantiation.active_record の通知で数えた。">
         <RelationFigure />
       </Figure>
-      <p>件数や合計でも同じ違いが出ます。<code>count</code> と <code>sum(:views)</code> は COUNT や SUM の SQL を実行し、モデルを作りません。<code>length</code> は全行を読み込んでから配列の長さを返し、<code>sum(&amp;:views)</code> はブロックがあるので全行を読み込んで Ruby で足します<Ref n={11} />。<code>size</code> は読み込み前なら COUNT の SQL を実行し、読み込み済みなら配列の長さを返します。カテゴリごとの件数も <code>group(:category).count</code> なら GROUP BY の SQL 1回で、<code>all.group_by</code> では全行のモデルを作りました。</p>
+      <p>件数や合計でも同じ違いが出ます。<code>count</code> と <code>sum(:views)</code> は COUNT/SUM の SQL でモデルを作りません。<code>length</code> は全行を読み、<code>sum(&amp;:views)</code> はブロックがあるので全行を Ruby で足します<Ref n={11} />。<code>size</code> は読み込み前なら COUNT、読み込み済みなら配列の長さです。<code>group(:category).count</code> は GROUP BY 1回、<code>all.group_by</code> は全行のモデルを作りました。</p>
       <Figure n={figureNumber(96, 7)} title="Relation で同じ結果を得る2つの書き方" caption="relation.rb の実行結果（Rails 8.1.4.1、MySQL 8.4.13）。モデルの数はこの6行のテーブルでの値。"><div className="table-wrap"><table><thead><tr><th>欲しい結果</th><th>SQL で処理する書き方（データベースが絞る・数える）</th><th>全行を読んで Ruby で処理する書き方</th></tr></thead><tbody>
         <tr><td>公開済みの記事</td><td><code>where(published: true)</code>（モデル 3件）</td><td><code>all.select(&amp;:published)</code>（モデル 6件）</td></tr>
         <tr><td>題名の一覧</td><td><code>pluck(:title)</code>（モデル 0件）</td><td><code>map(&amp;:title)</code>（モデル 3件）</td></tr>
@@ -774,13 +774,13 @@ Array
         <tr><td>カテゴリごとの件数</td><td><code>group(:category).count</code>（GROUP BY の SQL）</td><td><code>all.group_by(&amp;:category)</code>（モデル 6件）</td></tr>
         <tr><td>全件を順に処理</td><td><code>find_each</code>（バッチごとに SQL）</td><td><code>each</code>（1回の SQL で全行）</td></tr>
       </tbody></table></div></Figure>
-      <p>最後の <code>find_each(batch_size: 2)</code> は、主キー（行を区別するための列。ここでは id）の順に、2行ずつのまとまり（バッチ）に分けて読み込みました。2回目の SQL には <code>id &gt; 3</code> が付いていて、1回目に読んだ最後の行の id である 3 より後ろから続けています<Ref n={12} />。<code>each</code> はすべての行を1回の SQL で読んでモデルを全部作るので、件数が多いとメモリーを多く使います。<code>find_each</code> は一度に作るモデルを <code>batch_size</code>（既定は1000）件までにします。バッチの大きさや並び順の決め方は <ChapterLink n={100} section="batches" />で扱います。</p>
-      <p>判断の目安は、データベースで表現できる条件・並べ替え・集計は SQL で行い、Ruby のメソッドでしか書けない処理（文字列の加工、外部のデータとの突き合わせ）だけを Ruby で行うことです。モデルを作る必要があるかを見分け、必要な列や行だけを読む方法は <ChapterLink n={100} section="projection">取得する列や行を絞る節</ChapterLink>で扱います。関連先を読み込むときに SQL が増える問題は <ChapterLink n={13} section="n-plus-one" />で扱います。</p>
+      <p>最後の <code>find_each(batch_size: 2)</code> は主キー順に2行ずつ読み、2回目の SQL は <code>id &gt; 3</code> から続きます<Ref n={12} />。<code>each</code> は1回の SQL で全モデルを作るため、件数が多いとメモリーを使います。<code>find_each</code> は <code>batch_size</code>（既定1000）件までにします。バッチの決め方は <ChapterLink n={100} section="batches" />で扱います。</p>
+      <p>SQL で書ける条件・並べ替え・集計は SQL で行い、文字列加工や外部データとの突き合わせだけを Ruby で行います。列や行の絞り方は <ChapterLink n={100} section="projection">取得する列や行を絞る節</ChapterLink>、N+1 は <ChapterLink n={13} section="n-plus-one" />で扱います。</p>
     </> },
     { id: 'exceptions', title: '例外を捕捉して後片付けをする', body: <>
-      <p>ファイルが見つからなかったときや、JSON の構文を解釈できなかったとき、Ruby のメソッドは<dfn>例外</dfn>を起こすことがあります。例外は処理を続けられないことを知らせるオブジェクトで、種類ごとにクラスがあります（<ChapterLink n={95} section="objects" />で見た NoMethodError もその1つです）。例外が起きると、Ruby は現在の処理を中断し、その例外を受け止める <code>rescue</code> を、呼び出し元のメソッドへ向かって順に探します。<code>rescue</code> で例外を受け止めることを、例外を<Term>捕捉</Term>すると言います。<code>begin</code> と <code>rescue</code> を使うと、復旧方法が分かっている例外だけを捕捉して、プログラムを止めずに処理を続けられます<Ref n={3} />。</p>
-      <p><code>begin</code> の後ろには例外が起きるかもしれない処理を、<code>rescue</code> の後ろには例外が起きたときの処理を書きます。<code>else</code> は例外が起きなかったときだけ実行され、<code>ensure</code> は例外が起きても起きなくても最後に実行されます。</p>
-      <p>flow.rb の <code>load_article</code> は、文字列を整数に変換する <code>Integer</code> を呼びます。<code>Integer</code> は数字でない文字列を渡すと ArgumentError を、nil を渡すと TypeError を起こします。<code>load_article</code> のように、メソッドの本体に直接 <code>rescue</code> を書くと、<code>begin</code> を書かなくても、メソッドの本体全体が <code>begin</code> の中と同じ扱いになります。</p>
+      <p>ファイルがない、JSON を解釈できないなど、メソッドは<dfn>例外</dfn>を起こせます。例外は処理を続けられないことを知らせるオブジェクトで、種類ごとにクラスがあります（<ChapterLink n={95} section="objects" />）。起きると Ruby は処理を中断し、呼び出し元へ <code>rescue</code> を探します。<code>rescue</code> で受け止めることを<Term>捕捉</Term>すると言い、復旧できる例外だけを捕捉して処理を続けられます<Ref n={3} />。</p>
+      <p><code>begin</code> に例外が起きる処理、<code>rescue</code> に例外時の処理を書きます。<code>else</code> は例外が起きなかったときだけ、<code>ensure</code> は最後に必ず実行されます。</p>
+      <p>flow.rb の <code>load_article</code> は <code>Integer</code> を呼び、数字でない文字列で ArgumentError、nil で TypeError を起こします。メソッド本体に直接 <code>rescue</code> を書くと、<code>begin</code> を書かなくても本体全体が <code>begin</code> 内と同じ扱いです。</p>
       <Code lang="ruby" title="flow.rb" code={`
 $stdout.sync = true
 def load_article(input)
@@ -835,17 +835,17 @@ load_article(nil)
   呼び出し元の rescue: TypeError: can't convert nil into Integer
 :from_ensure
 `} />
-      <p><code>"42"</code> では begin の最後まで進み、<code>else</code> と <code>ensure</code> が動きました。メソッドの結果は begin の最後の式 <code>value</code>（42）ではなく、<code>else</code> の値 <code>:ok</code> です。<code>else</code> を書くと、例外が起きなかった場合の結果は <code>else</code> の最後の式になります。<code>"abc"</code> では <code>Integer</code> が ArgumentError を起こし、begin の残りを飛ばして <code>rescue</code> に移りました。<code>nil</code> では TypeError が起き、対応する <code>rescue</code> がないので <code>ensure</code> だけが動いてから、例外が呼び出し元に伝わりました（図 {figureNumber(96, 8)}）。</p>
+      <p><code>"42"</code> では begin の最後まで進み、<code>else</code> と <code>ensure</code> が動き、結果は <code>else</code> の <code>:ok</code> です。<code>"abc"</code> では ArgumentError で begin の残りを飛ばして <code>rescue</code> に移りました。nil では TypeError に合う <code>rescue</code> がなく、<code>ensure</code> だけ動いて呼び出し元へ伝わりました（図 {figureNumber(96, 8)}）。</p>
       <Figure n={figureNumber(96, 8)} title="begin・rescue・else・ensure の実行経路" caption="flow.rb の3つの入力で、各節が実行されたかを表にした図。">
         <FlowFigure />
       </Figure>
-      <p>nil の場合のように、メソッドの中で捕捉されなかった例外は、そのメソッドを呼んだ側へ伝わります。呼び出しの段ごとに分けると、次の図のようになります。どの段にも型の合う <code>rescue</code> がなければ、プログラムは例外のメッセージを表示して止まります。</p>
+      <p>捕捉されなかった例外は呼び出し元へ伝わります。どの段にも型の合う <code>rescue</code> がなければ、プログラムはメッセージを表示して止まります。</p>
       <Figure title="捕捉されなかった例外が呼び出し元へ伝わる順" caption="模式図。flow.rb で load_article に nil を渡した場合。下向きの矢印はメソッドの呼び出し、上向きの矢印は例外が伝わる向きを表す。">
         <PropagationFigure />
       </Figure>
-      <p><code>ensure</code> は正常終了、例外、途中の <code>return</code> のどれでも実行されますが、<code>ensure</code> の最後の式（<code>:ignored</code>）は結果になりません。ただし、<code>ensure</code> の中で <code>return</code> すると、前の処理が返そうとしていた結果や例外を覆い隠します。<code>swallow</code> は「保存に失敗」の RuntimeError を起こしたのに、呼び出し元には <code>:from_ensure</code> が返り、例外は消えました。<code>ensure</code> にはファイルを閉じるなどの後片付けだけを書き、<code>return</code> は書きません。</p>
+      <p><code>ensure</code> は正常終了・例外・途中の <code>return</code> のどれでも実行されますが、最後の式は結果になりません。ただし <code>ensure</code> 内で <code>return</code> すると、元の結果や例外を覆い隠します。<code>swallow</code> は RuntimeError を起こしたのに <code>:from_ensure</code> を返し、例外が消えました。<code>ensure</code> には後片付けだけを書き、<code>return</code> は書きません。</p>
       <h3>例外の型で処理を分ける</h3>
-      <p>flow.rb の <code>rescue ArgumentError</code> のように、<code>rescue</code> の後ろに例外のクラスを書くと、そのクラスの例外だけを捕捉します。次の <code>parse_article</code> は、JSON の文字列を Ruby の Hash に変換し、失敗の種類によって違う戻り値を返すメソッドです。<code>JSON.parse</code> は構文が壊れた文字列を渡すと JSON::ParserError を起こします。構文が正しくても <code>"[]"</code> のように Hash 以外の値になる場合があるので、<code>is_a?(Hash)</code> で形を確かめます。</p>
+      <p><code>rescue</code> の後にクラスを書くと、そのクラスだけを捕捉します。<code>parse_article</code> は <code>JSON.parse</code> の JSON::ParserError を捕捉し、Hash 以外の値は <code>is_a?(Hash)</code> で <code>:invalid_shape</code> にします。</p>
       <Code lang="ruby" title="parse_article.rb" code={`
 require "json"
 
@@ -872,10 +872,10 @@ p parse_article("[]")
         <tr><td>JSON 配列</td><td>構文は正しく、期待した形と異なる</td><td><code>error: :invalid_shape</code></td></tr>
         <tr><td>壊れた JSON</td><td><code>JSON::ParserError</code> を捕捉する</td><td><code>error: :invalid_json</code></td></tr>
       </tbody></table></div></Figure>
-      <p><code>rescue</code> に例外の型を書かない場合は、<code>StandardError</code> とその子孫のクラスの例外を捕捉します。StandardError は引数の誤りやメソッドの呼び間違いなど、プログラムの誤りを表す例外の多くが継承しているクラスです（「例外クラスの階層と独自の例外」の節）。<code>parse_article</code> は <code>JSON::ParserError</code> だけに絞っているので、メソッド名を打ち間違えたときの NoMethodError などは捕捉せず、呼び出し元に伝えます。プログラムの誤りが <code>{'{error: ...}'}</code> の戻り値に紛れず、例外として見つかります。</p>
-      <p>同じ <code>begin</code> に複数の <code>rescue</code> を書くと、上から順に照合し、先に条件に当てはまった節だけを実行します。広い型の節を先に書くと、後ろで細かい型に分けた処理へ到達しません。捕捉した例外と同じものを呼び出し元へ伝え直すときは、<code>rescue</code> の中で引数なしの <code>raise</code> を使えます。調査のために情報を記録してから失敗を伝え直す、という動作を表せます。</p>
+      <p><code>rescue</code> に型を書かないと StandardError と子孫を捕捉します。<code>parse_article</code> は JSON::ParserError だけに絞るので、NoMethodError などプログラムの誤りは呼び出し元へ伝わります。</p>
+      <p>複数の <code>rescue</code> は上から照合し、最初に合った節だけを実行します。広い型を先に書くと細かい型に到達しません。同じ例外を伝え直すときは <code>rescue</code> 内で引数なしの <code>raise</code> を使えます。</p>
       <h3>raise と retry</h3>
-      <p><code>raise</code> は例外を起こすメソッドで、<code>raise クラス, メッセージ</code> の形で書くと、指定したクラスの例外を起こします。<code>retry</code> は <code>rescue</code> の中から <code>begin</code> の先頭に戻って処理をやり直す命令です<Ref n={3} />。外部のサービスが一時的に応答しなかったときのように、もう一度試せば成功するかもしれない失敗に使います。retry.rb の <code>fetch</code> は外部サービスへの問い合わせの代わりに使う lambda で、1回目と2回目は TemporaryFailure を起こし、3回目に <code>"応答"</code> を返します。</p>
+      <p><code>raise クラス, メッセージ</code> は指定クラスの例外を起こします。<code>retry</code> は <code>rescue</code> から <code>begin</code> の先頭へ戻り、一時的な失敗の再試行に使います<Ref n={3} />。retry.rb の <code>fetch</code> は1回目と2回目に TemporaryFailure を起こし、3回目に <code>"応答"</code> を返します。</p>
       <Code lang="ruby" title="retry.rb" code={`
 $stdout.sync = true
 class TemporaryFailure < StandardError; end
@@ -924,16 +924,16 @@ RuntimeError
 [TemporaryFailure, "ページ番号を読めない"]
 [ArgumentError, "invalid value for Integer(): \\"abc\\""]
 `} />
-      <p><code>retry</code> は <code>rescue</code> の中だけで使えます。この例は1回目と2回目に失敗する処理を、待ち時間を 0.1 秒、0.2 秒と延ばしながら3回目まで試しました。回数の上限を書かないと、失敗が続く限り繰り返し続けます。上限に達したら引数なしの <code>raise</code> で同じ例外を呼び出し元に伝えます。<code>attempts</code> を <code>begin</code> の外で初期化しているのは、<code>retry</code> で begin の先頭に戻っても回数が消えないようにするためです。どの失敗を何回まで再試行してよいかは、副作用（メールの送信やデータの更新のように、処理が外に残す変化）の有無で決まります（「どこで失敗を結果に変換するか」の節と <ChapterLink n={101} section="retries" />）。</p>
-      <p>flow.rb の各節に retry を足した形で、begin の中で起きることを選ぶと、どの節がどの順に動くかを図 {figureNumber(96, 10)} で確かめられます。retry で begin の先頭に戻るときには ensure は動かず、ensure は begin 全体を抜けるときに1回だけ動きます。</p>
+      <p><code>retry</code> は <code>rescue</code> 内だけで使えます。例は待ち時間を 0.1 秒、0.2 秒と延ばして3回まで試します。上限がないと失敗が続く限り繰り返すため、上限で引数なしの <code>raise</code> をします。<code>attempts</code> を <code>begin</code> の外で初期化するのは、<code>retry</code> で戻っても回数を残すためです。再試行の可否は副作用の有無で決めます（「どこで失敗を結果に変換するか」の節と <ChapterLink n={101} section="retries" />）。</p>
+      <p><code>retry</code> で <code>begin</code> の先頭に戻るとき <code>ensure</code> は動かず、<code>begin</code> 全体を抜けるときに1回だけ動きます（図 {figureNumber(96, 10)}）。</p>
       <ExceptionPathFigure />
-      <p><code>raise</code> は文字列だけを渡すと RuntimeError を、クラスだけを渡すとメッセージがクラス名の例外を、クラスとメッセージを渡すとそのクラスの例外を起こします。例の <code>(式 rescue $!)</code> は、後の節で扱う rescue 修飾子を使って、起きた例外（<code>$!</code> に入る）を値として取り出す書き方で、ここでは結果を表示するためだけに使っています。</p>
-      <p>捕捉した例外を、呼び出し元が扱う別のクラスの例外に置き換えることがあります。retry.rb の最後の例では、ArgumentError を捕捉して TemporaryFailure を起こし直しています。このように <code>rescue</code> の中で別の例外を起こすと、元の例外が新しい例外の <code>cause</code> に自動で入ります。外側では TemporaryFailure を受け取り、<code>cause</code> から元の ArgumentError とそのメッセージを読めました。例外を置き換えても、調査に必要な元の情報は残ります。</p>
-      <p>ファイルやデータベースへの接続のように、使い終わったら閉じる必要があるものを資源と呼びます。<code>File.open</code> にブロックを渡すと、ブロックを抜けるときに Ruby がファイルを閉じます。このように資源を閉じるところまで受け持つメソッドがあれば、それを使います。そうしたメソッドがない資源だけを、処理の成功や失敗にかかわらず <code>ensure</code> で閉じます。</p>
+      <p><code>raise</code> は文字列だけなら RuntimeError、クラスだけならメッセージがクラス名の例外、クラスとメッセージならそのクラスの例外を起こします。<code>(式 rescue $!)</code> は rescue 修飾子で例外を値として取り出しています。</p>
+      <p><code>rescue</code> 内で別の例外を起こすと、元の例外が新しい例外の <code>cause</code> に自動で入ります。TemporaryFailure の <code>cause</code> から元の ArgumentError とメッセージを読め、置き換えても調査情報は残ります。</p>
+      <p>使い終わったら閉じるものを資源と呼びます。<code>File.open</code> はブロックを抜けると閉じるので、そうしたメソッドを使います。ない資源だけを、成功・失敗にかかわらず <code>ensure</code> で閉じます。</p>
     </> },
     { id: 'hierarchy', title: '例外クラスの階層と独自の例外', body: <>
-      <p>例外のクラスは継承でつながっていて、<code>rescue 親クラス</code> と書くと、その子孫のクラスの例外もまとめて捕捉します。クラスを書かない <code>rescue =&gt; e</code> が StandardError だけを捕捉する理由と、すべての例外の親である Exception を捕捉すると何が起きるかを、Ruby 4.0.9 で確かめました<Ref n={6} />。</p>
-      <p>hierarchy.rb の前半は主な例外クラスの ancestors（継承の並び）を表示し、後半は <code>rescue =&gt; e</code> と <code>rescue Exception =&gt; e</code> で <code>exit 1</code> を捕捉できるかを比べます。<code>exit</code> はプログラムを終了するメソッドで、引数に渡した数を終了ステータスにします。終了ステータスは、プログラムが終わるときに OS へ返す数で、0 が正常終了を表します。</p>
+      <p>例外クラスは継承でつながり、<code>rescue 親クラス</code> は子孫もまとめて捕捉します。<code>rescue =&gt; e</code> が StandardError だけを捕捉する理由と、<code>Exception</code> を捕捉したときの動作を Ruby 4.0.9 で確かめました<Ref n={6} />。</p>
+      <p>前半は主な例外の <code>ancestors</code> を表示し、後半は <code>rescue =&gt; e</code> と <code>rescue Exception =&gt; e</code> で <code>exit 1</code> を捕捉できるか比べます。<code>exit</code> の引数は OS へ返す終了ステータスで、0 が正常終了です。</p>
       <Code lang="ruby" title="hierarchy.rb" code={`
 $stdout.sync = true
 require "json"
@@ -980,13 +980,13 @@ rescue Exception が捕捉: SystemExit
 exit 1 を呼んだのにプログラムが続いている
 rescue Exception が捕捉: Interrupt
 `} />
-      <p>アプリのコードで起きる誤り（引数の誤り、キーがない、nil にメソッドを呼んだ、JSON の構文の誤り、タイムアウト）は、どれも StandardError の子孫でした。一方、<code>exit</code> で起きる SystemExit、Ctrl-C で起きる Interrupt、<code>require</code> の失敗で起きる LoadError は StandardError の外にあります（図 {figureNumber(96, 11)}）。<code>rescue =&gt; e</code> がこれらを捕捉しないので、<code>exit 1</code> はプログラムを終了させられます。</p>
+      <p>アプリで起きる誤り（引数の誤り、キーがない、nil への呼び出し、JSON 構文の誤り、タイムアウト）は、どれも StandardError の子孫でした。一方、<code>exit</code> の SystemExit、Ctrl-C の Interrupt、<code>require</code> の失敗の LoadError は StandardError の外にあります（図 {figureNumber(96, 11)}）。<code>rescue =&gt; e</code> はこれらを捕捉しないので、<code>exit 1</code> で終了できます。</p>
       <Figure n={figureNumber(96, 11)} title="例外クラスの階層（抜粋）" caption="hierarchy.rb の ancestors の結果と Exception.subclasses をもとに、主なクラスだけを抜き出した図。Active Record と Action Controller の例外は Rails 8.1.4.1 で確かめた。">
         <HierarchyFigure />
       </Figure>
-      <p><code>rescue Exception =&gt; e</code> と書くと、SystemExit も Interrupt も捕捉しました。<code>exit 1</code> を呼んだのにプログラムが続き、終了ステータスは 0 でした。このように書くと、処理を止めるために OS から送られた合図（シグナル）による例外や、メモリー不足の例外まで捕捉して、処理を続けてしまいます。そのため、アプリのコードでは Exception を捕捉しません。Rails の内部（<ChapterLink n={10} section="exceptions" />で読む <code>rescue Exception =&gt; exception</code>）は、捕捉した例外を記録や応答に使ったうえで、処理できないものを <code>raise</code> で伝え直しています。</p>
+      <p><code>rescue Exception =&gt; e</code> は SystemExit も Interrupt も捕捉し、<code>exit 1</code> の後もプログラムが続いて終了ステータスは 0 でした。シグナルやメモリー不足まで捕捉してしまうため、アプリでは Exception を捕捉しません。Rails の内部は記録や応答に使った後、処理できないものを <code>raise</code> で伝え直します（<ChapterLink n={10} section="exceptions" />）。</p>
       <h3>独自の例外クラスを定義する</h3>
-      <p>アプリの業務の失敗（カードが使えない、在庫が足りない）を表すには、StandardError を継承した独自の例外クラスを定義します。同じ領域の例外に共通の親クラスを作っておくと、呼び出し元は細かい種類を知らなくても、親クラスでまとめて捕捉できます。</p>
+      <p>業務の失敗（カードが使えない、在庫が足りない）は、StandardError を継承した独自クラスにします。共通の親を作ると、呼び出し元は細かい種類を知らなくても親でまとめて捕捉できます。</p>
       <Code lang="ruby" title="custom_error.rb" code={`
 module Payments
   class Error < StandardError; end
@@ -1024,11 +1024,11 @@ Payments::CardDeclined: カードが利用できません（code=insufficient_fu
 Payments::GatewayTimeout: 決済サービスが 5 秒以内に応答しない
 [Payments::CardDeclined, Payments::Error, StandardError, Exception]
 `} />
-      <p>CardDeclined は、決済サービスが返した理由のコードを属性 <code>code</code> に持ちます。<code>initialize</code> の最後の <code>super(message)</code> で親クラスにメッセージを渡すと、<code>e.message</code> で読めます。例外に属性を持たせると、呼び出し元はメッセージの文字列を解析せずに、理由ごとに画面の表示を変えられます。<code>do ... end</code> のブロックの中にも <code>rescue</code> を直接書けます（Ruby 2.5 以降）。</p>
-      <p>rescue の順は細かい型（CardDeclined）を先に、親の型（Payments::Error）を後に書きます。GatewayTimeout は専用の節がないので、親クラスの Payments::Error の節で捕捉されました。新しい種類の失敗を Payments::Error の子として追加すれば、呼び出し元を変えなくても捕捉の範囲に入ります。設計上の意見として、例外クラスはメッセージを変えたいだけの理由では増やさず、呼び出し元が異なる対処をする失敗ごとに分けると、数を抑えられます。</p>
+      <p><code>CardDeclined</code> は理由の <code>code</code> を属性に持ち、<code>initialize</code> の <code>super(message)</code> で <code>e.message</code> に渡します。属性があれば呼び出し元は文字列を解析せずに表示を変えられます。<code>do ... end</code> のブロックにも <code>rescue</code> を直接書けます（Ruby 2.5 以降）。</p>
+      <p>rescue は細かい型（CardDeclined）を先、親（Payments::Error）を後に書きます。GatewayTimeout は専用の節がないので親で捕捉されました。新しい失敗を親の子にすれば、呼び出し元を変えずに捕捉範囲に入ります。例外クラスは、呼び出し元が異なる対処をする失敗ごとに分けると数を抑えられます。</p>
     </> },
     { id: 'rescue-modifier', title: 'rescue 修飾子が隠す誤り', body: <>
-      <p><code>式 rescue 代わりの値</code> の形で、文の後ろに <code>rescue</code> を書けます（rescue 修飾子）。次の <code>page_from</code> のように、ページ番号の文字列を整数にできなければ 1 を使う、といった処理を1行で書けます。ただし、捕捉する例外の型を指定できず、常に StandardError とその子孫をすべて捕捉します<Ref n={3} />。何が一緒に捕捉されるかを確かめます。</p>
+      <p><code>式 rescue 代わりの値</code> は文末に rescue を置く書き方で、ページ番号を整数にできなければ1を使う、など1行で書けます。型を指定できず、StandardError と子孫をすべて捕捉します<Ref n={3} />。</p>
       <Code lang="ruby" title="modifier.rb" code={`
 def page_from(raw)
   Integer(raw) rescue 1
@@ -1069,14 +1069,14 @@ p page_strict("abc")
 0
 1
 `} />
-      <p><code>page_with_typo</code> はメソッド名を <code>Integr</code> と打ち間違えていますが、<code>"3"</code> を渡しても例外にならず、1 を返しました。打ち間違いで起きる NoMethodError も StandardError の子孫なので、rescue 修飾子が捕捉して 1 に置き換えたためです。このメソッドはどんな入力にも 1 を返す誤ったコードのまま、テストで入力が不正な場合だけを確かめていれば見つかりません。<code>settings_from(nil)</code> も JSON の構文の誤りではなく nil を渡した呼び出し側の誤り（TypeError）を <code>{'{}'}</code> に置き換えました。</p>
-      <p><code>value = Integer("abc") rescue 0</code> は、代入の右辺だけでなく <code>value = Integer("abc")</code> 全体に rescue が掛かるように見えますが、結果は <code>value</code> に 0 が入りました。代入文に付けた rescue 修飾子は右辺の式に対して働き、<code>value = (Integer("abc") rescue 0)</code> と同じ意味に解釈されます<Ref n={19} />。</p>
-      <p>捕捉したい例外の型が決まっているなら、<code>page_strict</code> のように <code>rescue ArgumentError, TypeError</code> と型を並べて書きます。打ち間違いのような想定外の誤りは例外のまま伝わり、テストやエラーの記録で見つけられます。rescue 修飾子を使ってよいのは、失敗したときに代わりの値でよいことが確かで、捕捉の範囲が広くても問題にならない短い式（ログに出す補助的な情報の整形など）に限るのが本書の推奨です。</p>
+      <p><code>page_with_typo</code> は <code>Integr</code> の打ち間違いでも、NoMethodError を捕捉して1を返しました。入力が不正な場合だけテストしていると、常に1を返す誤りに気づけません。<code>settings_from(nil)</code> も TypeError を <code>{'{}'}</code> に置き換えました。</p>
+      <p><code>value = Integer("abc") rescue 0</code> は <code>value = (Integer("abc") rescue 0)</code> と同じく右辺に働き、<code>value</code> は 0 になります<Ref n={19} />。</p>
+      <p>型が決まっているなら <code>page_strict</code> のように <code>rescue ArgumentError, TypeError</code> と並べます。打ち間違いは例外のまま伝わり、テストや記録で見つかります。rescue 修飾子は、代わりの値でよいと確かで捕捉範囲が広くても問題ない短い式に限ります。</p>
     </> },
     { id: 'rails-rescue', title: 'Rails の rescue_from と例外ごとのステータスコード', body: <>
-      <p>コントローラーのアクションで例外が起きたとき、その例外をどのステータスコードの応答にするかを決める方法は2つあります。どちらも、アクションごとに <code>begin</code> と <code>rescue</code> を書かずに、例外のクラスごとに1か所で決めておけます。1つは <code>rescue_from</code> で例外ごとの処理（ハンドラ）を登録し、応答を自分で作る方法です。もう1つは、<ChapterLink n={94} section="status" />で見た、例外のクラス名とステータスコードの対応表 <code>config.action_dispatch.rescue_responses</code> に登録し、Rails のエラーページに任せる方法です<Ref n={15} /><Ref n={16} />。例外がコントローラーの外へ伝わり、Rails がエラー応答を作るまでの内部の処理は <ChapterLink n={10} section="exceptions" />でソースを読んで確かめます。</p>
-      <p>railties と actionpack 8.1.4.1 で1ファイルの Rails アプリを作り、<code>Rack::MockRequest</code> で、サーバーを起動せずにアプリへ要求を渡しました。設定は production と同じく、詳しいエラー画面を出さない（<code>consider_all_requests_local = false</code>）ようにしています。</p>
-      <p>app.rb の各アクションはわざと例外を起こします。ArticlesController の <code>show</code> は、指定した ID の行がないときに Active Record が起こす ActiveRecord::RecordNotFound を起こします。<code>create</code> の <code>params.require(:article)</code> は、要求に article のパラメーターがないと ActionController::ParameterMissing を起こします。OrdersController の在庫切れ（OutOfStock）と発送済み（AlreadyShipped）は、この例のために定義した独自の例外です。</p>
+      <p>コントローラーの例外をステータスにする方法は2つあり、どちらも1か所で決められます。<code>rescue_from</code> でハンドラを登録して応答を作る方法と、<ChapterLink n={94} section="status" />で見た <code>config.action_dispatch.rescue_responses</code> の対応表に登録して Rails のエラーページに任せる方法です<Ref n={15} /><Ref n={16} />。内部処理は <ChapterLink n={10} section="exceptions" />で読みます。</p>
+      <p>railties と actionpack 8.1.4.1 で1ファイルのアプリを作り、<code>Rack::MockRequest</code> でサーバーを起動せずに要求を渡しました。production と同じく <code>consider_all_requests_local = false</code> です。</p>
+      <p>各アクションはわざと例外を起こします。<code>show</code> は RecordNotFound、<code>create</code> の <code>params.require(:article)</code> は ParameterMissing を起こします。OrdersController の OutOfStock と AlreadyShipped は独自の例外です。</p>
       <Code lang="ruby" title="app.rb（抜粋。アプリの初期化と要求の送信は省略）" code={`
 module Orders
   class OutOfStock < StandardError; end
@@ -1144,9 +1144,9 @@ GET    /reversed/1    500 {"error":"internal"}
         <tr><td><code>GET /boom</code></td><td>RuntimeError</td><td>どちらにも登録がない</td><td>500</td></tr>
         <tr><td><code>GET /reversed/1</code></td><td>ActiveRecord::RecordNotFound</td><td>後に書いた <code>rescue_from StandardError</code></td><td>500</td></tr>
       </tbody></table></div></Figure>
-      <p><code>rescue_from</code> は、登録した例外が起きたときに <code>with:</code> のメソッドかブロックを呼び、そこで <code>render</code> した内容が応答になります。ApplicationController に書いた登録は、それを継承したすべてのコントローラーで有効です。<code>POST /articles</code> の ParameterMissing と <code>PATCH /orders/1</code> の AlreadyShipped は rescue_from に登録していませんが、rescue_responses に対応があるので、それぞれ 400 と 409 になりました。409 Conflict は、要求の形式は正しいものの、注文や在庫などの現在の状態と食い違うために処理できないことを表すステータスコードです。</p>
-      <p>rescue_responses には、Rails があらかじめ ParameterMissing を 400、RecordNotFound を 404、RecordInvalid を 422、StaleObjectError を 409 として登録しています<Ref n={17} /><Ref n={18} />。RecordInvalid は、モデルに書いた入力の規則（検証）を満たさない記事を <code>save!</code> で保存しようとしたときに起きる例外です。StaleObjectError は、楽観的ロック（<ChapterLink n={15} section="optimistic" />）を使ったモデルで、同じ行を別の処理が先に更新していたときに起きます。どちらにも登録がない RuntimeError は 500 です。</p>
-      <p>最後の行は RecordNotFound を起こしたのに 500 になりました。ReversedController は RecordNotFound の後に <code>rescue_from StandardError</code> を書いています。<code>rescue_from</code> は登録を配列の末尾に追加し、例外が起きたときは後から登録したものから順に照合します<Ref n={14} />。RecordNotFound も StandardError の子孫なので、後に書いた StandardError のハンドラが先に一致しました。<code>begin</code> と <code>rescue</code> では上の節から照合するのと逆なので、rescue_from は広い型を先に、細かい型を後に書きます。</p>
+      <p><code>rescue_from</code> は登録した例外で <code>with:</code> のメソッドかブロックを呼び、<code>render</code> した内容が応答になります。ApplicationController の登録は全コントローラーで有効です。ParameterMissing と AlreadyShipped は rescue_responses の対応で 400 と 409 になりました。409 Conflict は形式は正しいが現在の状態と食い違うことを表します。</p>
+      <p>rescue_responses には ParameterMissing 400、RecordNotFound 404、RecordInvalid 422、StaleObjectError 409 が登録済みです<Ref n={17} /><Ref n={18} />。RecordInvalid は <code>save!</code> の検証失敗、StaleObjectError は楽観的ロックの衝突（<ChapterLink n={15} section="optimistic" />）です。未登録の RuntimeError は 500 です。</p>
+      <p>最後の行は RecordNotFound なのに 500 になりました。ReversedController は RecordNotFound の後に <code>rescue_from StandardError</code> を書いています。<code>rescue_from</code> は登録を末尾に追加し、後から登録したものから照合するため<Ref n={14} />、StandardError が先に一致しました。<code>begin</code>/<code>rescue</code> とは逆に、広い型を先、細かい型を後に書きます。</p>
       <Code lang="ruby" title="activesupport/lib/active_support/rescuable.rb（124〜133行目）" href={`${GH}/activesupport/lib/active_support/rescuable.rb#L124-L133`} code={`
         def find_rescue_handler(exception)
           if exception
@@ -1159,17 +1159,17 @@ GET    /reversed/1    500 {"error":"internal"}
               end
             end
 `} />
-      <p>上の引用の <code>rescue_handlers.reverse_each.detect</code> は、登録の配列を後ろから順にたどり、<code>klass === exception</code>（例外がそのクラスか子孫か）が真になった最初のハンドラを選びます。一致するハンドラがないときは、例外の <code>cause</code> についても同じ照合をします（同じファイルの90〜103行目）。</p>
-      <p>Rails ガイドは、<code>rescue_from</code> に Exception や StandardError を指定すると Rails が例外を正しく処理できなくなるため、強い理由がなければ勧めないとしています<Ref n={15} />。実際に ReversedController では、404 になるはずの RecordNotFound が 500 に変わりました。想定外の例外は rescue_from で応答に変えず、Rails のエラーページとエラーの記録に任せます。</p>
+      <p><code>rescue_handlers.reverse_each.detect</code> は配列を後ろからたどり、<code>klass === exception</code> が最初に真のハンドラを選びます。一致しなければ <code>cause</code> も同じように照合します（90〜103行目）。</p>
+      <p>Rails ガイドは <code>rescue_from</code> に Exception や StandardError を指定すると Rails が例外を処理できなくなるため勧めていません<Ref n={15} />。実際に 404 が 500 に変わりました。想定外の例外はエラーページと記録に任せます。</p>
       <h3>どちらの方法を選ぶか</h3>
-      <p>ステータスコードだけを決めればよく、本文は Rails のエラーページ（public/404.html など）でよい例外は、rescue_responses に登録します。応答の本文に理由のコードを入れたい API や、画面に戻してメッセージを表示したい場合は rescue_from で応答を作ります。どちらの場合も、ステータスコードは例外が何を意味するかで決めます。入力の誤りは 400 か 422、見つからないものは 404、現在の状態と競合する操作（在庫切れ、発送済み、楽観的ロックの衝突）は 409、権限がないなら 403 が目安です。予期しない誤りは 500 のままにして、ログとエラーの記録で調べられるようにします（<ChapterLink n={28} section="backtrace" />）。</p>
+      <p>ステータスだけなら rescue_responses、本文に理由を入れたいなら rescue_from です。入力の誤りは 400/422、見つからないは 404、状態との競合は 409、権限なしは 403、予期しない誤りは 500 にしてログで調べます（<ChapterLink n={28} section="backtrace" />）。本文が Rails のエラーページ（<code>public/404.html</code> など）でよいなら rescue_responses です。</p>
     </> },
     { id: 'boundaries', title: 'どこで失敗を結果に変換するか', body: <>
-      <p>同じ JSON::ParserError でも、どこから届いたデータかによって扱いが変わります。利用者が送った JSON が壊れていれば、利用者に送り直してもらえるので、その入力を使えないことを 400 などの応答で伝えます。一方、外部サービスから受け取った JSON が壊れていた場合、原因は利用者の入力とは限らないので、利用者に入力を直すよう求めても解決しないことがあります。利用者へ返す説明も、記録するログも変わります。そこで、JSON を解釈するメソッドは失敗の種類を判別するところまでを受け持ち、どのステータスコードを返すかは、データがどこから届いたかを知っているコントローラーが決める、という分担にできます。</p>
-      <p>記事の保存でも、戻り値と例外のどちらで失敗を知らせるかを選べます。Active Record の <code>save</code> は、検証を通らなければ <code>false</code> を返し、<code>save!</code> は同じ失敗を ActiveRecord::RecordInvalid の例外で知らせます。利用者に入力を直してもらうフォームなら、<code>save</code> の戻り値で分岐して、画面に検証エラーを表示できます。複数の保存をまとめ、1つでも失敗したら全部を取り消す処理では、<code>save!</code> の例外をトランザクションの外へ伝える書き方が使えます（<ChapterLink n={15} section="transaction" />）。このとき <code>rescue =&gt; e</code> のように広く捕捉すると、データベースへの接続が途切れた失敗まで入力の誤りとして表示してしまい、原因を調べられません。捕捉する例外の型と、<code>begin</code> で囲む範囲を確かめます。</p>
-      <p>例外が起きたときの分岐（<code>rescue</code>）と、ファイルや接続を閉じる処理（<code>ensure</code> やブロック付きの <code>File.open</code>）は分けて書きます。閉じる処理を特定の <code>rescue</code> の中にだけ書くと、例外が起きなかったときや別の型の例外が起きたときには閉じられず、失敗が繰り返されるたびに、開いたままのファイルや接続が増えていきます。外部通信の失敗から復旧する条件は <ChapterLink n={101} section="failures">外部 API の失敗の分類</ChapterLink>で扱います。</p>
-      <p>例外が発生した後に処理をやり直す場合は、どこまで変更が済んでいたかも確認します。データベースの更新がトランザクションで取り消されても、すでに送信したメールまで取り消せるとは限りません。メールの送信を含む処理を同じコードでやり直すと、同じメールが2通届くことがあります。やり直すなら、同じ通知を送ってよいかを判断する仕組みが必要です。例外の型が一時的な失敗を表す場合でも、その操作を再試行してよいかは、その操作に副作用があるかどうかで決まります。</p>
-      <p>呼び出し元が対処できない失敗を既定値に置き換えると、処理全体が成功したように見えます。配送状況がなくても注文の画面を表示できるなら、配送状況の取得で起きた例外を捕捉して、配送状況だけを取得できなかったことを画面に表示できます。一方、注文を保存できなかった場合は、例外を捕捉して利用者に成功を表示することはできません。どちらも例外になり得ますが、失敗した後も利用者に提供できる機能の範囲が異なります。</p>
+      <p>同じ JSON::ParserError でも、利用者の入力なら 400 で送り直しを求め、外部サービスの応答なら原因が入力とは限らず説明もログも変わります。JSON を解釈するメソッドは失敗の種類までを返し、ステータスはデータの出所を知るコントローラーが決める分担にできます。</p>
+      <p>保存は <code>save</code> の false と <code>save!</code> の RecordInvalid を使い分けます。フォームは <code>save</code> で検証エラーを表示し、複数保存を全部取り消す処理は <code>save!</code> の例外をトランザクション外へ伝えます（<ChapterLink n={15} section="transaction" />）。<code>rescue =&gt; e</code> で広く捕捉すると接続断まで入力の誤りとして表示するため、型と範囲を確かめます。</p>
+      <p><code>rescue</code> と、ファイルや接続を閉じる <code>ensure</code>（またはブロック付きの <code>File.open</code>）は分けます。閉じる処理を特定の <code>rescue</code> にだけ書くと、成功時や別の例外で閉じられず、資源が増えます。外部通信の復旧条件は <ChapterLink n={101} section="failures">外部 API の失敗の分類</ChapterLink>で扱います。</p>
+      <p>やり直す前に、どこまで変更が済んだかを確認します。DB の更新が取り消されても送信済みメールは戻らず、同じメールが2通届くことがあります。再試行してよいかは副作用の有無で決まります。</p>
+      <p>呼び出し元が対処できない失敗を既定値にすると、全体が成功したように見えます。配送状況だけ取得できなくても画面を出せるなら例外を捕捉して部分的な失敗を表示できますが、注文を保存できなければ成功にはできません。失敗後も提供できる機能の範囲で決めます。</p>
     </> },
     { id: 'tradeoffs', title: '判断基準とトレードオフ', body: <>
       <p>この章の内容から、選択肢と判断の目安をまとめます。「判断の目安」は本書の推奨で、実行結果で確かめた事実は各節を参照してください。</p>
@@ -1183,9 +1183,9 @@ GET    /reversed/1    500 {"error":"internal"}
         <tr><td>業務の失敗を表す</td><td>独自の例外、戻り値（<code>false</code> や結果のオブジェクト）</td><td>呼び出し元がその場で分岐するなら戻り値、何段も上の呼び出し元で扱うなら例外</td></tr>
         <tr><td>例外を HTTP の応答にする</td><td><code>rescue_from</code>、<code>rescue_responses</code></td><td>本文を作るなら <code>rescue_from</code>、ステータスだけなら <code>rescue_responses</code>。StandardError は登録しない</td></tr>
       </tbody></table></div></Figure>
-      <p>Enumerable のメソッドは配列でも Relation でも同じ名前で書けます。そのため、Ruby の配列で書いた処理をそのまま Relation に当てはめると、全行を読み込む SQL になっていることに気づきにくくなります。開発中は SQL のログを見て、WHERE や COUNT が付いているかを確かめます。例外も同じで、<code>rescue</code> の範囲を広げるほど画面はエラーを出さなくなりますが、誤りの原因はログから消えます。どちらも、Ruby の書き方の短さよりも、データベースとログに何が残るかを基準に選びます。</p>
+      <p>Enumerable は配列でも Relation でも同じ名前で書けるため、Relation に当てはめると全行を読む SQL になっていても気づきにくくなります。開発中は SQL ログで WHERE や COUNT を確かめます。rescue も範囲を広げるほど画面は静かになりますが原因はログから消えます。短さより、DB とログに何が残るかで選びます。</p>
       <Callout kind="note" title="例外とエラーの記録">
-        <p>捕捉して応答に変えた例外は、Rails のエラーページまで届かないので、そのままでは記録されないことがあります。復旧したが調査したい失敗は、<code>Rails.error.report</code> などでエラーの記録に送ります。ログの読み方とバックトレースは <ChapterLink n={28} section="backtrace" />で扱います。</p>
+        <p>捕捉して応答に変えた例外はエラーページに届かず、記録されないことがあります。復旧したが調査したい失敗は <code>Rails.error.report</code> などで送ります。ログとバックトレースは <ChapterLink n={28} section="backtrace" />で扱います。</p>
       </Callout>
       <h3>関連する章</h3>
       <ul>
@@ -1193,8 +1193,8 @@ GET    /reversed/1    500 {"error":"internal"}
         <li>ブロック、yield、Proc と lambda：<ChapterLink n={4} section="block-yield" />、<ChapterLink n={4} section="proc-lambda" /></li>
         <li>Relation が SQL を実行する時点：<ChapterLink n={12} section="lazy" /></li>
         <li>関連先の読み込みと N+1：<ChapterLink n={13} section="n-plus-one" /></li>
-        <li>必要な列と行だけを読む方法、find_each のバッチ：<ChapterLink n={100} section="projection" />、<ChapterLink n={100} section="batches" /></li>
-        <li>例外がエラー応答になるまでの内部の処理：<ChapterLink n={10} section="exceptions" /></li>
+        <li>列と行の絞り込み、find_each のバッチ：<ChapterLink n={100} section="projection" />、<ChapterLink n={100} section="batches" /></li>
+        <li>例外がエラー応答になるまで：<ChapterLink n={10} section="exceptions" /></li>
         <li>外部 API の失敗の分類と再試行：<ChapterLink n={101} section="failures" />、<ChapterLink n={101} section="retries" /></li>
       </ul>
     </> },
