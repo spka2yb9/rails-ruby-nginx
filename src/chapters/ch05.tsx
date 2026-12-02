@@ -467,7 +467,7 @@ Article.recent.class   # => Article::ActiveRecord_Relation
           />
           <p>
             title は articles テーブルの title 列の値を返します。comments はこの記事に付いたコメントの一覧を返し、draft? は status 列が draft（下書き）かどうかを返します。recent は published_at
-            の新しい順に並べる条件を持ったオブジェクトを返します。どれも、このファイルに定義を書いていないメソッドです。定義元を owner と source_location で調べました（
+            の新しい順に並べる条件を持ったオブジェクトを返します。定義元を owner と source_location で調べました（
             <ChapterLink n={1} section="find-source" />
             ）。
           </p>
@@ -619,7 +619,7 @@ true
           </p>
           <p>
             このように、プログラムの実行中にメソッドを作ったり、名前を指定してメソッドを呼んだりする書き方を<Term en="metaprogramming">メタプログラミング</Term>
-            と呼びます。attr_accessor や has_many を使う側は、メソッドを作るコードを書かずに、作ってほしいメソッドの名前と設定だけを書きます。Rails のモデルやコントローラーに並ぶ1行ずつの宣言の多くは、このようにメソッドや設定を作るメソッドの呼び出しです。次の節ではこの書き方を見ます。
+            と呼びます。attr_accessor や has_many を使う側は、メソッドを作るコードを書かずに、作ってほしいメソッドの名前と設定だけを書きます。Rails のモデルやコントローラーに並ぶ1行ずつの宣言の多くは、このようにメソッドや設定を作るメソッドの呼び出しです。
           </p>
         </>
       ),
@@ -725,8 +725,7 @@ end
             <DslRegisterFigure />
           </Figure>
           <p>
-            <code>before_action :set_article</code> のように処理をシンボル（名前）で登録した場合、Rails は後でその名前のメソッドを呼びます。名前を値として受け取ってメソッドを呼ぶ方法が、次の節の send
-            です。この章では send や define_method などのメタプログラミングのメソッドを確かめてから、Rails の DSL がそれらでどう作られているかを読みます。
+            <code>before_action :set_article</code> のように処理をシンボル（名前）で登録した場合、Rails は後でその名前のメソッドを呼びます。この章では send や define_method などのメタプログラミングのメソッドを確かめてから、Rails の DSL がそれらでどう作られているかを読みます。
           </p>
         </>
       ),

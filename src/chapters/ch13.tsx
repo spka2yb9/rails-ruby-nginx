@@ -613,10 +613,7 @@ Article.joins(:comments).where(id: [5, 6, 7]).pluck("articles.id", "comments.id"
             が名前の規約から決めています。<code>has_many :comments</code> の場合は、宣言したモデルの名前 Article に _id を付けた article_id です。記事5はコメントの数だけ3回現れ、コメントの無い記事7は結果に出ません。相手の無い行も残す LEFT OUTER JOIN は <code>left_outer_joins(:comments)</code>{' '}
             で作り、ON の条件は同じです。
           </p>
-          <p>
-            結果の行が相手の数だけ増えることは、この章の後半でもう一度問題になります。「eager_load：JOIN の1回で読む」の節では Rails が結果の行から記事を組み立てるときに、「joins との違い」の節では記事の件数を数えるときに関わります。
-          </p>
-          <p>次の節では著者と記事を例に、関連の宣言の書き方と、関連を通して読む・作る・削除するメソッドを見ていきます。</p>
+
         </>
       ),
     },
@@ -967,8 +964,8 @@ a.comments.to_sql  # => "SELECT \`comments\`.* FROM \`comments\` WHERE \`comment
 `}
           />
           <p>
-            find_target は、読み込みを禁止する設定の確認、相手を読む SQL の準備、SQL の実行と読み込んだレコードへの設定、の順に進みます
-            <Ref n={1} />。上から順に読むと次のとおりです。
+            上から順に読むと次のとおりです
+            <Ref n={1} />。
           </p>
           <ul>
             <li>
@@ -1327,7 +1324,6 @@ Article.where(status: :published).limit(5).each { |x| x.author&.name }   # SQL 6
           <p>
             ビューのコードは同じです。記事を読み込むときに著者も取得済みになるので、各行の author を参照するための追加 SQL が不要になります。
             この単純な belongs_to の例では、記事が1件以上あり著者も存在するとき、記事の取得と著者の取得の計2回です。
-            preload の内部処理と、includes・eager_load との違いは次の各節で説明します。
           </p>
           <Callout kind="note">
             <p>
@@ -1584,7 +1580,7 @@ Article.joins(:author).where(authors: { name: "著者3" }).limit(2).each { |x| x
       title: 'N+1 の見つけ方と先読みしても残る問い合わせ',
       body: (
         <>
-          <p>N+1 の候補を自動で見つけて知らせる gem に Bullet があります。Bullet の設定とテストでの利用は、<ChapterLink n={28} section="bullet" />で説明します。この節では、SQL ログを読んで N+1 を見つける手順と、先読みしても残る問い合わせを扱います。</p>
+          <p>N+1 の候補を自動で見つけて知らせる gem に Bullet があります。Bullet の設定とテストでの利用は、<ChapterLink n={28} section="bullet" />で説明します。</p>
           <h3>修正前後で同じ画面の SQL を比べる</h3>
           <p>
             SQL ログで、同じ形の SELECT が id などの値だけを変えて繰り返されていないか調べます。

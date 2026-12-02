@@ -572,7 +572,7 @@ ActionController::Base.ancestors.select { |m| m.instance_of?(Class) }
           </p>
           <p>
             継承では親クラスを1つしか指定できません。そこで Rails は、Cookie の読み書き、HTML と JSON の切り替え、リダイレクトのような機能を別々のモジュールとして作り、それらを ActionController::Base
-            に組み込んでいます。次の節では、モジュールの作り方と組み込み方を確かめます。
+            に組み込んでいます。
           </p>
           <Figure n="5-1" title="継承とメソッドを探す順番" caption="左は inherit.rb の PostsController、右はデモのアプリで superclass をたどった結果（Rails 8.1.4.1）。">
             <InheritFigure />
@@ -759,7 +759,7 @@ Article.new.respond_to?(:has_many) # => false
             がモデルの表示に付け足す部分で、ここでは中身を <code>(...)</code> と省略しています。クラスメソッドが特異クラスに定義される仕組みは、「特異メソッドと特異クラス」と「クラスメソッドの実体」の節で説明します。
           </p>
           <p>
-            この章ではここまでの3つの節で見た継承、モジュールの include、クラスメソッドを詳しく扱います。モジュールが ancestors のどこに入るか、super が次にどこを探すか、クラスメソッドがどこに定義されるかを順に確かめます。最初に、モジュールの2つの用途を整理します。
+            最初に、モジュールの2つの用途を整理します。
           </p>
         </>
       ),

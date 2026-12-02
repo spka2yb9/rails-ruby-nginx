@@ -693,7 +693,7 @@ User.where("age >= :min", min: 20).to_sql
             where に渡した文字列は括弧で囲まれて WHERE に入ります。文字列の中の <code>?</code> を<Term en="placeholder">プレースホルダー</Term>
             と呼びます。Active Record は2つ目の引数の値をクォートして、<code>?</code> の位置に入れます。クォートは値を SQL の値として安全な形に変換することです。たとえば文字列なら <code>'</code>{' '}
             で囲み、中にある <code>'</code> の前には <code>\</code> を付けます。<code>:min</code> のように名前も付けられます。order には「列の名前: :desc」の形で並べ方を渡します
-            <Ref n={22} />。結果は実行欄と同じ6人で、順も同じです。値を文字列に直接書かずにプレースホルダーを使う理由は、この節の「値を条件の文字列に埋め込まない」で確かめます。
+            <Ref n={22} />。結果は実行欄と同じ6人で、順も同じです。
           </p>
           <p>
             SQL の中で、値の 20 が <code>'20'</code> と文字列になっています。MySQL のアダプター（Active Record のうち、MySQL に合わせた SQL

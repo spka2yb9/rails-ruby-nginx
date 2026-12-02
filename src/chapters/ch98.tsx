@@ -313,7 +313,7 @@ const chapter: Chapter = {
   prerequisites: [95, 97],
   sections: [
     { id: 'execution-units', title: 'プロセス、スレッド、Fiber の単位', body: <>
-      <p>Rails のサーバーには、多くの利用者からの要求が同時に届きます。1件ずつ順に処理すると、ある要求がデータベースの応答を待っている間、次の要求は何も進まずに待たされます。そこでサーバーは、複数の要求を切り替えながら処理します。この章では、その切り替えに Ruby が使う仕組みを確かめます。</p>
+      <p>Rails のサーバーには、多くの利用者からの要求が同時に届きます。1件ずつ順に処理すると、ある要求がデータベースの応答を待っている間、次の要求は何も進まずに待たされます。そこでサーバーは、複数の要求を切り替えながら処理します。</p>
       <p>処理を実行するのは CPU です。CPU コアは CPU の中で独立して計算を進められる部分で、4コアの CPU は同じ時点で4つの計算を進められます。複数の処理を切り替えながら同じ期間に進めることを<Term en="concurrency">並行</Term>と呼びます。たとえば要求 A がデータベースの応答を待っている間に、1つのコアで要求 B の計算を進めると、2件は並行に進んでいます。一方、複数のコアがそれぞれ別の処理を同じ時点で実行することを<Term en="parallelism">並列</Term>と呼びます（次の図）。どの処理がどこで待つかが分かれば、その間に別の処理を進められるかを判断できます。</p>
       <Figure title="並行と並列" caption="模式図。区間の長さは説明のための値です。上の段では、要求 B は A が DB の応答を待ち始めるまでコアの順番を待ちます。">
         <ConcurrencyFigure />
@@ -399,7 +399,7 @@ pop  4`} />
         <SizedQueueFigure />
       </Figure>
       <h3>ConditionVariable で条件を待つ</h3>
-      <p>「設定を読み込み終えるまで待つ」のように、ある条件が成り立つまでスレッドを待たせたい場合は、<code>ConditionVariable</code> を <code>Mutex</code> と組み合わせます。<Term>Mutex</Term> は同時に1本のスレッドだけが実行できる区間を作る道具です。<code>mutex.synchronize</code> のブロックには1本のスレッドしか入れず、ほかのスレッドは先に入ったスレッドがブロックを抜けるまで待ちます。Mutex がなぜ必要かは次の節で確かめます。</p>
+      <p>「設定を読み込み終えるまで待つ」のように、ある条件が成り立つまでスレッドを待たせたい場合は、<code>ConditionVariable</code> を <code>Mutex</code> と組み合わせます。<Term>Mutex</Term> は同時に1本のスレッドだけが実行できる区間を作る道具です。<code>mutex.synchronize</code> のブロックには1本のスレッドしか入れず、ほかのスレッドは先に入ったスレッドがブロックを抜けるまで待ちます。</p>
       <p>次のコードでは、2本のスレッドが <code>config</code> に値が入るのを待ち、メインスレッドが値を入れてから <code>broadcast</code> で2本を起こします。<code>wait(mutex)</code> は Mutex を手放して眠り、起こされると Mutex を取り直してから戻ります。待つ間に Mutex を手放すのは、手放さないとメインスレッドが <code>synchronize</code> のブロックに入れず、<code>config</code> に値を入れられないからです。<Ref n={9} /></p>
       <Code lang="ruby" title="condvar.rb" code={`mutex = Mutex.new
 ready = ConditionVariable.new
@@ -577,7 +577,7 @@ B は圧縮（zlib）          A が進めた時間  995ms / 1000ms（止めら�
       <p>Puma のスレッドで DB の待ちと Ruby の計算を比べる実測は、後の<ChapterLink n={23} section="gvl" />で行います。この節の後の操作できる図では、2本のスレッドが GVL を受け渡す順序を段階ごとに確かめられます。</p>
     </> },
     { id: 'fiber', title: 'Fiber が中断した場所から再開する', body: <>
-      <p>普通のメソッドは一度呼ぶと最後まで実行してから戻りますが、Fiber を使うと1つの処理を途中で止めて、何回かに分けて進められます。この性質は、次の節の Enumerator と、その次の節の Fiber スケジューラーで使われています。</p>
+      <p>普通のメソッドは一度呼ぶと最後まで実行してから戻りますが、Fiber を使うと1つの処理を途中で止めて、何回かに分けて進められます。</p>
       <p>次のコードは同じスレッドで実行します。1回目の <code>fiber.resume</code> は Fiber を開始し、<code>Fiber.yield(id)</code> まで進めます。このとき <code>Fiber.yield</code> に渡した 42 が、1回目の <code>resume</code> の戻り値として呼び出し元に返ります。2回目の <code>resume("Ruby")</code> は中断した場所から処理を続け、渡した <code>"Ruby"</code> が <code>Fiber.yield</code> の戻り値になって <code>title</code> に入ります。<Ref n={2} /></p>
       <Code lang="ruby" code={`fiber = Fiber.new do
   id = 42

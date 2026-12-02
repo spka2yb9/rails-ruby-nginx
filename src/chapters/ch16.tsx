@@ -1339,7 +1339,6 @@ container=#<Class:0x00007f6249cf7120> superclass=ActionView::Base
           <p>
             一覧では記事の見出しだけ、詳細画面では見出しと本文の抜粋を表示するとします。同じパーシャルに「どの記事か」と「短い表示にするか」を渡せば、両方の画面で使えます。
             パーシャルが受け取る名前と既定値を先頭の <code>locals:</code> コメントに書く仕組みを strict locals と呼びます。<Ref n={20} />
-            宣言しておくと、パーシャルを開いただけで呼び出し側が何を渡せばよいかが分かり、渡し忘れや名前の書き間違いは描画するときのエラーで見つかります。
           </p>
           <Code
             lang="erb"
@@ -1729,7 +1728,7 @@ flash[:notice] => "記事を作成しました"
           />
           <p>
             普通の String の <code>html_safe?</code> は false です。<code>html_safe</code> を呼ぶと、String を継承した <Term en="SafeBuffer">ActiveSupport::SafeBuffer</Term>{' '}
-            が返り、こちらの <code>html_safe?</code> は true です。SafeBuffer に普通の文字列を足すと、追加する文字列がエスケープされます。実際に確かめました。次の出力は、左に試した操作を、右に結果を並べたものです。
+            が返り、こちらの <code>html_safe?</code> は true です。SafeBuffer に普通の文字列を足すと、追加する文字列がエスケープされます。実際に確かめました。
           </p>
           <Code
             lang="text"
@@ -1802,7 +1801,7 @@ GET /assets/application-8b441ae0.css => 200 {"content-type" => "text/css; charse
 `}
           />
           <p>
-            開発環境では、Propshaft::Server が <code>/assets</code> へのリクエストを受け、読み込みパスからファイルを探して返します。Propshaft::Server はミドルウェアの1つです。ミドルウェアは、要求がコントローラーに届く前に順に通る部品で、自分で応答を返すことも、次の部品に渡すこともできます（<ChapterLink n={6} section="middleware" />）。
+            開発環境では、Propshaft::Server が <code>/assets</code> へのリクエストを受け、読み込みパスからファイルを探して返します。Propshaft::Server はミドルウェアの1つです。ミドルウェアは、自分で応答を返すことも、次の部品に渡すこともできます（<ChapterLink n={6} section="middleware" />）。
             応答の cache-control ヘッダーの <code>max-age=31536000</code> は、ブラウザーにこのファイルを1年間（31536000 秒）保存して使ってよいと伝える指定です。内容が変わればダイジェストも変わるので、1年間キャッシュさせても、新しい内容は別の URL になります。古いダイジェストの URL や、ダイジェストの無い URL は 404 になりました。
           </p>
           <p>

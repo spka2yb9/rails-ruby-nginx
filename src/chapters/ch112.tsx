@@ -425,7 +425,7 @@ const chapter: Chapter = {
             </tbody>
           </table></div>
           <p>測る値は改善したいことに合わせます。Rails の応答を速くしたいなら経過時間を測ります。経過時間の中身を分けるには、CPU 時間（スレッドが実際に CPU を使っていた時間）と、残りの待ち時間を別に取ります（<ChapterLink n={111} section="constraints" />）。</p>
-          <p>メモリーの使用量や GC の負担を減らしたいなら、割り当て数を数えます。割り当て数は処理の間に Ruby が新しく作ったオブジェクトの数です。Ruby はオブジェクトを1つ作るたびにメモリーを確保します。作る数が多いほどメモリーを使い、GC（使われなくなったオブジェクトのメモリーを Ruby が回収する処理）の仕事も増えます。割り当て数は同じコードと入力なら実行ごとにほぼ変わりません。そのため、時間より小さな差を確かめやすい値です（次の節で確かめます）。</p>
+          <p>メモリーの使用量や GC の負担を減らしたいなら、割り当て数を数えます。割り当て数は処理の間に Ruby が新しく作ったオブジェクトの数です。Ruby はオブジェクトを1つ作るたびにメモリーを確保します。作る数が多いほどメモリーを使い、GC（使われなくなったオブジェクトのメモリーを Ruby が回収する処理）の仕事も増えます。</p>
           <p>実行環境のうち、Rails では RAILS_ENV の違いが大きく影響します。development ではコードを再読み込みするために、ファイルが書き換えられていないかの確認が入ります。また、Rails 8.1 の <code>load_defaults 8.1</code> は、development と test では YJIT を有効にしません。<Ref n={13} /> YJIT は Ruby のコードを実行中に機械語に変換して速くする仕組みで、この章の「ウォームアップ・GC・キャッシュの影響」の節で扱います。本番の性能を見積もるには、production と同じ設定で測ります。</p>
           <p>回数は結果の揺れを確かめられる数にします。この章の実験はほかの作業も動いている4コアのホストで、CPU を1つに制限した Docker のコンテナ（ruby:4.0、Ruby 4.0.9）を使いました。同じスクリプトでも経過時間は実行ごとに2倍以上変わることがあり、1回の値では判断できません。繰り返した値の中央値と、最小・最大を一緒に記録します。</p>
         </>
@@ -743,7 +743,7 @@ StackProf::Report.new(profile).print_text(false, 8)`} />
           <p><code>interval: 500</code> は CPU 時間 500 マイクロ秒ごとにスタックを採取する指定で、244 個のサンプルが集まりました。SAMPLES はそのメソッドがスタックの一番上にいた（そのメソッド自身が CPU を使っていた）回数、TOTAL はスタックのどこかにいた（そこから呼んだ処理も含む）回数です。<code>String#gsub</code> は SAMPLES と TOTAL がどちらも 169 で、全体の 69.3% です。<code>Object#serialize</code> は TOTAL が 202 でも SAMPLES は 6 で、時間の大部分は呼び出した先で使っています。GC の 28 サンプル（11.48%）は GC の処理中に採取したサンプルです。表の (marking) と (sweeping) は GC の2つの段階を表し、合わせると 28 になります。</p>
           <p>この結果から、改修の候補は <code>strip_tags</code> の <code>gsub</code> だと分かります。<code>format_time</code>（<code>Time#strftime</code> の 22 サンプル）を速くしても、全体の約9% にしか効きません（<ChapterLink n={111} section="amdahl" />）。</p>
           <h3>フレームグラフの読み方</h3>
-          <p>上の表はメソッドごとの合計なので、どのメソッドがどこから呼ばれたかは分かりません。呼び出しの関係も一緒に見るには、<Term en="flame graph">フレームグラフ</Term>を使います。フレームグラフは記録したスタックを積み重ねた形で描き、同じ呼び出しの経路を横にまとめた図です。<code>raw: true</code> を付けて採取すると、サンプルごとのスタックが残るので、フレームグラフを描けます。stackprof では <code>stackprof --d3-flamegraph stackprof-cpu.dump &gt; flamegraph.html</code> でブラウザーで見られる HTML を作れます。<Ref n={2} /> 次の図は同じ 244 サンプルを集計して描いたものです。</p>
+          <p>上の表はメソッドごとの合計なので、どのメソッドがどこから呼ばれたかは分かりません。呼び出しの関係も一緒に見るには、<Term en="flame graph">フレームグラフ</Term>を使います。<code>raw: true</code> を付けて採取すると、サンプルごとのスタックが残るので、フレームグラフを描けます。stackprof では <code>stackprof --d3-flamegraph stackprof-cpu.dump &gt; flamegraph.html</code> でブラウザーで見られる HTML を作れます。<Ref n={2} /> 次の図は同じ 244 サンプルを集計して描いたものです。</p>
           <Figure n={figure(4)} title="stackprof の CPU プロファイルのフレームグラフ" caption="上の実行の raw のデータを print_stackcollapse で集計して描いた図です。最下段の5つのフレーム（<main>、StackProf.run、ブロック、Integer#times、ブロック）は1つにまとめています。">
             <FlameGraphFigure />
           </Figure>
@@ -906,7 +906,7 @@ export.demo        経過  52.50 ms  CPU  2.45 ms  待ち 50.06 ms  割り当て
       body: (
         <>
           <p>ここまでの道具はスクリプトやコンソールで特定の処理を調べるものでした。画面を開いたときの内訳をその場で見るには rack-mini-profiler を使います。rack-mini-profiler は、Rails が要求を処理する前後に処理を挟む部品（Rack のミドルウェア）として組み込まれます。要求ごとに処理時間と SQL を記録し、HTML のページの隅に内訳を表示します。<code>?pp=flamegraph</code> を URL に付けると stackprof を使ってフレームグラフを、<code>?pp=profile-memory</code> を付けると memory_profiler を使って割り当てを表示します。<Ref n={12} /> 導入の手順と、Bullet などの調査用の gem との使い分けは <ChapterLink n={28} section="profiling" /> で扱っています。</p>
-          <p>本番環境では開発環境と違って、データの量、同時に届く要求、キャッシュの状態が実際の値になります。本番で遅い要求を調べるには、APM（Application Performance Monitoring）のサービスを使うのが一般的です。APM は本番で動いているアプリの要求ごとの時間を記録し続け、集計して画面に表示するサービスです。New Relic、Datadog、Skylight などがあります。</p>
+          <p>本番環境では開発環境と違って、データの量、同時に届く要求、キャッシュの状態が実際の値になります。本番で遅い要求を調べるには、APM（Application Performance Monitoring）のサービスを使うのが一般的です。New Relic、Datadog、Skylight などがあります。</p>
           <p>APM を使うには、サービスが提供する gem（エージェント）をアプリに入れます。Ruby のエージェントは、Rails が発行する計測イベントを購読して、要求ごとの区間の時間を集めます（<ChapterLink n={22} section="notifications" />）。サービスの画面にはアクションごとの件数・失敗・応答時間の分布が表示されます。サービスによっては、要求の一部を選んでスタックのサンプリングも行います。</p>
           <p>APM を使うときは、次の点を事前に確かめます。1つ目は費用と負荷で、エージェントは要求ごとに処理を加え、送信するデータの量に応じて料金がかかります。2つ目はデータの扱いで、SQL の文やパラメーターに個人情報が含まれる場合、送る前に伏せる設定が要ります。3つ目は抽出で、すべての要求を記録しない設定では、まれな遅い要求が記録に残らないことがあります。OpenTelemetry のような共通の形式で、1件の要求を区間ごとに記録したもの（トレース）を送る方法は <ChapterLink n={89} /> で扱います。</p>
           <div className="table-wrap"><table>

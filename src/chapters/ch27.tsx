@@ -369,7 +369,7 @@ CREATE TABLE \`authors\` (
 `}
           />
           <p>
-            <code>CREATE TABLE</code> の出力は、列名から読み始めます。たとえば <code>name</code> の行の <code>varchar(255)</code> は、名前が255文字までの文字列であることを表します。このように、列に入れられる値の種類を<Term en="data type">型</Term>と呼びます。<code>bigint</code> は整数、<code>datetime(6)</code> は秒を小数点以下6桁まで持てる日時です。<Ref n={13} />
+            たとえば <code>name</code> の行の <code>varchar(255)</code> は、名前が255文字までの文字列であることを表します。このように、列に入れられる値の種類を<Term en="data type">型</Term>と呼びます。<code>bigint</code> は整数、<code>datetime(6)</code> は秒を小数点以下6桁まで持てる日時です。<Ref n={13} />
           </p>
           <p>
             <code>NOT NULL</code> は、その列に値が必要という決まりです。末尾の <code>PRIMARY KEY</code> は <code>id</code> で行を一意に識別する指定です。<code>UNIQUE KEY</code> は、同じメールアドレスを持つ行が2件できないようにします。
@@ -524,7 +524,7 @@ end
             の動作で実行するという指定で、MySQL のバージョンとは関係ありません。
           </p>
           <p>
-            ファイルを作った段階では、変更はまだ DB に適用されていません。<code>bin/rails db:migrate:status</code> の <code>down</code> は未適用、<code>up</code> は適用済みです。次の出力では、番号 <code>20261116070437</code> の状態が <code>db:migrate</code> の前後でどう変わるかを見ます。
+            ファイルを作った段階では、変更はまだ DB に適用されていません。<code>bin/rails db:migrate:status</code> の <code>down</code> は未適用、<code>up</code> は適用済みです。
           </p>
           <Code
             lang="text"
@@ -740,8 +740,7 @@ Time  State                            Info
             同じ 786,432 行のテーブルでも、この実験の <code>add_column</code> は 0.0939 秒で終わりました。MySQL 8.4 は、この列追加では <code>INSTANT</code> 方式で定義を書き換え、行をコピーしませんでした。<Ref n={3} />
           </p>
           <p>
-            このように、本番環境のマイグレーションでは変更の内容に加えて、変更の間に動いているコードと、変更にかかる時間とロックを考えます。次の節では適用の記録をもう一度整理し、その後の節で、古いコードと新しいコードが同時に動いても失敗しない変更の順序と、MySQL
-            の変更方式とロックの待ちを扱います。
+            このように、本番環境のマイグレーションでは変更の内容に加えて、変更の間に動いているコードと、変更にかかる時間とロックを考えます。
           </p>
           <Figure n="46-3" title="動いているアプリケーションとテーブルの変更" caption="デモのコピー（Rails 8.1.4.1・MySQL 8.4）での実測をもとにした模式図。">
             <LiveChangeFigure />

@@ -662,7 +662,7 @@ const chapter: Chapter = {
           <Figure n={figure(3)} title="待ち受けソケットと接続ソケット" caption="1つの待ち受けソケットから、accept のたびに接続ソケットが作られます。2本目の接続（curl）は説明のために足したものです。">
             <SocketsFigure />
           </Figure>
-          <p>ss は、カーネルが持つソケットの一覧を表示するコマンドです。<code>-t</code> は TCP、<code>-l</code> は待ち受け中だけ、<code>-a</code> はすべての状態、<code>-n</code> はポートを番号のまま表示する指定です <Ref n={6} />。上の実行の後の ss には、LISTEN の行と TIME-WAIT の行が残っていました。TIME-WAIT は「keep-alive と TIME_WAIT」の節で説明します。LISTEN の行の Recv-Q は、確立したがまだ accept されていない接続の数です。Send-Q はそうした接続を何本まで並べておけるかの上限（backlog。次の節で説明します）です。TCPServer.new で作った待ち受けソケットの Send-Q は 4096 で、この環境のカーネルの設定 net.core.somaxconn と同じ値でした。listen に渡す backlog は、somaxconn より大きければ somaxconn に切り詰められます <Ref n={5} />。</p>
+          <p>ss は、カーネルが持つソケットの一覧を表示するコマンドです。<code>-t</code> は TCP、<code>-l</code> は待ち受け中だけ、<code>-a</code> はすべての状態、<code>-n</code> はポートを番号のまま表示する指定です <Ref n={6} />。上の実行の後の ss には、LISTEN の行と TIME-WAIT の行が残っていました。TIME-WAIT は「keep-alive と TIME_WAIT」の節で説明します。LISTEN の行の Recv-Q は、確立したがまだ accept されていない接続の数です。Send-Q はそうした接続を何本まで並べておけるかの上限です。TCPServer.new で作った待ち受けソケットの Send-Q は 4096 で、この環境のカーネルの設定 net.core.somaxconn と同じ値でした。listen に渡す backlog は、somaxconn より大きければ somaxconn に切り詰められます <Ref n={5} />。</p>
           <p>ソケットに一度書いたデータが、一度の読み込みで同じ長さのかたまりとして返るとは限りません。TCP はバイト列を扱うため、どこからどこまでが1件のメッセージかは、TCP の上で使うプロトコルで決めます。server.rb は gets で改行までを1件としています。HTTP/1.1 では応答ヘッダーや本文の長さなどを使って、どこで一つの応答を読み終えたかを判断します。Rails のアクションからは、通常、ソケットのバイト列を HTTP として解釈する部分は Puma や前段のプロキシに任せます。</p>
           <p>ここで使った <code>127.0.0.1</code> は IPv4 のループバックアドレスで、同じマシンのプロセス同士の通信に使います。Docker のコンテナは通常、コンテナごとに別のネットワークの設定（ネットワーク名前空間）を持つので、コンテナの中の <code>127.0.0.1</code> はそのコンテナ自身を指します。そのため、<code>127.0.0.1</code> で待ち受けたサーバーには、ほかのマシンからもほかのコンテナからも接続できません。<code>0.0.0.0</code> で待ち受けると、そのマシンのすべてのアドレスで受け付けます。どちらで待ち受けるかは、どの相手からの接続を許すかで決めます。ポートを使っているプロセスの調べ方は、第6部の演習「<a href="#/linux/case11">特定ポートを使用しているprocessを調査する</a>」で練習できます。</p>
         </>
@@ -681,7 +681,7 @@ const chapter: Chapter = {
           <p>3本はすぐに接続でき、LISTEN の行の Recv-Q は 3 になりました。backlog の 2 より1本多く並んでいます。残りの3本は SYN-SENT（SYN を送って返事を待っている状態）のまま待たされました。カーネルは accept キューが満杯の間に届いた SYN を捨て、その回数を TcpExtListenOverflows と TcpExtListenDrops に数えます。クライアントは SYN を 1 秒後、さらに 2 秒後に送り直し、accept が始まった後の 3.14 秒で接続できました。TcpExtTCPTimeouts の 6 は3本のクライアントで2回ずつ再送のタイマーが切れた回数と考えられます <Ref n={5} /><Ref n={15} /><Ref n={18} />。</p>
           <p>この結果から、accept キューがあふれると、クライアントにはエラーではなく接続の遅れとして現れることが分かります。Linux の既定（tcp_abort_on_overflow が 0）では、キューがあふれても RST を返さないためです <Ref n={2} />。応答時間の分布に 1 秒や 3 秒の山ができていたら、どこかの待ち受けソケットで SYN が捨てられていないかを nstat で確かめます。</p>
           <h3>Puma の backlog は別の待ち行列</h3>
-          <p>Puma にも backlog という名前の値が2つあり、意味が違います。1つは bind の URL の <code>?backlog=</code> で、Puma が listen に渡す値、つまりカーネルの accept キューの上限です。指定しなければ 1024 で、<ChapterLink n={103} section="descriptors" /> の ss の Send-Q に出ていた値です。もう1つは /stats（Puma の内部の状態を返す管理用の URL）が表示する backlog です。こちらは、Puma が accept した後、要求を処理するスレッドの空きを待っている要求の数で、スレッドプールの待ち行列（todo）の長さです（<ChapterLink n={103} section="syscall" />）<Ref n={9} /><Ref n={10} />。次の抜粋では、1つ目の backlog の既定値 1024 が listen に渡ることを確かめられます。Unix ドメインソケットの部分は次の節で使います。</p>
+          <p>Puma にも backlog という名前の値が2つあり、意味が違います。1つは bind の URL の <code>?backlog=</code> で、Puma が listen に渡す値、つまりカーネルの accept キューの上限です。指定しなければ 1024 で、<ChapterLink n={103} section="descriptors" /> の ss の Send-Q に出ていた値です。もう1つは /stats（Puma の内部の状態を返す管理用の URL）が表示する backlog です。こちらは、Puma が accept した後、要求を処理するスレッドの空きを待っている要求の数で、スレッドプールの待ち行列（todo）の長さです（<ChapterLink n={103} section="syscall" />）<Ref n={9} /><Ref n={10} />。次の抜粋では、1つ目の backlog の既定値 1024 が listen に渡ることを確かめられます。</p>
           <Code lang="ruby" title="lib/puma/binder.rb（Puma 8.0.2）" href={`${PM}/lib/puma/binder.rb#L414-L445`} code={binderExcerpt} />
           <p>2つの違いを、スレッドが1本で、1件の処理に2秒かかる Puma に5本の要求を同時に送って確かめました。<code>-t 1:1</code> はスレッドの数を最小1本・最大1本にする指定、<code>--control-url</code> と <code>--control-token</code> は /stats を返す管理用の URL と、その URL へのアクセスに必要な文字列（トークン）の指定です。slow.ru は <code>sleep 2</code> の後に応答を返す Rack アプリです。</p>
           <Code lang="bash" title="1 スレッドの Puma に5本を同時に送る（Puma 8.0.2、curl 8.14.1）" code={pumaBacklog} />
@@ -702,7 +702,7 @@ const chapter: Chapter = {
       title: "Unix ドメインソケットで Nginx と Puma をつなぐ",
       body: (
         <>
-          <p>Nginx と Puma を同じマシンで動かす場合、Nginx から Puma への通信はそのマシンの中だけで済みます。このように同じマシンのプロセスだけで通信するなら、<Term en="Unix domain socket">Unix ドメインソケット</Term>を使う構成もあります。接続先を IP アドレスとポートではなく、ファイルシステムのパス（たとえば <code>/app/tmp/sockets/puma.sock</code>）で指定します。データは TCP/IP の処理を通らずにカーネルの中で受け渡されるので、ポート番号もシーケンス番号もありません。ただし、ストリーム型の Unix ドメインソケットも TCP と同じくバイト列を扱い、listen の backlog と accept の手順もあります <Ref n={3} />。</p>
+          <p>Nginx と Puma を同じマシンで動かす場合、Nginx から Puma への通信はそのマシンの中だけで済みます。<Term en="Unix domain socket">Unix ドメインソケット</Term>を使う構成もあります。接続先を IP アドレスとポートではなく、ファイルシステムのパス（たとえば <code>/app/tmp/sockets/puma.sock</code>）で指定します。データは TCP/IP の処理を通らずにカーネルの中で受け渡されるので、ポート番号もシーケンス番号もありません。ただし、ストリーム型の Unix ドメインソケットも TCP と同じくバイト列を扱い、listen の backlog と accept の手順もあります <Ref n={3} />。</p>
           <p>Puma を Unix ドメインソケットで起動し、ファイルの権限と ss の表示を確かめました。env.ru は Puma から受け取った REMOTE_ADDR（接続元の IP アドレス）と X-Real-IP ヘッダーの値を返すだけの Rack アプリです。</p>
           <Code lang="ruby" title="env.ru" code={envRu} />
           <Code lang="bash" title="Unix ドメインソケットで起動した Puma（Puma 8.0.2）" code={unixRun} />

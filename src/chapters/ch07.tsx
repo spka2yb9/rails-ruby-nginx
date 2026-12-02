@@ -1481,7 +1481,7 @@ end
             </li>
           </ul>
           <p>
-            Bootstrap は最初に行う準備で、ロガー、キャッシュ、オートローダー（クラスのファイルを自動で読み込む仕組み。<ChapterLink n={8} />）などを用意します。<code>railties_initializers</code> は各 Railtie と Engine、アプリケーション自身の初期化処理です。Finisher
+            Bootstrap は最初に行う準備で、ロガー、キャッシュ、オートローダー（クラスのファイルを自動で読み込む仕組み。<ChapterLink n={8} />）などを用意します。Finisher
             は最後にまとめて行う処理です
             <Ref n={5} />。<code>railties_initializers</code>（同じファイルの 612〜622 行目）は、読み込まれた Railtie と Engine の初期化処理を並び順につなぎ、既定ではアプリケーション自身の初期化処理を最後に置きます。この一覧を{' '}
             <code>run_initializers</code> が並べ替えて実行します。
@@ -1717,7 +1717,7 @@ list.size # => 184
             <ConfigTimingFigure />
           </Figure>
           <p>
-            初期化処理の順を調べなくても、決まった時点で自分の処理を実行させる方法があります。Rails には、初期化の途中に処理を差し込むための5つのイベントがあります
+            Rails には、初期化の途中に処理を差し込むための5つのイベントがあります
             <Ref n={7} />。イベントにブロックを登録すると、そのイベントの時点でブロックが実行されます。<code>config.after_initialize do ... end</code> のように、config のイベントと同じ名前のメソッドにブロックを渡して登録します。config/application.rb のクラス本体、config/environments
             のファイル、Railtie のクラス本体に書けます。config/initializers のファイルでは <code>Rails.application.config.after_initialize do ... end</code>{' '}
             と書きます。デモのアプリケーションでの位置と合わせて表にまとめます。

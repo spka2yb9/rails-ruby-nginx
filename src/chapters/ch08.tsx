@@ -576,7 +576,7 @@ false
           <p>
             2回目の <code>require_relative</code> では「greeter.rb を実行しています」が表示されず、<code>false</code> が返りました。Ruby は読み込んだファイルの絶対パスを{' '}
             <code>$LOADED_FEATURES</code> という配列に記録し、記録にあるファイルはもう一度実行しません
-            <Ref n={14} />（図 14-1）。複数のファイルが同じ greeter.rb を読み込んでも、greeter.rb の実行は1回で済みます。<code>require</code> も同じ働きで、こちらは自分のファイルの場所からではなく、読み込みパス（<code>$LOAD_PATH</code>
+            <Ref n={14} />（図 14-1）。<code>require</code> も同じ働きで、こちらは自分のファイルの場所からではなく、読み込みパス（<code>$LOAD_PATH</code>
             ）に並んだディレクトリから探します。gem のファイルを読み込むときに使い、Bundler がその読み込みパスを準備します（<ChapterLink n={7} section="gems" />
             ）。
           </p>
@@ -728,7 +728,7 @@ $ curl http://127.0.0.1:3318/basics08
           />
           <p>
             サーバーを再起動しなくても、次の要求から新しい内容が返りました。開発環境の Rails は要求を処理する前に、アプリケーションのファイルが変わったかを調べます。変わっていれば読み込み済みのクラスを捨て、次に参照されたときにファイルから読み込み直します
-            <Ref n={1} />。この仕組みを<Term en="reloading">リロード</Term>と呼び、この章では「再読み込み」とも書きます。コードを直すたびにサーバーを再起動しなくても、直した結果をすぐに確かめられます。リロードは、「環境ごとの設定」で見た <code>enable_reloading</code> が true のときに働きます（<ChapterLink n={7} section="environments" />
+            <Ref n={1} />。この仕組みを<Term en="reloading">リロード</Term>と呼び、この章では「再読み込み」とも書きます。リロードは、「環境ごとの設定」で見た <code>enable_reloading</code> が true のときに働きます（<ChapterLink n={7} section="environments" />
             ）。
           </p>
         </>

@@ -361,7 +361,6 @@ local table (size: 1, argc: 0 [opts: 0, rest: -1, post: 0, block: -1, kw: -1@-1,
 0008 opt_plus                               <calldata!mid:+, argc:1, ARGS_SIMPLE>[CcCr]
 0010 leave
 140`} />
-      <p>出力は上から次のように読みます。</p>
       <ul>
         <li>1行目：命令列の名前と、ソースのどの範囲（1行目の0文字目から23文字目）から作ったか。</li>
         <li><code>local table</code>：この命令列が使うローカル変数の一覧。price が0番に割り当てられています。</li>
@@ -446,7 +445,7 @@ local table (size: 1, argc: 1 [opts: 0, rest: -1, post: 0, block: -1, kw: -1@-1,
     </> },
     { id: 'inline-cache', title: 'メソッド呼び出しとインラインキャッシュ', body: <>
       <p>Ruby では、同じ <code>article.title</code> でも、article がどのクラスのオブジェクトかによって呼ぶメソッドが変わります。クラスの祖先を1つずつたどってメソッドを探す処理を毎回行うと時間がかかります。コードの中でメソッドの呼び出しを書いた場所を<Term en="call site">呼び出し位置</Term>と呼びます。CRuby は呼び出し位置ごとに、前回見つけたメソッドを覚えておきます。これを<Term en="inline cache">インラインキャッシュ</Term>と呼びます。</p>
-      <p>disasm の <code>&lt;calldata!mid:title, argc:0, ARGS_SIMPLE&gt;</code> が、呼び出し位置ごとのデータ（call data）です。中には2種類の情報があります。</p>
+      <p>disasm の <code>&lt;calldata!mid:title, argc:0, ARGS_SIMPLE&gt;</code> が、呼び出し位置ごとのデータ（call data）です。</p>
       <ul>
         <li>ci（call info）：メソッド名と引数の数。ソースから決まり、実行中は変わりません。</li>
         <li>cc（call cache）：前回の受け手のクラスと、そのとき見つけたメソッド。実行中に書き換わります。</li>
@@ -530,7 +529,7 @@ p after.to_h { |k, v| [k, v - before[k]] }`} />
     </> },
     { id: 'jit', title: 'JIT：YJIT と ZJIT', body: <>
       <p>ここまでの VM は、命令を1つ読んではその処理を実行する<Term en="interpreter">インタープリター</Term>です。インタープリターには、命令の中身とは別にかかる手間があります。命令を1つ終えるたびに「次の命令は何か」を調べ、<code>opt_plus</code> のように値の型を調べる処理も、実行するたびに行います。同じメソッドを何万回も呼ぶと、この手間も何万回くり返されます。</p>
-      <p><Term en="Just-In-Time compiler">JIT コンパイラー</Term>は、この手間を減らすための仕組みです。実行中に何度も呼ばれたメソッドを見つけると、その命令列を CPU の機械語に変換し、以後はその機械語を CPU に直接実行させます。機械語を作るときは、実行中に見た型（たとえば price はいつも Integer だった）を前提にします。その後に違う型の値が来たら、機械語の実行をやめて命令列の実行に戻ります。Rails 8.1 の既定の設定は、本番環境で JIT の1つである YJIT を有効にします（この節の最後で扱います）。</p>
+      <p><Term en="Just-In-Time compiler">JIT コンパイラー</Term>は、この手間を減らすための仕組みです。実行中に何度も呼ばれたメソッドを見つけると、その命令列を CPU の機械語に変換し、以後はその機械語を CPU に直接実行させます。機械語を作るときは、実行中に見た型（たとえば price はいつも Integer だった）を前提にします。その後に違う型の値が来たら、機械語の実行をやめて命令列の実行に戻ります。</p>
       <p>Ruby 4.0 には2つの JIT があります。Ruby 4.0.0 の NEWS によると、次のとおりです。<Ref n={7} /></p>
       <ul>
         <li>YJIT：Ruby 3.1 から入っている JIT です。<code>--yjit</code> オプションか <code>RubyVM::YJIT.enable</code> で有効にします。</li>

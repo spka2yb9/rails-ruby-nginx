@@ -526,8 +526,7 @@ $ curl -s -v -o /dev/null 'http://127.0.0.1:3300/articles/1?preview=true'
             </table>
           </div>
           <p>
-            同じ <code>/articles/1</code> というパスでも、GET なら記事の表示、DELETE なら記事の削除というように、メソッドによって求める処理が変わります。そのため、Rails
-            が要求を処理する方法を決めるときは、パスとメソッドの両方を見ます（次の節）。
+            同じ <code>/articles/1</code> というパスでも、GET なら記事の表示、DELETE なら記事の削除というように、メソッドによって求める処理が変わります。
           </p>
           <p>
             HTML のフォームが送れるメソッドは GET と POST だけです。そこで Rails のフォームは PATCH や DELETE を送るときに POST を使い、<code>_method</code>{' '}
@@ -545,7 +544,7 @@ $ curl -s -v -o /dev/null 'http://127.0.0.1:3300/articles/1?preview=true'
         <>
           <p>
             1つのアプリケーションには、記事の一覧を見る、1件の記事を見る、記事を作るなど、目的の違う要求が届きます。Rails
-            では、要求の種類ごとに処理を別のメソッドに書きます。そのため、届いた要求をどのメソッドに渡すかを決める仕組みが必要です。
+            では、要求の種類ごとに処理を別のメソッドに書きます。
           </p>
           <p>
             Rails のアプリケーションは要求を受け取ると、メソッドとパスの組み合わせから、どのコントローラーのどのアクションで処理するかを決めます。この仕組みを<Term en="routing">ルーティング</Term>
@@ -773,8 +772,7 @@ new_article_comment GET  /articles/:article_id/comments/new(.:format) comments#n
       body: (
         <>
           <p>
-            ビューでリンクを作るときは、<code>"/articles/1"</code> のような文字列を書く代わりに、ルートの名前から作られたメソッドを使います。このメソッドは routes.rb
-            のルートの定義からパスを組み立てるので、routes.rb でパスを変えても、ビューを書き直さずに済みます。
+            ビューでリンクを作るときは、<code>"/articles/1"</code> のような文字列を書く代わりに、ルートの名前から作られたメソッドを使います。
           </p>
           <p>
             <code>bin/rails routes</code> の Prefix が <code>article</code> のルートには、<code>article_path</code> と <code>article_url</code> の2つのメソッドができます。
@@ -1865,8 +1863,7 @@ res = Rack::MockRequest.new(t3).get("/nothing")
             Journey::Router は、先頭だけ一致するルートを呼ぶ前に、一致した部分を <code>SCRIPT_NAME</code> に足し、残りを <code>PATH_INFO</code> にします。戻った後は元の値に戻します（
             <code>router.rb</code> の 85〜96 行目）
             <Ref n={4} />。<ChapterLink n={6} />で見た Rack の取り決めのとおり、マウントされたアプリは <code>PATH_INFO</code>{' '}
-            だけを見れば自分の中のルーティングができ、URL を作るときは <code>SCRIPT_NAME</code> を前に付ければよいことになります。そのため、同じアプリを <code>/status</code>{' '}
-            に置いても <code>/health</code> に置いても、アプリのコードを変えずに済みます。
+            だけを見れば自分の中のルーティングができ、URL を作るときは <code>SCRIPT_NAME</code> を前に付ければよいことになります。
           </p>
           <p>
             mount に <code>constraints</code> を付けたルートを調べるときは、この節の初めに見た Constraints の動作を使います。管理者だけに見せる画面を{' '}

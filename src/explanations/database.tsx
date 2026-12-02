@@ -168,7 +168,7 @@ export const explanation12: Explanations = {
     lazy: cite => <>
       <p>
         「where・order・limit をつなげて書く」の節で見たとおり、<code>Article.where(...)</code> や <code>Article.all</code> は Relation を返します。
-        Relation は「articles テーブルから、どの条件で、どの順に、何行を取り出すか」を覚えておくオブジェクトです。SQL を MySQL に送るのは、each や to_a で記事そのものが必要になったときです。{cite}
+        SQL を MySQL に送るのは、each や to_a で記事そのものが必要になったときです。{cite}
       </p>
       <p>
         SQL が送られる時点は、ログを読むときと、例外の発生場所を調べるときに関係します。コントローラーのアクションに{' '}
@@ -187,8 +187,7 @@ oldest = base.order(published_at: :asc)
 [base.order_values.size, newest.order_values.size]   # => [0, 1]`} />
       <p>
         order_values は、Relation が覚えている並べ方の一覧です。newest に order を加えても、base には並べ方が加わっていません。
-        もし order が base 自身を書き換えるなら、後から作った oldest には、大きい順と小さい順の2つの並べ方が入ってしまいます。
-        本文では複製を作る spawn と、複製に条件を書き込む where! を見ます。{cite}
+        もし order が base 自身を書き換えるなら、後から作った oldest には、大きい順と小さい順の2つの並べ方が入ってしまいます。{cite}
       </p>
     </>,
     arel: cite => <>
@@ -403,8 +402,7 @@ p Record.new.save
 # => true`} />
       <p>
         後から include した Transactions が ancestors の前のほうにあるので、先に呼ばれます。
-        Transactions の save が BEGIN を出して super を呼ぶと Validations の save が呼ばれ、そこからさらに super で Base の save が呼ばれます。Base から戻った後に COMMIT が出ました。
-        ActiveRecord の save も、同じ形でモジュールを順にたどります。{cite}
+        Transactions の save が BEGIN を出して super を呼ぶと Validations の save が呼ばれ、そこからさらに super で Base の save が呼ばれます。Base から戻った後に COMMIT が出ました。{cite}
       </p>
     </>,
     'callback-order': cite => <>
@@ -431,7 +429,6 @@ end`} />
       <p>
         「保存する前に値を検証する」の節で見たとおり、<code>validates</code> は検証の規則を登録する宣言で、規則は valid? や save のときに確かめられます。
         規則を書いた時点でレコードを調べるわけではありません。
-        この節では検証の中で SQL を実行する規則と、型変換の前の値を調べる規則を見ます。
       </p>
       <p>
         belongs_to の存在の検証は、外部キーが指す相手の行が本当にあるかを、相手のテーブルを SELECT して確かめます（<ChapterLink n={13} section="basics" />）。
@@ -457,8 +454,7 @@ end`} />
       </p>
       <p>
         モデルの一意性の検証は、利用者に検証エラーを返すために使えます。
-        同じ値の保存を確実に防ぐのは、DB 側の一意の索引です。
-        アプリ側の確認だけで一意性を保証できないのは、確認してから保存するまでの間に、別の処理が同じ値を保存できるからです。{cite}
+        同じ値の保存を確実に防ぐのは、DB 側の一意の索引です。{cite}
       </p>
     </>,
     'after-commit': cite => <>
@@ -504,7 +500,7 @@ export const explanation15: Explanations = {
       </p>
       <p>
         たとえば MySQL の READ COMMITTED では、通常の <code>SELECT</code> を実行するたびに、その時点までに確定した値を読みます。REPEATABLE READ では、同じトランザクション内の通常の読み取りで、最初の読み取り時点のスナップショット（データの状態）を引き続き使います。
-        分離レベルごとに読める値の違いと、スナップショットの仕組みは、<ChapterLink n={38} section="isolation" /> と同じ章の「<ChapterLink n={38} section="mvcc">MVCC：行のバージョンとスナップショット</ChapterLink>」の節で確かめました。この節では、Rails で分離レベルを指定したときの動作を見ます。{cite}
+        分離レベルごとに読める値の違いと、スナップショットの仕組みは、<ChapterLink n={38} section="isolation" /> と同じ章の「<ChapterLink n={38} section="mvcc">MVCC：行のバージョンとスナップショット</ChapterLink>」の節で確かめました。{cite}
       </p>
     </>,
     optimistic: cite => <>
@@ -542,7 +538,6 @@ WHERE author_id = 13 FOR UPDATE: 一致した行 475 件、主キーで数えた
     </>,
     pool: cite => <>
       <p>
-        「データベースとの接続」の節で見たとおり、接続を作るには SQL を1つ送るより長い時間がかかります。
         SQL のたびに接続を作って閉じる代わりに、作った接続を残しておき、スレッドに貸し出して使い回すのが接続プールです。
       </p>
       <p>

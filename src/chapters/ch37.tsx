@@ -105,7 +105,7 @@ const chapter: Chapter = {
             インデックスの項目が持つ「行の位置」の中身は DB によって異なります。SQLite では rowid です。MySQL の InnoDB では、表の行そのものも主キーの順に並んだ B-tree のインデックスに入っています。これを
             <Term en="clustered index">クラスタインデックス</Term>と呼びます。email のインデックスのように、それ以外の列に作ったインデックスは
             <Term en="secondary index">セカンダリインデックス</Term>と呼び、その各項目は行の位置として主キーの値を持ちます
-            <Ref n={7} />。そのため、email のインデックスで1行を探すときは、次の図のように B-tree を2回たどります。1回目は email のインデックスで主キーの値を見つけ、2回目はその値でクラスタインデックスから行を読みます。複合インデックスの節で扱うカバリングインデックスは、この2回目の探索を省く方法です。
+            <Ref n={7} />。そのため、email のインデックスで1行を探すときは、次の図のように B-tree を2回たどります。1回目は email のインデックスで主キーの値を見つけ、2回目はその値でクラスタインデックスから行を読みます。
           </p>
           <Figure
             title="InnoDB でセカンダリインデックスから行を読む流れ"
@@ -142,7 +142,7 @@ const chapter: Chapter = {
         <>
           <h3>SQL の構文と考え方</h3>
           <p>
-            この節では、email のインデックスを SQL で作り、実行計画が SCAN から SEARCH に変わることを確かめます。インデックスを作るときは CREATE INDEX の後にインデックスの名前を、ON
+            インデックスを作るときは CREATE INDEX の後にインデックスの名前を、ON
             の後に表と列を書きます。消すときは DROP INDEX を使います。
           </p>
           <Code
@@ -975,7 +975,7 @@ SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;
             が呼ばれたときです。inspect はオブジェクトを表示用の文字列にする Ruby のメソッドです。ExplainProxy の inspect は Relation の SELECT を実際に実行し、その間に送られた SQL を集めてから、SQL
             ごとに EXPLAIN を付けて実行します
             <Ref n={18} />
-            <Ref n={19} />。すぐに SQL を送らないので、explain の後に count などを続けたときは、その SQL の計画を求められます（この節の後半で扱います）。
+            <Ref n={19} />。
           </p>
           <Code
             lang="ruby"

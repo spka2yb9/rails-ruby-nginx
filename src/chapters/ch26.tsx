@@ -377,7 +377,7 @@ const ch26: Chapter = {
       title: 'ブラウザーが HTTP を送る前に行う処理',
       body: (
         <>
-          <p>ブラウザーで <code>https://example.com/articles/1</code> を開くとします。記事を要求する前に、ブラウザーは接続先のアドレスを特定し、そのサーバーと通信できる状態にします。</p>
+          <p>ブラウザーで <code>https://example.com/articles/1</code> を開くとします。</p>
           <ol>
             <li>再利用できる接続がなければ、URL の <code>example.com</code> に対応する IP アドレスを調べます。以前の DNS の回答が残っていれば、その値を使うこともあります（<ChapterLink n={105} />）。</li>
             <li>HTTP/1.1 や HTTP/2 で HTTPS を使うときは、公開先の TCP ポートに接続します。ブラウザーは TLS で証明書を検証し、暗号化した接続を作ります。HTTP/3 では TCP の代わりに QUIC を使います（<ChapterLink n={104} />、<ChapterLink n={105} />）。</li>
@@ -446,7 +446,7 @@ $ curl -sk -o /dev/null -w '%{http_code} %{size_download} bytes %{time_total}s\\
             </li>
           </ol>
           <p>
-            できた HTML はミドルウェアを逆の順に通り、Puma、Nginx、ロードバランサーを経てブラウザーに届きます。途中の部品は応答にヘッダーを付け足します（「応答のヘッダー」の節）。次の節から、この1件の要求を各部品がどう処理し、どんなログと時間を残したかを順に読みます。
+            できた HTML はミドルウェアを逆の順に通り、Puma、Nginx、ロードバランサーを経てブラウザーに届きます。途中の部品は応答にヘッダーを付け足します（「応答のヘッダー」の節）。
           </p>
           <Figure n="44-1" title="要求が通る部品" caption="デモの構成（Rails 8.1.4.1・Puma 8.0.2・Nginx 1.30.6・MySQL 8.4）で記事のページを開いたときに動く部品と、それを扱った章。">
             <PartsFigure />

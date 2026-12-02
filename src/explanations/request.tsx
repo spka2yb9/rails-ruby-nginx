@@ -84,8 +84,7 @@ export const explanation07: Explanations = {
         Rails のフレームワークや、Gemfile に追加した gem の多くは、起動時に実行したい処理を持っています。
         たとえば DB を扱う ActiveRecord は、アプリケーションが <code>config.active_record</code> に書いた設定を、ActiveRecord::Base に渡す処理を持っています。
         こうした処理をアプリケーションのコードから1つずつ呼ぶ方式にすると、gem を追加するたびに起動のコードも書き足す必要があります。
-        Rails では、gem の側が Railtie というクラスを使って、自分の設定や起動時の処理を Rails に登録できます。
-        アプリケーションの側は gem を Gemfile に追加するだけで、登録された処理が起動時に実行されます。{cite}
+        Rails では、gem の側が Railtie というクラスを使って、自分の設定や起動時の処理を Rails に登録できます。{cite}
       </p>
     </>,
     initializers: cite => <>
@@ -159,8 +158,7 @@ app/controllers/admin/articles_controller.rb
       <p>
         Zeitwerk は、起動時にオートロードパスを調べ、見つけたファイルごとに、ファイル名から求めた定数名でこの autoload を登録します（サブディレクトリの中のファイルを登録する時点は、この節の後半で見ます）。
         この登録を行うのが、ローダーの <code>setup</code> メソッドです。setup の時点では、ファイルはまだ実行されません。
-        article.rb が実行されるのは、その後で Article が参照されたときです。
-        この節では、まず Ruby の autoload の動きを小さなコードで確かめ、次に setup が autoload を登録する箇所を読みます。{cite}
+        article.rb が実行されるのは、その後で Article が参照されたときです。{cite}
       </p>
     </>,
     'eager-load': cite => <>
@@ -181,8 +179,7 @@ app/controllers/admin/articles_controller.rb
       <p>
         読み込み直すと、同じ名前の新しいクラスのオブジェクトが作られ、定数 Article に入ります。
         再読み込みの前に古い Article クラスを変数などに保存しておくと、その変数は古いクラスを指し続けます。
-        名前が同じであることと、Ruby のオブジェクトとして同一であることは別です。
-        この節では、ファイルの変更を見つける処理と、定数を取り除く処理を読んだ後、古いクラスが残る例をデモのアプリケーションで確かめます。{cite}
+        名前が同じであることと、Ruby のオブジェクトとして同一であることは別です。{cite}
       </p>
     </>,
     executor: cite => <>

@@ -341,7 +341,7 @@ end
 `} />
       <p><code>ENV["RAILS_ENV"].presence</code> は、値が空の文字列のときに <code>nil</code> を返します。そのため、空の <code>RAILS_ENV</code> は指定していないものとして扱われ、次の候補に進みます。<code>ActiveSupport::EnvironmentInquirer</code> は、環境名の文字列に <code>production?</code> のような判定のメソッドを足すクラスです。</p>
       <p>この章の実験には、<code>rails new demo --minimal</code> で作ったアプリを使いました。<code>--minimal</code> は、メールの送信やリアルタイム通信などの機能を使わない設定で、最小の構成のアプリを作るオプションです。データベースは SQLite（データを1つのファイルに保存するデータベース）です。Ruby 4.0.9・Rails 8.1.4.1・Bundler 4.0.20（gem をインストールするツール）の Docker コンテナで実行しています。</p>
-      <p>次のスクリプトは、<code>Rails.env</code> と、Active Record（Rails のうちデータベースを読み書きする部分）が接続先に選んだデータベースを表示します。<code>bin/rails runner</code> は、Rails を起動してから、指定した Ruby のファイルやコードを実行するコマンドです。このスクリプトを、環境を切り替えて実行しました。</p>
+      <p>次のスクリプトは、<code>Rails.env</code> と、Active Record（Rails のうちデータベースを読み書きする部分）が接続先に選んだデータベースを表示します。<code>bin/rails runner</code> は、Rails を起動してから、指定した Ruby のファイルやコードを実行するコマンドです。</p>
       <Code lang="ruby" title="script/show_env.rb" code={`
 db = ActiveRecord::Base.connection_db_config
 puts "Rails.env=#{Rails.env} production?=#{Rails.env.production?} local?=#{Rails.env.local?} database=#{db.database}"
@@ -362,7 +362,7 @@ $ bin/rails runner -e test 'puts Rails.env'
 test
 `} />
       <p><code>Rails.env</code> は文字列のように使え、<code>production?</code> のように環境名に <code>?</code> を付けたメソッドで判定できます。<code>local?</code> は development と test のときに true を返します。環境変数を何も指定しないと development になり、<code>RAILS_ENV</code> がなければ <code>RACK_ENV</code> が使われました。<code>bin/rails</code> のコマンドでは <code>-e</code> でも指定できます。データベースは環境ごとに別のファイルになりました。<code>config/database.yml</code> には development・test・production の名前ごとに接続先が書かれていて、Rails は現在の環境の名前の項目を選ぶからです。</p>
-      <p>環境の名前で選ばれるのはデータベースだけではありません。production で起動した場合に、名前で選ばれるファイルと項目を次の図に示します。</p>
+      <p>環境の名前で選ばれるのはデータベースだけではありません。</p>
       <Figure title="環境の名前で選ばれるファイルと項目" caption="模式図。credentials は「秘密の値を credentials に置く」の節、Gemfile のグループは「Gemfile と Gemfile.lock」の節で扱います。">
         <EnvSelectFigure />
       </Figure>
@@ -371,7 +371,7 @@ test
         <tr><td>test</td><td>自動テストの条件をそろえる</td><td>テスト用 DB、ジョブの実行方法とメールの送信方法</td></tr>
         <tr><td>production</td><td>利用者からの要求を受ける</td><td>起動時の読み込み、詳細を公開しないエラー応答、外部サービスの接続先</td></tr>
       </tbody></table></div></Figure>
-      <p>コードを書き換えたときに読み込み直すか（<code>enable_reloading</code>）や、起動時にすべてのコードを読み込むか（<code>eager_load</code>）が環境ごとにどう変わるかは、<ChapterLink n={7} section="environments" />で3つの環境の値を並べて確かめています。この章では、設定の値をどこに書き、どう選ぶかを扱います。</p>
+      <p>コードを書き換えたときに読み込み直すか（<code>enable_reloading</code>）や、起動時にすべてのコードを読み込むか（<code>eager_load</code>）が環境ごとにどう変わるかは、<ChapterLink n={7} section="environments" />で3つの環境の値を並べて確かめています。</p>
       <p>環境名は自分で増やせますが、名前を指定するだけでは動きません。<code>RAILS_ENV=staging</code> で起動すると、次のエラーになりました。</p>
       <Code lang="text" title="RAILS_ENV=staging bin/rails runner 'puts Rails.env' の出力（一部）" code={`
 config.eager_load is set to nil. Please update your config/environments/*.rb files accordingly:
@@ -704,7 +704,6 @@ $ echo $?
 16
 `} />
       <p>終了コード（コマンドが成功したかを表す数値で、0 が成功）は 16 でした。0 以外なので、CI はここで失敗として止まります。ロックファイルの更新を忘れたまま Gemfile だけを変えたコミット（リポジトリに記録した変更）を、配備の前に見つけられます。</p>
-      <p>次に、デモのアプリで更新できる gem を調べました。</p>
       <Code lang="text" title="bundle outdated と bundle outdated --only-explicit の出力（2026年11月27日に実行）" code={`
 $ bundle outdated
 Gem     Current  Latest  Requested  Groups   Release Date
@@ -777,7 +776,7 @@ DATABASE_URL=sqlite3:storage/check-target.sqlite3 RAILS_ENV=test bin/rails runne
       <p>依存関係の更新は頻度と1回の幅のどちらを取るかの判断です。こまめに範囲を絞って更新すると1回の差分は小さく、原因を絞り込みやすくなりますが、更新する回数は増えます。まとめて更新すると作業の回数は減りますが、メジャーバージョンをまたぐ変更が重なり、Rails 本体のアップグレードのように <code>load_defaults</code> の見直しまで必要になることがあります。どちらの場合も、ロックファイルの差分をレビューの対象にし、CI では frozen の設定でロックファイルとの不一致を止めます。</p>
     </> },
     { id: 'related', title: '関連する章', body: <>
-      <p>この章では設定と依存関係の使い方と判断を扱いました。起動の内部や、秘密の値の扱いの詳細はほかの章にあります。</p>
+      <p>起動の内部や、秘密の値の扱いの詳細はほかの章にあります。</p>
       <ul>
         <li><ChapterLink n={7} section="environments" />：3つの環境で設定の値を実測し、並べて比べます。</li>
         <li><ChapterLink n={7} section="gems" />：<code>require</code> と <code>bundle exec</code> が読み込みパスに何を加えるかを確かめます。</li>

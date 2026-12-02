@@ -458,7 +458,7 @@ const ch11: Chapter = {
         <>
           <p>
             ここからは、記事を投稿する Rails アプリケーションを使います。前の章の実行欄で扱った利用者や口座の表から、記事・著者・コメントの表に題材が変わります。
-            Rails で article.title と書いて読める値は、データベースのテーブルの列から来ています。そこで最初に、Rails を通さずにテーブルそのものを調べます。
+            Rails で article.title と書いて読める値は、データベースのテーブルの列から来ています。
             このアプリが使う MySQL のデータベース <code>demo_development</code> にどんなテーブルがあるかを、mysql コマンドで表示しました。
           </p>
           <Code
@@ -761,7 +761,7 @@ end
             <code>Article</code> のオブジェクトを作ります。プログラムを書く人は SQL を書かずに Ruby のメソッドでデータを読み書きできます。
           </p>
           <p>
-            その代わり、どんな SQL が何回送られたかはコードからは見えません。関連したテーブルの読み込みや、複数行の集計を書いたときは、ログに出る SQL を確かめます。この章でも、メソッドを呼ぶたびにログの SQL を並べて示します。
+            その代わり、どんな SQL が何回送られたかはコードからは見えません。関連したテーブルの読み込みや、複数行の集計を書いたときは、ログに出る SQL を確かめます。
             また、モデルには保存する前に値を確かめる検証を書けますが、Rails のメソッドには検証をせずに保存するものもあります（<ChapterLink n={14} section="skip" />）。そのため、値の重複や、存在しない行を指す ID を防ぐ制約は、モデルの検証に加えてデータベースにも設定します
             <Ref n={13} />。
           </p>
@@ -809,9 +809,6 @@ b.published              # => false
           <Figure n="21-2" title="マイグレーション・テーブル・モデル" caption="この節と前の節の実行結果をもとにした模式図。">
             <ModelFigure />
           </Figure>
-          <p>
-            次の節では、行を作成・取得・更新・削除する Rails のメソッドと、それぞれが送る SQL を確かめます。
-          </p>
         </>
       ),
     },
@@ -851,7 +848,7 @@ end
           />
           <p>
             belongs_to と has_many は関連の宣言です。関連は、記事とその著者、記事とそのコメントのように、別のテーブルの行とのつながりをメソッドで読めるようにします（<ChapterLink n={13} />）。enum は列の整数に名前を付ける宣言（「attribute API と enum」の節）、scope は検索条件に名前を付ける宣言（
-            <ChapterLink n={12} section="chain" />）です。このモデルにも、列を読み書きするメソッドは書いていません。
+            <ChapterLink n={12} section="chain" />）です。
           </p>
           <p>
             create!・update!・destroy などが送る SQL は、同じ操作の SQL の文と並べて <ChapterLink n={35} section="insert-rails" /> などで確かめました。この節では、モデルに{' '}
@@ -1151,9 +1148,6 @@ a.update(title: "x")    # FrozenError: can't modify frozen attributes
           <Figure n="21-4" title="クラス側とインスタンス側が持つもの" caption="模式図。Rails 8.1.4.1 の model_schema.rb・attributes.rb・core.rb を読んでまとめた。">
             <ClassInstanceFigure />
           </Figure>
-          <p>
-            以降の節では、列の情報が読み込まれる時点、行からインスタンスと <code>@attributes</code> が作られる処理、属性メソッドの中身、型変換、変更の追跡を順に見ます。
-          </p>
         </>
       ),
     },
@@ -1338,7 +1332,7 @@ Article.method_defined?(:title)   # => true
           </p>
           <p>
             id が 3 の記事で <code>article.published</code> を初めて読むと、<code>name</code> は列名の <code>"published"</code>、<code>value</code> は DB から届いた 0 です。
-            <code>type.deserialize(value)</code> が 0 を Ruby の <code>false</code> に変え、<code>@casted_values</code> に記録します。もう一度同じ記事の published を読むと、変換をやり直さずに、記録した値を取り出します。まだ読んでいない列の変換は後に残ります。<Ref n={5} />
+            <code>type.deserialize(value)</code> が 0 を Ruby の <code>false</code> に変え、<code>@casted_values</code> に記録します。もう一度同じ記事の published を読むと、変換をやり直さずに、記録した値を取り出します。<Ref n={5} />
           </p>
           <Figure n="21-5" title="行から値を読むまで" caption="Rails 8.1.4.1 の persistence.rb・core.rb・attribute_set/builder.rb を読んでまとめた図。">
             <LazyFigure />
@@ -1352,7 +1346,7 @@ Article.method_defined?(:title)   # => true
       body: (
         <>
           <p>
-            Article に <code>def title</code> を書かなくても、<code>article.title</code> でその記事のタイトルを読めます。「列の情報を読み込む時点」の節で、<code>define_attribute_methods</code> が列ごとにこのメソッドを定義することを見ました。ここでは、定義される <code>title</code> の中身を確かめます。
+            Article に <code>def title</code> を書かなくても、<code>article.title</code> でその記事のタイトルを読めます。「列の情報を読み込む時点」の節で、<code>define_attribute_methods</code> が列ごとにこのメソッドを定義することを見ました。
             次の引用は Rails が読み取り用のメソッドを作る箇所です。<code>batch &lt;&lt;</code> に続く3つの文字列を上からつなぐと、メソッドの定義文になります。
           </p>
           <Code

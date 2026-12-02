@@ -1053,7 +1053,7 @@ end
             ここまでの節の create は、params から値を取り出し、モデルの save を呼び、結果に応じて redirect_to か render を選んでいました。アクションが増えると、1つのアクションに条件の判定や検索が足されていき、どこを直せばよいかが読み取りにくくなります。この節では、どの処理をアクションに書き、どの処理をほかの場所に書くかを見ます。
           </p>
           <p>
-            公開ボタンを押した場合を考えます。コントローラーは要求から対象の記事を選び、モデルの <code>@article.publish!</code> を呼びます。「本文が空の記事は公開できない」といった規則は、モデルのメソッドに置けば、管理画面などから公開するときにも使えます。コントローラーは処理の結果を受け取り、表示やリダイレクトなどの HTTP の応答に変えます。画面に載せる値は、ビューや、ビューから呼ぶメソッドを置くヘルパーで整えられます（<ChapterLink n={16} section="helpers" />、<ChapterLink n={30} section="architecture-boundaries">境界の決め方</ChapterLink>）。<Ref n={17} />
+            公開ボタンを押した場合を考えます。コントローラーは要求から対象の記事を選び、モデルの <code>@article.publish!</code> を呼びます。コントローラーは処理の結果を受け取り、表示やリダイレクトなどの HTTP の応答に変えます。画面に載せる値は、ビューや、ビューから呼ぶメソッドを置くヘルパーで整えられます（<ChapterLink n={16} section="helpers" />、<ChapterLink n={30} section="architecture-boundaries">境界の決め方</ChapterLink>）。<Ref n={17} />
           </p>
           <Code
             lang="ruby"
@@ -1100,7 +1100,7 @@ end
             create の else の側で <code>@authors</code> を代入し忘れると、入力に誤りがあるときだけ、テンプレートが nil の <code>@authors</code> を使って 500 になります（「コントローラーとアクション」の節で見た <code>undefined method … for nil</code> と同じ種類の誤りです）。正しい入力では redirect_to の側を通るので、保存に失敗する入力を試さないと見つかりません。
           </p>
           <p>
-            <code>redirect_to @article, notice: "公開しました"</code> の <code>notice:</code> は flash に値を入れる指定です。flash は次の要求まで残しておくメッセージを入れる場所で、移動先の画面のテンプレートで <code>flash[:notice]</code> として読め、その次の要求では消えています。
+            <code>redirect_to @article, notice: "公開しました"</code> の <code>notice:</code> は flash に値を入れる指定です。移動先の画面のテンプレートで <code>flash[:notice]</code> として読め、その次の要求では消えています。
           </p>
           <p>
             成功後の移動先で出す <code>notice:</code> に対し、同じ要求で <code>render</code> する画面だけに出すときは <code>flash.now[:alert]</code> を設定します。さらに次のリダイレクト先まで保ちたいときは <code>flash.keep(:notice)</code> で残すキーを指定します。<Ref n={20} />
@@ -1935,7 +1935,7 @@ end
       body: (
         <>
           <p>
-            たとえば存在しない記事を <code>Article.find</code> で探すと、アクションは途中で例外を発生させます。コントローラーに <code>rescue_from</code> で処理を登録していれば、この例外に応じたページをアクションの代わりに返せます。受け持つ設定がなければ、例外は外側のミドルウェアへ伝わります。次のコードでは <code>ActionController::Rescue</code> がこの分岐を担当します。
+            次のコードでは <code>ActionController::Rescue</code> がこの分岐を担当します。
           </p>
           <Code
             lang="ruby"

@@ -457,7 +457,7 @@ Completed 200 OK in 7ms (Views: 3.6ms | ActiveRecord: 1.3ms (2 queries, 0 cached
             <Ref n={8} />。Completed の時間は、コントローラーがアクションを処理した時間で、その外側のミドルウェアの処理は含みません。curl の時間には、さらに通信と Puma の処理が加わります（図 34-1）。利用者が待つのは、いちばん外側の時間です。
           </p>
           <p>
-            Completed の 7ms のうち、Views と ActiveRecord を足すと 4.9ms で、残りの約 2ms はどちらにも入りません。コントローラーの Ruby の処理などが、この残りに入ります。次の節では、要求によってこの内訳がどう違うかを比べます。
+            Completed の 7ms のうち、Views と ActiveRecord を足すと 4.9ms で、残りの約 2ms はどちらにも入りません。コントローラーの Ruby の処理などが、この残りに入ります。
           </p>
           <Figure n="34-1" title="応答時間と、Rails が測る時間" caption="デモの GET /articles/1 を1回要求したときの実測値（curl・x-runtime・ログ）をもとにした模式図。">
             <ResponseTimeFigure />
@@ -530,7 +530,7 @@ end
             の処理も、描画の途中で行われると Views に数えられるからです。変更の前と後で同じ要求を何回か測って比べると、変更の効果を確かめられます。
           </p>
           <p>
-            Completed の行の Views と ActiveRecord の値は、Rails の中の各処理が発行するイベントから計算されています。次の節では1件の要求の中で発行されるイベントを時刻順に並べて、内訳の計算を確かめます。
+            Completed の行の Views と ActiveRecord の値は、Rails の中の各処理が発行するイベントから計算されています。
           </p>
           <Figure n="34-2" title="時間のかかる場所の違い" caption="デモの開発環境で、3つの要求を処理したときの Completed の行（/lab/cpu は 546ms の回）をもとにした図。">
             <SlowPartsFigure />
@@ -656,13 +656,12 @@ end
             </li>
           </ul>
           <p>
-            ログの <code>GC:</code> は、そのリクエストの間に GC（ガベージコレクション）に使った時間です。デモの <code>/articles/1</code> は1回で約3000個のオブジェクトを割り当てていました。GC
-            はオブジェクトを多く作るほど頻繁に起き、実行中は同じプロセスのすべてのスレッドが止まります
+            ログの <code>GC:</code> は、そのリクエストの間に GC（ガベージコレクション）に使った時間です。デモの <code>/articles/1</code> は1回で約3000個のオブジェクトを割り当てていました。GC の実行中は同じプロセスのすべてのスレッドが止まります
             <Ref n={3} />。デモの別の計測では、<code>GC: 16.7ms</code> の行もありました。大量のレコードを <code>each</code> で読むと、1件ごとにオブジェクトができるので、<code>find_each</code> で分けるか、
             <code>pluck</code> で必要な列だけを読みます。
           </p>
           <p>
-            YJIT は Ruby の JIT コンパイラーで、メモリーを多めに使う代わりに Ruby のコードの実行を速くします。ガイドによると、Rails 7.2 以降は Ruby 3.3 以上で YJIT が自動で有効になります
+            YJIT はメモリーを多めに使う代わりに Ruby のコードの実行を速くします。ガイドによると、Rails 7.2 以降は Ruby 3.3 以上で YJIT が自動で有効になります
             <Ref n={3} />。<ChapterLink n={7} section="app-class" />
             で見たとおり、<code>load_defaults 8.1</code> では <code>config.yjit = !Rails.env.local?</code>（開発環境とテスト環境以外で有効）になるので、デモの開発環境では無効（
             <code>RubyVM::YJIT.enabled?</code> が false）でした。Puma のスレッドと GVL の関係は
@@ -770,8 +769,7 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
             MemoryStore です（「Rails.cache とキャッシュストア」の節）。
           </p>
           <p>
-            キャッシュはブラウザー、ブラウザーと Rails の間のサーバー、Rails の中の各所に置けます（図 34-5）。ブラウザーに近いところで応答を返せるほど、その後ろの処理を省けます。次の節では、ブラウザーが保存した応答を使い回す
-            HTTP キャッシュを扱います。
+            キャッシュはブラウザー、ブラウザーと Rails の間のサーバー、Rails の中の各所に置けます（図 34-5）。ブラウザーに近いところで応答を返せるほど、その後ろの処理を省けます。
           </p>
           <Figure n="34-4" title="キャッシュのヒットとミス" caption="デモでの Rails.cache.fetch（MemoryStore、有効期限1秒）の実測をもとにした模式図。">
             <CacheFigure />
@@ -855,7 +853,7 @@ Rails.cache = ActiveSupport::Cache::MemoryStore
       title: 'フラグメントキャッシュ',
       body: (
         <>
-          <p>ページの一部の描画結果を保存するのがフラグメントキャッシュです。デモでは次の2つの書き方を試しました。</p>
+          <p>デモでは次の2つの書き方を試しました。</p>
           <Code
             lang="erb"
             title="app/views/cached_articles/show.html.erb と index.html.erb（デモ）"
@@ -986,8 +984,7 @@ store.fetch("ranking/top", expires_in: 10.minutes) { Article.order(views_count: 
             </table>
           </div>
           <p>
-            ガイドによると、MemoryStore はプロセスごとのメモリーに保存するので、Puma のクラスタモードで複数のワーカーを動かすと、ワーカーごとに別々のキャッシュになります
-            <Ref n={5} />。コンソールで <code>Rails.cache.clear</code> を実行しても、動いているサーバーのキャッシュは消えません。
+            MemoryStore はプロセスごとのメモリーに保存するので、Puma のクラスタモードで複数のワーカーを動かすと、ワーカーごとに別々のキャッシュになります<Ref n={5} />。コンソールで <code>Rails.cache.clear</code> を実行しても、動いているサーバーのキャッシュは消えません。
           </p>
           <p>Redis をキャッシュ専用にする場合、上限到達時に最終アクセスが古いと見なしたキーを削除する <code>allkeys-lru</code> などを選べます。ジョブのキューと同じインスタンスに置くと、キャッシュ容量の都合でジョブに必要なキーまで削除される構成になり得ます。また、Redis に接続できないと Rails の RedisCacheStore ではキャッシュミスが増え、普段キャッシュから返せていた要求も DB に届きます。<Ref n={18} /><Ref n={19} />（<ChapterLink n={106} />）。</p>
           <Callout kind="v72">

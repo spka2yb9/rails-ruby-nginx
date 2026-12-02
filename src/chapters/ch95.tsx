@@ -247,14 +247,14 @@ Integer
 1267650600228229401496703205376
 Integer
 `} />
-      <p>values.rb の前半では、変数に代入した値がどう扱われるかを確かめています。<code>title = "Rails 入門"</code> は変数 <code>title</code> に文字列を代入します。Ruby には変数を宣言するキーワード（JavaScript の <code>let</code> にあたるもの）も型の指定もなく、最初に代入した時点で変数ができます<Ref n={3} />。<code>title</code> のように小文字で始まる名前の変数を、ローカル変数と呼びます。次の <code>p title.class</code> は <code>title</code> が指す値の種類を表示し、結果は String（文字列）でした。Ruby では値の種類をクラスと呼びます。</p>
-      <p>Ruby では文字列や数値など、プログラムが扱う値を<Term en="object">オブジェクト</Term>と呼びます（次の節で詳しく扱います）。変数はオブジェクトそのものではなく、オブジェクトを指す名前です。<code>copy = title</code> は文字列を複製せず、<code>title</code> が指しているのと同じオブジェクトを <code>copy</code> という名前でも指します。<code>equal?</code> は2つが同じオブジェクトかを調べるメソッドで、結果は true でした。</p>
+      <p><code>title = "Rails 入門"</code> は変数 <code>title</code> に文字列を代入します。Ruby には変数を宣言するキーワード（JavaScript の <code>let</code> にあたるもの）も型の指定もなく、最初に代入した時点で変数ができます<Ref n={3} />。<code>title</code> のように小文字で始まる名前の変数を、ローカル変数と呼びます。次の <code>p title.class</code> は <code>title</code> が指す値の種類を表示し、結果は String（文字列）でした。Ruby では値の種類をクラスと呼びます。</p>
+      <p>Ruby では文字列や数値など、プログラムが扱う値を<Term en="object">オブジェクト</Term>と呼びます。変数はオブジェクトそのものではなく、オブジェクトを指す名前です。<code>copy = title</code> は文字列を複製せず、<code>title</code> が指しているのと同じオブジェクトを <code>copy</code> という名前でも指します。<code>equal?</code> は2つが同じオブジェクトかを調べるメソッドで、結果は true でした。</p>
       <p>そのため <code>copy &lt;&lt; "（第2版）"</code> で文字列の末尾に追加すると、<code>title</code> から読んでも「（第2版）」が付いています。<code>&lt;&lt;</code> は、変数が指しているオブジェクトそのものを書き換えるからです。一方、続けて <code>title = 42</code> を実行すると、<code>title</code> は Integer（整数）の 42 を指すようになり、<code>copy</code> は元の文字列を指したままです。代入は変数が指す先を変えるだけで、元のオブジェクトには触れません（図 {figureNumber(95, 1)}）。この違いを知らないと、ある変数を書き換えたつもりで、別の変数から見える値まで変えてしまいます（「配列・ハッシュ・範囲」の節）。</p>
       <Figure n={figureNumber(95, 1)} title="変数はオブジェクトを指す名前" caption="values.rb の前半を図にした模式図。標準の Ruby の実装（CRuby）は、小さな整数をオブジェクトとして別の場所に置かず、変数に値を直接持たせる（即値）。ただし Integer は書き換えられないので、Ruby のコードからは図のとおり他のオブジェクトと同じように扱える。">
         <VariableFigure />
       </Figure>
       <p>同じ変数が文字列も整数も指せるので、変数が指す値の種類（型）は、プログラムを実行してみるまで決まりません。TypeScript や Java のように、実行する前に型の誤りを検査する仕組みは Ruby 本体にはありません。たとえば題名を受け取るメソッドに整数や nil を渡しても、Ruby は呼び出した時点では止めません。メソッドの中で、整数や nil が持っていない文字列のメソッドを呼んだ行で、初めてエラーになります。どの型の値を受け取るのか、nil が来たらどうするのかをメソッドごとに決めておき、テストで確かめます。</p>
-      <p>values.rb の後半は数値の計算です。数値の計算で他の言語と結果が違いやすいのは整数の割り算です。整数同士の <code>7 / 2</code> は小数部を捨てて <code>3</code> を返します。小数の結果が必要なら一方を <code>7.0</code> のように小数のクラスである Float にするか、<code>fdiv</code> を使います。<code>7 % 3</code> は割り算の余りです。負の数では <code>-7 / 2</code> が <code>-4</code> になりました。Ruby の整数除算は小さいほうへ丸めるためで、0 の方向へ切り捨てる C や Java（結果は -3）とは異なります<Ref n={12} />。<code>2 ** 100</code> のように桁数が大きくなっても、Integer は自動的に必要な桁を確保し、クラスは Integer のままです。</p>
+      <p>数値の計算で他の言語と結果が違いやすいのは整数の割り算です。整数同士の <code>7 / 2</code> は小数部を捨てて <code>3</code> を返します。小数の結果が必要なら一方を <code>7.0</code> のように小数のクラスである Float にするか、<code>fdiv</code> を使います。<code>7 % 3</code> は割り算の余りです。負の数では <code>-7 / 2</code> が <code>-4</code> になりました。Ruby の整数除算は小さいほうへ丸めるためで、0 の方向へ切り捨てる C や Java（結果は -3）とは異なります<Ref n={12} />。<code>2 ** 100</code> のように桁数が大きくなっても、Integer は自動的に必要な桁を確保し、クラスは Integer のままです。</p>
       <p><code>"Rails 入門"</code> や <code>42</code> のように、コードに直接書いた値を<Term en="literal">リテラル</Term>と呼びます。Ruby には文字列と整数のほかにも次の表の値の種類があり、この章で順に使います（図 {figureNumber(95, 2)}）。</p>
       <Figure n={figureNumber(95, 2)} title="この章で扱う値と Ruby のクラス" caption="コードに直接書いた値をリテラルと呼ぶ。BigDecimal はリテラルの書き方がなく、BigDecimal(&quot;0.57&quot;) のようにメソッドで作る。"><div className="table-wrap"><table><thead><tr><th>例</th><th>クラス</th><th>用途</th></tr></thead><tbody>
         <tr><td><code>42</code></td><td>Integer</td><td>件数、識別子、通貨の最小単位で数えた金額</td></tr>
@@ -583,7 +583,7 @@ false
 `} />
       <p><code>case</code> は <code>when</code> に書いた値の <code>===</code> メソッドに対象の値を渡し、最初に真を返した分岐を実行します。<code>===</code> の意味はクラスごとに違い、Range なら範囲に含まれるか、Integer のようなクラスならそのクラスのオブジェクトか、数値や文字列なら等しいかを調べます。そのため <code>when 1..99</code> や <code>when Integer</code> と書けます。文字列の <code>"12"</code> はどの分岐にも当てはまらず「不明」になりました。<code>else</code> を書かずに、どの分岐にも当てはまらなければ <code>case</code> の値は nil です。</p>
       <p><code>if</code> と <code>case</code> は値を返すので、変数に代入したりメソッドの結果として返したりできます。<code>unless</code> は条件が偽のときに実行する <code>if</code> の逆で、<code>puts "下書きです" unless published</code> のように文の後ろに置く書き方（修飾子）もよく使います。<code>条件 ? 真のときの値 : 偽のときの値</code> は三項演算子です。<code>views_label</code> のように <code>case</code> の値をそのままメソッドの戻り値にすると、どの条件のときに何を返すかを <code>case</code> の中だけで読み比べられます。</p>
-      <p><code>&amp;&amp;</code> は左辺が偽なら、<code>||</code> は左辺が真なら、右辺を見なくても全体の結果が決まるので、右辺を評価しません。たとえば <code>count &amp;&amp; count.positive?</code> は、<code>count</code> が nil なら右辺を実行しないので、nil に <code>positive?</code> を呼ばずに済みます。また、<code>&amp;&amp;</code> と <code>||</code> は true や false ではなく、最後に評価した値そのものを返します。<code>value || default</code> は <code>value</code> が nil か false なら <code>default</code> を返すので、既定値を指定する書き方として使われます。ただし <code>value</code> が false の場合にも既定値を選ぶので、false を有効な設定値として扱う場合は、<code>nil?</code> やキーの有無を使って判断します。</p>
+      <p><code>&amp;&amp;</code> は左辺が偽なら、<code>||</code> は左辺が真なら、右辺を見なくても全体の結果が決まるので、右辺を評価しません。たとえば <code>count &amp;&amp; count.positive?</code> は、<code>count</code> が nil なら右辺を実行しないので、nil に <code>positive?</code> を呼ばずに済みます。また、<code>&amp;&amp;</code> と <code>||</code> は true や false ではなく、最後に評価した値そのものを返します。<code>value || default</code> は <code>value</code> が nil か false なら <code>default</code> を返すので、既定値を指定する書き方として使われます。false を有効な設定値として扱う場合は、<code>nil?</code> やキーの有無を使って判断します。</p>
       <h3>同じ操作を繰り返す</h3>
       <p><code>while</code> は条件を評価し、真の間は本体を繰り返します。<code>while</code> では、終了条件と、終わりに向けて値を変える処理を自分で書きます。配列の中身を順に処理したい場合は、配列の <code>each</code> が使えます。<code>each</code> では Ruby が要素を1つずつ渡すので、要素の位置を表す数（添字）を自分で増やす必要がありません。</p>
       <Code lang="ruby" title="繰り返しの例" code={`
@@ -680,7 +680,7 @@ Ruby
 nil
 `} />
       <p>例の <code>{'-> { ... }'}</code> は、処理をすぐには実行せず、あとで呼び出せる形で作る書き方（lambda）です。ここでは4通りの誤った呼び出しを配列に並べ、<code>call.call</code> で1つずつ実行するために使っています。<code>do</code> と <code>end</code> の中の <code>rescue</code> は、その回で起きた ArgumentError を受け止めてメッセージを表示します。</p>
-      <p>メッセージから、それぞれ何が誤りかが読み取れます。<code>expected 1..2</code> は位置引数を1個か2個受け取ることを示し、<code>given 0</code> や <code>given 3</code> は実際に渡した個数です。<code>missing keyword: :note</code> は必須のキーワード引数がないことを、<code>unknown keyword: :color</code> は定義にない名前を渡したことを示します。どれも呼び出した時点で ArgumentError（引数の誤りを表す例外）になるので、引数の誤りはメソッドの本体が動く前に見つかります。</p>
+      <p><code>expected 1..2</code> は位置引数を1個か2個受け取ることを示し、<code>given 0</code> や <code>given 3</code> は実際に渡した個数です。<code>missing keyword: :note</code> は必須のキーワード引数がないことを、<code>unknown keyword: :color</code> は定義にない名前を渡したことを示します。どれも呼び出した時点で ArgumentError（引数の誤りを表す例外）になるので、引数の誤りはメソッドの本体が動く前に見つかります。</p>
       <p>ただし、Ruby が調べるのは引数の個数と名前で、渡した値の型までは検査しません。たとえば <code>article_label</code> の <code>published:</code> に文字列の <code>"false"</code> を渡すと、その文字列は条件式で真と判定され、「公開中」になります。フォームから届く値は <code>"1"</code> や <code>"false"</code> のような文字列で、JSON なら true や false の真偽値で届くことがあります。このように入力元によって型が違う値は、メソッドを呼ぶ前に true か false に変換してから渡します。</p>
       <p><code>def empty_title?(title) = title.strip.empty?</code> は、本体が1つの式だけのメソッドを1行で書く書き方です（Ruby 3.0 以降）。<code>strip</code> は前後の空白を取り除いた文字列を返します。名前の末尾の <code>?</code> は真偽を返すメソッドに付けます。<code>!</code> は同じ名前のメソッドが2つあるとき、レシーバを書き換えるほうや失敗を例外で知らせるほうに付ける慣習です。Rails でデータベースに保存する <code>save</code> と、保存に失敗すると例外を発生させる <code>save!</code> もこの例です。</p>
       <p>最後の <code>log_title</code> は題名を表示しますが、戻り値は nil でした。末尾の <code>puts</code> の戻り値が nil だからです。文字列を返すつもりで末尾に <code>puts</code> を書くと、呼び出し元は期待した値を受け取れません。ラベルを作るメソッドは文字列を返すだけにして、表示は呼び出し側で行うように分けておくと、テストでは戻り値の文字列を比べるだけで結果を確かめられます。</p>
@@ -768,7 +768,7 @@ p c2.calls
       <p>これらの書き方は nil を例外にしないので、nil があってはならない場所で使うと誤りを隠します。記事に著者が必ずいる仕様なのに <code>article.author&amp;.name</code> と書くと、データの不整合があっても画面に空欄が出るだけで、どこで著者が欠けたかを調べる手がかりが残りません。nil が仕様として起こり得る場所だけで <code>&amp;.</code> を使い、必ずあるはずの値は <code>fetch</code> や <code>find</code>（見つからなければ例外）で取り出します。</p>
     </> },
     { id: 'practice', title: 'Rails に届いた入力を扱う', body: <>
-      <p>ここまでの文法を、Rails のコントローラーでよく見る書き方と結び付けます。コントローラーの <code>params</code> は、要求の URL やフォームから届いた値を読むためのオブジェクトです。params は Hash ではなく、ActionController::Parameters というクラスのオブジェクトです<Ref n={16} />。Rails アプリを起動せずにその動きを確かめるため、このクラスを含む gem の actionpack 8.1.4.1 だけを読み込み、<code>/articles/42?page=2</code> にフォームの値が付いた要求で作られる params に近いものを作りました。</p>
+      <p>コントローラーの <code>params</code> は、要求の URL やフォームから届いた値を読むためのオブジェクトです。params は Hash ではなく、ActionController::Parameters というクラスのオブジェクトです<Ref n={16} />。Rails アプリを起動せずにその動きを確かめるため、このクラスを含む gem の actionpack 8.1.4.1 だけを読み込み、<code>/articles/42?page=2</code> にフォームの値が付いた要求で作られる params に近いものを作りました。</p>
       <Code lang="ruby" title="params.rb" code={`
 require "action_controller"
 params = ActionController::Parameters.new(

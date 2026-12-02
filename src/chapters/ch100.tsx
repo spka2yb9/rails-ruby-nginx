@@ -533,7 +533,7 @@ SELECT \`articles\`.\`id\`, \`articles\`.\`title\` FROM \`articles\` WHERE \`art
             <ProjectionFigure />
           </Figure>
           <p>
-            3つとも SQL は1回で、MySQL が調べた行は 1,111 行です。どの場合も、公開記事 1,000 件が見つかるまでに、主キーの順で非公開の記事 111 行を通ります。結果に含める列を2つに絞ると、本文などが転送されなくなります。転送量は全列の 721,493 バイトから 29,149 バイトへ、約25分の1になりました。
+            MySQL が調べた行は 1,111 行です。どの場合も、公開記事 1,000 件が見つかるまでに、主キーの順で非公開の記事 111 行を通ります。結果に含める列を2つに絞ると、本文などが転送されなくなります。転送量は全列の 721,493 バイトから 29,149 バイトへ、約25分の1になりました。
           </p>
           <p>
             割り当てたオブジェクトは、<code>to_a</code> が 15,160、<code>select</code> が 11,138、<code>pluck</code> が 5,136 でした。<code>select</code> でもモデルのインスタンスと属性を管理するオブジェクトを1件ごとに作るので、<code>pluck</code> の約2倍になります。時間の中央値はこの回で 61.9 ミリ秒、38.8 ミリ秒、9.7 ミリ秒でした。別の回では3つとも2〜3倍長くなりましたが、順位は同じでした。
@@ -620,7 +620,7 @@ length    SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\`published
             一覧に出す記事をすでに読み込んでいれば、配列の長さで件数が分かります。Active Record 8.1.4.1 の <code>size</code> はこの長さを返します。読み込んでいない場合は <code>count(:all)</code> で数えます。<code>empty?</code> も、読み込み済みなら配列が空かを調べ、まだなら <code>!exists?</code> で1件でもあるかを確認します。引数もブロックも付けない <code>any?</code> は <code>empty?</code> の逆です<Ref n={4} />。
           </p>
           <p>
-            <code>present?</code> は <code>blank?</code> の結果を反転します。<code>relation.rb</code> の 1302 行目の <code>records.blank?</code> は実際の記事の配列を参照するため、必要なら全件を読み込みます。<code>length</code> も配列を読み込んで長さを返します。図では、それぞれ最初にどちらの状態だったかで結果を比べられます。
+            <code>present?</code> は <code>blank?</code> の結果を反転します。<code>relation.rb</code> の 1302 行目の <code>records.blank?</code> は実際の記事の配列を参照するため、必要なら全件を読み込みます。<code>length</code> も配列を読み込んで長さを返します。
           </p>
           <Figure n={figureNumber(100, 4)} title="件数・有無のメソッドと Relation の状態" caption="Active Record 8.1.4.1 の relation.rb の定義と、実際に送った SQL から作った表です。any? などにブロックや引数を渡した場合は、全行を読み込んでから Ruby で調べます。">
             <CountStateFigure />
@@ -949,7 +949,7 @@ next_page = scope.where("id < ?", last_id).order(id: :desc).limit(20)
             <ExplainTreeFigure />
           </Figure>
           <p>
-            木は字下げされた一番下から読みます。OFFSET の例では、<code>Index scan</code> が主キーの索引を逆順にたどって 99,987 行を上の段に渡します。<code>Filter</code> が公開済みの 90,000 行を残し、<code>Limit/Offset</code> が冒頭の 89,980 行を飛ばして 20 行を返します。
+            OFFSET の例では、<code>Index scan</code> が主キーの索引を逆順にたどって 99,987 行を上の段に渡します。<code>Filter</code> が公開済みの 90,000 行を残し、<code>Limit/Offset</code> が冒頭の 89,980 行を飛ばして 20 行を返します。
           </p>
           <p>
             <code>actual time</code> の2つの値は、その段が最初の行を返すまでと、最後の行を返すまでの時間（ミリ秒）です。全体は 118 ミリ秒で、一番下の段で行を読む処理は約 94 ミリ秒でした。キーセットの一番下は <code>Index range scan … over (id &lt; 38)</code> です。MySQL は番号を絞った範囲の 24 行だけを読みました。

@@ -614,8 +614,7 @@ a.update!(views_count: 1)
             <Ref n={4} />。この処理は記事を開いているブラウザーに新しいコメントを送ります。COMMIT の後に送るので、保存が取り消されたコメントが画面に表示されることはありません（「after_save と after_commit」の節）。
           </p>
           <p>
-            検証とコールバックは、どちらも save の中で決まった順に実行されます。上の出力でも、log_created は INSERT の後、COMMIT の前に呼ばれていました。次の節からは、save を呼んだときに Rails
-            の中で検証・コールバック・SQL がどの順に実行されるかを、Rails のコードと実測で確かめます。
+            検証とコールバックは、どちらも save の中で決まった順に実行されます。上の出力でも、log_created は INSERT の後、COMMIT の前に呼ばれていました。
           </p>
         </>
       ),
@@ -626,8 +625,7 @@ a.update!(views_count: 1)
       body: (
         <>
           <p>
-            <ChapterLink n={11} section="crud" />で、<code>save</code> は検証に失敗すると SQL を実行せずに false を返し、<code>save!</code> は例外を投げることを確かめました。この節では、その動作が
-            Rails の中でどう作られているかを見ます。
+            <ChapterLink n={11} section="crud" />で、<code>save</code> は検証に失敗すると SQL を実行せずに false を返し、<code>save!</code> は例外を投げることを確かめました。
           </p>
           <p>
             上の小さな例と同じく、ActiveRecord の <code>save</code> も、ActiveRecord::Base に include された複数のモジュールが同じ名前で定義し、<code>super</code> でつないでいます。デモのアプリケーションで、Article の{' '}
@@ -739,7 +737,7 @@ _create_record:
             </table>
           </div>
           <p>
-            この節では、保存の順序を決めている Transactions・Validations・Callbacks・Persistence の4つを読みます。外側から順に見ていきます。Transactions の <code>save</code>{' '}
+            この節では、保存の順序を決めている Transactions・Validations・Callbacks・Persistence の4つを読みます。Transactions の <code>save</code>{' '}
             は、内側をトランザクションの中で呼びます。次の引用では、内側（検証から INSERT まで）がどの行で実行されるかと、その戻り値が偽のときに何が起きるかを確かめます。
           </p>
           <Code
@@ -1152,7 +1150,7 @@ Author.new(name: "x", email: "author1@example.com").valid?   # => false ["Email 
 `}
           />
           <p>
-            この SELECT と INSERT の間には時間の差があるので、同時に同じ値を保存すると、両方が確認に通ることがあります。同時の保存は、たとえば利用者が登録のボタンを続けて2回押し、同じ内容の要求が2つ届いたときに起こります。
+            この SELECT と INSERT の間には時間の差があるので、同時に同じ値を保存すると、両方が確認に通ることがあります。
           </p>
           <p>
             デモでは、2つの要求を同時に処理する状況を2つのスレッドで再現しました。スレッドは、1つのプログラムの中で並行して進む処理の流れです（<ChapterLink n={23} section="thread" />

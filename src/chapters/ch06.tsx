@@ -741,7 +741,7 @@ $ curl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:3300/probe/boom
           <p>
             ステータスコードの最初の桁は応答の種類を表します。2 で始まるものは成功、3 はリダイレクト（別の URL を要求し直すよう求める応答）、4 は要求の側の誤り、5 はサーバーの側の誤りです。1
             で始まるものは処理の途中経過を知らせる応答です
-            <Ref n={17} />。404 の応答は「要求と応答の間に処理を挟む」の節でもう一度使います。
+            <Ref n={17} />。
           </p>
           <p>
             要求も応答も1行目、ヘッダー、空行、本文の順に並んだ文字の並びです（図 11-1）。ネットワークからこの文字の並びを読み取り、応答の文字の並びを書き出すのは、Rails ではなく Web サーバーの Puma
@@ -1833,7 +1833,7 @@ run Demo::Application.routes
 `}
           />
           <p>
-            <code>call</code> は要求のたびに呼ばれます。env から <code>ActionDispatch::Request</code> のオブジェクトを作り（このとき <code>req.routes</code> などを設定します）、<code>app</code>{' '}
+            env から <code>ActionDispatch::Request</code> のオブジェクトを作り（このとき <code>req.routes</code> などを設定します）、<code>app</code>{' '}
             が返すオブジェクトの <code>call</code> に env を渡します。
           </p>
           <p>

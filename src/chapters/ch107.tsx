@@ -915,7 +915,7 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            ここからは、作ったイメージを AWS で動かす構成を読みます。AWS のデータセンターは地域ごとに<Term en="Region">リージョン</Term>（例：東京の ap-northeast-1）にまとまっており、リージョンは互いに独立して動くよう設計されています。1つのリージョンには、互いに隔離された複数の<Term en="Availability Zone">アベイラビリティーゾーン</Term>（AZ。例：ap-northeast-1a）があります。AWS のドキュメントは、EC2 のインスタンスを複数の AZ に分けて起動すれば、リージョンの中の1か所の障害からアプリを守れると説明しています<Ref n={13} />。
+            AWS のデータセンターは地域ごとに<Term en="Region">リージョン</Term>（例：東京の ap-northeast-1）にまとまっており、リージョンは互いに独立して動くよう設計されています。1つのリージョンには、互いに隔離された複数の<Term en="Availability Zone">アベイラビリティーゾーン</Term>（AZ。例：ap-northeast-1a）があります。AWS のドキュメントは、EC2 のインスタンスを複数の AZ に分けて起動すれば、リージョンの中の1か所の障害からアプリを守れると説明しています<Ref n={13} />。
           </p>
           <p>
             <Term en="Virtual Private Cloud">VPC</Term> は、リージョンの中に作る自分専用の仮想ネットワークで、<code>10.0.0.0/16</code> のように IP アドレスの範囲を決めて作ります。VPC の中を、AZ ごとに<Term en="subnet">サブネット</Term>（IP アドレスの範囲を分けたもの）に区切ります。サブネットは1つの AZ の中に収まり、AZ をまたげません<Ref n={14} />。EC2 のインスタンス、Fargate のタスク、RDS の DB インスタンス、ALB のノードは、どれもいずれかのサブネットに IP アドレスを持って置かれます。
@@ -974,7 +974,6 @@ const chapter: Chapter = {
       title: "ALB・RDS と Aurora・ElastiCache・S3・CloudWatch の役割",
       body: (
         <>
-          <p>図 {figure(6)} の各サービスが何を受け持ち、どこに置かれ、誰がどのポートに接続するかを表にまとめます。</p>
           <div className="table-wrap">
             <table>
               <caption>図 {figure(6)} の構成のサービスと通信の向き</caption>
@@ -1057,7 +1056,7 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            Rails アプリを AWS で動かす代表的な構成として、EC2 のインスタンスに Nginx・Puma・Sidekiq を入れて Capistrano で配備する構成と、イメージを ECS の Fargate で動かす構成を比べます。第6部の演習はこの両方を使います。EC2 と Capistrano の構成では、サーバーに入ってリリースのディレクトリやプロセスを調べます（<a href="#/linux/case13">「currentがどのreleaseを向いているか確認する」</a>、<a href="#/linux/case14">「古いPuma processが残っていないか確認する」</a>、<a href="#/linux/case20">「メンテナンスページを出してロールバックする」</a>など）。ECS の構成では、AWS CLI でサービスとタスクを調べます（<a href="#/linux/case33">「ECS上の本番で、どのコードが動いているか確かめる」</a>から<a href="#/linux/case39">「デプロイのあと、処理中だったジョブが消えた」</a>までの演習）。
+            Rails アプリを AWS で動かす代表的な構成として、EC2 のインスタンスに Nginx・Puma・Sidekiq を入れて Capistrano で配備する構成と、イメージを ECS の Fargate で動かす構成を比べます。EC2 と Capistrano の構成では、サーバーに入ってリリースのディレクトリやプロセスを調べます（<a href="#/linux/case13">「currentがどのreleaseを向いているか確認する」</a>、<a href="#/linux/case14">「古いPuma processが残っていないか確認する」</a>、<a href="#/linux/case20">「メンテナンスページを出してロールバックする」</a>など）。ECS の構成では、AWS CLI でサービスとタスクを調べます（<a href="#/linux/case33">「ECS上の本番で、どのコードが動いているか確かめる」</a>から<a href="#/linux/case39">「デプロイのあと、処理中だったジョブが消えた」</a>までの演習）。
           </p>
           <Figure n={figure(9)} title="EC2＋Capistrano と ECS on Fargate の構成" caption="同じ Rails アプリを2つの方法で動かした場合の模式図。DB・キャッシュ・S3 などは両方に共通なので省略した。">
             <PlacementFigure />

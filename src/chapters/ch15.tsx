@@ -478,9 +478,7 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
       title: 'トランザクションの開始と終了',
       body: (
         <>
-          <p>
-            この節では、Rails のソースで2つのことを確かめます。1つは、transaction のブロックの中でもう一度 transaction を呼んだときに何が起きるかです。もう1つは、BEGIN と COMMIT をいつ送るかです。
-          </p>
+
           <p>
             <code>ActiveRecord::Base.transaction</code> は、接続の <code>transaction</code> を呼びます。次の引用は、そのメソッドの引数と最後の分岐です。
           </p>
@@ -698,7 +696,7 @@ end
       body: (
         <>
           <p>
-            <Term en="optimistic locking">楽観的ロック</Term>を使うときは、テーブルに整数の <code>lock_version</code> 列を用意します。Active Record はこの列があると、行を読むときの番号を覚え、保存時に比較します。次のソースでは、保存する値を作る箇所と、更新した行がなければ例外を発生させる箇所を確認します。
+            <Term en="optimistic locking">楽観的ロック</Term>を使うときは、テーブルに整数の <code>lock_version</code> 列を用意します。次のソースでは、保存する値を作る箇所と、更新した行がなければ例外を発生させる箇所を確認します。
           </p>
           <Code
             lang="ruby"

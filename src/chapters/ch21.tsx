@@ -563,7 +563,7 @@ Cookie の値の長さ: 372 バイト
 `}
           />
           <p>
-            ログインした状態はこの仕組みで保ちます。ログインに成功したら、サーバーは利用者を区別する値を Cookie に入れ、その後の要求では Cookie の値から利用者を決めます（図 33-2）。Rails 8 の <code>bin/rails generate authentication</code> が作るコードも、ログインのたびにデータベースの sessions テーブルに行を作り、その id を署名付きの Cookie
+            ログインに成功したら、サーバーは利用者を区別する値を Cookie に入れ、その後の要求では Cookie の値から利用者を決めます（図 33-2）。Rails 8 の <code>bin/rails generate authentication</code> が作るコードも、ログインのたびにデータベースの sessions テーブルに行を作り、その id を署名付きの Cookie
             に入れます
             <Ref n={10} />。
           </p>
@@ -675,7 +675,7 @@ Cookie の値の長さ: 372 バイト
             </table>
           </div>
           <p>
-            <code>authenticate_user!</code> でログインを要求し、<code>current_user</code> と <code>user_signed_in?</code> で状態を参照します。<code>confirmable</code> の確認画面はメールのリンクでトークンを検証し、確認時刻を保存します。<code>rememberable</code> は長く残る認証用 Cookie を扱うため、共有端末での利用や失効条件も設計に含めます。画面だけ変更する場合は Devise のビューを生成して編集し、ログイン後の遷移先などは提供されるフック（<code>after_sign_in_path_for</code> など）から変更できます。処理を上書きする場合は元の処理とテストも確認します。<Ref n={19} />
+            <code>authenticate_user!</code> でログインを要求し、<code>current_user</code> と <code>user_signed_in?</code> で状態を参照します。<code>rememberable</code> は長く残る認証用 Cookie を扱うため、共有端末での利用や失効条件も設計に含めます。画面だけ変更する場合は Devise のビューを生成して編集し、ログイン後の遷移先などは提供されるフック（<code>after_sign_in_path_for</code> など）から変更できます。処理を上書きする場合は元の処理とテストも確認します。<Ref n={19} />
           </p>
           <p>Devise の confirmable を使う例では、登録時に確認用トークンを発行してメールを送り、リンクの検証が済んだアカウントに confirmed_at を記録します。再送・期限切れ・すでに確認済みの場合も画面から追います。登録項目を加えるときは、生成したビューだけでなく Devise のパラメータ許可にも追加し、利用者が選べる項目を限定します。</p>
         </>
@@ -827,7 +827,7 @@ puts "値として渡す: #{rel.to_sql} 件数: #{rel.count}"
             になり、条件の形は変わりませんでした（図 33-4）。
           </p>
           <p>
-            一括代入、CSRF、XSS、SQL インジェクションのどれも、利用者から届いた値や要求を、アプリケーションが確かめずに使うことで起きます。Rails はそれぞれに対策を用意していて、多くは既定で有効です。次の節では、それらの対策が要求を処理するどの段階で行われるかを見ます。
+            一括代入、CSRF、XSS、SQL インジェクションのどれも、利用者から届いた値や要求を、アプリケーションが確かめずに使うことで起きます。Rails はそれぞれに対策を用意していて、多くは既定で有効です。
           </p>
           <Figure n="33-4" title="入力が SQL や HTML として解釈される" caption="デモ（Rails 8.1.4.1、MySQL 8.4）での bin/rails runner の実測をもとにした模式図。">
             <InjectionFigure />
@@ -841,7 +841,7 @@ puts "値として渡す: #{rel.to_sql} 件数: #{rel.count}"
       body: (
         <>
           <p>
-            Rails の主なセキュリティ対策は、要求の処理の各段に分かれています（図 33-5）。多くは既定で有効ですが、設定が必要なものや、コードの書き方によって保護が働かなくなるものもあります。この章では、デモのアプリケーション（開発環境）で、攻撃を防げる例と、保護が働かなくなるコードの書き方を確かめます。全体はセキュリティのガイド
+            Rails の主なセキュリティ対策は、要求の処理の各段に分かれています（図 33-5）。多くは既定で有効ですが、設定が必要なものや、コードの書き方によって保護が働かなくなるものもあります。全体はセキュリティのガイド
             <Ref n={1} />
             にまとめられています。
           </p>
@@ -990,7 +990,7 @@ puts "値として渡す: #{rel.to_sql} 件数: #{rel.count}"
             <code>escape_html_entities_in_json</code>、既定で true）。
           </p>
           <p>
-            Content-Security-Policy（CSP）は、ブラウザーに実行してよいスクリプトの出どころを指示するヘッダーで、エスケープ漏れがあっても被害を抑えられます。新規のアプリケーションの
+            CSP は、エスケープ漏れがあっても被害を抑えられます。新規のアプリケーションの
             <code>config/initializers/content_security_policy.rb</code> は全体がコメントになっていて、デモでもヘッダーは出力されていませんでした。設定するときは、importmap のインラインのスクリプトのために nonce
             を使います
             <Ref n={1} />。

@@ -207,12 +207,9 @@ export const explanation02: Explanations = {
       <p>
         「オブジェクトとメソッドの呼び出し」の節で <code>10.upcase</code> が NoMethodError になったのは、Integer のオブジェクトに対して upcase の定義を探しても、見つからなかったためです。
         ただし Ruby には、見つからなかった呼び出しを <code>method_missing</code> というメソッドで受け取る仕組みがあります。
-        method_missing を定義すると、呼ばれた名前や引数を調べて、処理を分けることもできます。
       </p>
       <p>
-        そのため、<code>obj.foo</code> と書いた呼び出しには、<code>def foo</code> の定義が実行される場合と、定義が見つからずに method_missing が名前を調べて処理する場合があります。
-        ソースを検索して <code>def foo</code> が見つからなくても、呼べないとは限りません。
-        Rails の <code>Article.find_by_title</code> もこの仕組みで動いていることを、この節の後半で確かめます。{cite}
+        そのため、<code>obj.foo</code> と書いた呼び出しには、<code>def foo</code> の定義が実行される場合と、定義が見つからずに method_missing が名前を調べて処理する場合があります。{cite}
       </p>
     </>,
   },
@@ -292,7 +289,6 @@ Public::Report.new.title # => "公開用の集計"`} />
         同じクラスのほかのオブジェクトには、このメソッドは加わりません。
       </p>
       <p>
-        この書き方は次の節で扱うクラスメソッドの定義<code>def self.table</code>と同じ形をしています。
         Article.find のようなクラスメソッドがどこに定義されているかを調べるために、この節では1つのオブジェクトだけのメソッドがどこに置かれるかを先に確かめます。{cite}
       </p>
     </>,

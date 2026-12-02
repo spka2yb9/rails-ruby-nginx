@@ -686,7 +686,7 @@ C: .
 `}
           />
           <p>
-            From には <code>default</code> の値が、To と Subject には <code>mail</code> に渡した値が入りました。最初の Net::SMTP の例と比べると、MIME-Version・Content-Type・Content-Transfer-Encoding の行が増え、件名と本文は英数字と記号の並びになっています。
+            From には <code>default</code> の値が、To と Subject には <code>mail</code> に渡した値が入りました。最初の Net::SMTP の例と比べると、MIME-Version・Content-Type・Content-Transfer-Encoding の行が増えています。
           </p>
           <p>
             増えた行は<Term en="Multipurpose Internet Mail Extensions">MIME</Term>{' '}
@@ -713,7 +713,7 @@ C: .
           <p>
             メーラーはアクションでインスタンス変数を用意し、アクションと同じ名前のテンプレートで本文を作ります。これはコントローラーが HTML の応答を作るときと同じ書き方です（
             <ChapterLink n={16} />
-            ）。次の節では、メーラーとコントローラーが実際に同じクラスを継承していることを確かめます。
+            ）。
           </p>
           <Figure n="29-2" title="メーラーがメールを作って送るまで" caption="デモの ArticleMailer を検証用の SMTP サーバーに送った実測と、Rails 8.1.4.1 の設定の既定値をもとにした模式図。">
             <MailerFlowFigure />
@@ -1108,8 +1108,7 @@ local:
           />
           <p>
             <code>local</code> は Disk（サーバーのディスク）のサービスで、storage ディレクトリに保存します。<code>amazon</code> は S3 のサービスで、rails new
-            が作るファイルではコメントになっています。どのサービスを使うかは環境ごとの設定ファイルで選び、デモの開発環境は <code>config.active_storage.service = :local</code> です。次の節では、ActiveStorage
-            がファイルを添付したときに、データベースのどのテーブルに何を記録するかを確かめます。
+            が作るファイルではコメントになっています。どのサービスを使うかは環境ごとの設定ファイルで選び、デモの開発環境は <code>config.active_storage.service = :local</code> です。
           </p>
           <Figure n="29-4" title="ファイルのアップロードと保存先" caption="Rails 8.1.4.1 のデモでの実測（フォームの HTML、要求の本文、ログ）と、Rack 3.2.8 の tempfile_reaper.rb をもとにした模式図。">
             <UploadFigure />

@@ -710,8 +710,8 @@ const chapter: Chapter = {
       title: "MySQL サーバーは接続ごとにスレッドで SQL を処理する",
       body: (
         <>
-          <p>Rails のアプリが「MySQL に接続する」と言うとき、接続先は <code>mysqld</code> というプログラムのプロセスです。mysqld はサーバーの上で動き続け、ネットワークから届く接続を待ちます。Rails は mysql2 gem を使い、TCP の 3306 番ポートに接続して、ユーザー名とパスワードで認証を受けてから SQL を送ります。本書の検証環境では、MySQL 8.4.13 をコンテナで動かしています。この章で設定を変える実験は、共有の rbdemo-mysql ではなく、自分用に起動した MySQL 8.4.13（コンテナ名 ag-106-mysql）で行いました。</p>
-          <p>MySQL 8.4 の Community 版は既定（<code>thread_handling = one-thread-per-connection</code>）で、クライアントの接続1本ごとに専用のスレッドを割り当てます。その接続から届いた SQL は、このスレッドが構文の確認から結果の送信まで実行します。同じ接続の SQL は1つずつ順に処理され、別の接続の SQL は別のスレッドで同時に進みます。Rails のスレッドが接続プールから接続を借りて SQL を送る仕組みは<ChapterLink n={15} section="pool" />で扱いました。ここでは、その接続を受ける MySQL 側を見ます。<Ref n={14} /></p>
+          <p>Rails のアプリが「MySQL に接続する」と言うとき、接続先は <code>mysqld</code> というプログラムのプロセスです。mysqld はサーバーの上で動き続け、ネットワークから届く接続を待ちます。Rails は mysql2 gem を使い、TCP の 3306 番ポートに接続して、ユーザー名とパスワードで認証を受けてから SQL を送ります。この章で設定を変える実験は、共有の rbdemo-mysql ではなく、自分用に起動した MySQL 8.4.13（コンテナ名 ag-106-mysql）で行いました。</p>
+          <p>MySQL 8.4 の Community 版は既定（<code>thread_handling = one-thread-per-connection</code>）で、クライアントの接続1本ごとに専用のスレッドを割り当てます<Ref n={14} />。その接続から届いた SQL は、このスレッドが構文の確認から結果の送信まで実行します。同じ接続の SQL は1つずつ順に処理され、別の接続の SQL は別のスレッドで同時に進みます。Rails のスレッドが接続プールから接続を借りて SQL を送る仕組みは<ChapterLink n={15} section="pool" />で扱いました。</p>
           <h3>接続を増やしてスレッドを数える</h3>
           <p>mysql2 gem で接続を1本ずつ開き、MySQL の状態を表すカウンター（ステータス変数）と、performance_schema の threads 表を読みました。performance_schema は、MySQL がサーバーの中で起きていることを表として見せる仕組みです。</p>
           <Code lang="ruby" title="threads.rb（Ruby 4.0.9、mysql2 0.5.7）" code={threadsRb} />
@@ -722,7 +722,7 @@ const chapter: Chapter = {
           <Figure n={figure(1)} title="mysqld の中の構成" caption="threads.rb の実行結果と performance_schema.threads をもとにした模式図。実際には undo ログ、doublewrite バッファー、一時表なども mysqld が扱う。">
             <ServerFigure />
           </Figure>
-          <p>接続が増えると、スレッドの数と、接続ごとに確保する領域（ソートや結合の作業用のバッファーなど）が増えます。また、同時に SQL を実行している接続（<code>Threads_running</code>）が CPU のコア数を大きく超えると、各 SQL が CPU を待つ時間が増えます。<code>Threads_connected</code> が多くても、ほとんどが Sleep なら MySQL の CPU はあまり使われていません。接続の数と、実行中の SQL の数は分けて見ます。</p>
+          <p>接続が増えると、スレッドの数と、接続ごとに確保する領域（ソートや結合の作業用のバッファーなど）が増えます。また、同時に SQL を実行している接続（<code>Threads_running</code>）が CPU のコア数を大きく超えると、各 SQL が CPU を待つ時間が増えます。<code>Threads_connected</code> が多くても、ほとんどが Sleep なら MySQL の CPU はあまり使われていません。</p>
         </>
       ),
     },
@@ -802,7 +802,7 @@ const chapter: Chapter = {
       body: (
         <>
           <p>MySQL の状態を調べる方法はいくつかあり、それぞれ見える範囲が違います。<code>SHOW PROCESSLIST</code> は今つながっている接続の一覧で、1行が1本の接続です。列は左から、接続の番号（Id）、ユーザー、接続元のアドレスとポート、使っている DB、状態（Command）、その状態になってからの秒数（Time）、細かい状態（State）、実行中の SQL（Info）です。Rails の接続プールが開いている接続は、SQL を送っていない間は Command が Sleep です。Sleep の Time が長いのはプールの接続としては普通です。Command が Query で Time が大きい行は、長く実行中の SQL です。State が <code>Waiting for table metadata lock</code> の行は、表の構造の変更とほかのトランザクションが待ち合っている状態で、<ChapterLink n={27} section="live-change" />で実際に見ています。<Ref n={12} /></p>
-          <p><code>SHOW GLOBAL STATUS</code> は、起動してからの累計や現在の値を返すカウンターの一覧です。累計の値は、2つの時刻で読んで差を取って使います。この章で使ったものを表にまとめます。<Ref n={13} /></p>
+          <p><code>SHOW GLOBAL STATUS</code> は、起動してからの累計や現在の値を返すカウンターの一覧です。累計の値は、2つの時刻で読んで差を取って使います<Ref n={13} />。</p>
           <div className="table-wrap">
             <table>
               <caption>この章で読んだステータス変数</caption>
@@ -859,7 +859,7 @@ const chapter: Chapter = {
           <Figure n={figure(7)} title="Rails のキャッシュと Sidekiq が Redis に作るキー" caption="redis_types.rb の実行結果と Sidekiq 8.1.7 の client.rb・fetch.rb をもとにした図。">
             <KeysFigure />
           </Figure>
-          <p>Sidekiq のキーはどれも TTL が -1（期限なし）です。キャッシュは期限が切れたら消えてよく、消えても DB から作り直せます。ジョブのキーは処理されるまで残っている必要があり、消えるとジョブを失います。予約したジョブが何百件あっても、<code>schedule</code> は1つのキーです。この違いが、次の節以降で扱う永続化と追い出しの設定に関わります。OBJECT ENCODING の listpack や skiplist は Redis が要素の数や大きさに応じて選ぶ内部の表現で、アプリから見たコマンドの動作は変わりません。</p>
+          <p>Sidekiq のキーはどれも TTL が -1（期限なし）です。キャッシュは期限が切れたら消えてよく、消えても DB から作り直せます。ジョブのキーは処理されるまで残っている必要があり、消えるとジョブを失います。予約したジョブが何百件あっても、<code>schedule</code> は1つのキーです。OBJECT ENCODING の listpack や skiplist は Redis が要素の数や大きさに応じて選ぶ内部の表現で、アプリから見たコマンドの動作は変わりません。</p>
         </>
       ),
     },

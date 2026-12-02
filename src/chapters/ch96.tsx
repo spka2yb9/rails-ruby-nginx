@@ -647,7 +647,7 @@ nil
       </Figure>
       <p>2つを取り違えると、実行結果の後半に出た2つの誤りになります。まず、<code>each_with_object(0)</code> で <code>sum += a.views</code> と書くと、ブロックの変数 <code>sum</code> に新しい Integer を代入するだけで、<code>each_with_object</code> が持っている 0 は変わらないため、戻り値は 0 でした。Integer は書き換えられないオブジェクトなので、数値の合計には <code>sum</code> か <code>reduce</code> を使います。逆に <code>reduce({})</code> で Hash に代入する式をブロックの最後に書くと、代入式の値（閲覧数の Integer）が次の回の <code>h</code> になり、2回目に Integer の <code>[]=</code> を呼んで NoMethodError になりました。</p>
       <p>同じ仕事を <code>sum</code> や <code>tally</code> で表現できるときは、何を計算しているかがメソッド名から分かります。Float の合計では <code>sum</code> と <code>reduce(:+)</code> の結果が違うことがあります。<code>sum</code> は Float の誤差を小さくする補正をしながら足すためです<Ref n={7} />（Float の誤差は <ChapterLink n={95} section="numbers" />）。文字列をつなぐ <code>sum</code> には初期値の <code>""</code> を渡します。</p>
-      <p>記事がすでに配列に入っているなら Ruby で集計できます。データベースにある全記事を件数だけ知るために読み込むと、各行を転送してオブジェクトを作る費用がかかります。Rails では、条件や集計をデータベースに任せる <code>where</code>、<code>group</code>、<code>count</code> が使えます。この違いを「ActiveRecord::Relation と配列」の節で確かめます。</p>
+      <p>記事がすでに配列に入っているなら Ruby で集計できます。データベースにある全記事を件数だけ知るために読み込むと、各行を転送してオブジェクトを作る費用がかかります。Rails では、条件や集計をデータベースに任せる <code>where</code>、<code>group</code>、<code>count</code> が使えます。</p>
     </> },
     { id: 'lazy', title: '必要な分だけ処理する', body: <>
       <p><code>select</code> や <code>map</code> は通常、すべての要素についてブロックを実行し、結果の配列を作ってから次のメソッドに渡します。そのため、<code>(1..)</code> のように終わりを書かない範囲へ普通の <code>select</code> を使うと、処理が終わりません。<code>lazy</code> を使うと、後ろに続くメソッドが必要とする分だけブロックを実行する <code>Enumerator::Lazy</code> を作れます<Ref n={5} />。大量の入力のうち先頭の数件だけが必要なときにも使えます。</p>
@@ -688,11 +688,11 @@ Enumerator::Lazy
         <Stepper steps={lazySteps} />
       </Figure>
       <p>要素が多いと差が大きくなります。1から1,000,000までの範囲で <code>select(&amp;:even?)</code>（偶数だけを残す）、<code>map</code>、<code>first(10)</code> を続け、ブロックが動いた回数を数えました（lazy_count.rb）。通常の書き方では select のブロックが 1,000,000 回、map のブロックが 500,000 回動き、500,000 要素の配列を2つ作りました。<code>lazy</code> では select が20回、map が10回でした。</p>
-      <p>一方、全要素を最後まで使う処理では <code>lazy</code> は速くなりません。同じ範囲で select、map、<code>sum</code> を続けて5回ずつ実行した中央値は、通常の書き方が 2,109 ms、<code>lazy</code> が 4,215 ms でした（Docker の ruby:4.0、Ruby 4.0.9、Core i7-1270P の4コアを割り当てた WSL2 上。ほかの処理も動いていて、実行中か実行を待っている処理の数の平均を表す load average は約22だったので、絶対値ではなく比を参考にしてください）。<code>lazy</code> は要素ごとに処理を受け渡す分の手間がかかるためです。先頭の数件だけ使う場合や、終わりのない列挙を扱う場合に使います。</p>
+      <p>一方、全要素を最後まで使う処理では <code>lazy</code> は速くなりません。同じ範囲で select、map、<code>sum</code> を続けて5回ずつ実行した中央値は、通常の書き方が 2,109 ms、<code>lazy</code> が 4,215 ms でした（Docker の ruby:4.0、Ruby 4.0.9、Core i7-1270P の4コアを割り当てた WSL2 上。ほかの処理も動いていて、実行中か実行を待っている処理の数の平均を表す load average は約22だったので、絶対値ではなく比を参考にしてください）。<code>lazy</code> は要素ごとに処理を受け渡す分の手間がかかるためです。</p>
       <p>入力をすでに全件読み込んでいる場合、<code>lazy</code> を付けても、読み込みにかかった時間とメモリーは減りません。<code>File.foreach</code> のようにファイルから1行ずつ値を受け取る処理と組み合わせると、ファイル全体をメモリーに読まずに先頭の数件を探せます。データベースの行は、次の節のように SQL で対象を絞ってから読み込みます。</p>
     </> },
     { id: 'relation', title: 'ActiveRecord::Relation と配列', body: <>
-      <p>ここまでの例は、Ruby の配列に入った記事を処理しました。Rails のアプリでは、記事はデータベースに保存されていて、モデルの Article を通して読み込みます。<code>Article.where(published: true)</code> は公開済みの記事を探す条件を作るメソッドで、記事の配列ではなく ActiveRecord::Relation（以下 Relation）というオブジェクトを返します。Relation は検索の条件を持っていて、記事の中身が必要になった時点で、その条件から SQL を作ってデータベースに送ります。</p>
+      <p>Rails のアプリでは、記事はデータベースに保存されていて、モデルの Article を通して読み込みます。<code>Article.where(published: true)</code> は公開済みの記事を探す条件を作るメソッドで、記事の配列ではなく ActiveRecord::Relation（以下 Relation）というオブジェクトを返します。Relation は検索の条件を持っていて、記事の中身が必要になった時点で、その条件から SQL を作ってデータベースに送ります。</p>
       <p>Relation も Enumerable を include しているので、配列と同じように <code>map</code> や <code>select</code> を呼べます<Ref n={8} />。ただし、同じ名前のメソッドでも、条件を SQL に加えてデータベースに行を絞らせるものと、行を全部読み込んでから Ruby で絞るものがあります。記事が数万件あるテーブルで後者を使うと、全行を転送してオブジェクトを作るので、時間とメモリーを多く使います。この節では、どの書き方がどちらになるかを、Rails がデータベースに送った SQL で見比べます。</p>
       <p>データベースは記事などのデータを、行（記事1件）と列（題名、公開済みかどうか、閲覧数などの項目）からなる表に入れています。SQL はどの表のどの行と列を読むか、読んだ行をどう数えるかをデータベースに指示する言語です。この節の実行結果に出てくる SQL の書き方は次のとおりです。</p>
       <ul>
@@ -779,7 +779,7 @@ Array
     </> },
     { id: 'exceptions', title: '例外を捕捉して後片付けをする', body: <>
       <p>ファイルが見つからなかったときや、JSON の構文を解釈できなかったとき、Ruby のメソッドは<dfn>例外</dfn>を起こすことがあります。例外は処理を続けられないことを知らせるオブジェクトで、種類ごとにクラスがあります（<ChapterLink n={95} section="objects" />で見た NoMethodError もその1つです）。例外が起きると、Ruby は現在の処理を中断し、その例外を受け止める <code>rescue</code> を、呼び出し元のメソッドへ向かって順に探します。<code>rescue</code> で例外を受け止めることを、例外を<Term>捕捉</Term>すると言います。<code>begin</code> と <code>rescue</code> を使うと、復旧方法が分かっている例外だけを捕捉して、プログラムを止めずに処理を続けられます<Ref n={3} />。</p>
-      <p>まず、<code>begin</code>・<code>rescue</code>・<code>else</code>・<code>ensure</code> の各節がどの順に動くかを確かめます。<code>begin</code> の後ろには例外が起きるかもしれない処理を、<code>rescue</code> の後ろには例外が起きたときの処理を書きます。<code>else</code> は例外が起きなかったときだけ実行され、<code>ensure</code> は例外が起きても起きなくても最後に実行されます。</p>
+      <p><code>begin</code> の後ろには例外が起きるかもしれない処理を、<code>rescue</code> の後ろには例外が起きたときの処理を書きます。<code>else</code> は例外が起きなかったときだけ実行され、<code>ensure</code> は例外が起きても起きなくても最後に実行されます。</p>
       <p>flow.rb の <code>load_article</code> は、文字列を整数に変換する <code>Integer</code> を呼びます。<code>Integer</code> は数字でない文字列を渡すと ArgumentError を、nil を渡すと TypeError を起こします。<code>load_article</code> のように、メソッドの本体に直接 <code>rescue</code> を書くと、<code>begin</code> を書かなくても、メソッドの本体全体が <code>begin</code> の中と同じ扱いになります。</p>
       <Code lang="ruby" title="flow.rb" code={`
 $stdout.sync = true
@@ -1074,7 +1074,7 @@ p page_strict("abc")
       <p>捕捉したい例外の型が決まっているなら、<code>page_strict</code> のように <code>rescue ArgumentError, TypeError</code> と型を並べて書きます。打ち間違いのような想定外の誤りは例外のまま伝わり、テストやエラーの記録で見つけられます。rescue 修飾子を使ってよいのは、失敗したときに代わりの値でよいことが確かで、捕捉の範囲が広くても問題にならない短い式（ログに出す補助的な情報の整形など）に限るのが本書の推奨です。</p>
     </> },
     { id: 'rails-rescue', title: 'Rails の rescue_from と例外ごとのステータスコード', body: <>
-      <p>コントローラーのアクションで例外が起きたとき、その例外をどのステータスコードの応答にするかを決める方法は2つあります。どちらも、アクションごとに <code>begin</code> と <code>rescue</code> を書かずに、例外のクラスごとに1か所で決めておけます。1つは <code>rescue_from</code> で例外ごとの処理（ハンドラ）を登録し、応答を自分で作る方法です。もう1つは、<ChapterLink n={94} section="status" />で見た、例外のクラス名とステータスコードの対応表 <code>config.action_dispatch.rescue_responses</code> に登録し、Rails のエラーページに任せる方法です<Ref n={15} /><Ref n={16} />。例外がコントローラーの外へ伝わり、Rails がエラー応答を作るまでの内部の処理は <ChapterLink n={10} section="exceptions" />でソースを読んで確かめます。この節ではアプリのコードに何を書くかを扱います。</p>
+      <p>コントローラーのアクションで例外が起きたとき、その例外をどのステータスコードの応答にするかを決める方法は2つあります。どちらも、アクションごとに <code>begin</code> と <code>rescue</code> を書かずに、例外のクラスごとに1か所で決めておけます。1つは <code>rescue_from</code> で例外ごとの処理（ハンドラ）を登録し、応答を自分で作る方法です。もう1つは、<ChapterLink n={94} section="status" />で見た、例外のクラス名とステータスコードの対応表 <code>config.action_dispatch.rescue_responses</code> に登録し、Rails のエラーページに任せる方法です<Ref n={15} /><Ref n={16} />。例外がコントローラーの外へ伝わり、Rails がエラー応答を作るまでの内部の処理は <ChapterLink n={10} section="exceptions" />でソースを読んで確かめます。</p>
       <p>railties と actionpack 8.1.4.1 で1ファイルの Rails アプリを作り、<code>Rack::MockRequest</code> で、サーバーを起動せずにアプリへ要求を渡しました。設定は production と同じく、詳しいエラー画面を出さない（<code>consider_all_requests_local = false</code>）ようにしています。</p>
       <p>app.rb の各アクションはわざと例外を起こします。ArticlesController の <code>show</code> は、指定した ID の行がないときに Active Record が起こす ActiveRecord::RecordNotFound を起こします。<code>create</code> の <code>params.require(:article)</code> は、要求に article のパラメーターがないと ActionController::ParameterMissing を起こします。OrdersController の在庫切れ（OutOfStock）と発送済み（AlreadyShipped）は、この例のために定義した独自の例外です。</p>
       <Code lang="ruby" title="app.rb（抜粋。アプリの初期化と要求の送信は省略）" code={`
@@ -1165,7 +1165,6 @@ GET    /reversed/1    500 {"error":"internal"}
       <p>ステータスコードだけを決めればよく、本文は Rails のエラーページ（public/404.html など）でよい例外は、rescue_responses に登録します。応答の本文に理由のコードを入れたい API や、画面に戻してメッセージを表示したい場合は rescue_from で応答を作ります。どちらの場合も、ステータスコードは例外が何を意味するかで決めます。入力の誤りは 400 か 422、見つからないものは 404、現在の状態と競合する操作（在庫切れ、発送済み、楽観的ロックの衝突）は 409、権限がないなら 403 が目安です。予期しない誤りは 500 のままにして、ログとエラーの記録で調べられるようにします（<ChapterLink n={28} section="backtrace" />）。</p>
     </> },
     { id: 'boundaries', title: 'どこで失敗を結果に変換するか', body: <>
-      <p>ここまでで、例外を捕捉して戻り値（<code>parse_article</code> の <code>{'{error: :invalid_json}'}</code>）や HTTP の応答（<code>rescue_from</code>）に変える方法を見ました。この節では、例外をどのメソッドで捕捉して、戻り値や応答に変えるかを考えます。</p>
       <p>同じ JSON::ParserError でも、どこから届いたデータかによって扱いが変わります。利用者が送った JSON が壊れていれば、利用者に送り直してもらえるので、その入力を使えないことを 400 などの応答で伝えます。一方、外部サービスから受け取った JSON が壊れていた場合、原因は利用者の入力とは限らないので、利用者に入力を直すよう求めても解決しないことがあります。利用者へ返す説明も、記録するログも変わります。そこで、JSON を解釈するメソッドは失敗の種類を判別するところまでを受け持ち、どのステータスコードを返すかは、データがどこから届いたかを知っているコントローラーが決める、という分担にできます。</p>
       <p>記事の保存でも、戻り値と例外のどちらで失敗を知らせるかを選べます。Active Record の <code>save</code> は、検証を通らなければ <code>false</code> を返し、<code>save!</code> は同じ失敗を ActiveRecord::RecordInvalid の例外で知らせます。利用者に入力を直してもらうフォームなら、<code>save</code> の戻り値で分岐して、画面に検証エラーを表示できます。複数の保存をまとめ、1つでも失敗したら全部を取り消す処理では、<code>save!</code> の例外をトランザクションの外へ伝える書き方が使えます（<ChapterLink n={15} section="transaction" />）。このとき <code>rescue =&gt; e</code> のように広く捕捉すると、データベースへの接続が途切れた失敗まで入力の誤りとして表示してしまい、原因を調べられません。捕捉する例外の型と、<code>begin</code> で囲む範囲を確かめます。</p>
       <p>例外が起きたときの分岐（<code>rescue</code>）と、ファイルや接続を閉じる処理（<code>ensure</code> やブロック付きの <code>File.open</code>）は分けて書きます。閉じる処理を特定の <code>rescue</code> の中にだけ書くと、例外が起きなかったときや別の型の例外が起きたときには閉じられず、失敗が繰り返されるたびに、開いたままのファイルや接続が増えていきます。外部通信の失敗から復旧する条件は <ChapterLink n={101} section="failures">外部 API の失敗の分類</ChapterLink>で扱います。</p>

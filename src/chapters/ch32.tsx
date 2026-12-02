@@ -362,7 +362,7 @@ const chapter: Chapter = {
           </p>
           <h3>手作業で配備するとき</h3>
           <p>
-            記事一覧の表示を直したコードが Git に入ったとします。次は、利用者の要求を受けているサーバーにその変更を反映します。下の例では、手元の端末から <code>ssh</code> で配備先に接続します。2行目以降はそのサーバー上で実行するコマンドです。
+            記事一覧の表示を直したコードが Git に入ったとします。下の例では、手元の端末から <code>ssh</code> で配備先に接続します。2行目以降はそのサーバー上で実行するコマンドです。
           </p>
           <p>
             この例では記事アプリを <code>/srv/articles</code> に置き、Linux でサービスの起動・停止を管理する systemd に Puma を登録しています。最後の <code>systemctl restart</code> で、新しいコードを読む Puma に入れ替わります。
@@ -456,7 +456,7 @@ sudo systemctl restart puma.service               # Puma に新しいコード�
       body: (
         <>
           <p>
-            配備先で <code>/srv/articles/current</code> を開くと、今回使う版のファイルが見えます。この <code>current</code> は別のディレクトリを指す名前（シンボリックリンク）です。配備では新しい版を別の場所に用意して、最後にこの名前が指す先を替えます。設定の <code>deploy_to</code> は、これらをまとめて置く場所で、この例では <code>/srv/articles</code> です。
+            配備先で <code>/srv/articles/current</code> を開くと、今回使う版のファイルが見えます。この <code>current</code> は別のディレクトリを指す名前（シンボリックリンク）です。設定の <code>deploy_to</code> は、これらをまとめて置く場所で、この例では <code>/srv/articles</code> です。
           </p>
           <p>
             この章の実行例は Docker の3台のコンテナで確かめたものです。cap を実行する ctl と、SSH で接続する配備先の app1・app2 を用意し、配備先に Ruby 4.0.9 と rbenv を入れて、Rails 8.1.4.1 の記事アプリ（DB は SQLite の最小構成）を配りました。設定ファイルは
@@ -534,7 +534,6 @@ $ cat /srv/articles/current/REVISION
       body: (
         <>
           <h3>Gemfile に加える</h3>
-          <p>Capistrano とプラグインはアプリケーションの Gemfile に加えます。</p>
           <Code
             lang="ruby"
             title="Gemfile（追加する部分）"
@@ -627,7 +626,7 @@ set :conditionally_migrate, true
           </p>
           <p>
             既定値にも注意します。<code>deploy_to</code> を書かないと <code>/var/www/アプリケーション名</code>、<code>branch</code> を書かないと <code>master</code> になるので、<code>main</code> で開発しているリポジトリでは <code>branch</code> を必ず設定します。<code>keep_releases</code> の既定値は5です
-            <Ref n={9} />。ほかの値は該当する節で説明します。
+            <Ref n={9} />。
           </p>
           <h3>config/deploy/production.rb</h3>
           <Code
@@ -645,7 +644,7 @@ set :ssh_options, {
 `}
           />
           <p>
-            ステージのファイルには、そのステージのサーバーと、ステージだけで変える値を書きます。<code>config/deploy.rb</code> と同じ <code>set</code> も書け、ステージの値が後から読まれます。
+            ステージのファイルには、そのステージのサーバーと、ステージだけで変える値を書きます。<code>config/deploy.rb</code> と同じ <code>set</code> も書けます。
           </p>
         </>
       ),

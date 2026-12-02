@@ -362,7 +362,7 @@ const chapter: Chapter = {
       body: <>
         <p>ブラウザーのアドレス欄に記事一覧の URL を入力すると、ブラウザーがサーバーに一覧を要求します。この要求を出す側が<Term>クライアント</Term>です。要求を受け、応答を返す側が<Term>サーバー</Term>です。スマートフォンのアプリやコマンドラインの <code>curl</code> もクライアントになれます。サーバーと呼ぶときは、機械全体を指すことも、要求を受けるプログラムを指すこともあります。この章では、Rails のアプリを動かして要求を受けるプログラムをサーバーと呼びます。</p>
         <p><Term>Web アプリケーション</Term>はクライアントから届いた要求に応じてサーバーで処理をして、結果を返すプログラムです。記事一覧なら、サーバーはデータベース（データを保存し、条件で検索できるようにするソフトウェア）から記事を検索し、一覧の HTML を作って返します。ブラウザーは受け取った HTML を表示するだけで、記事の検索はしません。どちらで何を実行しているかを区別しておくと、表示が遅いときや誤った内容が出たときに、調べる場所を決められます。たとえば検索条件の誤りはサーバー側のコードとログを、表示の崩れはブラウザーが受け取った HTML と CSS（文字の色や配置などの見た目を指定する言語）を調べます。</p>
-        <p>ブラウザーはアドレス欄の URL から、どのコンピューターに接続して何を求めるかを読み取ります。URL が <code>https://example.test/articles?page=2</code> なら、各部分の意味は次のとおりです。</p>
+        <p>URL が <code>https://example.test/articles?page=2</code> なら、各部分の意味は次のとおりです。</p>
         <ul>
           <li><code>https</code> はスキームで、接続の方式を表します。<code>https</code> は通信を暗号化して送り、<code>http</code> は暗号化せずに送ります。</li>
           <li><code>example.test</code> はホストで、接続先のコンピューターの名前です。</li>
@@ -394,7 +394,7 @@ const chapter: Chapter = {
       body: <>
         <p>この章の実験では、記事を扱う小さな Rails アプリを1つのファイルに書き、Docker のコンテナで動かして、curl で要求を送ります。Docker は必要なソフトウェアをまとめたファイル（イメージ）から、手元のコンピューターの環境とは分けてプログラムを起動するツールです。こうして起動したものをコンテナと呼びます。curl はコマンドラインから HTTP の要求を送り、受け取った応答を表示するプログラムです。ブラウザーは受け取った HTML を画面に描き、自分が送ったヘッダーも画面には出しません。curl を使うと、送った要求と受け取った応答を文字のまま確かめられます。</p>
         <p>通常の Rails アプリ（<code>rails new</code> コマンドで作るもの）と違い、このアプリはデータベースも、HTML のひな形を書くビューのファイルも使いません。記事は Ruby のハッシュ（キーと値の組を入れる入れ物）に入れておくので、サーバーを止めると消えます。HTTP のやり取りを観察するための作りで、本番のアプリの書き方ではありません。</p>
-        <p>各行の先頭の GET や POST は要求の種類を表す HTTP のメソッドで、意味は<ChapterLink n={94} section="methods">メソッドの節</ChapterLink>で説明します。このアプリは次の要求を受け付けます。</p>
+        <p>各行の先頭の GET や POST は要求の種類を表す HTTP のメソッドで、意味は<ChapterLink n={94} section="methods">メソッドの節</ChapterLink>で説明します。</p>
         <ul>
           <li><code>GET /articles</code>：記事の一覧を返します。</li>
           <li><code>GET /articles/1</code> など：指定した ID の記事を返します。</li>
@@ -862,7 +862,7 @@ visits=2
       title: 'リソースと表現から API を設計する',
       body: <>
         <p>記事そのものを<Term>リソース</Term>と考えると、<code>/articles/42</code> はその記事を指します。サーバーが返す HTML や JSON は、同じ記事を異なる形式で表したデータで、これを<Term>表現</Term>と呼びます。パスで対象を、メソッドで操作を指定すれば、<code>GET /articles/42</code> と <code>DELETE /articles/42</code> は同じ記事に対する別の要求だと読めます。この章の実験用のアプリも、<code>/articles</code> と <code>/articles/:id</code> の2種類のパスに、GET・POST・DELETE を組み合わせていました。</p>
-        <p><Term>REST</Term> は Roy Fielding が博士論文で示したアーキテクチャスタイルです<Ref n={3} />。アーキテクチャスタイルとは、システムの構成要素に課す制約の組です。Fielding はこの論文で、HTTP や URL のような Web の仕組みを設計するときに守る制約を整理し、REST と名付けました。REST の制約と、この章の実験で見たことの対応を表にまとめます。</p>
+        <p><Term>REST</Term> は Roy Fielding が博士論文で示したアーキテクチャスタイルです<Ref n={3} />。アーキテクチャスタイルとは、システムの構成要素に課す制約の組です。REST の制約と、この章の実験で見たことの対応を表にまとめます。</p>
         <Figure n={figureNumber(94, 12)} title="REST の制約と、この章の実験で見たこと" caption="Fielding の博士論文で REST を定義した章をもとにした表。コードを送ってクライアントで実行する制約（Code-On-Demand）は任意のため省いています。">
           <div className="table-wrap"><table><thead><tr><th scope="col">制約</th><th scope="col">内容</th><th scope="col">この章の実験で見たこと</th></tr></thead>
           <tbody>

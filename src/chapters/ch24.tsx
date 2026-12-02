@@ -677,7 +677,7 @@ $ docker logs ch24-web
             <Ref n={1} />。
           </p>
           <p>
-            Puma は単独でも要求を受け付けられます。Puma の README もリバースプロキシなしで運用できると書いています
+            Puma の README は、リバースプロキシなしで運用できると書いています
             <Ref n={9} />。Rails 8.1 の rails new が作る Dockerfile は、Nginx ではなく Thruster というプロキシを Puma の前で動かします（<ChapterLink n={29} section="kamal-thruster" />
             ）。この章の構成で Puma の前に Nginx を置くのは、次のことを Nginx に任せるためです。
           </p>
@@ -829,8 +829,7 @@ $ docker exec ch24-nginx nginx -s reload
             <Ref n={1} />。
           </p>
           <p>
-            Nginx の設定はこのように main・events・http・server・location のコンテキストを入れ子にして組み立てます。次の節では、Nginx がどんなプロセスで動くかを確かめてから、公式イメージの nginx.conf
-            の全体と、この章で使う Rails のための設定を見ます。
+            Nginx の設定はこのように main・events・http・server・location のコンテキストを入れ子にして組み立てます。
           </p>
         </>
       ),
@@ -889,7 +888,7 @@ http {
           </p>
           <p>
             Rails のための設定は、conf.d に置いた次のファイルに書きました。この章の実測はすべてこの設定（と一部を変えたもの）で行っています。upstream app は転送先の Puma のアドレスを、location @app は Puma への転送を受け持ちます。ほかの location
-            の受け持ちは設定の中のコメント（# の行）に書きました。各ディレクティブの意味は後の節で順に説明します。ここでは、upstream と server が http の中（include で読み込まれる位置）にあり、location が server の中にあることを確かめます。
+            の受け持ちは設定の中のコメント（# の行）に書きました。ここでは、upstream と server が http の中（include で読み込まれる位置）にあり、location が server の中にあることを確かめます。
           </p>
           <Code
             lang="nginx"

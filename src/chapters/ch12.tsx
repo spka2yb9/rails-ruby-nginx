@@ -598,9 +598,6 @@ r1.to_sql     # => "SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\
             は、その Relation が SQL を実行して結果を受け取ったかどうかを返すメソッドで、受け取る前は nil、受け取った後は true でした。結果を受け取った後の <code>r3.map(&amp;:title)</code>{' '}
             では、SQL は送られていません。r3 を作った後も <code>r1.to_sql</code> は WHERE だけのままで、order や limit は元の r1 を書き換えていません。
           </p>
-          <p>
-            Relation は、中身が必要になるまで SQL を送りません。そのため、条件を何回に分けて足しても、MySQL に送る SELECT は1つにまとまります。
-          </p>
           <p>メソッドによって、戻り値と SQL を送る時点が違います。</p>
           <Code
             lang="text"
@@ -690,9 +687,6 @@ r
           <Figure n={figure(2)} title="メソッドチェーンと SQL" caption="この節の実行結果をもとにした模式図。">
             <ChainFigure />
           </Figure>
-          <p>
-            次の節からは、Rails のソースコードを読みながら、<code>Article.where</code> がどこに定義されているか、Relation が条件をどう保存し、いつ SQL にして送るかを確かめます。
-          </p>
         </>
       ),
     },
@@ -1014,7 +1008,7 @@ Equality の右辺: ActiveRecord::Relation::QueryAttribute
             </p>
           </Callout>
           <p>
-            visitor は節点のクラスを見て、そのクラス用のメソッドを呼び分けます。呼び分ける仕組みを、compile・accept・visit の3つのメソッドで確かめます。構文木を渡して最初に呼ぶメソッドは、ToSql の{' '}
+            visitor は節点のクラスを見て、そのクラス用のメソッドを呼び分けます。構文木を渡して最初に呼ぶメソッドは、ToSql の{' '}
             <code>compile</code> です。ToSql はデータベースごとの違いを除いた共通の SQL の書き方を受け持つ visitor で、Arel::Visitors::MySQL はそのサブクラスです。MySQL のほうは compile
             を定義し直していないので、ToSql の compile が使われます。
           </p>

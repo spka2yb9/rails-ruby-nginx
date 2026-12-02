@@ -908,7 +908,7 @@ Article.method(:validates).owner  # => ActiveModel::Validations::ClassMethods
           />
           <p>
             どちらも <code>ClassMethods</code> という名前のモジュール（メソッドをまとめて定義し、クラスに組み込んで使うもの）に定義されています。モジュールのメソッドがクラスメソッドとして呼べるようになる仕組みは、<ChapterLink n={3} />と
-            <ChapterLink n={5} />で説明します。表の各行に出てくる書き方を、順に見ていきます。
+            <ChapterLink n={5} />で説明します。
           </p>
           <h3>シンボル</h3>
           <p>

@@ -629,7 +629,6 @@ Finished in 0.19226 seconds (files took 1.73 seconds to load)
             <li><code>cache_store = :null_store</code> では、後で再利用するためのデータを通常は保持しません。</li>
             <li><code>active_storage.service = :test</code> では、添付ファイルをテスト用の一時ディレクトリに保存します。</li>
           </ul>
-          <p>次の節では Rails のアプリケーションに RSpec を入れて、テスト環境で Article のモデルを確かめるテストを書きます。</p>
           <Figure n="31-2" title="環境ごとの設定とデータベース" caption="rails new demo -d mysql（Rails 8.1.4.1）が作る database.yml・config/environments と、デモでの実測をもとにした模式図。">
             <EnvFigure />
           </Figure>
@@ -1150,7 +1149,7 @@ INSERT INTO \`authors\` (\`id\`, \`name\`, \`email\`, …) VALUES (663665735, 'A
       body: (
         <>
           <p>
-            このデモでは、前節のログのとおり、フィクスチャーを最初に1回登録して <code>COMMIT</code> しています。各例は登録済みの著者を使えます。<code>id</code> を指定していない行には、ラベル（ここでは <code>alice</code>）から計算した値（663665735）が入ります。FactoryBot の <code>create</code> では、呼び出すたびに新しい行を <code>INSERT</code> します。次のログで、フィクスチャーの読み出しは <code>SELECT</code>、記事の作成は <code>INSERT</code> になっていることを確かめます。
+            各例は登録済みの著者を使えます。<code>id</code> を指定していない行には、ラベル（ここでは <code>alice</code>）から計算した値（663665735）が入ります。FactoryBot の <code>create</code> では、呼び出すたびに新しい行を <code>INSERT</code> します。次のログで、フィクスチャーの読み出しは <code>SELECT</code>、記事の作成は <code>INSERT</code> になっていることを確かめます。
           </p>
           <Code
             lang="text"
