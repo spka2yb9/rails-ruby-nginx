@@ -578,7 +578,7 @@ const ch10: Chapter = {
   part: 2,
   title: 'コントローラーの実行とレスポンス',
   summary:
-    '記事を保存した後に HTML を返す場合と、別の URL を開くようブラウザーに伝える場合では、ログに残る要求の数が違います。フォームの入力がコントローラーに届いてから応答が返るまでを追います。',
+    '記事の URL を開くと、コントローラーが記事を読み出し、画面を返す処理を呼びます。記事の作成フォームを送信したときは、保存の成否に応じて、入力画面を返したり、作成した記事の URL に移したりします。要求ごとの処理をコードとログで追います。',
   goals: [
     'params から保存に使う項目を取り出し、アクションの前に呼ばれる処理を確認できる',
     'render と redirect_to の違いを、ステータスコードと次の要求の有無から読み取れる',
@@ -593,10 +593,10 @@ const ch10: Chapter = {
       body: (
         <>
           <p>
-            ルーティングがアクションを選ぶと（<ChapterLink n={9} section="routing-role" />）、Rails はコントローラーのインスタンスを作り、アクションのメソッドを呼びます。コントローラーは{' '}
-            <code>app/controllers</code> に置くクラスで、記事なら記事の一覧・表示・作成のように、同じ対象への要求をまとめて受け持ちます。アクションの中では、要求から値を受け取り、モデル（データベースの表を扱うクラス）でデータを読み書きし、ビュー（HTML
-            を作るテンプレート）で応答の画面を作ります
-            <Ref n={4} />。
+            コントローラーは、HTTP の要求を受けて、何を処理し、どの応答を返すかを決めるクラスです。記事に関する一覧・表示・作成などの処理は、<code>app/controllers</code> の <code>ArticlesController</code> にまとまっています。それぞれの処理を受け持つメソッドをアクションと呼びます。
+          </p>
+          <p>
+            たとえば <code>GET /articles/1</code> が届くと、ルーティングは <code>ArticlesController</code> の <code>show</code> を選びます（<ChapterLink n={9} section="routing-role" />）。Rails はこの要求用のコントローラーのインスタンスを作り、<code>show</code> を呼びます。記事の読み出しはモデルが、記事の HTML を作る処理はビューが担当します。<Ref n={4} />
           </p>
           <p>
             この章の前半の例はデモのアプリケーションをコピーし、記事の作成とログインの機能を足したものを development で動かした結果です。ArticlesController の index と show は次のとおりです。
@@ -617,10 +617,10 @@ end
 `}
           />
           <p>
-            show はパスから受け取った <code>params[:id]</code> の値を使って、記事を <code>Article.find</code> で読み出し（id が一致する行をデータベースから読み出してオブジェクトにするメソッドです。
-            <ChapterLink n={11} section="crud" />）、<code>@article</code> に代入しています。<code>render</code> は書いていませんが、アクションが終わると、Rails は{' '}
-            <code>app/views/articles/show.html.erb</code>（コントローラーの名前のディレクトリにある、アクションと同じ名前のテンプレート）で HTML を作ります。テンプレートの中ではコントローラーで代入した{' '}
-            <code>@article</code> をそのまま使えます。
+            <code>/articles/1</code> の <code>1</code> は、パスから取り出した値として <code>params[:id]</code> で読めます。<code>Article.find</code> はその ID の記事をデータベースから読み出してオブジェクトにします（<ChapterLink n={11} section="crud" />）。<code>show</code> は読み出した記事を <code>@article</code> に入れます。
+          </p>
+          <p>
+            この <code>show</code> が終わると、Rails はコントローラー名とアクション名から <code>app/views/articles/show.html.erb</code> を選びます。テンプレートでは <code>@article.title</code> で記事のタイトルを読み、HTML に入れます。
           </p>
           <Code
             lang="erb"
@@ -693,9 +693,10 @@ ActionView::Template::Error (undefined method 'title' for nil)
       body: (
         <>
           <p>
-            アクションが応答を決める方法には、テンプレートで画面を作って返す <code>render</code> と、別の URL を開くようにブラウザーに指示する <code>redirect_to</code>{' '}
-            があります。記事の作成で比べます。コピーの routes.rb を <code>resources :articles, only: [:index, :show, :new, :create]</code>{' '}
-            にし、ArticlesController に new と create を足しました。Article には、タイトルが空なら保存しない検証を足しています。
+            記事の作成に失敗したら、その場で入力を直せるように、<code>render</code> でフォームの HTML を返します。保存に成功したら、<code>redirect_to</code> で、作った記事の URL を次に開くようブラウザーに伝えます。2つの応答を、同じフォームから送信したときのログで比べます。
+          </p>
+          <p>
+            デモのコピーでは <code>routes.rb</code> を <code>resources :articles, only: [:index, :show, :new, :create]</code> にして、<code>ArticlesController</code> に <code>new</code> と <code>create</code> を足しました。タイトルが空なら <code>Article</code> の検証で保存に失敗するようにしています。
           </p>
           <Code
             lang="ruby"
@@ -716,10 +717,10 @@ ActionView::Template::Error (undefined method 'title' for nil)
 `}
           />
           <p>
-            new は空の記事のオブジェクトを <code>@article</code> に入れ、作成のフォーム（new.html.erb）を表示します。フォームのタイトルの入力欄の名前は <code>article[title]</code>{' '}
-            です。送信すると、<code>POST /articles</code> の要求が create に届き、params には <code>{'{"article" => {"title" => "…"}}'}</code>{' '}
-            のように、article というキーの下にタイトルが入ります。<code>params.expect(article: [:title])</code> は、article の値から title だけを取り出します。title
-            以外を捨てるのは、利用者がフォームに無い値（たとえば管理者かどうかを表す admin）を勝手に足して送っても、モデルに渡さないためです（「params と Strong Parameters」の節）。
+            フォームを開くと、<code>new</code> が空の記事を <code>@article</code> に入れます。<code>new.html.erb</code> には <code>article[title]</code> という名前でタイトルの入力欄が描画されます。
+          </p>
+          <p>
+            フォームを送ると、<code>create</code> が <code>POST /articles</code> を受け付けます。入力したタイトルは <code>params[:article][:title]</code> で読めます。<code>params.expect(article: [:title])</code> は、<code>article</code> の中から、この記事の作成で許可する <code>title</code> だけを取り出します。許可していない項目はモデルに渡りません（「params と Strong Parameters」の節）。
           </p>
           <Code
             lang="ruby"
@@ -815,10 +816,10 @@ Completed 200 OK in 11ms (Views: 4.5ms | ActiveRecord: 0.8ms (1 query, 0 cached)
       body: (
         <>
           <p>
-            HTTP の要求は1回ずつ独立していて、サーバーは、ある要求が前の要求と同じブラウザーから来たものかを、要求のメソッドとパスだけでは区別できません。ログインした状態を覚えておくには{' '}
-            <Term en="cookie">Cookie</Term> を使います。Cookie は、サーバーが応答の set-cookie ヘッダーで渡した名前と値をブラウザーが保存し、同じサーバーへの次からの要求で、cookie
-            ヘッダーに付けて送り返す仕組みです
-            <Ref n={14} />。
+            ログインした直後に記事の作成画面を開くと、ブラウザーから別の HTTP の要求が届きます。<code>GET /articles/new</code> という行だけでは、直前にログインした著者の要求かどうかは分かりません。
+          </p>
+          <p>
+            サーバーが応答の <code>set-cookie</code> ヘッダーで渡した名前と値を、ブラウザーに保存できます。この値を <Term en="cookie">Cookie</Term> と呼びます。次の要求が保存時の条件を満たすと、ブラウザーは <code>cookie</code> ヘッダーに値を付けて送ります。Rails は、ログインした著者を次の要求でも識別するためにこの仕組みを使います。<Ref n={14} />
           </p>
           <p>
             Rails の<Term en="session">セッション</Term>は、Cookie を使って、要求をまたいで値を覚えておく機能です。コントローラーで <code>session[:author_id] = 1</code>{' '}
@@ -881,11 +882,15 @@ set-cookie: _demo_session=LRrGVND1E5aWPELxK31r…; path=/; httponly; samesite=la
 `}
           />
           <p>
-            set-cookie ヘッダーで、<code>_demo_session</code> という名前の Cookie が渡されました。値の後ろの <code>path=/</code> などは Cookie の属性です。
-            <code>path=/</code> はサイトのすべてのパスへの要求で送ること、<code>httponly</code> はページの JavaScript から読めないようにすること、<code>samesite=lax</code>{' '}
-            は、ほかのサイトのページから送られる要求には、リンクをたどってこのサイトのページを開く場合を除いて付けないことを表します
-            <Ref n={14} />。続けて <code>GET /articles/new</code> を送ると、curl はこの Cookie を cookie
-            ヘッダーに付けて送り、200 が返りました（ブラウザーも同じように送ります）。
+            ログインに成功した応答の <code>set-cookie</code> には、<code>_demo_session</code> という名前と暗号化された値が入っています。値の後ろに、Cookie を送る範囲や扱い方を指定する属性が続きます。<Ref n={14} />
+          </p>
+          <ul>
+            <li><code>path=/</code> は Cookie を送るパスの範囲をサイト内のすべてのパスにします。</li>
+            <li><code>httponly</code> はページの JavaScript から Cookie の値を読み取れないようにします。</li>
+            <li><code>samesite=lax</code> は別のサイトから来た要求に Cookie を付ける場面を制限します。たとえば、別のサイトのリンクを開いてブラウザーのアドレスバーがこのサイトの URL に変わる <code>GET</code> には付けられます。</li>
+          </ul>
+          <p>
+            続けて <code>GET /articles/new</code> を送ると、curl は <code>cookie</code> ヘッダーに保存した値を付けました。Rails が同じ著者のセッションを読み出し、記事の作成画面を <code>200</code> で返します。
           </p>
           <Code
             lang="text"
@@ -1022,7 +1027,7 @@ Completed 302 Found in 548ms (ActiveRecord: 87.6ms (2 queries, 0 cached) | GC: 0
       title: '次の画面に通知を渡す Flash とアクションの前後処理',
       body: (
         <>
-          <p>記事を保存して別の URL に移るとき、保存したことを移動先で知らせるには <code>flash[:notice]</code> を使います。通常の Flash は次の要求まで残ります。同じ要求でフォームを描画し直す場合は <code>flash.now[:alert]</code> を使うと、通知が次の画面に持ち越されません。リダイレクトをもう一度挟む必要があれば、<code>flash.keep(:notice)</code> で通知をさらに次の要求へ渡せます。<Ref n={20} /></p>
+          <p>Flash は、画面に一時的な通知を表示するための機能です。記事を保存して詳細ページへ移るなら、<code>flash[:notice]</code> に「保存しました」と入れ、次の要求で表示します。入力エラーを同じ応答のフォームに出すには <code>flash.now[:alert]</code> を使います。途中でもう一度リダイレクトする場合は、<code>flash.keep(:notice)</code> でその通知を次の要求に引き継げます。<Ref n={20} /></p>
           <Code lang="ruby" title="保存後の通知と入力エラーの通知" code={`
 def create
   @article = Article.new(params.expect(article: [:title, :body]))
@@ -1048,7 +1053,7 @@ end
             ここまでの節の create は、params から値を取り出し、モデルの save を呼び、結果に応じて redirect_to か render を選んでいました。アクションが増えると、1つのアクションに条件の判定や検索が足されていき、どこを直せばよいかが読み取りにくくなります。この節では、どの処理をアクションに書き、どの処理をほかの場所に書くかを見ます。
           </p>
           <p>
-            コントローラーでは、入力を受け付ける、処理を呼ぶ、結果を HTTP の応答に変える、という順で考えます。たとえば「この記事が公開可能か」はモデル側の規則です。アクションにあるのは <code>@article.publish!</code> の呼び出しと成功・失敗をどう返すかです。表示用の内容を整える仕事はビューやヘルパー（ビューから呼ぶメソッドを置くモジュール。<ChapterLink n={16} section="helpers" />）に置けます（<ChapterLink n={30} section="architecture-boundaries">境界の決め方</ChapterLink>）。<Ref n={17} />
+            公開ボタンを押した場合を考えます。コントローラーは要求から対象の記事を選び、モデルの <code>@article.publish!</code> を呼びます。「本文が空の記事は公開できない」といった規則は、モデルのメソッドに置けば、管理画面などから公開するときにも使えます。コントローラーは処理の結果を受け取り、表示やリダイレクトなどの HTTP の応答に変えます。画面に載せる値は、ビューや、ビューから呼ぶメソッドを置くヘルパーで整えられます（<ChapterLink n={16} section="helpers" />、<ChapterLink n={30} section="architecture-boundaries">境界の決め方</ChapterLink>）。<Ref n={17} />
           </p>
           <Code
             lang="ruby"
@@ -1388,10 +1393,10 @@ ArticlesController.instance_method(:render).super_method     # super で呼ば�
       body: (
         <>
           <p>
-            ルーティングの Dispatcher は、コントローラーのクラスメソッド <code>dispatch</code> を呼びます（<ChapterLink n={9} />）。Dispatcher は、ルートに書いた <code>articles#show</code> から ArticlesController というクラスを求めて、処理を渡すオブジェクトです（<ChapterLink n={9} section="dispatch" />）。この節では、その後 show メソッドが呼ばれて応答が返るまでを、metal.rb と abstract_controller/base.rb で読みます。確かめるのはコントローラーのインスタンスがいつ作られるか、アクションの名前の文字列からメソッドがどう呼ばれるか、応答がどの形で返るかの3つです。
+            <code>GET /articles/1</code> に対応するルートは <code>articles#show</code> です。ルーティングの <code>Dispatcher</code> は <code>ArticlesController</code> を見つけ、そのクラスにアクション名の <code>"show"</code> と要求・応答のオブジェクトを渡します（<ChapterLink n={9} section="dispatch" />）。以下のソースで、渡された名前からメソッドを呼び、結果を応答として返すまでを追います。
           </p>
           <p>
-            最初の引用には dispatch が2つあります。上の <code>def self.dispatch</code> がクラスメソッド、下の <code>def dispatch</code> がインスタンスメソッドです。
+            上の <code>def self.dispatch</code> は <code>ArticlesController</code> のようなクラスに対して呼び出し、要求専用のインスタンスを作ります。下の <code>def dispatch</code> は、そのインスタンスに要求・応答を持たせて処理を進めます。
           </p>
           <Code
             lang="ruby"
@@ -1546,8 +1551,7 @@ end
       body: (
         <>
           <p>
-            コントローラーの <code>params</code> は、<code>request.parameters</code> を <code>ActionController::Parameters</code> で包んだものです（<code>strong_parameters.rb</code> の
-            1519〜1529 行目）。ActionController::Parameters は、ハッシュと同じように <code>params[:id]</code> で値を読めるクラスで、モデルに渡してよいと許可されたかどうかの状態も持ちます。<code>request.parameters</code> のほうは、要求から読み取った値を入れたハッシュです。
+            <code>request.parameters</code> は、要求から読み取った名前と値を集めたハッシュです。コントローラーの <code>params</code> は、このハッシュを使って作った <code>ActionController::Parameters</code> のオブジェクトです（<code>strong_parameters.rb</code> の1519〜1529行目）。<code>params[:id]</code> のように値を読む機能に加え、モデルに一括で値を渡してよいかの状態も持ちます。
           </p>
           <p>
             パスの <code>:id</code>、クエリ文字列、フォームの本文に同じ名前の値があったとき、params にどれが入るかを、<code>request.parameters</code> を作るコードで確かめます。
@@ -1741,8 +1745,10 @@ params => {"title":"from_path","b":"1","q":"1","controller":"probe","action":"ec
       body: (
         <>
           <p>
-            show アクションは <code>@article = Article.find(params[:id])</code> だけで、<code>render</code> を書いていません。それでも show.html.erb が描画されるのは、ImplicitRender
-            が include している BasicImplicitRender が <code>send_action</code> を上書きしているためです。
+            <code>show</code> アクションが行うのは記事を <code>@article</code> に入れることだけです。<code>show.html.erb</code> を使うかどうかは、そのメソッドを実行した直後に Rails が決めます。このようにアクションで応答を指定しなかったときの描画を暗黙の描画と呼びます。
+          </p>
+          <p>
+            次の <code>BasicImplicitRender</code> のソースでは、<code>super</code> でアクションを実行した後、応答ができたかを <code>performed?</code> で確認します。応答がまだなら <code>default_render</code> を呼びます。HTML を扱うコントローラーでは <code>ImplicitRender</code> がこの <code>default_render</code> を上書きしてテンプレートを探します。
           </p>
           <Code
             lang="ruby"
@@ -1878,7 +1884,10 @@ end
       body: (
         <>
           <p>
-            同じ記事を、ブラウザーには HTML で、JavaScript やほかのプログラムには JSON で返したいことがあります。<code>respond_to</code> は同じ操作に対する応答形式を選びます。Rails はルートの拡張子（<code>/articles/42.json</code>）や要求の <code>Accept</code> ヘッダーなどから形式を決めます。<code>Content-Type</code> は要求本文をどう読み取るかを表すヘッダーで、応答としてほしい形式を伝える <code>Accept</code> と役割が異なります。<Ref n={17} />
+            記事をブラウザーで読める画面にするなら HTML を、別のプログラムでタイトルや ID を使うなら JSON を返せます。<code>respond_to</code> に同じアクションで返せる形式を並べると、Rails は <code>/articles/42.json</code> の拡張子や <code>Accept</code> ヘッダーなどを見て、どの処理を実行するかを選びます。
+          </p>
+          <p>
+            要求の <code>Accept</code> はクライアントが受け取りたい形式を伝えます。要求に本文がある場合、その本文が何の形式で書かれているかは <code>Content-Type</code> で伝えます。<Ref n={17} />
           </p>
           <Code
             lang="ruby"
@@ -1926,7 +1935,7 @@ end
       body: (
         <>
           <p>
-            production で利用者に 404 や 500 のページが表示されたとき、そのページを誰が、どのステータスコードで返したのかを、この節で追います。アクションの中で起きた例外は、まず <code>process_action</code> の連鎖にある ActionController::Rescue で捕捉されます。rescue_from で登録した処理がどこで呼ばれ、登録が無い例外がどうなるかを、次のコードで確かめます。
+            たとえば存在しない記事を <code>Article.find</code> で探すと、アクションは途中で例外を発生させます。コントローラーに <code>rescue_from</code> で処理を登録していれば、この例外に応じたページをアクションの代わりに返せます。受け持つ設定がなければ、例外は外側のミドルウェアへ伝わります。次のコードでは <code>ActionController::Rescue</code> がこの分岐を担当します。
           </p>
           <Code
             lang="ruby"
@@ -2207,13 +2216,16 @@ cookies.delete(:theme)                  # ブラウザーに Cookie を消させ
             </li>
           </ul>
           <p>
-            <code>cookies.signed</code> は値に署名を付けて改ざんを検出し、<code>cookies.encrypted</code> はさらに暗号化して中身を読めなくします。鍵は <code>secret_key_base</code>{' '}
-            から用途ごとのソルトで導出され、暗号化の既定は AES-256-GCM です
-            <Ref n={10} />。<code>secret_key_base</code> が変わると、既存の Cookie はすべて読めなくなります。セッションの Cookie も読めなくなるので、ログインしていた利用者は全員、ログインしていない状態に戻ります。Rails ガイドも、CookieStore を使っているときに secret_key_base を変えると、既存のセッションがすべて無効になると説明しています。本番の secret_key_base を作り直す作業は、この影響を確かめてから進めます。
+            <code>cookies.signed</code> は値に署名を付け、Rails が書き換えを検出できるようにします。<code>cookies.encrypted</code> を使うと、さらに鍵を持たない側は中身を読めません。鍵は <code>secret_key_base</code> から用途別のソルトを使って作ります。暗号化の既定は AES-256-GCM です。<Ref n={10} />
           </p>
           <p>
-            セッションの既定の保存先 <code>ActionDispatch::Session::CookieStore</code> は、セッションの中身全体を <code>cookies.signed_or_encrypted</code>（新しいアプリケーションでは暗号化される jar）に保存します（
-            <code>session/cookie_store.rb</code> の 121〜122 行目）。サーバー側には何も保存しないので、Puma のプロセスやサーバーが複数あっても、どのプロセスでも同じセッションを読めます。本番では、Rails を動かすプログラム（プロセス）を複数起動しておき、要求ごとにそのうちの1つが処理する構成がよく使われます（<ChapterLink n={23} section="cluster" />）。セッションをプロセスのメモリーに持つ方式では、ログインを処理したプロセスと次の要求を処理するプロセスが違うと、セッションを読めません。Cookie に入れる方式では、どのプロセスも同じ secret_key_base で復号するので、この問題が起きません。
+            新しい <code>secret_key_base</code> に切り替えると、以前の鍵で保護した Cookie を新しい鍵では読み取れません。既定の CookieStore でログイン状態を保存している場合は、利用者が再度ログインすることになります。
+          </p>
+          <p>
+            Rails を動かすプロセスを複数立ち上げると、ログインの要求を受け取ったプロセス A と、次の要求を受け取ったプロセス B が別になることがあります（<ChapterLink n={23} section="cluster" />）。A のメモリーだけにセッションを保存すると、B からは読めません。
+          </p>
+          <p>
+            既定の <code>ActionDispatch::Session::CookieStore</code> はセッション全体を Cookie に保存します。実装では <code>cookies.signed_or_encrypted</code> に書き込むため、新しいアプリケーションでは暗号化されます（<code>session/cookie_store.rb</code> の121〜122行目）。ブラウザーが Cookie を送り返したときに、B も同じ <code>secret_key_base</code> と暗号化の設定を使っていれば、内容を読めます。
           </p>
           <p>
             次の図はログインの要求1をプロセス A が、次の要求2をプロセス B が処理した場合を、2つの方式で比べたものです。左がセッションをプロセスのメモリーに持つ方式、右が Cookie に入れる方式です。
@@ -2267,7 +2279,7 @@ set-cookie: _demo_session=oKbhi2j91UHJi9RL01Jh…; path=/; secure; httponly; sam
           <li>AbstractController::Base がアクションの呼び出しを、Metal がリクエストと応答を、Base が36個のモジュールで実用の機能を担当します。</li>
           <li>dispatch はリクエストごとにインスタンスを作り、process → process_action の連鎖 → send_action でアクションを呼び、to_a で Rack の配列を返します。</li>
           <li>params は本文、クエリ文字列、パスパラメーターの順に上書きで合成されます。許可していないパラメーターをモデルに渡すと ForbiddenAttributesError になります。</li>
-          <li>render を書かないアクションは、テンプレートがあれば描画し、無ければ 406 か 204 になります。</li>
+          <li>応答を指定しないアクションでは、条件に合うテンプレートがあれば描画します。テンプレートが無い場合の結果は、要求の形式や種類によって変わります。</li>
           <li>例外は rescue_from で処理されなければミドルウェアに伝わり、ShowExceptions が rescue_responses でステータスを決めて public の HTML を返します。</li>
           <li>Cookie は Cookies ミドルウェアが応答の時点で書き出し、セッションは既定で暗号化された Cookie に保存されます。上限は 4096 バイトです。</li>
         </ul>

@@ -461,15 +461,15 @@ const ch25: Chapter = {
         <>
           <p>
             1台のサーバーで動かせる Puma のワーカーやスレッドの数は、CPU とメモリーで決まります（<ChapterLink n={23} section="sizing" />
-            ）。それより多くの要求を処理するには、同じアプリケーションを動かすサーバーを増やします。サーバーが複数あれば、1台が故障したときや、デプロイで再起動しているときも、ほかのサーバーで要求を受け続けられます。
+            ）。それより多くの要求を処理するには、同じアプリケーションを動かすサーバーを増やします。サーバーが複数あれば、1台が故障したときや、デプロイ（新しい版のプログラムを置いて動かし直す作業）で再起動しているときも、ほかのサーバーで要求を受け続けられます。
           </p>
           <p>
-            ただし、利用者にサーバーを選んで接続してもらうわけにはいきません。利用者には1つの URL を見せ、届いた要求を後ろの複数のサーバーに振り分ける装置やプログラムを
+            ただし、利用者にサーバーを選んで接続してもらうわけにはいきません。利用者は、サーバーが何台あるかも、どのサーバーが止まっているかも知らないからです。そこで、利用者には1つの URL を見せ、届いた要求を後ろの複数のサーバーに振り分けます。この振り分けをする装置やプログラムを
             <Term en="load balancer">ロードバランサー</Term>と呼びます。AWS の ALB（Application Load Balancer）の説明書も、ロードバランサーはクライアントにとっての1つの接続先で、届いた要求を複数のターゲット（振り分け先のサーバー）に分けると書いています
             <Ref n={11} />。
           </p>
           <p>
-            Nginx もロードバランサーとして使えます。自分の名前だけを返す Nginx を2つ（app1 と app2）起動して後ろのサーバーの代わりにし、その前にロードバランサー役の Nginx を置きました。<code>return</code>{' '}
+            Nginx もロードバランサーとして使えます。要求がどう振り分けられるかと、後ろのサーバーが1台止まったときに何が起きるかを、Nginx で確かめます。自分の名前だけを返す Nginx を2つ（app1 と app2）起動して後ろのサーバーの代わりにし、その前にロードバランサー役の Nginx を置きました。<code>return</code>{' '}
             は要求を転送せずに、その場でステータスコードと本文を返すディレクティブです。
           </p>
           <Code
@@ -501,7 +501,7 @@ server {
 `}
           />
           <p>
-            upstream ブロックに並べたサーバーには、既定では順に1件ずつ振り分けます（ラウンドロビン）
+            upstream ブロックに並べたサーバーには、既定では順に1件ずつ振り分けます。この振り分け方を<Term en="round robin">ラウンドロビン</Term>と呼びます
             <Ref n={12} />。20回要求して、返った文字ごとに数えました（<code>sort | uniq -c</code> は同じ行の数を数えるコマンドの組み合わせです）。
           </p>
           <Code
@@ -539,7 +539,7 @@ $ for i in $(seq 1 20); do curl -s http://127.0.0.1:8080/; done | sort | uniq -c
             <Ref n={12} />。app2 の listen を 80 に戻すと、10秒以上たってから、再び振り分けられました（図 41-1）。
           </p>
           <p>
-            このロードバランサー役は利用者の要求を送って失敗したときに、初めてサーバーの異常に気づきます。ALB は利用者の要求とは別に、決まった間隔で各サーバーへ確認の要求を送り、期待した応答が返らないサーバーには利用者の要求を送りません。この確認を
+            このロードバランサー役は、利用者の要求を送って失敗したときに、初めてサーバーの異常に気づきます。ALB は利用者の要求とは別に、決まった間隔で各サーバーへ確認の要求を送り、期待した応答が返らないサーバーには利用者の要求を送りません。そのため、利用者の要求を送る前に、異常なサーバーを振り分け先から外せます。この確認を
             <Term en="health check">ヘルスチェック</Term>と呼びます。Rails のアプリケーションでは確認の要求に /up の URL を使います（「ヘルスチェック（/up）」の節）。Nginx
             の説明書によると、定期的なヘルスチェックは商用版の機能です
             <Ref n={12} />。
@@ -556,8 +556,8 @@ $ for i in $(seq 1 20); do curl -s http://127.0.0.1:8080/; done | sort | uniq -c
       body: (
         <>
           <p>
-            ネットワークにつながったコンピューターには、IP アドレスという番号が付いています。172.29.0.12 のように、0〜255 の4つの数をドットで区切って書きます。要求を送る側は接続先の IP
-            アドレスを指定して接続します。puma や example.com のようなホスト名で接続先を書いた場合は、ホスト名を IP アドレスに変換してから接続します。
+            ネットワークにつながったコンピューターには、IP アドレスという番号が付いています（<ChapterLink n={104} section="layers" />）。172.29.0.12 のように、0〜255 の4つの数をドットで区切って書きます。要求を送る側は接続先の IP
+            アドレスを指定して接続します。example.com や puma（デモの Puma のコンテナの名前）のようなホスト名で接続先を書いた場合は、ホスト名を IP アドレスに変換してから接続します。
           </p>
           <p>
             1台のコンピューターでは複数のプログラムが接続を待つので、どのプログラムに接続するかをポート番号で区別します。HTTP は 80 番、HTTPS は 443 番が標準のポートで
@@ -574,11 +574,11 @@ ch24-puma 172.29.0.14/16
 `}
           />
           <p>
-            IP アドレスは全体で32ビットの数です。後ろの /16 は、先頭の16ビット（172.29）が同じアドレスを1つのネットワークとして扱うことを表し、172.29.0.0/16 は 172.29.0.0 から 172.29.255.255
-            までの範囲になります。curl を実行したホストは、このネットワークでは 172.29.0.1 です。
+            IP アドレスは全体で32ビットの数で、4つの数はそれぞれ8ビットです。後ろの /16 は、先頭の16ビット（最初の2つの数の 172.29）が同じアドレスを1つのネットワークとして扱うことを表します。172.29.0.0/16 は 172.29.0.0 から 172.29.255.255
+            までの範囲です。curl を実行したホストは、このネットワークでは 172.29.0.1 です。
           </p>
           <p>
-            ロードバランサー役に https で /lab/headers を要求し、3か所で接続の相手として記録された IP アドレスを並べました（<code>-k</code> の意味は「HTTPS と TLS」の節で説明します）。
+            1件の要求が3つのサーバーを通るとき、それぞれのサーバーからは接続の相手がどう見えるかを確かめます。ロードバランサー役に https で /lab/headers を要求し、3か所で接続の相手として記録された IP アドレスを並べました（<code>-k</code> の意味は「HTTPS と TLS」の節で説明します）。2つの access.log では、各行の先頭が接続の相手の IP アドレスです。
           </p>
           <Code
             lang="text"
@@ -603,8 +603,11 @@ HTTP_X_FORWARDED_FOR="172.29.0.1, 172.29.0.12"
             IP アドレスにはインターネットで使うグローバルなアドレスと、会社やクラウドの中のネットワークで使うプライベートなアドレスがあります。プライベートなアドレスの範囲は 10.0.0.0/8・172.16.0.0/12・192.168.0.0/16
             の3つで、インターネットの経路には流れません
             <Ref n={14} />。デモの 172.29.x.x は 172.16.0.0/12（172.16.0.0〜172.31.255.255）に含まれます。Rails はこの3つの範囲を、既定で信頼するプロキシのアドレスとして扱います（「クライアントの
-            IP」の節）。この章の図ではインターネットから来るブラウザーの IP アドレスとして、説明用の例のアドレス 203.0.113.7 を使います（203.0.113.0/24 は説明書や本で例に使うために用意された範囲です
-            <Ref n={17} />）。
+            IP」の節）。
+          </p>
+          <p>
+            この章の図では、インターネットから来るブラウザーの IP アドレスとして、説明用の例のアドレス 203.0.113.7 を使います。203.0.113.0/24 は、説明書や本で例に使うために用意された範囲です
+            <Ref n={17} />。
           </p>
           <Figure n="41-2" title="接続ごとに見える IP アドレス" caption="デモの3段の構成（Nginx 1.30.6・Puma 8.0.2）で /lab/headers を1回要求したときの実測をもとにした図。">
             <IpFigure />
@@ -618,7 +621,18 @@ HTTP_X_FORWARDED_FOR="172.29.0.1, 172.29.0.12"
       body: (
         <>
           <p>
-            ブラウザーは URL を開くと、ホスト名の接続先を DNS（Domain Name System）で調べます。DNS の応答などから IP アドレスを得た後で接続を作り、HTTPS なら TLS で相手を確認して HTTP の要求を送ります。名前に複数の候補アドレスがある場合や、以前の問い合わせをキャッシュしていた場合もあります。DNS が決めるのは名前に対応する候補で、URL のパスや Rails のアクションを選ぶのは後の処理です。<Ref n={22} />
+            ブラウザーが https://example.com/articles/1 のような URL を開くときは、次の順に進みます（<ChapterLink n={105} section="dns" />）。
+          </p>
+          <ol>
+            <li>ホスト名（example.com）に対応する IP アドレスを DNS（Domain Name System）で調べる。</li>
+            <li>得た IP アドレスに接続を作る。HTTPS なら、TLS で相手が本物のサーバーかを確かめる。</li>
+            <li>その接続で HTTP の要求（GET /articles/1）を送る。</li>
+          </ol>
+          <p>
+            1つのホスト名に複数の IP アドレスが対応していることもあります。また、以前に調べた結果をしばらく覚えておき（キャッシュ）、問い合わせを省くこともあります。DNS が決めるのは、ホスト名に対応する接続先の候補までです。URL のパス（/articles/1）でどのアクションを動かすかは、接続した後に Rails が決めます。<Ref n={22} />
+          </p>
+          <p>
+            ロードバランサーを置く構成では、URL のホスト名をロードバランサーに向けておきます。そのため、ブラウザーが接続するのはロードバランサーで、後ろのサーバーには直接接続しません。
           </p>
         </>
       ),
@@ -676,7 +690,7 @@ HTTP_X_FORWARDED_FOR="172.29.0.1, 172.29.0.12"
                   <td>422 Unprocessable Content</td>
                   <td>要求の内容を処理できない</td>
                   <td>
-                    CSRF のトークンの検査に失敗した（<ChapterLink n={21} section="csrf" />）
+                    CSRF（ほかのサイトのページから勝手に送らせた要求）を防ぐトークンの検査に失敗した（<ChapterLink n={21} section="csrf" />）
                   </td>
                 </tr>
                 <tr>
@@ -705,7 +719,10 @@ HTTP_X_FORWARDED_FOR="172.29.0.1, 172.29.0.12"
           <p>
             502 と 504 は、Nginx や ALB のように要求を転送するサーバーが、転送先から応答を受け取れなかったときに自分で作るステータスコードです。RFC 9110 は 502
             を「ゲートウェイやプロキシとして動くサーバーが、転送先から不正な応答を受け取った」、504 を「転送先から時間内に応答を受け取れなかった」と定めています
-            <Ref n={13} />。Nginx を Puma の前に置いて確かめました。Puma の応答を待つ時間（proxy_read_timeout）を3秒にし、Puma が動いていない状態の代わりに、Puma が待っていないポート 3001
+            <Ref n={13} />。
+          </p>
+          <p>
+            Nginx を Puma の前に置き、Rails が返すステータスコードと、Nginx が自分で作るステータスコードを、ログで見分けられるかを確かめました。Puma の応答を待つ時間（proxy_read_timeout）を3秒にし、Puma が動いていない状態の代わりに、Puma が待っていないポート 3001
             に転送する location も用意しました。
           </p>
           <Code
@@ -726,6 +743,9 @@ server {
 }
 `}
           />
+          <p>
+            この Nginx に4つの要求を送りました。/lab/slow?s=5 は、デモのアプリケーションに用意したパスで、s に指定した秒数（ここでは5秒）待ってから 200 を返します。curl の <code>-w</code> で、ステータスコードとかかった時間だけを表示しています。
+          </p>
           <Code
             lang="text"
             title="4つの要求のステータスコードとかかった時間"
@@ -805,9 +825,17 @@ $ curl -sk -o /dev/null -w '%{http_code}\\n' https://127.0.0.1:8443/up
 `}
           />
           <p>
-            subject は証明書の持ち主のホスト名（CN=localhost）、issuer は署名した者で、自己署名なので同じ localhost です。https://localhost で接続すると自己署名の証明書（self-signed
-            certificate）として拒否され、https://127.0.0.1 で接続すると、証明書のホスト名 localhost が接続先の 127.0.0.1 と一致しないとして拒否されました。<code>--cacert</code>{' '}
-            でこの証明書を信頼するよう指定すると、localhost への接続は成功しました。<code>-k</code> は証明書の確認を省く指定で、この章の以降の例では実験のために -k を付けています。インターネットに公開するサーバーには、認証局が発行した証明書を使います。
+            subject は証明書の持ち主のホスト名（CN=localhost）、issuer は署名した者で、自己署名なので同じ localhost です。curl の結果は次のとおりです。
+          </p>
+          <ul>
+            <li>https://localhost で接続すると、自己署名の証明書（self-signed certificate）として拒否された。</li>
+            <li>https://127.0.0.1 で接続すると、証明書のホスト名 localhost が接続先の 127.0.0.1 と一致しないとして拒否された。</li>
+            <li>
+              <code>--cacert</code> でこの証明書を信頼するよう指定すると、localhost への接続は成功した。
+            </li>
+          </ul>
+          <p>
+            <code>-k</code> は証明書の確認を省く指定です。この章の以降の例では、実験のために -k を付けています。インターネットに公開するサーバーには、認証局が発行した証明書を使います。
           </p>
           <p>確認を省いた接続でも、暗号化はされています。curl の -v で、接続の様子を見ました。</p>
           <Code
@@ -826,8 +854,11 @@ $ curl -skv -o /dev/null https://127.0.0.1:8443/up
             TLSv1.3 は TLS のバージョンで、その後ろは暗号の方式です。証明書には有効期間（start date から expire date まで）があります。
           </p>
           <p>
-            ロードバランサーが HTTPS の接続を受けて暗号を解き、後ろのサーバーには HTTP で送ることを、TLS の終端と呼びます。ALB の説明書も HTTPS のリスナー（受け付けるポートと方式の設定）では、ロードバランサーが証明書を使ってクライアントとの接続を終端し、要求を復号してからターゲットに送ると書いています
-            <Ref n={16} />。暗号化されるのはブラウザーとロードバランサーの間だけで、後ろの Nginx や Puma には HTTP で届くので、Rails は接続そのものからは、ブラウザーが https で接続したことを知れません。次の節から、ALB
+            ロードバランサーが HTTPS の接続を受けて暗号を解き、後ろのサーバーには HTTP で送ることを、<Term en="TLS termination">TLS の終端</Term>と呼びます（<ChapterLink n={105} section="termination" />）。ALB の説明書も、HTTPS のリスナー（受け付けるポートと方式の設定）では、ロードバランサーが証明書を使ってクライアントとの接続を終端し、要求を復号してからターゲットに送ると書いています
+            <Ref n={16} />。
+          </p>
+          <p>
+            この構成で暗号化されるのは、ブラウザーとロードバランサーの間だけです。後ろの Nginx や Puma には HTTP で届くので、Rails は接続そのものからは、ブラウザーが https で接続したことを知れません。次の節から、ALB
             が TLS を終端する構成を Nginx で再現し、ブラウザーの IP アドレスや https で接続したことを、ヘッダーで後ろに伝える方法を確かめます。
           </p>
         </>
@@ -838,11 +869,16 @@ $ curl -skv -o /dev/null https://127.0.0.1:8443/up
       title: '構成とヘッダーの受け渡し',
       body: (
         <>
+          <p>この章で想定する本番の構成では、1件の要求が次の順に転送されます。</p>
+          <ol>
+            <li>ALB（Application Load Balancer）がブラウザーから HTTPS で要求を受け、TLS を終端する。</li>
+            <li>ALB が EC2 などの上の Nginx に HTTP で転送する。</li>
+            <li>Nginx が Puma に転送する。</li>
+          </ol>
           <p>
-            業務の構成は、ALB（Application Load Balancer）が HTTPS を受けて TLS を終端し（<Term en="TLS termination">TLS の終端</Term>：暗号化を解いて HTTP にすること）、EC2 などの Nginx に HTTP で転送し、Nginx が Puma に転送する形です。ALB はローカルで動かせないので、この章では Nginx 1.30.6
-            をもう1つ起動して ALB の代わりにしました。自己署名の証明書で HTTPS を受け、ALB と同じように X-Forwarded-For・X-Forwarded-Proto・X-Forwarded-Port を付けて、
+            ALB はローカルで動かせないので、この章では Nginx 1.30.6 をもう1つ起動して ALB の代わりにしました。このロードバランサー役は、自己署名の証明書で HTTPS を受け、ALB と同じように X-Forwarded-For・X-Forwarded-Proto・X-Forwarded-Port を付けて、
             <ChapterLink n={24} />
-            の Nginx に転送します。タイムアウトは、確かめやすいように5秒にしています。
+            の Nginx（以下、後段の Nginx）に転送します。タイムアウトは、確かめやすいように5秒にしています。
           </p>
           <Code
             lang="nginx"
@@ -869,8 +905,18 @@ server {
           <p>
             ALB の説明書によると、ALB は X-Forwarded-For が無ければクライアントの IP で作り、あれば末尾に追加します（既定の append モード）。X-Forwarded-Proto には、クライアントが ALB
             に接続したプロトコル（http か https）を入れます
-            <Ref n={1} />。どのヘッダーが Rails のどこで使われるかは図 41-3 のとおりです。後段の Nginx の設定は、Host を <code>$http_host</code> にし、<code>X-Request-Id $request_id</code>{' '}
-            を加えた以外は前章と同じです。
+            <Ref n={1} />。
+          </p>
+          <p>
+            後段の Nginx の設定は、2か所を除いて <ChapterLink n={24} /> と同じです。1つは Host を <code>$http_host</code> にしたことです。<code>$host</code> ではポート番号の 8443 が落ちるので、受け取った Host ヘッダーをそのまま渡します。もう1つは{' '}
+            <code>X-Request-Id $request_id</code> を加えたことです。要求ごとに Nginx が作る ID を Rails に渡す設定で、「X-Request-Id でログを突き合わせる」の節で使います。
+          </p>
+          <p>
+            lb.conf の最後の <code>add_header X-Served-By lb always</code> は、応答に <code>X-Served-By: lb</code> のヘッダーを加える設定です。always を付けると、504 などのエラーの応答にも加えます。後段の Nginx にも、同じように <code>X-Served-By: app-nginx</code>{' '}
+            を加える設定を入れました。応答は要求と逆の順に各層を通ってブラウザーに戻るので、後段の Nginx 以降で作られた応答には2つの X-Served-By が付き、ロードバランサー役が自分で作った応答には lb だけが付きます。このヘッダーで、どの層が応答を作ったかを確かめます。
+          </p>
+          <p>
+            それぞれのヘッダーを Rails のどこで使うかを、図 41-3 にまとめました。X-Forwarded-For はクライアントの IP アドレスを求めるのに、X-Forwarded-Proto は https で届いた要求かを判断するのに、X-Request-Id はログの各行に付ける印に使います。
           </p>
           <Figure n="41-3" title="ヘッダーの受け渡し" caption="ALB の説明書（X-Forwarded headers）と、デモの3段の構成での実測をもとにした模式図。">
             <HeadersFigure />
@@ -884,7 +930,8 @@ server {
       body: (
         <>
           <p>
-            Rails を <code>force_ssl = true</code>、<code>assume_ssl = false</code> にして、後段の Nginx を前章の設定のまま（<code>X-Forwarded-Proto $scheme</code>）にすると、次のようになりました。
+            Rails を <code>force_ssl = true</code>、<code>assume_ssl = false</code> にして、後段の Nginx を <ChapterLink n={24} /> の設定のまま（<code>X-Forwarded-Proto $scheme</code>）にしました。assume_ssl はこの節の後半で扱う設定で、ここでは無効にしています。curl の{' '}
+            <code>-L</code> はリダイレクトの応答を受けたら Location の URL を開き直す指定で、<code>--max-redirs 4</code> はそれを4回までに限る指定です。
           </p>
           <Code
             lang="text"
@@ -905,8 +952,11 @@ Rails のログに出た /articles/1 の行: 0
             <code>X-Forwarded-Proto: https</code> を http で上書きし、Rails は http の要求と判断して https の同じ URL にリダイレクトします。ブラウザーではリダイレクトが繰り返されてエラーになります。
           </p>
           <p>
-            Rails のログに1行も出ていないことにも注意します。リダイレクトする ActionDispatch::SSL は、ログを書く Rails::Rack::Logger より前のミドルウェアです（<ChapterLink n={6} section="rails-stack" />
-            ）。ログに何も無いのにリダイレクトされるときは、ミドルウェアの段階で返された応答を疑います。
+            Rails のログに /articles/1 の行が1行も出ていないことにも注意します。Rails に届いた要求は、コントローラーに届く前に、ミドルウェアと呼ぶ部品を決まった順に通ります（<ChapterLink n={6} section="rails-stack" />
+            ）。リダイレクトを返す ActionDispatch::SSL は、ログを書く Rails::Rack::Logger より前にあるミドルウェアです。ActionDispatch::SSL がリダイレクトを返すと、要求は Rails::Rack::Logger まで進まないので、ログが書かれません。ログに何も無いのにリダイレクトされるときは、ミドルウェアの段階で返された応答を疑います。
+          </p>
+          <p>
+            ActionDispatch::SSL の <code>call</code> メソッドで、この分岐を確かめます。<code>request.ssl?</code> が true なら、<code>@app.call(env)</code> で後ろのミドルウェアに要求を渡します。false なら、<code>redirect_to_https</code> でリダイレクトの応答を返し、後ろには渡しません。
           </p>
           <Code
             lang="ruby"
@@ -927,7 +977,7 @@ Rails のログに出た /articles/1 の行: 0
 `}
           />
           <p>
-            次の図は、1件の要求が通る順を上から並べたものです。左の列は前章の設定のままの場合、右の列は後段の Nginx で ALB の値をそのまま渡した場合（下の対処の1つ目）です。左の列では、ActionDispatch::SSL が上の
+            次の図は、1件の要求が通る順を上から並べたものです。左の列は <ChapterLink n={24} /> の設定のままの場合、右の列は後段の Nginx で ALB の値をそのまま渡した場合（下の対処の1つ目）です。左の列では、ActionDispatch::SSL が上の
             <code>request.ssl?</code> の分岐で 301 を返すので、要求は Rails::Rack::Logger に届きません。
           </p>
           <Figure
@@ -946,6 +996,9 @@ Rails のログに出た /articles/1 の行: 0
               Rails で <code>config.assume_ssl = true</code> にする。ActionDispatch::AssumeSSL が、すべての要求を https として扱う
             </li>
           </ul>
+          <p>
+            AssumeSSL は、要求の情報を入れたハッシュ env（各ミドルウェアに順に渡される）の値を、https で接続したときの値に書き換えてから、後ろに渡します。ActionDispatch::SSL より前にあるので、<code>request.ssl?</code> が true になります。
+          </p>
           <Code
             lang="ruby"
             title="actionpack/lib/action_dispatch/middleware/assume_ssl.rb（コメントを除く）"
@@ -967,9 +1020,12 @@ Rails のログに出た /articles/1 の行: 0
 `}
           />
           <p>
-            新規のアプリケーションの本番環境の設定ファイルには、両方（<code>assume_ssl</code> と <code>force_ssl</code>）が true で入っています。assume_ssl は、ALB を通らずに届いた要求も https
-            とみなすので、Puma や Nginx に外から直接届かないネットワークの構成であることが前提です。X-Forwarded-Proto がずれると、<ChapterLink n={21} section="csrf" />
-            の Origin の検査でも、正しいトークンの POST が 422 になります。
+            rails new に <code>--skip-kamal</code> を付けて作ったアプリケーションでは、本番環境の設定ファイル（config/environments/production.rb）で両方（<code>assume_ssl</code> と <code>force_ssl</code>）が true になっています。既定の Kamal を使う構成では、両方の行がコメントになっています（
+            <ChapterLink n={105} section="hsts" />）。assume_ssl は、ALB を通らずに届いた要求も https とみなします。そのため、外から Puma や Nginx に直接は届かないネットワークの構成であることが前提です。
+          </p>
+          <p>
+            X-Forwarded-Proto がずれると、CSRF 対策（ほかのサイトのページから勝手に送らせた要求を断る仕組み）の Origin の検査でも、正しいトークンを付けた POST が 422 になります（<ChapterLink n={21} section="csrf" />
+            ）。
           </p>
         </>
       ),
@@ -979,7 +1035,9 @@ Rails のログに出た /articles/1 の行: 0
       title: 'クライアントの IP',
       body: (
         <>
-          <p>X-Forwarded-Proto を直した設定で、Rails が受け取ったヘッダーと <code>request.remote_ip</code> を表示しました。</p>
+          <p>
+            X-Forwarded-Proto を直した設定で、Rails が受け取ったヘッダーと <code>request.remote_ip</code> を表示しました。コンテナを起動し直したので、ここから先のデモでは、ロードバランサー役が 172.29.0.6、後段の Nginx が 172.29.0.5 です（「IP アドレスとポート」の節の値とは違います）。
+          </p>
           <Code
             lang="text"
             code={`
@@ -1015,8 +1073,11 @@ request.remote_ip=1.2.3.4                          ← 偽の値が採用され�
 `}
           />
           <p>
-            デモでは、本物のクライアント（172.29.0.1）もプライベートな IP なので、プロキシとして取り除かれ、その左の偽の値 1.2.3.4 が残りました。インターネットからの要求ではクライアントの IP
-            はグローバルなアドレスなので、そこで止まり、偽の値は使われません。ただし、社内のネットワークや VPN（自宅などから社内のネットワークに暗号化してつなぐ仕組み）のようにプライベートな IP から来る利用者は、自分で付けた X-Forwarded-For で IP を偽れます。IP
+            デモでは、本物のクライアント（172.29.0.1）もプライベートな IP なので、プロキシとして取り除かれ、その左の偽の値 1.2.3.4 が残りました。インターネットからの要求では、クライアントの IP
+            はグローバルなアドレスです。RemoteIp はそこで止まるので、偽の値は使われません。
+          </p>
+          <p>
+            ただし、社内のネットワークや VPN（自宅などから社内のネットワークに暗号化してつなぐ仕組み）のように、プライベートな IP から来る利用者もいます。この利用者は、自分で付けた X-Forwarded-For で IP を偽れます。たとえば管理画面を特定の IP アドレスからだけ開けるようにしていると、その IP アドレスを X-Forwarded-For に書いて送れば、制限を通り抜けられます。IP
             でアクセスを制限する機能があるなら、<code>config.action_dispatch.trusted_proxies</code> を実際のロードバランサーと Nginx の範囲だけにします。デモで2台の IP だけを指定すると、偽の値は使われなくなりました。
           </p>
           <Code
@@ -1037,9 +1098,12 @@ request.remote_ip=172.29.0.1
             <RemoteIpFigure />
           </Figure>
           <p>
-            Nginx のアクセスログの <code>$remote_addr</code> は、直前の接続の相手（ロードバランサー）の IP です。Nginx の realip モジュールを使うと、信頼するアドレスから来た要求について、X-Forwarded-For
+            Nginx のアクセスログの先頭に書く <code>$remote_addr</code> は、直前の接続の相手（ロードバランサー）の IP です。ロードバランサーの後ろでは、どの要求の行もロードバランサーの IP になるので、アクセスログから特定の利用者の要求を探せません。Nginx の realip モジュールを使うと、信頼するアドレスから来た要求について、X-Forwarded-For
             からクライアントの IP を復元して $remote_addr に入れます
             <Ref n={3} />。
+          </p>
+          <p>
+            次の例の <code>set_real_ip_from</code> は信頼するアドレス（ここではロードバランサー役）、<code>real_ip_header</code> は IP を取り出すヘッダーの指定です。<code>real_ip_recursive on</code> にすると、RemoteIp と同じように、ヘッダーの値を右から見て信頼するアドレスを除き、最初に残った IP を使います。
           </p>
           <Code
             lang="text"
@@ -1055,7 +1119,7 @@ real_ip_recursive on;
           />
           <p>
             realip を使うと、<code>$proxy_add_x_forwarded_for</code> が加える IP も復元した値になります。デモでは Rails に届く X-Forwarded-For の末尾がロードバランサーではなくクライアントの IP（
-            <code>"1.2.3.4, 172.29.0.1, 172.29.0.1"</code>）になりました。Rails の remote_ip の結果は変わりませんが、ログを読むときに混乱しないよう、どちらで IP を復元するかを決めておきます。
+            <code>"1.2.3.4, 172.29.0.1, 172.29.0.1"</code>）になりました。Rails の remote_ip の結果は変わりません。ただし、X-Forwarded-For の値がどの層で書き換わったかが分かりにくくなるので、クライアントの IP を Nginx の realip でも復元するか、Rails の RemoteIp だけで求めるかを決めておきます。
           </p>
         </>
       ),
@@ -1066,9 +1130,16 @@ real_ip_recursive on;
       body: (
         <>
           <p>
-            ALB は登録したターゲットに定期的に要求を送り、応答のコードで正常かどうかを判断します。説明書によると、既定の間隔は30秒、タイムアウトは5秒、正常とみなすのは連続5回の成功、異常とみなすのは連続2回の失敗で、正常とみなすコードは
-            200 です
-            <Ref n={4} />。Rails 7.1 以降の新規のアプリケーションには、<code>/up</code> のルートと Rails::HealthController があります。
+            ALB は登録したターゲットに定期的に要求を送り、応答のステータスコードで正常かどうかを判断します。説明書によると、既定の設定は次のとおりです
+            <Ref n={4} />。
+          </p>
+          <ul>
+            <li>確認の要求を送る間隔は30秒。応答を5秒待っても返らなければ失敗とする。</li>
+            <li>正常とみなすステータスコードは 200。</li>
+            <li>連続2回失敗すると異常とみなし、利用者の要求を送らなくなる。異常とみなしたターゲットは、連続5回成功すると正常に戻る。</li>
+          </ul>
+          <p>
+            Rails 7.1 以降の新規のアプリケーションには、<code>/up</code> のルートと Rails::HealthController があります。このコントローラーの show アクションが何を確かめているかを見ます。
           </p>
           <Code
             lang="ruby"
@@ -1085,10 +1156,12 @@ real_ip_recursive on;
 `}
           />
           <p>
-            <code>show</code> は何も確かめずに 200 を返します。アプリケーションが起動して要求を処理できることはわかりますが、DB に接続できるかは確かめません。DB
-            なども確かめたい場合は、独自のアクションを作るかを決めます。
+            <code>show</code> は何も確かめずに 200 を返します。200 が返れば、アプリケーションが起動して要求を処理できることはわかりますが、DB に接続できるかは確かめていません。DB
+            への接続なども確かめたい場合は、それを確かめるアクションを自分で作り、ヘルスチェックのパスに指定します。
           </p>
-          <p>ヘルスチェックは、ALB からターゲット（Nginx）に HTTP で直接送られ、X-Forwarded-Proto は付きません。force_ssl だけを有効にした状態で、同じように送りました。</p>
+          <p>
+            ヘルスチェックは、ALB からターゲット（Nginx）に HTTP で直接送られ、X-Forwarded-Proto は付きません。force_ssl だけを有効にした状態で、ALB の代わりに curl で後段の Nginx に http で /up を要求しました。
+          </p>
           <Code
             lang="text"
             code={`
@@ -1103,12 +1176,15 @@ location: https://127.0.0.1:8080/up        ← 200 でないので、ALB は異�
           />
           <p>
             301 が返るので、ALB はターゲットを異常と判断します。説明書によると、異常なターゲットには要求が送られなくなりますが、ターゲットグループのすべてが異常になった場合は、ALB は正常・異常の判定にかかわらずすべてのターゲットに要求を送ります（fail open）
-            <Ref n={4} />。いずれにしても、デプロイのときの入れ替えなどで、ヘルスチェックの結果が判断に使えなくなります。assume_ssl を有効にするか、production.rb のコメントにある{' '}
+            <Ref n={4} />。どちらの場合も、ヘルスチェックの結果では、要求を処理できるサーバーとできないサーバーを区別できません。たとえばデプロイで新しいサーバーに入れ替えるときも、新しいサーバーが要求を処理できる状態になったかを判断できなくなります。
+          </p>
+          <p>
+            これを避けるには、assume_ssl を有効にするか、production.rb のコメントにある{' '}
             <code>config.ssl_options = &#123; redirect: &#123; exclude: -&gt;(request) &#123; request.path == "/up" &#125; &#125; &#125;</code> で /up をリダイレクトの対象から外します。
           </p>
           <p>
-            <ChapterLink n={21} section="host-ssl-csp" />
-            のとおり本番環境で <code>config.hosts</code> を設定する場合も注意します。ALB のヘルスチェックの Host にはターゲットの IP アドレスが入るので、/up が HostAuthorization で 403 になります。production.rb
+            本番環境で <code>config.hosts</code>（要求を受け付けるホスト名の一覧）を設定する場合も注意します。一覧に無い Host の要求は、HostAuthorization が 403 で拒否します（<ChapterLink n={24} section="headers" />、<ChapterLink n={21} section="host-ssl-csp" />
+            ）。ALB のヘルスチェックの Host にはターゲットの IP アドレスが入るので、/up が 403 になります。production.rb
             のコメントにある <code>config.host_authorization = &#123; exclude: -&gt;(request) &#123; request.path == "/up" &#125; &#125;</code> で /up を検査の対象から外します。
           </p>
           <p>
@@ -1124,10 +1200,10 @@ location: https://127.0.0.1:8080/up        ← 200 でないので、ALB は異�
       body: (
         <>
           <p>
-            ALB のアイドルタイムアウトの既定値は60秒で、その間データの送受信が無いと接続を閉じます
+            ALB のアイドルタイムアウトは、データの送受信が無いまま何秒たったら接続を閉じるかの設定で、既定値は60秒です
             <Ref n={5} />。Nginx の proxy_read_timeout の既定値も60秒です（<ChapterLink n={24} section="websocket" />
             ）。Puma には要求の処理時間の上限がありません（<ChapterLink n={23} section="restart-timeout" />
-            ）。ロードバランサー役のタイムアウトを5秒にして、8秒かかる要求を送りました。
+            ）。前の層が待つ時間より後ろの処理のほうが長いと、各層で何が起きるかを確かめます。ロードバランサー役のタイムアウトを5秒にして、8秒かかる要求を送りました。
           </p>
           <Code
             lang="text"
@@ -1151,8 +1227,8 @@ upstream timed out (110: Connection timed out) while reading response header fro
             がログに記録するコードで、HTTP の標準のコードではありません。Rails のログだけを見ると成功に見えるので、利用者が見たエラーとログが食い違います（図 41-4）。前段がタイムアウトしても、DB の更新などは最後まで実行されるので、利用者が再送すると二重に実行されることもあります。
           </p>
           <p>
-            keep-alive の接続を閉じるタイミングにも順序があります。ALB の説明書は、アプリケーション側のアイドルタイムアウトを ALB のものより長くするよう勧めています。アプリケーションが先に接続を閉じると、ALB
-            がそれに気づく前に要求を送り、502 になることがあるからです
+            もう1つ合わせておく時間は、keep-alive で残した接続を、次の要求が来ないまま何秒で閉じるかです。ALB の説明書は、アプリケーション側のこの時間を、ALB のアイドルタイムアウトより長くするよう勧めています。アプリケーションが先に接続を閉じると、ALB
+            がそれに気づく前にその接続で要求を送り、502 になることがあるからです
             <Ref n={5} />。ALB の次が Nginx なら Nginx の <code>keepalive_timeout</code>（公式イメージの設定では65秒）、Nginx を置かずに Puma なら <code>persistent_timeout</code>（既定 65 秒）が、ALB の60秒より長くなっています。ALB
             のアイドルタイムアウトを延ばすときは、これらも合わせて延ばします。
           </p>
@@ -1167,7 +1243,9 @@ upstream timed out (110: Connection timed out) while reading response header fro
       title: '502 と 504 の切り分け',
       body: (
         <>
-          <p>デモで、各層を止めたり遅くしたりして、どの層が何を返すかを記録しました。</p>
+          <p>
+            デモで、各層を止めたり遅くしたりして、どの層が何を返すかを記録しました。2列目のかっこは、応答に付いていた X-Served-By の値です。app-nginx があれば後段の Nginx 以降で作られた応答、lb だけならロードバランサー役が自分で作った応答です（「構成とヘッダーの受け渡し」の節）。
+          </p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -1215,18 +1293,18 @@ upstream timed out (110: Connection timed out) while reading response header fro
             </table>
           </div>
           <p>
-            デモのロードバランサー役は Nginx なので、Puma が止まっている場合の「接続できない」は 502、接続の待ちのタイムアウトは 504 になりました。ALB の説明書は、502 と 504 の原因を次のように挙げています
+            デモでは後段の Nginx もロードバランサー役も Nginx です。転送先への接続がすぐに失敗すると 502（1行目）、接続が完了しないまま待つ時間が切れると 504（5行目）を返しました。本番の ALB については、説明書が 502 と 504 の原因を次のように挙げています
             <Ref n={6} />。
           </p>
           <ul>
             <li>502：ターゲットへの接続の試みに TCP の RST（接続を拒否・中断する合図）が返った、要求の処理中にターゲットが接続を閉じた（keep-alive の時間がアイドルタイムアウトより短い場合を含む）、応答が不正、応答ヘッダーが 32KB を超えた、など</li>
-            <li>504：接続のタイムアウト（10秒）までにターゲットに接続できない、接続できたがアイドルタイムアウトまでに応答が無い、Content-Length が実際の本文より大きい、など</li>
+            <li>504：接続のタイムアウト（10秒）までにターゲットに接続できない、接続できたがアイドルタイムアウトまでに応答が無い、Content-Length（本文の長さを示すヘッダー）の値が実際の本文より大きい、など</li>
           </ul>
           <p>
-            たとえば利用者が 504 を受け取ったら、まず ALB のアクセスログで同じ行の2つの欄を見ます。<code>elb_status_code</code> は利用者に返したコード、<code>target_status_code</code> は後ろのサーバーから受け取ったコードです。後者が <code>-</code> なら、ALB は転送先から応答コードを受け取れませんでした。<code>target_processing_time</code> が -1 なら、ターゲットへ送れなかった場合や、期限までに応答を受け取れなかった場合を調べます。<Ref n={7} />
+            ALB のアクセスログは、ALB が要求ごとに1行ずつ書く記録です。たとえば利用者が 504 を受け取ったら、まず ALB のアクセスログで、その要求の行の2つの欄を見ます。<code>elb_status_code</code> は ALB が利用者に返したコード、<code>target_status_code</code> は ALB が後ろのサーバーから受け取ったコードです。<code>target_status_code</code> が <code>-</code> なら、ALB は転送先から応答コードを受け取れず、504 を自分で作りました。このとき <code>target_processing_time</code> が -1 なら、ターゲットへ送れなかった場合や、期限までに応答を受け取れなかった場合を調べます。<Ref n={7} />
           </p>
           <p>
-            後者にも 504 があれば、今回は後ろのサーバーが 504 を返しています。そのサーバーの Nginx で同じ要求のアクセスログとエラーログを開き、Puma から応答を待っていたかを調べます。Rails まで届いていれば、同じ要求の Started と Completed に進みます（図 41-5）。
+            <code>target_status_code</code> も 504 なら、ALB は後ろのサーバーが返した 504 をそのまま利用者に渡しています。その場合は、後ろのサーバーの Nginx で同じ要求のアクセスログとエラーログを開き、Puma の応答を待っていたかを調べます。Rails まで届いていれば、Rails のログで同じ要求の Started と Completed の行を探します（図 41-5）。
           </p>
           <Figure n="41-5" title="502・504 の切り分け" caption="ALB の説明書（Troubleshoot・Access logs）と、デモで各層を止めたり遅くしたりした結果をもとにまとめた手順。">
             <TriageFigure />
@@ -1241,9 +1319,8 @@ upstream timed out (110: Connection timed out) while reading response header fro
         <>
           <p>
             各層のログを同じ要求で突き合わせるには、要求ごとの ID を各層で記録します。デモの後段の Nginx は、<code>$request_id</code>（Nginx が要求ごとに作る16バイトの乱数の16進表記<Ref n={10} />）を X-Request-Id
-            ヘッダーで Puma に渡し、自分のアクセスログにも書きました。Rails の ActionDispatch::RequestId は、受け取った X-Request-Id を、記号を除いて255文字までに切り詰めてから要求の ID
-            として使います
-            <Ref n={8} />。
+            ヘッダーで Puma に渡し、自分のアクセスログにも書きました。Rails の側でこの値を受け取るのは、ActionDispatch::RequestId というミドルウェアです
+            <Ref n={8} />。次のソースでは、<code>make_request_id</code> が要求の ID を決めます。X-Request-Id が届いていれば、英数字と _・-・@ 以外の文字を取り除き、255文字までに切り詰めた値を使います。届いていなければ、Rails が自分で ID を作ります（<code>internal_request_id</code>）。<code>call</code> の最後では、応答の X-Request-Id ヘッダーにも同じ ID を入れます。
           </p>
           <Code
             lang="ruby"
@@ -1267,14 +1344,14 @@ upstream timed out (110: Connection timed out) while reading response header fro
 `}
           />
           <p>
-            本番環境の <code>config.log_tags = [ :request_id ]</code> は、Rails のログの先頭に要求 ID を付ける設定です。前節の 504 の例では、Nginx の <code>request_id=b07c47fe380d1468dd0ec1a4fa4bb9c6</code> と Rails の <code>[b07c47fe380d1468dd0ec1a4fa4bb9c6]</code> が一致しました。こうすると利用者に 504 を返した記録と、後から Rails の処理が終わった記録を結び付けられます。
+            本番環境の <code>config.log_tags = [ :request_id ]</code> は、Rails のログの先頭に要求 ID を付ける設定です。前節の 504 の例では、Nginx の <code>request_id=b07c47fe380d1468dd0ec1a4fa4bb9c6</code> と Rails の <code>[b07c47fe380d1468dd0ec1a4fa4bb9c6]</code> が一致しました。この ID で、後段の Nginx の 499 の行と、後から Rails の処理が終わった Completed 200 の行を結び付けられます。
           </p>
           <p>
             Rails の応答がブラウザーまで届いた場合は、応答の <code>X-Request-Id</code> にも同じ値が入ります。前段が自分でエラーを返した場合は、その応答に Rails の ID があるとは限りません。
           </p>
           <p>
-            ALB は、要求に <code>X-Amzn-Trace-Id</code> ヘッダーを付け、アクセスログにも記録します
-            <Ref n={9} />。これは後段の Nginx が作る <code>X-Request-Id</code> と別の値です。Nginx の <code>log_format</code> に <code>$http_x_amzn_trace_id</code> と <code>$request_id</code> の両方を入れておけば、同じ1行から前者で ALB、後者で Rails の記録を探せます。
+            ALB にも同じ目的のヘッダーがあります。ALB は、要求ごとの追跡用の ID を <code>X-Amzn-Trace-Id</code> ヘッダーに入れて後ろに送り、同じ値を自分のアクセスログにも記録します
+            <Ref n={9} />。これは後段の Nginx が作る <code>X-Request-Id</code> と別の値です。Nginx の <code>log_format</code>（アクセスログの1行に書く項目の指定）に <code>$http_x_amzn_trace_id</code> と <code>$request_id</code> の両方を入れておくと、Nginx のアクセスログの1行から、2つの方向に記録を探せます。X-Amzn-Trace-Id の値では ALB のアクセスログを、$request_id の値では Rails のログを探します。
           </p>
           <p>
             次の図は、前節の 504 の要求について、3つのログの記録を2つの ID で結び付けたものです。左の列はヘッダーで ID を渡す順、右の列は各層のログで、青い文字はログどうしで一致する値を示します。真ん中の Nginx の行が、上の ALB の行と下の Rails の行の両方につながります。
@@ -1300,16 +1377,29 @@ upstream timed out (110: Connection timed out) while reading response header fro
       body: (
         <>
           <p>
-            死活監視の <code>/up</code> に加え、要求の成功率、応答時間、同時実行、DB の接続や遅い SQL、キューの待ち時間、ディスクの残量を見ます。「利用者の一部がログインできない」「メールが通常より遅い」のように、利用者が受ける影響とメトリクスを結び付けてアラートを設定します。ログにはリクエスト ID と操作がわかる項目を含め、同じ要求を Nginx・Rails・ジョブへ追えるようにします。この本のリクエスト ID の例で見た方法は、障害の範囲を限定するのにも使えます。<Ref n={18} />
+            ここまでの節では、障害が起きた後にログから原因を調べました。本番では、利用者から問い合わせが来る前に異常に気づけるよう、システムの状態を数値で記録し続けます。これを監視と呼びます。記録する数値（1分あたりの要求数、応答時間など）を<Term en="metrics">メトリクス</Term>、数値が決めた条件を超えたときに担当者へ送る通知を<Term en="alert">アラート</Term>と呼びます。
           </p>
           <p>
-            DB の遅い問い合わせは、本番で集めた遅い SQL の記録や監視の集計から候補を見つけ、条件・件数・実行計画を確かめます。たとえば PostgreSQL では <code>log_min_duration_statement</code>、MySQL ではスロークエリログの設定が出発点です。機密値やログ量を考慮し、再現や実行付きの計画確認は影響の少ない環境で行います。Rails が使う接続数も、Web とジョブの両方を含めて確認します。<Ref n={19} /><Ref n={20} />（<ChapterLink n={12} section="explain">実行計画</ChapterLink>、<ChapterLink n={23} section="sizing">接続数</ChapterLink>）。
+            サーバーが動いているかを確かめる死活監視（<code>/up</code> への要求など）に加えて、次のような数値を見ます。
+          </p>
+          <ul>
+            <li>要求の成功率と応答時間</li>
+            <li>同時に処理している要求の数</li>
+            <li>DB の接続の数と遅い SQL</li>
+            <li>ジョブのキューで待っている時間</li>
+            <li>ディスクの残量</li>
+          </ul>
+          <p>
+            アラートは、「利用者の一部がログインできない」「メールが通常より遅い」のように、利用者が受ける影響と結び付く数値に設定します。ログには要求 ID と操作がわかる項目を含め、同じ要求を Nginx・Rails・ジョブへ追えるようにします。この章の要求 ID の例で見た方法は、障害がどの要求に起きたかを絞り込むのにも使えます。<Ref n={18} />
+          </p>
+          <p>
+            DB の遅い問い合わせは、本番で集めた遅い SQL の記録や監視の集計から候補を見つけ、条件・件数・実行計画を確かめます。遅い SQL を記録するには、PostgreSQL では <code>log_min_duration_statement</code>、MySQL ではスロークエリログを設定します。記録には SQL に含まれる値（個人情報など）も残り、ログの量も増えるので、記録する範囲と保管に注意します。遅い SQL を再現したり、SQL を実際に実行して実行計画を確かめたりするのは、本番の利用者に影響の少ない環境で行います。Rails が使う接続数も、Web とジョブの両方を含めて確認します。<Ref n={19} /><Ref n={20} />（<ChapterLink n={12} section="explain">実行計画</ChapterLink>、<ChapterLink n={23} section="sizing">接続数</ChapterLink>）。
           </p>
           <h3>障害対応と報告</h3>
           <ul>
-            <li>発生時刻と、どの機能・利用者が影響を受けるかを確かめます。直前のリリースやアラートを確認し、一次報告には判明した影響、実施中の対応、次の報告時刻を書きます。原因が確定する前でも、既知の事実を共有できます。</li>
-            <li>影響を止める措置を優先します。転送先を旧版に戻す、対象の機能を止めるなど、今のデータと構成で実行できる手段を選び、復旧指標を確認します。意図せず範囲を広げないよう、変更の主体と記録を揃えます。</li>
-            <li>復旧後は時系列と検知・復旧を妨げた条件を調べ、再発を減らす対策を担当・期限と共に決めます。個人の責任追及では原因や対策を確認できないので、変更手順や検知がどう働いたかを振り返ります。<Ref n={18} /><Ref n={21} /></li>
+            <li>発生時刻と、どの機能・利用者が影響を受けるかを確かめます。直前のリリースやアラートも確認します。関係者への最初の報告には、判明した影響、実施中の対応、次に報告する時刻を書きます。原因が確定する前でも、わかっている事実は共有できます。</li>
+            <li>原因の調査より先に、影響を止める操作をします。たとえば、転送先を前の版のアプリケーションに戻す、問題のある機能を止める、などです。今のデータと構成のままで実行できる手段を選び、操作の後はエラーの率や応答時間が元に戻ったかを確かめます。複数の人がそれぞれ変更すると、どの操作が効いたのか、どの操作で影響が広がったのかがわからなくなるので、誰が変更するかを決め、行った操作を記録します。</li>
+            <li>復旧した後は、何がいつ起きたかを時刻の順に並べ、気づくのが遅れた理由や復旧に時間がかかった理由を調べます。再発を減らす対策は、担当者と期限を決めて実施します。誰の失敗かを問う振り返りでは原因や対策を確かめられないので、変更の手順や検知の仕組みがどう働いたかを振り返ります。<Ref n={18} /><Ref n={21} /></li>
           </ul>
           <p>障害のときに原因をたどれるように、ログ・メトリクス・トレースを残す考え方は、<ChapterLink n={89} /> で原則として扱います。</p>
         </>

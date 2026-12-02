@@ -419,7 +419,7 @@ const ch05: Chapter = {
   part: 1,
   title: 'メタプログラミングと Rails の DSL',
   summary:
-    'Article に comments というメソッドを書いていなくても、has_many :comments と宣言すれば記事のコメントを読めます。この宣言を実行する時点と、記事に対してメソッドを呼ぶ時点を分けて Rails のコードを追います。',
+    'Rails では、記事のモデルに has_many :comments と1行書くと、記事に付いたコメントを読むメソッドが使えます。Rails がモデルを読み込むときに何を用意し、コメントを読むときに何をするかを、Ruby の短い例から順に追います。',
   goals: [
     'モデルに直接書かれていないメソッドの定義元を調べられる',
     'メソッドの名前を値として渡し、呼び出したり新しく定義したりする Ruby のコードを読める',
@@ -432,7 +432,10 @@ const ch05: Chapter = {
       title: 'モデルに書いていないメソッド',
       body: (
         <>
-          <p>デモのアプリの Article モデルのファイルは、次の11行です。</p>
+          <p>
+            記事のタイトルやコメントを画面に表示するときは、記事のオブジェクトから <code>article.title</code> や <code>article.comments</code> で値を取り出します。
+            どちらのメソッドの本体も、次の <code>Article</code> モデルの11行には見当たりません。どこに定義されているかを調べます。
+          </p>
           <Code
             lang="ruby"
             title="app/models/article.rb（デモのアプリ）"
@@ -606,12 +609,13 @@ true
 `}
           />
           <p>
-            出力の1〜3行目が has_many、4〜7行目が attribute を確かめた結果です。<code>method_defined?</code> はインスタンスメソッドが定義されているかを返します。has_many :comments を実行する前は comments は無く、実行した後は comments、comments=、comment_ids、comment_ids=
-            の4つができました。<code>foreign_key: :article_id</code> は comments テーブルで記事を指す列の名前を指定するオプションです。クラスの名前が Article05 なので、指定しなければ article05_id
-            という列を探します。<code>attribute</code> は型を指定して属性を定義するメソッドで
-            <Ref n={11} />
-            、実行した後はテーブルに無い memo を読み書きできるようになりました。<code>respond_to?</code> は、そのオブジェクトでその名前のメソッドを呼べるかを返します。attribute
-            を実行する前は false、実行した後は true でした。
+            出力の1〜3行目は <code>has_many</code> の結果です。<code>method_defined?</code> で <code>comments</code> が定義されているかを調べると、宣言の前は <code>false</code>、宣言の後は <code>true</code> です。生成されたモジュールには、コメントを読み書きする <code>comments</code> と <code>comments=</code>、コメントの ID を読み書きする <code>comment_ids</code> と <code>comment_ids=</code> が並びます。
+          </p>
+          <p>
+            デモの <code>comments</code> テーブルは <code>article_id</code> 列で元の記事を指します。実験用のクラス名は <code>Article05</code> なので、そのままでは Rails は <code>article05_id</code> を探します。そこで <code>foreign_key: :article_id</code> で使う列を指定しています。
+          </p>
+          <p>
+            4〜7行目は <code>attribute</code> の結果です。<code>attribute :memo, :string</code> は文字列として扱う属性を用意します。<code>respond_to?</code> でメソッドを呼べるか調べると、宣言の後は <code>true</code> です。テーブルに <code>memo</code> 列がなくても、初期値の「なし」を読み、「下書き」を代入して読み直せました。<Ref n={11} />
           </p>
           <p>
             このように、プログラムの実行中にメソッドを作ったり、名前を指定してメソッドを呼んだりする書き方を<Term en="metaprogramming">メタプログラミング</Term>
@@ -638,7 +642,9 @@ true
             <code>self.has_many(:comments)</code> と同じです（<ChapterLink n={2} section="rails-syntax" />
             ）。前の節で見たとおり、こうした呼び出しはクラスの本体やファイルを読み込むときに実行されます。
           </p>
-          <p>実行された宣言は情報を登録します。デモのアプリで、登録された内容を確かめました。</p>
+          <p>
+            <code>validates :body, presence: true</code> は、コメントの本文が空でないか検査する設定を登録します。<code>before_action :set_article</code> は、記事を表示するなどのアクションの前に <code>set_article</code> を呼ぶように登録します。このように決まった時点で呼ばれる処理をコールバックと呼びます。次の実行例では、モデルの検査とコントローラーのコールバックをそれぞれ表示します。
+          </p>
           <Code
             lang="ruby"
             title="bin/rails runner で実行（デモのアプリ）"
@@ -731,9 +737,7 @@ end
       body: (
         <>
           <p>
-            <Term en="metaprogramming">メタプログラミング</Term>は、プログラムの実行中にメソッドを呼び分けたり、メソッドやクラスを作ったりする書き方です。その最も基本的なメソッドが{' '}
-            <code>send</code> です。<code>obj.send(:name, 引数)</code> は <code>obj.name(引数)</code> と同じ呼び出しを、メソッド名をシンボルや文字列で指定して行います
-            <Ref n={1} />。
+            <code>send</code> の第1引数には、呼び出すメソッドの名前をシンボルか文字列で渡します。次の引数からは、呼び出すメソッドに渡ります。たとえば <code>obj.send(:name, 引数)</code> は <code>obj</code> の <code>name</code> にその引数を渡します。次の例では、外から呼べる <code>balance</code> と、<code>private</code> の <code>secret</code> で動作を比べます。<Ref n={1} />
           </p>
           <Code
             lang="ruby"
@@ -755,13 +759,10 @@ acc.public_send(:secret)
             で secret を呼ぶと NoMethodError になることを示しています。
           </p>
           <p>
-            <code>send</code> は private メソッドも呼べますが、<code>public_send</code> は通常の呼び出しと同じく public メソッドだけを呼びます。外部から受け取った文字列をメソッド名として使う場合は、意図しない
-            private メソッドを呼ばないよう <code>public_send</code> を使います。<code>send</code> という名前のメソッドを独自に定義するクラスもあるため、確実に元の動作を使いたい場合は別名の{' '}
-            <code>__send__</code> を使います。
+            <code>send</code> はメソッドの公開範囲にかかわらず呼び出します。<code>public_send</code> が呼ぶのは <code>public</code> なメソッドだけです。クラスが独自の <code>send</code> を定義している場合でも、Ruby 本来の呼び出しは <code>__send__</code> で使えます。
           </p>
           <p>
-            public_send を使っても、public なメソッドはどれでも呼べます。外部から受け取った値をメソッド名にするときは、呼んでよい名前の一覧を用意して、そこに含まれる名前だけを呼びます。次の例の Memo
-            は、Rails を使わない小さなクラスです。
+            値を読むために名前を外部から受け取る場合は、読んでよいメソッドの一覧をコード側で持ちます。次の例では、一覧にある名前だけを <code>public_send</code> に渡します。公開メソッドでも、この機能に必要のないものは一覧に含めません。
           </p>
           <Code
             lang="ruby"
@@ -803,8 +804,7 @@ ALLOWED.include?(name) ? memo.public_send(name) : nil   # => "題名"
       body: (
         <>
           <p>
-            <code>define_method(名前) {'{ ブロック }'}</code> は、ブロックを本体とするメソッドを実行時に定義します
-            <Ref n={2} />。名前を変数で指定できるので、同じ形のメソッドをまとめて作れます。
+            下書き・公開・保管済みの各状態に対して <code>draft?</code>、<code>published?</code>、<code>archived?</code> を用意するとします。3つとも「現在の状態と、メソッドが調べる状態が等しいか」を返します。状態名を変数にして <code>define_method(名前) {'{ ブロック }'}</code> に渡せば、同じ形の本体を3つの名前で用意できます。<Ref n={2} />
           </p>
           <Code
             lang="ruby"
@@ -989,7 +989,9 @@ Article.singleton_class.method_defined?(:find_by_title) # => true
             <code>has_many</code>、<code>validates</code>、<code>before_action</code> はすべてクラスマクロです。クラス本体の self はクラスなので（<ChapterLink n={2} section="self" />
             ）、レシーバなしで書けます。
           </p>
-          <p>自分でクラスマクロを作ってみます。設定を保存する場所として、クラスのインスタンス変数（クラスというオブジェクトのインスタンス変数）を使います。</p>
+          <p>
+            次の例では、会員の登録で必須にする項目名を <code>Member</code> に記録します。<code>validates_presence_of</code> をクラス本体で呼ぶと、渡した名前がそのクラスの <code>@presence</code> に入ります。最後の2行で、会員と、会員を継承した管理者の設定を読み比べます。
+          </p>
           <Code
             lang="ruby"
             code={`
@@ -1236,7 +1238,7 @@ Child.singleton_class.private_method_defined?(:__class_attr_settings, false) # =
           </p>
           <h3>注意：値そのものの変更が親クラスに与える影響</h3>
           <p>
-            <code>class_attribute</code> が子クラスごとに分けるのは「どのオブジェクトを指すか」だけで、指しているハッシュや配列は共有されています。代入せずに中身を変更すると、親クラスの値も変わります。
+            <code>Child</code> は先ほど新しいハッシュを代入しました。まだ代入していない <code>Other</code> は <code>Base</code> と同じハッシュを参照しています。次の例では <code>Other</code> を通じてそのハッシュの中身を変更するので、<code>Base</code> から読み出しても変更後の値が見えます。
           </p>
           <Code
             lang="ruby"
@@ -1254,7 +1256,7 @@ Base.settings                   # => {timeout: 99}（親の値が変わってし
             <code>self.settings = settings.merge(timeout: 10)</code> のように、新しいオブジェクトを作って代入します。
           </p>
           <p>
-            このため Rails の内部では、<code>class_attribute</code> の値を変えるときに、必ず新しいオブジェクトを作って代入しています。<code>has_many</code> が関連の情報を登録する{' '}
+            Rails が親クラスの設定を保ったままモデルごとの情報を登録する箇所でも、新しい値を作って代入する方法が使われています。<code>has_many</code> が関連の情報を登録する{' '}
             <code>add_reflection</code> がその例です。引数の <code>ar</code> は関連を定義したモデルのクラス（Article など）です。<code>_reflections</code> は関連の名前から Reflection
             を引くハッシュで、class_attribute で定義されています。Reflection は関連の名前や相手のクラスを持つオブジェクトで、この章の最後の節で確かめます。
           </p>
@@ -1367,8 +1369,7 @@ Commentable.instance_variable_get(:@_dependencies) # => [Taggable]
 `}
           />
           <p>
-            <code>Taggable</code> の <code>included</code> ブロックは、<code>Commentable</code> ではなく <code>Note</code> を self として実行されています。<code>Commentable</code>{' '}
-            の中に書いた <code>include Taggable</code> は、その場では実行が保留され、<code>@_dependencies</code> に記録されています。
+            <code>Commentable</code> の定義中に <code>include Taggable</code> を呼ぶと、Concern は必要なモジュールとして <code>Taggable</code> を <code>@_dependencies</code> に記録します。<code>Note</code> が <code>Commentable</code> を取り込む段階で、Concern は <code>Taggable</code> も <code>Note</code> に取り込みます。出力の <code>self=Note</code> は、<code>included</code> のブロックが <code>Note</code> に設定を足していることを示します。
           </p>
           <p>
             # で始まる2行の出力は、Note の中の <code>include Commentable</code> を実行したときに表示されました。最後の3行は結果の確認です。ancestors には、Note に書いていない Taggable
@@ -1520,8 +1521,7 @@ Commentable.instance_variable_get(:@_dependencies) # => [Taggable]
       body: (
         <>
           <p>
-            <code>before_action</code> や <code>before_save</code> は、どちらも <code>ActiveSupport::Callbacks</code> を使って実装されています。コントローラーとモデルで別々に作られているのではなく、同じ仕組みを使っています
-            <Ref n={5} />。使うのは次の3つのメソッドです。
+            <code>before_action</code> はアクションの前、<code>before_save</code> はモデルを保存する前に呼ぶ処理を登録します。どちらの宣言も、処理の前後にコールバックを並べて実行する <code>ActiveSupport::Callbacks</code> を使います。次の例では Rails のモデルなしで、「保存する前に検査し、保存後に記録する」流れを再現します。<Ref n={5} />
           </p>
           <ul>
             <li>
@@ -1694,7 +1694,9 @@ HaltDoc.new.save
       title: 'before_action と has_many が行っていること',
       body: (
         <>
-          <p>この章で説明した send・define_method・Concern・Callbacks・class_attribute を使って、Rails の代表的な2つのクラスマクロが何をしているかを読みます。</p>
+          <p>
+            この章で見た2つの宣言の中身を追います。<code>before_action</code> はアクションの前に呼ぶ処理を登録します。<code>has_many</code> はコメントを読むメソッドを作り、関連先を調べるための情報を登録します。それぞれ、設定を作る行と設定を使う行がどこかを確かめます。
+          </p>
           <h3>before_action</h3>
           <p>
             <code>AbstractController::Callbacks</code> は Concern で、include されたクラスに <code>process_action</code> という名前のチェーンを定義します。
@@ -1919,7 +1921,7 @@ end
       body: (
         <ul>
           <li>
-            Article の title や comments は、Rails が作って Article に include したモジュールに定義されています。has_many や attribute を実行すると、その時点でメソッドができます。実行中にメソッドを作ったり、名前でメソッドを呼んだりする書き方をメタプログラミングと呼びます。
+            Article の <code>title</code> や <code>comments</code> の定義元は、Rails が作って Article に組み込んだモジュールです。実行中にメソッドを用意したり、名前を値として渡してメソッドを呼んだりする書き方をメタプログラミングと呼びます。
           </li>
           <li>
             Rails の DSL は Ruby のメソッド呼び出しで、読み込むときに実行されて情報を登録します。validates はバリデーターを、before_action はコールバックを登録し、Rails が後で使います。
@@ -1939,7 +1941,7 @@ end
             ブロックの実行をまとめて行います。
           </li>
           <li>
-            <code>ActiveSupport::Callbacks</code> は before と around を定義順に、after を逆順に実行し、around は後に定義したものを包みます。<code>throw :abort</code> で中断できます。
+            <code>ActiveSupport::Callbacks</code> では、before と around は定義順に始まり、after は逆順に実行されます。around の途中で、後に定義したコールバックと本体を実行します。既定の中断条件は before が <code>throw :abort</code> することです。
           </li>
           <li>
             <code>before_action</code> は <code>process_action</code> チェーンへの <code>set_callback</code> です。<code>has_many</code> は Reflection を作り、関連メソッドを生成済みモジュールに定義し、

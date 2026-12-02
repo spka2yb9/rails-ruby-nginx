@@ -576,7 +576,7 @@ false
           <p>
             2回目の <code>require_relative</code> では「greeter.rb を実行しています」が表示されず、<code>false</code> が返りました。Ruby は読み込んだファイルの絶対パスを{' '}
             <code>$LOADED_FEATURES</code> という配列に記録し、記録にあるファイルはもう一度実行しません
-            <Ref n={14} />（図 14-1）。<code>require</code> も同じ働きで、こちらは自分のファイルの場所からではなく、読み込みパス（<code>$LOAD_PATH</code>
+            <Ref n={14} />（図 14-1）。複数のファイルが同じ greeter.rb を読み込んでも、greeter.rb の実行は1回で済みます。<code>require</code> も同じ働きで、こちらは自分のファイルの場所からではなく、読み込みパス（<code>$LOAD_PATH</code>
             ）に並んだディレクトリから探します。gem のファイルを読み込むときに使い、Bundler がその読み込みパスを準備します（<ChapterLink n={7} section="gems" />
             ）。
           </p>
@@ -584,7 +584,7 @@ false
             <RequireFigure />
           </Figure>
           <p>
-            普通の Ruby のプログラムでは、このように使うクラスのファイルを自分で読み込みます。読み込みを忘れたときのエラーは「uninitialized constant Greeter」でした。次の節ではこのエラーに出てくる constant（定数）とクラスの名前の関係を見ます。
+            普通の Ruby のプログラムでは、このように使うクラスのファイルを自分で読み込みます。読み込みを忘れたときのエラーは「uninitialized constant Greeter」でした。Rails のアプリケーションには、モデル・コントローラー・ジョブなどのファイルが多数あります。使うクラスごとに require を書くと手間がかかり、1つ書き忘れるだけでこのエラーになります。そこで Rails は、アプリケーションのクラスを使うときに require を書かずに済むようにしています。次の節では、このエラーに出てくる constant（定数）とクラスの名前の関係を見ます。
           </p>
         </>
       ),
@@ -595,7 +595,7 @@ false
       body: (
         <>
           <p>
-            Ruby では大文字で始まる名前を定数と呼びます。<code>LIMIT = 3</code> のように値を入れて使い、変数と同じように名前で値を取り出します。<code>class Greeter</code>{' '}
+            Ruby では大文字で始まる名前を<Term en="constant">定数</Term>と呼びます。<code>LIMIT = 3</code> のように値を入れて使い、変数と同じように名前で値を取り出します。<code>class Greeter</code>{' '}
             でクラスを定義すると、Ruby はクラスのオブジェクトを作り、それを <code>Greeter</code> という名前の定数に入れます。<code>Greeter.new</code> の <code>Greeter</code>{' '}
             は、この定数の参照です
             <Ref n={15} />（<ChapterLink n={2} section="class-is-object" />）。
@@ -645,9 +645,12 @@ NameError: uninitialized constant Article
           <p>
             ファイルの一番外側（トップレベル）で定義した定数は、Object クラスに属します。<code>Object.const_defined?(:Greeter)</code> は Object にその定数があるかを調べ、
             <code>Object.const_get("Greeter")</code> は文字列で指定した名前の定数の値を返します
-            <Ref n={16} />。<code>module Admin</code> の中で定義した Report は、Admin に属する定数になり、外からは <code>Admin::Report</code> と書いて参照します。このように、定数をまとめるモジュールを名前空間と呼びます（
+            <Ref n={16} />。定義していない <code>Article</code> を参照すると、NameError になりました。
+          </p>
+          <p>
+            <code>module Admin</code> の中で定義した Report は、Object ではなく Admin に属する定数になります。外からは <code>Admin::Report</code> と書いて参照します。このように、定数をまとめるモジュールを名前空間と呼びます（
             <ChapterLink n={3} section="module-basics" />
-            ）。定義していない <code>Article</code> を参照すると、NameError になりました（図 14-2）。
+            ）。名前空間を使うと、Admin の中の Report と、トップレベルの Report を、別のクラスとして同時に定義できます。図 14-2 は、constants.rb を実行した後に、どの定数がどこに属しているかを表しています。
           </p>
           <Figure n="14-2" title="定数とクラス" caption="constants.rb の実行結果をもとにした模式図。">
             <ConstantFigure />
@@ -706,7 +709,7 @@ $ bin/rails runner 'p $LOADED_FEATURES.grep(/greeting/); puts Greeting.message; 
           />
           <p>
             起動が終わった時点では greeting.rb はまだ読み込まれておらず、<code>Greeting</code> を初めて参照したときに読み込まれました。Rails は、<code>Greeting</code>{' '}
-            という定数が必要になると、名前から app/models/greeting.rb を見つけて読み込みます。必要になった時点で自動で読み込むこの仕組みを、オートロードと呼びます
+            という定数が必要になると、名前から app/models/greeting.rb を見つけて読み込みます。このように、定数が必要になった時点でファイルを自動で読み込む仕組みを、<Term en="autoload">オートロード</Term>と呼びます
             <Ref n={1} />。
           </p>
           <p>サーバーを動かしたまま、greeting.rb のメッセージを書き換えて、もう一度要求しました。</p>
@@ -724,8 +727,8 @@ $ curl http://127.0.0.1:3318/basics08
 `}
           />
           <p>
-            サーバーを再起動しなくても、次の要求から新しい内容が返りました。開発環境の Rails は、要求を処理する前にアプリケーションのファイルが変わったかを調べ、変わっていれば読み込み済みのクラスを捨てて、次に参照されたときに読み込み直します
-            <Ref n={1} />。この仕組みをリロード（再読み込み）と呼び、「環境ごとの設定」で見た <code>enable_reloading</code> が true のときに働きます（<ChapterLink n={7} section="environments" />
+            サーバーを再起動しなくても、次の要求から新しい内容が返りました。開発環境の Rails は要求を処理する前に、アプリケーションのファイルが変わったかを調べます。変わっていれば読み込み済みのクラスを捨て、次に参照されたときにファイルから読み込み直します
+            <Ref n={1} />。この仕組みを<Term en="reloading">リロード</Term>と呼び、この章では「再読み込み」とも書きます。コードを直すたびにサーバーを再起動しなくても、直した結果をすぐに確かめられます。リロードは、「環境ごとの設定」で見た <code>enable_reloading</code> が true のときに働きます（<ChapterLink n={7} section="environments" />
             ）。
           </p>
         </>
@@ -759,7 +762,7 @@ production: app/ のファイルのうち読み込み済み 26 個（app/ の .r
           <p>
             開発環境では起動の時点で1つも読み込まれていませんが、本番環境では26個すべてが読み込まれていました。本番環境の <code>config.eager_load = true</code>{' '}
             により、起動の途中でアプリケーションのクラスをまとめて読み込むためです
-            <Ref n={1} />。これを一括読み込み（eager loading）と呼びます。読み込むファイルが増えるので起動には時間がかかりますが、要求の処理中にファイルを読み込むことがなくなります。
+            <Ref n={1} />。このように起動時にまとめて読み込むことを、<Term en="eager loading">一括読み込み</Term>と呼びます。読み込むファイルが増えるので起動には時間がかかりますが、要求の処理中にファイルを読み込むことがなくなります。
           </p>
           <p>
             本番環境ではリロードも行いません。本番環境のサーバーで greeting.rb を書き換えても、応答は「こんにちは」のままで、サーバーを再起動すると「こんばんは」になりました（図 14-3）。本番環境に新しいコードを反映するには、サーバーを再起動します。
@@ -768,7 +771,7 @@ production: app/ のファイルのうち読み込み済み 26 個（app/ の .r
             <LoadTimingFigure />
           </Figure>
           <p>
-            どちらの環境でも、Rails はファイルの置き場所と名前から、どのファイルにどの定数が定義されているかを決めています。開発環境では Greeting を参照したときに greeting.rb を選ぶため、本番環境では起動時に全部のファイルを読んで定数ができたかを確かめるために、この対応を使います。次の節ではその名前の決まりを見ます。
+            どちらの環境でも、Rails はファイルの置き場所と名前から、どのファイルにどの定数が定義されているかを決めています。開発環境では、Greeting を参照したときに、読み込むファイルとして greeting.rb を選ぶためにこの対応を使います。本番環境では、起動時に全部のファイルを読んだ後、ファイルごとに期待した定数ができたかを確かめるためにこの対応を使います。次の節ではその名前の決まりを見ます。
           </p>
         </>
       ),
@@ -779,9 +782,9 @@ production: app/ のファイルのうち読み込み済み 26 個（app/ の .r
       body: (
         <>
           <p>
-            この命名規則に基づく<Term en="autoload">オートロード</Term>を管理するのが、<Term>Zeitwerk</Term>という gem のローダー（どのディレクトリのファイルを管理し、いつ読み込むかを受け持つオブジェクト）です。
+            この対応を使ってファイルをオートロードするのは、<Term>Zeitwerk</Term> という gem です。Zeitwerk では、読み込みを受け持つオブジェクトを<Term en="loader">ローダー</Term>と呼びます。1つのローダーは決められたディレクトリの中のファイルについて、どの定数をどのファイルからいつ読み込むかを管理します。
             Rails は2つのローダーを用意しています。<code>Rails.autoloaders.main</code> は再読み込みの対象になるコードを、<code>Rails.autoloaders.once</code> は一度だけ読み込むコードを扱います
-            <Ref n={1} />。
+            <Ref n={1} />。app/ の下のモデルやコントローラーは main が扱います。
           </p>
           <p>
             ローダーが管理するディレクトリを<Term en="autoload paths">オートロードパス</Term>と呼びます。デモのアプリケーションで <code>ActiveSupport::Dependencies.autoload_paths</code>{' '}
@@ -807,7 +810,7 @@ app/models/concerns
             <code>config.autoload_lib(ignore: %w[assets tasks])</code> と書かれていて、lib をオートロードパスに加え、<code>ignore</code> に挙げた lib/assets と lib/tasks を対象から外します。
           </p>
           <p>
-            各オートロードパスの中では、ファイルのパスが定数のパスに対応し、ディレクトリが名前空間になります。オートロードパス自身は名前空間になりません。app/models/article.rb が定義する定数は{' '}
+            各オートロードパスの中では、ファイルのパスが定数のパス（<code>Admin::Report</code> のように、名前空間と定数名を <code>::</code> でつないだもの）に対応し、ディレクトリが名前空間になります。オートロードパス自身は名前空間になりません。app/models/article.rb が定義する定数は{' '}
             <code>Models::Article</code> ではなく <code>Article</code> です。
           </p>
           <div className="table-wrap">
@@ -863,8 +866,10 @@ app/models/concerns
             </table>
           </div>
           <p>
-            ファイル名から定数名への変換は、Rails の Inflector（単語の単数形・複数形や、大文字・小文字の形を変換する部品）が行います。変換の規則と、規則と違う名前を使いたいときの設定がどこで使われるかを確かめるために、Zeitwerk
-            から呼ばれるメソッドを読みます。
+            ファイル名から定数名への変換は、Rails の Inflector（単語の単数形・複数形や、大文字・小文字の形を変換する部品）が行います。既定では ActiveSupport の <code>String#camelize</code>（<code>"article_comment"</code> を{' '}
+            <code>"ArticleComment"</code> にするメソッド）を使うので、<code>html_parser.rb</code> は <code>HtmlParser</code> になります
+            <Ref n={2} />。HTML のような略語を大文字のまま残して <code>HTMLParser</code> にしたいときは、設定で変換の結果を変えます。その設定が変換のどこで使われるかを確かめるために、Zeitwerk
+            から呼ばれる Rails のメソッドを読みます。
           </p>
           <Code
             lang="ruby"
@@ -894,15 +899,14 @@ app/models/concerns
             </li>
           </ul>
           <p>
-            既定では ActiveSupport の <code>String#camelize</code> を使うので、<code>html_parser.rb</code> は <code>HtmlParser</code> になります
-            <Ref n={2} />。<code>HTMLParser</code> にしたい場合は、<code>ActiveSupport::Inflector.inflections</code> で <code>acronym "HTML"</code>（HTML を略語として大文字のまま扱う指定）を設定するか、
-            <code>{'Rails.autoloaders.main.inflector.inflect("html_parser" => "HTMLParser")'}</code> のようにファイル名ごとに指定します
+            <code>HTMLParser</code> にする設定は2通りあります。1つは、<code>ActiveSupport::Inflector.inflections</code> で <code>acronym "HTML"</code>（HTML を略語として大文字のまま扱う指定）を設定する方法です。もう1つは、
+            <code>{'Rails.autoloaders.main.inflector.inflect("html_parser" => "HTMLParser")'}</code> のようにファイル名ごとに指定する方法です
             <Ref n={1} />。前者は <code>camelize</code> の結果を変え、後者は上の <code>@overrides</code> に入ります。Rails ガイドは、前者を config/initializers/inflections.rb に、後者を
             config/initializers/zeitwerk.rb に書く例を示しています。
           </p>
           <p>
-            ファイル名と中の定義が規則に合っていないと、定数を参照したときに例外になります。<code>html_parser.rb</code> に <code>class HTMLParser</code> と書き、上の設定をしていない場合を、Zeitwerk
-            のローダーだけを使って確かめました。参照する名前によって、例外のメッセージが変わります。
+            ファイル名と中の定義が規則に合っていないと、定数を参照したときに例外になります。<code>html_parser.rb</code> に <code>class HTMLParser</code> と書き、上の設定をしていない場合を、Rails を使わずに Zeitwerk
+            のローダーだけで確かめました。参照する名前によって、例外のメッセージが変わります。
           </p>
           <Code
             lang="text"
@@ -975,8 +979,8 @@ Zeitwerk::NameError: expected file /zw/app/html_parser.rb to define constant Htm
       body: (
         <>
           <p>
-            Zeitwerk は Ruby に組み込まれた <code>Module#autoload</code> を使います。<code>Object.autoload(:Article, "/path/article.rb")</code>{' '}
-            を実行しておくと、<code>Article</code> が初めて参照されたときに Ruby がそのパスで <code>require</code> を呼び、ファイルを読み込みます
+            <code>Module#autoload</code> は、<code>Object.autoload(:Article, "/path/article.rb")</code> のように、定数名とファイルのパスを渡して呼びます。これを実行しておくと、
+            <code>Article</code> が初めて参照されたときに、Ruby がそのパスで <code>require</code> を呼び、ファイルを読み込みます
             <Ref n={3} />。
           </p>
           <p>
@@ -1015,7 +1019,7 @@ nil
           </p>
           <p>
             Rails は初期化の Finisher（初期化の最後にまとめて実行する処理。<ChapterLink n={7} section="initializers" />）にある <code>setup_main_autoloader</code> で、オートロードパスをローダーに登録してから <code>setup</code> を呼びます。<code>setup</code>{' '}
-            は各オートロードパスの直下にあるファイルとディレクトリを調べ、次のメソッドで autoload を設定します。どの定数にどのパスを登録するかを、ディレクトリの中身から決めている箇所です。
+            は各オートロードパスの直下にあるファイルとディレクトリを調べ、次のメソッドで autoload を設定します。どの定数にどのパスを登録するかを、ディレクトリの中身から決めている箇所です。ファイルとディレクトリで処理が分かれる点に注目して読みます。
           </p>
           <Code
             lang="ruby"
@@ -1056,7 +1060,7 @@ nil
               <code>"article.rb"</code>）、<code>abspath</code> は絶対パス、<code>ftype</code> は <code>:file</code> か <code>:directory</code> です。
             </li>
             <li>
-              <code>if basename == @nsfile</code> から <code>next</code> まで：<code>@nsfile</code> を設定したときだけ通る分岐です。Rails は設定しないので通りません。
+              <code>if basename == @nsfile</code> から <code>next</code> まで：<code>@nsfile</code> を設定したときだけ通る分岐です。<code>@nsfile</code> は Zeitwerk 2.8 で追加された、ディレクトリの中のファイルで名前空間を定義する機能の設定です。Rails は設定しない（既定値は nil）ので、この分岐は通りません。
             </li>
             <li>
               <code>basename.delete_suffix!('.rb')</code>：<code>"article.rb"</code> を <code>"article"</code> にします。
@@ -1073,10 +1077,10 @@ nil
             </li>
           </ul>
           <p>
-            ファイルなら拡張子を除いた名前を定数名に変換し、そのファイルのパスで autoload を設定します。ディレクトリなら、同じ名前の .rb ファイルでまだ autoload が設定されていなければ、ディレクトリのパスそのもので autoload
-            を設定します（<code>visit_subdir</code>）。<code>Cref</code> は「どのモジュールの、どの名前の定数か」を表す Zeitwerk の内部クラスで、<code>autoload</code> メソッドは{' '}
-            <code>@mod.autoload(@cname, abspath)</code> を呼ぶだけです
-            <Ref n={4} />。<code>@nsfile</code> は Zeitwerk 2.8 で追加された、ディレクトリの中のファイルで名前空間を定義する機能の設定で、Rails は使っていません（既定値は nil）。
+            このメソッドは、ファイルなら拡張子を除いた名前を定数名に変換し、そのファイルのパスで autoload を設定します。ディレクトリは名前空間のモジュール（admin/ なら Admin）になるので、そのモジュールの定数にも autoload を設定します。このとき、同じ名前の .rb ファイルでまだ autoload が設定されていなければ、ディレクトリのパスそのもので autoload
+            を設定します（<code>visit_subdir</code>）。<code>Cref</code> は「どのモジュールの、どの名前の定数か」を表す Zeitwerk の内部クラスです。Cref の <code>autoload</code> メソッドは、この節の最初に見た Module#autoload を{' '}
+            <code>@mod.autoload(@cname, abspath)</code> の形で呼ぶだけです
+            <Ref n={4} />。
           </p>
           <p>
             どの autoload が設定されたかは、ローダーのログで確かめられます。デモのアプリケーションに <code>app/models/admin/report.rb</code>（<code>Admin::Report</code>）、
@@ -1133,9 +1137,12 @@ Zeitwerk@rails.main: autoload set for Shop, to be loaded from app/models/shop.rb
             がどう作られるかと、「expected file ... to define constant ..., but didn't」という例外がどこで出るかを見ます。
           </p>
           <p>
-            オートロードが始まると、Ruby は <code>Kernel#require</code> を呼びます。普段書いている <code>require</code> は Kernel モジュールのメソッドで、どのオブジェクトからも呼べます（
+            autoload を登録した定数が参照されると、Ruby は登録されたパスを引数にして <code>Kernel#require</code> を呼びます。前の節の autoload_demo.rb で greeter.rb が実行されたのも、この require によるものです。普段書いている <code>require</code> は Kernel モジュールのメソッドで、どのオブジェクトからも呼べます（
             <ChapterLink n={2} section="kernel" />
-            ）。Zeitwerk はこの <code>require</code> を独自のメソッドで置き換えています。
+            ）。
+          </p>
+          <p>
+            Zeitwerk はこの <code>require</code> を独自のメソッドで置き換えています。置き換える目的は2つあります。1つは、ディレクトリのパスが渡されたときに、ファイルを実行する代わりにモジュールを作ることです。もう1つは、ファイルを実行した後に、期待した定数が本当に定義されたかを確かめることです。置き換えた後の require を次に示します。
           </p>
           <Code
             lang="ruby"
@@ -1276,8 +1283,8 @@ Zeitwerk@rails.main: constant Admin::Report loaded from file app/models/admin/re
             <code>app/models/shop/item.rb</code> に <code>Shop::Item</code> として置く構成を見ます。モデルのファイルと同じ名前のディレクトリを作り、そのモデルに関係するクラスをまとめるときの形です。
           </p>
           <p>
-            <code>shop.rb</code> と <code>shop/</code> の両方がある場合、<code>Shop</code> は shop.rb で定義する<Term en="explicit namespace">明示的な名前空間</Term>になります。この場合、shop.rb
-            を実行している途中、つまり <code>class Shop</code> の本体の中から <code>Shop::Item</code> を参照できる必要があります。
+            <code>shop.rb</code> と <code>shop/</code> の両方がある場合、<code>Shop</code> は shop.rb で定義する<Term en="explicit namespace">明示的な名前空間</Term>になります。この構成では、次のように <code>class Shop</code> の本体の中で <code>Shop::Item</code> を使うことがあります。そのため、shop.rb
+            を実行している途中で <code>Shop::Item</code> を参照できなければなりません。
           </p>
           <Code
             lang="ruby"
@@ -1289,11 +1296,11 @@ end
 `}
           />
           <p>
-            図 14-4 で見たとおり、setup の直後には <code>Shop::Item</code> の autoload が設定されていません。Admin のときは Zeitwerk が自分でモジュールを作ったので、作った直後に中身の autoload を設定できました。Shop は shop.rb の{' '}
-            <code>class Shop</code> の行で Ruby が作るので、Zeitwerk は作られた時点を別の方法で知る必要があります。autoload の設定が <code>ITEM_CLASS = Shop::Item</code> の行より遅れると、この行は NameError になります。
+            図 14-4 で見たとおり、setup の直後には <code>Shop::Item</code> の autoload が設定されていません。autoload の設定が <code>ITEM_CLASS = Shop::Item</code> の行より遅れると、この行は NameError になります。Admin のときは Zeitwerk が自分でモジュールを作ったので、作った直後に中身の autoload を設定できました。Shop は shop.rb の{' '}
+            <code>class Shop</code> の行で Ruby が作るので、Zeitwerk は作られた時点を別の方法で知る必要があります。
           </p>
           <p>
-            そのためには、<code>Shop</code> という定数が作られた直後に、shop/ の中身へ autoload を設定しなければなりません。Zeitwerk 2.7 以降は、定数が追加されたときに Ruby が呼ぶ{' '}
+            つまり、<code>Shop</code> という定数が作られた直後に、shop/ の中身へ autoload を設定しなければなりません。Zeitwerk 2.7 以降は、定数が追加されたときに Ruby が呼ぶ{' '}
             <code>Module#const_added</code> を使っています。このメソッドが呼ばれる時点を、Zeitwerk と同じ形の小さなコードで確かめます。
           </p>
           <Code
@@ -1372,7 +1379,7 @@ end
             </li>
           </ul>
           <p>
-            このモジュールを Module に <code>prepend</code>（<ChapterLink n={3} />）しているので、どのクラス・モジュールで定数が追加されても、まずこの <code>const_added</code>{' '}
+            このモジュールを Module に <code>prepend</code>（<ChapterLink n={3} section="prepend" />）しているので、どのクラス・モジュールで定数が追加されても、まずこの <code>const_added</code>{' '}
             が呼ばれます。登録済みの明示的な名前空間なら、<code>__on_namespace_loaded</code> がそのディレクトリの中身に autoload を設定します
             <Ref n={7} />。ログでも、shop.rb の実行が終わる前に <code>Shop::Item</code> が読み込まれています。
           </p>
@@ -1414,13 +1421,13 @@ Zeitwerk@rails.main: constant Shop loaded from file app/models/shop.rb
       body: (
         <>
           <p>
-            production では <code>config.eager_load = true</code> なので、初期化の最後に Finisher の <code>eager_load!</code> が <code>Zeitwerk::Loader.eager_load_all</code>{' '}
-            を呼び、管理しているファイルをすべて読み込みます（<ChapterLink n={7} />）。一括読み込みでも、ファイルの読み込みは定数の参照（<code>const_get</code>）で行われるので、定数名の確認も同じように行われます
+            production では <code>config.eager_load = true</code> です。このとき、初期化の最後に Finisher の <code>eager_load!</code> が <code>Zeitwerk::Loader.eager_load_all</code>{' '}
+            を呼び、ローダーが管理しているファイルをすべて読み込みます（<ChapterLink n={7} section="finisher" />）。一括読み込みでも、ファイルを直接 require するのではなく、ファイルに対応する定数を参照（<code>const_get</code>）して読み込みます。この参照でも「定数を参照したときの処理」の節で見た require が呼ばれるので、定数が定義されたかの確認も同じように行われます
             <Ref n={8} />。
           </p>
           <p>
-            このため、ファイル名と定数名の食い違いは production の起動時に例外になります。<ChapterLink n={6} />の Timing ミドルウェアを <code>lib/middleware/timing.rb</code>{' '}
-            に置き、<code>config.autoload_lib(ignore: %w[assets tasks])</code> のまま production で起動すると、次の例外で起動に失敗しました。timing.rb が定義しているのは、トップレベルの <code>class Timing</code>{' '}
+            このため、ファイル名と定数名の食い違いは production の起動時に例外になります。<ChapterLink n={6} section="middleware" />で作った Timing ミドルウェア（応答に処理時間のヘッダーを加えるクラス）を <code>lib/middleware/timing.rb</code>{' '}
+            に置いて確かめました。config/application.rb は rails new が生成したままの <code>config.autoload_lib(ignore: %w[assets tasks])</code> で、lib/middleware はオートロードの対象に入っています。この状態で production で起動すると、次の例外で起動に失敗しました。timing.rb が定義しているのは、トップレベルの <code>class Timing</code>{' '}
             です。
           </p>
           <Code
@@ -1437,7 +1444,10 @@ expected file /work/demo/lib/middleware/timing.rb to define constant Middleware:
           </p>
           <p>
             開発環境では動いていたのに本番環境の起動で失敗するのは、読み込むファイルの範囲が違うためです。開発環境で読み込まれるのは、参照された定数のファイルだけです。development では
-            lib/middleware/timing.rb に対応する定数を参照するコードがないので、この誤りによる例外は起きません。開発環境で確かめるには <code>bin/rails zeitwerk:check</code>{' '}
+            lib/middleware/timing.rb に対応する定数を参照するコードがないので、この誤りによる例外は起きません。
+          </p>
+          <p>
+            本番環境で起動する前にこの誤りを見つけるには、<code>bin/rails zeitwerk:check</code>{' '}
             を使います。このタスクはアプリケーションを一括読み込みし、問題が無ければ <code>All is good!</code> と表示します
             <Ref n={1} />。上の構成では <code>expected file lib/middleware/timing.rb to define constant Middleware::Timing, but didn't</code> が表示され、<code>ignore</code> に{' '}
             <code>middleware</code> を加えると <code>All is good!</code> になりました。CI（変更を共有するたびにテストなどを自動で実行する仕組み）でこのタスクを実行すると、本番の起動時に初めて気付く事態を防げます。
@@ -1452,7 +1462,7 @@ expected file /work/demo/lib/middleware/timing.rb to define constant Middleware:
               <code>ignore</code>：そのファイル・ディレクトリを管理しない。自分で <code>require</code> するコードや、.rb 以外のファイルを置くディレクトリに使う。
             </li>
             <li>
-              <code>collapse</code>：ディレクトリを名前空間として扱わない。<code>app/models/shapes/circle.rb</code> で <code>Circle</code> を定義したい場合など。
+              <code>collapse</code>：ディレクトリを名前空間として扱わない。ファイルをディレクトリで分けて置きたいが、名前空間は付けたくないときに使う。たとえば <code>app/models/shapes/circle.rb</code> で <code>Shapes::Circle</code> ではなく <code>Circle</code> を定義したい場合。
             </li>
             <li>
               <code>do_not_eager_load</code>：オートロードはするが、一括読み込みはしない。
@@ -1471,16 +1481,13 @@ expected file /work/demo/lib/middleware/timing.rb to define constant Middleware:
       body: (
         <>
           <p>
-            development ではファイルを保存すると次のリクエストから変更が反映されます。Ruby のクラスを書き換えるのではなく、読み込み済みの定数を取り除いて、あらためてオートロードさせる仕組みです
-            <Ref n={1} />。
+            再読み込みを始めるのは、ミドルウェアの <code>ActionDispatch::Reloader</code> です（<ChapterLink n={6} section="rails-stack" />）。ActionDispatch::Reloader は、リクエストを内側へ渡す前に{' '}
+            <code>Rails.application.reloader</code> の <code>run!</code> を呼びます。<code>run!</code> は、まず <code>check</code>{' '}
+            でファイルが変わったかを調べます。変わっていれば、登録されているコールバック（決まった時点で呼ばれるように登録しておく処理）を実行します。再読み込みは、このコールバックの中で行われます。再読み込みのコールバックを登録しているのは、初期化処理の <code>set_clear_dependencies_hook</code> です。なお、ActionDispatch::Reloader は、「Executor の役割」の節で見る{' '}
+            <code>ActionDispatch::Executor</code>（アプリケーションのコードを呼ぶ前後に、決まった処理を実行するミドルウェア）のサブクラスです。
           </p>
           <p>
-            再読み込みを始めるのは、ミドルウェアの <code>ActionDispatch::Reloader</code> です（<ChapterLink n={6} />）。このクラスは <code>ActionDispatch::Executor</code>（「Executor の役割」の節で見ます）のサブクラスで、
-            <code>Rails.application.reloader</code> の <code>run!</code> をリクエストの前に呼びます。<code>run!</code> は、まず <code>check</code>{' '}
-            でファイルが変わったかを調べます。変わっていれば、初期化処理 <code>set_clear_dependencies_hook</code> が登録した次のコールバック（決まった時点で呼ばれるように登録しておく処理）が実行されます。
-          </p>
-          <p>
-            図 14-6 の左の列が、リクエストごとに通る順です。「ファイルが変わったか」が上の <code>check</code> で、「はい」のときだけ右の再読み込みに進みます。次に引用するのは、ファイルの監視を用意し、変更があったときの処理を登録している箇所です。
+            後に示す図 14-6 の左の列が、リクエストごとに通る順です。「ファイルが変わったか」が上の <code>check</code> で、「はい」のときだけ右の再読み込みに進みます。次に引用する set_clear_dependencies_hook の一部は、ファイルの監視を用意し、変更があったときの処理を登録している箇所です。
           </p>
           <Code
             lang="ruby"
@@ -1530,12 +1537,27 @@ expected file /work/demo/lib/middleware/timing.rb to define constant Middleware:
             </li>
           </ul>
           <p>
-            <code>config.file_watcher</code> の既定は、ファイルの更新時刻を比べる <code>ActiveSupport::FileUpdateChecker</code> です。<code>callback</code> の中で呼ばれる{' '}
-            <code>ActiveSupport::Dependencies.clear</code> は <code>autoloader.reload</code> を呼び
-            <Ref n={9} />、Zeitwerk の <code>reload</code> は <code>unload</code> と <code>setup</code> を順に実行します。<code>unload</code> は、読み込み済みの定数を{' '}
-            <code>remove_const</code>（定数を取り除くメソッド）で取り除き、読み込んだファイルを <code>$LOADED_FEATURES</code> から消します。こうしておくと、次に定数が参照されたときに{' '}
-            <code>require</code> がファイルをもう一度実行します（<code>loader.rb</code> の 166〜252 行目）
-            <Ref n={10} />。再読み込みの後には <code>to_prepare</code> のコールバックが実行されます（図 14-6 の 3）。次の節で使います。
+            <code>config.file_watcher</code> の既定は、ファイルの更新時刻を比べる <code>ActiveSupport::FileUpdateChecker</code> です。変更があったときに実行される <code>callback</code> の中では、次の順に呼び出しが進みます。
+          </p>
+          <ol>
+            <li>
+              <code>ActiveSupport::Dependencies.clear</code> が <code>autoloader.reload</code> を呼ぶ
+              <Ref n={9} />。
+            </li>
+            <li>
+              Zeitwerk の <code>reload</code> が <code>unload</code> と <code>setup</code> を順に実行する。
+            </li>
+            <li>
+              <code>unload</code> が、読み込み済みの定数を <code>remove_const</code>（定数を取り除くメソッド）で取り除き、読み込んだファイルを <code>$LOADED_FEATURES</code> から消す。
+            </li>
+            <li>
+              <code>setup</code> が、「Module#autoload と setup」の節と同じように autoload を設定し直す（<code>loader.rb</code> の 166〜252 行目）
+              <Ref n={10} />。
+            </li>
+          </ol>
+          <p>
+            <code>$LOADED_FEATURES</code> からファイルを消すのは、最初の節で見たとおり、<code>require</code> は記録にあるファイルを実行しないからです。記録を消しておくと、次に定数が参照されたときに{' '}
+            <code>require</code> がファイルをもう一度実行します。再読み込みの後には <code>to_prepare</code> のコールバックが実行されます（図 14-6 の 3）。to_prepare は次の節で使います。
           </p>
           <Figure n="14-6" title="開発環境での再読み込み" caption="Rails 8.1.4.1 の ActionDispatch::Reloader・ActiveSupport::Reloader・Finisher の set_clear_dependencies_hook を読んでまとめた図。">
             <ReloadFigure />
@@ -1635,8 +1657,8 @@ a.class.name                         # => "Article"
             メッセージは、最初の節で require を忘れたときと同じ「uninitialized constant」です。app/models/article.rb は正しい場所にありますが、参照した時点が早すぎます。
           </p>
           <p>
-            <ChapterLink n={7} />で見たとおり、<code>load_config_initializers</code>（184個中136番目）は、main のローダーを準備する Finisher の <code>setup_main_autoloader</code>
-            （171番目）より前に実行されます。そのため、初期化ファイルの時点では <code>Article</code> の autoload がまだ設定されていません。仮に読み込めたとしても、初期化ファイルは一度しか実行されないので、再読み込みの後は古いクラスを使い続けることになります
+            <ChapterLink n={7} section="initializers" />で見たとおり、Rails は起動時に初期化処理を決まった順に実行します。デモのアプリケーションでは184個ありました。config/initializers のファイルを実行する <code>load_config_initializers</code> は136番目です。main のローダーの setup を呼ぶ Finisher の <code>setup_main_autoloader</code>{' '}
+            は171番目で、初期化ファイルより後に実行されます。そのため、初期化ファイルを実行している時点では、<code>Article</code> の autoload がまだ設定されていません。仮に読み込めたとしても、初期化ファイルは一度しか実行されないので、再読み込みの後は古いクラスを使い続けることになります
             <Ref n={1} />。
           </p>
           <Callout kind="note">
@@ -1700,8 +1722,11 @@ end
           />
           <p>
             <code>to_prepare</code> のブロックは、初期化ファイルを読み込んだ時点では実行されません。実行されるのは、起動時に main のローダーの準備が終わった後（<ChapterLink n={7} section="config-files" />
-            ）と、開発環境で再読み込みが起きるたびです（図 14-6 の 3）。再読み込みで作り直された <code>ApiGateway</code> は article.rb の例と同じく新しいクラスオブジェクトで、前に設定した <code>endpoint</code>{' '}
-            の値を持っていません。<code>to_prepare</code> に書いておくと、そのたびに設定し直されます。<code>after_initialize</code> のブロックは起動時に1回だけ実行されるので、必要なデータがあるかの確認のように、再読み込みの後にやり直す必要が無い処理に使います。
+            ）と、開発環境で再読み込みが起きるたびです（図 14-6 の 3）。再読み込みで作り直された <code>ApiGateway</code> は、前の節の Article の例と同じく新しいクラスオブジェクトなので、前に設定した <code>endpoint</code>{' '}
+            の値を持っていません。<code>to_prepare</code> に書いておくと、そのたびに設定し直されます。
+          </p>
+          <p>
+            <code>after_initialize</code> のブロックは起動時に1回だけ実行されるので、必要なデータがあるかの確認のように、再読み込みの後にやり直す必要が無い処理に使います。
           </p>
           <p>
             次の図は、上の2つの書き方で ApiGateway を参照する時点を、Rails の処理の順に左から並べたものです。一番上の行が Rails の処理で、その下の2行が2つの書き方です。
@@ -1714,7 +1739,7 @@ end
           </Figure>
           <p>
             ミドルウェアのように、一度登録したら再読み込みされない場所に渡すクラスは、再読み込みの対象にしても意味がありません。lib に置いて <code>require</code>{' '}
-            で読み込み、オートロードの対象からは外します（<ChapterLink n={6} />の注意書き）。
+            で読み込み、オートロードの対象からは外します（<ChapterLink n={6} section="customize" />の注意書き）。
           </p>
         </>
       ),
@@ -1725,8 +1750,8 @@ end
       body: (
         <>
           <p>
-            ミドルウェアの <code>ActionDispatch::Executor</code> は、production でも使われます。<Term>Executor</Term>{' '}
-            は、フレームワークがアプリケーションのコードを呼ぶたびに、その前後で決まった処理を実行する仕組みです。前に実行するものを run、後に実行するものを complete のコールバックと呼びます
+            Rails のアプリケーションの Executor は、<code>Rails.application.executor</code> で参照できます。リクエストを処理するときは、ミドルウェアの <code>ActionDispatch::Executor</code> がこれを呼びます。このミドルウェアは production でも使われます。Executor
+            がアプリケーションのコードの前に実行するものを run、後に実行するものを complete のコールバックと呼びます
             <Ref n={11} />。
           </p>
           <p>
@@ -1785,7 +1810,7 @@ end
             </li>
           </ul>
           <p>
-            <code>complete!</code> を呼ぶのは、内側の <code>call</code> から戻ったときではありません。サーバーが <code>rack.response_finished</code>（応答を送り終えた後に呼ぶ処理を登録するための env の値。Rack 3 で追加）を提供していれば応答の送信が終わった後、そうでなければ body の <code>close</code> のときです。body をストリーミング（本文を作りながら少しずつ送ること）で書き出している間も、データベース接続などが使える状態を保つためです
+            つまり、<code>complete!</code> を呼ぶのは、内側の <code>call</code> から戻ったときではありません。サーバーが <code>rack.response_finished</code>（Rack 3 で追加された env の値）を提供していれば、応答の送信が終わった後です。提供していなければ、body の <code>close</code> のときです。このように遅らせるのは、body をストリーミング（本文を作りながら少しずつ送ること）で書き出している間も、データベース接続などが使える状態を保つためです
             <Ref n={12} />。
           </p>
           <Figure n="14-7" title="Executor の run と complete" caption="Rails 8.1.4.1 で ActiveSupport・ActiveRecord の Railtie が登録しているコールバックの主なもの。">
@@ -1815,7 +1840,7 @@ end
             <Ref n={11} />。
           </p>
           <p>
-            スレッドは、1つのプロセスの中で複数の処理を並行して進める単位です（<ChapterLink n={23} section="thread" />
+            スレッドは、1つのプロセスの中で複数の処理を並行して進める単位です（<ChapterLink n={98} section="execution-units" />
             ）。コントローラーやジョブの中のコードは Rails が Executor で包んで呼ぶので、<code>wrap</code> を書く必要はありません。書くのは、<code>Thread.new</code>{' '}
             などで自分で作ったスレッドの中から、モデルなどのアプリケーションのコードを呼ぶときです。
           </p>

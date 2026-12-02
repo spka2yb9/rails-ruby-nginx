@@ -233,7 +233,7 @@ export function TwoChecksFigure() {
     >
       <Box x={20} y={110} w={150} h={50} lines={['create!・save', 'update!']} mono fs={12} />
       <Arrow x1={170} y1={135} x2={218} y2={135} />
-      <Box x={220} y={100} w={180} h={70} lines={['バリデーション', 'Rails のプロセスで検査', 'presence・numericality']} fs={12} bold subTone="muted" />
+      <Box x={220} y={100} w={180} h={70} lines={['バリデーション', 'Rails のプロセスで検査', 'presence など']} fs={12} bold subTone="muted" />
       <Arrow x1={400} y1={135} x2={458} y2={135} />
       <T x={429} y={122} fs={11} anchor="middle">
         SQL

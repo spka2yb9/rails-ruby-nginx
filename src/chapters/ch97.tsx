@@ -287,6 +287,21 @@ function ArenaFigure() {
   )
 }
 
+/* ---------- 番号なしの図 プロセスの RSS に入る領域 ---------- */
+function RssFigure() {
+  return (
+    <Svg id="ch97-rss" w={640} h={252} label="Rails のプロセス1つの RSS には、GC.stat が数える Ruby のヒープのほかに、malloc の領域（長い文字列の本文、配列やハッシュの表、C 拡張が使う領域）、共有ライブラリと YJIT が作った機械語、スレッドごとの VM スタックと OS のスタックが入る。GC.stat の値が横ばいでも、ほかの領域が増えれば RSS は増える">
+      <rect x={10} y={10} width={620} height={206} rx={8} fill="var(--fig-bg)" stroke="var(--fig-line)" />
+      <T x={24} y={32} fs={13} bold>Rails のプロセス1つの RSS</T>
+      <Box x={24} y={46} w={290} h={80} lines={['Ruby のヒープ', 'スロットに入ったオブジェクト', 'GC.stat が数える範囲']} fs={12} fill="box5" accent subTone="muted" />
+      <Box x={326} y={46} w={290} h={80} lines={['malloc の領域（アリーナ）', '長い文字列の本文・配列やハッシュの表', 'C 拡張が使う領域']} fs={12} fill="box4" subTone="muted" />
+      <Box x={24} y={138} w={290} h={64} lines={['共有ライブラリ（libruby など）', 'YJIT が作った機械語']} fs={12} subTone="muted" />
+      <Box x={326} y={138} w={290} h={64} lines={['スレッドごとのスタック', 'VM スタックと OS のスタック']} fs={12} subTone="muted" />
+      <T x={24} y={240} fs={11} tone="muted">GC.stat の値が横ばいでも、ほかの3つの領域が増えれば RSS は増える</T>
+    </Svg>
+  )
+}
+
 const chapter: Chapter = {
   number: 97,
   part: 1,
@@ -303,7 +318,13 @@ const chapter: Chapter = {
   sections: [
     { id: 'iseq', title: 'ソースコードを命令列に変える', body: <>
       <p>ターミナルで <code>ruby app.rb</code> と打つと、まず Ruby の処理系というプログラムが起動します。処理系は app.rb の文字列を読み、その内容に従って動きます。Ruby の処理系には JRuby（Java の上で動く）や TruffleRuby などもありますが、rails new で作ったアプリケーションをふつうに動かす処理系は、C で書かれた <Term en="CRuby">CRuby</Term> です。この章では CRuby 4.0.9 を扱います。</p>
-      <p>CRuby はプログラムを次の3段階で実行します（図 {figureNumber(97, 1)}）。最初に Prism という構文解析器が文字列を読み、「ローカル変数 price に 120 を代入する」「price の + メソッドを 20 を引数に呼ぶ」といった構造を木の形で組み立てます。これを<Term en="Abstract Syntax Tree">構文木</Term>と呼びます。次に prism_compile.c が構文木を<Term en="instruction sequence、略して ISeq">命令列</Term>に変換します。最後に、命令列を1命令ずつ実行するプログラムである<Term en="Virtual Machine、略して VM">仮想マシン</Term>が動きます。CRuby の VM は歴史的に YARV と呼ばれます。<Ref n={1} /></p>
+      <p>app.rb の中身は、人が読むための文字列です。CRuby はこの文字列をそのまま実行するのではなく、実行しやすい形に作り変えてから実行します。文字列のままだと、同じ行を実行するたびに文法を読み解き直すことになるからです。作り変えはファイルを読み込んだときに1回だけ行い、実行中は作り変えた結果を使います。</p>
+      <p>CRuby はプログラムを次の3段階で実行します（図 {figureNumber(97, 1)}）。<Ref n={1} /></p>
+      <ol>
+        <li>Prism という構文解析器（文字列を文法に従って区切り、意味のまとまりを見つけるプログラム）が app.rb を読みます。Prism は「ローカル変数 price に 120 を代入する」「price の + メソッドを 20 を引数に呼ぶ」といった構造を、木の形のデータに組み立てます。これを<Term en="Abstract Syntax Tree">構文木</Term>と呼びます。</li>
+        <li>prism_compile.c が構文木を<Term en="instruction sequence、略して ISeq">命令列</Term>に変換します。命令列は「120 を置く」「足し算をする」のような小さな命令を、実行する順に並べたものです。</li>
+        <li><Term en="Virtual Machine、略して VM">仮想マシン</Term>が命令列を1命令ずつ実行します。CPU は機械語（CPU が直接実行できる命令）を1つずつ実行します。VM はそれと同じように Ruby 用の命令を実行するプログラムなので、仮想マシンと呼びます。CRuby の VM は歴史的に YARV と呼ばれます。</li>
+      </ol>
       <Figure n={figureNumber(97, 1)} title="ソースから VM の実行まで" caption="CRuby 4.0.9 の代表的な経路です。eval や require で読み込んだコードも同じ段階を通ります。">
         <PipelineFigure />
       </Figure>
@@ -340,15 +361,30 @@ local table (size: 1, argc: 0 [opts: 0, rest: -1, post: 0, block: -1, kw: -1@-1,
 0008 opt_plus                               <calldata!mid:+, argc:1, ARGS_SIMPLE>[CcCr]
 0010 leave
 140`} />
-      <p>1行目は命令列の名前と、ソースのどの範囲（1行目の0文字目から23文字目）から作ったかです。<code>local table</code> はこの命令列が使うローカル変数の一覧で、price が0番に割り当てられています。その下が命令です。左端の数字は命令列の中の位置、中央が命令の名前、右がその引数です。右端の <code>(   1)</code> はソースの行番号、<code>[Li]</code> はその命令で行のイベントが起きることを表します。<code>[CcCr]</code> は C で書かれたメソッドの呼び出しと戻りのイベントで、<code>TracePoint</code> がこの位置で動けることを示します（iseq.c の表示処理）。<Ref n={9} /></p>
+      <p>出力は上から次のように読みます。</p>
+      <ul>
+        <li>1行目：命令列の名前と、ソースのどの範囲（1行目の0文字目から23文字目）から作ったか。</li>
+        <li><code>local table</code>：この命令列が使うローカル変数の一覧。price が0番に割り当てられています。</li>
+        <li>その下の6行：命令です。左端の数字は命令列の中の位置、中央は命令の名前、右はその命令の引数です。</li>
+        <li>右端の <code>(   1)</code>：その命令を作ったソースの行番号。</li>
+        <li><code>[Li]</code> と <code>[CcCr]</code>：その位置で起きるイベントの印。<code>[Li]</code> は新しい行の実行が始まるイベント、<code>[CcCr]</code> は C で書かれたメソッドの呼び出しと戻りのイベントです。<code>TracePoint</code> はこれらの位置で記録の処理を動かせます（iseq.c の表示処理）。<Ref n={9} /></li>
+      </ul>
       <p>解析と命令列への変換が終わった時点では、まだ何も計算していません。<code>eval</code> が命令列を VM で実行し、最後の式の値 140 を返します。この例は実行する式を自分で書いています。利用者が入力した文字列を <code>eval</code> に渡すと任意のコードを実行されるので、そのような使い方はしません。</p>
     </> },
     { id: 'execution', title: 'VM が値を読み出してメソッドを呼ぶ', body: <>
-      <p>CRuby の VM は<Term en="stack machine">スタックマシン</Term>です。命令は値をスタック（後から積んだものを先に取り出す入れ物）に積み、次の命令がそこから値を取り出して使います。<code>putobject</code> は値を積み、<code>setlocal_WC_0</code> は先頭の値を取り出して今のフレームのローカル変数に入れ、<code>getlocal_WC_0</code> はローカル変数の値を積みます。名前の <code>WC_0</code> は「0段外側」、つまりブロックの外側ではなく今のスコープの変数であることを表します。</p>
+      <p>CRuby の VM は<Term en="stack machine">スタックマシン</Term>です。スタックは後から積んだものを先に取り出す入れ物です。命令は計算に使う値をスタックに積み、次の命令がそこから値を取り出して使います。前の節の命令列では、次のように動きます。</p>
+      <ul>
+        <li><code>putobject</code> は引数の値（120 や 20）をスタックに積みます。</li>
+        <li><code>setlocal_WC_0</code> はスタックの先頭の値を取り出して、ローカル変数に入れます。</li>
+        <li><code>getlocal_WC_0</code> はローカル変数の値をスタックに積みます。</li>
+        <li><code>opt_plus</code> はスタックの上の2つを取り出して足し、結果を積みます。</li>
+      </ul>
+      <p>足す値は必ずスタックの上の2つと決まっているので、<code>opt_plus</code> には「どの値を足すか」を指定する引数がありません。<code>setlocal_WC_0</code> と <code>getlocal_WC_0</code> の名前の末尾にある 0 は、ブロックの外側へさかのぼる段数です。0 はさかのぼらずに今のスコープの変数を使うことを表します。</p>
+      <p>メソッドを呼ぶと、VM は呼び出しごとに<Term en="control frame">フレーム</Term>を作ります。フレームは1回の呼び出しを実行するのに必要な情報の組です。実行中の命令列、次に実行する命令の位置、self、ローカル変数の置き場所が入ります。<code>leave</code> はフレームを取り除き、戻り値を呼び出し元のスタックに積みます。例外のバックトレースに呼び出し元のファイル名と行番号が並ぶのは、このフレームの連なりをたどって表示しているからです。</p>
       <Figure n={figureNumber(97, 2)} title="命令ごとの VM のスタック" caption="iseq.rb の命令列を1つずつ実行した様子です。命令の引数（120 や price@0）は命令列に埋め込まれていて、スタックを通るのは計算に使う値です。">
         <StackFigure />
       </Figure>
-      <p><code>opt_plus</code> は <code>+</code> の呼び出しを速くするための命令です。insns.def での定義を読むと、まず <code>vm_opt_plus</code> を試し、それが <code>Qundef</code>（結果なし）を返したときだけ、通常のメソッド呼び出し（<code>CALL_SIMPLE_METHOD</code>）に進みます。<Ref n={3} /></p>
+      <p><code>price + 20</code> は構文木の上ではメソッド呼び出しでした。それでも命令列に専用の <code>opt_plus</code> があるのは、整数どうしの足し算がとても多く使われるからです。普通のメソッド呼び出しなら、受け手のクラスから <code>+</code> メソッドを探して呼びます。<code>opt_plus</code> は条件を満たすときにこの探索を省いて、その場で足し算します。命令の定義は insns.def にあります。まず <code>vm_opt_plus</code> を試し、それが <code>Qundef</code>（結果なし）を返したときだけ、通常のメソッド呼び出し（<code>CALL_SIMPLE_METHOD</code>）に進みます。<Ref n={3} /></p>
       <Code lang="text" title="insns.def（1316〜1328行目）と vm_insnhelper.c（6734〜6743行目）から抜粋" href={`${RB}/insns.def#L1316-L1328`} code={`DEFINE_INSN
 opt_plus
 (CALL_DATA cd)
@@ -369,9 +405,9 @@ vm_opt_plus(VALUE recv, VALUE obj)
         return rb_fix_plus_fix(recv, obj);
     }
     ...`} />
-      <p><code>FIXNUM_2_P</code> は2つの値がどちらも小さな整数かを調べ、<code>BASIC_OP_UNREDEFINED_P</code> は Integer#+ が定義し直されていないかを調べます。両方を満たせば、メソッドを探さずにその場で足し算します。だれかが <code>class Integer; def +(o) ... end; end</code> と定義し直すと、この近道は使われず、定義し直した + を呼びます。<Ref n={8} /></p>
+      <p><code>vm_opt_plus</code> は2つの条件を調べます。<code>FIXNUM_2_P</code> は、2つの値がどちらも小さな整数（Fixnum。オブジェクトを作らずに値そのものとして扱う整数で、<ChapterLink n={97} section="memory">スタックとヒープの節</ChapterLink>で扱います）かを調べます。<code>BASIC_OP_UNREDEFINED_P</code> は、Integer#+ が定義し直されていないかを調べます。両方を満たせば、メソッドを探さずにその場で足し算します。だれかが <code>class Integer; def +(o) ... end; end</code> と定義し直すと、この近道は使われず、定義し直した + を呼びます。<Ref n={8} /></p>
       <h3>同じ加算命令で呼び出す相手が変わる</h3>
-      <p>整数と、自分で <code>+</code> を定義した <code>Price</code> の両方を <code>total</code> に渡します。<code>InstructionSequence.of</code> で <code>total</code> の命令列を表示し、<code>TracePoint</code> で実行時に Ruby で定義された <code>+</code> の呼び出しを記録します。<Ref n={6} /></p>
+      <p>同じ <code>opt_plus</code> の命令でも、受け手の値によって、その場で足し算するか、メソッドを呼ぶかが変わることを確かめます。整数と、自分で <code>+</code> を定義した <code>Price</code> の両方を <code>total</code> に渡します。<code>InstructionSequence.of</code> で <code>total</code> の命令列を表示し、<code>TracePoint</code> で実行時に Ruby で定義された <code>+</code> の呼び出しを記録します。<Ref n={6} /></p>
       <Code lang="ruby" title="整数と Price を同じ命令列で加算する（iseq2.rb）" code={`class Price
   def +(tax)
     120 + tax
@@ -400,9 +436,8 @@ local table (size: 1, argc: 1 [opts: 0, rest: -1, post: 0, block: -1, kw: -1@-1,
 0006 leave                                                            (   9)[Re]
 [140, 140]
 [Price]`} />
-      <p><code>total</code> の命令列には <code>opt_plus</code> が1つだけあり、<code>price@0&lt;Arg&gt;</code> は price が引数であることを表します。結果はどちらも 140 です。記録に <code>Price</code> が1件だけ出たのは、<code>Price.new</code> を渡したときだけ <code>vm_opt_plus</code> が近道を使えず、Ruby で定義した <code>Price#+</code> を呼んだからです。<code>:call</code> は Ruby で定義したメソッドの呼び出しだけを記録するので、整数の側でメソッドを呼ばなかったことは、この出力ではなく上のソースから分かります。</p>
-      <p>メソッドを呼ぶと、VM は呼び出しごとに<Term en="control frame">フレーム</Term>を作ります。フレームには実行中の命令列、次に実行する命令の位置、self、ローカル変数の置き場所が入ります。<code>leave</code> はフレームを取り除き、戻り値を呼び出し元のスタックに積みます。例外のバックトレースに呼び出し元のファイル名と行番号が並ぶのは、このフレームの連なりをたどって表示しているからです。どのクラスのメソッドが呼ばれるかの規則は <ChapterLink n={2} section="method-lookup" />で扱いました。</p>
-      <p>引数に <code>article.title.upcase</code> のような普通のメソッド呼び出しを書くと、<code>opt_send_without_block</code> という命令になります。</p>
+      <p><code>total</code> の命令列には <code>opt_plus</code> が1つだけあり、<code>price@0&lt;Arg&gt;</code> は price が引数であることを表します。結果はどちらも 140 です。記録に <code>Price</code> が1件だけ出たのは、<code>Price.new</code> を渡したときだけ <code>vm_opt_plus</code> が近道を使えず、Ruby で定義した <code>Price#+</code> を呼んだからです。<code>:call</code> は Ruby で定義したメソッドの呼び出しだけを記録するので、整数の側でメソッドを呼ばなかったことは、この出力ではなく上のソースから分かります。<code>Price.new</code> を渡したときに、どのクラスのメソッドが呼ばれるかの規則は <ChapterLink n={2} section="method-lookup" />で扱いました。</p>
+      <p><code>+</code> のような専用の命令を持たないメソッドを呼ぶと、<code>opt_send_without_block</code> という命令になります。名前のとおり、ブロックを渡さないメソッド呼び出しの命令です。<code>def label(article) = article.title.upcase</code> では、<code>title</code> と <code>upcase</code> の呼び出しが1命令ずつになります。</p>
       <Code lang="text" title="def label(article) = article.title.upcase の命令列（抜粋）" code={`0000 getlocal_WC_0                          article@0                 (   2)[LiCa]
 0002 opt_send_without_block                 <calldata!mid:title, argc:0, ARGS_SIMPLE>
 0004 opt_send_without_block                 <calldata!mid:upcase, argc:0, ARGS_SIMPLE>
@@ -411,7 +446,12 @@ local table (size: 1, argc: 1 [opts: 0, rest: -1, post: 0, block: -1, kw: -1@-1,
     </> },
     { id: 'inline-cache', title: 'メソッド呼び出しとインラインキャッシュ', body: <>
       <p>Ruby では、同じ <code>article.title</code> でも、article がどのクラスのオブジェクトかによって呼ぶメソッドが変わります。クラスの祖先を1つずつたどってメソッドを探す処理を毎回行うと時間がかかります。コードの中でメソッドの呼び出しを書いた場所を<Term en="call site">呼び出し位置</Term>と呼びます。CRuby は呼び出し位置ごとに、前回見つけたメソッドを覚えておきます。これを<Term en="inline cache">インラインキャッシュ</Term>と呼びます。</p>
-      <p>disasm の <code>&lt;calldata!mid:title, argc:0, ARGS_SIMPLE&gt;</code> が、呼び出し位置ごとのデータです。中には変わらない情報（ci：メソッド名と引数の数）と、実行中に書き換わる情報（cc：前回の受け手のクラスと、そのとき見つけたメソッド）があります。呼び出すたびに VM は次の関数で cc を確かめます。<Ref n={8} /></p>
+      <p>disasm の <code>&lt;calldata!mid:title, argc:0, ARGS_SIMPLE&gt;</code> が、呼び出し位置ごとのデータ（call data）です。中には2種類の情報があります。</p>
+      <ul>
+        <li>ci（call info）：メソッド名と引数の数。ソースから決まり、実行中は変わりません。</li>
+        <li>cc（call cache）：前回の受け手のクラスと、そのとき見つけたメソッド。実行中に書き換わります。</li>
+      </ul>
+      <p>呼び出すたびに、VM は次の関数で cc がそのまま使えるかを確かめます。<Ref n={8} /></p>
       <Code lang="text" title="vm_insnhelper.c（2363〜2389行目、デバッグ用の行を省略）" href={`${RB}/vm_insnhelper.c#L2363-L2389`} code={`static const struct rb_callcache *
 vm_search_method_fastpath(VALUE cd_owner, struct rb_call_data *cd, VALUE klass)
 {
@@ -425,11 +465,16 @@ vm_search_method_fastpath(VALUE cd_owner, struct rb_call_data *cd, VALUE klass)
 #endif
     return vm_search_method_slowpath0(cd_owner, cd, klass);
 }`} />
-      <p><code>vm_cc_class_check</code> は、受け手のクラスが cc に記録したクラスと同じかを比べるだけの処理です（vm_callinfo.h）。同じで、メソッドが定義し直されて無効になっていなければ、記録したメソッドをそのまま呼びます。違えば <code>vm_search_method_slowpath0</code> に進み、クラスごとに持つ cc の表を引き、それにもなければ祖先をたどって探し、見つけた cc で呼び出し位置のデータを書き換えます（図 {figureNumber(97, 3)}）。</p>
+      <p><code>vm_cc_class_check</code> は、受け手のクラスが cc に記録したクラスと同じかを比べるだけの処理です（vm_callinfo.h）。クラスが同じで、メソッドが定義し直されて無効になっていなければ、記録したメソッドをそのまま呼びます。これが速い経路です。条件を満たさなければ、<code>vm_search_method_slowpath0</code> の遅い経路に進みます。遅い経路では、まずクラスごとに持つ cc の表を引きます。表になければ、祖先をたどってメソッドを探します。最後に、見つけた cc で呼び出し位置のデータを書き換えます（図 {figureNumber(97, 3)}）。</p>
       <Figure n={figureNumber(97, 3)} title="呼び出し位置ごとのキャッシュ" caption="CRuby 4.0.9 の vm_search_method_fastpath と vm_search_method_slowpath0 の流れを図にしたものです。Ractor を使うときのロックや、メソッドが見つからない場合の処理は省いています。">
         <InlineCacheFigure />
       </Figure>
-      <p>呼び出し位置1つにつき覚えられるクラスは1つです。同じ位置に複数のクラスのオブジェクトが交互に来ると、毎回クラスが一致せず、遅い経路を通ります。<code>label(article)</code> の中の <code>article.title</code> に、1種類のクラスだけを渡す場合と、4種類のクラスを順に渡す場合、特異メソッドを定義した（それぞれが自分の特異クラスを持つ）オブジェクトを渡す場合を比べました。</p>
+      <p>呼び出し位置1つにつき覚えられるクラスは1つです。同じ位置に複数のクラスのオブジェクトが交互に来ると、毎回クラスが一致せず、遅い経路を通ります。どのくらい時間が変わるかを、<code>label(article)</code> の中の <code>article.title</code> で測りました。ic.rb は次の3通りのオブジェクトを順に渡して 200 万回呼びます。</p>
+      <ul>
+        <li><code>one</code>：4個とも同じクラスのオブジェクト</li>
+        <li><code>four</code>：4個が別々のクラスのオブジェクト</li>
+        <li><code>sing</code>：同じクラスから作り、それぞれに特異メソッドを定義した4個のオブジェクト（それぞれが自分の特異クラスを持つ）</li>
+      </ul>
       <Code lang="ruby" title="ic.rb" code={`classes = 4.times.map do |i|
   Class.new { define_method(:title) { i } }
 end
@@ -463,7 +508,7 @@ results.each { |k, v| printf("%-5s 中央値 %.3f 秒 %p\\n", k, v.sort[2], v.ma
 four  中央値 0.436 秒 [0.46, 0.423, 0.448, 0.435, 0.436]
 sing  中央値 0.456 秒 [0.47, 0.495, 0.444, 0.421, 0.456]`} />
       <p>ほかの作業でマシンの負荷が高かったため、経過時間ではなくプロセスの CPU 時間を測り、5回の中央値で比べました。1種類のクラスだけのときに比べて、4種類では約17%、特異メソッドを持つオブジェクトでは約23%長くかかりました。特異メソッドを定義すると、そのオブジェクトだけのクラス（特異クラス）ができるので、同じクラスから作ったオブジェクトでも呼び出し位置から見れば別のクラスになります。ループや <code>label</code> の呼び出しの費用も含めた全体の時間で、この程度の差です。</p>
-      <p>メソッドや定数を定義し直したときは、キャッシュを捨てる必要があります。次の例は一度呼んだ後に同じ名前のメソッドと定数を定義し直しています。</p>
+      <p>定数を読む命令も、呼び出し位置と同じように、前回読んだ値を命令ごとに覚えています（定数のキャッシュ）。メソッドや定数を定義し直したときは、覚えていた古い内容を使わないよう、これらのキャッシュを捨てる必要があります。次の例は、一度呼んだ後に同じ名前のメソッドと定数を定義し直し、前後の <code>RubyVM.stat</code>（キャッシュの無効化の回数など、VM の内部の状態を表す値）の差を表示します。</p>
       <Code lang="ruby" title="inval.rb" code={`class Article
   def title = "Ruby"
 end
@@ -484,14 +529,16 @@ p after.to_h { |k, v| [k, v - before[k]] }`} />
       <p>業務のコードでこの差を気にする場面は多くありません。ただし、要求ごとにオブジェクトへ <code>extend</code> や <code>define_singleton_method</code> を使う、実行中に定数を定義し直す、といった書き方をすると、同じ呼び出し位置に別々のクラスのオブジェクトが来ます。呼び出し位置のキャッシュも後で扱う JIT も、同じ位置に同じクラスが来るときに速くなる仕組みです。これは CRuby の仕組みから導かれる一般的な注意で、どの程度遅くなるかは実測で確かめます。</p>
     </> },
     { id: 'jit', title: 'JIT：YJIT と ZJIT', body: <>
-      <p>ここまでの VM は命令を1つ読んではその処理を実行する<Term en="interpreter">インタープリター</Term>です。命令ごとに「次の命令は何か」を調べる費用がかかり、型を調べる処理も毎回行います。<Term en="Just-In-Time compiler">JIT コンパイラー</Term>は、実行中に何度も呼ばれたメソッドの命令列を CPU の機械語に変換し、以後はその機械語を直接実行します。実行時に見た型（たとえば price はいつも Integer だった）を前提に機械語を作り、実行中に違う型の値が来たら命令列の実行に戻ります。</p>
+      <p>ここまでの VM は、命令を1つ読んではその処理を実行する<Term en="interpreter">インタープリター</Term>です。インタープリターには、命令の中身とは別にかかる手間があります。命令を1つ終えるたびに「次の命令は何か」を調べ、<code>opt_plus</code> のように値の型を調べる処理も、実行するたびに行います。同じメソッドを何万回も呼ぶと、この手間も何万回くり返されます。</p>
+      <p><Term en="Just-In-Time compiler">JIT コンパイラー</Term>は、この手間を減らすための仕組みです。実行中に何度も呼ばれたメソッドを見つけると、その命令列を CPU の機械語に変換し、以後はその機械語を CPU に直接実行させます。機械語を作るときは、実行中に見た型（たとえば price はいつも Integer だった）を前提にします。その後に違う型の値が来たら、機械語の実行をやめて命令列の実行に戻ります。Rails 8.1 の既定の設定は、本番環境で JIT の1つである YJIT を有効にします（この節の最後で扱います）。</p>
       <p>Ruby 4.0 には2つの JIT があります。Ruby 4.0.0 の NEWS によると、次のとおりです。<Ref n={7} /></p>
       <ul>
-        <li>YJIT：Ruby 3.1 から入っている JIT です。4.0 では <code>RubyVM::YJIT.enable</code> に <code>mem_size:</code> と <code>call_threshold:</code> を渡せるようになりました。統計の <code>ratio_in_yjit</code> は通常のビルドでは使えなくなりました。</li>
+        <li>YJIT：Ruby 3.1 から入っている JIT です。<code>--yjit</code> オプションか <code>RubyVM::YJIT.enable</code> で有効にします。</li>
         <li>ZJIT：4.0 で入った、メソッド単位でコンパイルする実験的な JIT です。<code>--zjit</code> オプションか <code>RubyVM::ZJIT.enable</code> で有効にします。NEWS は「4.0.0 の時点でインタープリターより速いが、YJIT ほどは速くない」とし、本番環境での利用は今のところ勧めていません。Ruby 4.1 で YJIT より速くし、本番で使える状態にすることを目標にしています。</li>
       </ul>
-      <p>YJIT は、メソッドが30回呼ばれるとコンパイルを始めます（yjit/src/options.rs の <code>SMALL_CALL_THRESHOLD</code>）。読み込んだ命令列が4万個を超える大きなアプリケーションでは、120回に引き上げます（同じファイルの <code>LARGE_CALL_THRESHOLD</code> と yjit.rs の判定）。使うメモリーの目安は <code>--yjit-mem-size</code> で、既定は 128MiB です。<Ref n={12} /><Ref n={10} /> ZJIT の既定の閾値も30回です（zjit/src/options.rs）。<Ref n={11} /></p>
-      <p>同じ計算を、JIT なし、<code>--yjit</code>、<code>--zjit</code> で実行しました。50個の商品の小計を20万回求めるスクリプトで、属性の読み出し、掛け算、ブロックの呼び出しを繰り返します。</p>
+      <p>JIT はすべてのメソッドを機械語にするわけではありません。機械語を作るにも時間とメモリーを使うので、何度も呼ばれたメソッドだけを選びます。YJIT は、メソッドが30回呼ばれるとコンパイルを始めます（yjit/src/options.rs の <code>SMALL_CALL_THRESHOLD</code>）。読み込んだ命令列が4万個を超える大きなアプリケーションでは、この回数を120回に引き上げます（同じファイルの <code>LARGE_CALL_THRESHOLD</code> と yjit.rs の判定）。YJIT が使うメモリーの目安は <code>--yjit-mem-size</code> で決まり、既定は 128MiB です。<Ref n={12} /><Ref n={10} /> ZJIT の既定の閾値も30回です（zjit/src/options.rs）。<Ref n={11} /></p>
+      <p>Ruby 4.0.0 の NEWS には、YJIT の変更も2つ書かれています。1つ目に、<code>RubyVM::YJIT.enable</code> に <code>mem_size:</code> と <code>call_threshold:</code> を渡せるようになり、メモリーの目安とコンパイルを始める回数の既定値を、プログラムの中から変えられます。2つ目に、統計の <code>ratio_in_yjit</code>（実行した命令のうち YJIT の機械語で実行した割合）は、通常のビルドの Ruby では使えなくなりました。<Ref n={7} /></p>
+      <p>同じ計算を、JIT なし、<code>--yjit</code>、<code>--zjit</code> で実行しました。50個の商品の小計を20万回求めるスクリプトで、属性の読み出し、掛け算、ブロックの呼び出しを繰り返します。計算にかかった CPU 時間を3回測り、最後にプロセスの <Term en="Resident Set Size">RSS</Term> を表示します。RSS は、プロセスが使っているメモリーのうち、物理メモリーに載っている量です（<ChapterLink n={97} section="process-memory">プロセスのメモリーの節</ChapterLink>で詳しく扱います）。</p>
       <Code lang="ruby" title="jit.rb" code={`Item = Struct.new(:name, :price, :qty)
 
 def subtotal(items)
@@ -527,10 +574,13 @@ ZJIT     1回目 0.94 秒 / 2回目 0.88 秒 / 3回目 0.92 秒  RSS 15.5 MB`} /
         <JitFigure />
       </Figure>
       <p>この計算では、YJIT が JIT なしの約5.6倍の速さになりました。ZJIT は JIT なしより CPU 時間が約3割短く、YJIT よりは長い結果でした。NEWS の説明と同じ順序です。YJIT がコンパイルした命令列は5個（<code>compiled_iseq_count</code>）で、機械語に約12KB（<code>code_region_size</code>）、管理用のデータに約150KB（<code>yjit_alloc_size</code>）を使いました。</p>
-      <p>Rails のアプリケーションでは、要求の時間の多くをデータベースや外部 API の待ちに使うので、この例ほどの差は出ません。また、コンパイルするメソッドの数が多いため、JIT が使うメモリーも増えます。ワーカーのプロセスごとに機械語を持つので、増えた量はワーカーの数だけかかります。Rails 8.1 の <code>load_defaults "8.1"</code> は、development と test 以外の環境で <code>config.yjit</code> を true にし、起動時に <code>RubyVM::YJIT.enable</code> を呼びます（<ChapterLink n={7} section="finisher" />）。<Ref n={13} /> 設定のコメントには、開発やテストではコードの再読み込みやメソッドの定義し直し（モックなど）が多く、YJIT で速くなりにくいと書かれています。前の節の「定義し直すとキャッシュを捨てる」と同じ理由です。</p>
+      <p>Rails のアプリケーションでは、要求の時間の多くをデータベースや外部 API の待ちに使います。JIT が速くするのは Ruby の命令を実行する部分だけなので、この例ほどの差は出ません。また、コンパイルするメソッドの数が多いため、JIT が使うメモリーも増えます。本番の Puma は、同じアプリケーションを読み込んだプロセス（ワーカー）を複数動かすことが多く、機械語は各ワーカーのプロセスが別々に持ちます。そのため、増えたメモリーはワーカーの数だけかかります。</p>
+      <p>Rails 8.1 の <code>load_defaults "8.1"</code> は、development と test 以外の環境で <code>config.yjit</code> を true にし、起動時に <code>RubyVM::YJIT.enable</code> を呼びます（<ChapterLink n={7} section="finisher" />）。<Ref n={13} /> 設定のコメントには、開発やテストではコードの再読み込みやメソッドの定義し直し（モックなど）が多く、YJIT で速くなりにくいと書かれています。前の節の「定義し直すとキャッシュを捨てる」と同じ理由です。</p>
     </> },
     { id: 'memory', title: 'スタックとヒープで寿命が異なる', body: <>
-      <p>メソッドを呼ぶと、VM はフレームと、そのメソッドが使うローカル変数や計算途中の値の領域を、スレッドごとの <Term>VM スタック</Term>に確保します。メソッドから戻ると、その領域はすぐに次の呼び出しで使われます。スタックの大きさには上限があり、<code>RubyVM::DEFAULT_PARAMS</code> で確かめられます。深く再帰させて、<code>SystemStackError</code> になるまでの深さを数えました。<Ref n={15} /></p>
+      <p>メソッドを呼ぶと、そのメソッドのローカル変数や計算途中の値を置く場所が必要になります。この場所はメソッドから戻れば不要になるので、呼び出しのたびに確保し、戻ったらすぐに次の呼び出しに使い回せます。一方、文字列や配列などのオブジェクトは、作ったメソッドから戻った後も使われることがあります。そこで CRuby は、オブジェクトをメソッドの呼び出しとは関係なく残しておける別の場所に置きます。前者の場所を<Term>VM スタック</Term>、後者を<Term>ヒープ</Term>と呼びます。ヒープのオブジェクトが不要になったかどうかは、後の節で扱う GC が調べます。</p>
+      <p>CRuby は、Ruby のコードを命令列という小さな命令の並びに変換し、VM（仮想マシン）と呼ぶ部分がそれを1命令ずつ実行します（<ChapterLink n={97} section="iseq">命令列の節</ChapterLink>）。VM はメソッドを呼ぶたびに、その呼び出しを実行するための情報の組であるフレームを作ります（<ChapterLink n={97} section="execution">VM の実行の節</ChapterLink>）。VM スタックには、このフレームと、ローカル変数や計算途中の値が置かれます。VM スタックはスレッド（1つのプログラムの中で並行して処理を進める流れ。<ChapterLink n={98} />で扱います）ごとに1つあります。</p>
+      <p>VM スタックの大きさには上限があり、<code>RubyVM::DEFAULT_PARAMS</code> で確かめられます。メソッドが自分自身を呼ぶ再帰を深く続けて、<code>SystemStackError</code>（スタックの上限を超えたときの例外）になるまでの深さを数えました。<Ref n={15} /></p>
       <Code lang="ruby" title="stack.rb" code={`p RubyVM::DEFAULT_PARAMS
 def down(n)
   down(n + 1)
@@ -544,8 +594,8 @@ p fiber: Fiber.new { down(0) }.resume`} />
 {main: 10917}
 {thread: 10917}
 {fiber: 1360}`} />
-      <p>スレッドの VM スタックは 1MiB で、この単純なメソッドなら約1万1千段まで呼べました。Fiber の VM スタックは 128KiB と小さく、約1,360段で上限に達しました。<code>thread_machine_stack_size</code> は、C で書かれた処理が使う OS のスタックの大きさです。VM スタックと OS のスタックは別の領域です。Fiber のスタックが小さい理由と使い方は <ChapterLink n={98} section="fiber" />で扱います。</p>
-      <p>一方、オブジェクトは作ったメソッドから戻った後も使われることがあります。<code>def title = String.new("Ruby")</code> が返した文字列は、呼び出し元が変数に入れて使い続けられます。このような値は、フレームとは別の<Term>ヒープ</Term>に置きます。VM スタックのローカル変数には、ヒープ上のオブジェクトを指す参照が入ります。</p>
+      <p>スレッドの VM スタックは 1MiB で、この単純なメソッドなら約1万1千段まで呼べました。Fiber（スレッドの中で、処理を途中で止めて後から再開できる実行の単位）の VM スタックは 128KiB と小さく、約1,360段で上限に達しました。<code>thread_machine_stack_size</code> は、C で書かれた処理が使う OS のスタックの大きさです。VM スタックと OS のスタックは別の領域です。Fiber のスタックが小さい理由と使い方は <ChapterLink n={98} section="fiber" />で扱います。</p>
+      <p>ヒープに置く例として、<code>def title = String.new("Ruby")</code> を考えます。このメソッドが返した文字列は、呼び出し元が変数に入れて使い続けられます。文字列の本体はヒープにあり、VM スタックのローカル変数には、ヒープ上のオブジェクトの場所を指す値（参照）が入ります。</p>
       <p>ただし、すべての値がヒープに置かれるわけではありません。小さな整数、多くの Float、シンボル、nil、true、false は、参照の代わりに値そのものを VM スタックやオブジェクトの中に入れます。CRuby ではこれらを特殊定数と呼びます。<code>ObjectSpace.memsize_of</code> でオブジェクトが使うバイト数を調べると、特殊定数は 0 になります。<Ref n={14} /></p>
       <Code lang="text" title="ObjectSpace.memsize_of の結果（require 'objspace' の後、CRuby 4.0.9）" code={`1                    => 0
 1099511627776        => 0     # 2**40 も値そのもの
@@ -553,10 +603,18 @@ p fiber: Fiber.new { down(0) }.resume`} />
 1.5                  => 0
 :title               => 0
 nil                  => 0`} />
-      <p>ブロックが外側のローカル変数を参照し、作った Proc がメソッドの外に出る場合は、メソッドが終わった後も変数の値を読めなければなりません。CRuby はこの場合、ローカル変数の領域をヒープに移します。フレームが消えたことだけでは、関係する値が回収されるとは限りません。<ChapterLink n={4} section="closure">クロージャー</ChapterLink>を使うと、たとえばコールバックの登録が大きなオブジェクトへの参照を保持し続けることがあります。</p>
+      <p>ローカル変数がメソッドの終了後も残る場合があります。メソッドの中でローカル変数 <code>rows</code> を使うブロックを書き、そのブロックを Proc としてメソッドの外に返す場合です。返した Proc を後で呼ぶと、ブロックの中から <code>rows</code> を読みます。そのため、メソッドが終わった後も <code>rows</code> の値を読めなければなりません。CRuby はこの場合、ローカル変数の領域をヒープに移します。このように、作られた場所の変数を参照し続けるブロックや Proc を<ChapterLink n={4} section="closure">クロージャー</ChapterLink>と呼びます。フレームが消えたことだけでは、関係する値が回収されるとは限りません。たとえば、クロージャーをコールバックとして登録すると、そのクロージャーが参照する大きなオブジェクトも残り続けることがあります。</p>
     </> },
     { id: 'allocation', title: 'オブジェクトの割り当て：スロット・ページ・可変幅', body: <>
-      <p><code>String.new</code> や <code>{}</code> でオブジェクトを作ることを、ヒープへの<Term en="allocation">割り当て</Term>と呼びます。CRuby の既定の GC は OS から 64KiB の<Term en="heap page">ページ</Term>を取り、それを同じ大きさの<Term en="slot">スロット</Term>に区切って並べます。オブジェクト1個は1つのスロットに入ります。スロットの大きさは1種類ではなく、40・80・160・320・640バイトの5種類あり、大きさごとに別のヒープとしてページを持ちます。これを<Term en="Variable Width Allocation">可変幅の割り当て</Term>（VWA）と呼びます。<Ref n={4} /></p>
+      <p><code>String.new</code> や <code>{}</code> でオブジェクトを作るとき、CRuby はヒープの中からそのオブジェクトを置く場所を用意します。これをヒープへの<Term en="allocation">割り当て</Term>と呼びます。Ruby のプログラムは小さなオブジェクトを大量に作ります（この後の diag2.rb では、要求を模した処理1回で約8,000個）。そのため、置き場所を素早く見つけられる必要があります。</p>
+      <p>ヒープの管理は、割り当ても回収も CRuby の GC の実装（既定では gc/default/default.c）が受け持ちます。既定の実装は、ヒープを次のように区切って管理します。<Ref n={4} /></p>
+      <ul>
+        <li>OS から 64KiB 単位でメモリーを取ります。この単位を<Term en="heap page">ページ</Term>と呼びます。</li>
+        <li>1枚のページを同じ大きさの<Term en="slot">スロット</Term>に区切って並べます。オブジェクト1個は1つのスロットに入ります。</li>
+        <li>スロットの大きさは40・80・160・320・640バイトの5種類です。大きさごとに別のヒープとしてページを持ちます。</li>
+      </ul>
+      <p>1枚のページの中のスロットはすべて同じ大きさなので、空いたスロットをどれでもそのまま使えます。大きさを5種類用意しておくと、少し大きなオブジェクトも、中身ごと1つのスロットに収められます。このようにスロットの大きさを使い分ける方式を<Term en="Variable Width Allocation、略して VWA">可変幅の割り当て</Term>と呼びます。</p>
+      <p>次の slots.rb は大きさごとのヒープのページ数とスロット数を表示し、長さの違う文字列がそれぞれ何バイトのスロットに入るかを <code>ObjectSpace.memsize_of</code> で調べます。</p>
       <Code lang="ruby" title="slots.rb（一部）" code={`require "objspace"
 p GC.stat_heap.transform_values { |h| h.slice(:slot_size, :heap_eden_pages, :heap_eden_slots) }
 p GC::INTERNAL_CONSTANTS.slice(:BASE_SLOT_SIZE, :RVALUE_OVERHEAD, :HEAP_PAGE_SIZE, :HEAP_COUNT, :RVALUE_OLD_AGE)
@@ -574,7 +632,8 @@ end`} />
  300 文字の String: memsize_of=640
  600 文字の String: memsize_of=640
 1000 文字の String: memsize_of=1041`} />
-      <p>起動直後のヒープは40バイトのスロットのページが12枚（19,649個）で最も多く、大きいスロットほど少なくなっています。文字列は、本文が短ければスロットの中に本文ごと入ります（埋め込み）。10文字までは40バイト、50文字までは80バイト、100文字は160バイト、300文字と600文字は640バイトのスロットに入りました。1000文字では 1041 バイトで、40バイトのスロットに文字列の情報だけを置き、本文の 1001 バイト（終端の1バイトを含む）を C の <code>malloc</code> で別に確保しています。</p>
+      <p>起動直後のヒープは40バイトのスロットのページが12枚（19,649個）で最も多く、大きいスロットほど少なくなっています。文字列は、本文が短ければスロットの中に本文ごと入ります（埋め込み）。10文字までは40バイト、50文字までは80バイト、100文字は160バイト、300文字と600文字は640バイトのスロットに入りました。1000文字では 1041 バイトで、40バイトのスロットに文字列の情報だけを置き、本文の 1001 バイト（終端の1バイトを含む）をスロットの外に確保しています。</p>
+      <p>スロットの外の領域は C の <Term>malloc</Term> という関数で確保します。malloc は C のプログラムが必要な大きさのメモリーをその都度確保するための関数です。スロットに収まらない長い本文や、要素の多い配列の中身は、malloc で確保した領域に置かれます。</p>
       <p>同じ方法で、ほかのオブジェクトも測りました。要素3個の配列は 40、要素100個の配列は 840（40 + 800）、空のハッシュは 160、要素100個のハッシュは 3,488 バイトでした。インスタンス変数を3個持つ <code>Article</code> のオブジェクトは 40 バイトのスロットに収まりました。どの大きさのスロットを選ぶか、どこから malloc に移すかは Ruby のバージョンで変わります。Ruby 4.0 の NEWS には、大きさの違うヒープが別々に増えるようになり、一部のヒープにだけ長く残るオブジェクトがある場合のメモリー使用量が減ったこと、より大きな Bignum も埋め込めるようになったことが書かれています。<Ref n={7} /></p>
       <Figure n={figureNumber(97, 5)} title="VM スタックとヒープのスロット" caption="CRuby 4.0.9 での実測（slots.rb と memsize_of）をもとにした模式図です。スロットの右に書いたのは、そのスロットに入った例です。">
         <HeapFigure />
@@ -582,10 +641,16 @@ end`} />
       <p>この区別はメモリーの量を読むときに関係します。<code>GC.stat</code> のスロットの数が同じでも、malloc に置いた本文が大きければプロセスのメモリーは多くなります。大きな JSON の文字列や、要素の多い配列とハッシュは、スロットの外の領域をおもに使います。スロットの外の領域を増やす割り当ては <code>GC.stat(:malloc_increase_bytes)</code> に数えられ、一定量を超えると GC のきっかけにもなります。</p>
     </> },
     { id: 'gc', title: 'GC は実行中にたどれる値を残す', body: <>
-      <p><Term en="Garbage Collection">GC</Term> は、今後どこからも使えないオブジェクトのスロットを空きに戻し、次の割り当てに使えるようにします。まず、実行中のフレーム、定数、グローバル変数などの出発点から参照をたどり、たどれたオブジェクトに印を付けます（マーク）。次にヒープのページを順に見て、印のないスロットを空きに戻します（スイープ）。互いに参照し合う配列 A と B でも、出発点からたどれなければ回収されます。参照を外したときにどうなるかは、この節の後の操作できる図で確かめられます。</p>
+      <p>Ruby では、作ったオブジェクトを自分で解放するコードを書きません。それでもメモリーが使い切られないのは、<Term en="Garbage Collection">GC</Term> が働いているからです。GC は、今後どこからも使えないオブジェクトのスロットを空きに戻し、次の割り当てに使えるようにします。</p>
+      <p>「今後どこからも使えない」かどうかは、プログラムがそのオブジェクトにたどり着けるかで判断します。GC は次の2段階で進みます。</p>
+      <ol>
+        <li>マーク：実行中のフレームのローカル変数、定数、グローバル変数など、プログラムが直接使える場所を出発点（ルート）にします。そこから参照をたどり、たどれたオブジェクトに印を付けます。</li>
+        <li>スイープ：ヒープのページを順に見て、印のないスロットを空きに戻します。</li>
+      </ol>
+      <p>互いに参照し合う配列 A と B でも、出発点からたどれなければ回収されます。参照を外したときにどうなるかは、この節の最後にある操作できる図「参照を外すとオブジェクトを回収できるか」で確かめられます。</p>
       <p>調べる対象の GC が既定の実装かどうかを、先に確かめます。Ruby 4.0 では GC の実装を差し替えられる構成があり、<code>GC.config</code> で今の実装の名前を読めます。この章の実行環境では <code>{'{rgengc_allow_full_mark: true, implementation: "default"}'}</code> で、以下はこの既定の GC（gc/default/default.c）の話です。<Ref n={5} /></p>
       <h3>世代別 GC</h3>
-      <p>Rails のプロセスでは、起動時に読み込んだクラスや設定のように最後まで残るオブジェクトと、1回の要求の中だけで使う一時的な文字列やハッシュが混ざっています。毎回すべてのオブジェクトをたどると、残り続けるオブジェクトを何度も調べることになります。そこで既定の GC は、GC を3回生き延びたオブジェクトを<Term>古い世代</Term>として扱います（default.c の <code>RVALUE_OLD_AGE</code> が 3）。ふだんの <Term en="minor GC">minor GC</Term> は若いオブジェクトだけを調べ、ときどき行う <Term en="major GC">major GC</Term> で全体を調べます。</p>
+      <p>Rails のプロセスでは、起動時に読み込んだクラスや設定のように最後まで残るオブジェクトと、1回の要求の中だけで使う一時的な文字列やハッシュが混ざっています。毎回すべてのオブジェクトをたどると、残り続けるオブジェクトを何度も調べることになります。そこで既定の GC は、GC を3回生き延びた（3回の GC で回収されずに残った）オブジェクトを<Term>古い世代</Term>として扱います（default.c の <code>RVALUE_OLD_AGE</code> が 3）。ふだんの <Term en="minor GC">minor GC</Term> は若いオブジェクトだけを調べ、ときどき行う <Term en="major GC">major GC</Term> で全体を調べます。</p>
       <p>短命なオブジェクトだけを作る場合と、作ったオブジェクトを配列に残し続ける場合で、GC の回数の内訳を比べました。</p>
       <Code lang="ruby" title="gen.rb" code={`KEYS = %i[count minor_gc_count major_gc_count old_objects heap_live_slots total_allocated_objects total_freed_objects]
 def diff(before, after) = KEYS.to_h { [_1, after[_1] - before[_1]] }
@@ -607,7 +672,7 @@ p GC.stat.slice(:old_objects, :old_objects_limit, :heap_live_slots, :heap_free_s
 {old_objects: 525289, old_objects_limit: 893500, heap_live_slots: 1108715, heap_free_slots: 58024, time: 399, marking_time: 254, sweeping_time: 145}`} />
       <p>どちらも約200万個を割り当てました（式展開の結果と、<code>i</code> を文字列にした値で1回につき2個）。短命な場合は GC が308回起きましたが、すべて minor GC で、使用中のスロットはほとんど増えていません。残し続ける場合は GC の回数が22回と少ない一方、major GC が5回起き、古い世代のオブジェクトが約50万個増えました。若いオブジェクトが多いほど minor GC が多くなり、古い世代が増えると major GC が起きます。最後の行の <code>old_objects_limit</code> は、古い世代がこの数を超えると次の GC を major GC にする上限です。</p>
       <h3>書き込みバリア</h3>
-      <p>minor GC が古いオブジェクトの中を調べないと、古い配列に後から入れた新しい文字列を見落とすおそれがあります。これを防ぐのが<Term en="write barrier">書き込みバリア</Term>です。C で書かれた Array や Hash の更新処理は、参照を書き込むときに <code>RB_OBJ_WRITE</code> などを通して GC に知らせます。古いオブジェクトが若いオブジェクトへの参照を持ったときは、その古いオブジェクトを「覚えておく集合」（remembered set）に入れます。minor GC は出発点に加えてこの集合からもたどります。<Ref n={4} /></p>
+      <p>minor GC が古いオブジェクトの中を調べないと、古い配列に後から入れた新しい文字列を見落とすおそれがあります。見落とした文字列には印が付かないので、まだ配列から使えるのに回収されてしまいます。これを防ぐのが<Term en="write barrier">書き込みバリア</Term>です。C で書かれた Array や Hash の更新処理は、参照を書き込むときに <code>RB_OBJ_WRITE</code> などを通して GC に知らせます。古いオブジェクトが若いオブジェクトへの参照を持ったときは、その古いオブジェクトを「覚えておく集合」（remembered set）に入れます。minor GC は出発点に加えてこの集合からもたどります。<Ref n={4} /></p>
       <Code lang="text" title="gc/default/default.c（6031〜6052行目から抜粋）" href={`${RB}/gc/default/default.c#L6031-L6052`} code={`gc_writebarrier_generational(VALUE a, VALUE b, rb_objspace_t *objspace)
 {
     /* mark \`a' and remember (default behavior) */
@@ -618,10 +683,10 @@ p GC.stat.slice(:old_objects, :old_objects_limit, :heap_live_slots, :heap_free_s
     }
 }`} />
       <GenerationalFigure />
-      <p>C 拡張の中には、書き込みバリアを通さずに参照を書き換えるオブジェクトもあります。GC はそれらを書き込みバリアを持たないオブジェクトとして別に扱い、minor GC のたびに中を調べます。Ruby 4.0 の NEWS には、<code>Random</code> や <code>StringScanner</code> などが書き込みバリアに対応し、GC の負担が減ったことが書かれています。<Ref n={7} /></p>
+      <p>gem の中には、処理の一部を C で書いたものがあります（mysql2 や nokogiri など）。この C で書かれた部分を<Term>C 拡張</Term>と呼びます。C 拡張の中には、書き込みバリアを通さずに参照を書き換えるオブジェクトもあります。GC はそれらを書き込みバリアを持たないオブジェクトとして別に扱い、minor GC のたびに中を調べます。Ruby 4.0 の NEWS には、<code>Random</code> や <code>StringScanner</code> などが書き込みバリアに対応し、GC の負担が減ったことが書かれています。<Ref n={7} /></p>
     </> },
     { id: 'gc-timing', title: 'GC を少しずつ進める：インクリメンタルマークとコンパクション', body: <>
-      <p>GC がマークやスイープをしている間、Ruby のコードは止まります。major GC で全体を一度にマークすると、生きているオブジェクトが多いプロセスでは止まる時間が長くなります。そこで既定の GC は、major GC のマークを小分けにし、割り当ての合間に少しずつ進めます（<Term en="incremental marking">インクリメンタルマーク</Term>）。スイープも、空きが必要になった分のページから順に行います（遅延スイープ）。default.c では、マークを1回進めるまでの割り当て数の目安が <code>INCREMENTAL_MARK_STEP_ALLOCATIONS</code>（500）です。<Ref n={4} /></p>
+      <p>GC がマークやスイープをしている間、Ruby のコードは止まります。major GC で全体を一度にマークすると、生きているオブジェクトが多いプロセスでは止まる時間が長くなります。そこで既定の GC は、major GC のマークを小分けにし、割り当ての合間に少しずつ進めます。これを<Term en="incremental marking">インクリメンタルマーク</Term>と呼びます。スイープも、空きが必要になった分のページから順に行います（遅延スイープ）。default.c では、マークを1回進めるまでの割り当て数の目安が <code>INCREMENTAL_MARK_STEP_ALLOCATIONS</code>（500）です。<Ref n={4} /></p>
       <p>長く残る文字列を増やしながら、100個ごとに <code>GC.latest_gc_info(:state)</code> を調べ、GC の状態が変わった時点を表示しました。state は、GC がしていない間は <code>none</code>、マークの途中なら <code>marking</code>、スイープの途中なら <code>sweeping</code> です。</p>
       <Code lang="ruby" title="incr.rb" code={`kept = []
 last = nil
@@ -675,7 +740,7 @@ p auto_compact: GC.auto_compact`} />
 {moved: 128752, considered: 128756}
 {auto_compact: false}`} />
       <p>半分を外して GC した後も、ページは314枚のままで、空きスロットが約25万個に増えただけでした。<code>GC.compact</code> で約12万9千個を移すと、ページは164枚に減りました。<code>GC.auto_compact</code> は既定で false で、major GC のたびに自動で行う設定は有効になっていません。C 拡張が直接アドレスを持っているオブジェクトなど、移せないものもあります。</p>
-      <p>Puma の <code>preload_app!</code> を使う構成では、ワーカーを fork する前に親のプロセスで GC とコンパクションを済ませておくと、ワーカーが共有したまま使えるページが増える場合があります（<ChapterLink n={23} section="preload" />）。効果はアプリケーションによって違うので、PSS（複数のプロセスが共有しているページを、共有しているプロセスの数で割って数えたメモリーの量）を測って判断します。</p>
+      <p>コンパクションは Puma のワーカーのメモリーにも関係します。Puma の <code>preload_app!</code> を使う構成では、親のプロセスがアプリケーションを読み込んでから fork（自分のプロセスを複製して子のプロセスを作ること）でワーカーを作ります。fork した直後のワーカーは親のメモリーを共有し、どちらかが書き換えた部分だけを別にコピーします。fork する前に親のプロセスで GC とコンパクションを済ませておくと、ワーカーが共有したまま使えるメモリーが増える場合があります（<ChapterLink n={23} section="preload" />）。効果はアプリケーションによって違うので、<Term>PSS</Term>（複数のプロセスが共有しているメモリーを、共有しているプロセスの数で割って数えた量）を測って判断します。</p>
     </> },
     { id: 'diagnostics', title: '割り当てと保持を分けて測る', body: <>
       <p>メモリーの問題には、大きく2種類あります。1つは、一時的なオブジェクトを大量に作り、GC が頻繁に動くこと（割り当てが多い）です。もう1つは、要求が終わった後もオブジェクトを参照し続け、GC しても使用中のスロットが減らないこと（保持が多い）です。対策が違うので、まずどちらが起きているかを見分けます。よく使う <code>GC.stat</code> の値は次のとおりです。<Ref n={5} /></p>
@@ -701,7 +766,7 @@ p items.size`} />
 {live: 34777}
 10000`} />
       <p>割り当ては約2万個で、1万個ではありません。式展開の <code>"Article #{'{'}i{'}'}"</code> は、<code>i</code> を文字列にした値と、つなげた結果の2個を作るからです。<code>heap_live_slots</code> は起動時に読み込んだクラスなども含む、プロセス全体の値です。</p>
-      <p>次に、要求を模した処理を5回繰り返し、毎回 GC の直後に使用中のスロットを測りました。検索結果をクラスのハッシュに保存し続ける場合（<code>cache: true</code>）と保存しない場合を比べます。</p>
+      <p>次に、要求を模した処理を5回繰り返し、毎回 GC の直後に使用中のスロットを測りました。作った検索結果を、クラス <code>SearchCache</code> が持つハッシュ（<code>SearchCache.results</code>）に保存し続ける場合（<code>cache: true</code>）と、保存しない場合（<code>cache: false</code>）を比べます。クラスは定数 <code>SearchCache</code> からたどれるので、クラスが持つハッシュに入れた値も GC で回収されません。</p>
       <Code lang="ruby" title="diag2.rb" code={`class SearchCache
   @results = {}
   class << self
@@ -767,13 +832,19 @@ puts ObjectSpace.dump(kept.first[:title])`} />
       <p>Rails のアプリケーションで測るときは、起動直後の値ではなく、同じ要求を何度か送った後の値を比べます。最初の数回はクラスの読み込みやキャッシュの作成で値が動くからです。要求ごとに <code>GC.start</code> を呼ぶと、その GC の時間が応答時間に入るので、応答時間の計測と保持の調査は分けて行います。Rails のプロファイラーやベンチマークの使い方は <ChapterLink n={112} /> で扱います。</p>
     </> },
     { id: 'process-memory', title: 'Rails のプロセスでメモリーが増える理由', body: <>
-      <p>ここまでの <code>GC.stat</code> は Ruby のヒープの中だけを数えています。OS から見たプロセスのメモリー（RSS：物理メモリーに載っているページの合計）には、ほかにも次のものが入ります。</p>
+      <p>OS から見たプロセス（OS の上で動いている1つのプログラム。Puma のワーカー1つが1つのプロセスです）のメモリーの量は、RSS（Resident Set Size）で表すことが多くあります。RSS は、そのプロセスが使っているメモリーのうち、実際に物理メモリー（コンピューターに搭載された RAM）に載っている量です。ここまでの <code>GC.stat</code> は Ruby のヒープの中だけを数えています。RSS には、ヒープのほかに次のものも入ります。</p>
       <ul>
         <li>malloc で確保した領域：長い文字列の本文、配列やハッシュの要素の表、C 拡張（mysql2、nokogiri など）が使う領域</li>
-        <li>読み込んだ共有ライブラリ（libruby など）と、YJIT が作った機械語</li>
+        <li>読み込んだ共有ライブラリ（libruby など）と、YJIT（よく呼ばれるメソッドを機械語に変換して速くする仕組み。<ChapterLink n={97} section="jit">JIT の節</ChapterLink>）が作った機械語</li>
         <li>スレッドごとの VM スタックと OS のスタック</li>
       </ul>
-      <p>Linux の多くのディストリビューションの malloc は glibc の実装です。glibc の malloc は、複数のスレッドが同時に malloc を呼んでも待たずに済むよう、<Term en="arena">アリーナ</Term>と呼ぶ独立した領域を複数持ち、スレッドごとに別のアリーナを使います。各アリーナは解放された領域を自分の中で再利用します。あるアリーナで空いた領域を、別のスレッドのアリーナが使うことはありません。アリーナの中で、まだ使っている小さな領域が空き領域の間に散らばると、OS に返せる連続した空きができません。この状態を<Term en="fragmentation">断片化</Term>と呼びます。Puma のように複数のスレッドが要求を処理するプロセスでは、アリーナの数と断片化の両方で RSS が増えます。</p>
+      <p>次の図はこれらの領域と <code>GC.stat</code> が数える範囲の関係を示します。</p>
+      <Figure title="プロセスの RSS に入る主な領域" caption="模式図。箱の大きさは量を表しません。RSS には、各領域のうち物理メモリーに載っている分が入ります。">
+        <RssFigure />
+      </Figure>
+      <p>malloc にはいくつかの実装があります。Linux の多くのディストリビューションでは、C の標準ライブラリである glibc に含まれる malloc が使われます。</p>
+      <p>glibc の malloc は、<Term en="arena">アリーナ</Term>と呼ぶ独立した領域を複数持ち、malloc を呼んだスレッドにアリーナを割り当てます。アリーナの数の上限（64ビットの環境の既定は CPU のコア数の8倍）までは、スレッドごとに別のアリーナを用意します。1つの領域を全スレッドで使うと、複数のスレッドが同時に malloc を呼んだときに順番を待つことになるからです。各アリーナは、解放された領域を自分の中で再利用します。あるアリーナで空いた領域を、別のスレッドのアリーナが使うことはありません。そのため、アリーナが多いほど空き領域がアリーナごとに分かれて残り、再利用されにくくなります。</p>
+      <p>アリーナの中にも、空きを OS に返せない状態があります。まだ使っている小さな領域が空き領域の間に散らばると、OS に返せるだけのまとまった空きができません。この状態を<Term en="fragmentation">断片化</Term>と呼びます。Puma のように複数のスレッドが要求を処理するプロセスでは、アリーナの数と断片化の両方で RSS が増えます。</p>
       <p>8本のスレッドが、malloc に本文を置く大きさ（700〜8,000 バイト）の文字列を作っては捨て、その1%だけを残し続けるスクリプトで確かめました。残す文字列の量は、3つの条件で同じ約100MB です。</p>
       <Code lang="ruby" title="arena.rb" code={`require "fiddle"
 
@@ -821,11 +892,11 @@ glibc のアリーナ数: 2
         <ArenaFigure />
       </Figure>
       <p>既定では、メインのアリーナと8本のスレッドの分で9個のアリーナができ、残した量の4倍を超える 455MB になりました。<code>MALLOC_ARENA_MAX=2</code> はアリーナの数の上限を決める環境変数で、glibc の説明書では、同じ働きを持つ <code>glibc.malloc.arena_max</code> を「CPU のコア数に関係なくプロセスで使うアリーナの数」としています。<Ref n={16} /> アリーナが2個になると、空いた領域を別のスレッドも再利用できるので、RSS は 211MB に下がりました。その代わり、同時に malloc を呼ぶスレッドがロックを待つことがあります。</p>
-      <p>jemalloc は glibc とは別の malloc の実装で、<code>LD_PRELOAD</code> で読み込むと malloc の呼び出しを置き換えます。Rails 8.1 の rails new が作る Dockerfile は、libjemalloc2 を入れて <code>LD_PRELOAD</code> を設定し、コメントで「メモリー使用量と遅延を減らすため」と説明しています。<Ref n={17} /> この実験では、jemalloc は既定の glibc より約100MB 少なくなりましたが、アリーナを2個にした glibc よりは多くなりました。jemalloc は空いた領域をすぐには OS に返さず、時間をおいて返すので、測るタイミングでも値が変わります。どの方法が少なくなるかは、割り当てる大きさの分布、スレッドの数、測る時点で変わるので、自分のアプリケーションで同じ負荷をかけて比べます。</p>
+      <p>jemalloc は glibc とは別の malloc の実装です。<code>LD_PRELOAD</code> はプログラムの起動時に指定したライブラリをほかより先に読み込ませる環境変数です。jemalloc をこの方法で読み込むと、Ruby が呼ぶ malloc が jemalloc のものに置き換わります。Rails 8.1 の rails new が作る Dockerfile は、libjemalloc2 を入れて <code>LD_PRELOAD</code> を設定し、コメントで「メモリー使用量と遅延を減らすため」と説明しています。<Ref n={17} /> この実験では、jemalloc は既定の glibc より約100MB 少なくなりましたが、アリーナを2個にした glibc よりは多くなりました。jemalloc は空いた領域をすぐには OS に返さず、時間をおいて返すので、測るタイミングでも値が変わります。どの方法が少なくなるかは、割り当てる大きさの分布、スレッドの数、測る時点で変わるので、自分のアプリケーションで同じ負荷をかけて比べます。</p>
       <h3>Rails のプロセスで測る</h3>
       <p>本番に近い環境で、次の順に値を集めます。</p>
       <ol>
-        <li>ワーカーのプロセスの RSS と PSS を、起動直後と、同じ負荷を一定時間かけた後に記録する（Linux の <code>/proc/PID/status</code> と <code>/proc/PID/smaps_rollup</code>）。Puma のワーカーごとの見方は <ChapterLink n={23} section="memory" />で扱いました。</li>
+        <li>ワーカーのプロセスの RSS と PSS（複数のプロセスが共有しているメモリーを、共有しているプロセスの数で割って数えた量）を、起動直後と、同じ負荷を一定時間かけた後に記録する（Linux の <code>/proc/PID/status</code> と <code>/proc/PID/smaps_rollup</code>）。Puma のワーカーごとの見方は <ChapterLink n={23} section="memory" />で扱いました。</li>
         <li>同じ時点の <code>GC.stat</code> の <code>heap_live_slots</code>、<code>old_objects</code>、<code>major_gc_count</code> を、ワーカーの中で記録する。</li>
         <li>RSS は増え続けるのに Ruby のヒープの値が横ばいなら、malloc の断片化、C 拡張、スレッドの数を疑い、<code>MALLOC_ARENA_MAX</code> や jemalloc を1つずつ試す。</li>
         <li>Ruby のヒープの値も増え続けるなら、前の節の方法で保持している場所を探す。</li>
@@ -833,12 +904,12 @@ glibc のアリーナ数: 2
       <p>RSS がすぐに下がらないことだけでは、解放漏れとも、GC が動いていないとも判断できません。GC で空いたスロットのページや、malloc が解放した領域は、次の割り当てのためにプロセスの中に残ることが多いからです。</p>
     </> },
     { id: 'tradeoffs', title: '判断基準とトレードオフ', body: <>
-      <p>この章の内容を実務で判断する場面ごとにまとめます。</p>
+      <p>この章の内容を実務で判断する場面ごとにまとめます。表の1行目の YJIT は<ChapterLink n={97} section="jit">JIT の節</ChapterLink>、2行目の呼び出し位置のキャッシュは<ChapterLink n={97} section="inline-cache">インラインキャッシュの節</ChapterLink>で扱った仕組みです。</p>
       <div className="table-wrap"><table>
         <thead><tr><th scope="col">場面</th><th scope="col">まず確かめること</th><th scope="col">選択肢とその代償</th></tr></thead>
         <tbody>
           <tr><th scope="row">Ruby の計算が遅い</th><td>YJIT が有効か（<code>RubyVM::YJIT.enabled?</code>）。時間の多くが DB や外部の待ちでないか</td><td>YJIT はワーカーごとにメモリーを使う。ZJIT は Ruby 4.0 では実験的で、NEWS は本番での利用を勧めていない</td></tr>
-          <tr><th scope="row">同じ位置で多くのクラスを扱う</th><td>要求ごとの <code>extend</code> や特異メソッド、定数の定義し直しがないか</td><td>書き方を変えるとキャッシュが効きやすくなる。差は小さいことが多いので、実測で効果がある箇所だけ直す</td></tr>
+          <tr><th scope="row">同じ呼び出し位置で多くのクラスを扱う</th><td>要求ごとの <code>extend</code> や特異メソッド、定数の定義し直しがないか</td><td>書き方を変えるとキャッシュが効きやすくなる。差は小さいことが多いので、実測で効果がある箇所だけ直す</td></tr>
           <tr><th scope="row">GC の回数が多い</th><td><code>total_allocated_objects</code> の増え方。一時的な配列やハッシュを大量に作っていないか</td><td><code>pluck</code> で必要な列だけ取る、<code>find_each</code> で分ける、などで割り当てを減らす。コードが読みにくくなる場合がある</td></tr>
           <tr><th scope="row">使用中のスロットが増え続ける</th><td>繰り返しの後の <code>heap_live_slots</code> と <code>old_objects</code>。クラスや定数に要求ごとの値を入れていないか</td><td>保存する期間や件数に上限を付ける。プロセス内に保存するより Rails.cache などに移す</td></tr>
           <tr><th scope="row">RSS だけが増える</th><td>Ruby のヒープの値との差。スレッドの数と C 拡張</td><td><code>MALLOC_ARENA_MAX=2</code> はロックの待ちが増える場合がある。jemalloc はイメージに追加するライブラリが増える。どちらも同じ負荷で比べてから採る</td></tr>

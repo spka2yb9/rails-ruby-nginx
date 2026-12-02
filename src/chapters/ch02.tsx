@@ -458,7 +458,7 @@ const ch02: Chapter = {
         <>
           <p>
             Ruby のプログラムが扱う値は、文字列の <code>"rails"</code> も、整数の <code>10</code> も、<code>[3, 1, 2]</code> のように値を並べた配列も、すべて<Term en="object">オブジェクト</Term>
-            です。オブジェクトはデータと、そのデータに対してできる操作をまとめたものです。この操作を<Term en="method">メソッド</Term>と呼び、オブジェクトにメソッドを実行させることを「メソッドを呼び出す」と言います。呼び出しは{' '}
+            です。オブジェクトはデータと、そのデータに対してできる操作をまとめたものです。たとえば文字列の <code>"rails"</code> は、r・a・i・l・s の5文字というデータと、大文字に変える操作や、文字数を数える操作を持っています。この操作を<Term en="method">メソッド</Term>と呼び、オブジェクトにメソッドを実行させることを「メソッドを呼び出す」と言います。呼び出しは{' '}
             <code>オブジェクト.メソッド名</code> の形で書きます
             <Ref n={1} />。
           </p>
@@ -479,11 +479,11 @@ const ch02: Chapter = {
             <code>"rails".center(11, "-")</code> では、レシーバが <code>"rails"</code>、メソッド名が center、引数が 11 と <code>"-"</code> で、全体が11文字になるように前後を - で埋めます。メソッドが処理を終えて返す値を
             <Term en="return value">戻り値</Term>と呼び、この例の戻り値は <code>"---rails---"</code> です（図 4-1）。引数を渡さないときは、upcase や length のように括弧を省略して書くのがふつうです。
           </p>
-          <Figure n="4-1" title="メソッドの呼び出しの各部分" caption="上は Ruby だけの例、下は第2章で見た Rails のコードの一部。">
+          <Figure n="4-1" title="メソッドの呼び出しの各部分" caption={<>上は Ruby だけの例、下は<ChapterLink n={1} section="request-flow" />で見た Rails のコードの一部。</>}>
             <MethodCallFigure />
           </Figure>
           <p>
-            どのオブジェクトもどの<Term en="class">クラス</Term>のオブジェクトかが決まっています。クラスはオブジェクトの種類で、<code>class</code> メソッドで調べられます。
+            どのオブジェクトも、どの<Term en="class">クラス</Term>のオブジェクトかが決まっています。クラスはオブジェクトの種類で、その種類のオブジェクトでどのメソッドを呼べるかを決めます。オブジェクトのクラスは <code>class</code> メソッドで調べられます。
           </p>
           <Code
             lang="ruby"
@@ -501,7 +501,7 @@ true.class                    # => TrueClass
             や、真を表す <code>true</code> もオブジェクトで、それぞれ NilClass と TrueClass のオブジェクトです。
           </p>
           <p>
-            呼び出せるメソッドはクラスごとに決まっています。String のオブジェクトには upcase がありますが、Integer のオブジェクトにはありません。<code>respond_to?</code>{' '}
+            たとえば、String のオブジェクトには upcase がありますが、Integer のオブジェクトにはありません。<code>respond_to?</code>{' '}
             は、引数に渡した名前のメソッドを呼べるかどうかを返すメソッドです
             <Ref n={3} />（<code>:upcase</code> はメソッドの名前などを表すシンボルという値で、「Rails でよく見る Ruby の書き方」の節で扱います）。
           </p>
@@ -529,7 +529,7 @@ true.class                    # => TrueClass
           />
           <p>
             <code>"rails".upcase.reverse</code> は、<code>"rails".upcase</code> の戻り値の <code>"RAILS"</code> に、文字を逆の順に並べる reverse を呼んでいます。<code>1 + 2</code> の +
-            もメソッドで、<code>1.+(2)</code> と書いても同じ結果になります。Ruby では + や == のような演算子の多くがメソッドとして定義されていて、演算子の形で書いても、括弧を省略して書いても、メソッドの呼び出しであることは変わりません
+            もメソッドで、<code>1.+(2)</code> と書いても同じ結果になります。Ruby では + や == のような演算子の多くがメソッドとして定義されています。<code>1 + 2</code> は、1 をレシーバ、2 を引数にして + メソッドを呼ぶ式を、演算子の形で書いたものです
             <Ref n={9} />。
           </p>
           <p>
@@ -545,7 +545,7 @@ true.class                    # => TrueClass
       body: (
         <>
           <p>
-            String や Integer は Ruby に最初からあるクラスです。<code>class</code> 〜 <code>end</code> で自分のクラスを定義すると、新しい種類のオブジェクトを作れます。次の Note はタイトルを持つメモを表すクラスです。
+            String や Integer は Ruby に最初からあるクラスです。アプリケーションで扱う記事やメモのように、Ruby に最初からない種類のデータを表すときは、<code>class</code> 〜 <code>end</code> で自分のクラスを定義します。次の Note はタイトルを持つメモを表すクラスです。
           </p>
           <Code
             lang="ruby"
@@ -579,9 +579,12 @@ first.class    # => Note
 `}
           />
           <p>
-            クラスの中で <code>def</code> で定義したメソッドは、そのクラスのオブジェクトで呼べます。<code>Note.new("Ruby")</code> は、Note のオブジェクトを新しく1つ作って返します。クラスから作ったオブジェクトを、そのクラスの
-            <Term en="instance">インスタンス</Term>と呼び、first と second は Note の2つのインスタンスです。new は作ったインスタンスの initialize を、new に渡した引数で呼びます
-            <Ref n={15} />。
+            <code>Note.new("Ruby")</code> は、Note のオブジェクトを新しく1つ作って返します。クラスから作ったオブジェクトを、そのクラスの
+            <Term en="instance">インスタンス</Term>と呼びます。first と second は Note の2つのインスタンスです。クラスの中で <code>def</code> で定義した title や rename は、そのクラスのインスタンスで呼べます。
+          </p>
+          <p>
+            initialize は作ったばかりのインスタンスに最初の値を入れるためのメソッドです。new はインスタンスを作った後、そのインスタンスの initialize を、new に渡した引数で呼びます
+            <Ref n={15} />。<code>Note.new("Ruby")</code> では、initialize の引数 title に "Ruby" が入ります。
           </p>
           <p>
             initialize の中の <code>@title</code> のように、<code>@</code> で始まる変数を<Term en="instance variable">インスタンス変数</Term>と呼びます。インスタンス変数はインスタンスごとに別々にあり、同じインスタンスのどのメソッドからも読み書きできます
@@ -595,7 +598,7 @@ first.class    # => Note
           </p>
           <p>
             クラスを定義するときに <code>&lt;</code> の後ろに別のクラスを書くと、そのクラスのメソッドを受け継げます。これを<Term en="inheritance">継承</Term>
-            と呼び、受け継ぐ元のクラスを親クラス（スーパークラス）、受け継いだクラスを子クラス（サブクラス）と呼びます。
+            と呼び、受け継ぐ元のクラスを親クラス（スーパークラス）、受け継いだクラスを子クラス（サブクラス）と呼びます。共通のメソッドを親クラスに一度書いておけば、子クラスには親クラスと違う部分だけを書けば済みます。
           </p>
           <Code
             lang="ruby"
@@ -634,9 +637,11 @@ Note.new("Ruby").respond_to?(:summary)  # => false
       body: (
         <>
           <p>
-            <code>class</code> と <code>end</code> の間を、クラスの本体と呼びます。クラスの本体には def によるメソッドの定義だけでなく、ふつうの Ruby のコードも書けます。本体のコードは、Ruby
-            がクラスの定義を読み込むときに上から順に実行されます
-            <Ref n={4} />。表示される順番で確かめます。
+            <code>class</code> と <code>end</code> の間を、クラスの本体と呼びます。Rails のモデルでは、本体に def のほか、<code>has_many :comments</code> のような行を書きます。has_many :comments は、1件の記事が複数のコメントを持つという関係を Rails に指定する行で、これもメソッドの呼び出しです。この節では、本体に書いたメソッドの呼び出しがいつ実行され、クラスに何を加えるのかを確かめます。
+          </p>
+          <p>
+            クラスの本体には、def によるメソッドの定義だけでなく、ふつうの Ruby のコードも書けます。本体のコードは、Ruby がクラスの定義を読み込むときに上から順に実行されます
+            <Ref n={4} />。次のコードで、表示される順番を確かめます。
           </p>
           <Code
             lang="ruby"
@@ -686,15 +691,20 @@ Module
             のように引用符を付けた形で表示するメソッドで、値が文字列なのかシンボルなのか配列なのかを確かめるときに使います。
           </p>
           <p>
-            2行目の表示から、クラスの定義を読み込む途中で、本体の <code>puts</code> が実行されたことが分かります。<code>def self.label</code> のように、メソッド名の前に <code>self.</code>{' '}
-            を付けて定義したメソッドは、インスタンスではなくクラスに対して <code>Note.label("…")</code> の形で呼ぶメソッドで、<Term en="class method">クラスメソッド</Term>
-            と呼びます。これに対して、<code>first.title</code> のようにインスタンスに対して呼ぶメソッドをインスタンスメソッドと呼びます。本体に書いた <code>label "メモ帳"</code>{' '}
-            は、レシーバと括弧を省略して label を呼んだもので、<code>Note.label("メモ帳")</code> と同じ動作をします。省略できる理由は「self の決まり方」の節で説明します。
+            2行目の表示から、クラスの定義を読み込む途中で、本体の <code>puts</code> が実行されたことが分かります。
           </p>
           <p>
-            <code>attr_reader :title</code> もメソッドの呼び出しです。<code>instance_methods(false)</code> は、そのクラスに定義したインスタンスメソッドの名前の一覧を返すメソッドで、その結果は attr_reader
-            を呼ぶ前は空、呼んだ後は <code>[:title]</code> でした。attr_reader は引数に渡した名前で、同じ名前のインスタンス変数の値を返すメソッドをクラスに追加します。「クラスとインスタンス」の節で
-            def を使って書いた title と同じ働きのメソッドを、1行で作れます。
+            <code>def self.label</code> のように、メソッド名の前に <code>self.</code> を付けて定義したメソッドを<Term en="class method">クラスメソッド</Term>
+            と呼びます。クラスメソッドはインスタンスではなくクラスに対して <code>Note.label("…")</code> の形で呼びます。これに対して、<code>first.title</code> のようにインスタンスに対して呼ぶメソッドをインスタンスメソッドと呼びます。
+          </p>
+          <p>
+            本体に書いた <code>label "メモ帳"</code> は、レシーバと括弧を省略して label を呼んだもので、<code>Note.label("メモ帳")</code> と同じ動作をします。3行目の表示はこの呼び出しで出たものです。レシーバを省略できる理由は「self の決まり方」の節で説明します。
+          </p>
+          <p>
+            <code>attr_reader :title</code> もメソッドの呼び出しで、@title の値を返す title メソッドをクラスに追加します。「クラスとインスタンス」の節で def を使って3行で書いた title と同じ働きのメソッドを、1行で作れます。
+          </p>
+          <p>
+            メソッドが追加されたことは、attr_reader の前後に書いた <code>p instance_methods(false)</code> の表示で分かります。<code>instance_methods(false)</code> は、そのクラスに定義したインスタンスメソッドの名前の一覧を返すメソッドです。その結果は、attr_reader を呼ぶ前は空の <code>[]</code>、呼んだ後は <code>[:title]</code> でした。
           </p>
           <p>
             実行結果の最後の行の <code>Module</code> は、<code>Note.method(:attr_reader).owner</code> の値です。<code>method</code>{' '}
@@ -740,7 +750,7 @@ Did you mean?  label
             と打ち間違えたときも、同じ理由で、そのモデルのクラスを読み込んだ時点で NoMethodError になります。
           </p>
           <p>
-            Rails のモデルの <code>has_many :comments</code> もクラスの本体で、レシーバと括弧を省略して呼んだクラスメソッドです。デモのアプリケーションで新しいモデルのクラスを定義し、has_many
+            Rails のモデルの <code>has_many :comments</code> も、<code>label "メモ帳"</code> と同じく、クラスの本体でレシーバと括弧を省略して呼んだクラスメソッドです。デモのアプリケーションで新しいモデルのクラスを定義し、has_many
             を呼ぶ前と後で comments メソッドがあるかどうかを調べました。<code>method_defined?</code> は、そのクラスのインスタンスで呼べるメソッドに、引数の名前が含まれるかどうかを返します。データベースのテーブルを読まずに調べられるので、このクラスに対応するテーブルは作っていません。
           </p>
           <Code
@@ -760,11 +770,10 @@ ArticlesController.method(:before_action).owner
 `}
           />
           <p>
-            has_many を呼んだ後に、comments メソッドができました（図 4-2）。has_many は関連するコメントを取り出す comments などのメソッドを、Ch02Article::GeneratedAssociationMethods
+            has_many を呼んだ後に、comments メソッドができました（図 4-2）。comments はその記事のコメントを取り出すメソッドです。has_many は comments などのメソッドを、Ch02Article::GeneratedAssociationMethods
             というモジュール（メソッドをまとめて定義し、クラスに組み込んで使うもの。<ChapterLink n={3} />）に定義します
-            <Ref n={17} />。<code>Ch02Article.instance_method(:comments).owner</code> の結果が、このモジュールの名前です（<code>instance_method</code>{' '}
-            は、クラスからインスタンスメソッドを表すオブジェクトを取り出すメソッドです）。comments は Ch02Article のインスタンスで呼べますが、定義されている場所は Ch02Article
-            そのものではありません。
+            <Ref n={17} />。<code>instance_method</code> は、クラスからインスタンスメソッドを表すオブジェクトを取り出すメソッドで、<code>Ch02Article.instance_method(:comments).owner</code>{' '}
+            の結果が、このモジュールの名前です。comments は Ch02Article のインスタンスで呼べますが、定義されている場所は Ch02Article そのものではありません。
           </p>
           <p>
             コントローラーに書く <code>before_action :set_article</code> も同じ形で、アクションの前に実行するメソッドを登録するクラスメソッドの呼び出しです
@@ -826,11 +835,13 @@ class ArticlesController < ApplicationController
 end
 `}
           />
+          <p>
+            モデルの3行は、記事についての決まりを Rails に伝えています。has_many は、記事が複数のコメントを持ち、記事を削除するとそのコメントも削除するという関係を表します。validates は、title が空の記事を保存しないという検証の規則です。scope は公開日時の新しい順に並べる検索に recent という名前を付けます。コントローラーの before_action は、show と edit を実行する前に set_article を呼ぶよう登録します。set_article は URL の id に当たる記事を探して @article に入れます。
+          </p>
           <h3>括弧とレシーバの省略</h3>
           <p>
-            Ruby ではメソッド呼び出しの括弧を省略できます。レシーバ（<code>obj.foo</code> の <code>obj</code>）を省略すると、<code>self</code>（いま処理の対象になっているオブジェクト）に対する呼び出しになります
-            <Ref n={1} />。クラスの本体では <code>self</code> はそのクラスなので、<code>has_many :comments</code> は <code>Article.has_many(:comments)</code> と同じです（
-            <code>self</code> の決まり方は、この章の後の節で説明します）。上の例を、省略しない形に書き直すと次のようになります。
+            Ruby ではメソッド呼び出しの括弧を省略できます。レシーバ（<code>obj.foo</code> の <code>obj</code>）も省略でき、省略すると <code>self</code> に対する呼び出しになります
+            <Ref n={1} />。self はコードを実行している場所ごとに決まるオブジェクトです。メソッドの中ではそのメソッドを呼ばれたオブジェクト、クラスの本体（<code>class</code> と <code>end</code> の間）ではそのクラスが self です。そのため、Article の本体に書いた <code>has_many :comments</code> は <code>Article.has_many(:comments)</code> と同じです（詳しくは「self の決まり方」の節で扱います）。上の例を、省略しない形に書き直すと次のようになります。
           </p>
           <div className="table-wrap">
             <table>
@@ -885,7 +896,7 @@ end
             </table>
           </div>
           <p>
-            <code>has_many</code> や <code>validates</code> は、Rails が用意したクラスメソッドです。どこに定義されているかは、<code>method</code> で取り出したメソッドの <code>owner</code>{' '}
+            <code>has_many</code> や <code>validates</code> は、Rails が用意したクラスメソッド（インスタンスではなくクラスに対して呼ぶメソッド）です。どこに定義されているかは、<code>method</code> で取り出したメソッドの <code>owner</code>{' '}
             で確かめられます（デモのアプリケーションで実行）。
           </p>
           <Code
@@ -964,8 +975,8 @@ greet(name: "田中", nickname: "たなっち")  # ArgumentError: unknown keywor
             <Ref n={9} />。
           </p>
           <p>
-            <code>*</code> と <code>**</code> を付けた引数は、残りの引数をまとめて受け取ります。<code>*args</code> は名前の無い引数を配列で、<code>**options</code> は名前を付けて渡された引数を Hash
-            で受け取ります。キーワード引数を1つも定義していないメソッドに「名前: 値」を渡すと、それは最後の Hash として <code>*args</code> に入ります
+            メソッドの定義で、引数の名前の前に <code>*</code> や <code>**</code> を付けると、残りの引数をまとめて受け取れます。<code>*args</code> は、名前を付けずに渡した引数（書いた順に入る位置引数）を配列で受け取ります。<code>**options</code> は、「名前: 値」の形で渡した引数を Hash
+            で受け取ります。キーワード引数も、「名前: 値」をまとめて受け取る引数も定義していないメソッドに「名前: 値」を渡すと、それは最後の Hash として <code>*args</code> に入ります
             <Ref n={9} />。
           </p>
           <Code
@@ -1016,17 +1027,21 @@ collect_options(:comments, dependent: :destroy)  # => [:comments, {dependent: :d
           </p>
           <h3>&amp; と -&gt;</h3>
           <p>
-            <code>map(&amp;:title)</code> は、この例では <code>map {'{'} |article| article.title {'}'}</code> と同じ結果になります。<code>{'{'} ... {'}'}</code> や <code>do ... end</code>{' '}
-            で書いてメソッドに渡す処理を<Term en="block">ブロック</Term>と呼びます。<code>map</code> は、要素を1つずつブロックに渡し、ブロックの結果を集めた配列を返すメソッドです。<code>|article|</code>{' '}
-            はブロックが受け取る引数で、ここには要素の Article のインスタンスが1つずつ入ります（<ChapterLink n={4} section="block-basics" />
-            ）。呼び出しの <code>&amp;</code> は、後ろに書いたものをブロックとして渡す記号です。シンボルからブロックを作る手順は、
+            <code>{'{'} ... {'}'}</code> や <code>do ... end</code> で書いてメソッドに渡す処理を<Term en="block">ブロック</Term>と呼びます。<code>map</code> は、要素を1つずつブロックに渡し、ブロックの結果を集めた配列を返すメソッドです。
+            <code>Article.recent.map {'{'} |article| article.title {'}'}</code> では、<code>|article|</code> がブロックの受け取る引数で、ここに Article のインスタンスが1つずつ入ります（<ChapterLink n={4} section="block-basics" />
+            ）。戻り値は記事のタイトルを並べた配列です。
+          </p>
+          <p>
+            <code>map(&amp;:title)</code> は、この例では <code>map {'{'} |article| article.title {'}'}</code> と同じ結果になる短い書き方です。呼び出しの <code>&amp;</code> は、後ろに書いたものをブロックとして渡す記号で、シンボルの <code>:title</code> からは、受け取った要素の title を呼ぶブロックが作られます。シンボルからブロックを作る手順は、
             <ChapterLink n={4} section="block-to-proc" />
             で説明します。
           </p>
           <p>
-            <code>-&gt; {'{'} ... {'}'}</code> は、<code>lambda {'{'} ... {'}'}</code> と同じく lambda（処理を保存しておき、後で <code>call</code> で実行できるオブジェクト）を作る書き方です（
-            <ChapterLink n={4} section="proc-lambda" />
-            ）。<code>scope</code> は、検索の条件に名前を付けて、<code>Article.recent</code> のようにクラスメソッドとして呼べるようにするメソッドです。<code>scope</code> に lambda を渡すのは、<code>Article.recent</code> を呼ぶたびに <code>order(...)</code> を実行させるためです。lambda にしないで{' '}
+            <code>scope</code> は、検索の条件に名前を付けて、<code>Article.recent</code> のようにクラスメソッドとして呼べるようにするメソッドです。2つ目の引数には、条件を組み立てる処理（ここでは <code>order(published_at: :desc)</code>）を、その場では実行せずに渡します。
+          </p>
+          <p>
+            処理を保存しておき、後で <code>call</code> で実行できるオブジェクトを lambda と呼びます（<ChapterLink n={4} section="proc-lambda" />
+            ）。<code>-&gt; {'{'} ... {'}'}</code> は、<code>lambda {'{'} ... {'}'}</code> と同じく lambda を作る書き方です。<code>scope</code> に lambda を渡すのは、<code>Article.recent</code> を呼ぶたびに <code>order(...)</code> を実行させるためです。lambda にしないで{' '}
             <code>order(...)</code> を直接書くと、クラスを読み込んだときに1回だけ実行されてしまいます。Rails 8.1.4.1 の <code>scope</code> は、呼び出せない値（<code>call</code>{' '}
             を持たない値）を渡されると例外を投げます
             <Ref n={13} />。
@@ -1148,7 +1163,7 @@ a.title               # => "Rails入門"
       title: 'オブジェクトが持っているもの',
       body: (
         <>
-          <p>同じ構造の Article クラスで、インスタンスが持つ変数と、クラスが持つメソッドの定義を実際に取り出します。この例は Rails を使わず、Ruby だけで実行できます。</p>
+          <p>Note と同じ構造の Article クラスを定義し、インスタンスが持つ変数と、クラスが持つメソッドの定義を実際に取り出します。この Article は Rails のモデルではなく、Ruby だけで実行できるクラスです。</p>
           <Code
             lang="ruby"
             code={`
@@ -1186,7 +1201,7 @@ a.method(:title).owner           # => Article
               オブジェクト <code>a</code> と <code>b</code> は、それぞれ自分の<Term en="instance variable">インスタンス変数</Term>（<code>@title</code>）を持っています。値はオブジェクトごとに異なります。
             </li>
             <li>
-              各オブジェクトは、自分が作られたクラス（<code>a.class</code>）への参照を持っています。
+              各オブジェクトは、自分がどのクラスから作られたかを指す情報（クラスへの参照）を持っています。<code>a.class</code> はこの参照の先のクラスを返します。
             </li>
             <li>
               メソッド <code>title</code> はオブジェクトではなく <code>Article</code> クラスが持っています。<code>a.method(:title).owner</code> が <code>Article</code> を返すのはこのためです。
@@ -1221,7 +1236,7 @@ a.method(:title).owner           # => Article
       body: (
         <>
           <p>
-            Ruby ではクラスもオブジェクトです。<code>Article</code> という定数には、クラスを表すオブジェクトが入っています。そのオブジェクトのクラスは <code>Class</code> です。
+            前の節で定義した Article（Ruby だけのクラス）も同じで、<code>Article</code> という定数には、クラスを表すオブジェクトが入っています。そのオブジェクトのクラスは <code>Class</code> です。
           </p>
           <Code
             lang="ruby"
@@ -1274,16 +1289,14 @@ Book.superclass          # => Article
 `}
           />
           <p>
-            <code>def summary = ...</code> は1行で書くメソッド定義（Ruby 3.0 以降の構文）で、<code>def summary; ...; end</code> と同じ意味です。<code>Class.new</code>{' '}
-            に渡したブロックの中で <code>def</code> を書くと、作られたクラスのインスタンスメソッドになります。ブロックの中で何が <code>self</code> になるかは<ChapterLink n={4} />で扱います。
+            <code>Class.new</code> に渡したブロックの中で <code>def</code> を書くと、作られたクラスのインスタンスメソッドになります（<code>def summary = ...</code> は「Rails でよく見る Ruby の書き方」の節で見た、1行で書くメソッド定義です）。ブロックの中で何が <code>self</code> になるかは<ChapterLink n={4} />で扱います。
           </p>
           <p>
-            クラスがオブジェクトなので、クラスに対してもメソッドを呼べます。<code>Article.new</code> の <code>new</code> や、モデルで書く <code>has_many</code>{' '}
-            は、クラスというオブジェクトに対するメソッド呼び出しです。クラスに対するメソッドがどこに定義されているかは<ChapterLink n={3} />で説明します。
+            モデルで書く <code>has_many</code> も、<code>Article.new</code> の <code>new</code> と同じく、クラスというオブジェクトに対するメソッド呼び出しです。has_many のように、Class にも Module にも無いクラスメソッドがどこに定義されているかは<ChapterLink n={3} />で説明します。
           </p>
           <p>
             クラスはオブジェクトなので、変数に入れたり、メソッドの引数に渡したりもできます。コントローラーの{' '}
-            <code>rescue_from ActiveRecord::RecordNotFound, with: :not_found</code> は、例外のクラス ActiveRecord::RecordNotFound を1つ目の引数として rescue_from に渡しています（
+            <code>rescue_from ActiveRecord::RecordNotFound, with: :not_found</code> は、指定した例外が発生したときに not_found メソッドを実行するよう登録する呼び出しです。1つ目の引数として、レコードが見つからないときの例外のクラス ActiveRecord::RecordNotFound を rescue_from に渡しています（
             <ChapterLink n={10} section="exceptions" />
             ）。
           </p>
@@ -1296,8 +1309,7 @@ Book.superclass          # => Article
       body: (
         <>
           <p>
-            <code>self</code> は「いま処理の対象になっているオブジェクト」を指します。レシーバ（<code>obj.foo</code> の <code>obj</code>）を省略してメソッドを呼ぶと、<code>self</code>{' '}
-            に対して呼んだことになります。また、インスタンス変数 <code>@x</code> は常に <code>self</code> のインスタンス変数を指します。<code>self</code> が何になるかは、コードの位置で決まります
+            self はメソッドの中だけでなく、ファイルの一番外側やクラスの本体でも使えます。<code>self</code> が何を指すかは、コードを書いた位置で決まります
             <Ref n={4} />。
           </p>
           <div className="table-wrap">
@@ -1358,8 +1370,8 @@ a.whoami.equal?(a) # => true
             はレシーバの <code>a</code> だと分かります。
           </p>
           <p>
-            クラス定義の本体でも Ruby のコードは実行され、そのときの <code>self</code> はクラスです。モデルのクラス本体に <code>has_many :comments</code> と書くと、レシーバを省略しているので{' '}
-            <code>self.has_many(:comments)</code>、つまり <code>Article.has_many(:comments)</code> が実行されます。Rails の DSL（クラス本体に宣言のように書く記法）は、この性質を使っています。
+            クラスの本体に書いた <code>p self</code> が Article を表示したとおり、クラスの本体の <code>self</code> はそのクラスです。モデルの本体に書いた <code>has_many :comments</code> が{' '}
+            <code>self.has_many(:comments)</code>、つまり <code>Article.has_many(:comments)</code> として実行されるのはこのためです。Rails の DSL（クラス本体に宣言のように書く記法）は、この性質を使っています。
           </p>
           <p>
             Rails のコードでは、書く場所ごとに self は次のようになります。右の列のメソッドは、どれもレシーバを省略して書くので、その場所の self に対する呼び出しです。
@@ -1418,7 +1430,7 @@ a.whoami.equal?(a) # => true
           </p>
           <h3>private メソッドとレシーバ</h3>
           <p>
-            private メソッドは、レシーバを省略した形（または <code>self.</code> を付けた形）でしか呼べません。外から <code>obj.private_method</code> の形で呼ぶとエラーになります。
+            クラスの中だけで使う補助のメソッドは、ほかのコードから呼ばれないように private メソッドにします。private メソッドは、レシーバを省略した形（または <code>self.</code> を付けた形）でしか呼べません。外から <code>obj.private_method</code> の形で呼ぶとエラーになります。
           </p>
           <p>
             次の例では、タイトルを受け取る <code>Article</code> を定義し、<code>Article.new</code> で作ったインスタンスを <code>a</code> に代入します。
@@ -1499,9 +1511,9 @@ r.method(:frozen?).owner  # => Kernel
             <LookupFigure />
           </Figure>
           <p>
-            <code>Object</code> にも <code>to_s</code> はありますが、その手前の <code>Document</code> で見つかるので <code>Object</code> の <code>to_s</code>{' '}
-            は使われません。子クラスで同名のメソッドを定義すると親の定義が使われなくなるのは、この「最初に見つかったものを使う」規則によるものです。これを<Term en="override">オーバーライド</Term>
-            と呼びます。オーバーライドしたメソッドの中から親の定義を呼ぶには <code>super</code> を使います（<ChapterLink n={3} />）。
+            <code>Kernel</code> にも <code>to_s</code> があります（ふつうのオブジェクトで呼べる to_s は、Object ではなく Kernel に定義されています）。しかし、その手前の <code>Document</code> で見つかるので、<code>Kernel</code> の <code>to_s</code>{' '}
+            は使われません。このように、親クラスやその先にあるメソッドと同じ名前のメソッドを子クラスで定義すると、「最初に見つかったものを使う」規則によって親の定義が使われなくなります。これを<Term en="override">オーバーライド</Term>
+            と呼び、親クラスから受け継いだ動作を子クラスで変えたいときに使います。オーバーライドしたメソッドの中から親の定義を呼ぶには <code>super</code> を使います（<ChapterLink n={3} />）。
           </p>
           <p>
             メソッド探索は、メソッドを呼ぶたびに行われます。そのため、クラスにメソッドを後から追加すると、すでに作られているオブジェクトでも、次の呼び出しから新しいメソッドが使われます。Rails
@@ -1513,6 +1525,9 @@ r.method(:frozen?).owner  # => Kernel
             のようなメソッドを、各コントローラーの <code>before_action :require_login</code> で指定できるのはこのためです。同じ名前のメソッドを ArticlesController
             にも書くと、そちらが先に見つかり、ApplicationController の定義は実行されません。意図せず同じ名前を付けていないかを確かめるときは、
             <code>ArticlesController.instance_method(:require_login).owner</code> で、探索で見つかるクラスを調べられます。
+          </p>
+          <p>
+            次の操作できる図は、<ChapterLink n={3} />で扱うモジュールの組み込み方によって、探索の順序がどう変わるかを示します。図の Base は Article の親クラス、Labels はモジュール（メソッドをまとめて定義し、クラスに組み込んで使うもの）で、Article・Base・Labels の3つが同じ名前の label メソッドを定義しています。include で組み込んだモジュールはクラスのすぐ後に、prepend で組み込んだモジュールはクラスより前に探されます。extend はモジュールのメソッドをクラスメソッドとして加える方法で、Article.label の探索は、クラスメソッドが置かれる特異クラスから始まります。
           </p>
         </>
       ),
@@ -1562,8 +1577,8 @@ r.method(:puts).owner                              # => Kernel
             で見つかります。private メソッドなので、<code>r.puts "x"</code> のようにレシーバを付けて呼ぶと、「private method 'puts' called for an instance of Report」の NoMethodError になります。
           </p>
           <p>
-            <code>BasicObject</code> を直接継承すると、Kernel のメソッドを持たない、ほぼ空のクラスを作れます。ほかのオブジェクトへの呼び出しを中継するプロキシ（代理）オブジェクトを作るときに、Kernel
-            のメソッドと名前が衝突しないようにする目的で使われます。
+            <code>BasicObject</code> を直接継承すると、Kernel のメソッドを持たない、ほぼ空のクラスを作れます。このようなクラスは、ほかのオブジェクトへの呼び出しを中継するプロキシ（代理）オブジェクトを作るときに使われます。プロキシは自分に定義されていないメソッドの呼び出しを、次の節で扱う method_missing で受け取って中継先に渡します。Object を継承すると、to_s のような Kernel
+            のメソッドがプロキシ自身で見つかってしまい、中継先に渡りません。BasicObject を継承するのは、こうした名前の衝突を避けるためです。
           </p>
         </>
       ),
@@ -1581,7 +1596,7 @@ r.method(:puts).owner                              # => Kernel
             <code>NameError</code>（undefined local variable or method）になります。
           </p>
           <p>
-            クラスで <code>method_missing</code> を定義すると、存在しないメソッドの呼び出しを受け取って処理できます。次の例は、ハッシュのキーをメソッドのように呼べるようにしたものです。
+            クラスで <code>method_missing</code> を定義すると、存在しないメソッドの呼び出しを受け取って処理できます。次の例は、設定値を入れたハッシュのキーを、メソッドの名前として使えるようにしたものです。キー "host" の値を <code>s.host</code> で取り出せます。
             <code>"host" =&gt; "db.example.com"</code> は、文字列の "host" をキーにした Hash の書き方です。
           </p>
           <Code
@@ -1638,7 +1653,7 @@ s.port
           </p>
           <h3>Rails での例：動的な find_by_〜</h3>
           <p>
-            ActiveRecord の <code>Article.find_by_title("…")</code> のような、カラム名を含むメソッドは <code>method_missing</code> で実現されています。次に引用するのは{' '}
+            ActiveRecord の <code>Article.find_by_title("…")</code> は、title 列の値が "…" の記事を1件探して返すメソッドです。このように列の名前を含むメソッドは、列ごとに def で書かれているのではなく、<code>method_missing</code> で実現されています。次に引用するのは{' '}
             <code>ActiveRecord::DynamicMatchers</code> の該当部分です<Ref n={7} />。<code>def find_by_title</code> はアプリケーションにも Rails のソースにも書かれていません。それでも呼べる理由と、2回目の呼び出しから何が変わるかを、この引用で確かめます。
           </p>
           <Code
@@ -1679,7 +1694,7 @@ s.port
               <code>find_by(title: 引数)</code> に当たる呼び出しです。
             </li>
             <li>
-              <code>send(name, ...)</code>：定義したばかりのメソッドを、最初の呼び出しの引数で呼びます。
+              <code>send(name, ...)</code>：send は引数で受け取った名前のメソッドを呼ぶメソッドです（<ChapterLink n={5} section="send" />）。ここでは定義したばかりの find_by_title を、最初の呼び出しの引数で呼びます。
             </li>
             <li>
               <code>else</code> の <code>super</code>：名前の形が違うか、列が無いときは、祖先の method_missing に渡します。最後は NoMethodError になります。<code>Article.find_by_titel("x")</code>{' '}
@@ -1693,8 +1708,7 @@ s.port
             <DynamicFinderFlowFigure />
           </Figure>
           <p>
-            名前が <code>find_by_〜</code> の形で、<code>〜</code> の部分が実在するカラムであれば、<code>match.define</code> でそのクラスに通常のクラスメソッドを定義してから、<code>send</code>
-            （引数で受け取った名前のメソッドを呼ぶメソッド。<ChapterLink n={5} section="send" />）で呼び直します。一度定義されると、2回目以降の呼び出しはメソッド探索で見つかるため、<code>method_missing</code> を通りません。実際に確かめると次のようになります。
+            <code>match.define</code> で find_by_title が通常のクラスメソッドとして一度定義されると、2回目以降の呼び出しはメソッド探索で見つかるため、<code>method_missing</code> を通りません。実際に確かめると次のようになります。
           </p>
           <Code
             lang="ruby"
@@ -1707,7 +1721,7 @@ Article.singleton_class.method_defined?(:find_by_title) # => true
 `}
           />
           <p>
-            <code>singleton_class</code> は、クラスメソッドが定義される場所（特異クラス）を返します。<ChapterLink n={3} />で説明します。
+            <code>singleton_class</code> は、クラスメソッドが定義される場所（特異クラス。<ChapterLink n={3} />で説明します）を返します。1行目と4行目は、そこに find_by_title が定義されているかを method_defined? で調べています。
           </p>
           <p>
             1行目は呼ぶ前で、find_by_title はまだ定義されていません。それでも2行目の respond_to? が true を返すのは、同じファイルの respond_to_missing? が、名前の形と列の有無を method_missing
@@ -1767,7 +1781,7 @@ end
 `}
           />
           <p>
-            ActiveSupport のコア拡張は、この方法で Ruby の組み込みクラスにメソッドを追加しています。たとえば Rails でよく使う <code>blank?</code> は、Ruby 本体にはないメソッドで、ActiveSupport が{' '}
+            Rails を構成する gem の1つである ActiveSupport は、この方法で Ruby の組み込みクラスにメソッドを追加しています。こうして追加されたメソッドを、ActiveSupport のコア拡張と呼びます（<ChapterLink n={1} section="gems" />）。たとえば Rails でよく使う <code>blank?</code> は、Ruby 本体にはないメソッドで、ActiveSupport が{' '}
             <code>Object</code>、<code>NilClass</code>、<code>String</code> などを再オープンして定義しています<Ref n={8} />。
           </p>
           <Code
@@ -1817,8 +1831,8 @@ class String
           </p>
           <Callout kind="warn">
             <p>
-              再オープンは、既存のメソッドを意図せず上書きする危険があります。gem 同士が同じクラスに同じ名前のメソッドを追加すると、後から読み込まれた方が使われます。影響範囲を限定したい場合は
-              <ChapterLink n={3} />で扱う Refinements を、元のメソッドを残したまま処理を加えたい場合は <code>prepend</code> によるメソッドの包み込みを検討します（prepend の影響はプログラム全体に及びます）。
+              再オープンは、既存のメソッドを意図せず上書きする危険があります。gem 同士が同じクラスに同じ名前のメソッドを追加すると、後から読み込まれた方が使われます。変更が有効になる範囲を限定したい場合は、
+              <ChapterLink n={3} />で扱う Refinements（クラスに加える変更を、using で指定したファイルなどの範囲だけで有効にする仕組み）を検討します。元のメソッドを残したまま、その前後に処理を加えたい場合は、<code>prepend</code>（クラスより先に探されるようにモジュールを組み込む方法）を検討します。prepend の影響はプログラム全体に及びます。
             </p>
           </Callout>
         </>
@@ -1858,7 +1872,7 @@ a.last(6)
           <p>図4-6 から、次のことが読み取れます。</p>
           <ul>
             <li>
-              Article の直後に <code>Article::GeneratedAssociationMethods</code> があります。第2章で見たとおり、<code>comments</code> メソッドはこのモジュールに定義されています。モデルで{' '}
+              Article の直後に <code>Article::GeneratedAssociationMethods</code> があります。<ChapterLink n={1} section="find-source" />で見たとおり、has_many :comments が作る <code>comments</code> メソッドはこのモジュールに定義されています。モデルで{' '}
               <code>def comments</code> を書くとこのメソッドより先に見つかるので上書きでき、中で <code>super</code> を呼べば元の <code>comments</code> を実行できます。
             </li>
             <li>

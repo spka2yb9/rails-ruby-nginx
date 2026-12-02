@@ -352,6 +352,44 @@ function SchemaLoadOrderFigure() {
   )
 }
 
+/* ---------- 図（番号なし） Active Record パターンと Data Mapper パターン ---------- */
+function PatternFigure() {
+  // 左の列 20〜280（Active Record）、右の列 330〜590（Data Mapper）
+  return (
+    <Svg
+      id="ch11-record-pattern"
+      w={610}
+      h={230}
+      label="2つの設計を比べた図。左の Active Record パターンでは、Article のオブジェクトが title や published のデータと、save・update・destroy の操作の両方を持ち、自分で SQL を送って articles テーブルを読み書きする。右の Data Mapper パターンでは、Article のオブジェクトはデータだけを持つ。保存するときは、保存を受け持つ別のオブジェクトに記事を渡し、そのオブジェクトが SQL を送る"
+    >
+      <T x={20} y={22} bold fs={12.5}>
+        Active Record パターン（Rails）
+      </T>
+      <Box x={20} y={40} w={260} h={76} lines={['Article のオブジェクト', 'データ：title・published', '操作：save・update・destroy']} bold fs={12.5} fill="box5" subTone="muted" />
+      <Arrow x1={150} y1={116} x2={150} y2={178} />
+      <T x={160} y={152} fs={11.5} tone="muted">
+        SQL
+      </T>
+      <Box x={20} y={180} w={260} h={36} lines="articles テーブル" fs={12} fill="box4" />
+
+      <T x={330} y={22} bold fs={12.5}>
+        Data Mapper パターン
+      </T>
+      <Box x={330} y={40} w={260} h={48} lines={['Article のオブジェクト', 'データ：title・published']} bold fs={12.5} subTone="muted" />
+      <Arrow x1={460} y1={88} x2={460} y2={110} />
+      <T x={470} y={104} fs={11.5} tone="muted">
+        記事を渡す
+      </T>
+      <Box x={330} y={112} w={260} h={48} lines={['保存を受け持つオブジェクト', '操作：save・destroy']} bold fs={12.5} fill="box5" subTone="muted" />
+      <Arrow x1={460} y1={160} x2={460} y2={178} />
+      <T x={470} y={174} fs={11.5} tone="muted">
+        SQL
+      </T>
+      <Box x={330} y={180} w={260} h={36} lines="articles テーブル" fs={12} fill="box4" />
+    </Svg>
+  )
+}
+
 /* ---------- 図（番号なし） 3件の更新の途中で失敗したとき ---------- */
 function UpdateLoopFailureFigure() {
   // 左の列 20〜340（update の戻り値を見ない）、右の列 420〜730（transaction の中で update!）
@@ -420,7 +458,8 @@ const ch11: Chapter = {
         <>
           <p>
             ここからは、記事を投稿する Rails アプリケーションを使います。前の章の実行欄で扱った利用者や口座の表から、記事・著者・コメントの表に題材が変わります。
-            まず、このアプリが使う MySQL のデータベース <code>demo_development</code> にどんなテーブルがあるかを、mysql コマンドで調べました。
+            Rails で article.title と書いて読める値は、データベースのテーブルの列から来ています。そこで最初に、Rails を通さずにテーブルそのものを調べます。
+            このアプリが使う MySQL のデータベース <code>demo_development</code> にどんなテーブルがあるかを、mysql コマンドで表示しました。
           </p>
           <Code
             lang="text"
@@ -491,17 +530,26 @@ mysql> DESCRIBE articles;
 13 rows in set (0.00 sec)
 `}
           />
+          <p>DESCRIBE の結果では、1行が articles テーブルの1つの列を表します。Field が列の名前、Type が型です。この表に出てくる型は次のとおりです。</p>
+          <ul>
+            <li>bigint と int：整数</li>
+            <li>varchar(255)：255文字までの文字列</li>
+            <li>text：長い文字列</li>
+            <li>datetime(6)：日時（秒の小数点以下6桁まで）</li>
+            <li>decimal(10,2)：全体で10桁、そのうち小数点以下が2桁の数</li>
+            <li>
+              tinyint(1)：小さな整数。Rails はこの型の列を真偽値（true と false）の列として扱い、published の 1 を true、0 を false として読みます（「列の型と型変換」の節）
+              <Ref n={7} />
+              <Ref n={14} />
+              <Ref n={15} />
+            </li>
+          </ul>
           <p>
-            Field が列の名前、Type が型です。bigint と int は整数、varchar(255) は255文字までの文字列、text は長い文字列、datetime(6) は日時（秒の小数点以下6桁まで）、decimal(10,2)
-            は全体で10桁・小数点以下2桁の数を入れる型です
-            <Ref n={7} />
-            <Ref n={14} />
-            <Ref n={15} />。tinyint(1) は小さな整数の型で、Rails はこの型の列を真偽値（true と false）の列として扱います。published の 1 は true、0 は false を表します（「列の型と型変換」の節）。Null
-            が NO の列には、値が無いことを表す NULL を入れられません。Default は値を指定せずに行を追加したときに入る値です。
+            Null が NO の列には、値が無いことを表す NULL を入れられません。Default は、行を追加するときにその列の値を指定しなかった場合に入る値で、既定値とも呼びます。
           </p>
           <p>
-            created_at と updated_at は、Null が NO で Default も無い列です。この2つを省いて INSERT すると、エラーになりました（INSERT の書き方は <ChapterLink n={35} section="insert" />
-            ）。既定値の無い列の値を省くと、デモの MySQL の設定ではエラーになります
+            created_at は行を作った日時、updated_at は行を最後に更新した日時を入れる列です。どちらも Null が NO で、Default もありません。この2つを省いて INSERT すると、デモの MySQL の設定ではエラーになりました（INSERT の書き方は <ChapterLink n={35} section="insert" />
+            ）
             <Ref n={17} />。
           </p>
           <Code
@@ -523,8 +571,8 @@ ERROR 1364 (HY000): Field 'created_at' doesn't have a default value
           </p>
           <p>
             author_id はその記事を書いた著者の id を入れる列で、authors テーブルの行を指します（<ChapterLink n={13} />
-            ）。author_id と status の Key にある MUL は、その列から始まる索引（値から行を早く探すための仕組み。<ChapterLink n={37} section="what-is-index" />
-            ）があることを表します
+            ）。author_id と status の Key にある MUL は、その列を先頭の列とする索引があることを表します。索引は列の値から行を早く探すために作る別のデータで、インデックスとも呼びます（<ChapterLink n={37} section="what-is-index" />
+            ）
             <Ref n={19} />。
           </p>
           <Figure n="21-1" title="articles テーブルの行と列" caption="上の SELECT と DESCRIBE の結果をもとにした模式図。列は一部だけを描いている。">
@@ -540,7 +588,8 @@ ERROR 1364 (HY000): Field 'created_at' doesn't have a default value
         <>
           <p>
             テーブルは CREATE TABLE という SQL の文で作ります。Rails では SQL を直接書く代わりに、<Term en="migration">マイグレーション</Term>という Ruby のファイルにテーブルの作り方を書き、
-            <code>bin/rails db:migrate</code> で実行します。マイグレーションのファイルは db/migrate ディレクトリに置いて、アプリケーションのコードと一緒に管理するので、ほかの開発者の環境や本番環境のデータベースにも、同じ変更を同じ順に適用できます
+            <code>bin/rails db:migrate</code> で実行します。
+            SQL を手で実行してテーブルを変えると、ほかの開発者の環境や本番環境のデータベースに同じ変更をしたかどうかを、あとから確かめられません。マイグレーションのファイルは db/migrate ディレクトリに置き、アプリケーションのコードと一緒に管理します。そのため、どの環境のデータベースにも、同じ変更を同じ順に適用できます
             <Ref n={18} />。
           </p>
           <p>
@@ -616,7 +665,7 @@ INSERT INTO \`schema_migrations\` (\`version\`) VALUES ('20261116070447')
             <Ref n={7} />。
           </p>
           <p>
-            続く INSERT は実行したマイグレーションのバージョンを schema_migrations テーブルに記録しています。db:migrate をもう一度実行すると、記録済みのマイグレーションは実行されず、何も表示されませんでした。
+            続く INSERT は実行したマイグレーションのバージョンを schema_migrations テーブルに記録しています。Rails はこの記録を見て、どのマイグレーションを実行済みかを判断します。db:migrate をもう一度実行すると、記録済みのマイグレーションは実行されず、何も表示されませんでした。
             <code>db:migrate:status</code> はマイグレーションごとに実行済み（up）かどうかを表示します。
           </p>
           <Code
@@ -643,7 +692,7 @@ mysql> SELECT * FROM schema_migrations;
           <p>
             新しいマイグレーションのファイルを足して db:migrate を実行すると、まだ記録されていないファイルだけが実行されます。マイグレーションを実行した後、Rails はその時点のテーブルの構造を
             db/schema.rb に書き出します
-            <Ref n={18} />。
+            <Ref n={18} />。マイグレーションのファイルは変更の手順を1つずつ記録したものなので、今のテーブルの形を知るには全部を順に読む必要があります。db/schema.rb を開けば、すべてを適用した結果を1つのファイルで確かめられます。
           </p>
           <Code
             lang="ruby"
@@ -661,8 +710,9 @@ end
 `}
           />
           <p>
-            デモの articles テーブルは、このマイグレーションの後に列を追加するマイグレーションを実行して、前の節で見た13列になっています。<code>add_reference</code> は著者の id を入れる
-            author_id の列と、その列の索引を、<code>add_column</code> は列を、<code>add_index</code> は索引を追加します。<code>null: false</code> は NULL を入れられない列にする指定、
+            デモの articles テーブルは、このマイグレーションの後に、次の列を追加するマイグレーションを実行して、前の節で見た13列になっています。
+            <code>add_column</code> は列を、<code>add_index</code> は索引を追加します。<code>add_reference</code> は著者の id を入れる author_id の列とその列の索引を追加します。
+            <code>foreign_key: true</code> は、authors テーブルに無い id を author_id に入れられないようにする外部キーの制約も作る指定です。<code>null: false</code> は NULL を入れられない列にする指定、
             <code>default: 0</code> は Default の値です。
           </p>
           <Code
@@ -706,9 +756,17 @@ end
             Rails が決めます
             <Ref n={13} />。
           </p>
-          <p>Ruby のオブジェクトとリレーショナルデータベースの行を対応させる仕組みを ORM（Object–Relational Mapping）と呼びます。たとえば <code>Article.find(1)</code> では Active Record が検索の SQL を生成し、取得した行から <code>Article</code> のオブジェクトを作ります。関連の読み込みや複数行の集計でどんな SQL が生じるかはログで確かめます。重複や参照できない ID を防ぐ制約は、モデルの検証に加えてデータベースにも設定します。<Ref n={13} /></p>
           <p>
-            デモのアプリケーションで Article のメソッドを呼び、送られた SQL を確かめました。<code>bin/rails runner</code>（アプリケーションを読み込んだ状態で Ruby のスクリプトを実行するコマンド）でスクリプトを実行し、ActiveRecord
+            Ruby のオブジェクトとリレーショナルデータベースの行を対応付ける仕組みを <Term en="Object–Relational Mapping">ORM</Term> と呼び、Active Record は Rails の ORM です。たとえば <code>Article.find(1)</code> と書くと、Active Record が検索の SQL を組み立てて MySQL に送り、取得した行から{' '}
+            <code>Article</code> のオブジェクトを作ります。プログラムを書く人は SQL を書かずに Ruby のメソッドでデータを読み書きできます。
+          </p>
+          <p>
+            その代わり、どんな SQL が何回送られたかはコードからは見えません。関連したテーブルの読み込みや、複数行の集計を書いたときは、ログに出る SQL を確かめます。この章でも、メソッドを呼ぶたびにログの SQL を並べて示します。
+            また、モデルには保存する前に値を確かめる検証を書けますが、Rails のメソッドには検証をせずに保存するものもあります（<ChapterLink n={14} section="skip" />）。そのため、値の重複や、存在しない行を指す ID を防ぐ制約は、モデルの検証に加えてデータベースにも設定します
+            <Ref n={13} />。
+          </p>
+          <p>
+            ここからは作り直した環境ではなく、demo_development のデータベースを使うデモのアプリケーションで、Article のメソッドを呼び、送られた SQL を確かめました。<code>bin/rails runner</code>（アプリケーションを読み込んだ状態で Ruby のスクリプトを実行するコマンド）でスクリプトを実行し、ActiveRecord
             がログに書く SQL を画面に表示しています。
           </p>
           <Code
@@ -742,6 +800,7 @@ b.published              # => false
             インスタンスの <code>title</code> や <code>published</code> は、その行の列の値を返します。article.rb には title というメソッドを書いていませんが、Rails
             がデータベースから列の一覧を読み、列と同じ名前のメソッドを用意します。<code>column_names</code> は Rails が読んだ列の名前です。このように列に対応してインスタンスが持つ値を
             <Term en="attribute">属性</Term>と呼び、<code>title</code> や <code>title=</code> のように属性を読み書きするメソッドを属性メソッドと呼びます。
+            テーブルの1行はレコードとも呼びました（<ChapterLink n={35} section="database" />）。Rails では、1行を表すモデルのインスタンスもレコードと呼びます。
           </p>
           <p>
             MySQL では published の値は 1 と 0 でしたが、Article のインスタンスでは true と false になっています。Rails は列の型に合わせて、データベースの値を Ruby
@@ -751,8 +810,7 @@ b.published              # => false
             <ModelFigure />
           </Figure>
           <p>
-            次の節からはデモの Article を使います。デモの Article には関連（<ChapterLink n={13} />
-            ）などの宣言を足してありますが、列を読み書きするメソッドは書いていません。まず、行を作成・取得・更新・削除する Rails のメソッドと、それぞれが送る SQL を確かめます。
+            次の節では、行を作成・取得・更新・削除する Rails のメソッドと、それぞれが送る SQL を確かめます。
           </p>
         </>
       ),
@@ -762,6 +820,9 @@ b.published              # => false
       title: '基本操作と使い分け',
       body: (
         <>
+          <p>
+            レコードを作成・取得・更新・削除する基本のメソッドについて、戻り値と実行される SQL、失敗したときの動作を確かめます。同じ保存でも、失敗を戻り値の false で知らせるメソッドと、例外で知らせるメソッドがあり、どちらを使うかで失敗したときの処理の書き方が変わります。
+          </p>
           <p>
             この章から<ChapterLink n={15} />までは、<ChapterLink n={1} />で説明したデモのアプリケーションに著者（authors）・記事（articles）・コメント（comments）・タグ（tags、taggings）のテーブルを加え、MySQL 8.4.13
             につないで実測します。記事は1万件、コメントは2970件入れてあります。articles テーブルの列とモデルは次のとおりです。
@@ -789,10 +850,12 @@ end
 `}
           />
           <p>
-            belongs_to と has_many は関連（<ChapterLink n={13} />）、enum は列の整数に名前を付ける宣言（「attribute API と enum」の節）、scope は検索条件に名前を付ける宣言（
-            <ChapterLink n={12} section="chain" />）です。内部の仕組みを見る前に、レコードを作成・取得・更新・削除する基本のメソッドについて、戻り値と実行される SQL、失敗したときの動作を確かめます。create!・update!・destroy
-            などが送る SQL は、同じ操作の SQL の文と並べて <ChapterLink n={35} section="insert-rails" /> などで確かめました。この節では、モデルに{' '}
-            <code>validates :title, presence: true</code>（タイトルが空なら保存しないための検証。<ChapterLink n={14} section="validations" />）を加えて実行しました。コメントに書いた SQL
+            belongs_to と has_many は関連の宣言です。関連は、記事とその著者、記事とそのコメントのように、別のテーブルの行とのつながりをメソッドで読めるようにします（<ChapterLink n={13} />）。enum は列の整数に名前を付ける宣言（「attribute API と enum」の節）、scope は検索条件に名前を付ける宣言（
+            <ChapterLink n={12} section="chain" />）です。このモデルにも、列を読み書きするメソッドは書いていません。
+          </p>
+          <p>
+            create!・update!・destroy などが送る SQL は、同じ操作の SQL の文と並べて <ChapterLink n={35} section="insert-rails" /> などで確かめました。この節では、モデルに{' '}
+            <code>validates :title, presence: true</code>（タイトルが空なら保存しないための検証。<ChapterLink n={14} section="validations" />）を加えて実行しました。コードのコメントに書いた SQL
             は、デモのアプリケーションが実行したものです。
           </p>
           <h3>作成：new・save・create</h3>
@@ -813,7 +876,7 @@ a.persisted?   # => true
           />
           <p>
             <code>new</code> はオブジェクトを作るだけで、SQL を実行しません。データベースに行が入るのは <code>save</code> を呼んだときです。<code>save</code> は INSERT
-            を<Term en="transaction">トランザクション</Term>（複数の SQL をまとめて確定するか、まとめて取り消す仕組み。<ChapterLink n={38} section="transaction" />）の中で実行し、成功すると true を返します。BEGIN で始めて COMMIT で確定しています。保存すると、データベースが採番した id がオブジェクトに入ります。
+            を<Term en="transaction">トランザクション</Term>（複数の SQL をまとめて確定するか、まとめて取り消す仕組み。<ChapterLink n={38} section="transaction" />）の中で実行し、成功すると true を返します。BEGIN で始めて COMMIT で確定しています。保存すると、MySQL が auto_increment で決めた id（ここでは 10006）がオブジェクトに入ります。
           </p>
           <p>保存に失敗したときの動作は、メソッドによって違います。タイトルを空にして試しました。</p>
           <Code
@@ -831,8 +894,11 @@ Article.create!(title: "")      # ActiveRecord::RecordInvalid: Validation failed
           />
           <p>
             <code>save</code> は、検証に失敗すると SQL を実行せずに false を返し、失敗の理由を <code>errors</code> に入れます。名前が <code>!</code> で終わる <code>save!</code> は、false
-            を返す代わりに ActiveRecord::RecordInvalid という例外を投げます（例外は処理を途中で止めて失敗を呼び出し元に知らせる Ruby の仕組みです。rescue で受け止めなければ、それより後の処理は実行されません）。<code>create</code> は <code>new</code> と <code>save</code> を続けて行うメソッドで、保存できたかどうかに関係なく、作ったオブジェクトを返します
-            <Ref n={13} />。そのため <code>if Article.create(...)</code> と書いても、失敗を判定できません。結果を確かめるには <code>persisted?</code> を使うか、<code>create!</code> を使います。
+            を返す代わりに ActiveRecord::RecordInvalid という例外を投げます。例外は、処理を途中で止めて失敗を呼び出し元に知らせる Ruby の仕組みです。rescue で受け止めなければ、それより後の処理は実行されません。
+          </p>
+          <p>
+            <code>create</code> は <code>new</code> と <code>save</code> を続けて行うメソッドで、保存できたかどうかに関係なく、作ったオブジェクトを返します
+            <Ref n={13} />。オブジェクトは Ruby の条件分岐では真として扱われるので、<code>if Article.create(...)</code> と書いても失敗を判定できません。結果を確かめるには <code>persisted?</code> を使うか、<code>create!</code> を使います。
           </p>
           <h3>取得：find・find_by・where</h3>
           <Code
@@ -854,7 +920,10 @@ r.to_a.size                             # => 1
           />
           <p>
             <code>find</code> は主キー（id）で1件を取り出し、見つからなければ ActiveRecord::RecordNotFound を投げます。コントローラーの中でこの例外が起きると、Rails は 404（ページが見つからないことを表す HTTP のステータスコード）
-            の応答を返します（<ChapterLink n={10} section="exceptions" />）。<code>find_by</code> は条件に合う最初の1件を返し、見つからなければ nil を返します。<code>where</code>{' '}
+            の応答を返します（<ChapterLink n={10} section="exceptions" />）。
+          </p>
+          <p>
+            <code>find_by</code> は条件に合う最初の1件を返し、見つからなければ nil を返します。<code>where</code>{' '}
             は条件に合うすべての行を表す Relation（検索条件を保存したオブジェクト）を返し、<code>each</code> や <code>to_a</code> で中身を使うときに初めて SQL を実行します（
             <ChapterLink n={12} />）。
           </p>
@@ -877,8 +946,10 @@ a.update!(title: "")   # ActiveRecord::RecordInvalid: Validation failed: Title c
           />
           <p>
             <code>update</code> は、渡した値を代入してから <code>save</code> します。UPDATE に入るのは、変更した列と <code>updated_at</code> だけです（<ChapterLink n={11} section="dirty">この章の「変更の追跡」</ChapterLink>）。
-            <code>lock_version</code> は<ChapterLink n={15} section="optimistic" />の楽観的ロック（同じ行を2つの処理が同時に書き換えたとき、後から保存したほうを失敗させる仕組み）に使う列で、デモの articles テーブルにあるため一緒に更新されています。検証に失敗すると false
-            を返しますが、オブジェクトには代入した値が残ります。データベースの値に戻すには <code>reload</code> を使います。
+            <code>lock_version</code> は<ChapterLink n={15} section="optimistic" />の楽観的ロック（同じ行を2つの処理が同時に書き換えたとき、後から保存したほうを失敗させる仕組み）に使う列です。デモの articles テーブルにこの列があるため、SET で 1 に増やされ、WHERE には lock_version = 0 の条件が付いています。
+          </p>
+          <p>
+            検証に失敗すると <code>update</code> は false を返しますが、オブジェクトには代入した値が残ります。データベースの値に戻すには <code>reload</code> を使います。
           </p>
           <h3>削除：destroy</h3>
           <p>続けて、同じ <code>a</code> を削除しました。</p>
@@ -1017,14 +1088,34 @@ a.update(title: "x")    # FrozenError: can't modify frozen attributes
       body: (
         <>
           <p>
-            Active Record パターンでは、DB の1行を表すオブジェクトが、属性と、その行に関する動作を持ちます。<code>article.title</code> で値を取得し、<code>article.save</code> で変更を保存できるのはそのためです。状態を表すオブジェクトと永続化を担当する別のオブジェクトに分ける Data Mapper 型の設計もあります。Rails では一つの行に紐づく規則をモデルに置くところから始めると、検証やトランザクションとつなげやすくなります。<Ref n={13} />
+            前の節では、Article のインスタンス <code>a</code> に対して <code>save</code>・<code>update</code>・<code>destroy</code> を呼び、行を追加・更新・削除しました。<code>a.title</code> で値を読むのも、同じ <code>a</code> です。1つのオブジェクトが、テーブルの1行のデータ（属性）と、その行を保存・削除する操作（メソッド）の両方を持っています。
+            このような設計を Active Record パターンと呼び、Rails の Active Record はこのパターンを実装したものです
+            <Ref n={13} />。
           </p>
           <p>
-            <code>Person</code> が <code>people</code> になるように、不規則な複数形にも Rails の変換規則があります。既存の DB で主キー名が規約と異なる場合は <code>self.primary_key = "article_no"</code> と指定できます。Rails が使う主キー名と、DB が実際に保証する一意性を揃えます。<Ref n={13} />
+            データベースを扱う設計はほかにもあります。Data Mapper パターンでは、データを持つオブジェクトと、データベースへの保存を受け持つオブジェクトを分けます。記事のオブジェクトは値を持つだけで、保存するときは、保存を受け持つ別のオブジェクトに記事を渡します（次の図）。
+          </p>
+          <Figure title="Active Record パターンと Data Mapper パターン" caption="模式図。Rails のモデルは左の形で、記事のオブジェクト自身が save を持つ。">
+            <PatternFigure />
+          </Figure>
+          <p>
+            Active Record パターンでは、「タイトルが空なら保存しない」のような1件の記事についての規則も、その記事のモデルに書けます。前の節で見たとおり、<code>save</code> を呼ぶと、Rails はその検証を実行してから、トランザクションの中で SQL を送ります。
+          </p>
+          <p>
+            Rails はモデルとテーブルを名前の規約で対応付けます。規約に従っていれば設定を書かなくてよいという考え方は、<ChapterLink n={1} section="rails-way" />で扱いました。テーブル名はクラス名の複数形で、<code>Article</code> は <code>articles</code> になります。<code>Person</code> が <code>people</code> になるように、不規則な複数形にも Rails の変換規則があります。主キーの列名は <code>id</code> です
+            <Ref n={13} />。
+          </p>
+          <p>
+            規約と違う名前の既存のデータベースを使うときは、モデルに設定を書きます。たとえば主キーの列が article_no という名前なら、<code>self.primary_key = "article_no"</code> と指定します。
+            Rails は UPDATE や DELETE の WHERE に主キーの値を書いて、対象の1行を指定します（前の節の SQL）。そのため primary_key には、データベースの主キーのように、同じ値が2つの行に入らないことをデータベースが保証する列を指定します。
           </p>
           <h3>更新処理の失敗を扱う単位</h3>
           <p>
-            たとえば三件の記事をまとめて承認する処理で二件目の <code>update</code> が <code>false</code> になっても、戻り値を見ないままループを続ければ途中の更新が残ります。全件まとめて確定したいなら <code>update!</code> の失敗をトランザクションまで伝えるなど、失敗が処理全体に届く契約にします。<Ref n={13} />（<ChapterLink n={15} section="transaction">トランザクションの開始と終了</ChapterLink>）。
+            たとえば3件の記事をまとめて承認する処理で、2件目の <code>update</code> が検証に失敗して false を返したとします。戻り値を見ないままループを続けると、1件目と3件目は更新され、2件目だけが更新されないまま処理が終わります。
+          </p>
+          <p>
+            3件すべてを更新するか、1件も更新しないかのどちらかにしたい場合は、<code>Article.transaction do … end</code> のブロックの中で <code>update!</code> を使います。<code>update!</code> が例外を投げると、トランザクションが ROLLBACK され、それまでの更新も取り消されます
+            <Ref n={13} />（<ChapterLink n={15} section="transaction">トランザクションの開始と終了</ChapterLink>）。
           </p>
           <p>
             次の図は3件の記事を順に更新して2件目が検証に失敗した場合を、2つの書き方で比べたものです。左は <code>update</code> の戻り値を見ずにループを続けた場合、右はトランザクションの中で{' '}
@@ -1045,14 +1136,24 @@ a.update(title: "x")    # FrozenError: can't modify frozen attributes
       body: (
         <>
           <p>
-            モデルの情報はクラスとインスタンスに分かれて保存されています。クラスはテーブルの列の情報（<code>columns_hash</code>）、属性ごとの型（<code>attribute_types</code>
-            ）、新しいレコードの初期値（<code>_default_attributes</code>）を持ち、祖先（メソッドを探すときに Ruby が順にたどるクラスとモジュールの並び。<ChapterLink n={2} section="method-lookup" />）には <code>title</code> などのメソッドを定義したモジュールがあります。インスタンスは、属性の値の集合（<Term en="attribute set">AttributeSet</Term>）である{' '}
-            <code>@attributes</code> と、保存済みかどうかなどの状態を持ちます。
+            ここでいう属性の型は、MySQL の列の型（tinyint(1) など）とは別のものです。上の結果の ActiveModel::Type::Boolean のように、データベースの値を Ruby の値に変換する規則を持つ Rails のオブジェクトを指します（「列の型と型変換」の節）。
           </p>
+          <p>Rails のソースでの名前を使って、クラスとインスタンスが持つものを整理すると次のようになります（図 21-4）。</p>
+          <ul>
+            <li>
+              クラス：列の名前ごとの列の情報（<code>columns_hash</code>）、属性ごとの型（<code>attribute_types</code>）、<code>new</code> で作るレコードに入れる初期値（<code>_default_attributes</code>）。
+              さらに祖先には、<code>title</code> などの属性メソッドを定義したモジュールがあります。祖先は、メソッドを探すときに Ruby が順にたどるクラスとモジュールの並びです（<ChapterLink n={2} section="method-lookup" />）。
+            </li>
+            <li>
+              インスタンス：属性の値の集合（<Term en="attribute set">AttributeSet</Term>）を入れたインスタンス変数 <code>@attributes</code> と、保存済みかどうか・削除済みかどうかなどの状態。
+            </li>
+          </ul>
           <Figure n="21-4" title="クラス側とインスタンス側が持つもの" caption="模式図。Rails 8.1.4.1 の model_schema.rb・attributes.rb・core.rb を読んでまとめた。">
             <ClassInstanceFigure />
           </Figure>
-          <p>この章では、これらがいつ、どのように作られるかを順に見ていきます。</p>
+          <p>
+            以降の節では、列の情報が読み込まれる時点、行からインスタンスと <code>@attributes</code> が作られる処理、属性メソッドの中身、型変換、変更の追跡を順に見ます。
+          </p>
         </>
       ),
     },
@@ -1063,6 +1164,7 @@ a.update(title: "x")    # FrozenError: can't modify frozen attributes
         <>
           <p>
             Article クラスを定義しただけでは、列の情報は読み込まれません。読み込みは、最初にレコードを作るときなどに <code>load_schema</code> で行われます。
+            次の <code>load_schema!</code> は、<code>load_schema</code> から呼ばれて実際に読み込む部分です。列の情報をどこから取り出し、モデルが使う列をどう決めるかを確かめます。
           </p>
           <Code
             lang="ruby"
@@ -1088,13 +1190,17 @@ a.update(title: "x")    # FrozenError: can't modify frozen attributes
           />
           <p>
             列の情報は、接続プール（データベースとの接続をためておき、使い回す仕組み。<ChapterLink n={15} section="pool" />）ごとのスキーマキャッシュ（<code>schema_cache</code>）から取り出します。キャッシュに無ければ、MySQL では <code>SHOW FULL FIELDS</code>{' '}
-            で問い合わせます。<code>only_columns</code> を指定したときの <code>slice</code> は、指定した列だけを残します。<code>ignored_columns</code> を指定したときの <code>except</code> は、指定した列を除きます。こうしてモデルが使う列の一覧が決まります。<Ref n={1} />
+            で問い合わせます。
           </p>
           <p>
-            初めて記事を読む要求が同時に2件届いても、同じ準備を二重にする必要はありません。<code>load_schema</code> は Ruby の Monitor で同時に読み込める処理を1つに絞り、後から入った処理は読み込み済みの情報を使います（同じファイルの 550〜562 行目）。
+            <code>only_columns</code> と <code>ignored_columns</code> は、モデルが使う列を絞るための設定です。<code>only_columns</code> を指定すると、<code>slice</code> で指定した列だけを残します。<code>ignored_columns</code> を指定すると、<code>except</code> で指定した列を除きます。
+            除いた列には属性メソッドが作られず、SQL にも使われません。<code>ignored_columns</code> は、列を削除するマイグレーションを実行する前に、アプリケーションからその列を使わないようにしておくときに使われます。こうしてモデルが使う列の一覧が決まります。<Ref n={1} />
           </p>
           <p>
-            <code>load_schema</code> を呼ぶのは、属性メソッドを定義する <code>define_attribute_methods</code> などです。
+            Puma のようにスレッドで複数の要求を同時に処理するサーバーでは、初めて記事を読む要求が同時に2件届くことがあります。このときも、同じ読み込みを二重にする必要はありません。<code>load_schema</code> は Ruby の Monitor（複数のスレッドが同じ処理に同時に入らないようにする仕組み）で、読み込む処理を1つに絞ります。後から入った処理は、読み込み済みの情報を使います（同じファイルの 550〜562 行目）。
+          </p>
+          <p>
+            <code>load_schema</code> を呼ぶのは、属性メソッドを定義する <code>define_attribute_methods</code> などです。次のコードでは、2回目以降の呼び出しをどこで終わらせるかと、<code>load_schema</code> の後にどこで属性メソッドを定義するかを見ます。
           </p>
           <Code
             lang="ruby"
@@ -1126,6 +1232,10 @@ a.update(title: "x")    # FrozenError: can't modify frozen attributes
 `}
           />
           <p>
+            最初の行は <code>@attribute_methods_generated</code> が true なら何もせずに戻ります。属性メソッドを一度定義したクラスでは、ここで終わります。
+            初回は <code>LOCK.synchronize</code> で同時に1つのスレッドだけが中に入るようにしてから、<code>load_schema</code> で列の情報を読み込みます。続く <code>super(attribute_names)</code> が、属性の名前ごとに <code>title</code> などのメソッドを定義します。
+          </p>
+          <p>
             <code>define_attribute_methods</code> は、レコードを初期化するとき（<code>core.rb</code> の <code>init_internals</code>）や、定義前のメソッドが呼ばれた{' '}
             <code>method_missing</code> から呼ばれます
             <Ref n={2} />。デモのアプリケーション（development。開発用の設定で動かす環境）で、起動直後に <code>Article.first</code> を実行したときの SQL を記録しました。
@@ -1145,7 +1255,7 @@ Article.method_defined?(:title)   # => true
           />
           <p>
             最初の SET は接続したときの設定です。主キーの列名を調べてから SELECT を実行し、取得した行からレコードを作る段階で <code>SHOW FULL FIELDS</code>{' '}
-            が実行され、属性メソッドが定義されました。2回目以降のリクエストでは、スキーマの問い合わせは行われません。
+            が実行され、属性メソッドが定義されました。同じプロセスでの2回目以降のリクエストでは、スキーマキャッシュと定義済みのメソッドを使うので、スキーマの問い合わせは行われません。
           </p>
           <p>
             次の図は上の SQL の記録と、その間に呼ばれるメソッドを並べたものです。左の列を上から読むと時間の順になり、右の列にはそれぞれの時点で MySQL に送られた SQL を置きました。SHOW FULL FIELDS が SELECT
@@ -1159,8 +1269,9 @@ Article.method_defined?(:title)   # => true
           </Figure>
           <Callout kind="note">
             <p>
-              <code>bin/rails db:schema:cache:dump</code> で列の情報を <code>db/schema_cache.yml</code> に書き出しておくと、本番で起動した後の最初のリクエストでスキーマを問い合わせずに済みます。Rails
-              8.1.4.1 の ActiveRecord::Railtie には、production でこのキャッシュがあり、<code>config.active_record.check_schema_cache_dump_version</code> が false の場合に、起動時に属性メソッドを定義しておく初期化処理があります。コメントによると、既定でこれを行わないのは、データベースが応答しないときでもアプリケーションを起動できるようにするためです（<code>railtie.rb</code>{' '}
+              <code>bin/rails db:schema:cache:dump</code> で列の情報を <code>db/schema_cache.yml</code> に書き出しておくと、本番で起動した後の最初のリクエストでスキーマを問い合わせずに済みます。
+              さらに Rails 8.1.4.1 の ActiveRecord::Railtie には、起動時に属性メソッドを定義しておく初期化処理があります。この処理が動くのは、production で、このキャッシュのファイルがあり、<code>config.active_record.check_schema_cache_dump_version</code> が false の場合です。
+              コメントによると、既定でこれを行わないのは、データベースが応答しないときでもアプリケーションを起動できるようにするためです（<code>railtie.rb</code>{' '}
               の 148〜185 行目）
               <Ref n={3} />。
             </p>
@@ -1193,7 +1304,9 @@ Article.method_defined?(:title)   # => true
             <Ref n={4} />。
           </p>
           <p>
-            <code>build_from_database</code> が作るのは <code>ActiveModel::LazyAttributeSet</code> です。行の値と型の一覧を受け取るだけで、型変換はしません。
+            <code>build_from_database</code> が作るのは <code>ActiveModel::LazyAttributeSet</code> です。行の値と型の一覧を受け取るだけで、この時点では型変換をしません。
+            変換は、属性が初めて読まれたときに1つずつ行います。たとえば13列の行を読んでも title しか使わなければ、残りの列の変換は行われません。
+            次の <code>fetch_value</code> は属性の値を読むときに呼ばれるメソッドです。
           </p>
           <Code
             lang="ruby"
@@ -1221,8 +1334,11 @@ Article.method_defined?(:title)   # => true
 `}
           />
           <p>
+            最初の <code>if</code> は、代入などで、その属性の Attribute のオブジェクト（1つの属性の名前・値・型を持つオブジェクト）がすでに作られている場合です。データベースから読んだだけの属性は、続く <code>@casted_values.fetch</code> のブロックに進みます。
+          </p>
+          <p>
             id が 3 の記事で <code>article.published</code> を初めて読むと、<code>name</code> は列名の <code>"published"</code>、<code>value</code> は DB から届いた 0 です。
-            <code>type.deserialize(value)</code> が 0 を Ruby の <code>false</code> に変え、<code>@casted_values</code> に記録します。もう一度同じ記事の published を読むと、その値を取り出せます。まだ読んでいない列の変換は後に残ります。<Ref n={5} />
+            <code>type.deserialize(value)</code> が 0 を Ruby の <code>false</code> に変え、<code>@casted_values</code> に記録します。もう一度同じ記事の published を読むと、変換をやり直さずに、記録した値を取り出します。まだ読んでいない列の変換は後に残ります。<Ref n={5} />
           </p>
           <Figure n="21-5" title="行から値を読むまで" caption="Rails 8.1.4.1 の persistence.rb・core.rb・attribute_set/builder.rb を読んでまとめた図。">
             <LazyFigure />
@@ -1236,7 +1352,7 @@ Article.method_defined?(:title)   # => true
       body: (
         <>
           <p>
-            Article に <code>def title</code> を書かなくても、<code>article.title</code> でその記事の見出しを読めます。
+            Article に <code>def title</code> を書かなくても、<code>article.title</code> でその記事のタイトルを読めます。「列の情報を読み込む時点」の節で、<code>define_attribute_methods</code> が列ごとにこのメソッドを定義することを見ました。ここでは、定義される <code>title</code> の中身を確かめます。
             次の引用は Rails が読み取り用のメソッドを作る箇所です。<code>batch &lt;&lt;</code> に続く3つの文字列を上からつなぐと、メソッドの定義文になります。
           </p>
           <Code
@@ -1274,10 +1390,13 @@ Article.ancestors.index(m.owner)  # => 3
 `}
           />
           <p>
-            属性メソッドは Article クラス自身ではなく、祖先に入った <code>Article::GeneratedAttributeMethods</code> モジュールに定義されます（<ChapterLink n={2} section="rails-ancestors" />
-            の図 4-6 では添字 2 でしたが、第3部の Article には enum を定義したので、enum のメソッドを入れる無名のモジュールが添字 1 に入り、1つずれています）。そのため、モデルで <code>def title</code>{' '}
-            を書いて上書きし、その中で <code>super</code> を呼ぶと、生成されたメソッドに処理を渡せます（<ChapterLink n={3} />）。関連のメソッドを入れる GeneratedAssociationMethods
-            と同じ考え方です（<ChapterLink n={5} />）。
+            属性メソッドは Article クラス自身ではなく、祖先に入った <code>Article::GeneratedAttributeMethods</code> モジュールに定義されます。
+            <ChapterLink n={2} section="rails-ancestors" />の図 4-6 では、このモジュールの添字は 2 でした。第3部の Article には enum を定義したので、enum のメソッドを入れる無名のモジュールが添字 1 に入り、1つずれています。
+          </p>
+          <p>
+            メソッドがクラスではなくモジュールにあるので、モデルで <code>def title</code>{' '}
+            を書くと、生成されたメソッドより先に見つかります。その中で <code>super</code> を呼ぶと、生成されたメソッドに処理を渡せます（<ChapterLink n={3} />）。たとえば、読み出したタイトルの前後の空白を取り除いてから返す、といった処理を足せます。関連のメソッドを入れる GeneratedAssociationMethods
+            も同じ考え方です（<ChapterLink n={5} />）。
           </p>
         </>
       ),
@@ -1288,7 +1407,7 @@ Article.ancestors.index(m.owner)  # => 3
       body: (
         <>
           <p>
-            属性の型は列の <code>sql_type</code> から、接続アダプター（ActiveRecord の中で、MySQL など特定のデータベースとのやり取りを受け持つ部分）の型の対応表で決まります。デモのアプリケーションでの結果は次のとおりです。
+            属性の型は、列の情報の <code>sql_type</code>（<code>"tinyint(1)"</code> のような MySQL の型の名前）をもとに、接続アダプターが持つ型の対応表で決まります。接続アダプターは、ActiveRecord の中で、MySQL など特定のデータベースとのやり取りを受け持つ部分です。デモのアプリケーションで <code>attribute_types</code> を調べた結果は次のとおりです。
           </p>
           <div className="table-wrap">
             <table>
@@ -1353,18 +1472,32 @@ Article.ancestors.index(m.owner)  # => 3
           />
           <p>
             <code>emulate_booleans</code> は既定で true です（同じファイルの 29 行目）
-            <Ref n={8} />。tinyint(1) の列に 0 と 1 以外の数を入れて使っているテーブルでは、Rails からは真偽値に見えるので注意します。
+            <Ref n={8} />。そのため、tinyint(1) の列に 0 と 1 以外の数を入れて使っているテーブルでも、Rails からは真偽値に見えます。後で引用する Boolean の変換規則では 2 や 3 も true になるので、<code>article.published</code> を読んでも元の数は分かりません。
           </p>
           <p>
-            属性の値には3つの形があります。データベースから来た値または代入された値そのもの（<code>value_before_type_cast</code>）、Ruby で扱う値（<code>value</code>
-            ）、保存するときの値（<code>value_for_database</code>）です。データベースからの値は型の <code>deserialize</code>、代入された値は <code>cast</code>{' '}
-            で Ruby の値になり、保存するときは <code>serialize</code> で戻します
+            1つの属性の値は ActiveModel::Attribute のオブジェクトが持ちます。このオブジェクトは同じ値を次の3つの形で返せます
             <Ref n={5} />。
+          </p>
+          <ul>
+            <li>
+              <code>value_before_type_cast</code>：データベースから来た値、または代入された値そのもの
+            </li>
+            <li>
+              <code>value</code>：Ruby で扱う値。データベースからの値は型の <code>deserialize</code>、代入された値は型の <code>cast</code> で作る
+            </li>
+            <li>
+              <code>value_for_database</code>：保存するときの値。<code>value</code> を型の <code>serialize</code> で戻して作る
+            </li>
+          </ul>
+          <p>
+            データベースから読んだ属性は Attribute のサブクラスの FromDatabase、代入した属性は FromUser のオブジェクトになり、それぞれ <code>deserialize</code> と <code>cast</code> を使います（図 21-6）。
           </p>
           <Figure n="21-6" title="3つの値と変換" caption="模式図。ActiveModel::Attribute の FromDatabase は deserialize、FromUser は cast を使う（attribute.rb の 181〜208 行目）。">
             <ThreeValuesFigure />
           </Figure>
-          <p>デモのアプリケーションで、読み込んだレコードの値と、代入したときの変換を調べました。</p>
+          <p>
+            デモのアプリケーションで、読み込んだレコードの値と、代入したときの変換を調べました。<code>read_attribute_before_type_cast</code> は、<code>value_before_type_cast</code> を属性の名前で読むメソッドです。
+          </p>
           <Code
             lang="text"
             code={`
@@ -1421,7 +1554,7 @@ status      = "unknown"           -> ArgumentError: 'unknown' is not a valid sta
           </p>
           <Callout kind="warn">
             <p>
-              日時の列は、既定では UTC（世界の時刻の基準。日本時間は UTC より9時間進んでいる）で保存され、読み込むと <code>config.time_zone</code> のタイムゾーンの ActiveSupport::TimeWithZone になります。デモのアプリケーションは{' '}
+              日時の列は、既定では UTC（世界の時刻の基準。日本時間は UTC より9時間進んでいる）で保存されます。読み込むと、<code>config.time_zone</code>（アプリケーションで使うタイムゾーンの設定）のタイムゾーンの ActiveSupport::TimeWithZone になります。デモのアプリケーションは{' '}
               <code>config.time_zone</code> を設定していないので UTC のままです。業務のアプリケーションで <code>config.time_zone = "Tokyo"</code> としている場合も、MySQL に入る値は UTC
               です（<code>config.active_record.default_timezone</code> の既定は <code>:utc</code>）。MySQL のクライアントで直接 SELECT するときは9時間ずれて見えます。
             </p>
@@ -1435,7 +1568,7 @@ status      = "unknown"           -> ArgumentError: 'unknown' is not a valid sta
       body: (
         <>
           <p>
-            モデルの <code>attribute</code> を使うと、列の型を上書きしたり、列の無い属性を追加したりできます。<code>attribute :name, :type, default: ...</code>{' '}
+            <code>attribute :name, :type, default: ...</code>{' '}
             は、最終的に次のメソッドで型と既定値を登録します。
           </p>
           <Code
@@ -1455,10 +1588,14 @@ status      = "unknown"           -> ArgumentError: 'unknown' is not a valid sta
 `}
           />
           <p>
-            <code>attribute</code> の指定はクラス本体を評価した時点ではすぐに適用されず、列の情報を読み込んで <code>_default_attributes</code> を作るときに、列から作った型の上に重ねて適用されます（
+            クラス本体を評価した時点では、列の情報はまだ読み込まれていません（「列の情報を読み込む時点」の節）。<code>attribute</code> の指定もその時点では適用されず、いったん保存されます。
+            そして、列の情報を読み込んで <code>_default_attributes</code> を作るときに、列から作った型の上に重ねて適用されます（
             <code>apply_pending_attribute_modifications</code>、同じファイルの 253〜266 行目）
-            <Ref n={10} />。<code>enum</code> もこの仕組みを使っています。<code>status</code> 列の型は int から作った Integer ですが、<code>enum :status</code> がそれを{' '}
-            <code>EnumType</code> で包むので、データベースの 1 は <code>"published"</code> に、代入した <code>"archived"</code> は 2 に変換されます。定義に無い値を代入すると、上の実行結果のように
+            <Ref n={10} />。
+          </p>
+          <p>
+            <code>enum</code> もこの仕組みを使っています。<code>status</code> 列の型は int から作った Integer ですが、<code>enum :status</code> がそれを{' '}
+            <code>EnumType</code> で包むので、データベースの 1 は <code>"published"</code> に、代入した <code>"archived"</code> は 2 に変換されます。定義に無い値を代入すると、「列の型と型変換」の節の実行結果のように
             ArgumentError になります。
           </p>
           <p>
@@ -1473,9 +1610,67 @@ status      = "unknown"           -> ArgumentError: 'unknown' is not a valid sta
       title: '変更の追跡',
       body: (
         <>
+          <p>デモのアプリケーションで、変更から保存までを確かめました。</p>
+          <Code
+            lang="text"
+            code={`
+a = Article.find(2)
+a.title = "タイトル2改"
+a.changes   # => {"title" => ["記事2", "タイトル2改"]}
+a.save!
+  [TRANSACTION] BEGIN
+  [Article Update] UPDATE \`articles\` SET \`articles\`.\`title\` = 'タイトル2改',
+                   \`articles\`.\`updated_at\` = '2026-11-11 07:55:12.878329', \`articles\`.\`lock_version\` = 1
+                   WHERE \`articles\`.\`id\` = 2 AND \`articles\`.\`lock_version\` = 0
+  [TRANSACTION] COMMIT
+a.saved_changes.keys  # => ["title", "updated_at", "lock_version"]
+a.save!               # 変更が無いので SQL は実行されない
+a.body << "（追記）"
+a.changes.keys        # => ["body"]（その場での書き換えも検出される）
+`}
+          />
           <p>
-            属性に値を代入すると、元の Attribute を書き換えずに新しい Attribute が作られます。<code>write_from_user</code> は <code>with_value_from_user</code> を呼び、元の属性を{' '}
-            <code>original_attribute</code> として持つ FromUser の属性に置き換えます。
+            UPDATE 文には、変更した <code>title</code> と、Rails が自動で更新する <code>updated_at</code>・<code>lock_version</code> だけが入りました。保存する列を変更されたものに絞る仕組みを<Term en="partial updates">部分更新</Term>と呼びます。
+          </p>
+          <p>
+            <code>save</code> は、既存の行を更新するときに <code>_update_record</code>、新しい行を追加するときに <code>_create_record</code> を呼びます。変更の追跡を受け持つモジュールは、この2つを次のように上書きしています。
+          </p>
+          <Code
+            lang="ruby"
+            title="activerecord/lib/active_record/attribute_methods/dirty.rb（233〜247行目）"
+            href={`${GH}/activerecord/lib/active_record/attribute_methods/dirty.rb#L233-L247`}
+            code={`
+        def _update_record(attribute_names = attribute_names_for_partial_updates)
+          affected_rows = super
+          changes_applied
+          affected_rows
+        end
+
+        def _create_record(attribute_names = attribute_names_for_partial_inserts)
+          id = super
+          changes_applied
+          id
+        end
+
+        def attribute_names_for_partial_updates
+          partial_updates? ? changed_attribute_names_to_save : attribute_names
+        end
+`}
+          />
+          <p>
+            <code>attribute_names_for_partial_updates</code> は、<code>partial_updates?</code> が true なら変更された属性の名前だけを、false ならすべての属性の名前を返します。<code>_update_record</code> はこの名前の列を UPDATE に入れて送り、その後に <code>changes_applied</code> を呼びます。
+          </p>
+          <p>
+            保存した後の <code>changes_applied</code> で、今回の変更は <code>saved_changes</code> に移り、<code>changes</code> は空になります
+            <Ref n={11} />。2回目の <code>save!</code> では保存する列が無いので UPDATE を実行せず、トランザクションの BEGIN も送られませんでした。<code>lock_version</code>{' '}
+            という名前の列があると楽観的ロックが自動で有効になり、WHERE に <code>lock_version = 0</code> が付きます。この仕組みは<ChapterLink n={15} />で扱います。
+          </p>
+          <p>
+            ここからは、Rails が変更をどう覚えているかを見ます。1つの属性の値は ActiveModel::Attribute のオブジェクトが持ち、インスタンスの <code>@attributes</code> に入っています。データベースから読んだ属性は FromDatabase、代入した属性は FromUser という種類のオブジェクトです（「列の型と型変換」の節）。
+          </p>
+          <p>
+            <code>title=</code> などで属性に値を代入すると、Rails は <code>@attributes</code> の <code>write_from_user</code> を呼びます。このとき、元の Attribute を書き換えずに新しい Attribute が作られます。
+            <code>write_from_user</code> は <code>with_value_from_user</code> を呼び、元の属性を <code>original_attribute</code> として持つ FromUser の属性に置き換えます。元の値が残っているので、<code>title_was</code> や <code>changes</code> で代入前の値を返せます。
           </p>
           <Code
             lang="ruby"
@@ -1508,59 +1703,10 @@ status      = "unknown"           -> ArgumentError: 'unknown' is not a valid sta
           <Figure n="21-7" title="代入と変更の検出" caption="模式図。save に成功すると changes_applied が呼ばれ、forgetting_assignment で現在の値を元の値とする属性に置き換わる。">
             <DirtyFigure />
           </Figure>
-          <p>デモのアプリケーションで、変更から保存までを確かめました。</p>
-          <Code
-            lang="text"
-            code={`
-a = Article.find(2)
-a.title = "タイトル2改"
-a.changes   # => {"title" => ["記事2", "タイトル2改"]}
-a.save!
-  [TRANSACTION] BEGIN
-  [Article Update] UPDATE \`articles\` SET \`articles\`.\`title\` = 'タイトル2改',
-                   \`articles\`.\`updated_at\` = '2026-11-11 07:55:12.878329', \`articles\`.\`lock_version\` = 1
-                   WHERE \`articles\`.\`id\` = 2 AND \`articles\`.\`lock_version\` = 0
-  [TRANSACTION] COMMIT
-a.saved_changes.keys  # => ["title", "updated_at", "lock_version"]
-a.save!               # 変更が無いので SQL は実行されない
-a.body << "（追記）"
-a.changes.keys        # => ["body"]（その場での書き換えも検出される）
-`}
-          />
-          <p>
-            UPDATE 文には、変更した <code>title</code> と、Rails が自動で更新する <code>updated_at</code>・<code>lock_version</code> だけが入りました。保存する列を変更されたものに絞る仕組みを<Term en="partial updates">部分更新</Term>と呼び、次のコードで決まります。
-          </p>
-          <Code
-            lang="ruby"
-            title="activerecord/lib/active_record/attribute_methods/dirty.rb（233〜247行目）"
-            href={`${GH}/activerecord/lib/active_record/attribute_methods/dirty.rb#L233-L247`}
-            code={`
-        def _update_record(attribute_names = attribute_names_for_partial_updates)
-          affected_rows = super
-          changes_applied
-          affected_rows
-        end
-
-        def _create_record(attribute_names = attribute_names_for_partial_inserts)
-          id = super
-          changes_applied
-          id
-        end
-
-        def attribute_names_for_partial_updates
-          partial_updates? ? changed_attribute_names_to_save : attribute_names
-        end
-`}
-          />
-          <p>
-            保存した後の <code>changes_applied</code> で、今回の変更は <code>saved_changes</code> に移り、<code>changes</code> は空になります
-            <Ref n={11} />。2回目の <code>save!</code> では保存する列が無いので UPDATE を実行せず、トランザクションの BEGIN も送られませんでした。<code>lock_version</code>{' '}
-            という名前の列があると楽観的ロックが自動で有効になり、WHERE に <code>lock_version = 0</code> が付きます。この仕組みは<ChapterLink n={15} />で扱います。
-          </p>
           <Callout kind="note">
             <p>
               Rails 8.1 の新規アプリケーションの production（本番環境）では <code>config.active_record.attributes_for_inspect = [ :id ]</code> が設定されており、デモのアプリケーションでも{' '}
-              <code>Article.first.inspect</code> は <code>#&lt;Article id: 1&gt;</code> だけを表示しました。ログやエラー通知に属性の値が出るのを減らす設定です。また、
+              <code>Article.first.inspect</code> は <code>#&lt;Article id: 1&gt;</code> だけを表示しました。inspect は p やコンソールでオブジェクトを表示するときに使う文字列を返すメソッドです。この設定で inspect が id 以外の属性を表示しなくなるので、ログやエラー通知に属性の値が出るのを減らせます。また、
               <code>config.filter_parameters</code>（ログに値を出さないパラメーター名の一覧）に入っている <code>:email</code> などに一致する属性は、<code>inspect</code> で <code>[FILTERED]</code> と表示されます。
             </p>
           </Callout>

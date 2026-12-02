@@ -246,7 +246,7 @@ function RailsStackFigure() {
         { name: 'Rack::TempfileReaper', role: 'アップロードの一時ファイルを消す' },
       ],
     },
-    { label: 'エンドポイント', rows: [{ name: 'ActionDispatch::Routing::RouteSet', role: 'ルーティング（第15章）', endpoint: true }] },
+    { label: 'エンドポイント', rows: [{ name: 'ActionDispatch::Routing::RouteSet', role: 'ルーティングを行う', endpoint: true }] },
   ]
   const rowH = 24
   const gap = 4
@@ -365,6 +365,74 @@ function BuildFigure() {
       <T x={600} y={292} fs={11.5} tone="muted" anchor="middle">
         外側の @app が内側を指す
       </T>
+    </Svg>
+  )
+}
+
+/* ---------- HTTP の文字の並びと、Rack で受け渡す値の対応（番号なし） ---------- */
+function HttpEnvFigure() {
+  return (
+    <Svg
+      id="ch06-http-env"
+      w={640}
+      h={304}
+      label="左は HTTP の文字の並び、右は Rack で受け渡す Ruby の値。要求では、Puma が GET /articles/1?page=2 HTTP/1.1 と Host、User-Agent のヘッダーを解析し、env のハッシュを作る。要求行から REQUEST_METHOD は GET、PATH_INFO は /articles/1、QUERY_STRING は page=2、SERVER_PROTOCOL は HTTP/1.1 になり、ヘッダーは HTTP_HOST と HTTP_USER_AGENT というキーに入る。応答では、アプリケーションが返した配列 [200, { content-type => text/plain }, [Hello]] から、Puma が状態行 HTTP/1.1 200 OK、content-type と content-length のヘッダー、空行、本文 Hello の順に書き出す"
+    >
+      <T x={10} y={16} bold fs={12.5}>
+        HTTP の文字の並び（ネットワーク上）
+      </T>
+      <T x={340} y={16} bold fs={12.5}>
+        Rack で受け渡す Ruby の値
+      </T>
+
+      <T x={10} y={40} fs={12} tone="muted">
+        要求
+      </T>
+      <Box x={10} y={50} w={230} h={108} lines={['GET /articles/1?page=2 HTTP/1.1', 'Host: 127.0.0.1:3300', 'User-Agent: curl/8.23.0']} mono fs={11} fill="bg" align="start" />
+      <T x={340} y={40} fs={12} tone="muted">
+        env（ハッシュ）
+      </T>
+      <Box
+        x={340}
+        y={50}
+        w={290}
+        h={108}
+        lines={[
+          '"REQUEST_METHOD"  => "GET"',
+          '"PATH_INFO"       => "/articles/1"',
+          '"QUERY_STRING"    => "page=2"',
+          '"SERVER_PROTOCOL" => "HTTP/1.1"',
+          '"HTTP_HOST"       => "127.0.0.1:3300"',
+          '"HTTP_USER_AGENT" => "curl/8.23.0"',
+        ]}
+        mono
+        fs={11}
+        fill="box5"
+        align="start"
+      />
+      <T x={290} y={86} fs={11.5} anchor="middle">
+        Puma が
+      </T>
+      <T x={290} y={100} fs={11.5} anchor="middle">
+        env を作る
+      </T>
+      <Arrow x1={242} y1={116} x2={338} y2={116} />
+
+      <T x={10} y={184} fs={12} tone="muted">
+        応答
+      </T>
+      <Box x={10} y={194} w={230} h={100} lines={['HTTP/1.1 200 OK', 'content-type: text/plain', 'content-length: 5', '', 'Hello']} mono fs={11} fill="bg" align="start" />
+      <T x={340} y={184} fs={12} tone="muted">
+        call の戻り値（配列）
+      </T>
+      <Box x={340} y={194} w={290} h={100} lines={['[200,', ' { "content-type" => "text/plain" },', ' ["Hello"]]']} mono fs={11} fill="box5" align="start" />
+      <T x={290} y={228} fs={11.5} anchor="middle">
+        Puma が
+      </T>
+      <T x={290} y={242} fs={11.5} anchor="middle">
+        書き出す
+      </T>
+      <Arrow x1={338} y1={258} x2={242} y2={258} />
     </Svg>
   )
 }
@@ -567,7 +635,10 @@ const ch06: Chapter = {
       body: (
         <>
           <p>
-            HTTP の要求と応答の読み方は <ChapterLink n={94} /> で扱います。ここでは HTTP/1.1 の実測を使い、Puma が受け取る要求と、Rails のミドルウェアが付けた応答ヘッダーを比べます。
+            この章では、ブラウザーから届いた要求が Puma から Rails に渡され、応答として戻るまでの順序を追います。Rails はコントローラーを呼ぶ前と後にも、ログの記録や応答ヘッダーの追加などの処理を実行しています。この処理の並びを知っていると、「この応答ヘッダーはどこで付いたのか」「この要求はなぜログに出ないのか」を調べるときに、見る場所を絞れます。
+          </p>
+          <p>
+            HTTP の要求と応答の読み方は <ChapterLink n={94} /> で扱います。この節では HTTP/1.1 の実測を使い、Puma が受け取る要求と、Rails が返す応答のヘッダーを確かめます。
           </p>
           <p>
             curl はコマンドラインから HTTP の要求を送るプログラムです。<code>-v</code> を付けると、送った要求を <code>{'>'}</code> で始まる行に、受け取った応答のヘッダーを <code>{'<'}</code>{' '}
@@ -618,8 +689,10 @@ $ curl -v http://127.0.0.1:3300/articles/1
           </p>
           <p>
             <code>{'<'}</code> の行が応答です。1行目を状態行と呼び、バージョン、ステータスコード（<code>200</code>）、ステータスコードの意味を表す語句（<code>OK</code>
-            ）を並べます。続くヘッダーで、本文についての情報などを伝えます。content-type は本文の種類で、ここでは文字コードが UTF-8 の HTML です。content-length は本文のバイト数です。set-cookie
-            はブラウザーに値を保存させるヘッダーで、ブラウザーは次の要求から cookie ヘッダーでその値を送り返します。Rails はこの値で同じブラウザーからの要求を見分けます（
+            ）を並べます。続くヘッダーで、本文についての情報などを伝えます。content-type は本文の種類で、ここでは文字コードが UTF-8 の HTML です。content-length は本文のバイト数です。
+          </p>
+          <p>
+            set-cookie はブラウザーに値を保存させるヘッダーで、ブラウザーは次の要求から cookie ヘッダーでその値を送り返します。Rails はこの値で同じブラウザーからの要求を見分けます（
             <ChapterLink n={10} section="cookies-session" />
             ）。etag は本文の内容から作った識別子で、内容が前と変わったかを調べるのに使います（<ChapterLink n={22} section="http-cache" />
             ）。空行の後が本文で、記事のページの HTML です。本文の先頭のコメントは、開発環境の Rails がどのテンプレート（HTML のひな形のファイル）から作った部分かを書き込んだものです。
@@ -653,7 +726,8 @@ $ curl -v -X POST http://127.0.0.1:3300/probe/echo/hello -d 'body=Hi'
             は受け取った値をそのまま JSON で返すように作った検証用のアクションで、応答の本文から、サーバーが本文の <code>body=Hi</code> を受け取ったことが分かります。
           </p>
           <p>
-            デモで、ルートが無いパスと、例外を起こすように作った検証用のアクションを要求すると、それぞれ 404 と 500 が返りました（<code>{"-w '%{http_code}'"}</code> はステータスコードだけを表示させるオプションです）。
+            デモで、ルート（どの URL をどのコントローラーで処理するかの定義。config/routes.rb に書く）が無いパスと、例外を起こすように作った検証用のアクションを要求すると、それぞれ 404 と 500 が返りました（
+            <code>{"-w '%{http_code}'"}</code> はステータスコードだけを表示させるオプションです）。
           </p>
           <Code
             lang="text"
@@ -664,6 +738,11 @@ $ curl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:3300/probe/boom
 500
 `}
           />
+          <p>
+            ステータスコードの最初の桁は応答の種類を表します。2 で始まるものは成功、3 はリダイレクト（別の URL を要求し直すよう求める応答）、4 は要求の側の誤り、5 はサーバーの側の誤りです。1
+            で始まるものは処理の途中経過を知らせる応答です
+            <Ref n={17} />。404 の応答は「要求と応答の間に処理を挟む」の節でもう一度使います。
+          </p>
           <p>
             要求も応答も1行目、ヘッダー、空行、本文の順に並んだ文字の並びです（図 11-1）。ネットワークからこの文字の並びを読み取り、応答の文字の並びを書き出すのは、Rails ではなく Web サーバーの Puma
             です。次の節ではその仕事を小さな Ruby のプログラムで確かめます。
@@ -680,10 +759,13 @@ $ curl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:3300/probe/boom
       body: (
         <>
           <p>
-            <code>bin/rails server</code> は Puma という Web サーバーを起動します（Puma の構成は
+            <Term>Web サーバー</Term>はネットワーク越しに HTTP の要求を受け取り、応答を送り返すプログラムです。<code>bin/rails server</code> が起動する Puma は Web サーバーの1つです（Puma の構成は
             <ChapterLink n={23} section="app-server" />
             で扱います）。Puma はポート（同じコンピューターで動く複数のプログラムを区別する通信用の番号。Rails の既定は
-            3000）で接続を待ち、届いた要求を Rails に渡し、Rails が作った応答を送り返します。ここでは、Web サーバーの仕事のうち、要求を読み取って応答を書き出す部分を、Ruby の標準ライブラリだけで書いて動かします。
+            3000）で接続を待ち、届いた要求を Rails に渡し、Rails が作った応答を送り返します。
+          </p>
+          <p>
+            Web サーバーがどこまでを受け持ち、どこから Rails に任せるのかを確かめるため、Web サーバーの仕事のうち、要求を読み取って応答を書き出す部分を、Ruby の標準ライブラリだけで書いて動かします。
           </p>
           <Code
             lang="ruby"
@@ -739,7 +821,10 @@ GET /articles/1?page=2 を受け取りました
           <p>
             <code>TCPServer.new(8000)</code> は、8000 番ポートで接続を受け付ける準備をします。<code>accept</code>{' '}
             は接続が来るまで待ち、来たら、その接続を読み書きするためのオブジェクトを返します。このオブジェクトはソケット（ネットワークの接続を読み書きするために OS が用意するもの）を表します
-            <Ref n={18} />。<code>gets</code> で1行ずつ読むと、前の節の curl -v の表示と同じ要求行とヘッダーが届いていました。行の終わりの <code>\r\n</code>（CR と LF の2文字）は、HTTP
+            <Ref n={18} />。
+          </p>
+          <p>
+            <code>gets</code> で1行ずつ読むと、前の節の curl -v の表示と同じ要求行とヘッダーが届いていました。行の終わりの <code>\r\n</code>（CR と LF の2文字）は、HTTP
             で決められた行の区切りで、<code>\r\n</code> だけの空行がヘッダーの終わりです
             <Ref n={16} />。応答も同じ形で、状態行、ヘッダー、空行、本文の順に <code>write</code> で書き出し、<code>close</code> で接続を閉じました。
           </p>
@@ -785,7 +870,12 @@ content-length: 58166
 `}
           />
           <p>
-            このように、アプリケーションの本体を呼ぶ前と後に、決まった処理を入れたいことがあります。要求の記録、処理時間の計測、ログインしていない要求を断る処理などです。Ruby では、本体と同じ呼び出し方ができるオブジェクトを作り、本体の代わりにそのオブジェクトを呼ばせると、呼ぶ側を変えずに処理を足せます。Rack
+            このように、アプリケーションの本体を呼ぶ前と後に、決まった処理を入れたいことがあります。要求の記録、処理時間の計測、ログインしていない要求を断る処理などです。これらはどの要求にも必要なので、コントローラーごとに書くと同じコードが何か所にも並びます。また、上の{' '}
+            <code>/nothing</code> のようにコントローラーまで届かない要求では、コントローラーに書いた処理は実行されません。
+          </p>
+          <p>
+            そこで、本体と同じ呼び出し方ができるオブジェクトを、本体の手前に置きます。本体が <code>call(request)</code> で呼べるなら、そのオブジェクトも <code>call(request)</code>{' '}
+            で呼べるようにして、中で「前の処理、本体の <code>call</code>、後の処理」の順に実行します。呼ぶ側は本体の代わりにこのオブジェクトの <code>call</code> を呼ぶだけなので、呼ぶ側のコードを変えずに処理を足せます。Rack
             を使わない Ruby だけの例で確かめます。
           </p>
           <Code
@@ -830,11 +920,16 @@ p wrapped.call({ method: "GET", path: "/articles/1" })
 `}
           />
           <p>
-            <code>app</code> は lambda（<code>{'->(引数) { 処理 }'}</code> で作り、<code>call</code> で呼び出せる処理のまとまり。<ChapterLink n={4} section="proc-lambda" />
-            ）で、要求を表すハッシュを受け取り、<code>[ステータスコード, 本文]</code> の配列を返します。Announce も <code>call(request)</code> で呼べて、同じ形の配列を返します。そのため、呼ぶ側の{' '}
-            <code>wrapped.call(...)</code> は、相手が app なのか Announce なのかを区別せずに呼べます。Announce は <code>new</code> のときに内側の処理を受け取って <code>@app</code>{' '}
-            に入れ、<code>call</code> の中で <code>@app.call(request)</code> の前と後に表示をします。<code>status, body = ...</code>{' '}
-            は返ってきた配列の要素を前から順に2つの変数に入れる書き方（多重代入）です。
+            <code>app</code> は lambda で、要求を表すハッシュ（キーと値の組を集めた Ruby のオブジェクト）を受け取り、<code>[ステータスコード, 本文]</code> の配列を返します。lambda は{' '}
+            <code>{'->(引数) { 処理 }'}</code> で作り、<code>call</code> で呼び出せる処理のまとまりです（<ChapterLink n={4} section="proc-lambda" />）。
+          </p>
+          <p>
+            Announce は <code>new</code> のときに内側の処理を受け取って <code>@app</code>（オブジェクトごとに値を持つインスタンス変数）に入れ、<code>call</code> の中で <code>@app.call(request)</code>{' '}
+            の前と後に表示をします。
+            <code>status, body = ...</code> は返ってきた配列の要素を前から順に2つの変数に入れる書き方（多重代入）です。<code>wrapped</code> は B を内側に持つ A で、B は app を内側に持ちます。
+          </p>
+          <p>
+            Announce も <code>call(request)</code> で呼べて、app と同じ形の配列を返します。そのため、呼ぶ側の <code>wrapped.call(...)</code> は、相手が app なのか Announce なのかを区別せずに呼べます。
           </p>
           <p>
             表示の順を見ると、A の「→」、B の「→」、アプリ、B の「←」、A の「←」の順でした。外側の A が内側の B を呼び、B が app を呼ぶので、要求は外側から順に、応答は内側から順に処理されます（図
@@ -845,8 +940,8 @@ p wrapped.call({ method: "GET", path: "/articles/1" })
             <WrapOrderFigure />
           </Figure>
           <p>
-            この例の request のハッシュと <code>[ステータスコード, 本文]</code> の配列は、この節のために決めた形です。Puma と Rails、それにいろいろな gem（インストールして使う Ruby のライブラリ）のミドルウェアを組み合わせるには、受け渡す値の形を全員で同じにしておく必要があります。その形を決めたものが
-            Rack です。
+            この例の request のハッシュと <code>[ステータスコード, 本文]</code> の配列は、この節のために決めた形です。Puma と Rails、それにいろいろな gem（インストールして使う Ruby のライブラリ）のミドルウェアを組み合わせるには、受け渡す値の形をすべての部品で同じにしておく必要があります。たとえば Puma がパスを{' '}
+            <code>:path</code> というキーで渡しても、ミドルウェアが別の名前のキーでパスを読もうとすると、値を受け取れません。受け渡す値の形を決めたものが Rack です。
           </p>
         </>
       ),
@@ -866,7 +961,7 @@ p wrapped.call({ method: "GET", path: "/articles/1" })
               と呼ばれ、HTTP リクエストの内容を表すハッシュです。
             </li>
             <li>
-              <code>call</code> は、ステータス・ヘッダー・本文（body）の3要素からなる配列を返します。この配列は凍結（freeze）されていてはいけません。凍結は freeze メソッドでオブジェクトを変更できない状態にすることです。
+              <code>call</code> は、ステータス・ヘッダー・本文（body）の3要素からなる配列を返します。この配列は凍結（freeze）されていてはいけません。凍結は freeze メソッドでオブジェクトを変更できない状態にすることです。凍結した配列は、外側のミドルウェアが要素を置き換えようとすると例外になります（「ミドルウェアの形」の節で読む Rack::Head は、3番目の要素を置き換えます）。
             </li>
           </ul>
           <p>
@@ -915,9 +1010,12 @@ GET /hello?x=1
           />
           <p>
             1行目がステータスコード、2行目がヘッダーのハッシュです。3行目は、body の <code>each</code> で本文の文字列を1つずつ取り出して表示したものです。Puma がしていることも同じで、HTTP の要求から env
-            のハッシュを作って <code>call</code> に渡し、戻り値の3要素を HTTP の応答の文字の並びにして送ります。Rails の統合テスト（ActionDispatch::IntegrationTest）が Web
-            サーバーを起動せずにアプリケーション全体を実行できるのも、env を作って <code>call</code> を呼べば応答の配列を受け取れるためです。
+            のハッシュを作って <code>call</code> に渡し、戻り値の3要素を HTTP の応答の文字の並びにして送ります（次の図）。Rails の統合テスト（ActionDispatch::IntegrationTest。アプリケーション全体に要求を送って応答を確かめるテスト）が Web
+            サーバーを起動せずに実行できるのも、env を作って <code>call</code> を呼べば応答の配列を受け取れるためです。
           </p>
+          <Figure title="HTTP の文字の並びと、Rack で受け渡す値の対応" caption="模式図。env のキーは一部だけを載せた。content-length は本文の長さから Puma が付けたもの（「ミドルウェアの形」の節の実行結果）。">
+            <HttpEnvFigure />
+          </Figure>
           <p>env には CGI（Web サーバーが別のプログラムを起動して要求の内容を渡すための、古くからある取り決め）の仕様に由来する大文字のキーと、Rack が定めた rack. で始まるキーが入ります。主なものを表にまとめます。</p>
           <div className="table-wrap">
             <table>
@@ -942,7 +1040,7 @@ GET /hello?x=1
                   <td>
                     <code>SCRIPT_NAME</code>
                   </td>
-                  <td>アプリケーションが配置されたパスの部分。ルートに置いた場合は空文字列</td>
+                  <td>アプリケーションが配置されたパスの部分。パスの先頭（/）に置いた場合は空文字列</td>
                   <td>
                     <code>""</code>
                   </td>
@@ -996,7 +1094,7 @@ GET /hello?x=1
                   <td>
                     <code>rack.url_scheme</code>
                   </td>
-                  <td>http・https など。直前の接続のスキームを入れる</td>
+                  <td>http・https など（URL の先頭に書くスキーム）。Web サーバーが受けた接続に合わせる</td>
                   <td>
                     <code>"http"</code>
                   </td>
@@ -1024,7 +1122,7 @@ GET /hello?x=1
             <code>HTTP_X_FORWARDED_FOR</code> というキーで env に入ります。<code>request.headers["User-Agent"]</code> と書くと、Rails は名前をこのキーの形に直して env から値を取り出します。
           </p>
           <p>
-            env そのものは <code>request.env</code> で取り出せます。ロードバランサーや Nginx が付けたはずのヘッダーが Rails まで届いているかを調べるときは、開発環境のコントローラーで{' '}
+            env そのものは <code>request.env</code> で取り出せます。ロードバランサー（受けた要求を複数のサーバーに振り分ける仕組み）や Nginx（Puma の手前に置いて要求を中継する Web サーバー）が付けたはずのヘッダーが Rails まで届いているかを調べるときは、開発環境のコントローラーで{' '}
             <code>{'request.env.select { |key, _| key.start_with?("HTTP_") }'}</code> の結果を表示すると、届いたリクエストヘッダーを一覧できます。Cookie の値も含まれるので、本番環境のログには出力しません。
           </p>
           <p>
@@ -1034,7 +1132,7 @@ GET /hello?x=1
             ）。
           </p>
           <p>
-            <code>rack.url_scheme</code> について、仕様は「最後の区間の接続に合わせる」としています。ロードバランサー（受けた要求を複数のサーバーに振り分ける仕組み）までが HTTPS（通信を暗号化した HTTP）で、その先の Puma までが HTTP の場合、ここには <code>"http"</code>{' '}
+            <code>rack.url_scheme</code> について、仕様は「最後の区間の接続に合わせる」としています。ブラウザーからロードバランサーまでが HTTPS（通信を暗号化した HTTP）で、その先の Puma までが HTTP の場合、ここには <code>"http"</code>{' '}
             が入ります
             <Ref n={1} />。Rails がこれを HTTPS と扱うための設定は、<ChapterLink n={25} />で説明します。
           </p>
@@ -1045,12 +1143,13 @@ GET /hello?x=1
               ヘッダーは凍結されていないハッシュです。キーは文字列で、大文字を含んではいけません。値は文字列か、文字列の配列です。rack. で始まるキーはサーバーとの連絡用で、クライアントには送られません。
             </li>
             <li>
-              body は <code>each</code> か <code>call</code> に応答するオブジェクトです。<code>each</code> で文字列を順に渡す形を Enumerable Body、<code>call</code>{' '}
-              にストリーム（書き込んだ順にクライアントへ送られる出力先）を渡して書き込ませる形を Streaming Body と呼びます。body が <code>close</code> に応答する場合、サーバーは送信後に必ず <code>close</code> を呼びます。
+              body は <code>each</code> メソッドか <code>call</code> メソッドを持つオブジェクトです。Ruby では、あるメソッドを持つことを「そのメソッドに応答する（respond to）」と言います。<code>each</code> で文字列を順に渡す形を Enumerable Body、
+              <code>call</code> にストリーム（書き込んだ順にクライアントへ送られる出力先）を渡して書き込ませる形を Streaming Body と呼びます。body が <code>close</code> メソッドを持つ場合、サーバーは送信後に必ず <code>close</code>{' '}
+              を呼びます。
             </li>
           </ul>
           <p>
-            「<code>each</code> に応答する」は、そのオブジェクトが <code>each</code> メソッドを持つという意味で、<code>respond_to?</code> で確かめられます。配列は <code>each</code> を持つので、
+            オブジェクトがあるメソッドを持つかどうかは、<code>respond_to?</code> で確かめられます。配列は <code>each</code> を持つので、
             <code>["Hello"]</code> は body の条件を満たします。文字列は <code>each</code> を持たないので、本文を <code>"Hello"</code> のまま返すと条件を満たしません。
           </p>
           <Code
@@ -1077,8 +1176,12 @@ GET /hello?x=1
       body: (
         <>
           <p>
-            Rack の仕様があるため、Web サーバーとアプリケーションは互いの実装を知らずに組み合わせられます。Puma の側は、通信の接続口であるソケットから HTTP リクエストを読んで解析し、env を作って{' '}
-            <code>app.call(env)</code> を呼び、返ってきた配列を HTTP の応答として書き出します。Rails の側は、env を受け取って3要素の配列を返すことだけを担当します。
+            Rack の仕様があるため、Web サーバーとアプリケーションは互いの実装を知らずに組み合わせられます。Puma は、呼ぶ相手が Rails なのか、この章で書いた lambda なのかを区別しません。どちらも <code>call(env)</code>{' '}
+            を呼べば3要素の配列を返すからです。
+          </p>
+          <p>
+            Puma の側は、ソケット（「Web サーバーが受け持つこと」の節で <code>accept</code> が返したもの）から HTTP リクエストを読んで解析し、env を作って <code>app.call(env)</code>{' '}
+            を呼び、返ってきた配列を HTTP の応答として書き出します。Rails の側は、env を受け取って3要素の配列を返すことだけを担当します。
           </p>
           <Figure n="11-3" title="Puma と Rack アプリケーションの分担" caption="模式図。HTTP の解析と書き出しは Puma が行い、Rails は Ruby のオブジェクトだけを扱う。">
             <ServerAppFigure />
@@ -1133,12 +1236,12 @@ GET /hello?x=1
             </li>
           </ul>
           <p>
-            Puma が作る 500 の応答は、Rails のエラーページとは別のものです。Puma の <code>lowlevel_error_handler</code> を設定していなければ、production 環境では本文が空になり、development と test
+            Puma が作る 500 の応答は、Rails のエラーページとは別のものです。Puma には <code>lowlevel_error_handler</code> という設定があり、アプリケーションから例外を受け取ったときの応答を作る処理を指定できます。これを設定していなければ、production 環境では本文が空になり、development と test
             の環境では「Puma caught this error:」で始まる本文になります（<code>lib/puma/server.rb</code> の 598〜615 行目）。Rails は内側で起きた例外をミドルウェアでエラーの応答に変えるので（後の「Rails
             のミドルウェアスタック」の節）、Puma の 500 が返るのは、主にそのミドルウェアより外側で例外が起きたときです。本文が空の 500 が返ったときは、Rails のログだけでなく Puma の出力も確かめます。
           </p>
           <p>
-            <code>@app</code> に入るオブジェクトは、起動時に <code>config.ru</code> を <code>Rack::Builder.parse_file</code> で評価して作られます
+            <code>@app</code> に入るオブジェクトは、起動時に <code>config.ru</code> を <code>Rack::Builder.parse_file</code> で読み込んで実行し、作られます
             <Ref n={10} />。<code>Rack::Builder</code> は config.ru に書いた <code>use</code> と <code>run</code> を読み取り、1つの Rack アプリケーションにまとめる Rack のクラスです。Rails が生成する{' '}
             <code>config.ru</code> は次の内容です。
           </p>
@@ -1168,7 +1271,7 @@ Rails.application.load_server
         <>
           <p>
             <Term en="middleware">ミドルウェア</Term>は、別の Rack アプリケーションを内側に持ち、そのアプリケーションの前後で処理を行う Rack アプリケーションです。<code>initialize</code>{' '}
-            で内側のアプリケーションを受け取り、<code>call</code> の中で内側の <code>call</code> を呼びます。次の例は、内側の処理にかかった時間をヘッダーに入れるミドルウェアです。
+            で内側のアプリケーションを受け取り、<code>call</code> の中で内側の <code>call</code> を呼びます。
           </p>
           <Code
             lang="ruby"
@@ -1193,6 +1296,10 @@ run ->(env) { [200, { "content-type" => "text/plain" }, ["#{env["REQUEST_METHOD"
 `}
           />
           <p>
+            <code>Process.clock_gettime(Process::CLOCK_MONOTONIC)</code> は時計の値を秒で返すメソッドで、2回呼んだ値の差が経過時間になります。経過時間をミリ秒に直して{' '}
+            <code>x-elapsed-ms</code> ヘッダーに入れるのは、内側から配列が返ってきた後です。
+          </p>
+          <p>
             config.ru のあるディレクトリで puma コマンドを実行すると、Puma はこのファイルを読み込み、既定の 9292 番ポートで要求を待ちます
             <Ref n={10} />。Puma 8.0.2 で起動してリクエストを送ると、次の応答が返りました。
           </p>
@@ -1210,7 +1317,8 @@ GET /hello?x=1
           />
           <p>
             <code>x-elapsed-ms</code> は Timing が追加したヘッダー、<code>content-length</code> は Puma が本文の長さから付けたヘッダーです。<code>use</code> と <code>run</code> は{' '}
-            <code>Rack::Builder</code> のメソッドで、<code>use Timing</code> は「<code>run</code> に渡したアプリケーションを <code>Timing.new</code> で包む」という意味になります。
+            <code>Rack::Builder</code> のメソッドです。<code>use Timing</code> と書くと、Rack::Builder は <code>run</code> に渡した lambda を引数にして <code>Timing.new</code>{' '}
+            を呼び、作った Timing のオブジェクトを Puma が呼ぶ Rack アプリケーションにします。
           </p>
           <Figure n="11-4" title="ミドルウェアを1つ挟んだときの呼び出し順" caption="図 11-3 の Rails.application の位置に、Timing とアプリ本体が入った状態。">
             <MiddlewareSeqFigure />
@@ -1275,8 +1383,8 @@ p wrapped.call(env)                 # 2回目：ファイルがある
           </p>
           <Callout kind="warn">
             <p>
-              Rack 3 の仕様では、ミドルウェアが body の <code>each</code> を直接呼ぶことを禁じています。本文を加工したい場合は、元の body の <code>each</code>{' '}
-              を呼ぶ新しい body を返します。また、元の body を新しい body に置き換える場合も、元の body の <code>close</code> が呼ばれるようにする必要があります
+              Rack 3（Rack の 3.0 以降のバージョン）の仕様では、ミドルウェアが body の <code>each</code> を直接呼ぶことを禁じています。本文を加工したい場合は、<code>each</code>{' '}
+              を持つ新しい body を作って返します。新しい body の <code>each</code> は Web サーバーから呼ばれたときに元の body の <code>each</code> を呼び、受け取った文字列を加工して渡します。また、元の body を新しい body に置き換える場合も、元の body の <code>close</code> が呼ばれるようにする必要があります
               <Ref n={1} />。Rack には、<code>close</code> のときに処理を追加するための <code>Rack::BodyProxy</code> があり、Rails の応答の body もこのクラスで包まれています。
             </p>
           </Callout>
@@ -1338,7 +1446,7 @@ p wrapped.call(env)                 # 2回目：ファイルがある
       body: (
         <>
           <p>
-            Rails の多くの機能は、ルーティングより手前のミドルウェアとして実装されています。並び順は <code>bin/rails middleware</code> で確認できます。次は、Rails 8.1.4.1 で新規作成したアプリケーションを production
+            Rails の多くの機能は、ルーティング（要求のメソッドとパスから、どのコントローラーのどのアクションを呼ぶかを決める処理）より手前のミドルウェアとして実装されています。並び順は <code>bin/rails middleware</code> で確認できます。次は、Rails 8.1.4.1 で新規作成したアプリケーションを production
             環境で実行した結果です。
           </p>
           <Code
@@ -1371,7 +1479,7 @@ run Demo::Application.routes
 `}
           />
           <p>
-            上にあるものほど外側にあり、リクエストを先に受け取ります。最後の <code>run</code> の行には、ミドルウェアを通ったリクエストを最後に受け取るアプリケーション（ここではエンドポイントと呼びます）を指定します。これは、ルーティング（要求のメソッドとパスから、どのコントローラーのどのアクションを呼ぶかを決める処理）を行う <code>RouteSet</code>{' '}
+            上にあるものほど外側にあり、リクエストを先に受け取ります。最後の <code>run</code> の行には、ミドルウェアを通ったリクエストを最後に受け取るアプリケーション（ここではエンドポイントと呼びます）を指定します。これは、ルーティングを行う <code>RouteSet</code>{' '}
             のインスタンスです。役割ごとにまとめると図 11-5 のようになります。各ミドルウェアの説明は Rails ガイドにもあります
             <Ref n={3} />。
           </p>
@@ -1398,10 +1506,10 @@ run Demo::Application.routes
                 <tr>
                   <td>AssumeSSL・SSL</td>
                   <td>
-                    AssumeSSL は要求を HTTPS で届いたものとして扱う。SSL は HTTP で届いた要求を HTTPS の URL へリダイレクトし、Cookie に secure 属性（HTTPS の要求でだけ送らせる指定）を付け、strict-transport-security ヘッダーを付ける
+                    AssumeSSL は要求を HTTPS で届いたものとして扱う。SSL は HTTP で届いた要求を HTTPS の URL へリダイレクトし、Cookie に secure 属性（HTTPS の要求でだけ送らせる指定）を付け、strict-transport-security ヘッダー（以後は HTTPS で接続するようブラウザーに求めるヘッダー）を付ける
                   </td>
                   <td>
-                    ロードバランサーの後ろでリダイレクトが繰り返すとき、ヘルスチェックがリダイレクトで失敗するとき（<ChapterLink n={25} section="tls-proto" />、<ChapterLink n={25} section="health" />）
+                    ロードバランサーの後ろでリダイレクトが繰り返されるとき、ヘルスチェックがリダイレクトで失敗するとき（<ChapterLink n={25} section="tls-proto" />、<ChapterLink n={25} section="health" />）
                   </td>
                 </tr>
                 <tr>
@@ -1413,7 +1521,7 @@ run Demo::Application.routes
                 </tr>
                 <tr>
                   <td>Executor</td>
-                  <td>要求の処理の前の準備と、終わった後の片付け（Current の値の消去、データベース接続の返却など）を実行する</td>
+                  <td>要求の処理の前の準備と、終わった後の片付け（要求の間だけ使う Current の値の消去、データベース接続の返却など）を実行する</td>
                   <td>
                     要求が終わるたびに何が片付けられるかを調べるとき（<ChapterLink n={8} section="executor" />、<ChapterLink n={23} section="thread-safety" />）
                   </td>
@@ -1479,7 +1587,7 @@ run Demo::Application.routes
                 <tr>
                   <td>Rack::ConditionalGet・Rack::ETag</td>
                   <td>
-                    ETag は本文から計算した値を etag ヘッダーに入れる。ConditionalGet は、要求の If-None-Match ヘッダーの値が etag と一致すれば、本文の無い 304 に変える
+                    ETag は本文から計算した値を etag ヘッダーに入れる。ConditionalGet は、要求の If-None-Match ヘッダーの値が etag と一致すれば、応答を本文の無い 304（ブラウザーが前に受け取った本文をそのまま使えることを表す）に変える
                   </td>
                   <td>
                     ブラウザーの開発者ツールに 304 が並ぶ理由を説明するとき（<ChapterLink n={22} section="http-cache" />）
@@ -1493,14 +1601,13 @@ run Demo::Application.routes
               </tbody>
             </table>
           </div>
-          <p>並びの順から、次の2つが分かります。</p>
+          <p>この節の初めに書いた、要求を受け取る範囲と例外を捕捉できる範囲の性質を、この並びに当てはめると次のようになります。</p>
           <ul>
             <li>
-              内側を呼ばずに応答を返すミドルウェアがあると、それより内側は実行されません。SSL が HTTPS へのリダイレクトを返した要求と、Static が public/ のファイルを返した要求は、Logger まで届かないので、ログに Started
-              の行が出ません。
+              SSL が HTTPS へのリダイレクトを返した要求と、Static が public/ のファイルを返した要求は、Logger まで届きません。そのため、ログに Started の行が出ません。
             </li>
             <li>
-              ShowExceptions がエラーの応答に変えられるのは、自分より内側で起きた例外だけです。ShowExceptions より外側のミドルウェアで起きた例外は Puma まで届き、Puma が 500 の応答を作ります（「Web
+              例外をエラーの応答に変えるのは ShowExceptions です。ShowExceptions より外側のミドルウェアで起きた例外は Puma まで届き、Puma が 500 の応答を作ります（「Web
               サーバーとアプリケーションの分担」の節）。
             </li>
           </ul>
@@ -1514,11 +1621,11 @@ run Demo::Application.routes
             <StackReachFigure />
           </Figure>
           <p>
-            「HTTP の要求と応答」の節の応答のヘッダーとも対応します。x-request-id は RequestId、x-runtime は Rack::Runtime、etag は Rack::ETag が付けたものです。server-timing は、後で見る development 環境だけの
+            「HTTP の要求と応答」の節で見た応答のヘッダーも、この並びのミドルウェアが付けています。x-request-id は RequestId、x-runtime は Rack::Runtime、etag は Rack::ETag が付けたものです。server-timing は、後で見る development 環境だけの
             ServerTiming が付けています。応答の各ヘッダーをどこが付けたかは、<ChapterLink n={26} section="response" />でまとめて確かめます。
           </p>
           <p>
-            この並びは、railties の DefaultMiddlewareStack が設定値を見ながら組み立てています。どの設定がどのミドルウェアを入れるかを確かめるため、前半を引用します。
+            この並びは、railties（Rails の起動と設定を受け持つ gem）の DefaultMiddlewareStack が、設定値を見ながら組み立てています。どの設定がどのミドルウェアを入れるかを確かめるため、前半を引用します。
           </p>
           <Code
             lang="ruby"
@@ -1567,8 +1674,12 @@ run Demo::Application.routes
           <p>
             <code>use</code> を呼んだ順がそのまま並び順になり、多くのミドルウェアは <code>if</code> で設定値を確かめてから追加されます
             <Ref n={4} />。新規アプリケーションの <code>config/environments/production.rb</code> には <code>config.assume_ssl = true</code>、<code>config.force_ssl = true</code>、
-            <code>config.silence_healthcheck_path = "/up"</code> が書かれているので、AssumeSSL・SSL・SilenceRequest が入ります。AssumeSSL は、TLS（HTTPS で通信を暗号化する仕組み）を終端した（暗号化された通信を受けて復号し、後ろへは HTTP で送る）ロードバランサーの後ろでも
-            HTTPS のリクエストとして扱えるように、env の <code>HTTPS</code> や <code>rack.url_scheme</code> を書き換えるミドルウェアです
+            <code>config.silence_healthcheck_path = "/up"</code> が書かれているので、AssumeSSL・SSL・SilenceRequest が入ります。
+          </p>
+          <p>
+            AssumeSSL が必要になるのは、ロードバランサーがブラウザーからの HTTPS の通信を受けて暗号を解き、Puma へは HTTP で送る構成です。HTTPS の暗号化に使う TLS の通信をこのように途中で終えることを、TLS
+            の終端と呼びます。この構成では Puma が受ける接続は HTTP なので、env の <code>rack.url_scheme</code> には <code>"http"</code> が入ります（「Rack の取り決め」の節）。AssumeSSL は env の{' '}
+            <code>HTTPS</code> や <code>rack.url_scheme</code> を書き換えて、この要求を HTTPS のリクエストとして扱わせます
             <Ref n={12} />。
           </p>
           <p>
@@ -1661,7 +1772,8 @@ run Demo::Application.routes
               アセット（CSS・JavaScript・画像などのファイル）配信の <code>Propshaft::Server</code> と、そのログを抑える <code>Propshaft::QuietAssets</code> が入る。
             </li>
             <li>
-              <code>ActiveSupport::Cache::Strategy::LocalCache::Middleware</code> が入る。development のキャッシュストア（一度作った値を保存して使い回すための保存先。ここでは memory_store）が LocalCache（1つの要求の処理の間、キャッシュから読んだ値をメモリーに持ち、同じキーの読み出しを繰り返さないようにする仕組み）を持つため、Bootstrap（Rails
+              <code>ActiveSupport::Cache::Strategy::LocalCache::Middleware</code> が入る。キャッシュストアは一度作った値を保存して使い回すための保存先で、development では memory_store を使う。このキャッシュストアは
+              LocalCache を持つ。LocalCache は1つの要求の処理の間、キャッシュから読んだ値をメモリーに持ち、同じキーの読み出しを繰り返さないようにする仕組み。キャッシュストアが LocalCache を持つ場合、Bootstrap（Rails
               が起動の最初に実行する初期化処理のまとまり。<ChapterLink n={7} section="initializers" />）の初期化処理がこのミドルウェアを加える。
             </li>
             <li>
@@ -1687,7 +1799,8 @@ run Demo::Application.routes
       body: (
         <>
           <p>
-            <code>Rails.application.call(env)</code> の実装は、Rails::Engine にあります（Rails::Application は Rails::Engine のサブクラスです。<ChapterLink n={7} />）。要求のたびに呼ばれる{' '}
+            <code>Rails.application.call(env)</code> の実装は、Rails::Engine にあります。Rails::Application は Rails::Engine を継承したクラスなので、Engine に定義された <code>call</code>{' '}
+            がアプリケーションの <code>call</code> になります（Engine は <ChapterLink n={7} /> で扱います）。要求のたびに呼ばれる{' '}
             <code>call</code> と、スタックを組み立てる <code>app</code> の2つのメソッドを読み、組み立てが要求のたびではなく1回だけであることを確かめます。
           </p>
           <Code
@@ -1720,11 +1833,18 @@ run Demo::Application.routes
 `}
           />
           <p>
-            <code>call</code> は、env から <code>ActionDispatch::Request</code> を作り（このとき <code>req.routes</code> などを設定します）、<code>app</code> が返すオブジェクトの{' '}
-            <code>call</code> に env を渡します。<code>app</code> は、既定のスタック（前節の build_stack）にアプリケーションの設定（<code>config.middleware</code>）を適用し、エンドポイントを渡して{' '}
-            <code>build</code> した結果を <code>@app</code> に保存します
-            <Ref n={5} />。<code>@app_build_lock</code> による排他（同時に1つのスレッドだけが実行できるようにすること）は、複数のスレッドが同時に組み立てを始めないためのものです。なお、この <code>app</code> は初期化の最後の段階（Finisher の{' '}
-            <code>build_middleware_stack</code> という初期化処理。<ChapterLink n={7} section="finisher" />）で一度呼ばれるので、リクエストを受ける時点では組み立てが終わっています。
+            <code>call</code> は要求のたびに呼ばれます。env から <code>ActionDispatch::Request</code> のオブジェクトを作り（このとき <code>req.routes</code> などを設定します）、<code>app</code>{' '}
+            が返すオブジェクトの <code>call</code> に env を渡します。
+          </p>
+          <p>
+            <code>app</code> は組み立てたスタックの一番外側のミドルウェアを返すメソッドです。組み立ては最初に呼ばれたときだけ行い、結果を <code>@app</code> に保存します。組み立ての手順は既定のスタック（前節の build_stack）にアプリケーションの設定（
+            <code>config.middleware</code>）を適用し、エンドポイントを渡して <code>build</code> する、というものです
+            <Ref n={5} />。
+          </p>
+          <p>
+            <code>@app_build_lock</code> による排他（同時に1つのスレッドだけが実行できるようにすること）は、複数のスレッドが同時に組み立てを始めないためのものです。スレッドは1つのプログラムの中で並行して進む処理の流れで、Puma
+            は複数のスレッドで要求を処理します。ただし、この <code>app</code> は初期化の最後の段階（Finisher の <code>build_middleware_stack</code> という初期化処理。
+            <ChapterLink n={7} section="finisher" />）で一度呼ばれます。そのため、最初の要求が届く時点で組み立ては終わっています。
           </p>
           <p>書き方を行ごとに補います。下の <code>call</code> から読みます。</p>
           <ul>
@@ -1774,7 +1894,7 @@ run Demo::Application.routes
           </p>
           <ul>
             <li>
-              <code>instrumenting = ...</code>：ミドルウェアごとの計測を購読しているかを調べています。通常は false で、<code>else</code> の <code>e.build(a)</code> が実行されます（後の補足）。
+              <code>instrumenting = ...</code>：ミドルウェアごとの実行時間の計測結果を受け取る処理が登録されているか（購読されているか）を調べています。通常は false で、<code>else</code> の <code>e.build(a)</code> が実行されます（後の補足）。
             </li>
             <li>
               <code>middlewares.freeze.reverse</code>：<code>freeze</code> で配列を以後変更できないようにし、<code>reverse</code> で逆順に並べた新しい配列を作ります。
@@ -1844,7 +1964,7 @@ puts chain.last(3).join(" -> ")
           </Callout>
           <p>
             デモのアプリケーションに <code>GET /articles/1</code> を送り、<code>Rails.application.call(env)</code> の戻り値を調べると、ステータスは <code>200</code>、ヘッダーは{' '}
-            <code>Rack::Headers</code>、body は <code>Rack::BodyProxy</code> のインスタンスでした。env には、ルーティングが設定した <code>action_dispatch.request.path_parameters</code>（値は{' '}
+            <code>Rack::Headers</code>（Rack が用意した、ヘッダー用のハッシュのクラス。「Rack 3 での変更点」の節）、body は <code>Rack::BodyProxy</code> のインスタンスでした。env には、ルーティングが設定した <code>action_dispatch.request.path_parameters</code>（値は{' '}
             <code>{'{controller: "articles", action: "show", id: "1"}'}</code>）が追加されていました。ルーティングが env に何を書き込むかは<ChapterLink n={9} />で説明します。
           </p>
         </>
@@ -1857,7 +1977,8 @@ puts chain.last(3).join(" -> ")
         <>
           <p>
             既定のスタックを変更するのは、自作のミドルウェアを足すときと、ミドルウェアを含む gem の導入手順が位置を指定しているときです。たとえば <code>rails new --api</code> が作る{' '}
-            <code>config/initializers/cors.rb</code> には、rack-cors という gem のミドルウェアを先頭に足す行が、コメントの形で入っています。
+            <code>config/initializers/cors.rb</code> には、rack-cors という gem のミドルウェアを先頭に足す行が、コメントの形で入っています。rack-cors は、別のサイト（スキーム・ホスト・ポートのどれかが違う URL）から読み込んだページで動く JavaScript からこの API
+            を呼べるように、許可を表すヘッダーを応答に付ける gem です。
           </p>
           <Code
             lang="ruby"
@@ -1938,12 +2059,13 @@ puts chain.last(3).join(" -> ")
             </table>
           </div>
           <p>
-            「既存」と「基準」には、ミドルウェアのクラスのほかに、cors.rb の <code>0</code> のような並びの番号も書けます。足す位置は、前の節で見た並びの性質から決めます。<code>use</code>{' '}
+            「既存」と「基準」には、ミドルウェアのクラスのほかに、cors.rb の <code>0</code> のような並びの番号も書けます。足す位置は、「Rails のミドルウェアスタック」の節で見た並びの性質から決めます。<code>use</code>{' '}
             で末尾に足したミドルウェアは ShowExceptions より内側に入るので、そこで起きた例外は Rails のエラーページになります。<code>unshift</code> や{' '}
             <code>insert_before 0</code> で先頭に足したミドルウェアは、public/ のファイルへの要求を含むすべての要求を受け取りますが、そこで起きた例外は ShowExceptions の外側なので、Puma が 500 の応答を作ります。
           </p>
           <p>
-            <code>config.middleware</code> は MiddlewareStack そのものではなく、MiddlewareStackProxy というオブジェクトです。このオブジェクトは、呼ばれた操作を lambda にして配列にためておくだけで、その場ではスタックを変更しません。
+            <code>config.middleware</code> は MiddlewareStack そのものではなく、MiddlewareStackProxy というオブジェクトです。設定ファイルが読み込まれる時点では、既定のスタックはまだ組み立てられていません（組み立てるのは前の節の
+            Engine#app です）。MiddlewareStackProxy は、呼ばれた操作を lambda にして配列にためておくだけで、その場ではスタックを変更しません。
           </p>
           <Code
             lang="ruby"
@@ -2045,7 +2167,7 @@ Rails.application.config.middleware.use Rack::Runtime   # delete の後に書い
               自作のミドルウェアを <code>lib/middleware/</code> に置く場合、Rails ガイドは <code>config.autoload_lib(ignore: %w[assets tasks middleware])</code>{' '}
               のようにオートロードの対象から外すことを勧めています
               <Ref n={3} />。外さないと、Zeitwerk（ファイルの場所からクラス名を決めて、自動で読み込む gem）は <code>lib/middleware/timing.rb</code> に <code>Middleware::Timing</code> が定義されていると期待するため、production
-              環境の一括読み込みで食い違いが起きます（<ChapterLink n={8} />）。また、ミドルウェアのスタックは起動時に一度だけ組み立てられ、開発環境でも再読み込みの対象になりません。変更したらサーバーを再起動します。
+              環境の一括読み込み（起動時にアプリケーションのファイルをまとめて読み込む処理）で食い違いが起きます（<ChapterLink n={8} />）。また、ミドルウェアのスタックは起動時に一度だけ組み立てられ、開発環境でも再読み込みの対象になりません。変更したらサーバーを再起動します。
             </p>
           </Callout>
         </>
@@ -2058,7 +2180,7 @@ Rails.application.config.middleware.use Rack::Runtime   # delete の後に書い
         <>
           <p>
             Rack 3.0（2022年9月）と 3.1（2024年6月）で、仕様にいくつかの非互換な変更が入りました
-            <Ref n={2} />。Rails のコードを読むときや、古いミドルウェアを使い続けるときに関係するものを表にまとめます。自分のアプリケーションがどちらの Rack で動いているかは、Gemfile.lock の rack の行か、<code>bin/rails console</code> で{' '}
+            <Ref n={2} />。非互換な変更とは、前のバージョンに合わせて書いたコードがそのままでは動かなくなることがある変更です。Rails のコードを読むときや、古いミドルウェアを使い続けるときに関係するものを表にまとめます。自分のアプリケーションがどちらの Rack で動いているかは、Gemfile.lock の rack の行か、<code>bin/rails console</code> で{' '}
             <code>Rack::RELEASE</code> を表示すると分かります。
           </p>
           <div className="table-wrap">
@@ -2131,7 +2253,7 @@ Rack::MockRequest.new(Rack::Lint.new(bad)).get("/")
 `}
           />
           <p>
-            Rails 8.1.4.1 の actionpack は rack 2.2.4 以上を要求しており、Rack 2.2 と 3 系のどちらでも動くように書かれています
+            Rails 8.1.4.1 の actionpack（Rails のうち、ルーティング・コントローラー・ミドルウェアを受け持つ gem）は rack 2.2.4 以上を要求しており、Rack 2.2 と 3 系のどちらでも動くように書かれています
             <Ref n={13} />。たとえば、Rails 自身が付けるヘッダー名の定数は、読み込まれた Rack のバージョンで切り替えています。
           </p>
           <Code

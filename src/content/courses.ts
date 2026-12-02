@@ -64,7 +64,7 @@ export const courses: Course[] = [
       step(38, '複数の更新をまとめ、同時実行で何が起きるかを確かめる。'),
       step(11, 'テーブル、モデル、属性の対応を読み、保存前後の変更を調べる。', ['table', 'migration', 'model', 'crud', 'record-pattern', 'dirty']),
       step(12, '検索条件を Relation として組み立てる。', ['where-order-limit', 'chain', 'lazy', 'scope-design']),
-      step(13, '関連を定義し、N+1 を避ける読み込み方を選ぶ。', ['basics', 'n-plus-one', 'preload', 'eager-load', 'includes', 'loading-choice']),
+      step(13, '関連を定義し、N+1 を避ける読み込み方を選ぶ。', ['basics', 'n-plus-one', 'preload', 'eager-load', 'includes']),
       step(14, '入力の検証と保存前後の処理を区別する。', ['validation-basics', 'callback-basics', 'uniqueness', 'after-commit']),
       step(15, '複数の保存をまとめ、必要な行をロックする。', ['transaction', 'optimistic', 'pessimistic']),
       optional(27, '本番のデータベースを止めずにマイグレーションを適用する手順と、元に戻す方法を知る。'),
@@ -101,7 +101,7 @@ export const courses: Course[] = [
     ],
     steps: [
       step(1, 'メソッドの定義場所をソースで調べる方法と、実行中の処理を記録する方法を身につける。', ['find-source', 'trace']),
-      step(2, 'オブジェクトとクラスの実体、メソッド探索の順序を確かめる。', ['object-contents', 'class-is-object', 'method-lookup', 'open-class', 'rails-ancestors']),
+      step(2, 'オブジェクトとクラスの実体、メソッド探索の順序を確かめる。', ['object-contents', 'class-body', 'class-is-object', 'method-lookup', 'open-class', 'rails-ancestors']),
       step(3, '特異クラスと prepend が探索順に与える影響を確かめる。', ['include', 'prepend', 'super', 'singleton', 'class-methods', 'extend']),
       step(4, 'Proc と lambda の引数、スコープ、戻りを区別する。', ['proc-lambda', 'closure', 'scope-gate', 'self-switch', 'dsl']),
       step(5, 'クラスマクロと Active Support の Concern をソースで読む。', ['define-method', 'class-attribute', 'concern', 'callbacks', 'rails-dsl']),

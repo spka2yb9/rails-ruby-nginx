@@ -1,7 +1,15 @@
 import type { Chapter } from '../content/types'
 import { Callout, ChapterLink, Code, Figure, Ref, Term } from '../components/content'
 import { SqlLab } from '../components/SqlLab'
-import { BTreeFigure, CompositeFigure, ExplainFlowFigure, RangeAndInFigure, ScanAndSearchFigure, TableAndIndexFigure } from '../visuals/ch37-figures'
+import {
+  BTreeFigure,
+  CompositeFigure,
+  ExplainFlowFigure,
+  RangeAndInFigure,
+  ScanAndSearchFigure,
+  SecondaryLookupFigure,
+  TableAndIndexFigure,
+} from '../visuals/ch37-figures'
 
 const GH = 'https://github.com/rails/rails/blob/v8.1.4.1/activerecord'
 
@@ -32,14 +40,16 @@ const chapter: Chapter = {
             Rails で <code>User.find_by(email: "alice@example.com")</code> と書くと、この形の SQL が DB に送られます。行の少ない開発環境ではすぐに結果が返る SQL が、行の多い本番環境では遅くなることがあります。この節で説明する行の探し方が、その理由の1つです。
           </p>
           <p>
-            users テーブルの行は主キーの id の順に格納されています。SQLite の表は行を rowid（INTEGER PRIMARY KEY の列はその別名）の順に持ち
-            <Ref n={2} />、MySQL の InnoDB（MySQL が既定で使うストレージエンジン）も行を主キーの順に並べて格納します
+            users テーブルの行は主キーの id の順に格納されています。SQLite では表の各行に rowid という整数の番号が付き、行は rowid の順に格納されます。users の id のように INTEGER PRIMARY KEY
+            と定義した列は、rowid と同じ値を指す別の名前になります
+            <Ref n={2} />。MySQL の InnoDB（MySQL が既定で使う、テーブルの行を保存して読み書きする部分）も、行を主キーの順に並べて格納します
             <Ref n={7} />。email の値は格納の順と関係がないので、DB は alice@example.com の行がどこにあるかを知りません。そこで先頭の行から最後の行まで1行ずつ読み、email が一致するかを確かめます。これを
             <Term en="full table scan">全件の走査</Term>と呼びます。8行なら8回の確認で済みますが、100万行あれば100万行を読みます。一致する行が1行しかなくても、ほかに一致する行が無いことを確かめるために最後まで読みます
             <Ref n={4} />。
           </p>
           <p>
-            <Term en="index">インデックス</Term>は、指定した列の値と、その値を持つ行の位置を組にして、表とは別に列の値の順に並べたデータです。本書のほかの章や MySQL の日本語の資料では索引とも書きます。SQLite
+            <Term en="index">インデックス</Term>は、全件の走査をせずに列の値から行の位置を探すためのデータです。指定した列の値と、その値を持つ行の位置を組にして、表とは別に列の値の順に並べます。本書のほかの章や MySQL
+            の日本語の資料では索引とも書きます。SQLite
             の資料はインデックスを「元の表とは別の表で、列の値を rowid の前に置き、列の値の順に並べたもの」と説明しています
             <Ref n={2} />。
           </p>
@@ -61,9 +71,10 @@ const chapter: Chapter = {
             <Ref n={2} />。
           </p>
           <p>
-            実際の DB はインデックスを配列ではなく B-tree という木の形のデータで持ち、行の追加や削除があっても値の順を保ちます。MySQL の主なインデックス（PRIMARY KEY・UNIQUE・INDEX）は B-tree に格納されます
-            <Ref n={4} />。配列のままでは、途中に値を1つ入れるたびに、それより後ろの値をすべてずらす必要があります。B-tree はインデックスの項目を<Term en="page">ページ</Term>
-            という決まった大きさの単位に分けて持ちます。InnoDB の既定では1ページが 16KB です。ページには次の2種類があります。
+            図 19-1 のように値を1列に並べた配列のままでは、行を追加して途中に値を1つ入れるたびに、それより後ろの値をすべてずらす必要があります。そこで実際の DB は、インデックスを<Term>B-tree</Term>
+            という木の形のデータで持ち、行の追加や削除があっても値の順を保ちます。木の形は、上の1か所から下へ枝分かれしていく形です。MySQL の主なインデックス（PRIMARY KEY・UNIQUE・INDEX）は B-tree
+            に格納されます
+            <Ref n={4} />。B-tree はインデックスの項目を<Term en="page">ページ</Term>という決まった大きさの単位に分けて持ちます。InnoDB の既定では1ページが 16KB です。ページには次の2種類があります。
           </p>
           <ul>
             <li>葉のページ（leaf page）：インデックスの項目（列の値と行の位置の組）が、値の順に入っています。</li>
@@ -91,10 +102,17 @@ const chapter: Chapter = {
             の検索だけでなく、BETWEEN や不等号での範囲の検索にも使えます。後の節で扱う複合インデックスの列の順や、インデックスが使われない条件も、項目がどの値の順に並んでいるかから説明できます。この後の図は木の形を省略し、値の並びだけを示します。
           </p>
           <p>
-            InnoDB では、表の行そのものが主キーの順に並んだインデックス（<Term en="clustered index">クラスタインデックス</Term>）に入っていて、それ以外のインデックス（
-            <Term en="secondary index">セカンダリインデックス</Term>）の各項目は、行の位置として主キーの値を持ちます。セカンダリインデックスで見つけた主キーの値で、クラスタインデックスから行を読みます
-            <Ref n={7} />。email のインデックスで1行を探すときは、email のインデックスの B-tree をたどった後、見つけた主キーの値でクラスタインデックスの B-tree をもう一度たどります。
+            インデックスの項目が持つ「行の位置」の中身は DB によって異なります。SQLite では rowid です。MySQL の InnoDB では、表の行そのものも主キーの順に並んだ B-tree のインデックスに入っています。これを
+            <Term en="clustered index">クラスタインデックス</Term>と呼びます。email のインデックスのように、それ以外の列に作ったインデックスは
+            <Term en="secondary index">セカンダリインデックス</Term>と呼び、その各項目は行の位置として主キーの値を持ちます
+            <Ref n={7} />。そのため、email のインデックスで1行を探すときは、次の図のように B-tree を2回たどります。1回目は email のインデックスで主キーの値を見つけ、2回目はその値でクラスタインデックスから行を読みます。複合インデックスの節で扱うカバリングインデックスは、この2回目の探索を省く方法です。
           </p>
+          <Figure
+            title="InnoDB でセカンダリインデックスから行を読む流れ"
+            caption="模式図。サンプル DB の users の3行だけを示し、B-tree の木の形は省略して値の並びだけを描いている。"
+          >
+            <SecondaryLookupFigure />
+          </Figure>
           <p>図 19-2 は email での検索を、インデックスが無い場合とある場合で比べたものです。この章の実行欄に出る比較図と同じ考え方で描いています。</p>
           <Figure
             n="19-2"
@@ -109,7 +127,8 @@ const chapter: Chapter = {
           </p>
           <p>
             インデックスを作っても、SELECT の書き方も結果も変わりません。DB は SQL を受け取ると、どのインデックスを使い、表をどの順に読むかを決めてから実行します。この手順を<Term en="query plan">実行計画</Term>
-            と呼びます。SQLite では SQL の前に EXPLAIN QUERY PLAN を、MySQL では EXPLAIN を付けると、結果の行の代わりに実行計画が返ります
+            と呼びます。インデックスが実際に使われたかどうかは SQL の結果からはわからないので、実行計画を表示して確かめます。SQLite では SQL の前に EXPLAIN QUERY PLAN を、MySQL では EXPLAIN
+            を付けると、結果の行の代わりに実行計画が返ります
             <Ref n={1} />
             <Ref n={9} />。次の節では SQLite の実行計画で、全件の走査を表す <code>SCAN</code> と、インデックスなどで読む範囲を絞る <code>SEARCH</code> を見分けます。読み方の詳細は後の EXPLAIN の節で扱います。
           </p>
@@ -123,8 +142,8 @@ const chapter: Chapter = {
         <>
           <h3>SQL の構文と考え方</h3>
           <p>
-            インデックスは検索に使う列の値から対象の行をたどるためのデータで、全件を順に調べるより読む行の候補を絞れる場合があります。作るときは CREATE INDEX の後にインデックスの名前を、ON
-            の後に表と列を書き、消すときは DROP INDEX を使います。
+            この節では、email のインデックスを SQL で作り、実行計画が SCAN から SEARCH に変わることを確かめます。インデックスを作るときは CREATE INDEX の後にインデックスの名前を、ON
+            の後に表と列を書きます。消すときは DROP INDEX を使います。
           </p>
           <Code
             lang="sql"
@@ -174,11 +193,14 @@ DROP INDEX IF EXISTS idx_users_email;
           <h3>なぜそうなるか</h3>
           <p>
             インデックスが無いと email の値から行の位置を知る方法が無いので SCAN になり、idx_users_email があると email の順に並んだ値の中で位置を探せるので SEARCH になります。<code>(email=?)</code>{' '}
-            は、インデックスを使った条件です
+            は、インデックスを使って絞り込んだ条件です。? は比べる値（ここでは 'alice@example.com'）を表します
             <Ref n={1} />。
           </p>
           <p>
-            Cardinality は列の異なる値の数で、ここでの Selectivity（該当率）は条件に一致する行の割合です。10,008 行のうち alice@example.com は1行なので、該当率は 0.01% です。該当率が低い検索ほど、インデックスで候補を絞る効果が大きくなります。該当率が高い検索では、この効果が小さくなります。たとえば orders の status のように値が数種類しか無い列では、1つの値に表の何割もの行が一致します。全件に近い行を取り出す検索や小さな表では、インデックスがあっても全件の走査が選ばれることがあります。インデックスで見つけた項目ごとに表の行を読みにいく処理が加わるので、ほとんどの行を読むなら表を先頭から順に読むほうが速いためです
+            Cardinality は列の異なる値の数で、ここでの Selectivity（該当率）は条件に一致する行の割合です。10,008 行のうち alice@example.com は1行なので、該当率は 0.01% です。該当率が低い検索ほど、インデックスで候補を絞る効果が大きくなります。
+          </p>
+          <p>
+            反対に、該当率が高い検索では、この効果が小さくなります。たとえば orders の status のように値が数種類しか無い列では、1つの値に表の何割もの行が一致します。インデックスを使うと、見つけた項目ごとに表の行を読みにいく処理が加わります。ほとんどの行を読むなら、表を先頭から順に読むほうが速くなります。そのため、全件に近い行を取り出す検索や小さな表では、インデックスがあっても全件の走査が選ばれることがあります
             <Ref n={4} />
             <Ref n={6} />。SQLite はこのサンプルの8行でも SEARCH を選びましたが、MySQL の資料は、10行未満で1行の短い表ではインデックスを使うより全件の走査のほうが速いことがよくあるとしています
             <Ref n={11} />。どちらを選ぶかは DB ごとに異なるので、実際の実行計画で確かめます。
@@ -249,8 +271,8 @@ SELECT \`users\`.* FROM \`users\` WHERE \`users\`.\`email\` = 'alice@example.com
 `}
           />
           <p>
-            Relation の <code>explain</code> を呼ぶと、MySQL の EXPLAIN の結果を表の形で返します
-            <Ref n={16} />。コンソールでは戻り値がそのまま表示されます。
+            <code>where</code> が返す Relation（どの表からどの条件で行を読むかを覚えておくオブジェクト）に <code>explain</code> を呼ぶと、MySQL の EXPLAIN の結果を表の形で返します
+            <Ref n={16} />。コンソール（bin/rails console）では戻り値がそのまま表示されます。
           </p>
           <Code
             lang="text"
@@ -308,7 +330,7 @@ end
           <p>
             <code>add_index :users, :email</code> は <code>CREATE INDEX</code> の SQL を作って実行します。名前を指定しなければ、Rails は「index_表_on_列」の名前を付け、ここでは
             index_users_on_email になります
-            <Ref n={17} />。名前が DB の上限より長くなるときは、<code>idx_on_</code> で始まる短い名前の末尾にハッシュ値を付けます
+            <Ref n={17} />。名前が DB の上限より長くなるときは、<code>idx_on_</code> で始まる短い名前の末尾に、名前が重ならないようにハッシュ値（英数字の文字列）を付けます
             <Ref n={22} />。db/schema.rb には、表の定義の中に次の行が加わります。
           </p>
           <Code lang="ruby" title="db/schema.rb（users の部分）" code={`    t.index ["email"], name: "index_users_on_email"`} />
@@ -328,8 +350,8 @@ EXPLAIN ANALYZE SELECT \`users\`.* FROM \`users\` WHERE \`users\`.\`email\` = 'a
           />
           <p>
             <code>type</code> が <code>ref</code>（インデックスで値が一致する行を読む）に、<code>key</code> が index_users_on_email に、<code>rows</code> が 1 に変わりました。SQLite の
-            SEARCH に当たります。<code>key_len</code> は使ったインデックスの長さ（バイト）で、email 列（最大255文字の utf8mb4 の文字列）の 1022 バイトです。<code>ref</code> の const
-            は、インデックスと比べた値が定数であることを表します
+            SEARCH に当たります。<code>key_len</code> は使ったインデックスの列の長さ（バイト）です。email 列は最大255文字の utf8mb4（1文字を最大4バイトで表す文字コード）の文字列なので、255 × 4 =
+            1020 バイトに、文字列の長さを記録する2バイトを足して 1022 になります。<code>ref</code> の const は、インデックスと比べた値が定数であることを表します
             <Ref n={8} />。EXPLAIN ANALYZE では Index lookup の1段階だけになり、時間は約 0.011 ミリ秒でした。
           </p>
           <p>
@@ -351,7 +373,7 @@ User.create!(name: "Alice2", email: "alice@example.com", age: 30)
 `}
           />
           <p>
-            モデルの <code>validates :email, uniqueness: true</code> は保存の前に SELECT で同じ値を探すだけなので、同時に保存されると重複を防げません。一意インデックスは保存のたびに DB が確かめます（
+            モデルの <code>validates :email, uniqueness: true</code> は保存の前に SELECT で同じ値を探すだけです。2つの処理がほぼ同時に同じメールアドレスを保存すると、どちらの SELECT も相手の行をまだ見つけられず、両方が保存されることがあります。一意インデックスは、行を保存するたびに DB が確かめるので、この重複も拒否します（
             <ChapterLink n={14} section="uniqueness" />）。
           </p>
           <p>
@@ -380,8 +402,9 @@ User.create!(name: "Alice2", email: "alice@example.com", age: 30)
             <Ref n={12} />。
           </p>
           <p>
-            users と同じ構造の表 bench_users を、インデックスが主キーだけの場合と、email と (age, name) のインデックスがある場合の2通りで作り、200,000 行の追加と、全行の name の更新にかかる時間を比べました。行は
-            <code>INSERT … SELECT</code> で MySQL の中で作り、Ruby の処理時間が入らないようにしています。それぞれ3回測った中央値です。
+            インデックスで書き込みの時間がどのくらい増えるかを測りました。users と同じ構造の表 bench_users を、インデックスが主キーだけの場合と、email と (age, name) のインデックスがある場合の2通りで作り、200,000
+            行の追加と、全行の name の更新にかかる時間を比べました。(age, name) は age と name の2列を並べたインデックスで、後の複合インデックスの節で扱います。行は <code>INSERT … SELECT</code>{' '}
+            で MySQL の中で作り、Ruby の処理時間が入らないようにしています。それぞれ3回測った中央値です。表の「バッファープール」は、InnoDB がディスク上のデータをページ単位で読み込んでおくメモリー上の領域です。
           </p>
           <Code
             lang="text"
@@ -402,12 +425,12 @@ ANALYZE TABLE 後の大きさ（innodb_index_stats の size × ページサイ�
           />
           <p>
             2つのインデックスを加えると、INSERT の時間は約1.8倍になり、InnoDB がメモリー上のページに書き込みを求めた回数（Innodb_buffer_pool_write_requests）は約2倍になりました。name を更新すると、(age, name)
-            のインデックスの中で項目の位置を変える処理が加わるので、UPDATE も遅くなりました。時間の値は PC の状態で変わるので、比率を見てください。インデックスの大きさは合計で約 32 MB で、行のデータ（34.6 MB）に近い量です。
+            のインデックスの中で項目の位置を変える処理が加わるので、UPDATE も 2.45 秒から 4.54 秒に遅くなりました。時間の値は PC の状態で変わるので、比率を見てください。インデックスの大きさは合計で約 32 MB で、行のデータ（34.6 MB）に近い量です。
           </p>
           <p>
-            使われていないインデックスを消す前には、Rails 8.1 の <code>disable_index</code>（MySQL 8.0 以降の不可視インデックス）で、消したときの影響を先に確かめられます。不可視にしたインデックスは実行計画に使われませんが、行の変更に合わせた更新や一意の確認は続きます。不可視と可視の切り替えはその場で済む操作で、インデックスを消して作り直すより短時間で終わります
-            <Ref n={14} />。検証用の表で <code>disable_index :users, :index_users_on_email</code> を実行すると、email の検索は <code>type</code> が ALL に戻り、
-            <code>enable_index</code> で ref に戻りました。
+            使われていないように見えるインデックスを消した後で、実は必要だったとわかると、行の多い表では作り直しに時間がかかります。そこで MySQL 8.0 以降では、消す前にインデックスを不可視にして影響を確かめられます。不可視にしたインデックスは実行計画に使われませんが、行の変更に合わせた更新や一意の確認は続きます。不可視と可視の切り替えはその場で済む操作で、インデックスを消して作り直すより短時間で終わります
+            <Ref n={14} />。Rails 8.1 では、マイグレーションの <code>disable_index</code> で不可視に、<code>enable_index</code> で可視にします。検証用の表で{' '}
+            <code>disable_index :users, :index_users_on_email</code> を実行すると、email の検索は <code>type</code> が ALL に戻り、<code>enable_index</code> で ref に戻りました。
           </p>
           <Callout kind="v72">
             <p>
@@ -418,12 +441,12 @@ ANALYZE TABLE 後の大きさ（innodb_index_stats の size × ページサイ�
           <p>本番の DB にインデックスを追加・削除するときは、次の点も確かめます。</p>
           <ul>
             <li>
-              インデックスを作るときは、表の既存の行をすべて読みます。行の多い表では時間がかかり、MySQL の変更方式やメタデータロックによって、ほかの SQL を待たせることがあります。手順は <ChapterLink n={27} section="ddl-locks" />{' '}
-              と <ChapterLink n={27} section="indexes-constraints" /> で扱います。
+              インデックスを作るときは、表の既存の行をすべて読みます。行の多い表では時間がかかります。MySQL の変更方式や、表の構造を変える間に掛かるメタデータロックによって、その表を使うほかの SQL
+              を待たせることがあります。手順は <ChapterLink n={27} section="ddl-locks" /> と <ChapterLink n={27} section="indexes-constraints" /> で扱います。
             </li>
             <li>
-              FOR UPDATE や条件付きの UPDATE は、検索の途中で読んだ行にロックを掛けます。条件の列にインデックスが無いと、表のすべての行をロックすることがあります（<ChapterLink n={15} section="lock-index" />
-              ）。インデックスを消す前に、そのインデックスを使っている更新の SQL も調べます。
+              <code>SELECT … FOR UPDATE</code> や条件付きの UPDATE は、検索の途中で読んだ行にロックを掛けます。ロックは、ロックを掛けた処理が終わるまで、ほかの処理にその行の変更を待たせる仕組みです。条件の列にインデックスが無いと、表のすべての行をロックすることがあります（
+              <ChapterLink n={15} section="lock-index" />）。インデックスを消す前に、そのインデックスを使っている更新の SQL も調べます。
             </li>
           </ul>
         </>
@@ -436,7 +459,8 @@ ANALYZE TABLE 後の大きさ（innodb_index_stats の size × ページサイ�
         <>
           <h3>SQL の構文と考え方</h3>
           <p>
-            <Term en="composite index">複合インデックス</Term>は、複数の列を順番に並べたインデックスです。CREATE INDEX の括弧の中に列を並べて書きます。
+            <Term en="composite index">複合インデックス</Term>は、複数の列を順番に並べたインデックスです。たとえば age と name の両方を条件にして探すとき、age だけのインデックスでは、age で絞った後の name
+            は表の行を読んで1行ずつ確かめます。age と name を並べた複合インデックスがあれば、2つの条件でインデックスの中の位置を決められます。作るときは CREATE INDEX の括弧の中に列を並べて書きます。
           </p>
           <Code
             lang="sql"
@@ -510,7 +534,8 @@ SELECT age, name FROM users WHERE age = 20 AND name = 'Alice';
           </p>
           <p>
             先頭の列に範囲の条件を付けると、後ろの列は読む範囲を絞るのに使えなくなります。<code>SELECT * FROM users WHERE age BETWEEN 20 AND 25 AND name = 'Alice';</code> の計画は{' '}
-            <code>SEARCH users USING INDEX idx_users_age_name (age&gt;? AND age&lt;?)</code> で、範囲は age だけで決まり、name は読んだ項目ごとに確かめます。不等号を使った列より右の列は、通常は検索の範囲に使われません
+            <code>SEARCH users USING INDEX idx_users_age_name (age&gt;? AND age&lt;?)</code> で、範囲は age だけで決まり、name は読んだ項目ごとに確かめます。図 19-3 の項目で age が 20〜25
+            の範囲を見ると、name は Alice、Frank、Bob の順で、age ごとには並んでいても範囲全体では並んでいません。そのため name で位置を決められません。不等号を使った列より右の列は、通常は検索の範囲に使われません
             <Ref n={3} />。
           </p>
           <p>
@@ -520,8 +545,8 @@ SELECT age, name FROM users WHERE age = 20 AND name = 'Alice';
             <Ref n={3} />。
           </p>
           <p>
-            ただし、DB が実行計画を選ぶときには例外があります。SQLite では、ANALYZE を実行して先頭の列に同じ値が多いことが統計でわかると、先頭の列を指定しない検索でもインデックスを使うことがあります（skip-scan）。ANALYZE
-            を実行していない DB では、この方法は使われません
+            ただし、DB が実行計画を選ぶときには例外があります。SQLite の ANALYZE は表とインデックスの値の分布（ある値が何行あるかなど）を調べて、統計として保存する文です。統計で先頭の列に同じ値が多いことがわかると、SQLite
+            は先頭の列を指定しない検索でもインデックスを使うことがあります。先頭の列の値ごとに、後ろの列で位置を探す方法で、skip-scan と呼びます。ANALYZE を実行していない DB では、この方法は使われません
             <Ref n={3} />。後の SQL Sandbox の節で試します。最終的には、実際の実行計画で判断します。
           </p>
         </>
@@ -550,7 +575,9 @@ end
     t.index ["age", "name"], name: "index_users_on_age_and_name"
 `}
           />
-          <p>前の節と同じ MySQL の users（20,008 行）で、email のインデックスを消してから作り、Relation ごとの実行計画を比べました。</p>
+          <p>
+            add_index の節で使った MySQL の users（20,008 行）で、email のインデックスを消してから (age, name) のインデックスを作り、Relation ごとの実行計画を比べました。
+          </p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -703,7 +730,7 @@ User.select(:name, :age).order(age: :desc)   # (age, name) を作った後
           <ul>
             <li>
               列の順はよく使う検索の条件から決めます。= で比べる列を先に、範囲で比べる列や ORDER BY に使う列を後に置くと、上の例のように範囲の絞り込みと並べ替えに同じインデックスを使えます
-              <Ref n={3} />。<ChapterLink n={12} section="explain" /> の (status, published_at) も同じ考え方です。
+              <Ref n={3} />。<ChapterLink n={12} section="explain" /> では、公開中の記事を新しい順に並べる検索のために、同じ考え方で (status, published_at) のインデックスを選びます。
             </li>
             <li>
               (age, name) があれば、age だけの検索にも使えるので、(age) のインデックスを別に作る必要は通常ありません。SQLite の資料は、あるインデックスが別のインデックスの先頭部分になっている組を持たず、列の少ないほうを消すよう勧めています
@@ -739,7 +766,7 @@ SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;
 `}
           />
           <p>
-            結果は id・parent・notused・detail の4列で、各行が計画の木の1つの節を表します。parent は親の節の id、notused は使われていない列で、読むのは detail です
+            結果は id・parent・notused・detail の4列です。計画は親と子の段階からなる木の形をしていて、各行が1つの段階を表します。parent は親の段階の id、notused は使われていない列で、読むのは detail です
             <Ref n={1} />。detail に出る主な語は次のとおりです。
           </p>
           <div className="table-wrap">
@@ -791,7 +818,7 @@ SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;
             </table>
           </div>
           <p>
-            JOIN では計画の行の順がループの入れ子の順（上が外側）を表します
+            SQLite は JOIN を、片方の表を1行ずつ読み、その行ごとにもう一方の表を探す入れ子のループで処理します。JOIN の計画では、行の順がループの入れ子の順を表し、上の行が外側のループです
             <Ref n={1} />。SQLite の資料は、この出力を対話的な調査のためのものとし、出力の形式が SQLite のバージョンによって変わることがあると注意しています
             <Ref n={1} />。
           </p>
@@ -944,10 +971,11 @@ SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;
 
           <h3>Relation#explain の動き</h3>
           <p>
-            <code>explain</code> は ExplainProxy というオブジェクトを返すだけで、この時点では SQL を送りません。<code>inspect</code> が呼ばれると、Relation の SELECT を実際に実行し、その間に送られた SQL
-            を集めてから、SQL ごとに EXPLAIN を付けて実行します
+            <code>explain</code> は ExplainProxy というオブジェクトを返すだけで、この時点では SQL を送りません。SQL を送るのは、ExplainProxy の <code>inspect</code>{' '}
+            が呼ばれたときです。inspect はオブジェクトを表示用の文字列にする Ruby のメソッドです。ExplainProxy の inspect は Relation の SELECT を実際に実行し、その間に送られた SQL を集めてから、SQL
+            ごとに EXPLAIN を付けて実行します
             <Ref n={18} />
-            <Ref n={19} />。
+            <Ref n={19} />。すぐに SQL を送らないので、explain の後に count などを続けたときは、その SQL の計画を求められます（この節の後半で扱います）。
           </p>
           <Code
             lang="ruby"
@@ -1137,7 +1165,7 @@ end
               <Ref n={13} />。
             </li>
             <li>
-              検証した表の照合順序（MySQL 8.4 の既定の utf8mb4_0900_ai_ci）は大文字と小文字を区別しないので、<code>User.where(email: "ALICE@example.com")</code> も alice@example.com の行を返し、計画は ref
+              文字列を比べるときの規則を照合順序と呼びます。検証した表の照合順序（MySQL 8.4 の既定の utf8mb4_0900_ai_ci）は大文字と小文字を区別しないので、<code>User.where(email: "ALICE@example.com")</code> も alice@example.com の行を返し、計画は ref
               でした。大文字と小文字を区別しない比較のために LOWER を使う必要は、MySQL では通常ありません。実行欄の SQLite の = は大文字と小文字を区別し、同じ条件で0行でした。
             </li>
             <li>
@@ -1239,7 +1267,7 @@ ANALYZE;                                    -- 統計を作る
           <h3>学習用の範囲と制限</h3>
           <ul>
             <li>
-              SQL を実行するのは SQLite です。MySQL とは型、照合順序（文字列の比べ方）、関数、AUTO_INCREMENT、GROUP BY の制約（MySQL の ONLY_FULL_GROUP_BY）、DDL の暗黙の COMMIT
+              SQL を実行するのは SQLite です。MySQL とは型、照合順序（文字列の比べ方）、関数、AUTO_INCREMENT、GROUP BY の制約（MySQL の ONLY_FULL_GROUP_BY）、DDL（CREATE TABLE など表の構造を変える文）の暗黙の COMMIT
               などが違うので、実行欄の結果が MySQL でも同じになるとは限りません。
             </li>
             <li>

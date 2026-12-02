@@ -288,7 +288,7 @@ function DeliverFigure() {
       </T>
       <Box x={300} y={116} w={220} h={50} lines={['MailDeliveryJob を投入', '("ArticleMailer", "published", …)']} fs={11} fill="box2" subTone="muted" />
       <Arrow x1={520} y1={141} x2={548} y2={141} />
-      <Box x={550} y={120} w={210} h={44} lines={['キュー（Redis など）', '第28章']} fs={11.5} fill="box4" subTone="muted" />
+      <Box x={550} y={120} w={210} h={44} lines={['キュー（Redis など）', '実行を待つジョブの列']} fs={11.5} fill="box4" subTone="muted" />
       <Arrow d="M655,164 L655,196 L520,196" />
       <Box x={300} y={176} w={220} h={44} lines={['ジョブの実行（別のプロセス）', 'deliver_now と同じ処理（上段）']} fs={11} fill="box" subTone="muted" />
       <T x={20} y={240} fs={11} tone="muted">
@@ -426,6 +426,42 @@ function DirectFigure() {
   )
 }
 
+/* ---------- Action Cable の接続・購読・配信 ---------- */
+function CableFigure() {
+  return (
+    <Svg
+      id="ch19-cable-parts"
+      w={640}
+      h={250}
+      label="ブラウザーのページ1つは、Puma で動く Rails のプロセスと1本の WebSocket の接続を張る。サーバー側の接続（Connection）は current_user に利用者1を結び付けている。ブラウザーは同じ接続で CommentsChannel に2つの購読を要求する。記事1の購読は許可され、stream_for で配信先を登録する。記事2は下書きなので、購読の要求は拒否される。別のプロセスが broadcast_to(記事1) を実行すると、メッセージは Redis に PUBLISH され、その配信先を SUBSCRIBE している Rails のプロセスに届き、記事1の購読を通ってブラウザーに通知として送られる"
+    >
+      <Box x={10} y={45} w={100} h={150} lines={['ブラウザー', '（ページ1つ）']} fs={12} fill="bg" subTone="muted" />
+      <rect x={180} y={14} width={262} height={222} rx={8} fill="var(--fig-bg)" stroke="var(--fig-line)" />
+      <T x={192} y={32} bold fs={12}>
+        Puma で動く Rails のプロセス
+      </T>
+      <Box x={195} y={48} w={232} h={44} lines={['接続（Connection）', 'current_user = 利用者1']} fs={12} fill="box" subTone="muted" />
+      <Box x={195} y={108} w={232} h={44} lines={['記事1の購読を許可', 'stream_for で配信先を登録']} fs={12} fill="box5" subTone="muted" />
+      <Box x={195} y={168} w={232} h={44} lines={['記事2の購読要求を拒否', '記事2は下書き']} fs={12} fill="box" subTone="muted" />
+      <Arrow x1={112} y1={70} x2={193} y2={70} both />
+      <T x={152} y={58} anchor="middle" fs={11} tone="muted">
+        WebSocket
+      </T>
+      <T x={152} y={82} anchor="middle" fs={11} tone="muted">
+        1本の接続
+      </T>
+      <Arrow x1={195} y1={130} x2={112} y2={130} />
+      <T x={152} y={142} anchor="middle" fs={11} tone="muted">
+        通知
+      </T>
+      <Box x={500} y={108} w={130} h={44} lines={['Redis が中継', 'PUBLISH / SUBSCRIBE']} fs={12} fill="box4" subTone="muted" />
+      <Arrow x1={500} y1={130} x2={429} y2={130} />
+      <Box x={500} y={186} w={130} h={44} lines={['別のプロセス', 'broadcast_to(記事1)']} fs={12} fill="box" subTone="muted" />
+      <Arrow x1={565} y1={186} x2={565} y2={154} />
+    </Svg>
+  )
+}
+
 const ch19: Chapter = {
   number: 19,
   part: 4,
@@ -446,12 +482,12 @@ const ch19: Chapter = {
         <>
           <p>
             Web アプリケーションは会員登録の確認、パスワードの再設定、新しい記事のお知らせなどでメールを送ります。メールは宛先（To）・差出人（From）・件名（Subject）などのヘッダーと、本文からなる文字列です。アプリケーションはこの文字列を作り、SMTP
-            サーバーに渡します。SMTP（Simple Mail Transfer Protocol）はメールを送るときの通信の手順で、SMTP サーバーはこの手順でメールを受け取って宛先へ届けるプログラムです
+            サーバーに渡します。<Term en="Simple Mail Transfer Protocol">SMTP</Term> はメールを送るときの通信の手順で、SMTP サーバーはこの手順でメールを受け取って宛先へ届けるプログラムです
             <Ref n={8} />。
           </p>
           <p>
-            まず Rails を使わずに、Ruby の Net::SMTP でメールを送ってみます
-            <Ref n={18} />。受け取った内容を表示するだけの検証用の SMTP サーバーを、smtp19 という名前のコンテナでポート 2525 に用意し、そこへ送りました。
+            Rails でメールを送ると、この受け渡しは Rails の中で行われ、画面には現れません。そこで、まず Rails を使わずに、Ruby に付属する Net::SMTP（SMTP でメールを送るためのライブラリ）でメールを送り、アプリケーションと SMTP サーバーの間で実際に何が送られるかを見ます
+            <Ref n={18} />。送り先には受け取った内容を表示するだけの検証用の SMTP サーバーを用意しました。このサーバーは smtp19 という名前のコンテナ（1台のコンピューターの中で、ほかのプログラムと分けて動かす実行環境）で、ポート 2525 で待ち受けています。
           </p>
           <Code
             lang="ruby"
@@ -474,9 +510,9 @@ puts "送信しました"
 `}
           />
           <p>
-            <code>{'<<~MAIL'}</code> から <code>MAIL</code> までは複数行の文字列で、これが送るメールです。<code>Net::SMTP.start</code> の引数は接続先のサーバーの名前とポート番号（1台のサーバーの中で、通信の相手のプログラムを区別する番号。
+            <code>{'<<~MAIL'}</code> から <code>MAIL</code> までは複数行の文字列で、これが送るメールです。<code>Net::SMTP.start</code> の引数は接続先のサーバーの名前とポート番号です。ポート番号は1台のサーバーの中で通信の相手のプログラムを区別する番号です（
             <ChapterLink n={25} section="ip-port" />
-            ）です。<code>send_message</code> にはメールの文字列、差出人、宛先の順に渡します。実行すると、検証用のサーバーは次のやり取りを表示しました。
+            ）。<code>send_message</code> にはメールの文字列、差出人、宛先の順に渡します。実行すると、検証用のサーバーは次のやり取りを表示しました。
           </p>
           <Code
             lang="text"
@@ -503,7 +539,7 @@ S: 221 Bye
 `}
           />
           <p>
-            アプリケーションは接続すると EHLO で名乗り、MAIL FROM で差出人を、RCPT TO で宛先を伝えます。DATA の後にメールの文字列そのものを送り、「.」だけの行で終わりを示します。サーバーは1行ごとに番号で応答します。250
+            接続すると、サーバーが最初に 220 を送り、受け付けの準備ができたことを知らせます。アプリケーションは EHLO で名乗り、MAIL FROM で差出人を、RCPT TO で宛先を伝えます。DATA の後にメールの文字列そのものを送り、「.」だけの行で終わりを示します。サーバーは、アプリケーションが送ったコマンドごとに番号で応答します。DATA の後のメールの行には1行ずつは応答せず、「.」の行を受け取ってから応答します。250
             は受け付けたこと、354 は本文を送ってよいこと、221 は接続を閉じることを表します
             <Ref n={8} />。送ったメールの文字列はヘッダーの行、空の行、本文の順に並んでいます
             <Ref n={9} />。
@@ -534,7 +570,7 @@ S: 221 Bye
       body: (
         <>
           <p>
-            Rails では、メールを作って送る処理を ActionMailer の機能で書きます。送るメールの種類ごとに作るクラスをメーラーと呼び、app/mailers に置きます。メーラーは generate
+            Rails では、メールを作って送る処理を ActionMailer の機能で書きます。送るメールの種類ごとに作るクラスを<Term en="mailer">メーラー</Term>と呼び、app/mailers に置きます。メーラーは generate
             コマンドで作れます。ここでは <code>--pretend</code>（ファイルを作らずに、作るファイルの一覧だけを表示する指定）を付けて実行しました。
           </p>
           <Code
@@ -553,7 +589,7 @@ S: 221 Bye
 `}
           />
           <p>
-            NoticeMailer というクラスと、greeting というメールの本文のテンプレートが2つ作られます。.text.erb は文字だけの本文、.html.erb は HTML の本文のテンプレートです。rspec の行はテストのファイルと、ブラウザーでメールの表示を確かめるプレビューのファイルです
+            NoticeMailer というクラスと、greeting というメールの本文のテンプレートが2つ作られます。.text.erb は文字だけの本文、.html.erb は HTML の本文のテンプレートです。rspec の後の3行はテストのライブラリ RSpec（<ChapterLink n={20} />）用のファイルで、テストのファイルと、ブラウザーでメールの表示を確かめるプレビューのファイルです
             <Ref n={1} />。
           </p>
           <p>デモのアプリケーションには、記事の公開を知らせる ArticleMailer があります。メーラーのクラスと、本文のテンプレートは次のとおりです。</p>
@@ -591,7 +627,8 @@ end
             <code>@article</code> はアクションで代入したインスタンス変数です。
           </p>
           <p>
-            送るときは、<code>with</code> で値を渡してアクションの名前のメソッドを呼び、<code>deliver_now</code> を呼びます。前の節の検証用の SMTP サーバーに送るように設定を変えて、rails
+            送るときは、<code>ArticleMailer.with(article: article)</code> のように <code>with</code> で値を渡し、その戻り値に対してアクションと同じ名前のメソッド（<code>published</code>）を呼び、最後に <code>deliver_now</code> を呼びます。
+            <code>published</code> はインスタンスメソッドとして定義しましたが、メーラーのインスタンスを <code>new</code> で作る必要はありません。インスタンスを作ってアクションを実行するのは ActionMailer です。前の節の検証用の SMTP サーバーに送るように設定を変えて、rails
             runner（アプリケーションを読み込んで Ruby のコードを実行するコマンド）で実行しました。
           </p>
           <Code
@@ -613,6 +650,10 @@ ArticleMailer#published: processed outbound mail in 447.7ms
 Delivered mail 6afaab59bc979_1911ad894591@ce972af5af78.mail (187.5ms)
 `}
           />
+          <p>
+            Rendered の2行は、テキスト用と HTML 用のテンプレートを描画した記録です。processed outbound mail はメールを作るのにかかった時間、Delivered mail は SMTP サーバーとのやり取りにかかった時間です。<code>deliver_now</code>{' '}
+            は、この両方が終わるまで戻りません。検証用の SMTP サーバーは次の内容を受け取りました。
+          </p>
           <Code
             lang="text"
             title="検証用の SMTP サーバーが受け取った内容（一部を省略）"
@@ -645,24 +686,26 @@ C: .
 `}
           />
           <p>
-            From には <code>default</code> の値が、To と Subject には <code>mail</code> に渡した値が入りました。日本語の件名と本文は、メールで送れる文字だけで表すための形式に変換されています。件名の{' '}
-            <code>=?UTF-8?Q?…?=</code>、本文の base64 と quoted-printable がその形式で、受信者のメールソフトが元の文字に戻して表示します
+            From には <code>default</code> の値が、To と Subject には <code>mail</code> に渡した値が入りました。最初の Net::SMTP の例と比べると、MIME-Version・Content-Type・Content-Transfer-Encoding の行が増え、件名と本文は英数字と記号の並びになっています。
+          </p>
+          <p>
+            増えた行は<Term en="Multipurpose Internet Mail Extensions">MIME</Term>{' '}
+            という規格で決められたヘッダーです。メールの元の形式は、英数字と記号だけの本文を1つ持つものでした。MIME は、その形式のまま日本語、HTML、複数の部分、添付ファイルを送るための決まりです。
+          </p>
+          <p>
+            日本語の件名と本文は、MIME の決まりに従って、英数字と記号だけで表す形式に変換されています。本文の base64 はバイト列を主に英字・数字と「+」「/」の64種類の文字で書き表す形式です。quoted-printable は、英数字はそのまま残し、それ以外のバイトを「=」と2桁の16進数で表す形式です。HTML の部分の{' '}
+            <code>href=3D</code> の <code>=3D</code> は「=」そのものを表しています。件名の <code>=?UTF-8?Q?…?=</code> は、UTF-8 の文字のバイトを quoted-printable に似た形で表したものです。受信者のメールソフトはこれらを元の文字に戻して表示します
             <Ref n={10} />
             <Ref n={11} />。本文の base64 を元に戻すと「変更後のタイトル を公開しました。」と記事の URL になります（記事1のタイトルは「変更後のタイトル」です）。
           </p>
           <p>
             <code>Content-Type: multipart/alternative</code> は、同じ内容を別の形式で表した部分を並べたメールであることを表します。boundary
             の文字列で区切られた text/plain（文字だけの本文）と text/html（HTML の本文）の部分があり、受信者のメールソフトはどちらか一方を選んで表示します
-            <Ref n={12} />（図 29-2）。このように複数の部分からなるメールをマルチパートのメールと呼びます。
+            <Ref n={12} />（図 29-2）。このように複数の部分からなるメールをマルチパートのメールと呼びます。文字化けしたメールや、HTML
+            のタグがそのまま表示されるメールを調べるときは、受信したメールの Content-Type と Content-Transfer-Encoding を見ます。
           </p>
           <p>
-            MIME-Version、Content-Type、Content-Transfer-Encoding は、<Term en="Multipurpose Internet Mail Extensions">MIME</Term>{' '}
-            という規格で決められたヘッダーです。メールの元の形式は、英数字と記号だけの本文を1つ持つものでした。MIME は、その形式のまま日本語、HTML、複数の部分、添付ファイルを送るための決まりです。文字化けしたメールや、HTML
-            のタグがそのまま表示されるメールを調べるときは、受信したメールのこれらのヘッダーを見ます。
-          </p>
-          <p>
-            ログの processed outbound mail はメールを作るのにかかった時間、Delivered mail は SMTP サーバーとのやり取りにかかった時間です。<code>deliver_now</code>{' '}
-            は、この両方が終わるまで戻りません。メールをどこへ送るかは <code>config.action_mailer.delivery_method</code> で決まり、既定値は SMTP で送る <code>:smtp</code> です
+            メールをどこへ送るかは <code>config.action_mailer.delivery_method</code> で決まり、既定値は SMTP で送る <code>:smtp</code> です
             <Ref n={13} />。rails new が作るテスト環境の設定ファイルでは <code>:test</code> になっていて、メールを送らずに <code>ActionMailer::Base.deliveries</code>{' '}
             という配列に入れます
             <Ref n={14} />（<ChapterLink n={20} section="jobs-mail" />）。
@@ -712,7 +755,7 @@ AbstractController::Rendering? true  ActionView::Layouts? true
           </p>
           <p>
             ActionMailer::Base は、コントローラーと同じ AbstractController::Base を継承しています（<ChapterLink n={10} section="hierarchy" />
-            ）。アクションの中のインスタンス変数がテンプレートで使えること、テンプレートの探索、レイアウト（layouts/mailer）は<ChapterLink n={16} />
+            ）。AbstractController::Base は名前を指定してアクションを実行する処理を持つクラスで、コントローラーとメーラーの両方の祖先です。このため、アクションの中のインスタンス変数がテンプレートで使えること、テンプレートの探索、レイアウト（layouts/mailer）は<ChapterLink n={16} />
             で見た仕組みのままです。違いは、<code>mail</code> がアクション名のテンプレートを形式ごとにすべて探し、見つかった分を1通のメールの部分（パート）にすることです。デモでは published.text.erb と published.html.erb
             を置いたので、マルチパートのメールになりました。作られたメールの件名、メール全体の Content-Type（mime）、部分ごとの Content-Type（parts）を表示した結果です。
           </p>
@@ -727,7 +770,12 @@ subject=記事「変更後のタイトル」を公開しました mime=multipart
             も置きます。メールの見た目を全体で変えるときは、コントローラーのビューと同じく、レイアウトの app/views/layouts/mailer.html.erb と mailer.text.erb を直します。
           </p>
           <p>
-            メールの中のリンクは <code>article_url(@article)</code> のように完全な URL で書きます。メールにはリクエストが無いので、ホスト名は{' '}
+            メールの中のリンクには <code>http://localhost:3000/articles/1</code> のような、ホスト名から始まる完全な URL が必要です。ブラウザーで開いたページなら、<code>/articles/1</code>{' '}
+            のようなパスだけのリンクでも、ブラウザーが開いているサイトのホスト名を補います。メールソフトで開いたメールにはそのようなサイトが無いので、パスだけではどのサイトを開くか決まりません
+            <Ref n={19} />。
+          </p>
+          <p>
+            そこで、メールのテンプレートでは <code>article_url(@article)</code> のように <code>_url</code> のヘルパーで完全な URL を書きます。コントローラーではホスト名をブラウザーからの要求（リクエスト）から取れます。メーラーにはその要求が無いので、ホスト名は{' '}
             <code>config.action_mailer.default_url_options</code> から取られます。設定が無いと、描画のときに <code>ActionView::Template::Error: Missing host to link to!</code> になりました。
           </p>
           <Code
@@ -742,7 +790,7 @@ config.action_mailer.default_url_options = { host: "example.com" }
             <code>article_path</code> と書いた場合は例外にならず、パスだけのリンクがメールに入ります。メーラーのテンプレートをレビューするときは、<code>_path</code> が残っていないかを確かめます。
           </p>
           <p>
-            開発環境では、<code>ActionMailer::Preview</code> を継承したクラスを置くと、<code>/rails/mailers</code> でメールの表示を確かめられます
+            テンプレートを直すたびにメールを実際に送って確かめるのは手間がかかり、宛先を誤ると利用者に届いてしまいます。開発環境では、<code>ActionMailer::Preview</code> を継承したクラスを置くと、メールを送らずに <code>/rails/mailers</code> でメールの表示を確かめられます
             <Ref n={1} />。デモでは rspec-rails（RSpec は<ChapterLink n={20} />）の既定の置き場所である spec/mailers/previews に置きました。
           </p>
           <Code
@@ -769,8 +817,11 @@ end
       body: (
         <>
           <p>
-            <code>ArticleMailer.with(article: a).published</code> は、メールを作らずに ActionMailer::MessageDelivery を返します。MessageDelivery は Mail::Message の代わりをするオブジェクトで、メッセージが必要になったときに初めてメーラーのアクションを実行します
-            <Ref n={5} />。Mail::Message は、ActionMailer が内部で使う mail という gem のクラスで、ヘッダーと本文を持つ1通のメールを表します。
+            <code>deliver_later</code> がジョブに何を渡すかを見る前に、メーラーのメソッドを呼んだときに何が返るかを確かめます。ActionMailer は内部で mail という gem を使ってメールを組み立てます。その gem の Mail::Message クラスのオブジェクトが1通のメールを表し、ヘッダーと本文を持ちます。
+          </p>
+          <p>
+            ところが、<code>ArticleMailer.with(article: a).published</code>（a は記事のオブジェクト）は、Mail::Message を作らずに ActionMailer::MessageDelivery を返します。MessageDelivery は Mail::Message の代わりをするオブジェクトで、メッセージが必要になったときに初めてメーラーのアクションを実行します
+            <Ref n={5} />。メールを作るのを後に回しているので、呼び出す側はその場で作って送る <code>deliver_now</code> と、ジョブに任せる <code>deliver_later</code> のどちらかを後から選べます。
           </p>
           <p>
             <code>deliver_now</code> も <code>deliver_later</code> も呼ばなければ、アクションは実行されず、メールは送られません。アクションがいつ実行されるかを、MessageDelivery のソースで確かめます。
@@ -800,7 +851,7 @@ end
             </li>
             <li>
               <code>processed_mailer</code>（136〜140行目）は、メーラーのインスタンスを作り、アクション（published）を実行して返すメソッドです。<code>.message</code>{' '}
-              はそのメーラーが作った Mail::Message です。<code>||=</code> で結果を覚えるので、アクションの実行は1回だけです。
+              はそのメーラーが作った Mail::Message です。<code>@mail_message ||= …</code> は、<code>@mail_message</code> が nil のときだけ右辺を実行して代入する書き方で、2回目からは代入済みの値を返します。このため、アクションの実行は1回だけです。
             </li>
             <li>
               <code>processed?</code> は、2つのインスタンス変数のどちらかに値があればその値を、どちらも nil なら nil を返します。
@@ -812,7 +863,7 @@ end
           </ul>
           <p>
             デモで <code>processed?</code> を見ると、作った直後は nil で、<code>message</code> を呼んだ後はメーラーのインスタンス（真）になりました。<code>deliver_now</code>{' '}
-            はその場でアクションを実行し、設定された配送方法（本番では SMTP など）で送ります。SMTP サーバーの応答を待つ間、Puma のスレッド（要求を処理する実行の流れ。<ChapterLink n={23} section="thread" />）は止まります。
+            はその場でアクションを実行し、設定された配送方法（本番では SMTP など）で送ります。コントローラーの中で呼ぶと、SMTP サーバーの応答を待つ間、要求を処理している Puma のスレッドはほかの要求を処理できません（<ChapterLink n={18} section="why-async" />）。
           </p>
           <p>
             <code>deliver_later</code> はメールを作らず、ActionMailer::MailDeliveryJob を投入します。Redis に入ったジョブの引数は次のとおりです。
@@ -844,12 +895,17 @@ end
           </p>
           <p>
             保存されるのはメーラーの名前、アクションの名前、params と引数だけです。記事は GlobalID で渡るので、ジョブが実行されたときに記事を読み直して、その時点のデータでメールを描画します（図
-            29-3）。投入の後で記事を変更すれば、変更後の内容が送られます。<ChapterLink n={18} section="transaction" />
-            で見たとおり、トランザクションの中で <code>deliver_later</code> を呼ぶと、COMMIT 前にジョブが実行されて記事を見つけられないことがあります。
+            29-3）。投入の後で記事を変更すれば、変更後の内容が送られます。
           </p>
           <p>
-            ジョブに渡るのは引数だけなので、<code>deliver_later</code> の前に <code>message</code> や <code>subject</code> を呼んでアクションを実行済みにすると、<code>enqueue_delivery</code>{' '}
-            は例外を発生させます。作ったメールにその場で加えた変更が、ジョブの実行時には失われるためです。
+            記事を読み直すことには注意点もあります。トランザクション（複数の SQL の変更をまとめて COMMIT で確定する仕組み。<ChapterLink n={38} section="transaction" />
+            ）の中で記事を作り、COMMIT の前に <code>deliver_later</code> を呼んだとします。COMMIT するまでは、ほかのデータベースの接続からその記事は見えません。ジョブを実行するプロセスは別の接続を使うので、COMMIT の前にジョブが実行されると、記事を見つけられずに失敗します（
+            <ChapterLink n={18} section="transaction" />
+            ）。
+          </p>
+          <p>
+            ジョブに渡るのは引数だけです。<code>deliver_later</code> の前に <code>message</code> や <code>subject</code> を呼んでアクションを実行済みにすると、<code>enqueue_delivery</code>{' '}
+            は例外を発生させます。実行済みのメールにその場で加えた変更（件名の書き換えなど）は、ジョブには渡らずに失われるので、黙って投入せずに例外で知らせます。
           </p>
           <p>
             次の図は MessageDelivery を作った直後の状態と、アクションを実行した後の状態を左右に並べたものです。上の段の矢印に書いたメソッドを呼ぶと、左の状態から右の状態に移ります。下の段はそれぞれの状態で <code>deliver_later</code>{' '}
@@ -887,7 +943,7 @@ end
                 <tr>
                   <td>ジョブが例外で失敗していないか</td>
                   <td>
-                    記事が削除されていたり、COMMIT 前に実行されたりすると ActiveJob::DeserializationError になる（
+                    記事が削除されていたり、COMMIT 前に実行されたりすると、GlobalID から記事を読み直せずに ActiveJob::DeserializationError になる（
                     <ChapterLink n={18} section="serialize" />
                     ）。テンプレートの例外や SMTP の接続の失敗も、ここで起きる
                   </td>
@@ -902,12 +958,15 @@ end
             </table>
           </div>
           <p>
-            キューの名前は default でした。ActionMailer の <code>deliver_later_queue_name</code> の既定値は :mailers ですが、<code>load_defaults 6.1</code> 以降では nil
-            になり、ActiveJob の既定のキューが使われます
-            <Ref n={2} />。<code>load_defaults</code> は、config/application.rb で、指定した版の Rails の既定値をまとめて適用する設定です（
+            上のジョブのキューの名前（<code>queue_name</code>）は default でした。メールのジョブを入れるキューは ActionMailer の <code>deliver_later_queue_name</code> で決まります。この設定の既定値は :mailers ですが、<code>load_defaults 6.1</code> 以降では nil
+            になり、ActiveJob の既定のキュー（default）が使われます
+            <Ref n={2} />。<code>load_defaults</code> は config/application.rb に書く設定で、指定したバージョンの Rails の既定値をまとめて適用します（
             <ChapterLink n={7} section="app-class" />
-            ）。Sidekiq の <code>-q</code> は、ジョブを取り出すキューの名前の指定です。Sidekiq を <code>-q mailers</code> などで起動している既存のアプリケーションでは、load_defaults
-            を上げるとメールのジョブが別のキューに入るので確かめます。そのキューを見ているプロセスが無いと、メールのジョブだけが実行されずに残ります。
+            ）。
+          </p>
+          <p>
+            この違いで困るのは、Sidekiq を <code>-q mailers</code> のように起動している既存のアプリケーションです。<code>-q</code> は、Sidekiq がジョブを取り出すキューの名前の指定です。load_defaults
+            を上げるとメールのジョブが default のキューに入るので、default を見ているプロセスが無いと、メールのジョブだけが実行されずに残ります。
           </p>
           <Figure n="29-3" title="deliver_later の処理経路" caption="Rails 8.1.4.1 の message_delivery.rb・mail_delivery_job.rb と、デモで投入されたジョブをもとにした模式図。">
             <DeliverFigure />
@@ -921,9 +980,21 @@ end
       body: (
         <>
           <p>
-            メーラーで本文と URL を確認したら、配備先から送信できるようにします。SMTP による送信を選ぶなら <code>config.action_mailer.smtp_settings</code> のホスト・ポート・認証・TLS と送信元を環境ごとに設定します。認証用の値は秘密情報から渡し、開発やテストで利用者に送信しない設定を確かめます。<Ref n={19} />
+            メーラーで本文と URL を確認したら、本番のサーバーから送信できるようにします。本番では送信サービスや会社のメールサーバーを使い、開発環境では利用者に届かない送り先を使うので、接続の設定は環境ごとの設定ファイルに分けて書きます。
           </p>
-          <p>配信事業者が送信を受け付けた後も、受信側で迷惑メールに分類される場合があります。送信ドメインが許可した送信元を示す SPF と、署名を検証する DKIM の DNS 設定を配信事業者の指示に合わせ、実際の受信ヘッダーで認証結果を確認します。プレビュー・ジョブの完了・受信箱への到達を別々に観察できます。</p>
+          <p>
+            SMTP で送る場合は、<code>config.action_mailer.smtp_settings</code> に Hash で書きます。この章のデモでは接続先のホスト名（address）とポート番号（port）だけを書きましたが、本番の送信サービスでは、ログインに使うユーザー名とパスワード（user_name・password）や、通信を TLS で暗号化するかどうかも指定します。パスワードのような秘密の値は設定ファイルに直接書かず、暗号化した秘密情報の置き場所（credentials など）から読み込みます。開発環境やテスト環境から実在の利用者にメールが届かないように、環境ごとの <code>delivery_method</code> と送り先も確かめます。<Ref n={19} />
+          </p>
+          <p>
+            送信サービスが送信を受け付けた（250 を返した）後も、受信側のメールサーバーで迷惑メールに分類されることがあります。受信側は差出人のドメインから本当に送られたメールかを、次の2つの仕組みで確かめます。どちらも送信サービスの指示に従って、差出人のドメインの DNS に設定を書きます。
+          </p>
+          <ul>
+            <li>SPF：そのドメインのメールを送ってよいサーバーを DNS に書いておき、受信側は、送ってきたサーバーがその中にあるかを確かめます。</li>
+            <li>DKIM：送信側がメールに署名（途中で書き換えられていないことを確かめるための文字列）を付け、受信側は、DNS に公開された鍵で署名を確かめます。</li>
+          </ul>
+          <p>
+            確かめた結果は受信したメールのヘッダー（Authentication-Results など）に記録されるので、実際に届いたメールで確認します。「メールが届かない」ときは、プレビューの表示、ジョブが SMTP サーバーに渡し終えたか、受信箱に届いたか、の3つを分けて調べます。
+          </p>
         </>
       ),
     },
@@ -959,7 +1030,7 @@ end
           />
           <p>
             <code>{'<input type="file">'}</code> がファイルを選ぶ欄です。<code>form_with</code> は、中に <code>file_field</code> があると、form タグに{' '}
-            <code>enctype="multipart/form-data"</code> を付けます。ファイルを送るには、フォームの送り方をこの形式にする必要があります
+            <code>enctype="multipart/form-data"</code> を付けます。enctype は、フォームの値を要求の本文にどんな形式で入れるかの指定です。指定の無いフォームは値を <code>title=…&amp;cover=…</code> のような1つの文字列にして送り、ファイルの欄からはファイル名しか送りません。ファイルの中身を送るには、フォームの送り方を multipart/form-data にする必要があります
             <Ref n={15} />。
           </p>
           <p>
@@ -990,7 +1061,7 @@ Content-Type: image/png
 `}
           />
           <p>
-            要求の本文は Content-Type ヘッダーの boundary の文字列で部分ごとに区切られています。1つ目の部分は title の値、2つ目の部分は photo.png で、元のファイル名、ファイルの種類（image/png）、ファイルの中身のバイト列が入っています
+            要求の本文は、Content-Type ヘッダーの boundary に書かれた文字列で部分ごとに区切られています。boundary は送る側がファイルの中身に現れない文字列を選んで決めます。1つ目の部分は title の値、2つ目の部分は photo.png で、元のファイル名、ファイルの種類（image/png）、ファイルの中身のバイト列が入っています
             <Ref n={16} />。ファイルの種類は送る側が付けた値なので、利用者が書き換えて送ることもできます。
           </p>
           <p>
@@ -1008,7 +1079,7 @@ Processing by ProbeController#echo as */*
           <p>
             <code>params[:article][:cover]</code> は ActionDispatch::Http::UploadedFile のオブジェクトになりました。<code>original_filename</code> は元のファイル名、
             <code>content_type</code> はファイルの種類で、ファイルの中身は一時ファイル（/tmp/RackMultipart…png）に書き出されています。一時ファイルは、応答を返し終えた後に Rack::TempfileReaper
-            というミドルウェアが削除します
+            というミドルウェア（コントローラーが呼ばれる前後に、すべての要求に対して実行される処理）が削除します
             <Ref n={17} />。ファイルを残すには、要求を処理している間に、別の場所へ保存します。
           </p>
           <p>
@@ -1016,7 +1087,7 @@ Processing by ProbeController#echo as */*
             S3 のように、ファイルを保存して後から取り出せるサービスで、どのサーバーからも同じファイルを読み書きできます。どちらに保存しても、どのファイルがどの記事のものかを、データベースに記録しておく必要があります。
           </p>
           <p>
-            Rails の ActiveStorage は、保存先へのファイルの保存と、データベースへの記録をまとめて行う機能です。保存先は config/storage.yml に、サービスという単位で書きます
+            Rails の ActiveStorage は、保存先へのファイルの保存と、データベースへの記録をまとめて行う機能です。保存先は config/storage.yml に書きます。保存先1つ分の設定に名前を付けたものを、ActiveStorage ではサービスと呼びます
             <Ref n={4} />。
           </p>
           <Code
@@ -1052,8 +1123,8 @@ local:
       body: (
         <>
           <p>
-            ActiveStorage はファイルの情報をデータベースの3つのテーブルに、ファイルの本体をストレージのサービス（ローカルのディスク、S3 など）に保存します。<code>bin/rails active_storage:install</code>{' '}
-            がテーブルを作るマイグレーションをコピーします。Article に表紙の画像を付けられるようにしました。
+            ActiveStorage はファイルの情報をデータベースの3つのテーブルに、ファイルの本体をストレージのサービス（ローカルのディスク、S3 など）に保存します。上で説明した blobs と attachments のほかの1つ、active_storage_variant_records は、縮小した画像の記録に使います。<code>bin/rails active_storage:install</code>{' '}
+            はこれらのテーブルを作るマイグレーションのファイルを、アプリケーションの db/migrate にコピーします。デモでは Article に表紙の画像を付けられるようにしました。
           </p>
           <Code
             lang="ruby"
@@ -1067,8 +1138,11 @@ end
 `}
           />
           <p>
-            <code>has_one_attached :cover</code> は、<code>cover_attachment</code>（has_one、ActiveStorage::Attachment）と <code>cover_blob</code>（has_one through）の関連を定義します
-            <Ref n={3} />。記事のテーブルに列は追加されません。画像を添付したときの SQL と、投入されたジョブです。
+            <code>has_one_attached :cover</code> は記事1件に cover という名前のファイルを1つ付けられるようにする宣言です。ブロックの中の <code>variant</code> の行は縮小した画像の定義で、「バリアントの生成」の節で使います。
+          </p>
+          <p>
+            この宣言は <code>cover_attachment</code>（has_one、ActiveStorage::Attachment）と <code>cover_blob</code>（has_one through）の関連を定義します
+            <Ref n={3} />。<code>cover_blob</code> は <code>cover_attachment</code> の行を経由して blob の行をたどる関連です。どの記事にどのファイルが付いているかは attachments の行に書くので、記事のテーブルに列は追加されません。次の出力は記事1に cover.png を添付したときの SQL と、投入されたジョブ、作られた blob の値です。
           </p>
           <Code
             lang="text"
@@ -1102,8 +1176,8 @@ path: storage/ov/8a/ov8aaow7e2mjrsfdyd1vgfwb9bzr
             <TablesFigure />
           </Figure>
           <p>
-            一覧で添付の有無を調べると、関連の N+1 になります（<ChapterLink n={13} section="n-plus-one" />
-            ）。3件と30件の記事で確かめると、そのままでは記事ごとに attachments を読み、<code>with_attached_cover</code> を付けると件数を変えても同じ回数でした。
+            記事の一覧で記事ごとに添付の有無を調べると、関連の N+1（記事の件数に比例して SQL の回数が増えること）になります（<ChapterLink n={13} section="n-plus-one" />
+            ）。3件と30件の記事で確かめると、そのままでは記事ごとに attachments を読み、<code>with_attached_cover</code> を付けると、添付をまとめて先に読むので件数を変えても同じ回数でした。3件では with_attached_cover のほうが回数は多いですが、件数が増えても 7 回のままです。
           </p>
           <Code
             lang="text"
@@ -1124,7 +1198,8 @@ Article.where(id: ids).with_attached_cover.each { |x| x.cover.attached? }
       body: (
         <>
           <p>
-            ビューで <code>url_for(article.cover)</code> や <code>rails_blob_path</code> を使うと、ストレージの URL ではなく、Rails の URL が出力されます。デモで要求をたどりました。
+            ビューで <code>url_for(article.cover)</code> や <code>rails_blob_path</code> を使うと、ストレージの URL ではなく、Rails の URL が出力されます。ページに書く URL と、ファイルが実際にある場所の URL を分けておくと、保存先を変えてもページの URL は変わりません
+            <Ref n={4} />。記事1の表紙の画像で、ビューに出力される URL から画像が返るまでの要求をたどりました。
           </p>
           <Code
             lang="text"
@@ -1135,9 +1210,13 @@ GET location => 200 {"content-type" => "image/png", "content-disposition" => "in
 `}
           />
           <p>
-            1つ目の URL の中の <code>eyJ…--7410…</code> は、blob の id に署名を付けたもの（<Term en="signed_id">署名付き ID</Term>）です。この URL は期限が無く、HTML に埋め込んでキャッシュできます。RedirectController
+            1行目がビューに出力される URL です。2行目はその URL を GET したときの応答で、302 と移動先の URL（location）が返りました。3行目は移動先を GET した結果で、画像（17,983 バイト）が返りました。デモの保存先はローカルのディスクなので、移動先も Rails の{' '}
+            <code>/rails/active_storage/disk/…</code> で、ディスクのファイルは Rails が返します。保存先が S3 なら、移動先は S3 の URL になります。
+          </p>
+          <p>
+            1行目の URL の中の <code>eyJ…--7410…</code> は、blob の id に署名を付けたもの（<Term en="signed_id">署名付き ID</Term>）です。この URL は期限が無く、HTML に埋め込んでキャッシュできます。RedirectController
             はこれを、期限付きのストレージの URL に 302 でリダイレクトします
-            <Ref n={4} />。期限は <code>service_urls_expire_in</code> の既定値の5分で、デモの URL の exp も要求の5分後でした。
+            <Ref n={4} />。期限は <code>service_urls_expire_in</code> の既定値の5分で、デモの URL の exp も要求の5分後でした。次のコードの <code>expires_in</code> は、この 302 の応答を、ブラウザーなどが同じ5分の間は保存して使い回してよいことを伝えるヘッダー（Cache-Control）を付けます。
           </p>
           <Code
             lang="ruby"
@@ -1155,7 +1234,8 @@ end
 `}
           />
           <p>
-            S3 を使う場合、2回目の要求はブラウザーから S3 に直接送られ、Puma を通りません。一方、<code>rails_storage_proxy_path</code> を使うプロキシ方式では、Rails がストレージからファイルを読んでブラウザーに返します（図 29-6）。CDN を前に置いてキャッシュさせる用途ですが、CDN にキャッシュが無い間は、大きなファイルの転送の間 Puma のスレッドを使います。
+            S3 を使う場合、移動先への2回目の要求はブラウザーから S3 に直接送られ、Puma を通りません。一方、<code>rails_storage_proxy_path</code> を使うプロキシ方式では、Rails がストレージからファイルを読んでブラウザーに返します（図 29-6）。
+            プロキシ方式は Rails の前に CDN を置く用途に使います。CDN は配信するファイルの複製を利用者に近い多数のサーバーに置いて返すサービスで、同じファイルへの要求を Rails まで届けずに返せます。ただし、CDN にまだ複製が無い間は、ファイルの転送が終わるまで Puma のスレッドを使います。
           </p>
           <Figure n="29-6" title="リダイレクト方式とプロキシ方式" caption="Active Storage Overview と activestorage 8.1.4.1 の blobs/redirect_controller.rb・proxy_controller.rb をもとにした模式図。">
             <ModeFigure />
@@ -1189,7 +1269,8 @@ POST /rails/active_storage/direct_uploads  {"blob":{"filename":"photo.png","byte
           />
           <p>
             応答のうち、次の PUT に使うのが <code>direct_upload.url</code> です。デモでは <code>/rails/active_storage/disk/…</code> を指し、Rails が受け取ってディスクに保存します。
-            S3 を使うと、ここに S3 の URL が入ります。アプリのページから別のドメインに PUT できるよう、S3 側で許可する送信元とメソッドを設定します。この仕組みを CORS と呼びます。<Ref n={4} /><Ref n={22} />
+            S3 を使うと、ここに S3 の URL が入ります。ブラウザーは、あるサイトのページの JavaScript が別のドメインのサーバーへ要求を送ることを制限しています。送り先のサーバーが許可していれば、その要求を送れます。この許可の仕組みを{' '}
+            <Term en="Cross-Origin Resource Sharing">CORS</Term> と呼びます。アプリのページから S3 に PUT できるよう、S3 側で、許可する送信元（アプリのドメイン）とメソッド（PUT）を設定します。<Ref n={4} /><Ref n={22} />
           </p>
           <p>
             もう1つの <code>signed_id</code> は、最後に記事フォームで Rails に送る値です。これでどの blob を記事の表紙にするかが決まります。
@@ -1269,17 +1350,26 @@ variant_records: 1 blobs: 2
       body: (
         <>
           <p>
-            <code>has_one_attached :cover</code> は一件、<code>has_many_attached :photos</code> は複数のファイルを関連付けます。<code>article.cover.attach(upload)</code> で添付し、<code>attached?</code> で有無を調べ、<code>image_tag article.cover</code> などで表示できます。ダウンロードを伴う配信では、リンクを作る処理と、実際にファイルへアクセスできる条件を確認します。<Ref n={20} />
+            <code>has_one_attached :cover</code> は1つ、<code>has_many_attached :photos</code> は複数のファイルを記事に関連付けます。<code>article.cover.attach(upload)</code>（upload はフォームから届いた UploadedFile）で添付し、<code>article.cover.attached?</code> で有無を調べ、<code>image_tag article.cover</code> などで表示できます。リンクを出力するコードとは別に、そのリンクを誰が開けるかも確かめます（URL を知っていれば誰でも取得できることは「ファイルの配信方式」の節）。<Ref n={20} />
           </p>
+          <p>添付を外すメソッドは何を消すかで使い分けます。<Ref n={20} /></p>
+          <ul>
+            <li><code>purge</code>：添付（attachments の行）と、不要になった blob の行、保存先のファイルを削除します。</li>
+            <li><code>purge_later</code>：<code>purge</code> と同じ削除をジョブで後から行います。要求の処理は削除の完了を待ちません。</li>
+            <li><code>detach</code>：添付の行だけを削除し、blob の行と保存先のファイルは残します。</li>
+          </ul>
           <p>
-            <code>purge</code> は添付の関連と不要になった blob・保管先のファイルを削除する操作で、<code>purge_later</code> はジョブで行います。ファイル自体を残して接続だけ外したい場合は <code>detach</code> を使います。複数の添付が同じ blob を参照することや、直接アップロード後にフォームが未送信で残った blob も扱えるよう、削除対象を確認します。<Ref n={20} />
+            1つの blob を複数の添付が指していることもあるので、削除する対象を確かめます。また、直接アップロードの後にフォームが送られなかった blob は、どの記事にも結び付かずに残ります。こうした blob を定期的に探して削除する処理も用意します。
           </p>
           <h3>S3 などを使う場合</h3>
           <p>
-            <code>config/storage.yml</code> にサービスを記述し、配備する環境で <code>config.active_storage.service</code> に選んだサービスを指定します。S3 用のアダプターには <code>aws-sdk-s3</code> が必要です。バケット、リージョン、アプリに必要な権限を設定し、認証情報は配備先の役割や秘密情報から取得します。直接アップロードを使う場合は、ブラウザーの公開元からアップロードできるようにストレージの CORS も設定します（<ChapterLink n={19} section="direct-upload">直接アップロードの経路</ChapterLink>）。<Ref n={20} />
+            <code>config/storage.yml</code> に S3 のサービスを書き、本番環境の設定ファイルで <code>config.active_storage.service</code> にそのサービスの名前を指定します。S3 に接続するには <code>aws-sdk-s3</code> の gem が必要です。
+            storage.yml の例にある bucket は S3 でファイルを入れる入れ物（バケット）の名前、region はそのバケットを置く地域（リージョン）です。S3 の側では、アプリケーションがそのバケットのファイルを読み書き・削除できる権限を設定します。接続に使うアクセスキーは例のように credentials から読むか、AWS のサーバーに割り当てた権限を使います。直接アップロードを使う場合は、アプリのページから PUT できるように S3 の CORS も設定します（
+            <ChapterLink n={19} section="direct-upload">直接アップロードの経路</ChapterLink>）。<Ref n={20} />
           </p>
           <p>
-            添付の形式やバイト数はサーバー側でも検証でき、必要なら Active Storage 用の検証 gem や自分の検証を使います。利用者の申告する Content-Type だけで公開を決めず、許可した内容と配信方法を確認します。機密ファイルでは認可を通す独自の配信経路を用意し、既定の Active Storage ルートを無効にするなど、既知のリンクだけで開ける経路が残らないようにします。<Ref n={20} /><Ref n={21} />
+            添付するファイルの形式や大きさは、サーバー側でも検証します。Active Storage 用の検証の gem を使うか、自分でバリデーションを書きます。「ファイルのアップロードと保存先」の節で見たとおり、要求の中のファイルの種類（Content-Type）は送る側が書き換えられるので、それだけで公開してよいかを決めません。
+            特定の利用者にだけ見せるファイルでは、その利用者が見てよいかを確かめてからファイルを返すコントローラーを自分で書きます。そのうえで、既定の ActiveStorage のルートを無効にするなど、URL を知っているだけで開ける経路が残らないようにします。<Ref n={20} /><Ref n={21} />
           </p>
         </>
       ),
@@ -1290,8 +1380,12 @@ variant_records: 1 blobs: 2
       body: (
         <>
           <h3>Action Cable でコメントの追加を通知する</h3>
-          <p>ブラウザーは <ChapterLink n={24} section="websocket">WebSocket</ChapterLink> で Action Cable に接続し、チャンネルを購読するとサーバーから通知を受け取れます。たとえば記事を閲覧できる利用者にだけ購読を許可し、コメントの保存を確定した後に記事のチャンネルへ通知を送ります。<Ref n={23} /></p>
-          <p>接続時には利用者を認証し、購読時には記事ごとに認可します。複数のサーバーで配信する場合は、あるサーバーで発行した通知を別のサーバーの接続へ届けられる共有アダプターを使います。切断中の通知に備えて、再接続時には HTTP で最新のコメントを読み直す設計にできます。</p>
+          <p>
+            記事を開いている間に、ほかの利用者がその記事にコメントを書いたとします。HTTP では、サーバーはブラウザーから届いた要求に応答を返すだけなので、ブラウザーが次の要求を送るまで、新しいコメントを知らせる方法がありません。利用者がページを再読み込みするまで、コメントは表示されません。
+          </p>
+          <p>
+            <Term>WebSocket</Term> は、ブラウザーとサーバーの間の接続を開いたままにして、どちらからでもメッセージを送れるようにする通信の方式です（<ChapterLink n={24} section="websocket" />）。Action Cable は Rails で WebSocket を扱う機能です。ブラウザーが Action Cable に接続してチャンネルを購読しておくと、サーバー側の処理から、そのブラウザーへ通知を送れます。<Ref n={23} />
+          </p>
           <p>Action Cable の部品は次の4つです。<Ref n={23} /></p>
           <ul>
             <li>接続（connection）：ブラウザーのページ1つが張る1本の WebSocket です。<code>/cable</code> への HTTP の要求を Upgrade で WebSocket に切り替えて作ります。サーバー側では ApplicationCable::Connection の <code>connect</code> が利用者を確かめ、<code>identified_by</code> で接続に利用者を結び付けます。</li>
@@ -1299,6 +1393,12 @@ variant_records: 1 blobs: 2
             <li>サブスクリプション（subscription）：1本の接続の上で、ブラウザーがチャンネルを購読したものです。1本の接続で複数の購読を持てます。チャンネルの <code>subscribed</code> が購読を受け入れるかを決め、<code>stream_for</code> で受け取る配信先（broadcasting）を登録します。</li>
             <li>broadcast：サーバー側のコードが配信先の名前を指定して送るメッセージです。その配信先を登録した購読すべてに届きます。</li>
           </ul>
+          <p>
+            この節のデモでは、記事を閲覧できる利用者にだけ購読を許可し、コメントの保存を確定した後に記事のチャンネルへ通知を送ります。接続するときに利用者が誰かを確かめ（認証）、購読するときに、その利用者がその記事を見てよいかを記事ごとに確かめます（認可）。次の図はデモでの4つの部品の関係です。
+          </p>
+          <Figure title="Action Cable の接続・購読・配信" caption="模式図。この節のデモ（cable_app.rb）の構成をもとにした。通知は記事1の配信先を登録した購読1にだけ届き、ブラウザーへは同じ WebSocket の接続を通って送られる。Redis の役割は後の段落で説明する。">
+            <CableFigure />
+          </Figure>
           <p>Turbo などの JavaScript のライブラリを使わずに、1ファイルの Rails 8.1.4.1 のアプリで確かめました。接続の確認と、公開済みの記事だけを購読できるチャンネルの部分です。</p>
           <Code
             lang="ruby"
@@ -1374,19 +1474,26 @@ CommentsChannel transmitting {"comment_id" => 5, "body" => "新しいコメン�
             <li>broadcast_to の配信先の名前はチャンネル名の comments と、記事の GlobalID（<code>gid://cable-demo/Article/1</code> を Base64 にした文字列）をつないだものです。別のプロセスから送ったメッセージが、記事1の購読にだけ届きました。</li>
           </ol>
           <p>
-            別のプロセスから送ったメッセージが届いたのは、アダプターが Redis を中継したためです。broadcast は Redis に PUBLISH し、サーバーのプロセスは購読中の配信先を Redis で SUBSCRIBE しています。デモの途中で Redis（8.10.3）の <code>PUBSUB CHANNELS</code> を見ると、<code>comments:Z2lk…</code> と、接続ごとの <code>action_cable/Z2lk…</code>、内部用の <code>_action_cable_internal</code> がありました。開発環境の既定の <code>async</code> アダプターは同じプロセスの中だけで配信するので、Puma のワーカーが複数あるときや、ジョブのプロセスから送るときには届きません。
+            WebSocket の接続を持っているのは Puma のプロセスなので、別のプロセスで broadcast を実行しても、そのままでは接続に届きません。デモで届いたのは、アダプター（プロセスの間でメッセージを受け渡す部品）が Redis を中継したためです。
+            Redis には、ある名前に PUBLISH したメッセージを、その名前を SUBSCRIBE している接続すべてに届ける機能があります。broadcast は配信先の名前で Redis に PUBLISH し、サーバーのプロセスは購読中の配信先を Redis で SUBSCRIBE しています。デモの途中で Redis（8.10.3）の <code>PUBSUB CHANNELS</code> を見ると、<code>comments:Z2lk…</code> と、接続ごとの <code>action_cable/Z2lk…</code>、内部用の <code>_action_cable_internal</code> がありました。
+          </p>
+          <p>
+            開発環境の既定の <code>async</code> アダプターは同じプロセスの中だけで配信します。そのため、Puma を複数のプロセスで動かすときや、ジョブのプロセスから送るときには届きません。サーバーが複数台ある場合も、あるサーバーで発行した通知を別のサーバーの接続へ届けられる、Redis のような共有のアダプターを使います。また、接続が切れている間の通知は届かないので、再接続したときに HTTP で最新のコメントを読み直す設計にできます。
           </p>
           <p>
             rails new が作る config/cable.yml の雛形は、本番環境のアダプターが redis です。Solid の gem を省かずに作ったアプリでは、続けて <code>bin/rails solid_cable:install</code> が実行され、本番環境のアダプターが <code>solid_cable</code> に書き換わります。Solid Cable はメッセージを DB のテーブルに書き、各サーバーがテーブルを定期的に読み出して（既定は 0.1 秒ごと）、購読している接続に送ります。Redis を別に用意しなくてよい代わりに、DB に読み書きが増えます。<Ref n={25} />
           </p>
           <p>
             Nginx を前に置く場合は、<code>/cable</code> への要求に Upgrade と Connection のヘッダーを付けて Puma に渡す設定が要ります。設定が無いと、Action Cable は WebSocket の要求と判断できずに 404 を返します（<ChapterLink n={24} section="websocket" />
-            ）。切り替えた後の WebSocket の読み書きは Puma のスレッドを使わず、Action Cable のイベントループ（nio4r）と、channel の処理用のスレッド（既定で4本）が受け持ちます。
+            ）。切り替えた後の WebSocket の読み書きは Puma のスレッドを使いません。多数の接続のどれにデータが届いたかをまとめて待つ Action Cable のイベントループ（nio4r を使用）と、channel の処理用のスレッド（既定で4本）が受け持ちます。
           </p>
           <h3>Action Text で書式付きの本文と添付を扱う</h3>
-          <p>記事モデルに <code>has_rich_text :body</code> を宣言し、フォームに <code>form.rich_textarea :body</code> を置くと、太字やリストを含む本文を入力できます。Action Text は記事と関連付けた <code>action_text_rich_texts</code> の行に本文を保存し、添付ファイルの保存には Active Storage を使います。導入時は <code>bin/rails action_text:install</code> で生成される変更を確認します。すでに同名の属性を使うアプリでは、既存データの移行方法も決めます。<Ref n={24} /></p>
           <p>
-            <code>has_rich_text :body</code> は、<code>rich_text_body</code> という has_one の関連（<code>as: :record</code> のポリモーフィック関連、<code>dependent: :destroy</code>）と、<code>body</code>・<code>body=</code> のメソッドを定義します。本文は articles テーブルの列ではなく action_text_rich_texts の行に入ります。1ファイルのアプリ（SQLite）で、危ない属性とタグを含む HTML とファイル1つを添付した本文を保存しました。<Ref n={26} />
+            ブログの記事では、見出し、太字、リスト、本文の途中に置いた画像を含む本文を書きたいことがあります。通常の入力欄（textarea）では文字しか入力できません。Action Text はこうした書式付きの本文を入力する欄と、それを保存して表示する仕組みをまとめた機能です。
+          </p>
+          <p>記事モデルに <code>has_rich_text :body</code> を宣言し、フォームに <code>form.rich_textarea :body</code> を置くと、太字やリストを含む本文を入力できます。Action Text は記事と関連付けた <code>action_text_rich_texts</code> の行に本文を HTML で保存し、添付ファイルの保存には Active Storage を使います。導入時は <code>bin/rails action_text:install</code> で生成される変更を確認します。articles テーブルにすでに body の列があるアプリのように、同名の属性を使っている場合は、既存データの移行方法も決めます。<Ref n={24} /></p>
+          <p>
+            <code>has_rich_text :body</code> は、<code>rich_text_body</code> という has_one の関連と、<code>body</code>・<code>body=</code> のメソッドを定義します。この関連は <code>as: :record</code> のポリモーフィック関連です。ポリモーフィック関連は ActiveStorage の attachments と同じく、record_type と record_id の2つの列で、いろいろなモデルの行を指せる関連です。<code>dependent: :destroy</code> も付いているので、記事を削除すると本文の行も削除されます。本文は articles テーブルの列ではなく action_text_rich_texts の行に入ります。1ファイルのアプリ（SQLite）で、危ない属性とタグを含む HTML とファイル1つを添付した本文を保存しました。<Ref n={26} />
           </p>
           <Code
             lang="ruby"
@@ -1429,7 +1536,7 @@ Article.find(1).body.to_plain_text
           <ul>
             <li>保存先：action_text_rich_texts の行は、name（属性の名前の body）、record_type と record_id（どのモデルのどの行の本文か）、body（HTML）の列を持ちます。1つのモデルに has_rich_text を2つ書いても、name で区別して同じテーブルに入ります。</li>
             <li>添付：HTML の中の添付は blob を指す署名付きの ID（sgid）を持つ <code>action-text-attachment</code> の要素で表します。RichText は <code>has_many_attached :embeds</code> を持ち、保存の前に本文から blob を集めて embeds に入れます。そのため、active_storage_attachments には record_type が ActionText::RichText、name が embeds の行ができました。ファイルの本体と blob の行は Active Storage の仕組みのまま保存されます。</li>
-            <li>サニタイズ：body の列には onclick と script を含む HTML がそのまま保存されました。危ない属性とタグを取り除くのは表示のときで、<code>to_s</code>（ビューの <code>&lt;%= @article.body %&gt;</code>）は許可したタグと属性だけを残します。結果の HTML では onclick と script の要素が消え、script の中身の <code>alert(1)</code> は文字として残りました。<code>raw</code> や <code>html_safe</code> で body の HTML を直接出力すると、この処理を通りません。</li>
+            <li>サニタイズ：onclick の属性や script のタグは、ページを開いた人のブラウザーで JavaScript を実行させるのに使えるので、ページに出す HTML から取り除きます。この処理をサニタイズと呼びます。body の列には onclick と script を含む HTML がそのまま保存されました。危ない属性とタグを取り除くのは表示のときで、<code>to_s</code>（ビューの <code>&lt;%= @article.body %&gt;</code>）は許可したタグと属性だけを残します。結果の HTML では onclick と script の要素が消え、script の中身の <code>alert(1)</code> は文字として残りました。<code>raw</code> や <code>html_safe</code> で body の HTML を直接出力すると、この処理を通りません。</li>
           </ul>
           <p>
             表示の処理は、ActionText::ContentHelper の <code>render_action_text_content</code> が添付の部分を描画してから、<code>sanitize_action_text_content</code> で Rails::HTML4 の SafeListSanitizer に通します。許可するタグはサニタイザーの既定のタグに、<code>action-text-attachment</code>・figure・figcaption を加えたものです。<Ref n={27} />

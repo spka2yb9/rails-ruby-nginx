@@ -399,8 +399,12 @@ a.save   # => true
           />
           <p>
             保存する前に値が正しいかを確かめること（検証）を<Term en="validation">バリデーション</Term>と呼びます。Rails ではモデルに <code>validates</code>{' '}
-            で検証の規則を書きます。<code>presence: true</code> は値が空でないこと、<code>numericality</code> は値が数値であることを確かめる規則です。ほかに、長さ（length）、形式（format）、一意性（uniqueness）などの規則があります
-            <Ref n={5} />。デモの Article に次の2行を加えて試しました。
+            で検証の規則を書きます。規則をコントローラーではなくモデルに書くと、どのコントローラーやバッチ処理から save しても、同じ規則で確かめられます。
+          </p>
+          <p>
+            <code>presence: true</code> は値が空でないこと、<code>numericality</code> は値が数値であることを確かめる規則です。<code>numericality</code> に{' '}
+            <code>greater_than_or_equal_to: 0</code> を付けると、0 以上であることも確かめます。ほかに、長さ（length）、形式（format）、一意性（uniqueness）などの規則があります
+            <Ref n={5} />。デモの Article に次の2行を加えました。
           </p>
           <Code
             lang="ruby"
@@ -411,6 +415,10 @@ class Article < ApplicationRecord
 end
 `}
           />
+          <p>
+            この Article で、タイトルが空の記事 b と、タイトルも閲覧数（views_count）も規則に合わない記事 c を作り、<code>valid?</code>（検証だけを行うメソッド）と <code>save</code>{' '}
+            の結果を比べました。最後に b のタイトルを入れ直して保存しています。
+          </p>
           <Code
             lang="ruby"
             title="デモでの実行結果（INSERT の列は一部を省略）"
@@ -448,7 +456,8 @@ b.persisted?             # => true
             <ValidateFlowFigure />
           </Figure>
           <p>
-            コントローラーでは save の戻り値で処理を分けます。Rails のジェネレーター（ひな形のファイルを作るコマンド）で Article の scaffold_controller を作ると、create アクションとフォームのテンプレートは次のようになりました
+            コントローラーでは save の戻り値で処理を分けます。Rails のジェネレーター（ひな形のファイルを作るコマンド）の scaffold_controller は、コントローラーとビューのひな形を作ります。Article
+            について作ると、create アクションとフォームのテンプレートは次のようになりました
             <Ref n={9} />。
           </p>
           <Code
@@ -485,7 +494,7 @@ b.persisted?             # => true
 `}
           />
           <p>
-            保存できれば記事のページへ移動し（redirect_to）、保存できなければ入力フォーム（new）を 422 Unprocessable Content の状態で表示し直します。フォームは <code>article.errors</code>{' '}
+            保存できれば記事のページへ移動し（redirect_to）、保存できなければ入力フォーム（new）を、ステータスコード 422 Unprocessable Content で表示し直します。フォームは <code>article.errors</code>{' '}
             の問題を1件ずつ <code>full_message</code> で並べるので、利用者はどの入力を直せばよいかが分かります。
           </p>
           <p>
@@ -505,6 +514,10 @@ b.persisted?             # => true
             保存するたびに必ず行いたい処理があります。たとえば、タイトルの前後の空白を取り除く、記事を作ったことをログに残す、コメントが付いたら記事を開いている画面に知らせる、などです。これらを保存するアクションごとに書くと、書き忘れる場所が出ます。Rails
             では保存の決まった時点で呼ぶメソッドをモデルに登録できます。このメソッドを<Term en="callback">コールバック</Term>と呼びます
             <Ref n={4} />。
+          </p>
+          <p>
+            次の Article は2つのコールバックを登録します。strip_title は検証の前に呼ばれ、タイトルの前後の空白を取り除きます。log_created は新規作成の INSERT の後に呼ばれます。どちらも、呼ばれた時点を確かめるために
+            puts で1行を出力します。
           </p>
           <Code
             lang="ruby"
@@ -598,7 +611,7 @@ a.update!(views_count: 1)
           <p>
             デモの Comment には <code>{'after_create_commit -> { broadcast_append_to article, target: "comments" }'}</code> が書かれています。after_create_commit
             は、新しいコメントの INSERT が COMMIT された後に呼ばれるコールバックです
-            <Ref n={4} />。この処理は記事を開いているブラウザーに新しいコメントを送ります。
+            <Ref n={4} />。この処理は記事を開いているブラウザーに新しいコメントを送ります。COMMIT の後に送るので、保存が取り消されたコメントが画面に表示されることはありません（「after_save と after_commit」の節）。
           </p>
           <p>
             検証とコールバックは、どちらも save の中で決まった順に実行されます。上の出力でも、log_created は INSERT の後、COMMIT の前に呼ばれていました。次の節からは、save を呼んだときに Rails
@@ -613,12 +626,12 @@ a.update!(views_count: 1)
       body: (
         <>
           <p>
-            <ChapterLink n={11} section="crud" />で、<code>save</code> は検証に失敗すると SQL を実行せずに false を返し、<code>save!</code> は例外を投げることを確かめました。この章では、その動作が
+            <ChapterLink n={11} section="crud" />で、<code>save</code> は検証に失敗すると SQL を実行せずに false を返し、<code>save!</code> は例外を投げることを確かめました。この節では、その動作が
             Rails の中でどう作られているかを見ます。
           </p>
           <p>
-            <code>save</code> は1つのメソッドではなく、ActiveRecord::Base に include された複数のモジュールが同じ名前で定義し、<code>super</code> でつないでいます（<ChapterLink n={3} />
-            ）。デモのアプリケーションで、Article の <code>save</code> などを <code>super_method</code>（super で次に呼ばれるメソッドを返す Ruby のメソッド）でたどりました。
+            上の小さな例と同じく、ActiveRecord の <code>save</code> も、ActiveRecord::Base に include された複数のモジュールが同じ名前で定義し、<code>super</code> でつないでいます。デモのアプリケーションで、Article の{' '}
+            <code>save</code> などを <code>super_method</code>（super で次に呼ばれるメソッドを返す Ruby のメソッド）でたどりました。
           </p>
           <Code
             lang="text"
@@ -780,10 +793,16 @@ _create_record:
             </li>
           </ul>
           <p>
-            内側が false を返すと <code>ActiveRecord::Rollback</code>（トランザクションを取り消すための Rails の例外）を投げてトランザクションを取り消します。この例外は <code>transaction</code>{' '}
-            メソッドの中で受け止められるので、<code>save</code> を呼んだ側には届きません。呼んだ側には、戻り値の false だけが返ります。<code>add_to_transaction</code> は、このレコードを現在のトランザクションに登録する処理で、COMMIT
-            の後に after_commit（<Term en="transaction callbacks">トランザクションのコールバック</Term>）を呼ぶために使われます
-            <Ref n={1} />。その内側の Validations と Persistence は次のとおりです。
+            内側が false を返すと、<code>raise ActiveRecord::Rollback unless status</code> の行が <code>ActiveRecord::Rollback</code>（トランザクションを取り消すための Rails
+            の例外）を投げ、トランザクションを取り消します。この例外は <code>transaction</code> メソッドの中で受け止められるので、<code>save</code> を呼んだ側には届きません。呼んだ側には、戻り値の false だけが返ります。
+          </p>
+          <p>
+            <code>add_to_transaction</code> は、このレコードを現在のトランザクションに登録する処理です。Rails は COMMIT の後に、ここで登録したレコードの after_commit（
+            <Term en="transaction callbacks">トランザクションのコールバック</Term>）を呼びます
+            <Ref n={1} />。
+          </p>
+          <p>
+            次は <code>yield</code> の中で呼ばれる Validations と Persistence です。検証に通らなかったときに内側を呼ばずに終わる箇所と、新規作成か更新かを分ける箇所を確かめます。
           </p>
           <Code
             lang="ruby"
@@ -835,7 +854,8 @@ _create_record:
             </li>
           </ul>
           <p>
-            Callbacks モジュールは、<code>_create_record</code>・<code>_update_record</code> と <code>create_or_update</code> をコールバックで包んでいます。
+            Callbacks モジュールの <code>create_or_update</code>・<code>_create_record</code>・<code>_update_record</code> は、コールバックを実行し、その間で{' '}
+            <code>super</code>（連鎖の次にある同じ名前のメソッド）を呼びます。
           </p>
           <Code
             lang="ruby"
@@ -892,7 +912,8 @@ _create_record:
       body: (
         <>
           <p>
-            Article に保存に関わる主なコールバックを登録し、コールバックと SQL を実行順に同じ一覧に記録しました。around のコールバックはブロックを呼ぶ前と後に記録しています。
+            Article に保存に関わる主なコールバックを登録し、それぞれが呼ばれたときに名前を記録するようにしました。送られた SQL も同じ一覧に記録したので、コールバックと SQL が実行された順に並びます。around
+            のコールバックは、yield を呼ぶ前と後の2回記録しています。新規作成（create!）と更新（update!）の結果は次のとおりです。
           </p>
           <Code
             lang="text"
@@ -962,9 +983,12 @@ _create_record:
             だけが実行されて false が返り、SQL は1つも送られませんでした。<code>errors.full_messages</code> は <code>["Title can't be blank"]</code> でした。
           </p>
           <p>
-            検証の中には SQL を実行するものがあります。<code>belongs_to</code> は既定で相手の存在を検証し（<code>belongs_to_required_by_default</code>）、外部キーだけが設定されていると、相手を読み込んで確かめます。
-            <code>belongs_to_required_by_default</code> は <code>load_defaults 5.0</code> 以降で true になる設定です。<code>belongs_to :article, optional: true</code>{' '}
-            と書いた関連では、この検証は実行されません。
+            検証の中には SQL を実行するものがあります。<code>belongs_to</code> の関連は、既定で相手の存在を検証します。外部キーだけが設定されていると、相手を読み込んで確かめます。
+          </p>
+          <p>
+            この既定を決めているのは <code>belongs_to_required_by_default</code> という設定です。config/application.rb の <code>load_defaults</code>{' '}
+            は、どのバージョンの Rails の既定の設定を使うかを決める指定で、<code>load_defaults 5.0</code> 以降ではこの設定が true になります。<code>belongs_to :article, optional: true</code>{' '}
+            と書いた関連では、この検証は実行されません。デモの Comment は <code>belongs_to :article</code> を持つので、次の3つのコメントで確かめました。
           </p>
           <Code
             lang="text"
@@ -995,10 +1019,69 @@ Comment.new(body: "x", article_id: 999999).valid? # => false  ["Article must exi
       body: (
         <>
           <p>
-            <code>validates</code> には空欄と数値の確認以外にも、よく使う条件が揃っています。たとえば <code>length: &#123; maximum: 120 &#125;</code> は長さ、<code>format: &#123; with: /\A[a-z0-9-]+\z/ &#125;</code> は文字の形式、<code>inclusion: &#123; in: %w[public private] &#125;</code> は候補への所属、<code>comparison: &#123; greater_than: :starts_at &#125;</code> は別の属性との比較です。<code>allow_nil: true</code> は <code>nil</code>、<code>allow_blank: true</code> は空文字なども含めた空の値のときにその検証を省きます。<Ref n={10} />
+            <code>validates</code> には、空欄と数値の確認のほかにも、よく使う規則が用意されています。<code>validates :属性, 規則</code> の「規則」の部分に、次のように書きます。<Ref n={10} />
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>書き方の例</th>
+                  <th>確かめること</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <code>length: &#123; maximum: 120 &#125;</code>
+                  </td>
+                  <td>文字数が120以下であること</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>format: &#123; with: /\A[a-z0-9-]+\z/ &#125;</code>
+                  </td>
+                  <td>値が正規表現（文字の並び方の条件を表す書き方）に合うこと。この例では、英小文字・数字・ハイフンだけでできていること</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>inclusion: &#123; in: %w[public private] &#125;</code>
+                  </td>
+                  <td>値が候補（この例では public か private）のどれかであること</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>comparison: &#123; greater_than: :starts_at &#125;</code>
+                  </td>
+                  <td>値が別の属性（この例では starts_at）より大きいこと</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            入力が任意の項目では、値が無いときに検証を省く指定を加えます。<code>allow_nil: true</code> は値が <code>nil</code> のとき、<code>allow_blank: true</code>{' '}
+            は空文字なども含めた空の値のときに、その検証を省きます。<Ref n={10} />
           </p>
           <p>
-            公開済みの記事だけ本文が必須なら <code>validates :body, presence: true, if: :published?</code> と書けます。<code>on: :create</code> で作成時だけ、<code>on: :publish</code> のような独自の文脈では <code>valid?(:publish)</code> や <code>save(context: :publish)</code> でその検証を呼びます。どの保存経路でも守るべき条件は特定の画面や文脈に閉じ込めず、DB の制約（NOT NULL や一意の索引など）も組み合わせます。<Ref n={10} />
+            検証を特定の条件や場面に限ることもできます。<Ref n={10} />
+          </p>
+          <ul>
+            <li>
+              公開済みの記事だけ本文を必須にするなら、<code>validates :body, presence: true, if: :published?</code> と書きます。<code>if:</code> に指定したメソッドが真のときだけ検証します。
+            </li>
+            <li>
+              <code>on: :create</code> を付けた検証は、新規作成のときだけ実行されます。
+            </li>
+            <li>
+              <code>on: :publish</code> のように独自の名前（文脈）を付けた検証は、通常の save では実行されません。<code>valid?(:publish)</code> や <code>save(context: :publish)</code>{' '}
+              のように文脈を指定して呼んだときだけ実行されます。
+            </li>
+          </ul>
+          <p>
+            条件や文脈で限った検証は、その条件に合わない保存では実行されません。また、検証を通らずに保存するメソッドもあります（「検証とコールバックを通らないメソッド」の節）。そのため、どの経路で保存しても守るべき条件は特定の画面や文脈に限らず、DB
+            の制約（NOT NULL や一意の索引など）も組み合わせます。<Ref n={10} />
+          </p>
+          <p>
+            用意された規則で書けない条件は、検証のときに呼ぶメソッドを自分で書いて登録します。次の例は、公開日時（publish_at）と期限（expires_at）の2つの属性を比べて、期限が公開日時以前の記事を保存させません。
           </p>
           <Code
             lang="ruby"
@@ -1020,10 +1103,12 @@ end
           <p>
             <code>validate</code>（末尾に s が無い）は、検証のときに呼ぶメソッドを登録します。<code>validates</code> が属性と規則の種類を指定するのに対して、<code>validate</code>{' '}
             では規則をメソッドの中に自分で書きます。メソッドの中で <code>errors.add(属性, 文)</code> を呼ぶと問題が1件記録され、<code>valid?</code> は false
-            になります。上の例では、公開日時（publish_at）と期限（expires_at）の両方に値があり、期限が公開日時以前のときだけ、expires_at に問題を記録します。何も記録しなければ、この規則には通ったことになります。
+            になります。上の例では、publish_at と expires_at の両方に値があり、期限が公開日時以前のときだけ、expires_at に問題を記録します。何も記録しなければ、この規則には通ったことになります。
           </p>
           <p>
-            同じ属性の検証を複数モデルで使うときは <code>ActiveModel::EachValidator</code> を継承し、<code>validate_each(record, attribute, value)</code> に規則を書けます。規則が単一モデルに固有なら <code>validate</code> のメソッドに書くほうが、どこで使われるかを把握しやすくなります。<Ref n={10} />
+            同じ種類の検証を複数のモデルで使うこともあります。たとえば、メールアドレスの形式を Author と別のモデルの両方で確かめる場合です。このときは <code>ActiveModel::EachValidator</code>{' '}
+            を継承したクラスを作り、<code>validate_each(record, attribute, value)</code> に規則を書けます。1つのモデルでしか使わない規則なら、<code>validate</code>{' '}
+            のメソッドに書くほうが、どこで使われるかを把握しやすくなります。<Ref n={10} />
           </p>
           <Code
             lang="ruby"
@@ -1067,8 +1152,11 @@ Author.new(name: "x", email: "author1@example.com").valid?   # => false ["Email 
 `}
           />
           <p>
-            この確認と INSERT の間には時間の差があるので、同時に同じ値を保存すると、両方が確認に通ることがあります。同時の保存は、たとえば利用者が登録のボタンを続けて2回押し、同じ内容の要求が2つ届いたときに起こります。デモでは、検証の後に 0.3 秒待つコールバックを入れ、2つのスレッド（1つのプロセスの中で並行して進む処理の流れ。<ChapterLink n={23} section="thread" />）から同じメールアドレスで{' '}
-            <code>Author.create!</code> を実行しました。
+            この SELECT と INSERT の間には時間の差があるので、同時に同じ値を保存すると、両方が確認に通ることがあります。同時の保存は、たとえば利用者が登録のボタンを続けて2回押し、同じ内容の要求が2つ届いたときに起こります。
+          </p>
+          <p>
+            デモでは、2つの要求を同時に処理する状況を2つのスレッドで再現しました。スレッドは、1つのプログラムの中で並行して進む処理の流れです（<ChapterLink n={23} section="thread" />
+            ）。2つのスレッドから同じメールアドレスで <code>Author.create!</code> を実行し、両方の SELECT が相手の INSERT より前に実行されるように、検証の後に 0.3 秒待つコールバックを入れました。
           </p>
           <Code
             lang="text"
@@ -1090,7 +1178,7 @@ Author.new(name: "x", email: "author1@example.com").valid?   # => false ["Email 
           </Figure>
           <p>
             1行目の「結果」は、2つのスレッドの <code>create!</code> の結果です。片方は成功し、もう片方は例外になりました。その下は各スレッドが送った SQL です。T1 も T2 も、BEGIN の次に検証の
-            SELECT を送っています。検証は save のトランザクションの中で実行され（図 24-3）、この SELECT がそのトランザクションの最初の SQL だからです。どちらの SELECT も、相手の INSERT
+            SELECT を送っています。save は最初にトランザクションを始め、その中で検証するので（図 24-3）、この SELECT がそのトランザクションの最初の SQL になるからです。どちらの SELECT も、相手の INSERT
             より前に実行されたので0件でした（図 24-5）。
           </p>
           <p>

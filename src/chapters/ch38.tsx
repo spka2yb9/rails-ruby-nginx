@@ -41,8 +41,9 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            銀行の送金を例にします。<ChapterLink n={35} />のサンプル DB の accounts テーブルは口座を表し、列は id（口座の番号）・user_id（口座を持つ利用者の id）・balance（残高）です。balance
-            には「0 以上」という CHECK 制約が付いていて、残高が 0 未満になる変更は DB がエラーにします。口座1から口座2へ 1000 を送るには、次の2つの UPDATE を実行します。
+            口座1から口座2へ 1000 を送るときは、口座1から 1000 を引き、口座2に 1000 を足します。片方だけが成功すると、2つの口座の合計が変わってしまいます。
+            <ChapterLink n={35} />のサンプル DB では、<code>accounts</code> の1行が1つの口座です。<code>id</code> は口座番号、<code>user_id</code> は持ち主の番号、<code>balance</code> は残高を表します。残高が負になる更新は、DB の <code>CHECK</code> 制約が拒否します。
+            次の2文は、1文目が口座1、2文目が口座2を更新します。
           </p>
           <Code
             lang="sql"
@@ -108,7 +109,7 @@ mysql> SELECT id, balance FROM accounts WHERE id IN (1, 2);
             <TransferFigure />
           </Figure>
           <p>
-            COMMIT する前の変更は、ほかの接続からは見えません。口座1だけが減った途中の状態を、ほかの利用者が読むことはありません（「Isolation Level」の節）。
+            この実験の設定では、確定していない変更は別の接続から見えません。別の接続が見る値は、読み取り時に指定した分離レベルで変わります（<ChapterLink n={38} section="isolation" />）。
           </p>
         </>
       ),
@@ -232,10 +233,8 @@ b = thread("B", 0.1) { transfer(1, 2, 1000) } # 0.1 秒遅れて始める
             <LostUpdateFigure />
           </Figure>
           <p>
-            トランザクションはほかのセッションが同じ行を読むことを止めないので、囲んでも防げませんでした。MySQL の通常の SELECT は読んだ行にロックを掛けません
-            <Ref n={10} />。防ぐには、ほかのセッションを待たせるロックを使うか、DB にある現在の値から計算する UPDATE を書きます。Rails での書き方は <code>lock</code>・<code>with_lock</code>・条件付きの{' '}
-            <code>update_all</code> で、「送金で更新の消失を防ぐ書き方」の節で3つを比べます。この章では Transaction、Lock、Isolation Level、MVCC、Deadlock
-            の順に、SQL の層での動きをシミュレーターで確かめてから、MySQL と Active Record で実際に送られる SQL を見ます。
+            <code>transaction</code> は各送金の中の変更をまとめます。この実験の通常の <code>SELECT</code> では行にロックが掛からず、A と B が同じ残高を読みます<Ref n={10} />。
+            先に読んだ側が確定するまで、もう一方の読み取りを待たせる方法があります。DB が <code>UPDATE</code> の時点の残高から引く方法もあります。<ChapterLink n={38} section="lost-update-fix" />で、Active Record の <code>lock</code>、<code>with_lock</code>、条件付きの <code>update_all</code> を比べます。
           </p>
         </>
       ),
@@ -246,10 +245,11 @@ b = thread("B", 0.1) { transfer(1, 2, 1000) } # 0.1 秒遅れて始める
       body: (
         <>
           <p>
-            2つのセッションの動きは各節の実行欄で試せます。実行欄は教材「RailsエンジニアのためのSQL/データベース」の Transaction Simulator を組み込んだもので、MySQL の InnoDB
-            を参考にした簡略なモデルです。InnoDB は MySQL が既定で使うストレージエンジン（テーブルの行を保存し、読み書きする部分）で、トランザクションとロックも InnoDB
-            が処理します。シミュレーターは<ChapterLink n={35} />〜<ChapterLink n={37} />の SQL Editor のサンプル DB とは別に、accounts の2行（id が 1 と 2、残高はどちらも
-            10,000）だけを持ちます。実行欄ごとに独立していて、ページを再読み込みすると初期化されます。
+            A と B が送った SQL の結果を、各節のシミュレーターで1操作ずつ確かめられます。たとえば、A の更新が確定するまで B が待つ場面で、どの行のロックを待っているかが表示されます。
+          </p>
+          <p>
+            実行欄には、教材「RailsエンジニアのためのSQL/データベース」の Transaction Simulator を組み込んでいます。MySQL で行の保存やトランザクションを担当する InnoDB の動作を、一部の操作に絞って再現しています。
+            各実行欄には独立した <code>accounts</code> があり、口座1・2の残高はともに 10,000 から始まります。ページを再読み込みするとこの状態に戻ります。<ChapterLink n={35} />〜<ChapterLink n={37} />の SQL Editor のデータは変わりません。
           </p>
           <p>実行欄は上から次の部分でできています。</p>
           <ul>
@@ -292,7 +292,7 @@ b = thread("B", 0.1) { transfer(1, 2, 1000) } # 0.1 秒遅れて始める
       body: (
         <>
           <h3>SQL の構文と考え方</h3>
-          <p>トランザクションは複数の変更をひとまとまりにし、全体を確定（COMMIT）するか全体を取り消す（ROLLBACK）かのどちらかにします。</p>
+          <p>送金元の残高が減る変更と、送金先の残高が増える変更を、<code>BEGIN</code> から <code>COMMIT</code> までの間に置きます。途中で失敗したら <code>ROLLBACK</code> を送り、この範囲で行った変更を取り消します。</p>
           <Code
             lang="sql"
             code={`
@@ -303,11 +303,14 @@ COMMIT;               -- 取り消すときは ROLLBACK;
 `}
           />
           <p>
-            トランザクションが守る性質は、頭文字を取って ACID と呼ばれます
-            <Ref n={3} />。Atomicity（原子性）はまとまりの中の変更がすべて確定するかすべて取り消されること、Consistency（一貫性）は CHECK
-            制約などの決まりを満たした状態を保つこと、Isolation（分離性）は同時に動くトランザクションが互いの途中の状態をどこまで見るかを分離レベルで決めること、Durability（永続性）は COMMIT
-            した変更がサーバーの停止などで失われないことです。分離レベルは「Isolation Level」の節で扱い、この節では Atomicity を確かめます。
+            トランザクションの4つの性質を、英語名の頭文字から ACID と呼びます<Ref n={3} />。この節のシミュレーターで確かめるのは原子性です。
           </p>
+          <ul>
+            <li>Atomicity（原子性）。口座を2つ更新する送金でも、確定するときは両方、取り消すときも両方です。</li>
+            <li>Consistency（一貫性）。残高は0以上といった、データベースの制約を満たした状態を保ちます。</li>
+            <li>Isolation（分離性）。送金中に別の処理が残高を読む場合、どの時点の値が見えるかは分離レベルで決まります。</li>
+            <li>Durability（永続性）。確定した変更は、サーバーが停止しても失われません。ストレージへ確実に書く設定が前提です。</li>
+          </ul>
 
           <h3>シミュレーターで試す</h3>
           <SqlLab lesson="Transaction" title="シミュレーターで試す：Transaction" />
@@ -498,12 +501,10 @@ end
         <>
           <h3>SQL の構文と考え方</h3>
           <p>
-            「同じ行を同時に更新すると起きること」の節では、A が口座1を読んでから書くまでの間に B も同じ行を読めたので、更新が消えました。A が読んだ時点で B を待たせれば、B は A の COMMIT
-            の後の残高を読みます。この「待たせる」ために使うのがロックで、Rails では <code>Account.lock.find(1)</code> や <code>account.with_lock</code> と書きます。この節では、先に SQL
-            でロックの種類と待ち方を確かめます。
+            A が残高を読んだ後、同じ行を更新しようとする B を待たせると、B は A が確定した後の残高で計算できます。A と B の両方がロックを取ってから読む場合の動きです。
           </p>
           <p>
-            <Term en="lock">ロック</Term>は同じデータへの競合する操作を順番に進める仕組みです。InnoDB は行の単位でロックを掛け、行のロックには2種類あります
+            <Term en="lock">ロック</Term>は、同じデータへの操作を同時に進めてよいかを調整する仕組みです。InnoDB が行を対象にするロックには、次の2種類があります
             <Ref n={5} />。
           </p>
           <ul>
@@ -762,7 +763,7 @@ end
       body: (
         <>
           <p>
-            送金で更新の消失を防ぐ Active Record の書き方は3つあります。どれも口座1・2が 10000 の状態から、A と B が同時に口座1から 1000 ずつ送って確かめました。
+            口座1・2の残高がそれぞれ 10000 の状態から、A と B が口座1から口座2へ 1000 ずつ送ります。成功した送金が2件なら、最後の残高は 8000 と 12000 です。その結果を得るために、行を読む前にロックする方法、読み込み済みの行をロックして読み直す方法、DB の現在値を使って1文で残高を更新する方法を比べます。
           </p>
           <h3>1. lock で読んでから計算する</h3>
           <p>
@@ -942,8 +943,8 @@ b = thread("B", 0.1) { transfer_atomic(1, 2, 1000) }
         <>
           <h3>SQL の構文と考え方</h3>
           <p>
-            <Term en="isolation level">分離レベル</Term>は、同時に動くほかのトランザクションの変更が、自分の読み取りにどう見えるかを決める設定です。InnoDB は READ UNCOMMITTED・READ
-            COMMITTED・REPEATABLE READ・SERIALIZABLE に対応し、既定は REPEATABLE READ です
+            A が口座1の残高 10000 を読んだ後で、B が残高を 5000 に変えて確定したとします。A がもう一度読むとき、最初の 10000 が見えるか、変更後の 5000 が見えるかは設定で変わります。
+            このように、別のトランザクションの変更がどの時点で見えるかを決める設定が<Term en="isolation level">分離レベル</Term>です。InnoDB は READ UNCOMMITTED・READ COMMITTED・REPEATABLE READ・SERIALIZABLE に対応し、既定は REPEATABLE READ です
             <Ref n={8} />。Rails の <code>transaction</code> のブロックは、指定しなければ DB の既定のレベルで動きます。ここまでの節の実験は、すべて REPEATABLE READ で実行したものです。
           </p>
           <Code
@@ -1274,13 +1275,12 @@ end
         <>
           <h3>SQL の構文と考え方</h3>
           <p>
-            前の節の REPEATABLE READ の A は、行の値が 5000 に変わった後でも 10000 を読みました。InnoDB は行を変更するとき、変更前の行を作り直すための情報を undo ログに残すためです
-            <Ref n={12} />。行に複数のバージョンがあるように扱い、トランザクションごとに読めるバージョンを選ぶ方法を <Term en="Multi-Version Concurrency Control">MVCC</Term> と呼びます。
+            A が残高 10000 を読んだ後で B が 5000 に変更して確定しました。REPEATABLE READ の A がもう一度 10000 を読めるのは、InnoDB が変更前の値を復元できるためです。
+            InnoDB は行を更新するとき、元に戻すための情報を undo ログに残します<Ref n={12} />。この情報をたどれば、1つの行を変更前と変更後の複数の版として扱えます。トランザクションごとに読める版を使い分ける方法を<Term en="Multi-Version Concurrency Control">MVCC</Term>と呼びます。
           </p>
           <p>
-            ロックを取らない通常の SELECT はスナップショットを読みます。これを<Term en="consistent read">一貫性読み取り</Term>と呼び、表にロックを掛けないので、ほかのトランザクションは同時に同じ行を変更できます
-            <Ref n={10} />。REPEATABLE READ のスナップショットは、BEGIN の時点ではなく最初の一貫性読み取りの時点で作られます。BEGIN と同時に作るには START TRANSACTION WITH CONSISTENT
-            SNAPSHOT で始めます
+            READ COMMITTED と REPEATABLE READ の通常の <code>SELECT</code> は、別のトランザクションについて、ある時点までに確定したデータを読みます。この時点の状態がスナップショットです。この読み方を<Term en="consistent read">一貫性読み取り</Term>と呼び、データ行をロックしないため、読み取り中も別のトランザクションが行を変更できます<Ref n={10} />。
+            REPEATABLE READ では、最初の一貫性読み取りの時点でスナップショットを作ります。開始と同時に作る場合は <code>START TRANSACTION WITH CONSISTENT SNAPSHOT</code> を使います
             <Ref n={2} />。
           </p>
           <p>
@@ -1433,8 +1433,7 @@ end
         <>
           <h3>SQL の構文と考え方</h3>
           <p>
-            2つのトランザクションが互いに相手のロックを待つと、どちらも進めなくなります。これを<Term en="deadlock">デッドロック</Term>と呼びます
-            <Ref n={13} />。A が口座1→2、B が口座2→1の順に更新すると起きます。
+            口座1から口座2へ送金する A と、逆向きに送金する B が同時に動くとします。A は口座1を、B は口座2を先に更新し、それぞれ次に使う口座を相手がロックしています。互いに相手のロックが外れるのを待つと、どちらも送金を続けられません。この状態を<Term en="deadlock">デッドロック</Term>と呼びます<Ref n={13} />。
           </p>
           <Code
             lang="sql"
@@ -1917,7 +1916,7 @@ b = thread("B", 0.1) { transfer_ordered(2, 1, 500) }
       title: 'まとめ',
       body: (
         <>
-        <p>この章で確かめた SQL と MySQL の動作は、Active Record の次の書き方と例外に対応します。</p>
+        <p>送金の不具合を調べるときは、まず2つの変更が同じトランザクションに入っているかを確かめます。両方が確定していて残高が合わない場合は、別の処理がいつ同じ残高を読んだかを追います。次の表で、調べたい SQL の動きと Active Record の書き方を対応づけます。</p>
         <div className="table-wrap">
           <table>
             <thead>

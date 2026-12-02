@@ -390,8 +390,14 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            記事の一覧画面が遅いと報告されたとします。時間を使っている場所の候補は少なくとも4つあります。1つ目は Rails が MySQL に SQL を何回送ったか（往復の回数）、2つ目は MySQL が条件に合う行を探すために何行を調べたか、3つ目は MySQL が Rails に何行・何バイトを返したか、4つ目は Rails が受け取った行から Ruby のオブジェクトをいくつ作ったかです。同じ「遅い」でも、どれが多いかで直し方が変わります。この章ではこの4つと時間を同じ表に並べて、手法ごとの違いを確かめます。
+            記事一覧の表示が遅いとき、記事ごとに著者を検索している場合と、長い本文を何千件も読み込んでいる場合では、直す箇所が違います。処理の時間を測るときは、次の数も一緒に記録します。どこで処理が増えたかを確かめるためです。
           </p>
+          <ol>
+            <li>Rails が MySQL に SQL を送った回数</li>
+            <li>MySQL が条件に合う行を探すために調べた行数</li>
+            <li>MySQL が Rails に送り返した行数とバイト数</li>
+            <li>Rails が受け取った行から Ruby のオブジェクトを作った数</li>
+          </ol>
           <p>
             2つ目の数を<Term en="rows examined">読んだ行</Term>、3つ目の行数を<Term en="rows sent">返した行</Term>と呼びます。たとえば公開済みの記事を1件だけ返す SQL でも、公開済みの記事が見つかるまでに非公開の記事を100行調べたなら、読んだ行は 101、返した行は 1 です。後の節で扱う MySQL のスロークエリログにも同じ意味の Rows_examined と Rows_sent が記録されます。
           </p>
@@ -437,9 +443,13 @@ end
 `}
           />
           <p>
-            Active Record は SQL を送るたびに <code>sql.active_record</code> という名前の通知を出し、通知の中身（payload）に SQL の文字列や名前を入れます
-            <Ref n={9} />。スキーマを調べる SQL（名前が SCHEMA）とクエリキャッシュから返したもの（cached が true）を除いて数えると、MySQL に実際に送った SQL の回数になります。読んだ行と返した行は、MySQL の performance_schema にある接続ごとの集計表から、実行の前後の差で求めます
-            <Ref n={10} />。統計を読む SQL を計測する接続で送ると、その SQL 自体も数に入るので、別の接続から読みます。<code>GC.stat(:total_allocated_objects)</code> は Ruby がそれまでに作ったオブジェクトの累計で、前後の差がその処理で作ったオブジェクトの数です。転送量は同じ考え方で performance_schema.status_by_thread の Bytes_sent を読みました。
+            Active Record がデータを取得すると、<code>sql.active_record</code> という名前の通知が出ます。通知の中身（<code>payload</code>）に、SQL の文字列や処理の名前が入ります<Ref n={9} />。今回は表の構造を調べる <code>SCHEMA</code> と、保存済みの結果を返すクエリキャッシュ（<code>cached</code> が真）を省き、記事を取得する処理で送った SQL を比べます。
+          </p>
+          <p>
+            調べた行数と返した行数は、MySQL の <code>performance_schema</code> が接続ごとに集計します<Ref n={10} />。処理の前後の差を取ると、その処理の分だけ分かります。集計を読む SQL まで計測に混ざらないよう、別の接続を使います。転送量も同じ方法で <code>performance_schema.status_by_thread</code> の <code>Bytes_sent</code> の差を取ります。
+          </p>
+          <p>
+            Ruby 側では <code>GC.stat(:total_allocated_objects)</code> が、実行開始から作ったオブジェクトの累計を返します。前後の差が、計測中に作ったオブジェクトの数です。
           </p>
           <Code
             lang="text"
@@ -496,7 +506,7 @@ end
       body: (
         <>
           <p>
-            一覧のテンプレートが記事の番号と題名だけを表示するなら、本文を取得する必要はありません。SQL では <code>SELECT id, title</code> と列を指定できます。Active Record では <code>select(:id, :title)</code> と書くと、指定した列だけを持つモデルのインスタンスを作ります。<code>pluck(:id, :title)</code> はモデルのインスタンスを作らず、値の配列を返します。
+            一覧に記事の番号と題名だけを出す場合は、SQL の <code>SELECT id, title</code> で必要な2列を選べます。Rails で受け取る形は、次に何をするかで決めます。<code>select(:id, :title)</code> は、番号と題名を入れた <code>Article</code> のオブジェクトを作ります。<code>pluck(:id, :title)</code> は、各記事を「番号、題名」の配列として返します。
           </p>
           <Code
             lang="ruby"
@@ -523,7 +533,7 @@ SELECT \`articles\`.\`id\`, \`articles\`.\`title\` FROM \`articles\` WHERE \`art
             <ProjectionFigure />
           </Figure>
           <p>
-            3つとも SQL は1回で、MySQL が読んだ行も 1,111 行で同じでした。公開済みの記事を主キーの順に探し、途中にある非公開の記事 111 行も調べたからです。列を減らしても、MySQL が調べる行の数は変わりません。変わったのは転送量で、全列の 721,493 バイトに対して2列では 29,149 バイトと、約25分の1になりました。本文の列を受け取らないからです。
+            3つとも SQL は1回で、MySQL が調べた行は 1,111 行です。どの場合も、公開記事 1,000 件が見つかるまでに、主キーの順で非公開の記事 111 行を通ります。結果に含める列を2つに絞ると、本文などが転送されなくなります。転送量は全列の 721,493 バイトから 29,149 バイトへ、約25分の1になりました。
           </p>
           <p>
             割り当てたオブジェクトは、<code>to_a</code> が 15,160、<code>select</code> が 11,138、<code>pluck</code> が 5,136 でした。<code>select</code> でもモデルのインスタンスと属性を管理するオブジェクトを1件ごとに作るので、<code>pluck</code> の約2倍になります。時間の中央値はこの回で 61.9 ミリ秒、38.8 ミリ秒、9.7 ミリ秒でした。別の回では3つとも2〜3倍長くなりましたが、順位は同じでした。
@@ -561,7 +571,7 @@ article.body
       body: (
         <>
           <p>
-            一覧の上に「公開記事 90,012 件」と表示する、記事が1件もないときだけ「まだ記事がありません」と表示する、という2つの処理を考えます。どちらも記事の中身は要りません。Relation には <code>count</code>・<code>size</code>・<code>length</code>・<code>exists?</code>・<code>any?</code>・<code>empty?</code>・<code>present?</code> があり、結果は似ていますが送る SQL が違います。まだ読み込んでいない Relation で7つを実行し、測りました。
+            一覧に「公開記事 90,012 件」と出すには、条件に合う行をすべて数えます。「まだ記事がありません」と出すかを決めるだけなら、1件でも見つかれば十分です。Active Record で読み取り条件を持つ <code>Relation</code> を用意し、記事をまだ読み込んでいない状態で、件数や有無を調べる7つのメソッドを比べました。
           </p>
           <Code
             lang="text"
@@ -607,8 +617,10 @@ length    SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\`published
           </p>
           <h3>Relation の状態で送る SQL が変わる</h3>
           <p>
-            同じメソッドでも、Relation を読み込み済みかどうかで動作が変わります。Active Record 8.1.4.1 の <code>relation.rb</code> では、<code>size</code> は読み込み済みなら配列の長さを返し、そうでなければ <code>count(:all)</code> を呼びます。<code>empty?</code> は読み込み済みなら配列が空かを調べ、そうでなければ <code>!exists?</code> を返します。<code>any?</code> は引数もブロックもなければ <code>!empty?</code> です
-            <Ref n={4} />。<code>present?</code> は <code>!blank?</code> で、<code>blank?</code> は <code>records.blank?</code> と定義されているので、まだ読み込んでいなければ全行を読み込みます（1302 行目）。<code>length</code> は読み込んだ配列に処理を任せます。
+            一覧に出す記事をすでに読み込んでいれば、配列の長さで件数が分かります。Active Record 8.1.4.1 の <code>size</code> はこの長さを返します。読み込んでいない場合は <code>count(:all)</code> で数えます。<code>empty?</code> も、読み込み済みなら配列が空かを調べ、まだなら <code>!exists?</code> で1件でもあるかを確認します。引数もブロックも付けない <code>any?</code> は <code>empty?</code> の逆です<Ref n={4} />。
+          </p>
+          <p>
+            <code>present?</code> は <code>blank?</code> の結果を反転します。<code>relation.rb</code> の 1302 行目の <code>records.blank?</code> は実際の記事の配列を参照するため、必要なら全件を読み込みます。<code>length</code> も配列を読み込んで長さを返します。図では、それぞれ最初にどちらの状態だったかで結果を比べられます。
           </p>
           <Figure n={figureNumber(100, 4)} title="件数・有無のメソッドと Relation の状態" caption="Active Record 8.1.4.1 の relation.rb の定義と、実際に送った SQL から作った表です。any? などにブロックや引数を渡した場合は、全行を読み込んでから Ruby で調べます。">
             <CountStateFigure />
@@ -632,7 +644,7 @@ length    SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\`published
       body: (
         <>
           <p>
-            全記事の題名を書き出す処理では、必要な列に絞っても対象が何十万行になることがあります。<code>Article.where(published: true).each</code> は、最初に条件に合う全行を読み込んでモデルにしてから、1件ずつブロックに渡します。<Term>バッチ</Term>は対象を一定の件数に分けた処理単位です。<code>find_each</code> は記事をバッチごとに読み込み、ブロックへ1件ずつ渡します。
+            公開記事の題名をすべて書き出す場合、処理中に全記事をメモリーに置く必要はありません。<code>Article.where(published: true).each</code> は、最初に条件に合う全行を読み込み、モデルを作ってから1件ずつ処理します。<code>find_each</code> は、たとえば 1,000 件を読み込んで順に処理し、次の 1,000 件を読み込みます。このように対象を分けた1回分のまとまりを<Term>バッチ</Term>と呼びます。
           </p>
           <Code
             lang="ruby"
@@ -738,8 +750,7 @@ Tag.insert_all(rows)                                      # 1回
             </div>
           </Figure>
           <p>
-            1件ずつの <code>create!</code> が極端に遅かったのは、COMMIT のたびに MySQL がログをディスクへ書き終えるまで待つからです。この MySQL の <code>innodb_flush_log_at_trx_commit</code> は既定値の 1 で、COMMIT ごとにログを書き出して同期します
-            <Ref n={16} />。同じ 5,000 回の <code>INSERT</code> でも、トランザクションを1つにすると COMMIT が1回になり、約24分の1になりました。<code>insert_all</code> はさらに SQL の往復とモデルの生成もなくすので、1回なら 618 ミリ秒でした。COMMIT の待ち時間はディスクと負荷で大きく変わるので、この倍率は環境ごとに測り直します。
+            この実験で差が大きく出た理由の一つは、確定の回数です。<code>innodb_flush_log_at_trx_commit</code> が既定値の 1 のため、MySQL は <code>COMMIT</code> ごとにログをディスクへ書き出して同期します<Ref n={16} />。<code>INSERT</code> を 5,000 回送ったままでも、トランザクションをまとめて <code>COMMIT</code> を1回にすると、時間は約24分の1になりました。<code>insert_all</code> は 5,000 行を1文にまとめ、モデルを作る処理も省きます。この回では 618 ミリ秒でした。確定時の待ち時間はディスクの性能や負荷で変わります。
           </p>
           <h3>insert_all が通らないもの</h3>
           <Code
@@ -812,7 +823,7 @@ Tag.upsert_all([{ name: "x", uses: 2 }], unique_by: :name)
             <code>LIMIT</code> と <code>OFFSET</code> を使うページ送りでは、ページ番号から読み始める位置を計算します。20件ずつ表示する一覧の 100 ページ目は <code>LIMIT 20 OFFSET 1980</code> です。MySQL は先頭から 1,980 行を数えて捨ててから、次の 20 行を返します。深いページほど捨てる行が増えます。
           </p>
           <p>
-            「次へ」をたどる用途では、直前のページの末尾にあるソートキーより後ろの行を取得できます。この方式を<Term en="keyset pagination">キーセットページネーション</Term>と呼びます。番号の大きい記事から並べる例では、末尾の id より小さい行を次に取得します。
+            「次へ」で1ページずつ進むなら、前のページの最後に出した記事の番号から続きを探せます。番号の大きい順に出して、最後の記事が 38 番だった場合は、次回は <code>id &lt; 38</code> を条件にします。順序を決める列の値を覚え、その値より先に並ぶ行を取る方法を<Term en="keyset pagination">キーセットページネーション</Term>と呼びます。
           </p>
           <Code
             lang="ruby"
@@ -938,7 +949,10 @@ next_page = scope.where("id < ?", last_id).order(id: :desc).limit(20)
             <ExplainTreeFigure />
           </Figure>
           <p>
-            木は下の段から読みます。OFFSET の場合、一番下の段は主キーの索引を逆順にたどり（Index scan … (reverse)）、99,987 行を上へ渡しました。真ん中の Filter が公開済みの 90,000 行を残し、一番上の Limit/Offset が最初の 89,980 行を捨てて 20 行を返しています。actual time の2つの値は最初の行を返すまでと最後の行を返すまでの時間（ミリ秒）です。全体の 118 ミリ秒のうち約 94 ミリ秒が一番下の段で行を読む時間でした。キーセットでは一番下の段が Index range scan … over (id &lt; 38) になり、範囲の中の 24 行だけを読んでいます。
+            木は字下げされた一番下から読みます。OFFSET の例では、<code>Index scan</code> が主キーの索引を逆順にたどって 99,987 行を上の段に渡します。<code>Filter</code> が公開済みの 90,000 行を残し、<code>Limit/Offset</code> が冒頭の 89,980 行を飛ばして 20 行を返します。
+          </p>
+          <p>
+            <code>actual time</code> の2つの値は、その段が最初の行を返すまでと、最後の行を返すまでの時間（ミリ秒）です。全体は 118 ミリ秒で、一番下の段で行を読む処理は約 94 ミリ秒でした。キーセットの一番下は <code>Index range scan … over (id &lt; 38)</code> です。MySQL は番号を絞った範囲の 24 行だけを読みました。
           </p>
           <p>
             括弧の中の <code>cost</code> と <code>rows</code> は実行前の見積もりで、<code>actual</code> の後ろが実測値です。OFFSET の Filter の見積もりは rows=9000 でしたが、実際は 90,000 行でした。published 列には索引がなく、MySQL は条件に合う割合を 10% と見積もりました（表の形の EXPLAIN の filtered も 10.0）。見積もりと実測が大きく違う段は、MySQL が別の計画を選び間違える原因になりえます。
@@ -977,7 +991,7 @@ EXPLAIN（表の形）: type=ALL  key=NULL  rows=95466  Extra=Using where; Using
       body: (
         <>
           <p>
-            公開記事を公開日時の降順に並べる一覧のために、<code>(published, published_at, id)</code> の順に列を並べた複合索引を追加しました。published で公開記事の範囲に絞り、その中が公開日時と id の順に並んでいるので、MySQL は索引を逆順にたどるだけで並べ替え済みの行を得られます。複合索引で列を並べる順序の考え方は <ChapterLink n={37} section="composite-index" />を参照してください。
+            公開日時が新しい記事を先に表示するなら、公開記事だけを、日時の順にたどれる索引があると、読み出してから並べ替える作業を減らせます。そこで <code>(published, published_at, id)</code> の3列を組にした複合索引を追加しました。MySQL は <code>published</code> で公開記事の範囲に移動し、その中を新しい日時、高い番号の順に読みます。列を並べる順序は <ChapterLink n={37} section="composite-index" />で扱いました。
           </p>
           <Code
             lang="ruby"
@@ -1064,7 +1078,10 @@ EXPLAIN（表の形）: type=ALL  key=NULL  rows=95466  Extra=Using where; Using
       body: (
         <>
           <p>
-            記事の一覧に各記事のコメント数を表示するとします。記事ごとに <code>article.comments.count</code> を呼ぶと、記事 20 件に対して <code>COUNT</code> の SQL が 20 回送られます。これも N+1 の一種です。直し方は2つあります。表示する記事のコメント数を <code>group(:article_id).count</code> で1回の SQL にまとめる方法と、記事の表にコメント数の列（comments_count）を持たせる <Term>counter_cache</Term> です。counter_cache は <code>belongs_to :article, counter_cache: true</code> と書くと、コメントの作成・削除のたびに Rails が記事の comments_count を増減します
+            記事一覧にコメント数を出すとき、記事を1回で読み込んでも、表示する記事 20 件すべてに <code>article.comments.count</code> を呼ぶと、さらに 20 回の SQL が実行されます。表示件数に応じて追加の問い合わせが増える N+1 です。
+          </p>
+          <p>
+            <code>group(:article_id).count</code> を使うと、表示する記事のコメント数をまとめて MySQL に数えさせられます。記事を読むだけで件数も得たい場合は <Term>counter_cache</Term> を使えます。記事の表に <code>comments_count</code> を用意し、コメント側に <code>belongs_to :article, counter_cache: true</code> と書くと、コメントの作成・削除に合わせて Rails が件数を増減します
             <Ref n={18} />。
           </p>
           <Code
@@ -1163,7 +1180,7 @@ UPDATE \`articles\` SET \`articles\`.\`comments_count\` = 3 WHERE \`articles\`.\
       body: (
         <>
           <p>
-            ここまでの計測は、遅い処理が分かっている場合の比べ方でした。本番では、まずどの SQL が遅いかを知る必要があります。MySQL の<Term en="slow query log">スロークエリログ</Term>は、実行に <code>long_query_time</code> 秒以上かかった SQL をファイル（または表）に記録する機能です
+            ユーザーが一覧を開いた時間帯に、どの SQL に時間がかかったかを調べる場面を考えます。MySQL の<Term en="slow query log">スロークエリログ</Term>を有効にすると、条件に合う遅い SQL をファイルか表に記録できます。時間のしきい値は <code>long_query_time</code> で指定します
             <Ref n={11} />。既定では無効で、<code>long_query_time</code> の既定値は 10 秒です。
           </p>
           <p>
@@ -1246,7 +1263,7 @@ ORDER BY SUM_TIMER_WAIT DESC LIMIT 3;
       body: (
         <>
           <p>
-            この章の実測から、手法ごとに減らせるものと、代わりに増えるものや失うものをまとめます。どの手法も、減らすのは SQL の回数、読んだ行、転送量、メモリー、書き込みの手間のどれかです。測った値のうち、どれが大きいかで選びます。
+            一覧が遅いとき、取得する列を減らすと転送量と Ruby 側の処理を抑えられます。必要な行を絞り込める索引を足すと、MySQL が行を探す処理を減らせます。索引が増えると書き込みの処理も増えます。表から、計測で時間のかかった箇所に対応する手法を選びます。
           </p>
           <Figure n={figureNumber(100, 12)} title="手法ごとに減るものと、代わりに生じるもの" caption="この章の実測（MySQL 8.4.13、articles 100,000 行）に基づく整理です。">
             <div className="table-wrap">

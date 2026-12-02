@@ -349,6 +349,40 @@ function ShutdownFigure() {
   )
 }
 
+/* ---------- ActiveJob のジョブ・アダプター・バックエンド（overview の節） ---------- */
+function AdapterFigure() {
+  return (
+    <Svg
+      id="ch18-adapter"
+      w={620}
+      h={256}
+      label="ジョブのクラスは perform_later でジョブを投入する。投入されたジョブは、config.active_job.queue_adapter で選んだアダプターが、バックエンドの形式に変換して渡す。:sidekiq なら Sidekiq のアダプターが Redis のリストに保存し、Sidekiq のプロセスが取り出して実行する。:solid_queue なら Solid Queue のアダプターがデータベースのテーブルに保存し、Solid Queue のワーカーが取り出して実行する。ジョブのクラスはどちらの場合も同じ"
+    >
+      <T x={20} y={36} fs={12} tone="muted">
+        ジョブのコード
+      </T>
+      <T x={20} y={110} fs={12} tone="muted">
+        アダプター
+      </T>
+      <T x={20} y={192} fs={12} tone="muted">
+        バックエンド
+      </T>
+      <Box x={140} y={14} w={470} h={44} lines={['ジョブのクラス（ApplicationJob を継承）', 'perform_later で投入する']} fs={12} subTone="muted" />
+      <Arrow x1={252} y1={58} x2={252} y2={86} />
+      <Arrow x1={497} y1={58} x2={497} y2={86} />
+      <Box x={140} y={88} w={225} h={44} lines={['Sidekiq のアダプター', 'queue_adapter = :sidekiq']} fs={12} subTone="muted" />
+      <Box x={385} y={88} w={225} h={44} lines={['Solid Queue のアダプター', 'queue_adapter = :solid_queue']} fs={12} subTone="muted" />
+      <Arrow x1={252} y1={132} x2={252} y2={160} />
+      <Arrow x1={497} y1={132} x2={497} y2={160} />
+      <Box x={140} y={162} w={225} h={60} lines={['Redis のリストに保存', 'Sidekiq のプロセスが', '取り出して実行']} fs={12} fill="box4" subTone="muted" />
+      <Box x={385} y={162} w={225} h={60} lines={['データベースのテーブルに保存', 'Solid Queue のワーカーが', '取り出して実行']} fs={12} fill="box4" subTone="muted" />
+      <T x={140} y={242} fs={11} tone="muted">
+        ジョブのクラスは、どちらのアダプターを使う場合も同じ書き方
+      </T>
+    </Svg>
+  )
+}
+
 const ch18: Chapter = {
   number: 18,
   part: 4,
@@ -370,12 +404,16 @@ const ch18: Chapter = {
         <>
           <p>
             Web アプリケーションには、要求の処理の中で行うと時間のかかる仕事があります。メールの送信ではメールのサーバーに接続して内容を渡し終えるまで待ちます。決済や地図のような外部のサービスの
-            API（ほかのプログラムがそのサービスの機能を使うための呼び出し方）を呼ぶと、相手の応答を待ちます。これらを要求の処理の中で行うと、その時間だけ利用者への応答が遅れます。Puma のスレッドもその間ふさがるので、同時に処理できるほかの要求も減ります（
+            API（ほかのプログラムがそのサービスの機能を使うための呼び出し方）を呼ぶと、相手の応答を待ちます。
+          </p>
+          <p>
+            たとえば、記事を投稿すると購読者に通知のメールを送るアプリケーションで、送信に2秒かかるとします。投稿を受け付ける処理の中でメールを送ると、利用者は投稿のボタンを押してから次の画面が出るまで、2秒以上待ちます。
+            待つのはこの利用者だけではありません。Rails のアプリケーションを動かす Puma は、届いた要求をスレッド（1つのプログラムの中で並行して進む処理の流れ）に1件ずつ割り当てて処理します。メールの送信を待っている間、そのスレッドはほかの要求を処理できないので、同時に処理できる要求の数も減ります（
             <ChapterLink n={23} section="app-server" />
             ）。
           </p>
           <p>
-            デモのアプリケーションに、メールの送信の代わりに2秒待つ<Term en="job">ジョブ</Term>を書きました。ジョブは後で実行する仕事を1つのクラスにまとめたものです（書き方は「ActiveJob のジョブの書き方」の節）。
+            そこで、時間のかかる仕事を要求の処理から切り離し、応答を返した後で実行します。後で実行する仕事を1つのクラスにまとめたものを<Term en="job">ジョブ</Term>と呼び、実行する処理はそのクラスの perform メソッドに書きます（書き方は「ActiveJob のジョブの書き方」の節）。デモのアプリケーションに、メールの送信の代わりに2秒待つジョブを書きました。
           </p>
           <Code
             lang="ruby"
@@ -393,7 +431,7 @@ end
 `}
           />
           <p>
-            このジョブを、その場で実行する <code>perform_now</code> と、キュー（実行を待つ仕事を順に並べておく置き場所。次の節）に入れるだけの <code>perform_later</code> で呼び、それぞれの呼び出しから戻るまでの時間を測りました。
+            このジョブを、その場で実行する <code>perform_now</code> と、キュー（実行を待つ仕事を順に並べておく置き場所。次の節）に入れるだけの <code>perform_later</code> で呼び、それぞれの呼び出しから戻るまでの時間を測りました。ジョブをキューに入れることを、この章では投入と呼びます。
           </p>
           <Code
             lang="ruby"
@@ -417,12 +455,18 @@ perform_later: 0.014 秒  job_id=08dd7d1e-ef5b-4bb6-8386-c9da7b29ca66
           />
           <p>
             perform_now はジョブの perform をその場で実行するので、2秒待ってから戻りました。コントローラーのアクションの中で呼べば、応答もその分だけ遅れます。perform_later はジョブをキューに入れて 0.05
-            秒以内に戻りました。perform は、Sidekiq という別のプロセスが後で実行します（図 28-1）。呼び出した処理が終わるのを待ってから次へ進む方式を同期、終わるのを待たずに先へ進む方式を
-            <Term en="asynchronous">非同期</Term>と呼びます。Rails のガイドは時間のかかる仕事を要求と応答のやり取りの外に出し、要求への応答を速く保つことを、バックグラウンドのジョブの目的としています
+            秒以内に戻りました。
+          </p>
+          <p>
+            キューに入ったジョブの perform は、Sidekiq が後で実行します（図 28-1）。Sidekiq はキューからジョブを取り出して実行するプログラムで、Puma とは別のプロセス（実行中のプログラム1つ分）として起動しておきます。デモのキューは Redis というデータを保存するサーバーの中にあります（次の節）。
+          </p>
+          <p>
+            呼び出した処理が終わるのを待ってから次へ進む方式を同期、終わるのを待たずに先へ進む方式を<Term en="asynchronous">非同期</Term>と呼びます。perform_now は同期の呼び出しで、perform_later は非同期の呼び出しです。Rails
+            のガイドは、時間のかかる仕事を要求と応答のやり取りの外で実行し、要求への応答を速く保つことを、バックグラウンドジョブ（応答の処理とは別に実行するジョブ）の目的としています
             <Ref n={2} />。
           </p>
           <p>
-            非同期にすると、応答を返した時点では、メールはまだ送られていません。送信に失敗しても、利用者への応答はすでに成功として返っています。失敗したジョブをやり直す仕組みは「再試行と Dead」の節で扱います。
+            非同期にすると、応答を返した時点では、メールはまだ送られていません。送信に失敗しても、利用者への応答はすでに成功として返っています。このため、ジョブに移せるのは、応答を返した後に実行しても困らない仕事です。入力の誤りのように、結果を応答の画面に出す必要がある処理は、要求の処理の中で行います。失敗したジョブをやり直す仕組みは「再試行と Dead」の節で扱います。
           </p>
           <Figure n="28-1" title="perform_now と perform_later" caption="デモでの実測（bin/rails runner と Sidekiq のログの時刻）をもとにした模式図。">
             <SyncAsyncFigure />
@@ -437,9 +481,12 @@ perform_later: 0.014 秒  job_id=08dd7d1e-ef5b-4bb6-8386-c9da7b29ca66
         <>
           <p>
             非同期の処理は仕事を受け付ける側と実行する側を分け、その間に<Term en="queue">キュー</Term>を置いて作ります。キューは先に入れたものから順に取り出す置き場所です。キューから仕事を取り出して実行する側を
-            <Term en="worker">ワーカー</Term>と呼びます。Ruby の Thread::Queue で、1つのプロセスの中にキューとワーカーを作りました。Thread::Queue の <code>pop</code>{' '}
-            は、キューが空なら、次の値が入るまでスレッドを待たせます
-            <Ref n={11} />。
+            <Term en="worker">ワーカー</Term>と呼びます。受け付ける側は仕事をキューに入れるだけで先へ進めるので、仕事が終わるのを待たずに応答を返せます。
+          </p>
+          <p>
+            まず Ruby だけで、1つのプロセスの中にキューとワーカーを作りました。Thread::Queue は Ruby に標準で入っているキューのクラスで、<code>&lt;&lt;</code> で値を入れ、<code>pop</code>{' '}
+            で入れた順に取り出します。pop は、キューが空なら、次の値が入るまでスレッドを待たせます
+            <Ref n={11} />。ワーカーには Thread.new で作った別のスレッドを使います。Thread.new に渡したブロックは、メインスレッド（プログラムを始めたスレッド）と並行して実行されます。
           </p>
           <Code
             lang="ruby"
@@ -481,15 +528,19 @@ worker.join
 `}
           />
           <p>
-            受付の側（メインスレッド）は3通のメールをキューに入れて、すぐに「応答を返した」まで進みました。ワーカーのスレッドはキューから入れた順に1通ずつ取り出し、1秒ずつかけて送りました。ただし、このキューはプロセスのメモリーの中にあります（
+            受付の側（メインスレッド）は3通のメールをキューに入れて、すぐに「応答を返した」まで進みました。ワーカーのスレッドはキューから入れた順に1通ずつ取り出し、1秒ずつかけて送りました。
+          </p>
+          <p>
+            ただし、このキューはプロセスのメモリーの中にあるので、Rails のアプリケーションでは2つの点で困ります（
             <ChapterLink n={23} section="process" />
-            ）。プロセスが終われば、キューに残っていた仕事も消えます。Puma のワーカーのような別のプロセスからは、このキューに仕事を入れられません。そこで Rails のアプリケーションでは、キューをプロセスの外の Redis などに置きます。
+            ）。1つ目に、プロセスが終われば、キューに残っていた仕事も消えます。2つ目に、メモリーはプロセスごとに分かれているので、別のプロセスからはこのキューに仕事を入れられません。Puma
+            は要求を処理するプロセスを複数起動できます（Puma ではこのプロセスもワーカーと呼びますが、キューのワーカーとは別のものです）。どのプロセスが受け付けた仕事も同じキューに入れるため、Rails のアプリケーションでは、キューをプロセスの外の Redis などに置きます。
           </p>
           <p>
             <Term>Redis</Term> はデータをメモリーに置き、ネットワークを通じてほかのプログラムに読み書きさせるサーバーのプログラムです
             <Ref n={12} />。データベースと同じように独立したプロセスとして動き、複数のプロセスから同じデータを読み書きできます。Redis のリストは値を順に並べて持つデータで、LPUSH で先頭に入れて RPOP
             で末尾から取り出すと、入れた順に取り出すキューになります
-            <Ref n={13} />。redis-cli（Redis にコマンドを送るプログラム）で試しました。1行ずつ別のプロセスとして実行しています。
+            <Ref n={13} />。redis-cli（Redis にコマンドを送るプログラム）で試しました。redis-cli は1行ごとに別のプロセスとして実行しています。
           </p>
           <Code
             lang="text"
@@ -542,7 +593,7 @@ $ redis-cli RPOP demo18
       body: (
         <>
           <p>
-            ActiveJob はジョブの書き方と投入の仕方を共通にする Rails の機能です。ジョブは app/jobs に置き、ApplicationJob を継承したクラスに <code>perform</code> メソッドを書きます
+            ジョブを保存して実行するプログラムには、Sidekiq のほかに Solid Queue などがあります。ActiveJob はどのプログラムを使う場合でも、同じ書き方でジョブを書いて投入できるようにする Rails の機能です。ジョブは app/jobs に置き、ApplicationJob を継承したクラスに <code>perform</code> メソッドを書きます
             <Ref n={2} />。「時間のかかる処理を応答の後に回す」の節の Notice18Job では、次のように書きました（名前の 18 は、デモのアプリケーションでほかの章の例と区別するために付けたものです）。
           </p>
           <ul>
@@ -550,7 +601,7 @@ $ redis-cli RPOP demo18
               <code>queue_as :default</code> はジョブを入れるキューの名前です。
             </li>
             <li>
-              <code>perform</code> に実行する処理を書きます。perform の引数が投入するときに渡す値です。ここでは記事の id を渡し、perform の中で <code>Article.find</code>{' '}
+              <code>perform</code> に実行する処理を書きます。投入するときに渡した値が perform の引数になります。ここでは記事の id を渡し、perform の中で <code>Article.find</code>{' '}
               で読み直しています（記事のオブジェクトそのものを渡す書き方は「引数のシリアライズと GlobalID」の節）。
             </li>
             <li>
@@ -621,9 +672,17 @@ $ redis-cli LLEN queue:basics18
       body: (
         <>
           <p>
-            ジョブを保存して実行する仕組みを、キューのバックエンドと呼びます。アダプターはActiveJob の共通API（<code>perform</code>・<code>perform_later</code>・<code>retry_on</code> など）から、バックエンドに合わせた呼び出しへ変換します。デモでは開発環境の設定に{' '}
-            <code>config.active_job.queue_adapter = :sidekiq</code> を書き、Redis 8.10 と Sidekiq 8.1.7 を Docker で動かしました。
+            ジョブを保存して実行する仕組みを、キューのバックエンドと呼びます。デモのバックエンドは Redis と Sidekiq です。ActiveJob が決めているのはジョブの書き方と投入の仕方で、ジョブをどこに保存し、どのプロセスが実行するかはバックエンドが決めます。
+            perform_later などで投入されたジョブを、使っているバックエンドの形式に変換して渡す部品をアダプターと呼びます。
           </p>
+          <p>
+            使うアダプターは <code>config.active_job.queue_adapter</code> の設定で選びます（次の図）。デモでは開発環境の設定に <code>config.active_job.queue_adapter = :sidekiq</code> を書き、Redis 8.10 と Sidekiq 8.1.7 を Docker
+            で動かしました。Rails 8 の新規のアプリケーションの本番環境は Solid Queue（「Solid Queue との違い」の節）を使います。ActiveJob の書き方だけで書いたジョブは、この設定を変えるだけで別のバックエンドに移せます。
+          </p>
+          <Figure title="ActiveJob のジョブ・アダプター・バックエンド" caption="模式図。左の列がこの章のデモの構成。アダプターは設定で選んだ1つだけを使う。">
+            <AdapterFigure />
+          </Figure>
+          <p>この節からは、記事のオブジェクトを受け取る次のジョブを例にします。</p>
           <Code
             lang="ruby"
             title="app/jobs/article_note_job.rb（デモ）"
@@ -645,8 +704,11 @@ end
             <code>ArticleNoteJob.perform_later(article, note: "メモ", tags: [:urgent])</code> を呼ぶと、Rails のプロセスでは引数を JSON に変換して Redis に入れるところまでを行い、すぐに戻ります。実行は別のプロセス（Sidekiq）が受け持ちます（図 28-3）。
           </p>
           <p>
-            図 28-3 は左から右へ読みます。左の枠が投入する側の Rails のプロセス、中央が Redis、右の枠が実行する側の Sidekiq のプロセスです。左の枠の job.serialize は次の「引数のシリアライズと GlobalID」の節で扱います。アダプターと
-            Wrapper、中央の queue:default と schedule、右の枠の Processor とポーラーは「Sidekiq の構成と Redis の中身」の節で、retry と dead は「再試行と Dead」の節で扱います。
+            図 28-3 は左から右へ読みます。左の枠が投入する側の Rails のプロセス、中央が Redis、右の枠が実行する側の Sidekiq のプロセスです。ジョブは左の枠から中央の queue:default というリストに入り、右の枠で取り出されます。待ち時間を指定したジョブは schedule に入り、失敗したジョブは retry と dead に入ります。
+          </p>
+          <p>
+            各部の動きは後の節で確かめます。左の枠の job.serialize は次の「引数のシリアライズと GlobalID」の節で、アダプターと Wrapper、中央の queue:default と schedule、右の枠の Processor とポーラーは「Sidekiq
+            の構成と Redis の中身」の節で、retry と dead は「再試行と Dead」の節で扱います。
           </p>
           <Figure n="28-3" title="投入から実行まで" caption="Sidekiq 8.1.7 の fetch.rb・processor.rb・scheduled.rb・job_retry.rb と、デモでの Redis の中身をもとにした模式図。">
             <PipelineFigure />
@@ -659,7 +721,9 @@ end
       title: '引数のシリアライズと GlobalID',
       body: (
         <>
-          <p>ジョブのクラス名や引数などを、保存・転送できるデータに変換することをシリアライズと呼びます。ActiveJob は次の Hash に変換して保存先の処理に渡します。</p>
+          <p>
+            ActiveJob のジョブは、次の serialize メソッドでクラス名や引数などを1つの Hash にまとめます。アダプターはこの Hash をバックエンドに渡します。この Hash を見ると、実行する側がジョブを作り直すために何を受け取るかがわかります。
+          </p>
           <Code
             lang="ruby"
             title="activejob/lib/active_job/core.rb（117〜132行目）"
@@ -725,9 +789,12 @@ end
 `}
           />
           <p>
-            ActiveRecord のオブジェクトは、属性ではなく <Term>GlobalID</Term>（<code>gid://アプリケーション名/クラス名/id</code>）だけが保存されます。実行するときに{' '}
-            <code>Article.find(1)</code> で読み直すので、ジョブが実行される時点の最新のデータが使われます。Symbol・Date・Time・Duration などの JSON に無い型は{' '}
-            <code>_aj_serialized</code> でクラス名を付けて保存し、キーワード引数は <code>_aj_ruby2_keywords</code> でキーワードだったことを記録します
+            1つ目の要素の記事は、タイトルなどの属性ではなく、GlobalID だけが保存されています。<Term>GlobalID</Term> は、ActiveRecord のオブジェクト（データベースの1行を表す Ruby のオブジェクト）を1つに特定するための文字列で、
+            <code>gid://アプリケーション名/クラス名/id</code> の形をしています。実行する側はこの文字列から <code>Article.find(1)</code> で記事を読み直すので、ジョブが実行される時点の最新のデータが使われます。
+          </p>
+          <p>
+            2つ目の要素では、<code>:urgent</code> が変換に使ったクラスの名前（SymbolSerializer）と値 <code>"urgent"</code> の組になっています。Symbol・Date・Time・Duration などの JSON に無い型は、このように変換に使うクラスの名前を{' '}
+            <code>_aj_serialized</code> に入れて保存します。<code>_aj_ruby2_keywords</code> は、note と tags がキーワード引数だったことを記録しています
             <Ref n={1} />。
           </p>
           <p>
@@ -748,7 +815,8 @@ ActiveJob::DeserializationError (Error while trying to deserialize arguments: Co
             を渡して perform の中で find するジョブでは、同じ場面で <code>ActiveRecord::RecordNotFound</code> になります。
           </p>
           <p>
-            この例外が起きたジョブは何度再試行しても成功しません。削除が起こりうるジョブでは、<code>discard_on ActiveJob::DeserializationError</code> でジョブを捨てるようにします
+            この例外が起きたジョブは何度再試行しても成功しません。<code>discard_on</code> に例外のクラスを書くと、その例外が起きたジョブを再試行せずに捨てます。削除が起こりうるジョブでは、<code>discard_on ActiveJob::DeserializationError</code>{' '}
+            でジョブを捨てるようにします
             <Ref n={2} />。<code>discard_on</code> はジョブのクラスの中に書きます。<code>rails new</code> で作られる app/jobs/application_job.rb には、この行がコメントの形で入っています。
           </p>
           <Code
@@ -777,9 +845,11 @@ end
       body: (
         <>
           <p>
-            この節では、perform_later が Redis のどのキーに何を入れ、Sidekiq のプロセスがそれをどう取り出して perform を呼ぶかを確かめます。ジョブが実行されないときや遅れて実行されるときに、Redis のどのキーを調べるかがここからわかります。
+            Sidekiq は Sidekiq::Job を include したクラスをジョブとして実行するプログラムです。ActiveJob のジョブを Sidekiq で実行するため、Sidekiq のアダプターは ActiveJob のジョブを Sidekiq のジョブのクラス（Sidekiq::ActiveJob::Wrapper）に包んで投入します。
           </p>
-          <p>Sidekiq のアダプターは、ActiveJob のジョブを Sidekiq 自身のジョブ（Sidekiq::ActiveJob::Wrapper）に包んで投入します。このアダプターは Sidekiq の gem にあります。Rails 本体にも sidekiq のアダプターがありますが、8.1.4.1 では「Rails 8.2 で削除するので、Sidekiq 7.3.3 以上の gem のアダプターを使う」という非推奨の警告を出します。Sidekiq の gem を読み込むと、gem 側のアダプターが Rails のものを置き換えます。</p>
+          <p>
+            このアダプターは Sidekiq の gem にあります。Rails 本体にも sidekiq のアダプターがありますが、8.1.4.1 で使うと「Rails 8.2 で削除するので、Sidekiq 7.3.3 以上の gem のアダプターを使う」という非推奨の警告が出ます。Sidekiq の gem を読み込むと、gem 側のアダプターが Rails のものを置き換えます。
+          </p>
           <p>次の引用で、Wrapper が実行のときに何を呼ぶかと、アダプターが投入のときに何を呼ぶかを確かめます。</p>
           <Code
             lang="ruby"
@@ -850,7 +920,11 @@ KEYS: ["queue:default", "queues"]
           </p>
           <p>
             Sidekiq のプロセスは、既定で5つのスレッド（Processor）を持ち、それぞれが Redis の BRPOP でキューから1件ずつ取り出します
-            <Ref n={3} />。BRPOP は、リストが空なら要素が入るまで待つ命令なので、ジョブが入るとすぐに取り出されます。取り出したジョブの実行は、例外のバックトレース（例外が起きるまでに呼ばれたメソッドとファイル名・行番号の一覧）で確かめられます（下から上へ呼ばれる順。一部を抜粋）。
+            <Ref n={3} />。BRPOP は、リストが空なら要素が入るまで待つ命令なので、ジョブが入るとすぐに取り出されます。
+          </p>
+          <p>
+            取り出したジョブの perform がどのメソッドから順に呼ばれるかは、例外のバックトレースで確かめられます。バックトレースは、例外が起きるまでに呼ばれたメソッドを、ファイル名・行番号と一緒に並べた一覧です。次のコードは、次の節で使う
+            FlakyJob（例外を投げるデモのジョブ）のバックトレースの一部です。下の行ほど先に呼ばれています。
           </p>
           <Code
             lang="text"
@@ -866,19 +940,23 @@ app/jobs/flaky_job.rb:5:in 'FlakyJob#perform'
 `}
           />
           <p>
-            FlakyJob は次の節で使う、例外を投げるデモのジョブです。下の行から順に読みます。一番下の processor.rb の行は、Sidekiq のスレッド（Processor）が取り出したジョブを実行している所です。その上の sidekiq_adapter.rb の14行目は、先ほど引用した Wrapper の perform の中の{' '}
+            下の行から順に読みます。一番下の processor.rb の行は、Sidekiq のスレッド（Processor）が取り出したジョブを実行している所です。その上の sidekiq_adapter.rb の14行目は、先ほど引用した Wrapper の perform の中の{' '}
             <code>::ActiveJob::Base.execute</code> の行です。execution.rb の27行目から reloader.rb までの4行は、execute がジョブを Executor の中で実行している部分です。上の2行で ActiveJob の perform_now が FlakyJob の perform
             を呼び、flaky_job.rb の5行目で例外が起きました。業務でジョブの例外のバックトレースを読むときも、sidekiq と activejob の行より上にある app/jobs の行が、アプリケーションのコードで例外が起きた場所です。
           </p>
           <p>
-            <code>ActiveJob::Base.execute</code> は、ジョブを Reloader（Executor）の中で実行します。<ChapterLink n={8} section="executor" />
-            で見たとおり、Executor はリクエストと同じように、クエリキャッシュ（同じ SQL の結果をその間だけ覚えておく機能）の有効化や接続の返却をジョブの前後で行います。Sidekiq の5つのスレッドは同時に ActiveRecord を使うので、Sidekiq
-            のプロセスの database.yml の max_connections は、スレッドの数以上にします（<ChapterLink n={15} section="pool" />
+            <code>ActiveJob::Base.execute</code> は、ジョブを Reloader（Executor）の中で実行します。Executor は、Rails が要求を処理するときに前後で行う準備と後片付けを、ジョブの前後でも行う仕組みです（
+            <ChapterLink n={8} section="executor" />
+            ）。たとえば、クエリキャッシュ（同じ SQL の結果をその間だけ覚えておく機能）を有効にし、ジョブが終わるとデータベースの接続を返します。
+          </p>
+          <p>
+            データベースの接続は、プロセスごとの接続プール（作った接続を残しておき、スレッドに貸し出して使い回す仕組み）から借ります。Sidekiq の5つのスレッドは同時に接続を借りるので、Sidekiq のプロセスの database.yml の
+            max_connections は、スレッドの数以上にします（<ChapterLink n={15} section="pool" />
             ）。
           </p>
           <p>
-            待ち時間を指定したジョブは、スケジュールのポーラーが schedule の ZSET から時刻の来たものを探してキューに戻します。ポーラーの間隔は、既定では平均5秒（プロセスの数に応じて調整）です
-            <Ref n={4} />。デモでは、2秒後に実行するはずのジョブが、実際には約8秒後に実行されました。数秒の単位で正確な時刻に実行したい処理には向きません。
+            待ち時間を指定したジョブは、Sidekiq のスケジュールのポーラーがキューに戻します。ポーラーは一定の間隔で schedule の ZSET を調べ、実行の時刻が来たジョブをキューに移す処理です。間隔は既定では平均5秒（プロセスの数に応じて調整）です
+            <Ref n={4} />。デモでは、2秒後に実行するはずのジョブが、実際には約8秒後に実行されました。ジョブはポーラーが見つけるまで schedule に残るので、数秒の単位で正確な時刻に実行したい処理には向きません。
           </p>
         </>
       ),
@@ -889,9 +967,12 @@ app/jobs/flaky_job.rb:5:in 'FlakyJob#perform'
       body: (
         <>
           <p>
-            ジョブが例外を投げると、Sidekiq はジョブを ZSET の <code>retry</code> に入れ、時刻が来たらキューに戻します。待ち時間は (再試行の回数の4乗 + 15) 秒に揺らぎを足したもので、既定の25回を使い切るまでに約3週間かかります。使い切ったジョブは{' '}
-            <code>dead</code> に入り、6か月後か件数が10,000件を超えたときに消えます
-            <Ref n={5} />。
+            ジョブが例外を投げると、Sidekiq はジョブを Redis の <code>retry</code> というキー（データの名前）に入れ、再試行の時刻が来たらキューに戻します。retry は ZSET という種類のデータで、ジョブを再試行の時刻の順に並べて持ちます（ZSET は「Sidekiq の構成と Redis の中身」の節）。
+          </p>
+          <p>
+            待ち時間は (再試行の回数の4乗 + 15) 秒に、揺らぎ（jitter）を足したものです。揺らぎは毎回変わる乱数の秒数で、同時に失敗したジョブでも、再実行の時刻がジョブごとにずれます。たとえば最初の再試行は回数が 0 なので、15 秒に 0〜9
+            秒の揺らぎを足した後です。回数が増えるほど待ち時間は長くなり、既定の25回を使い切るまでに約3週間かかります。使い切ったジョブは Dead の置き場所（Redis のキー <code>dead</code>）に入り、6か月後か件数が10,000件を超えたときに消えます
+            <Ref n={5} />。次の引用が待ち時間を計算して retry に入れる部分です。
           </p>
           <Code
             lang="ruby"
@@ -909,9 +990,14 @@ app/jobs/flaky_job.rb:5:in 'FlakyJob#perform'
 `}
           />
           <p>
-            ActiveJob にも <code>retry_on</code> があり、既定では3秒ずつ待って、最初の実行を含めて5回まで実行します（attempts は最初の実行を含む回数）。retry_on の再試行は、ActiveJob がジョブを新しく投入し直す（Sidekiq から見れば別のジョブになる）方式です。回数を使い切ると例外を投げ直すので、その後は
-            Sidekiq の再試行が始まります。デモで、<code>retry_on RuntimeError, wait: 2.seconds, attempts: 3</code> のジョブと、<code>sidekiq_options retry: 1</code>{' '}
-            のジョブを実行しました（ログを抜粋）。
+            <code>retry_on</code> と <code>discard_on</code> は、ActiveJob のジョブのクラスの中に書いて、例外の種類ごとに再試行するか捨てるかを決めるメソッドです（このような書き方は
+            <ChapterLink n={5} section="class-macro" />
+            ）。retry_on は既定では3秒ずつ待って、最初の実行を含めて5回まで実行します（attempts は最初の実行を含む回数）。retry_on の再試行は、ActiveJob がジョブを新しく投入し直す（Sidekiq から見れば別のジョブになる）方式です。回数を使い切ると例外を投げ直すので、その後は
+            Sidekiq の再試行が始まります。
+          </p>
+          <p>
+            デモで、<code>retry_on RuntimeError, wait: 2.seconds, attempts: 3</code> を書いた RetryOnJob と、<code>sidekiq_options retry: 1</code>{' '}
+            （Sidekiq の再試行を1回にする設定）を書いた FlakyJob を実行しました（ログを抜粋）。
           </p>
           <Code
             lang="text"
@@ -934,8 +1020,12 @@ FlakyJob retry=1 retry_count=1 error=RuntimeError: FlakyJob の失敗 n=1 入っ
 `}
           />
           <p>
-            RetryOnJob は ActiveJob の再試行で3回実行された後、Sidekiq の retry に入りました。ActiveJob の再試行は Hash の <code>executions</code> に回数を持ち、Sidekiq の再試行は{' '}
-            <code>retry_count</code> に回数を持ちます。retry_on の回数を使い切った後も Sidekiq の再試行（既定 25 回、約3週間）が続くので、両方を使うと、実行の回数と期間がその分だけ増えます。どちらで回数を管理するかを決めておきます（図 28-4）。FlakyJob は、最初の失敗から約22秒後に再試行され、もう一度失敗して dead に入りました。
+            RetryOnJob は ActiveJob の再試行で executions=1〜3 の3回実行されました。3回目の失敗で Stopped retrying の行が出た後、ログの末尾の == RetrySet にあるとおり、Sidekiq の retry に入りました。2回目の実行が指定の2秒より遅いのは、待ち時間を指定した投入が schedule
+            に入り、Sidekiq が数秒おきに調べてキューに戻すまで待つためです（「Sidekiq の構成と Redis の中身」の節）。
+          </p>
+          <p>
+            ActiveJob の再試行はジョブの <code>executions</code>（実行の回数）で回数を数え、Sidekiq の再試行は <code>retry_count</code> で数えます。retry_on の回数を使い切った後も Sidekiq の再試行（既定 25
+            回、約3週間）が続くので、両方を使うと、実行の回数と期間がその分だけ増えます。どちらで回数を管理するかを決めておきます（図 28-4）。FlakyJob は、最初の失敗から約22秒後に再試行され、もう一度失敗して dead に入りました（ログの == DeadSet）。
           </p>
           <Figure n="28-4" title="再試行の状態遷移" caption="activejob 8.1.4.1 の exceptions.rb と sidekiq 8.1.7 の job_retry.rb を読み、デモのログで確かめてまとめた模式図。">
             <RetryFigure />
@@ -951,7 +1041,7 @@ FlakyJob retry=1 retry_count=1 error=RuntimeError: FlakyJob の失敗 n=1 入っ
           <p>
             <code>include Sidekiq::Job</code> を書いたクラスは、ActiveJob を通らずに Sidekiq のジョブになります。Redis に入る JSON は ActiveJob の Hash を含まない分だけ小さくなりますが、引数は JSON
             の型に限られます。Sidekiq 8 の既定では、それ以外の型を渡すと投入の時点で例外になります
-            <Ref n={6} />。
+            <Ref n={6} />。次の PlainJob は、ApplicationJob を継承せずに include Sidekiq::Job を書いたデモのクラスで、Sidekiq の投入のメソッド perform_async で投入しています。
           </p>
           <Code
             lang="text"
@@ -1013,8 +1103,8 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
       body: (
         <>
           <p>
-            デモでは1つのトランザクションで記事を2件作り、それぞれの記事を読むジョブを <code>perform_later</code> で登録しました。片方だけに「COMMIT の後で投入する」設定を付けています。
-            Rails 側で2秒待ってから記事を確定すると、Sidekiq 側では次の結果になりました。
+            1つ目の問題をデモで確かめました。1つのトランザクションで記事を2件作り、それぞれの記事を読むジョブを <code>perform_later</code> で投入しました。ArticleNoteJob には何も設定せず、AfterCommitNoteJob
+            だけに「COMMIT の後で投入する」設定を付けています。Rails 側で2秒待ってから COMMIT すると、Sidekiq 側では次の結果になりました。
           </p>
           <Code
             lang="text"
@@ -1041,6 +1131,7 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
           <Figure title="COMMIT の前と後に実行されたジョブ" caption="上のログの時刻をもとにした図。縦の矢印は、Redis への投入から Sidekiq が取り出すまでをまとめて描いている。BEGIN の時刻はログに無いので、枠の左端は時刻を表さない。">
             <CommitTimingFigure />
           </Figure>
+          <p>この設定を true にしたときの動きは、ActiveJob の次のコードで確かめられます。</p>
           <Code
             lang="ruby"
             title="activejob/lib/active_job/enqueue_after_transaction_commit.rb（25〜47行目から抜粋）"
@@ -1065,10 +1156,11 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
           />
           <p>
             コードの2つの <code>super</code> は、どちらもキューへの投入処理を呼びます。Rails 8.1 の既定値 <code>false</code> では、末尾の <code>else</code> からその場で呼びます。
-            <code>true</code> では <code>super</code> が <code>after_all_transactions_commit</code> のブロックの中にあります。トランザクションが開いていれば確定後に実行され、取り消されれば実行されません。開いているトランザクションがなければ、その場で実行されます。<Ref n={7} />
+            <code>true</code> では、<code>super</code> が <code>after_all_transactions_commit</code> のブロックの中にあります。このブロックは、トランザクションが開いていれば COMMIT の後に実行され、ROLLBACK
+            されれば実行されません。開いているトランザクションがなければ、その場で実行されます。<Ref n={7} />このため true にすると、上の2つの問題はどちらも起きません。
           </p>
           <p>
-            設定はジョブのクラスごとに決められます。記事を新規作成したときだけ実行したい処理なら、記事の <code>after_create_commit</code> からジョブを登録する方法もあります（<ChapterLink n={14} section="after-commit" />）。
+            設定はジョブのクラスごとに決められ、ApplicationJob に書けば、それを継承したすべてのジョブに効きます。記事を新規作成したときだけ実行したい処理なら、記事の <code>after_create_commit</code> からジョブを登録する方法もあります（<ChapterLink n={14} section="after-commit" />）。
           </p>
           <Callout kind="v72">
             <p>
@@ -1088,7 +1180,10 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
       body: (
         <>
           <p>
-            Sidekiq はワーカーが停止すると、途中まで処理したジョブを再実行することがあります。操作を繰り返しても1回実行したときと同じ結果になる設計は <ChapterLink n={52} /> で扱います。デモでは20秒かかるジョブの実行中に Sidekiq を停止（TERM、タイムアウト5秒）し、再び起動しました。
+            同じジョブが2回実行されるのは、主に次の2つの場面です。1つは再試行で、途中まで処理が進んでから例外が起きたジョブも、最初から実行し直されます（「再試行と Dead」の節）。もう1つは Sidekiq の停止で、途中まで処理したジョブが再起動の後に再実行されることがあります。
+          </p>
+          <p>
+            停止の場合をデモで確かめました。20秒かかる LongJob の実行中に Sidekiq に TERM を送って停止し、再び起動しました。TERM を受けた Sidekiq が実行中のジョブの終了を待つ時間（タイムアウト）は、デモでは5秒にしています。
           </p>
           <Code
             lang="text"
@@ -1104,8 +1199,10 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
 `}
           />
           <p>
-            タイムアウトまでに終わらなかったジョブは、途中で打ち切られて Redis のキューに戻され（fetch.rb の <code>bulk_requeue</code>）、再起動後に最初から実行されました。デプロイのたびに起きうることです。一方、BRPOP は取り出した要素をリストから削除し、戻す処理は正常な停止のときにしか実行されません。そのため、プロセスが
-            SIGKILL などで強制終了されると、実行中のジョブは Redis に戻らず失われます。
+            タイムアウトの5秒までに終わらなかったジョブは、途中で打ち切られて Redis のキューに戻され（Pushed 1 jobs back to Redis の行。fetch.rb の <code>bulk_requeue</code>）、再起動後に同じ jid（Sidekiq がジョブに付ける ID）で最初から実行されました。デプロイ（新しいコードに入れ替えるためにプロセスを再起動する作業）のたびに起きうることです。
+          </p>
+          <p>
+            一方、Sidekiq がキューからジョブを取り出す BRPOP は、取り出したジョブをリストから削除します。キューに戻す処理は正常な停止のときにしか実行されません。そのため、プロセスが SIGKILL などで強制終了されると、実行中のジョブは Redis に戻らず失われます。
           </p>
           <p>
             次の図は、実行中のジョブが停止の仕方でどうなるかを、左から右へ並べたものです。上の段はデモのログと同じ流れで、下の段は Sidekiq のタイムアウトより先に、コンテナやサービス管理側の停止猶予が切れた場合です。
@@ -1119,8 +1216,11 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
             <li>外部の API への送信など、取り消せない処理は、ジョブを小さく分けて、送信の前後で状態を保存する</li>
             <li>処理時間の長いジョブは、Sidekiq の停止のタイムアウト（既定 25 秒）と、デプロイの手順の待ち時間を合わせる</li>
           </ul>
+          <p>次の図は、記事を公開した履歴を DB に書くジョブが例外で失敗し、再試行されたときに残る行の数を示します。例外が起きた位置を、コミットの前と後で切り替えて比べられます。</p>
           <JobRetryFigure />
-          <p>同じ処理が2回実行されても結果を変えない書き方は、<ChapterLink n={83} /> で原則として詳しく扱います。</p>
+          <p>
+            同じ処理が2回実行されても結果を変えない書き方は <ChapterLink n={83} /> で、決済の要求や Webhook（外部のサービスから届く通知）の重複を見分ける設計は <ChapterLink n={52} /> で詳しく扱います。
+          </p>
         </>
       ),
     },
@@ -1130,8 +1230,8 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
       body: (
         <>
           <p>
-            Rails 8.0 から、新規のアプリケーションの本番環境の ActiveJob のアダプターは Solid Queue になりました
-            <Ref n={9} />。Solid Queue はジョブをデータベースのテーブルに保存します。README によると、主に次の3種類のプロセスで動きます（定期実行のジョブを扱う scheduler もあります）
+            Rails 8.0 から、rails new で作ったアプリケーションの本番環境では、ActiveJob のアダプターに Solid Queue が使われます
+            <Ref n={9} />。Solid Queue はジョブをデータベースのテーブルに保存するので、Redis を用意しなくても、アプリケーションと同じ種類のデータベース（MySQL など）でジョブを保存して実行できます。README によると、主に次の3種類のプロセスで動きます（定期実行のジョブを扱う scheduler もあります）
             <Ref n={10} />。
           </p>
           <ul>
@@ -1140,8 +1240,9 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
             <li>スーパーバイザー：ワーカーとディスパッチャーを起動し、各プロセスが動作中であることを定期的に記録するハートビートを監視する</li>
           </ul>
           <p>
-            複数のワーカーが同じ行を取り合わないよう、取り出しには <code>FOR UPDATE SKIP LOCKED</code> を使います（<ChapterLink n={15} section="pessimistic" />
-            ）。このため、MySQL 8 以上、PostgreSQL 9.5 以上で最も性能が出るとされています。ワーカーはテーブルを一定の間隔（既定 0.1 秒）で読みにいきます。
+            複数のワーカーが同じジョブの行を取り合わないよう、取り出しには <code>FOR UPDATE SKIP LOCKED</code> を使います。FOR UPDATE は読んだ行をロックする SQL の書き方で、SKIP LOCKED
+            を付けると、ほかのワーカーがロックしている行を待たずに飛ばして読みます（<ChapterLink n={15} section="pessimistic" />
+            ）。このため、MySQL 8 以上、PostgreSQL 9.5 以上で最も性能が出るとされています。Sidekiq の BRPOP のようにジョブが入るのを待つのではなく、ワーカーはテーブルを一定の間隔（既定 0.1 秒）で読みにいきます。
           </p>
           <div className="table-wrap">
             <table>
@@ -1177,7 +1278,7 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
             </table>
           </div>
           <p>
-            Solid Queue をアプリケーションと同じデータベースに置くと、ジョブの投入がアプリケーションのトランザクションに含まれます。ただし、ガイドは、後でデータベースを分けたときにこの性質が消えることを理由に、enqueue_after_transaction_commit
+            Solid Queue をアプリケーションと同じデータベースに置くと、ジョブの投入がアプリケーションのトランザクションに含まれます。記事を作るトランザクションを ROLLBACK すれば、ジョブの投入も取り消されます。ただし、ガイドは、後でデータベースを分けたときにこの性質が消えることを理由に、enqueue_after_transaction_commit
             を使うよう勧めています
             <Ref n={2} />。
           </p>
@@ -1190,16 +1291,26 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
       body: (
         <>
           <p>
-            購入確認メールと夜間集計を同じキューで処理すると、長い集計ジョブが順番を占める場合があります。<code>queue_as :mailers</code> のように用途で分け、配備時にどのワーカーがどのキューを処理するかを設定します。<code>MyJob.set(wait: 10.minutes).perform_later(...)</code> や <code>wait_until:</code> は最初に実行可能になる時刻を指定します。混雑時の実行開始は、その時刻より後になります。優先度を設定する API と、実際の順序を決めるバックエンドの設定を合わせて確認します。<Ref n={15} />
+            購入確認メールと夜間集計を同じキューで処理すると、長い集計ジョブが順番を占める場合があります。集計のジョブがワーカーのスレッドをすべて使っている間、後から入ったメールのジョブはキューで待ち続けます。そこで{' '}
+            <code>queue_as :mailers</code> のようにキューを用途で分け、ワーカーを配備するときに、どのワーカーがどのキューを処理するかを設定します。
           </p>
           <p>
-            Sidekiq のキューを選ぶには、利用する環境の <code>config.active_job.queue_adapter = :sidekiq</code> と、投入側の Web・コンソールと実行側の Sidekiq が同じキュー用 Redis を使うことを確かめます。<code>Sidekiq.configure_client</code> と <code>Sidekiq.configure_server</code> に対応する接続設定を渡します。キャッシュ用 Redis と共用するなら、これらのデータの寿命と破棄方針が違うことも確認します（<ChapterLink n={22} section="rails-cache">Redis の容量と削除方針</ChapterLink>）。<Ref n={16} /><Ref n={17} />
+            <code>MyJob.set(wait: 10.minutes).perform_later(...)</code> や <code>wait_until:</code> で指定するのは、ジョブを実行してよい最も早い時刻です。ワーカーが混んでいれば、実行の開始はその時刻より後になります。ジョブの優先度を指定する
+            API を使うときは、その値をバックエンドがどう扱うかを、実際の順序を決めるバックエンドの設定と合わせて確かめます。<Ref n={15} />
           </p>
           <p>
-            Sidekiq の <code>config/sidekiq.yml</code> では、並行に動くスレッド数（<code>:concurrency</code>）と処理するキューを設定できます。起動は <code>bundle exec sidekiq -C config/sidekiq.yml</code> です。キューの並び順を指定するモードでは先頭に仕事があり続けると後続を待たせ、重みを指定するモードでは選ばれる傾向を変えます。急ぐキューに別プロセスを割り当てれば、他のキューの負荷から分けられます。設定したスレッドが同時に DB や接続先を使うことを考え、Puma 用と合わせて接続数を見積もります（<ChapterLink n={23} section="sizing">プロセスごとの接続数</ChapterLink>）。<Ref n={18} />
+            Sidekiq をバックエンドに使うには、その環境で <code>config.active_job.queue_adapter = :sidekiq</code> を設定し、投入する側（Web のプロセスやコンソール）と実行する側（Sidekiq）が同じキュー用の Redis
+            につながることを確かめます。投入する側の接続は <code>Sidekiq.configure_client</code> に、Sidekiq のプロセスの接続は <code>Sidekiq.configure_server</code> に設定します。キャッシュ用の Redis
+            と共用するなら、データの寿命と破棄方針が違うことも確かめます。キャッシュのデータは消えても作り直せますが、ジョブのデータが消えると、そのジョブは実行されません（<ChapterLink n={22} section="rails-cache">Redis の容量と削除方針</ChapterLink>）。<Ref n={16} /><Ref n={17} />
           </p>
           <p>
-            Solid Queue は <code>bin/jobs</code> で起動できます。<code>config/queue.yml</code> のワーカーが取得するキューとプロセス・スレッド数、ディスパッチャーが予定時刻に達した仕事を配送する構成を見ます。<code>queue_with_priority</code> やジョブの <code>limits_concurrency</code> を使う場合は、ワーカーが処理するキューの順序と、同時実行を制限する単位も確かめます。DB バックエンドへ負荷が集まる構成では、アプリ用とキュー用の接続や DB の負荷を観測します。<Ref n={19} /><Ref n={15} />
+            Sidekiq の <code>config/sidekiq.yml</code> では、並行に動くスレッド数（<code>:concurrency</code>）と処理するキューを設定できます。起動は <code>bundle exec sidekiq -C config/sidekiq.yml</code>{' '}
+            です。処理するキューの指定には2つのモードがあります。キューの並び順を指定するモードでは、先頭のキューに仕事があり続けると、後ろのキューの仕事は待たされます。重みを指定するモードでは、重みの大きいキューほど選ばれやすくなりますが、ほかのキューの仕事も取り出されます。急ぐキューに別のプロセスを割り当てれば、ほかのキューの負荷から切り離せます。設定したスレッドが同時に
+            DB や接続先を使うことを考え、Puma 用と合わせて接続数を見積もります（<ChapterLink n={23} section="sizing">プロセスごとの接続数</ChapterLink>）。<Ref n={18} />
+          </p>
+          <p>
+            Solid Queue は <code>bin/jobs</code> で起動できます。設定は <code>config/queue.yml</code> に書き、ワーカーごとに取り出すキュー・プロセス数・スレッド数と、ディスパッチャー（予定の時刻が来たジョブを実行できる状態に移すプロセス）の構成を確かめます。
+            <code>queue_with_priority</code> で優先度を指定したり、ジョブの <code>limits_concurrency</code> で同時に実行する数を制限したりする場合は、ワーカーが処理するキューの順序と、同時実行を制限する単位も確かめます。データベースに負荷が集まる構成では、アプリケーション用とキュー用の接続の数や、データベースの負荷を観測します。<Ref n={19} /><Ref n={15} />
           </p>
         </>
       ),
@@ -1210,7 +1321,8 @@ PlainJob.perform_async(article, {})               # ArgumentError: Job arguments
       body: (
         <>
           <p>
-            一回だけ未来に実行する予約と、毎日などの周期で新しい仕事を作る定期実行があります。Solid Queue では <code>config/recurring.yml</code> に環境、ジョブ、スケジュールを書けます。たとえば次は毎日午前2時に集計を投入する設定です。スケジューラーが動くプロセス、実行時刻のタイムゾーン、休日の扱いを配備先で確認します。<Ref n={19} />
+            未来の時刻にジョブを実行する方法には、1回だけ実行する予約と、毎日などの周期で新しいジョブを投入する定期実行があります。予約は前の節の <code>set(wait: ...)</code> で行います。定期実行は Solid Queue では{' '}
+            <code>config/recurring.yml</code> に環境、ジョブ、スケジュールを書いて設定します。たとえば次は、本番環境で毎日午前2時に集計のジョブ RefreshArticleCountsJob を投入する設定です。配備先では、スケジューラー（定期実行のジョブを投入するプロセス）がどこで動くか、実行時刻のタイムゾーン、休日の扱いを確かめます。<Ref n={19} />
           </p>
           <Code
             lang="yaml"
@@ -1223,7 +1335,13 @@ production:
 `}
           />
           <p>
-            バックエンドを切り替えるときは、同じ時刻に旧・新の両方から出さないよう定期投入の責任を移します。 Solid Queue は同じタスクと時刻の組の投入を DB の一意索引で制御します。投入と、実行される処理の冪等性は別の保証です。<code>command:</code> で定期作業を指定することもできますが、テストや再実行が必要なら独立したジョブクラスにできます。Rails の Mission Control – Jobs のような管理画面を使う場合も、投入予定時刻と実際の開始・終了を区別して、止まった場合を見つけられるようにします。集計などの手順は、同じ日付でやり直せる形にしておけます。<Ref n={15} /><Ref n={19} /><Ref n={26} />
+            バックエンドを切り替えるときは、移行の間に旧・新の両方の仕組みが同じ時刻に同じジョブを投入しないよう、定期投入の担当を一方から他方へ移します。Solid Queue 自身は同じタスクを同じ時刻に2回投入しないように、DB
+            の一意索引で防ぎます。ただし、これで防げるのは投入の重複だけです。投入されたジョブが再試行や停止で2回実行されることは防げないので、実行される処理は別に冪等にします（「再試行や停止に備える冪等性」の節）。
+          </p>
+          <p>
+            recurring.yml では、<code>class:</code> の代わりに <code>command:</code> で定期作業を書くこともできます。テストや再実行が必要な処理は、独立したジョブのクラスにしておくと、そのクラスを単独でテストしたり投入し直したりできます。Rails
+            の Mission Control – Jobs（ジョブの状態を表示する管理画面）のような画面を使う場合も、投入の予定時刻と、実際に始まった時刻・終わった時刻を区別して見ます。予定の時刻を過ぎても始まっていなければ、定期実行が止まっていることに気づけます。毎日の集計のような手順は、同じ日付の分を何度実行し直しても結果が同じになる形にしておけます。
+            <Ref n={15} /><Ref n={19} /><Ref n={26} />
           </p>
         </>
       ),
@@ -1234,21 +1352,44 @@ production:
       body: (
         <>
           <p>
-            ジョブワーカーを更新するときは、まず Sidekiq のプロセスに <code>TSTP</code> を送り、新しい仕事の取り出しを止めます。後で <code>TERM</code> で停止を要求し、処理中のジョブに終了の猶予を与えます。終了期限までに終わらない仕事は再実行されることがあるので、ジョブの更新を冪等にします。コンテナやサービス管理側の停止猶予を、Sidekiq の終了設定より先に使い切らないように揃えます。Web の Puma と、ジョブのワーカーの停止は別々に管理します（<ChapterLink n={23} section="ruby-upgrade">Ruby とプロセスの更新</ChapterLink>）。<Ref n={20} />
+            ジョブのワーカーを新しいコードに入れ替えるときは、まず Sidekiq のプロセスに <code>TSTP</code> というシグナルを送り、新しいジョブの取り出しを止めます。その後で <code>TERM</code>{' '}
+            を送って停止を求め、実行中のジョブに終了の猶予を与えます。期限までに終わらないジョブは再実行されることがあるので、ジョブを冪等に書きます。コンテナやサービス管理の仕組みは、停止を指示してから一定の時間（停止猶予）が過ぎるとプロセスを強制終了します。この停止猶予が
+            Sidekiq のタイムアウトより先に切れないように、両方の時間を揃えます（「再試行や停止に備える冪等性」の節の図の下の段）。Web の Puma と、ジョブのワーカーの停止は別々に管理します（
+            <ChapterLink n={23} section="ruby-upgrade">Ruby とプロセスの更新</ChapterLink>）。<Ref n={20} />
           </p>
           <p>
-            Sidekiq Web は処理件数、キューの長さ、予定・再試行・失敗の集合を確認できる管理画面です。管理者用に認証・認可を付けます。件数と併せて、最も古いジョブがどれだけ待っているか、再試行が増えた時刻、特定の依存先のエラーがないかを見ます。失敗が解消してから再投入し、必要なら <code>sidekiq_retries_exhausted</code> や死んだジョブを扱うフックで通知できます。 <code>death_handlers</code> は全ジョブに共通の通知などに使えます。通知経路の故障も想定し、実行しなくなったジョブを監視します。<Ref n={21} /><Ref n={22} />
+            Sidekiq Web は、処理した件数、キューの長さ、予定（schedule）・再試行（retry）・失敗（dead）のジョブの一覧を確認できる管理画面です。ジョブの中身を見られるので、管理者だけが開けるように認証・認可を付けます。件数と併せて、最も古いジョブがどれだけ待っているか、再試行が増えた時刻、特定の依存先（外部のサービスなど）のエラーがないかを見ます。キューに残っている件数が少なくても、最も古いジョブの待ち時間が長ければ、実行が遅れています。Ruby
+            からも <code>require "sidekiq/api"</code> の後に <code>Sidekiq::RetrySet.new.size</code> などで調べられます。
           </p>
           <p>
-            Sidekiq の再試行設定では、<code>retry: false</code> は失敗後に再試行せず、失敗を Dead にも積みません。<code>retry: 0</code> なら再試行なしで Dead に移し、<code>dead: false</code> は再試行し尽くした仕事を Dead に保管しない指定です。失敗を後から直す必要がある処理では、どの設定で調査できる情報が残るかを確認します。強制終了やメモリー不足で停止すると、通常の取得方式では取り出した仕事がキューへ戻らない場合があります。クラス変数など複数スレッドで共有する状態に、ジョブごとの入力を置かないようにします。<Ref n={22} /><Ref n={23} />
+            失敗の原因が解消してから、失敗したジョブを再投入します。再試行を使い切ったときに通知するには、ジョブのクラスごとに書く <code>sidekiq_retries_exhausted</code> か、すべてのジョブに共通の <code>death_handlers</code>{' '}
+            を使えます。通知の送り先が故障していると失敗の通知も届かないので、通知とは別に、ジョブが実行されなくなっていないかも監視します。<Ref n={21} /><Ref n={22} />
           </p>
           <p>
-            古いコードでは <code>Sidekiq::Worker</code> という名称にも出会います。採用時は gem・契約ごとの機能を確認します。たとえば定期投入に sidekiq-cron、重複投入の抑止に sidekiq-unique-jobs があり、Sidekiq Pro の信頼性機能・Batches や Enterprise の一意ジョブ・頻度制限も選択肢です。キューで重複を制限する機能があっても、外部決済やメールなど実行先に重複が起きた場合の業務上の扱いを決めます。<Ref n={23} /><Ref n={24} /><Ref n={25} />
+            Sidekiq の再試行の設定では、<code>retry: false</code> は失敗しても再試行せず、Dead にも残しません。<code>retry: 0</code> は再試行せずに Dead に移し、<code>dead: false</code>{' '}
+            は再試行を使い切ったジョブを Dead に残さない指定です。Dead に残らないジョブは失敗したときの引数や例外を Sidekiq Web などで後から調べられません。失敗を後から直す必要がある処理では、どの設定なら調査できる情報が残るかを確かめます。<Ref n={22} />
           </p>
           <p>
-            Sidekiq と Solid Queue の間で Active Job のアダプターを替えても、保存済みのキューや予定済みのジョブは元のストアにあります。新版で新しいアダプターのワーカーと DB を用意し、新規投入先を切り替えて、旧ワーカーで残りを処理する順を検討します。予定・再試行・失敗ジョブをどう扱うかも決めます。直接 <code>perform_async</code> する箇所や Sidekiq 固有のオプション、定期投入を走らせる場所は別途見直します。切り戻すときも両方のキューに残る仕事を確認します。<Ref n={17} /><Ref n={19} />
+            強制終了やメモリー不足で停止すると、通常の取り出し方式（BRPOP）では、取り出したジョブがキューへ戻らない場合があります（「再試行や停止に備える冪等性」の節）。有償の Sidekiq Pro の super_fetch は異常終了したワーカーのジョブを回収する仕組みを持ちますが、回収できる条件は通常の方式と異なります。使っている Sidekiq の種類と設定に合わせて、停止したときの動きを試験します。
+            <Ref n={23} />また、Sidekiq は1つのプロセスの複数のスレッドでジョブを同時に実行するので、クラス変数のようにスレッドの間で共有される場所にジョブごとの入力を置くと、別のジョブに上書きされることがあります。
           </p>
-          <p>Sidekiq の管理画面では、実行待ちの長さに加えて最古のジョブの待ち時間、Scheduled、Retry、Dead の増減を見ます。Ruby からも <code>require "sidekiq/api"</code> の後に <code>Sidekiq::RetrySet.new.size</code> などで調べられます。基本の取り出し方式と、有償版の super_fetch が用いる回復機構では、ワーカー異常終了後にジョブを回収できる条件が異なります。使っている版と設定に合わせて停止時の試験を行います。</p>
+          <p>
+            古いコードでは <code>Sidekiq::Worker</code> という名前にも出会います。これは Sidekiq::Job の以前の名前です。Sidekiq には、無料で使えるもののほかに有償の Sidekiq Pro と Sidekiq Enterprise があり、使える機能が違うので、採用するときは
+            gem や契約ごとの機能を確かめます。たとえば定期投入には sidekiq-cron、重複投入の抑止には sidekiq-unique-jobs という gem があり、Sidekiq Pro の信頼性の機能や Batches、Enterprise の一意ジョブや頻度制限も選択肢です。キューの側で重複を制限する機能があっても、外部の決済やメールのように実行先で重複が起きた場合の業務上の扱いは、別に決めておきます。
+            <Ref n={23} /><Ref n={24} /><Ref n={25} />
+          </p>
+          <p>
+            Sidekiq と Solid Queue の間で Active Job のアダプターを替えても、すでに投入されたジョブや予定済みのジョブは、元の保存先（Redis やデータベース）に残ります。移行はたとえば次の順で進めることを検討します。
+          </p>
+          <ul>
+            <li>新しくデプロイするアプリケーションで、新しいアダプターのワーカーと DB を用意する</li>
+            <li>新しく投入するジョブの保存先を切り替える</li>
+            <li>元の保存先に残ったジョブは、古いワーカーで処理し終える</li>
+          </ul>
+          <p>
+            予定・再試行・失敗のジョブをどう扱うかも決めます。perform_async で直接投入している箇所、Sidekiq に固有のオプション、定期投入を実行している場所は、アダプターの設定とは別に見直します。切り戻すときも、両方のキューに残っているジョブを確かめます。
+            <Ref n={17} /><Ref n={19} />
+          </p>
         </>
       ),
     },

@@ -1,4 +1,4 @@
-import { ChapterLink, Code } from '../components/content'
+import { ChapterLink, Code, Term } from '../components/content'
 import { guide, primarySource, type Explanations } from './shared'
 
 export const explanation06: Explanations = {
@@ -25,27 +25,30 @@ export const explanation06: Explanations = {
       <p>
         「要求と応答の間に処理を挟む」の節の Announce を Rack の取り決めに合わせて書き直すと、次の Timing の形になります。
         違いは、受け取る値が Rack の env になることと、返す配列がヘッダーを含む3要素になることです。
-        Timing は内側を呼ぶ前と後で時計の値を読み、その差を経過時間としてヘッダーに書き込みます。
-        <code>Process.clock_gettime(Process::CLOCK_MONOTONIC)</code> は時計の値を秒で返すメソッドで、2回呼んだ値の差が経過時間になります。{cite}
+        Timing は内側を呼ぶ前と後で時計の値を読み、その差を経過時間としてヘッダーに書き込みます。{cite}
       </p>
     </>,
     'rails-stack': cite => <>
       <p>
         「要求と応答の間に処理を挟む」の節で、A が B を、B がアプリを呼ぶと、要求は外側から、応答は内側から順に処理されることを見ました。
         Rails はこの形でミドルウェアを20個以上重ねています。重ねたミドルウェアの並びをミドルウェアスタックと呼びます。
-        入るミドルウェアは環境によって変わります。Rails には開発中に使う development、テストを実行するときの test、本番で動かす production の3つの環境があり、環境ごとに設定が違います（第13章）。
+        入るミドルウェアは環境によって変わります。Rails には開発中に使う development、テストを実行するときの test、本番で動かす production の3つの環境があり、環境ごとに設定が違います（<ChapterLink n={7} section="environments" />）。
       </p>
       <p>
-        例外を HTTP のエラー応答に変えるミドルウェアは、内側の処理の呼び出しを begin と rescue の間に書きます。
+        例外を HTTP のエラー応答に変えるミドルウェアは、内側の処理の呼び出しを begin と rescue（起きた例外を捕捉して処理する Ruby の構文）の間に書きます。
+        このミドルウェアが捕捉できるのは、自分より内側で起きた例外だけです。
         静的ファイル（public ディレクトリにある、そのまま返すファイル）を返せたときは、内側を呼ばずにその場で応答を返すミドルウェアもあります。
-        そのため、並びの順によって、どのミドルウェアの例外や応答を扱えるかが変わります。{cite}
+        この場合、それより内側のミドルウェアはその要求を受け取りません。
+        そのため、あるミドルウェアが例外を捕捉できるかどうかや、要求を受け取るかどうかは、並びの中の位置で決まります。{cite}
       </p>
     </>,
     build: cite => <>
       <p>
         A・B・アプリを組み合わせるときは、まずアプリを作り、それを B に渡し、その B を A に渡します。
+        外側のオブジェクトを new するときに、内側のオブジェクトを引数として渡す必要があるからです。
         wrap.rb の <code>Announce.new("A", Announce.new("B", app))</code> でも、内側の B を先に作ってから A に渡していました。
-        完成した一番外側の A だけを Web サーバーに渡せば、A.call から全体を実行できます。設定に書く並びと、オブジェクトを作る順が逆になるのはこのためです。
+        完成した一番外側の A だけを Web サーバーに渡せば、A.call から全体を実行できます。
+        Rails でも同じで、bin/rails middleware の一覧は外側から順に並んでいますが、オブジェクトは内側から順に作ります。
       </p>
       <p>
         Ruby の <code>inject</code> は配列の要素を前から順に取り出し、前の回の結果と合わせて1つの値にまとめるメソッドです。
@@ -68,33 +71,36 @@ export const explanation07: Explanations = {
         「bin/rails server を実行したときに起きること」の節で見た3つの段階は、それぞれ決まったファイルで行われます。
         config/boot.rb が Bundler を準備し、config/application.rb が gem を読み込み、config/environment.rb が <code>Rails.application.initialize!</code> を呼びます。
         この節では、Puma が起動するときに、これらのファイルがどの順に読み込まれるかを追います。
+        起動中に例外が出たときや、gem のクラスが本番環境でだけ見つからないときは、この順を知っていれば、どのファイルのどの段階で問題が起きたかを絞り込めます。
       </p>
       <p>
         本番環境では、Puma を <code>bin/rails server</code> からではなく、<code>bundle exec puma -C config/puma.rb</code> のように直接起動することがあります。
         <code>bundle exec</code> は「gem と Bundler と require」の節で見たとおり、Gemfile.lock の gem だけを使える状態でコマンドを実行します。<code>-C</code> は Puma の設定ファイルを指定するオプションです。
-        <code>config.ru</code> は、Web サーバーが起動時に読み込み、どの Rack アプリケーションを動かすかを決める Ruby のファイルです（第11章）。{cite}
+        <code>config.ru</code> は、Web サーバーが起動時に読み込み、どの Rack アプリケーションを動かすかを決める Ruby のファイルです（<ChapterLink n={6} section="rack-contract" />）。{cite}
       </p>
     </>,
     railtie: cite => <>
       <p>
-        DBを使う機能、メールの機能、追加したgemは、それぞれ起動時に設定したい処理を持つことがあります。
-        アプリが各gemの初期化メソッドを1つずつ手書きで呼ぶ方式では、gemを追加するたびに起動処理も変更する必要があります。
-        RailsではRailtieを通じて、gem側から設定や初期化処理を登録できます。
-      </p>
-      <p>
-        Engineはその仕組みにルートやモデルなどのアプリに近い構成を持たせたものです。Applicationはアプリ全体を表します。
-        小さな起動時の拡張から、画面やルートを含む拡張、アプリ本体へと役割が広がりますが、初期化処理を登録して実行する基本の仕組みを共有しています。{cite}
+        Rails のフレームワークや、Gemfile に追加した gem の多くは、起動時に実行したい処理を持っています。
+        たとえば DB を扱う ActiveRecord は、アプリケーションが <code>config.active_record</code> に書いた設定を、ActiveRecord::Base に渡す処理を持っています。
+        こうした処理をアプリケーションのコードから1つずつ呼ぶ方式にすると、gem を追加するたびに起動のコードも書き足す必要があります。
+        Rails では、gem の側が Railtie というクラスを使って、自分の設定や起動時の処理を Rails に登録できます。
+        アプリケーションの側は gem を Gemfile に追加するだけで、登録された処理が起動時に実行されます。{cite}
       </p>
     </>,
     initializers: cite => <>
       <p>
-        初期化処理には順序が必要です。たとえば、ある設定を読む処理はその設定を作る処理より後でなければ動きません。
-        <code>initializer "名前" do ... end</code>は、後で呼ぶ処理に名前を付けて登録する書き方です。
-        登録した時点でブロックの本体をすべて実行するのではなく、initialize!の際に順序を決めて呼びます。
+        <code>Rails.application.initialize!</code> は、Railtie や Engine が登録した初期化処理を、1つずつ順に実行するメソッドです。
+        初期化処理は Railtie のクラス本体に <code>initializer "名前" do ... end</code> と書いて登録します。
+        登録した時点ではブロックは実行されず、<code>initialize!</code> が呼ばれたときに実行されます。
       </p>
       <p>
-        <code>before:</code>や<code>after:</code>は別の名前の初期化処理に対する前後関係を指定します。
-        ファイルが何行目に書かれているかだけで順序を判断できないのは、複数のRailtieやEngineの登録を集めてから、この依存関係を解決するためです。{cite}
+        実行する順には決まりが必要です。
+        たとえば、ログを書き出すオブジェクト（ロガー）を使う処理は、ロガーを作る処理より後に実行しなければ失敗します。
+        ところが初期化処理は、Rails のフレームワークや多くの gem が、それぞれ自分のファイルで登録します。
+        そのため、どのファイルの何行目に書かれているかだけでは、全体の順が決まりません。
+        そこで <code>initializer</code> には <code>before:</code> や <code>after:</code> で、ほかの名前の初期化処理との前後関係を指定できます。
+        Rails はすべての登録を集めた後で、この前後関係を満たす順に並べ替えてから実行します。{cite}
       </p>
     </>,
     'config-files': cite => <>
@@ -104,16 +110,19 @@ export const explanation07: Explanations = {
         この節では、それぞれが初期化のどの時点で読み込まれるかを見ます。
       </p>
       <p>
-        「initializerという名前のファイル」と「Rails内部で名前付き登録された初期化処理」は同一ではありません。
-        initializersディレクトリのファイル群も、Railsが登録している特定の初期化処理から読み込まれます。
-        そのため、ディレクトリ内のファイルの順番だけでなく、全体のどの段階で読み込むかが設定の有効範囲を決めます。{cite}
+        config に値を書いても、その値を読む初期化処理がすでに実行し終わっていれば、書いた値は使われません。
+        前の節で見たとおり、デモのアプリケーションでは、config/initializers のファイルは 136 番の初期化処理の中で読み込まれます。
+        それより前に実行される初期化処理は、config/initializers に書いた値を読めません。
+        そのため、設定が効くかどうかは、どのファイルに書いたかで変わります。{cite}
       </p>
     </>,
     'on-load': cite => <>
       <p>
-        起動の早い時点では、すべてのクラスが読み込み済みとは限りません。
-        あるクラスを変更したいだけなのに、その場で定数を参照して強制的に読み込むと、本来の読み込み時点より前に処理を始めることがあります。
-        そこで「その機能の準備ができたら実行する」という形で、処理を先に登録できます。{cite}
+        config/initializers のファイルが実行される時点では、ActiveRecord::Base のようなフレームワークのクラスは、まだ読み込まれていません。
+        ActiveRecord::Base はコードの中で初めて参照されたときに読み込まれます。
+        初期化ファイルの中で ActiveRecord::Base を参照すると、その場で読み込みが始まり、Rails が想定するより早い時点でクラスが用意されます。
+        その結果、後で書いた設定がクラスに反映されないことがあります（この節の後半で実験します）。
+        そこで Rails には、クラスに対する処理を先に登録しておき、そのクラスの読み込みが終わった時点で実行する仕組みがあります。{cite}
       </p>
     </>,
   },
@@ -148,9 +157,10 @@ app/controllers/admin/articles_controller.rb
         Ruby に組み込まれた <code>Module#autoload</code> はこの登録を行うメソッドで、登録した時点ではファイルを実行せず、定数が初めて使われた時点で読み込みます。
       </p>
       <p>
-        Zeitwerk はディレクトリを調べ、ファイル名から定数名を求めて、この autoload に登録します。
-        そのため、ローダーの setup でディレクトリを調べる段階と、Article を参照して article.rb を実行する段階は別です。
-        ファイルを置いただけの状態、autoload に登録された状態、実際に読み込まれた状態を分けて追えます。{cite}
+        Zeitwerk は、起動時にオートロードパスを調べ、見つけたファイルごとに、ファイル名から求めた定数名でこの autoload を登録します（サブディレクトリの中のファイルを登録する時点は、この節の後半で見ます）。
+        この登録を行うのが、ローダーの <code>setup</code> メソッドです。setup の時点では、ファイルはまだ実行されません。
+        article.rb が実行されるのは、その後で Article が参照されたときです。
+        この節では、まず Ruby の autoload の動きを小さなコードで確かめ、次に setup が autoload を登録する箇所を読みます。{cite}
       </p>
     </>,
     'eager-load': cite => <>
@@ -169,9 +179,10 @@ app/controllers/admin/articles_controller.rb
         Rails のリロードは読み込み済みのクラスの中身を書き換えるのではありません。管理している定数を取り除き、同じ名前が次に参照されたときにファイルを読み込み直します。
       </p>
       <p>
-        古いArticleクラスを別の変数に保存しておくと、定数Articleが新しいクラスを参照するようになっても、その変数は古いクラスを指し続けます。
-        名前が同じであることと、Rubyのオブジェクトとして同一であることは別です。
-        再読み込み対象のクラスを長期間保持する設定が問題になるのは、この参照の違いがあるためです。{cite}
+        読み込み直すと、同じ名前の新しいクラスのオブジェクトが作られ、定数 Article に入ります。
+        再読み込みの前に古い Article クラスを変数などに保存しておくと、その変数は古いクラスを指し続けます。
+        名前が同じであることと、Ruby のオブジェクトとして同一であることは別です。
+        この節では、ファイルの変更を見つける処理と、定数を取り除く処理を読んだ後、古いクラスが残る例をデモのアプリケーションで確かめます。{cite}
       </p>
     </>,
     executor: cite => <>
@@ -179,10 +190,10 @@ app/controllers/admin/articles_controller.rb
         コントローラーのアクションを書くとき、使い終わったデータベースの接続を返す処理や、前の要求で入れた値を消す処理は書きません。
         こうした処理は、Rails がアクションを呼ぶ前と後に実行しています。
         要求の前には、クエリの結果のキャッシュなどを使える状態にします。要求の後には、例外が起きた場合も含めて後片付けをして、前の要求の値が次の要求に残らないようにします。
-        Executor は、この前後の処理を登録しておき、アプリケーションのコードを呼ぶたびに実行する仕組みです。
+        この前後の処理を登録しておき、アプリケーションのコードを呼ぶたびに実行する仕組みを、<Term>Executor</Term> と呼びます。
       </p>
       <p>
-        前の節の再読み込みも、アプリケーションのコードがいつ実行中かを知る必要があります。古いクラスを使って処理している途中でそのクラスを取り除くと、処理の前半と後半で別のクラスを使うことになるからです。
+        「開発環境の再読み込み」の節で見た再読み込みも、アプリケーションのコードがいつ実行中かを知る必要があります。古いクラスを使って処理している途中でそのクラスを取り除くと、処理の前半と後半で別のクラスを使うことになるからです。
         そのため開発環境では、ファイル名と定数名の対応を扱うローダーに加えて、Executor が実行の始まりと終わりを記録します。
         本番環境では再読み込みをしませんが、実行の前後の処理は同じように必要なので、Executor は本番環境でも働きます。{cite}
       </p>
@@ -195,9 +206,18 @@ export const explanation09: Explanations = {
   sections: {
     dsl: cite => <>
       <p>
-        routes.rb に書く <code>get</code> や <code>resources</code> は、Ruby のメソッドの呼び出しです。<code>Rails.application.routes</code>{' '}
+        この節から「Rack アプリのマウントと制約」の節までは、ここまで使ってきたルーティングの機能を、Rails のソースで追います。ルートを書く順番で選ばれるアクションが変わる理由や、No route matches
+        のエラーが出る場所は、このソースから説明できます。ルーティングの処理は、行う時点で次の3つに分かれます。
+      </p>
+      <ol>
+        <li>前もって1回：routes.rb を実行して、ルートの一覧を作る（この節と「Journey::Route が持つ情報」の節）。</li>
+        <li>要求が届くたび：ルートの一覧から要求に合うルートを探し、コントローラーを呼ぶ（「リクエストの認識」「ルートの順序」「コントローラーへの受け渡し」の節）。</li>
+        <li>URL ヘルパーを呼ぶたび：ルートの名前からパスを作る（「URL ヘルパーの定義」の節）。</li>
+      </ol>
+      <p>
+        1つ目の時点で実行される routes.rb の <code>get</code> や <code>resources</code> は、Ruby のメソッドの呼び出しです。<code>Rails.application.routes</code>{' '}
         は、アプリケーションのルートをすべて持つ RouteSet のオブジェクトで、routes.rb はその <code>draw</code> メソッドにブロックを渡しています。
-        draw はルートを登録するメソッドを持つ Mapper のオブジェクトを作り、ブロックの中の self をそのオブジェクトに切り替えて、instance_exec でブロックを実行します。
+        draw は、ルートを登録するメソッドを持つ Mapper のオブジェクトを作ります。そして、self をその Mapper に切り替えて、instance_exec でブロックを実行します。
         そのため、ブロックの中の <code>get</code> は Mapper の get メソッドの呼び出しになります。素の Ruby で同じ形を作ると、次のようになります（<ChapterLink n={4} section="dsl" />）。
       </p>
       <Code lang="ruby" title="instance_exec.rb と実行結果（Ruby 4.0.9）" code={`class Recorder
@@ -219,27 +239,13 @@ puts r.routes
         になるので、ブロックの中の <code>get</code> は r の get メソッドを呼びます。最後の2行の出力は、ブロックに書いた2行が <code>@routes</code> に記録されたことを示します。
       </p>
       <p>
-        この節のコードには次の用語も出てきます。collection と member は resources が作るルートの分け方で、collection は記事の全体を対象にするルート（<code>/articles</code>{' '}
-        の index と create）、member は1件の記事を対象にするルート（<code>/articles/:id</code> の show・update・destroy）です。scope と namespace
-        は複数のルートのパスやコントローラーの名前の前に、同じものをまとめて付け足す書き方です。たとえば <code>namespace :admin</code> のブロックの中に書いた{' '}
-        <code>resources :articles</code> は /admin/articles というパスと Admin::ArticlesController を使います。
+        この節で読む resources のソースには、collection と member という語が出てきます。どちらも resources が作るルートの分け方です。collection は記事の全体を対象にするルート（<code>/articles</code>{' '}
+        の index と create）、member は1件の記事を対象にするルート（<code>/articles/:id</code> の show・update・destroy）です。
       </p>
       <p>
-        構文木は文字列を部品に分け、部品の組み合わせを木の形で表したものです。<code>Journey::Parser.parse("/articles/:id(.:format)")</code>{' '}
-        の結果を、部品の種類と値で表示すると次のようになりました。Cat は2つの部品が続くこと、Slash と Literal と Dot は決まった文字、Symbol は値が入る部分、Group は省略できる部分を表します。{cite}
+        また、scope と namespace は、複数のルートのパスやコントローラーの名前の前に、同じものをまとめて付け足す書き方です。たとえば <code>namespace :admin</code> のブロックの中に書いた{' '}
+        <code>resources :articles</code> は、/admin/articles というパスと Admin::ArticlesController を使います。{cite}
       </p>
-      <Code lang="text" title="/articles/:id(.:format) の構文木（bin/rails runner で表示）" code={`Cat
-  Slash "/"
-  Cat
-    Literal "articles"
-    Cat
-      Slash "/"
-      Cat
-        Symbol ":id"
-        Group
-          Cat
-            Dot "."
-            Symbol ":format"`} />
     </>,
     route: cite => <>
       <p>
@@ -254,8 +260,7 @@ puts r.routes
 状態1 ──"new"────────→ 状態2（ここで読み終われば /articles/new と /articles/:id）
 状態1 ──それ以外─────→ 状態3（ここで読み終われば /articles/:id）`} />
       <p>
-        パスを1回読み終えたときの状態から、合う可能性のあるルートがまとめて分かります。ルートを1つずつ試す方法と比べ、ルートの数が増えても、読む回数はパスの長さで決まります。
-        内部用のルートの説明に出てくる ActionCable は、ブラウザーとサーバーの接続をつないだままにして、サーバーから画面へ変更を送る Rails の機能です。{cite}
+        パスを1回読み終えたときの状態から、合う可能性のあるルートがまとめて分かります。ルートを1つずつ試す方法では、ルートが増えるほど試す回数が増えます。状態遷移表を使う方法では、ルートの数が増えても、読む回数はパスの長さで決まります。{cite}
       </p>
     </>,
     recognize: cite => <>
@@ -266,9 +271,8 @@ puts r.routes
         <ChapterLink n={6} section="rails-stack" />）。
       </p>
       <p>
-        この節のコードの <code>recognize(req) do |route, parameters| ... end</code> は、recognize にブロックを渡し、recognize が候補のルートごとに yield
-        でブロックを呼ぶ形です（<ChapterLink n={4} section="block-yield" />）。HEAD は GET と同じ要求を送り、応答の本文を除いてヘッダーだけを返させるメソッドです。constraints
-        はルートに付ける追加の条件で、「ルートの順序」の節で例を見ます。x-cascade は Rails が使う応答のヘッダーで、値が pass のときは「このルートでは処理しないので、次の候補を試す」ことを表します。{cite}
+        この節では、RouteSet の call が受け取った要求に合うルートを、Journey::Router がどう探すかを読みます。読むコードの <code>recognize(req) do |route, parameters| ... end</code>{' '}
+        は、recognize にブロックを渡し、recognize が候補のルートごとに yield でブロックを呼ぶ形です（<ChapterLink n={4} section="block-yield" />）。{cite}
       </p>
     </>,
     dispatch: cite => <>
@@ -309,7 +313,7 @@ p View.new.article_path(1)    # => "/articles/1"`} />
       </p>
       <Code lang="ruby" code={`->(env) { [200, { "content-type" => "text/plain" }, ["OK"]] }`} />
       <p>
-        Rails のアプリケーションの中に、別の Rack のアプリケーションを組み込むこともできます。この節に出てくる Sidekiq は時間のかかる処理を要求とは別のプロセスで実行する gem
+        Rails のアプリケーションの中に、別の Rack のアプリケーションを組み込むこともできます。組み込むと、gem が用意した画面などを、コントローラーを書かずにアプリケーションの URL で開けます。この節に出てくる Sidekiq は時間のかかる処理を要求とは別のプロセスで実行する gem
         で（<ChapterLink n={18} section="sidekiq" />）、管理画面を Rack のアプリケーションとして持っています。Engine はルートやコントローラーを持ち、Rails のアプリケーションに組み込める部品です（
         <ChapterLink n={7} section="railtie" />）。
       </p>

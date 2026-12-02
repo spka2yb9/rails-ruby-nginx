@@ -43,6 +43,37 @@ function UnitsFigure() {
   )
 }
 
+/* ---------- 番号なしの図 並行と並列 ---------- */
+function ConcurrencyFigure() {
+  const x0 = 130
+  const u = 40
+  const bar = (y: number, s: number, e: number, label: string, wait = false) => (
+    <Box key={`${y}-${s}`} x={x0 + s * u} y={y} w={(e - s) * u} h={24} lines={label} fs={11} fill={wait ? 'bg' : 'box5'} dashed={wait} rx={3} />
+  )
+  const panels: { title: string; y: number; b: [number, number, string, boolean][]; note: string }[] = [
+    { title: '並行：CPU コアが 1 つ', y: 20, b: [[0, 2, '順番を待つ', true], [2, 5, '計算', false]], note: 'どの時点でも、コアが計算しているのは 1 件だけ。A が DB の応答を待つ間に B を計算する' },
+    { title: '並列：CPU コアが 2 つ', y: 132, b: [[0, 3, '計算', false]], note: 'A と B の最初の「計算」は、2 つのコアが同じ時点で進めている' },
+  ]
+  return (
+    <Svg id="ch98-concurrency" w={640} h={252} label="上の段はコアが1つの場合。要求 A が計算し、DB の応答を待つ間に、順番を待っていた要求 B を計算する。どの時点でも計算しているのは1件だけで、これが並行。下の段はコアが2つの場合。A と B を2つのコアが最初から同じ時点で計算する。これが並列">
+      {panels.map((p) => (
+        <g key={p.title}>
+          <T x={20} y={p.y} bold fs={12}>{p.title}</T>
+          <T x={20} y={p.y + 22} fs={12}>要求 A</T>
+          {bar(p.y + 10, 0, 2, '計算')}
+          {bar(p.y + 10, 2, 6, 'DB の応答を待つ', true)}
+          {bar(p.y + 10, 6, 8, '計算')}
+          <T x={20} y={p.y + 52} fs={12}>要求 B</T>
+          {p.b.map(([s, e, label, wait]) => bar(p.y + 40, s, e, label, wait))}
+          <T x={20} y={p.y + 84} fs={11} tone="muted">{p.note}</T>
+        </g>
+      ))}
+      <Arrow x1={x0} y1={236} x2={x0 + 8 * u + 40} y2={236} />
+      <T x={x0 + 8 * u + 48} y={240} fs={11} tone="muted">時間</T>
+    </Svg>
+  )
+}
+
 /* ---------- 図 2 SizedQueue で待つ順序 ---------- */
 function SizedQueueFigure() {
   const rows: { t: string; who: 'p' | 'c' | 'n'; text: string }[] = [
@@ -282,17 +313,22 @@ const chapter: Chapter = {
   prerequisites: [95, 97],
   sections: [
     { id: 'execution-units', title: 'プロセス、スレッド、Fiber の単位', body: <>
-      <p>記事一覧を二人が同時に開くと、サーバーは2件の要求を扱います。処理を同じ時期に進めることを<Term en="concurrency">並行</Term>、複数の CPU コアが同じ時点で処理を実行することを<Term en="parallelism">並列</Term>と呼んで区別します。並行に進む処理には、データベースの応答を待つなど、その時点で CPU を使っていないものも含まれます。どこで待つかを知ると、次にだれが実行できるかを考えられます。</p>
+      <p>Rails のサーバーには、多くの利用者からの要求が同時に届きます。1件ずつ順に処理すると、ある要求がデータベースの応答を待っている間、次の要求は何も進まずに待たされます。そこでサーバーは、複数の要求を切り替えながら処理します。この章では、その切り替えに Ruby が使う仕組みを確かめます。</p>
+      <p>処理を実行するのは CPU です。CPU コアは CPU の中で独立して計算を進められる部分で、4コアの CPU は同じ時点で4つの計算を進められます。複数の処理を切り替えながら同じ期間に進めることを<Term en="concurrency">並行</Term>と呼びます。たとえば要求 A がデータベースの応答を待っている間に、1つのコアで要求 B の計算を進めると、2件は並行に進んでいます。一方、複数のコアがそれぞれ別の処理を同じ時点で実行することを<Term en="parallelism">並列</Term>と呼びます（次の図）。どの処理がどこで待つかが分かれば、その間に別の処理を進められるかを判断できます。</p>
+      <Figure title="並行と並列" caption="模式図。区間の長さは説明のための値です。上の段では、要求 B は A が DB の応答を待ち始めるまでコアの順番を待ちます。">
+        <ConcurrencyFigure />
+      </Figure>
       <p><Term>プロセス</Term>は実行中のプログラムで、プロセスごとにメモリーが分かれています。Rails サーバーを2つのプロセスで動かすと、それぞれに Ruby の VM とヒープがあり、片方で Ruby の変数を書き換えてももう片方には伝わりません。両方から使いたい値はデータベースや Redis などプロセスの外に置きます。</p>
-      <p><Term>スレッド</Term>はプロセスの中で命令を順に実行する流れです。同じプロセスの複数のスレッドは同じ Ruby のオブジェクトを読み書きできます。<Term>Fiber</Term>はスレッドの中で実行を途中で止め、後で同じ位置から再開できる単位です。Fiber は作っただけでは動かず、<code>resume</code> で動き始め、<code>Fiber.yield</code> で呼び出し元に戻ります。スレッドの交代は Ruby の VM が決めますが、Fiber の交代はプログラムが決めます。<Ref n={1} /><Ref n={2} /></p>
-      <p><code>fork</code> で作ったプロセスの変数が分かれることと、スレッドの変数が共有されることは、<ChapterLink n={23} section="process" />と<ChapterLink n={23} section="thread" />の小さな実験で確かめられます。同じ節の <code>ps</code> の出力では、Ruby のスレッド1本が OS のスレッド1本に対応していました。この章では、1つのプロセスの中の動きを詳しく見ます。</p>
+      <p><Term>スレッド</Term>はプロセスの中で命令を順に実行する流れです。Rails のアプリケーションサーバーである Puma は、1本のスレッドで1件の要求を処理するので、スレッドが3本あれば3件の要求を並行に扱えます。同じプロセスのスレッドはメモリーを共有するので、同じ Ruby のオブジェクトを読み書きできます。CRuby では既定で Ruby のスレッド1本が OS のスレッド1本に対応し、どのスレッドをどの CPU コアで実行するかは OS が決めます（この章の後半でスレッドを1万本作ると、OS のスレッドも1万本増えます）。</p>
+      <p><Term>Fiber</Term>はスレッドの中で実行を途中で止め、後で同じ位置から再開できる単位です。Fiber は作っただけでは動かず、<code>resume</code> で動き始め、<code>Fiber.yield</code> で止まって呼び出し元に戻ります。1本のスレッドに複数の Fiber を作って順に <code>resume</code> すると、複数の処理を少しずつ交互に進められます。スレッドがどの位置で交代するかは Ruby の VM が決めますが、Fiber は <code>resume</code> と <code>Fiber.yield</code> を書いた位置でだけ交代します。<Ref n={1} /><Ref n={2} /></p>
+      <p><code>fork</code>（実行中のプロセスを複製して新しいプロセスを作る仕組み）で作ったプロセスの変数が分かれることと、スレッドの変数が共有されることは、後の<ChapterLink n={23} section="process" />と<ChapterLink n={23} section="thread" />で小さな実験をして確かめます。この章では、1つのプロセスの中の動きを詳しく見ます。</p>
       <Figure n={figureNumber(98, 1)} title="実行の単位と共有するもの" caption={<>CRuby 4.0.9 で Ractor を使わない場合の構成です。VM スタックの大きさは RubyVM::DEFAULT_PARAMS の既定値です（<ChapterLink n={97} section="memory" />で実測）。</>}>
         <UnitsFigure />
       </Figure>
-      <p>同じプロセスのスレッドはヒープを共有しますが、Ruby のコードを実行できるのは同時に1本だけです。この制約を作っているのが、後で扱う GVL です。並列に計算したいときはプロセスを増やすか、Ractor を使います。</p>
+      <p>同じプロセスのスレッドはヒープを共有しますが、Ruby のコードを実行できるのは同時に1本だけです。この制約を作っているのが、<ChapterLink n={98} section="gvl">GVL の節</ChapterLink>で扱う GVL です。そのため、Ruby の計算を並列に進めたいときは、プロセスを増やすか、GVL を別々に持つ Ractor（<ChapterLink n={98} section="ractor">Ractor の節</ChapterLink>）を使います。</p>
     </> },
     { id: 'thread-api', title: 'Thread・Mutex・Queue・ConditionVariable', body: <>
-      <p><code>Thread.new</code> にブロックを渡すと、新しいスレッドがそのブロックを実行します。<code>join</code> はスレッドが終わるまで待ち、<code>value</code> は待ったうえでブロックの値を返します。スレッドの中で例外が起きた場合の動きも確かめます。<Ref n={1} /></p>
+      <p><code>Thread.new</code> にブロックを渡すと、新しいスレッドがそのブロックを実行します。<code>Thread.new</code> はスレッドを作るとすぐに戻るので、作った側のスレッドと新しいスレッドは並行に進みます。<code>join</code> はスレッドが終わるまで待ち、<code>value</code> は待ったうえでブロックの値を返します。次のコードでは、スレッドの中で例外が起きた場合の動きも確かめます。<Ref n={1} /></p>
       <Code lang="ruby" title="tapi.rb" code={`t = Thread.new { 6 * 7 }
 p t.value                       # 終わるまで待ち、ブロックの値を受け取る
 
@@ -311,7 +347,8 @@ nil
 [:rescued, "価格が負です"]`} />
       <p>スレッドの中の例外は作った側のスレッドにはすぐには伝わりません。<code>report_on_exception</code> が既定で true なので標準エラーに警告が出て、そのスレッドだけが終わります。<code>join</code> か <code>value</code> を呼んだときに、呼んだ側で同じ例外が起きます。スレッドを作ったら、どこかで <code>join</code> して結果と例外を受け取ります。</p>
       <h3>Queue で仕事を受け渡す</h3>
-      <p>複数のスレッドで同じ配列に <code>push</code> と <code>shift</code> をすると、取り出しの判定と取り出しの間に別のスレッドが割り込むおそれがあります。<code>Thread::Queue</code> はスレッドの間で値を安全に受け渡す入れ物です。<code>pop</code> は空なら値が入るまで待ちます。<code>close</code> した後に空になると <code>nil</code> を返すので、使う側のループを終わらせられます。<Ref n={7} /></p>
+      <p>複数のスレッドが1つの配列を仕事の置き場にして、<code>push</code> で入れ、<code>shift</code> で取り出すとします。「配列が空でなければ <code>shift</code> する」と書くと、空でないと確かめた直後に別のスレッドが最後の要素を取り出し、こちらの <code>shift</code> が <code>nil</code> を返すことがあります。<code>Thread::Queue</code> は、複数のスレッドが同時に入れたり取り出したりしても、値が失われたり二重に取り出されたりしない入れ物です。<code>pop</code> は空なら値が入るまで待ちます。<code>close</code> した後に空になると <code>nil</code> を返すので、使う側のループを終わらせられます。<Ref n={7} /></p>
+      <p>次のコードは、9件の仕事を3本のスレッドで分けて処理します。メインスレッドが仕事の番号を <code>jobs</code> に入れ、3本のスレッドがそれぞれ <code>jobs</code> から取り出して処理し、結果を <code>results</code> に入れます。</p>
       <Code lang="ruby" title="queue.rb" code={`jobs = Thread::Queue.new
 results = Thread::Queue.new
 
@@ -335,7 +372,7 @@ printf("9件を 3 スレッドで %.2f 秒\\n", elapsed)`} />
       <Code lang="text" title="実行結果（CRuby 4.0.9）" code={`[[1, "worker0"], [2, "worker1"], [3, "worker2"], [4, "worker2"], [5, "worker1"], [6, "worker0"], [7, "worker1"], [8, "worker2"], [9, "worker0"]]
 9件を 3 スレッドで 0.22 秒`} />
       <p>9件を0.05秒ずつ順に処理すると約0.45秒かかるところを、3本のスレッドで分けて0.22秒で終えました（計算上は0.15秒ですが、測ったマシンでは別の作業も動いていました）。どの仕事をどのスレッドが受け取るかは実行のたびに変わります。Sidekiq や Solid Queue のようなジョブの仕組みも、別のプロセスとの間で同じ形の受け渡しをしています。</p>
-      <p><code>Thread::SizedQueue</code> は上限のある Queue で、満杯なら <code>push</code> した側を待たせます。作る側が使う側より速いとき、溜まる量に上限を付けられます。</p>
+      <p><code>Thread::SizedQueue</code> は上限のある Queue で、満杯なら <code>push</code> した側を待たせます。作る側が使う側より速いと、上限のない Queue では値が溜まり続けてメモリーを使うので、溜まる量に上限を付けます。次のコードでは、上限2の SizedQueue に作る側が5個入れ、使う側は0.2秒後から0.05秒ごとに取り出します。出力の「待ち N」は、<code>push</code> した直後に Queue に入っている個数（<code>q.size</code>）です。</p>
       <Code lang="ruby" title="sized.rb" code={`q = Thread::SizedQueue.new(2)
 log = Thread::Queue.new
 producer = Thread.new do
@@ -362,7 +399,8 @@ pop  4`} />
         <SizedQueueFigure />
       </Figure>
       <h3>ConditionVariable で条件を待つ</h3>
-      <p>「設定を読み込み終えるまで待つ」のように、ある条件が成り立つまで待たせたい場合は <code>ConditionVariable</code> を <code>Mutex</code> と組み合わせます。<code>wait(mutex)</code> は Mutex を手放して眠り、起こされると Mutex を取り直してから戻ります。<Ref n={9} /></p>
+      <p>「設定を読み込み終えるまで待つ」のように、ある条件が成り立つまでスレッドを待たせたい場合は、<code>ConditionVariable</code> を <code>Mutex</code> と組み合わせます。<Term>Mutex</Term> は同時に1本のスレッドだけが実行できる区間を作る道具です。<code>mutex.synchronize</code> のブロックには1本のスレッドしか入れず、ほかのスレッドは先に入ったスレッドがブロックを抜けるまで待ちます。Mutex がなぜ必要かは次の節で確かめます。</p>
+      <p>次のコードでは、2本のスレッドが <code>config</code> に値が入るのを待ち、メインスレッドが値を入れてから <code>broadcast</code> で2本を起こします。<code>wait(mutex)</code> は Mutex を手放して眠り、起こされると Mutex を取り直してから戻ります。待つ間に Mutex を手放すのは、手放さないとメインスレッドが <code>synchronize</code> のブロックに入れず、<code>config</code> に値を入れられないからです。<Ref n={9} /></p>
       <Code lang="ruby" title="condvar.rb" code={`mutex = Mutex.new
 ready = ConditionVariable.new
 config = nil
@@ -387,7 +425,8 @@ waiters.each(&:join)`} />
       <p><code>wait</code> を <code>if</code> ではなく <code>until</code> の中で呼ぶのは、起こされた時点で条件がまだ成り立っていない場合があるからです（別のスレッドが先に値を変えた場合など）。条件の確認と <code>wait</code> を同じ Mutex の中で行うので、確認してから眠るまでの間に起こされて合図を逃すことはありません。業務のコードで ConditionVariable を直接使う場面は少なく、多くは Queue で足ります。</p>
     </> },
     { id: 'race', title: '競合状態を再現して Mutex で直す', body: <>
-      <p>複数のスレッドが同じ値を読んで書き戻すと、互いの更新を上書きして結果が合わなくなることがあります。これを<Term en="race condition">競合状態</Term>と呼びます。在庫の数を4本のスレッドから10万回ずつ減らし、読み出しと書き込みの間にメソッドの呼び出しを挟みました。</p>
+      <p>複数のスレッドが同じ値を読んで書き戻すと、互いの更新を上書きして結果が合わなくなることがあります。これを<Term en="race condition">競合状態</Term>と呼びます。たとえば在庫が100のとき、2本のスレッドがどちらも100を読み、どちらも99を書くと、2回減らしたのに在庫は99になります。</p>
+      <p>次のコードでは、在庫の数を4本のスレッドから10万回ずつ減らします。<code>decrement_unsafe</code> はそのまま読んで書き、<code>decrement_safe</code> は同じ処理を Mutex の <code>synchronize</code> で囲みます。どちらも、読み出しと書き込みの間にメソッドの呼び出しを挟みました。挟んだ理由は結果の後で説明します。</p>
       <Code lang="ruby" title="race.rb" code={`class Stock
   attr_reader :count
 
@@ -422,17 +461,20 @@ decrement_unsafe: 残り 69414（正しくは 0）
 decrement_safe: 残り 0（正しくは 0）
 decrement_safe: 残り 0（正しくは 0）
 decrement_safe: 残り 0（正しくは 0）`} />
-      <p>Mutex を使わない decrement_unsafe では、40万回減らしたはずの在庫が3万〜20万も残りました。残る数は実行のたびに変わります。GVL があっても、Ruby のコードを実行するスレッドが途中で交代するからです。交代できる位置は VM が決めていて、メソッドから戻る <code>leave</code> 命令（フレームを取り除く <code>vm_pop_frame</code> の中）や、ループで戻る <code>jump</code> などの命令で、交代の要求が来ていないかを調べます（vm_insnhelper.c の 452 行目、insns.def の <code>jump</code> と <code>branchif</code> など）。<Ref n={10} /> <code>minus_one</code> から戻るときに交代すると、別のスレッドが同じ古い値を読み、両方が同じ値を書きます（図 {figureNumber(98, 3)}）。</p>
+      <p>Mutex を使わない decrement_unsafe では、40万回減らしたはずの在庫が3万〜20万も残りました。残る数は実行のたびに変わります。GVL があっても結果が狂うのは、Ruby のコードを実行するスレッドが処理の途中で交代するからです。</p>
+      <p>交代できる位置は決まっています。VM は特定の命令を実行するときに、別のスレッドへ交代する要求が来ていないかを調べ、来ていればそこで交代します。交代の要求は、たとえば GVL を待つスレッドがあるときに、実行中のスレッドが一定時間（既定で約100ms。次の節で測ります）続けて実行すると出されます。要求を調べる命令の例は、メソッドから戻る <code>leave</code> 命令（フレームを取り除く <code>vm_pop_frame</code> の中。vm_insnhelper.c の 452 行目）や、ループなどで別の位置へ移る <code>jump</code> 命令と <code>branchif</code> 命令（insns.def）です。<Ref n={10} /> race.rb で <code>minus_one</code> から戻るときに交代すると、別のスレッドが同じ古い値を読み、両方が同じ値を書きます（図 {figureNumber(98, 3)}）。</p>
       <Figure n={figureNumber(98, 3)} title="更新が消える順序と Mutex" caption="race.rb で起きる順序の一例を描いた模式図です。実際に何回目で交代するかは実行のたびに変わります。">
         <RaceFigure />
       </Figure>
       <p>同じ実験を <code>count += 1</code> だけで行うと、4本 × 10万回の結果はこの環境では4回とも 400000 でした。<code>+=</code> の読み出しから書き込みまでの間にメソッドの呼び出しも <code>jump</code> もなく、交代できる位置がないからです。ただし、これは CRuby の今の命令列の作り方に依存した結果で、言語として保証されたものではありません。命令が変われば、同じコードでも結果が変わる可能性があります。共有する値を読み書きする処理は、短く見えても Mutex で囲みます。</p>
       <p>同じことは、確認してから書き込む処理でも起きます。共有のハッシュにキーがあるかを確かめ、なければ外部 API を呼んで値を入れる処理では、外部 API を待つ間に GVL が手放されるので、2本のスレッドがどちらも「キーがない」と判定して両方が API を呼ぶことがあります。GVL が保証するのは Ruby の命令を同時に2つ実行しないことだけで、アプリケーションの一連の操作をまとめて実行することまでは保証しません。</p>
-      <p><code>Mutex#synchronize</code> のブロックの中にいる間、同じ Mutex を使う別のスレッドはブロックに入れず待ちます。途中で GVL が交代しても、もう一方は待つだけなので、読み出しから書き込みまでが続けて実行されます。保護する範囲には必要な操作だけを入れます。たとえばロックの中で外部 API の応答を待つと、その間はほかのスレッドが在庫を減らせません。また、Mutex が守るのは1つのプロセスの中だけです。Puma のワーカーやサーバーが複数あるときは、データベースの行ロックや一意制約で守ります（<ChapterLink n={15} section="pessimistic" />）。<Ref n={8} /></p>
+      <p><code>Mutex#synchronize</code> のブロックの中にいる間、同じ Mutex を使う別のスレッドはブロックに入れず待ちます。途中で GVL が交代しても、もう一方は待つだけなので、読み出しから書き込みまでが続けて実行されます。保護する範囲には必要な操作だけを入れます。たとえばロックの中で外部 API の応答を待つと、その間はほかのスレッドが在庫を減らせません。また、Mutex が守るのは1つのプロセスの中だけです。Puma のワーカー（Puma が動かす Rails のプロセス）やサーバーが複数あるときは、データベースの行ロックや一意制約で守ります（<ChapterLink n={15} section="pessimistic" />）。<Ref n={8} /></p>
     </> },
     { id: 'gvl', title: 'GVL：I/O を待つ間は手放し、計算では1本ずつ進む', body: <>
-      <p>CRuby には <Term en="Global VM Lock">GVL</Term> があり、1つのプロセス（正確には1つの Ractor）の中で Ruby のコードを実行できるスレッドは同時に1本だけです。スレッドは Ruby のコードを実行する前に GVL を取り、ファイルやネットワークを待つときや <code>sleep</code> の間は GVL を手放します。C で書かれた処理は、Ruby のオブジェクトに触らない間だけ <code>rb_thread_call_without_gvl</code>（thread.c の 1738〜1742 行目で <code>rb_nogvl</code> を呼ぶ）を使って GVL を手放せます。<Ref n={5} /></p>
-      <p>同じ処理を4回、順番に実行した場合と4本のスレッドで実行した場合を比べました。Ruby のループ、Digest の SHA256、Zlib の圧縮、<code>sleep</code> の4種類です。</p>
+      <p>CRuby（標準の Ruby の実装）には <Term en="Global VM Lock">GVL</Term> というロックがあります。スレッドは Ruby のコードを実行する前に GVL を取り、GVL を持っている間だけ Ruby のコードを実行できます。GVL は1つのプロセス（正確には、この章の後半で扱う Ractor ごと）に1つしかないので、Ruby のコードを実行できるスレッドは同時に1本だけです。そのため、VM の内部のデータを複数のスレッドが同時に書き換えることは起きません。</p>
+      <p>スレッドは、待っている間は GVL を手放します。ファイルやネットワークの応答（データベースの応答を含む）を待つときや、<code>sleep</code> の間は、別のスレッドが GVL を取って Ruby のコードを実行できます。Puma の1本のスレッドがデータベースの応答を待つ間に、別のスレッドが別の要求を処理できるのはこのためです。</p>
+      <p>Ruby のメソッドの中には、C で書かれたもの（<ChapterLink n={97} section="gc" />の C 拡張など）もあります。C の処理は、Ruby のオブジェクトに触らない間だけ GVL を手放せます。手放すには <code>rb_thread_call_without_gvl</code> という関数を使います（thread.c の 1738〜1742 行目で <code>rb_nogvl</code> を呼ぶ）。GVL を手放すかどうかは C の処理ごとに異なります。<Ref n={5} /></p>
+      <p>同じ処理を4回、順番に実行した場合と4本のスレッドで実行した場合を比べました。処理は Ruby のループ、Digest の SHA256（データからハッシュ値を計算する）、Zlib の圧縮、<code>sleep</code> の4種類で、SHA256 と圧縮は C で書かれています。それぞれ経過時間と CPU 時間を測ります。経過時間は時計で測った開始から終了までの時間、CPU 時間はその間にプロセスのすべてのスレッドが CPU を使った時間の合計です。CPU 時間を経過時間で割ると、平均していくつのコアが同時に計算していたかが分かります。</p>
       <Code lang="ruby" title="gvl.rb" code={`require "digest"
 require "zlib"
 
@@ -463,10 +505,10 @@ end`} />
 SHA256（digest）   順番に4回: 経過 0.70 秒 CPU 0.70 秒 ｜ 4スレッド: 経過 0.71 秒 CPU 0.70 秒 CPU÷経過 0.98
 圧縮（zlib）         順番に4回: 経過 1.29 秒 CPU 1.23 秒 ｜ 4スレッド: 経過 0.59 秒 CPU 1.28 秒 CPU÷経過 2.19
 sleep 0.3        順番に4回: 経過 1.20 秒 CPU 0.00 秒 ｜ 4スレッド: 経過 0.30 秒 CPU 0.00 秒 CPU÷経過 0.00`} />
-      <p>Ruby のループと SHA256 は、4本のスレッドにしても経過時間が変わりませんでした。CPU 時間を経過時間で割った値が約1なので、同じ時点で使っていたコアは1つだけです。一方、zlib の圧縮は経過時間が半分以下になり、CPU÷経過が 2.19 でした。同じ時点で2つ以上のコアが圧縮を進めていたことになります。zlib の拡張ライブラリは、圧縮の処理を <code>rb_nogvl</code> で GVL を手放して実行しています（ext/zlib/zlib.c の 1057〜1059 行目）。<Ref n={11} /> <code>sleep</code> は CPU を使わずに待つだけなので、4本が同時に待って0.3秒で終わりました。</p>
+      <p>Ruby のループと SHA256 は、4本のスレッドにしても経過時間が変わりませんでした。CPU 時間を経過時間で割った値が約1なので、同じ時点で使っていたコアは1つだけです。一方、zlib の圧縮は経過時間が半分以下になり、CPU÷経過が 2.19 でした。同じ時点で2つ以上のコアが圧縮を進めていたことになります。zlib の C 拡張は、圧縮の処理を <code>rb_nogvl</code> で GVL を手放して実行しています（ext/zlib/zlib.c の 1057〜1059 行目）。<Ref n={11} /> <code>sleep</code> は CPU を使わずに待つだけなので、4本が同時に待って0.3秒で終わりました。</p>
       <p>このマシンでは別の作業も動いていたので、経過時間は実行のたびに数十%変わりました。同じ傾向を、負荷に左右されにくい方法でも確かめます。</p>
       <h3>2本のスレッドが交代する時刻</h3>
-      <p>2本のスレッドに Ruby の計算を続けさせ、それぞれが時刻を読み続けます。時刻が1ms 以上飛んだら、その間は止められていたとみなして区間を記録します。</p>
+      <p>2本のスレッドに Ruby の計算を続けさせ、それぞれが時刻を読み続けます。GVL を持って実行している間は、1ms より短い間隔で時刻を読み続けられます。そのため、読んだ時刻が前回から1ms 以上飛んでいたら、その間は GVL を持てずに止められていたとみなし、それまでの区間を記録します。</p>
       <Code lang="ruby" title="timeline.rb" code={`def record(seconds)
   t0 = Process.clock_gettime(Process::CLOCK_MONOTONIC, :millisecond)
   segments = []
@@ -501,9 +543,9 @@ A と B が同時に進んでいた時間の合計: 0ms`} />
       <Figure n={figureNumber(98, 4)} title="Ruby の計算を続ける2本のスレッドが交代する時刻" caption="timeline.rb の出力を描いた図です。2本が同時に進んでいた時間は、どちらの設定でも 0ms でした。">
         <TimesliceFigure />
       </Figure>
-      <p>A と B は約100ms ごとに交代し、同時に進んでいた時間は 0ms でした。この100ms は thread.c の <code>thread_default_quantum_ms</code>（118 行目、値は 100）で、環境変数 <code>RUBY_THREAD_TIMESLICE</code> で変えられます（同じファイルの 5792 行目）。20 にすると約20ms ごとに交代しました。間隔を短くすると1件ごとの待ち時間は均等になりますが、交代の回数が増えます。</p>
+      <p>A と B は約100ms ごとに交代し、同時に進んでいた時間は 0ms でした。この100ms は thread.c の <code>thread_default_quantum_ms</code>（118 行目、値は 100）で、環境変数 <code>RUBY_THREAD_TIMESLICE</code> で変えられます（同じファイルの 5792 行目）。20 にすると約20ms ごとに交代しました。間隔を短くすると、GVL を待つスレッドが次に実行できるまでの時間は短くなります（上の結果では、1回の待ちが約100ms から約20ms になりました）。その代わり交代の回数が増え、そのたびに GVL を受け渡す処理が入ります。</p>
       <h3>C の処理が GVL を手放すかどうか</h3>
-      <p>次に、スレッド A に1秒間 Ruby の計算をさせ、その間にスレッド B に別の処理を繰り返させました。A が止められずに進めた時間の合計を比べます。A の側は timeline.rb と同じ <code>record</code> で区間を記録し、B の処理だけを4通りに替えます。</p>
+      <p>次に、スレッド A に1秒間 Ruby の計算をさせ、その間にスレッド B に別の処理を繰り返させて、A が止められずに進めた時間の合計を比べます。B の処理が GVL を手放すなら、A はほぼ1秒間進めるはずです。A の側は timeline.rb と同じ <code>record</code> で区間を記録し、B の処理だけを4通りに替えます。</p>
       <Code lang="ruby" title="timeline2.rb（record は timeline.rb と同じなので省略）" code={`require "digest"
 require "zlib"
 
@@ -531,11 +573,12 @@ B は圧縮（zlib）          A が進めた時間  995ms / 1000ms（止めら�
       <Figure n={figureNumber(98, 5)} title="B が実行する処理と、A が進めた時間" caption="もう1回の実行では、上から 493、996、286、934ms でした。">
         <NogvlFigure />
       </Figure>
-      <p>B が Ruby の計算なら、A は半分の時間しか進めません。B が <code>sleep</code> や zlib の圧縮なら、A はほぼ1秒間進めました。B が SHA256 を計算する場合は、A は半分よりさらに少なくなりました。digest の拡張ライブラリは計算の間も GVL を持ったままで、C の関数の途中では交代の要求を調べないので、1回の SHA256 が終わるまで A は待たされます。重いネイティブ処理を含む gem を Web の要求の中で使うときは、その gem が GVL を手放すかを、ソースか同じような実測で確かめます。</p>
-      <p>Puma のスレッドで DB の待ちと Ruby の計算を比べた実測は <ChapterLink n={23} section="gvl" />にあります。この節の後の操作できる図では2本のスレッドの順序を段階ごとに確かめられます。</p>
+      <p>B が Ruby の計算なら、A は半分の時間しか進めません。B が <code>sleep</code> や zlib の圧縮なら、A はほぼ1秒間進めました。B が SHA256 を計算する場合は、A は半分よりさらに少なくなりました。digest の C 拡張は計算の間も GVL を持ったままで、C の関数の途中では交代の要求を調べないので、1回の SHA256 が終わるまで A は待たされます。重いネイティブ処理を含む gem を Web の要求の中で使うときは、その gem が GVL を手放すかを、ソースか同じような実測で確かめます。</p>
+      <p>Puma のスレッドで DB の待ちと Ruby の計算を比べる実測は、後の<ChapterLink n={23} section="gvl" />で行います。この節の後の操作できる図では、2本のスレッドが GVL を受け渡す順序を段階ごとに確かめられます。</p>
     </> },
     { id: 'fiber', title: 'Fiber が中断した場所から再開する', body: <>
-      <p>次のコードは同じスレッドで実行します。1回目の <code>resume</code> は Fiber を開始し、<code>Fiber.yield</code> まで進めます。<code>yield</code> の引数が呼び出し元に返ります。2回目の <code>resume</code> は中断した場所から処理を続けます。このとき <code>resume</code> へ渡した値が、Fiber 内にある <code>Fiber.yield</code> の戻り値になります。<Ref n={2} /></p>
+      <p>普通のメソッドは一度呼ぶと最後まで実行してから戻りますが、Fiber を使うと1つの処理を途中で止めて、何回かに分けて進められます。この性質は、次の節の Enumerator と、その次の節の Fiber スケジューラーで使われています。</p>
+      <p>次のコードは同じスレッドで実行します。1回目の <code>fiber.resume</code> は Fiber を開始し、<code>Fiber.yield(id)</code> まで進めます。このとき <code>Fiber.yield</code> に渡した 42 が、1回目の <code>resume</code> の戻り値として呼び出し元に返ります。2回目の <code>resume("Ruby")</code> は中断した場所から処理を続け、渡した <code>"Ruby"</code> が <code>Fiber.yield</code> の戻り値になって <code>title</code> に入ります。<Ref n={2} /></p>
       <Code lang="ruby" code={`fiber = Fiber.new do
   id = 42
   title = Fiber.yield(id)
@@ -546,7 +589,7 @@ p fiber.resume            # => 42
 p fiber.resume("Ruby")    # => {id: 42, title: "Ruby"}
 p fiber.alive?            # => false`} />
       <p>Fiber のローカル変数 <code>id</code> が2回の呼び出しをまたいで使われています。Fiber は自分の VM スタックを持ち、中断した時点のフレームとローカル変数をそこに残しておくからです。終了した Fiber の <code>resume</code> は例外（FiberError）になります。</p>
-      <p>スレッドと違い、Fiber は時間で交代しません。長い計算が <code>Fiber.yield</code> や待ちを経ずに続く間、同じスレッドの別の Fiber はその計算に割り込めません。交代する位置がプログラムに書いてあるので、値を読んでから書くまでの間に同じスレッドの別の Fiber が割り込むことはありません（別のスレッドは割り込めます）。その一方、1つの Fiber が CPU を使い続けると同じスレッドの Fiber 全体が止まります。また、Fiber は作ったスレッドの中でだけ再開でき、別のスレッドから <code>resume</code> すると FiberError になります。</p>
+      <p>スレッドと違い、Fiber は一定時間がたっても交代しません。交代する位置がプログラムに書いてあるので、値を読んでから書くまでの間に同じスレッドの別の Fiber が割り込むことはありません（別のスレッドは割り込めます）。その一方、1つの Fiber が <code>Fiber.yield</code> を呼ばずに計算を続けると、その間は同じスレッドのほかの Fiber がすべて止まります。また、Fiber は作ったスレッドの中でだけ再開でき、別のスレッドから <code>resume</code> すると FiberError になります。</p>
       <p>Fiber はスレッドより軽く作れます。1万個の Fiber と1万本の Thread を作り、全部を動かして途中で止めるまでの時間と、RSS の増え方を比べました。</p>
       <Code lang="ruby" title="cost.rb" code={`def rss_mb = File.read("/proc/self/status")[/VmRSS:\\s+(\\d+)/, 1].to_i / 1024
 def wall = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -574,7 +617,8 @@ Thread 1万本: 作成と開始 6.398 秒 / RSS +252 MB / OS のスレッド数 
       <p>Fiber は1万個を約0.15秒で作って動かしました。Thread は OS のスレッドを1万本作るので6秒以上かかり、RSS の増え方も Fiber の2倍でした（別の実行では Fiber 0.080 秒、Thread 5.2 秒）。Fiber の VM スタックの既定は 128KiB で、スレッドの 1MiB より小さく、深い再帰には向きません（<ChapterLink n={97} section="memory" />で実測しました）。</p>
     </> },
     { id: 'enumerator', title: 'Enumerator の外部イテレーターと Fiber', body: <>
-      <p><code>each</code> にブロックを渡すと、配列の側が要素を1つずつブロックに渡します。これを内部イテレーターと呼びます。反対に、呼び出し元が「次の要素をください」と1つずつ取り出す書き方を外部イテレーターと呼び、Ruby では <code>Enumerator#next</code> で使えます。ブロックを付けずに <code>each</code> を呼ぶと Enumerator が返ります。<Ref n={12} /></p>
+      <p><code>each</code> にブロックを渡すと、配列の側が要素を1つずつブロックに渡します。この書き方を<Term en="internal iterator">内部イテレーター</Term>と呼びます。反対に、呼び出し元が「次の要素をください」と1つずつ取り出す書き方を<Term en="external iterator">外部イテレーター</Term>と呼び、Ruby では <code>Enumerator#next</code> で使えます。外部イテレーターは、2つの列を同時に1要素ずつ進める場合や、終わりのない列から必要な分だけ取り出す場合に向いています。ブロックを付けずに <code>each</code> を呼ぶと Enumerator が返ります。<Ref n={12} /></p>
+      <p>次のコードでは、<code>next</code> と <code>peek</code> で要素を取り出しながら、TracePoint（<ChapterLink n={1} section="trace" />）の <code>:fiber_switch</code> イベントで Fiber が切り替わった回数を数えます。</p>
       <Code lang="ruby" title="enum.rb（前半）" code={`switches = 0
 trace = TracePoint.new(:fiber_switch) { switches += 1 }
 
@@ -613,11 +657,14 @@ p ids.next, ids.next, ids.take(3)`} />
       <p>TracePoint の <code>:fiber_switch</code> で数えた切り替えは8回でした。<code>next</code> 1回につき、Enumerator の Fiber に入るときと戻るときで2回です。<code>peek</code> で取り出した値は覚えておくので、その直後の <code>next</code> では切り替わりません。each が終わると <code>StopIteration</code> が起き、<code>result</code> で each の戻り値を読めます。<code>loop</code> は StopIteration を受け取るとループを終えるので、<code>loop {'{'} v = e.next {'}'}</code> と書けます。</p>
       <p>Fiber の切り替えには費用がかかります。100万要素の配列の合計を、<code>each</code> と <code>loop {'{'} sum += e.next {'}'}</code> で比べました。</p>
       <Code lang="text" title="enum.rb（後半）の実行結果" code={`100万要素：each 0.089 秒 / next 0.550 秒（6 倍）`} />
-      <p>外部イテレーターは2つの列を同時に1要素ずつ進める場合や、終わりのない列から必要な分だけ取り出す場合に向いています。配列の全要素を順に処理するだけなら、<code>each</code> や <ChapterLink n={96} section="each">Enumerable のメソッド</ChapterLink>を使います。</p>
+      <p>配列の全要素を順に処理するだけなら、<code>next</code> より速い <code>each</code> や <ChapterLink n={96} section="each">Enumerable のメソッド</ChapterLink>を使います。</p>
     </> },
     { id: 'scheduler', title: 'Fiber スケジューラーが I/O を待つ', body: <>
-      <p>Fiber は自分で <code>resume</code> と <code>Fiber.yield</code> を書かないと交代しません。Fiber スケジューラーはこの交代を I/O の待ちに合わせて自動で行う仕組みです。<code>Fiber.set_scheduler</code> でスレッドにスケジューラーを設定すると、そのスレッドでブロックしない（<code>Fiber.new(blocking: false)</code> の）Fiber が <code>IO#read</code> や <code>sleep</code> で待つときに、CRuby がスケジューラーの <code>io_wait</code> や <code>kernel_sleep</code> などのフックを呼びます。スケジューラーは待っている Fiber を止めておき、読み込める状態になった Fiber から再開します。<Ref n={3} /></p>
-      <p>Ruby にはスケジューラーのインターフェースだけがあり、実装は gem が提供します。ここでは async gem（2.46.0）を使いました。3つのパイプからの <code>read</code> と1つの <code>sleep</code> を、1本のスレッドの中の4つのタスク（Fiber）で待ちます。io_wait フックが呼ばれた回数も数えます。<Ref n={16} /></p>
+      <p>Fiber はスレッドの中で処理を途中で止め、後で同じ位置から再開できる単位です（<ChapterLink n={98} section="fiber">Fiber の節</ChapterLink>）。Fiber はスレッドより軽く作れるので、外部 API の応答を待つ処理を Fiber で多数並べられれば、スレッドを増やさずに済みます。しかし Fiber は <code>resume</code> と <code>Fiber.yield</code> を書いた位置でしか交代しません。応答を待つたびに別の Fiber へ切り替えるコードを自分で書くのは現実的ではありません。</p>
+      <p>Fiber スケジューラーは、Fiber が I/O や <code>sleep</code> で待ち始めたときに、別の Fiber へ自動で切り替えるオブジェクトです。<code>Fiber.set_scheduler</code> でスレッドにスケジューラーを設定すると、そのスレッドの Fiber が <code>IO#read</code> や <code>sleep</code> で待つとき、CRuby はスレッドを止める代わりに、スケジューラーの <code>io_wait</code> や <code>kernel_sleep</code> などのメソッドを呼びます。このように決まった場面で自動で呼ばれるメソッドをフックと呼びます。スケジューラーは待ち始めた Fiber を止めておき、データが届くなどして再開できる状態になった Fiber から再開します。<Ref n={3} /></p>
+      <p>対象はブロックしない Fiber（<code>Fiber.new(blocking: false)</code> の Fiber）です。この「ブロックする」は待つ間スレッド全体を止めることを指し、Ruby のブロック（<code>do</code> 〜 <code>end</code>）とは別の意味です。</p>
+      <p>Ruby が決めているのは、スケジューラーが備えるメソッドの名前と引数（インターフェース）だけで、実装は gem が提供します。ここでは async gem（2.46.0）を使いました。async では1つの Fiber で実行する処理をタスクと呼びます。<Ref n={16} /></p>
+      <p>次のコードは、まずスケジューラーなしで <code>sleep 0.3</code> を3回実行します。続いて、3つのパイプからの <code>read</code> と1つの <code>sleep</code> を、1本のスレッドの中の4つのタスクで待ちます。パイプは片方の端に書いたデータをもう片方の端から読める OS の仕組みで、ここでは外部サービスの応答の代わりに使います。<code>io_wait</code> フックが呼ばれた回数も数えます。最後に、一方のタスクが Ruby の計算を続ける場合を試します。</p>
       <Code lang="ruby" title="sched.rb" code={`require "async"
 
 LOG = []
@@ -670,10 +717,10 @@ B: 計算を終了
         <SchedulerFigure />
       </Figure>
       <p>スケジューラーがなければ <code>sleep 0.3</code> を3回で0.9秒かかります。async の中では、4つの待ちが1本のスレッドで同時に進み、0.3秒で終わりました。3つの <code>read</code> は、データが届いていなかったので <code>io_wait</code> フックを1回ずつ呼びました。一方、最後の例では、タスク B が Ruby の計算を続けている間、0.1秒の sleep を終えたタスク A も再開できず、B が終わる0.88秒まで待たされました。スケジューラーは I/O の待ちを重ねられますが、CPU を使う処理の間に別の Fiber へ交代させることはできません。</p>
-      <p>同時に始められる処理の数が増えても、外部サービスの同時要求数、データベースの接続数、プロセスのメモリーには上限があります。また、スケジューラーに対応しない C 拡張の中で待つと、その Fiber だけでなくスレッド全体が止まります。Rails の標準の構成（Puma）はスレッドで要求を処理するので、この仕組みを使うのは Falcon のような Fiber で要求を処理するサーバーや、async を使うライブラリを選ぶ場合です。</p>
+      <p>スケジューラーで同時に待てる処理の数が増えても、外部サービスの同時要求数、データベースの接続数、プロセスのメモリーには上限があります。また、スケジューラーに対応しない C 拡張の中で待つと、その Fiber だけでなくスレッド全体が止まります。Rails の標準の構成（Puma）はスレッドで要求を処理するので、この仕組みを使うのは、Falcon（async の上で動き、要求を Fiber で処理する Web サーバー）を使う場合や、async を使うライブラリを選ぶ場合です。</p>
       <h3>Fiber ごとの値とスレッドごとの値</h3>
-      <p><code>Thread.current[:request_id]</code> のような添字の API は、名前に反して Fiber ごとに値を持ちます。スレッド全体で値を保持するのは <code>thread_variable_get</code> と <code>thread_variable_set</code> です。取り違えると、同じスレッドの別の Fiber で値が見えなかったり、逆に別の処理から読めてしまったりします。<Ref n={1} /></p>
-      <p>メインの Fiber に要求 ID を置いて子の Fiber を作り、スレッドに置いた <code>:worker</code> と Fiber ごとに保持する <code>:request_id</code> を読みます。<code>TracePoint</code> で <code>:fiber_switch</code> を受け取るたびに <code>Fiber.current</code> から切り替え先を記録します。<Ref n={4} /></p>
+      <p>要求 ID のように1件の要求を処理する間だけ使う値を、引数で渡さずにどこからでも読めるように、実行中のスレッドに結び付けて置くことがあります。その置き場所は2種類あります。<code>Thread.current[:request_id]</code> のように <code>[]</code> で読み書きする方法は、名前に反して Fiber ごとに値を持ちます。スレッド全体で1つの値を持つのは <code>thread_variable_get</code> と <code>thread_variable_set</code> です。取り違えると、同じスレッドの別の Fiber で値が見えなかったり、逆に別の処理から読めてしまったりします。<Ref n={1} /></p>
+      <p>次のコードで、2種類の置き場所の値が子の Fiber からどう見えるかを確かめます。メインの Fiber で、<code>[]</code> に <code>:request_id</code> を、<code>thread_variable_set</code> に <code>:worker</code> を置いてから子の Fiber を作ります。<code>TracePoint</code> で <code>:fiber_switch</code> を受け取るたびに、<code>Fiber.current</code> から切り替え先を記録します。<Ref n={4} /></p>
       <Code lang="ruby" title="スケジューラーを使わずに Fiber の切り替えを観察する" code={`thread = Thread.current
 thread[:request_id] = :main
 thread.thread_variable_set(:worker, :shared)
@@ -699,10 +746,11 @@ p switches`} />
 [:main, :shared]
 [:child, :shared]
 [:child, :main, :child, :main]`} />
-      <p>1行目の <code>true</code> は同じスレッドで実行していることを示し、<code>nil</code> は子に要求 ID が引き継がれていないことを表します。子が値を書いて中断してもメインの要求 ID は <code>:main</code> のままで、子を再開すると <code>:child</code> を読めます。<code>:worker</code> はどちらから読んでも <code>:shared</code> です。最後の行には再開・中断・再開・終了の順に切り替わった先が並びます。Rails で要求ごとの値を持つ CurrentAttributes がどちらの単位を使うかは、後の節で確かめます。</p>
+      <p>1行目の <code>true</code> は同じスレッドで実行していることを示し、<code>nil</code> は子に要求 ID が引き継がれていないことを表します。子が値を書いて中断してもメインの要求 ID は <code>:main</code> のままで、子を再開すると <code>:child</code> を読めます。<code>:worker</code> はどちらから読んでも <code>:shared</code> です。最後の行には再開・中断・再開・終了の順に切り替わった先が並びます。Rails で要求ごとの値を持つ CurrentAttributes がどちらの単位を使うかは、<ChapterLink n={98} section="thread-safety">スレッド安全性の節</ChapterLink>で確かめます。</p>
     </> },
     { id: 'ractor', title: 'Ractor：GVL を分けて並列に計算する', body: <>
-      <p><Term>Ractor</Term> は1つのプロセスの中で Ruby の計算を並列に実行するための単位です。GVL は Ractor ごとにあるので、別々の Ractor のスレッドは同時に Ruby のコードを実行できます。その代わり、Ractor の間では原則としてオブジェクトを共有できません。値は引数やメッセージとしてコピーして渡し、共有するなら freeze した値（<code>Ractor.make_shareable</code>）にします。<Ref n={13} /></p>
+      <p>ここまでで見たように、同じプロセスのスレッドは GVL のために Ruby の計算を並列に進められません。プロセスを増やせば並列に計算できますが、プロセスごとにメモリーを使います。<Term>Ractor</Term> は1つのプロセスの中で Ruby の計算を並列に実行するための単位です。GVL は Ractor ごとにあるので、別々の Ractor のスレッドは同時に Ruby のコードを実行できます。</p>
+      <p>その代わり、Ractor の間では原則としてオブジェクトを共有できません。同時に動く Ractor が同じオブジェクトを書き換えられると、競合状態の節で見た更新の消失が起きるからです。値は引数やメッセージとしてコピーして渡します。共有するなら、freeze して変更できなくした値にします。中のオブジェクトまで含めて freeze し、共有できる値にするのが <code>Ractor.make_shareable</code> です。<Ref n={13} /></p>
       <p>Ruby 4.0.0 の NEWS によると、4.0 では Ractor の間で値をやり取りする <code>Ractor::Port</code> が入り、<code>Ractor.yield</code> と <code>Ractor#take</code> は削除されました。終了を待つ <code>Ractor#join</code> と <code>Ractor#value</code> も加わっています。NEWS は安定性と性能の改善によって実験的な扱いから外れる段階に近づいたとしていますが、4.0.9 でも <code>Ractor.new</code> を呼ぶと「Ractor API は実験的」という警告が出ます。<Ref n={6} /></p>
       <Code lang="ruby" title="ractor.rb" code={`def work(n) = (x = 0; i = 0; while i < n; x += i; i += 1; end; x)
 def measure
@@ -723,7 +771,7 @@ puts "4 Ractor:  " + measure { 4.times.map { Ractor.new(N) { |n| work(n) } }.eac
 4スレッド: 経過 3.66 秒 CPU 3.37 秒
 4 Ractor:  経過 2.29 秒 CPU 3.33 秒`} />
       <p>4本のスレッドでは順番に実行した場合と同じ時間がかかりましたが、4つの Ractor では経過時間が約6割になりました。CPU 時間は同じ約3.3秒なので、同じ計算を複数のコアで同時に進めたことになります。マシンでは別の作業も動いていたため、4倍にはなっていません（もう1回の実行でも 2.26 秒）。</p>
-      <p>共有できない値に触ると、Ractor を作る時点か実行中にエラーになります。</p>
+      <p>共有できない値に触ると、Ractor を作る時点か実行中にエラーになります。次のコードでは、外側のローカル変数、引数、2種類の定数、Port の5通りで Ractor に値を渡します。</p>
       <Code lang="ruby" title="ractor2.rb" code={`config = { endpoint: "https://api.example.test" }
 begin
   Ractor.new { config[:endpoint] }.value     # 外側のローカル変数は参照できない
@@ -757,10 +805,11 @@ false
 ractor2.rb:18:in 'block in <main>': can not access non-shareable objects in constant Object::COUNTS by non-main Ractor. (Ractor::IsolationError)
 Ractor::IsolationError: can not access non-shareable objects in constant Object::COUNTS by non
 [0, 10, 20]`} />
-      <p>外側のローカル変数を使うブロックは Ractor にできず、freeze していないハッシュを入れた定数はメイン以外の Ractor から読めません。Rails のアプリケーションはクラスや定数に freeze していない設定やキャッシュを多く持ち、gem の多くもメインの Ractor から使う前提で書かれています。そのため、Rails の要求の処理を Ractor で並列にすることは、Ruby 4.0 の時点では現実的ではありません。Ractor を使うなら、入力と出力を値で受け渡せる計算（画像の解析、集計など）を切り出す場合に限られます。これは筆者の判断で、Rails の公式な指針ではありません。Web の要求を並列に処理するには、これまでどおり Puma のワーカー（プロセス）を増やします。</p>
+      <p>外側のローカル変数を使うブロックは Ractor にできず、freeze していないハッシュを入れた定数はメイン以外の Ractor から読めません。引数で渡した <code>config</code> は Ractor の中へコピーされるので、元の <code>config</code> は freeze されず、共有できる値にもなっていません（出力の2つの false）。</p>
+      <p>Rails のアプリケーションはクラスや定数に freeze していない設定やキャッシュを多く持ち、gem の多くもメインの Ractor から使う前提で書かれています。そのため、Rails の要求の処理を Ractor で並列にすることは、Ruby 4.0 の時点では現実的ではありません。Ractor を使うなら、入力と出力を値で受け渡せる計算（画像の解析、集計など）を切り出す場合に限られます。これは筆者の判断で、Rails の公式な指針ではありません。Web の要求を並列に処理するには、これまでどおり Puma のワーカー（プロセス）を増やします。</p>
     </> },
     { id: 'thread-safety', title: 'Rails のスレッド安全性：クラス変数・クラスの属性・CurrentAttributes', body: <>
-      <p>Puma の1つのワーカーでは、複数のスレッドが同じクラスと定数を使って要求を処理します。そのため、クラスに置いた値はすべての要求から見えます。クラス変数と <code>class_attribute</code> の値がどの範囲で共有されるかを確かめました。</p>
+      <p>Puma は1つのプロセス（ワーカー）の中で複数のスレッドを動かし、1本のスレッドで1件の要求を処理します。これらのスレッドは同じクラスと定数を使うので、クラスに置いた値はすべての要求から見えます。次のコードで、クラス変数と <code>class_attribute</code> の値がどの範囲で共有されるかを確かめます。</p>
       <Code lang="ruby" title="classvar.rb" code={`require "active_support"
 require "active_support/core_ext/class/attribute"
 
@@ -786,9 +835,10 @@ p ApplicationService.locale           # => "fr"（すべてのスレッドで共
       <Code lang="text" title="実行結果（CRuby 4.0.9、activesupport 8.1.4.1）" code={`"alice"
 ["ja", "en"]
 "fr"`} />
-      <p>クラス変数 <code>@@last_user</code> は、親クラスとすべてのサブクラスで1つの値を共有します。<code>class_attribute</code> はサブクラスごとに別の値を持てますが（仕組みは <ChapterLink n={5} />）、スレッドごとには分かれません。どちらも、起動時に一度だけ決める設定には使えますが、ログイン中の利用者のような要求ごとの値を入れると、別の要求の処理に混ざります。Puma に同時に要求を送って実際に混ざる様子は <ChapterLink n={23} section="thread-safety" />で再現しました。</p>
+      <p>クラス変数 <code>@@last_user</code> は、親クラスとすべてのサブクラスで1つの値を共有します。<code>class_attribute</code> はサブクラスごとに別の値を持てますが（仕組みは <ChapterLink n={5} />）、スレッドごとには分かれません。どちらも、起動時に一度だけ決める設定には使えますが、ログイン中の利用者のような要求ごとの値を入れると、別の要求の処理に混ざります。Puma に同時に要求を送って実際に混ざる様子は、後の<ChapterLink n={23} section="thread-safety" />で再現します。</p>
       <h3>CurrentAttributes の値はどこに置かれるか</h3>
-      <p>要求ごとの値は <code>ActiveSupport::CurrentAttributes</code> を継承したクラス（慣習で <code>Current</code>）に置きます。<code>Current.user</code> はクラスごとに1つのインスタンスを返す <code>Current.instance</code> に委ねられ、そのインスタンスは <code>ExecutionContext.current_attributes_instances</code> というハッシュに入っています。このハッシュの置き場所を決めるのが <code>IsolatedExecutionState</code> です。<Ref n={15} /></p>
+      <p>要求ごとの値は <code>ActiveSupport::CurrentAttributes</code> を継承したクラス（慣習で <code>Current</code>）に置きます。たとえばコントローラーで <code>Current.user</code> にログイン中の利用者を代入しておくと、同じ要求を処理するモデルやビューから、引数で渡さずに <code>Current.user</code> で読めます。<code>Current.user</code> は同時に処理している要求ごとに別の値を返します。</p>
+      <p>要求ごとに別の値を返せるのは、値をスレッドごと（設定によっては Fiber ごと）の置き場所に入れているからです。<code>Current.user</code> は <code>Current.instance</code> に処理を委ねます。<code>Current.instance</code> は、<code>ExecutionContext.current_attributes_instances</code> というハッシュから Current のインスタンスを探し、なければ作って入れます。このハッシュをどこに置くかを決めるのが <code>IsolatedExecutionState</code> です（図 {figureNumber(98, 8)}）。次の抜粋では、<code>@scope</code> に入れた Thread か Fiber の <code>current</code>（実行中のスレッドか Fiber）に、値を入れるハッシュを付けています。<Ref n={15} /></p>
       <Code lang="ruby" title="activesupport/lib/active_support/isolated_execution_state.rb（13〜40行目と74行目から抜粋）" href={`${GH}/activesupport/lib/active_support/isolated_execution_state.rb#L13-L40`} code={`      def isolation_level=(level)
         ...
         @scope =
@@ -840,14 +890,14 @@ end`} />
       <Code lang="text" title="実行結果（CRuby 4.0.9、activesupport 8.1.4.1）" code={`{thread: {threads: ["user0", "user1"], fibers: ["user1", "user1"]}}
 {fiber: {threads: ["user0", "user1"], fibers: ["user0", "user1"]}}`} />
       <p><code>:thread</code> では、スレッドごとの値は分かれましたが、同じスレッドの2つの Fiber は1つの値を共有し、先に代入した user0 が user1 で上書きされました。<code>:fiber</code> にすると、Fiber ごとに分かれました。Puma のように1本のスレッドが1件の要求を最後まで処理するサーバーでは既定の <code>:thread</code> で足ります。Falcon のように1本のスレッドの中で複数の要求を Fiber で処理するサーバーを使う場合は、<code>:fiber</code> に変えなければ要求の値が混ざります。Rails の設定のガイドも、Falcon のような Fiber で動くサーバーやジョブの処理系では <code>:fiber</code> にし、それ以外では <code>:thread</code> を使うよう書いています。<Ref n={18} /></p>
-      <p>CurrentAttributes の値は Rails の Executor が要求の終わりに <code>clear_all</code> で消します（Executor の仕組みは <ChapterLink n={8} section="executor" />）。自分で作ったスレッドの中で Current を使う場合は、そのスレッドの処理を <code>Rails.application.executor.wrap</code> で囲むと、同じように始まりと終わりの処理が行われます。<Ref n={17} /></p>
+      <p>CurrentAttributes の値は Rails の Executor が要求の終わりに <code>clear_all</code> で消します。Executor は、Rails が要求の処理などでアプリケーションのコードを呼ぶ前と後に、決まった処理を実行する仕組みです（詳しくは後の<ChapterLink n={8} section="executor" />）。自分で作ったスレッドの中で Current を使う場合は、そのスレッドの処理を <code>Rails.application.executor.wrap</code> で囲むと、同じように始まりと終わりの処理が行われます。<Ref n={17} /></p>
       <p>クラスのレベルで <code>@cache ||= 計算</code> とメモ化する書き方も、最初の数回は複数のスレッドが同時に計算する可能性があります。結果が同じ値なら害はありませんが、ハッシュに少しずつ追加する場合は Mutex で囲むか、起動時に作り終えて freeze します。</p>
     </> },
     { id: 'rails', title: 'Puma の同時実行を負荷に合わせる', body: <>
-      <p>Rails アプリケーションで時間の大半を DB や外部 API の応答待ちに使う場合、1本のスレッドが待つ間に別のスレッドが進めます。スレッド数を増やすと、同じプロセスで待機中の要求を多く抱えられます。各要求がデータベースへの接続を使うなら、プールが小さい場合には接続を待つ要求も増えます。<ChapterLink n={15} section="pool">コネクションプール</ChapterLink>の値を確認してからスレッド数を変えます。</p>
-      <p>応答の生成で Ruby の計算を多く実行するなら、同じプロセスのスレッドだけを増やすより、ワーカーを複数にして別のコアで実行できる構成が候補です。gvl.rb の Ruby のループのように、スレッドを増やしても計算は速くならず、1件ごとの応答が遅くなるだけだからです。ただしプロセスごとに VM があり、接続プールやメモリーも必要です。CPU の上限に達していれば、プロセスを追加しても計算は速くならず、交代の費用も加わります。</p>
-      <p>負荷を測るときは、同じ要求を送ってスレッド数とワーカー数を1つずつ変え、処理件数と待ち時間、CPU 使用率、DB の接続待ちを比較します。待ち時間が伸びた場合は、サーバーでスレッドが空くまでの時間と、Ruby を実行し始めた後の内訳を切り分けます。プロセスとスレッドを Puma がどう組み合わせるかは <ChapterLink n={23} section="cluster">ワーカー構成</ChapterLink>、ワーカー数と接続数の見積もりは <ChapterLink n={113} /> で扱います。</p>
-      <p>画像の変換を受け付ける画面を考えます。受付の要求では仕事を登録して応答を返し、別プロセスのジョブとして変換を行うと、変換の時間が Web のスレッドを占有しなくなります。変換自体の CPU 時間はかかり続けます。ワーカーの上限や、Web とジョブが CPU を共有するかを設計してから変更します。</p>
+      <p>Rails アプリケーションが時間の大半を DB や外部 API の応答待ちに使う場合、1本のスレッドが待つ間は GVL が手放されるので（<ChapterLink n={98} section="gvl">GVL の節</ChapterLink>）、別のスレッドが別の要求を進めます。この場合はスレッド数を増やすと、1つのプロセスで同時に処理できる要求が増えます。ただし、各要求はデータベースへの接続を接続プールから借ります。スレッド数がプールの接続数より多いと、接続が空くのを待つスレッドが出ます。<ChapterLink n={15} section="pool">接続プール</ChapterLink>の上限を確認してからスレッド数を変えます。</p>
+      <p>応答を作る処理で Ruby の計算が多いなら、同じプロセスのスレッドだけを増やすより、Puma のワーカー（プロセス）を複数にして、別のコアで計算できるようにする構成が候補です。gvl.rb の Ruby のループで見たように、同じプロセスのスレッドは GVL を交代で使うので、スレッドを増やしても計算は速くならず、1件ごとの応答が遅くなるだけだからです。ただしプロセスごとに VM と接続プールがあり、その分のメモリーも必要です。また、すべてのコアがすでに計算で埋まっていれば、プロセスを追加しても計算は速くならず、OS がプロセスを交代させる手間が加わります。</p>
+      <p>負荷を測るときは、同じ要求を送ってスレッド数とワーカー数を1つずつ変え、処理件数と待ち時間、CPU 使用率、DB の接続待ちを比較します。待ち時間が伸びた場合は、要求が Puma の中でスレッドの空きを待った時間と、スレッドが処理を始めてからの時間を分けて調べます。プロセスとスレッドを Puma がどう組み合わせるかは <ChapterLink n={23} section="cluster">ワーカー構成</ChapterLink>、ワーカー数と接続数の見積もりは <ChapterLink n={113} /> で扱います。</p>
+      <p>画像の変換を受け付ける画面を考えます。受付の要求では仕事を登録して応答を返し、別プロセスのジョブとして変換を行うと、変換の時間が Web のスレッドを占有しなくなります。変換自体の CPU 時間はかかり続けます。ジョブを処理するプロセスの数の上限や、Web とジョブが同じマシンの CPU を共有するかを決めてから変更します。</p>
       <p>複数の要求が同じ外部サービスを待つ場合、同時実行数を増やすと相手側の制限に達することがあります。エラー率や再試行数も待ち時間と合わせて観測し、アクセスを受け付ける数と外部へ送る数を必要に応じて別に制御します。</p>
     </> },
     { id: 'tradeoffs', title: '判断基準とトレードオフ', body: <>

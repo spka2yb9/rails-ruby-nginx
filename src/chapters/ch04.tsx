@@ -672,28 +672,9 @@ undefined local variable or method 'total' for main
       body: (
         <>
           <p>
-            ブロックはメソッド呼び出しに付けて渡すコードのまとまりです。<code>do ... end</code> または <code>{'{ ... }'}</code>{' '}
-            で書きます。メソッドの中では <code>yield</code> でブロックを実行でき、<code>yield</code> に渡した値がブロックの引数になり、ブロックの最後の式の値が <code>yield</code>{' '}
-            の戻り値になります
-            <Ref n={1} />。
-          </p>
-          <Code
-            lang="ruby"
-            code={`
-def with_timing
-  return "ブロックがありません" unless block_given?
-  result = yield 3        # ブロックを実行し、引数に 3 を渡す
-  "結果=#{result}"
-end
-
-with_timing { |n| n * 2 } # => "結果=6"
-with_timing               # => "ブロックがありません"
-`}
-          />
-          <p>
-            ブロックはメソッドの引数リストとは別枠で渡され、1回の呼び出しに1つだけ付けられます。<code>block_given?</code> でブロックが渡されたかどうかを調べられます。Rails のコードでは{' '}
-            <code>transaction do ... end</code>、<code>respond_to do |format| ... end</code>、<code>run_callbacks(:save) {'{ ... }'}</code>{' '}
-            （第8章で扱う、コールバックを実行するメソッド）など、「前後の処理はメソッドが行い、間の処理を呼び出し側が渡す」形でよく使われます。
+            ブロックを受け取るメソッドを書くと、前後に行う処理はメソッドの中に1回だけ書き、間に行う処理は呼び出す側がブロックで渡せます。Rails のコードでは{' '}
+            <code>transaction do ... end</code> や <code>run_callbacks(:save) {'{ ... }'}</code> がこの形です。run_callbacks
+            は、保存の前後などに実行するよう登録しておいた処理（コールバック）を、ブロックの前と後で実行するメソッドです（<ChapterLink n={5} section="callbacks" />）。
           </p>
           <p>
             この形を小さなメソッドで確かめます。次の <code>with_log</code> はブロックを実行する前と後にメッセージを表示します。
@@ -754,7 +735,28 @@ LocalJumpError: no block given (yield)
           </p>
           <p>
             最後の行の <code>LocalJumpError</code> は、ブロックを付けずに呼んだメソッドの中で yield を実行したときの例外です。<code>no block given (yield)</code>{' '}
-            というメッセージが出たら、呼び出し側でブロックを付け忘れていないかを確かめます。ブロックが無くても動くメソッドにするときは、最初の例のように <code>block_given?</code> で処理を分けます。
+            というメッセージが出たら、呼び出し側でブロックを付け忘れていないかを確かめます。
+          </p>
+          <p>
+            ブロックが無くても動くメソッドにするときは、<code>block_given?</code> で処理を分けます。block_given? はブロックが渡されていれば true を、渡されていなければ false
+            を返します。次の with_timing は、ブロックが無ければ yield まで進まずに文字列を返します。また、<code>yield 3</code> のように yield に値を渡しています。
+          </p>
+          <Code
+            lang="ruby"
+            code={`
+def with_timing
+  return "ブロックがありません" unless block_given?
+  result = yield 3        # ブロックを実行し、引数に 3 を渡す
+  "結果=#{result}"
+end
+
+with_timing { |n| n * 2 } # => "結果=6"
+with_timing               # => "ブロックがありません"
+`}
+          />
+          <p>
+            yield に渡した 3 はブロックの引数 n に入ります。ブロックの最後の式 <code>n * 2</code> の値 6 が yield の戻り値になり、result に入ります
+            <Ref n={1} />。with_timing は引数を1つも定義していませんが、ブロックを付けて呼べます。ブロックはメソッドの引数とは別に渡されるからです。1回の呼び出しに付けられるブロックは1つだけです。
           </p>
         </>
       ),
@@ -765,8 +767,21 @@ LocalJumpError: no block given (yield)
       body: (
         <>
           <p>
-            ブロックそのものはオブジェクトではありません。メソッドの仮引数に <code>&block</code> を書くと、渡されたブロックが <code>Proc</code>{' '}
-            オブジェクトに変換されて変数に入ります。Proc にすると、変数に保存したり、ほかのメソッドに渡したり、後で何度でも呼び出したりできます
+            そこで、ブロックを <Term>Proc</Term> というクラスのオブジェクトに変えます。Proc のオブジェクトは処理を中に持っていて、数値や文字列と同じように変数に入れられます。中の処理は{' '}
+            <code>call</code> メソッドで実行します。<code>proc {'{ ... }'}</code> と書くと、ブロックから Proc のオブジェクトを作れます。
+          </p>
+          <Code lang="ruby" title="処理を作る時点と実行する時点" code={`double = proc { |number| number * 2 }
+# ここでは計算をまだ実行していない
+
+double.call(3) # => 6
+double.call(5) # => 10`} />
+          <p>
+            double には「受け取った数を2倍にする処理」が入っています。1行目を実行した時点では計算は行われず、<code>double.call(3)</code> を呼んだ時点で number に 3
+            が入って計算されます。同じ処理を、渡す値を変えて何度でも実行できます。
+          </p>
+          <p>
+            メソッドに渡されたブロックを Proc として受け取るには、仮引数（def の括弧の中に書く、引数を受け取る変数）に <code>&block</code>{' '}
+            と書きます。渡されたブロックが Proc オブジェクトに変換されて、変数 block に入ります。Proc にすると、変数に保存したり、ほかのメソッドに渡したり、後で何度でも呼び出したりできます
             <Ref n={2} />。
           </p>
           <Code
@@ -843,7 +858,8 @@ words.map(&:upcase)   # => ["A", "B"]
           </p>
           <h3>ブロックの引数名を省略する記法</h3>
           <p>
-            <code>_1</code> は番号指定パラメーター（Ruby 2.7 以降）、<code>it</code> は引数が1つのブロックで使える暗黙のパラメーター（Ruby 3.4 以降）で、どちらもブロックの第1引数を表します
+            ブロックの引数に <code>|n|</code> のような名前を付けず、決まった名前で参照する書き方もあります。<code>_1</code> は番号指定パラメーターと呼ばれ、Ruby 2.7 以降で使えます。<code>it</code>{' '}
+            は引数が1つのブロックで使える暗黙のパラメーターで、Ruby 3.4 以降で使えます。どちらもブロックの第1引数を表します
             <Ref n={2} />。
           </p>
           <Code
@@ -855,8 +871,8 @@ words.map(&:upcase)   # => ["A", "B"]
 `}
           />
           <p>
-            次節で説明する <code>-&gt; {'{ ... }'}</code> は lambda を作る記法です。Rails で <code>before_action -&gt; {'{ ... }'}</code> や <code>scope :published, -&gt; {'{ ... }'}</code>{' '}
-            のように Proc を渡すと、Rails はそれをオブジェクトとして保存しておき、リクエストのたびやスコープを呼ぶたびに実行します。保存できることが、ブロックを Proc にする目的です。
+            Rails のメソッドには、ブロックの代わりに Proc を引数として受け取るものもあります。<code>before_action -&gt; {'{ ... }'}</code> や <code>scope :published, -&gt; {'{ ... }'}</code>{' '}
+            がその例です。<code>-&gt; {'{ ... }'}</code> は次の節で説明する lambda を作る書き方で、lambda も Proc の一種です。Rails は受け取った Proc を保存しておき、要求を処理するたびや、スコープを呼ぶたびに実行します。
           </p>
         </>
       ),
@@ -867,8 +883,8 @@ words.map(&:upcase)   # => ["A", "B"]
       body: (
         <>
           <p>
-            前の節では、処理を Proc オブジェクトにして変数に保存し、<code>call</code> で実行しました。
-            <code>lambda</code>（ラムダ）も、同じように処理を保存して実行するためのものです。まず、数を2倍にする処理で比べます。
+            <ChapterLink n={4} section="block-to-proc">前の節</ChapterLink>では、ブロックに書いた処理を Proc オブジェクトにして変数に保存し、<code>call</code>{' '}
+            で実行しました。Proc を使うと、処理をすぐには実行せずに保存しておき、必要なときに実行できます。<Term>lambda</Term>（ラムダ）も、同じように処理を保存して実行するためのものです。まず、数を2倍にする処理で比べます。
           </p>
           <Code
             lang="ruby"
@@ -1008,7 +1024,8 @@ short_form.call(3) # => 6
           />
           <p>
             引数がなければ <code>-&gt; {'{ ... }'}</code> と書けます。
-            Rails の <code>scope :published, -&gt; {'{ where(published: true) }'}</code> にもこの記法が使われています。
+            Article モデルに書く <code>scope :published, -&gt; {'{ where(published: true) }'}</code> にもこの記法が使われています。この行は、公開済みの記事を探す条件に published
+            という名前を付けて、<code>Article.published</code> で呼べるようにする宣言です。
             Rails が保存した処理をいつ、どのオブジェクトに対して実行するかは、<ChapterLink n={4} section="dsl">後の Rails の DSL の節</ChapterLink>で説明します。
           </p>
           <p>
@@ -1016,7 +1033,7 @@ short_form.call(3) # => 6
             ライブラリや Rails に処理を渡すときは、その機能が求める引数と書き方に合わせます。
           </p>
 
-          <h3>補足：Proc を作ったメソッドの終了後に実行する場合</h3>
+          <h3>Proc を作ったメソッドが終わった後に実行する場合</h3>
           <p>
             通常の Proc の return が、作ったメソッドを終了することは説明しました。
             では、そのメソッドが終わった後に Proc を実行するとどうなるでしょうか。次の例では、Proc を作る時点と、実行する時点を分けています。
@@ -1056,7 +1073,7 @@ task.call # => "完了"
             明示的な return を使わず、最後の式の値を call の結果として返せます。
           </p>
 
-          <h3>補足：配列1つと引数2つの扱い</h3>
+          <h3>配列1つを渡したときの引数の扱い</h3>
           <p>
             <code>call(10, 20)</code> は値を2つ渡しています。一方、<code>call([10, 20])</code> は、2つの値が入った配列を1つ渡しています。
             引数を2つ受け取る次の通常の Proc では、配列の中身を分けて <code>left</code> と <code>right</code> に入れます。
@@ -1095,10 +1112,10 @@ pair.call([10, 20])
       body: (
         <>
           <p>
-            ブロック・Proc・lambda は作られた場所のローカル変数を参照できます。値をコピーするのではなく、変数そのものを参照します。このような性質を持つ関数（呼び出して実行できる処理のまとまり）を<Term en="closure">クロージャ</Term>
-            と呼びます
+            作られた場所のローカル変数を、値のコピーではなく変数そのものとして参照し続ける処理のまとまりを<Term en="closure">クロージャ</Term>と呼びます。Ruby のブロック・Proc・lambda
+            はどれもクロージャです
             <Ref n={2} />
-            <Ref n={4} />。
+            <Ref n={4} />。次のコードの前半では、変数を作ったメソッドが終わった後も lambda がその変数を使えることを確かめます。後半では、lambda が変数の今の値を使うことを確かめます。
           </p>
           <Code
             lang="ruby"
@@ -1131,17 +1148,16 @@ add.binding.local_variable_get(:x)  # => 20
             <ClosureFigure />
           </Figure>
           <p>
-            <code>counter</code> メソッドの実行が終わっても、2つの lambda が <code>count</code> を参照しているので、<code>count</code> は消えずに残ります。<code>binding</code>{' '}
-            は、クロージャが参照しているローカル変数の環境を表すオブジェクトです
-            <Ref n={3} />。
+            <code>counter</code> メソッドの実行が終わっても、<code>count</code> は消えずに残ります。2つの lambda が count を参照しているためです。
           </p>
           <p>
             コードの後半では、lambda を作った後で x を 20 に変えています。<code>add.call(1)</code> が 11 にならず 21 になるのは、lambda が作られた時点の値 10 を保存しておらず、変数 x
-            を参照しているからです。最後の行は add の binding から変数 x の今の値を取り出していて、20 が返ります。
+            を参照しているからです。最後の行の <code>binding</code> は、lambda を作った場所のローカル変数や self などをまとめて持つオブジェクトを返します
+            <Ref n={3} />。そこから <code>local_variable_get(:x)</code> で変数 x の今の値を取り出すと、20 が返ります。
           </p>
           <p>
-            この性質は、Rails の DSL（routes.rb の resources や、モデルの scope・has_many のように、宣言の形で書くメソッド呼び出し）に渡すブロックのように、後で実行されるブロックに関係します。ブロックの中から、ブロックを書いた場所のローカル変数を参照できます。ただし、変数そのものを参照するので、ブロックが後で実行されるときには、その時点の値が使われます。「Rails
-            の DSL でブロックが実行される仕組み」の節の例では、ルートを定義するブロックの中から、ブロックの外で作ったローカル変数 prefix を使います。
+            Rails には、モデルの scope や has_many のように、受け取ったブロックや lambda を保存しておき、後で実行するメソッドがあります。保存されたブロックの中からも、ブロックを書いた場所のローカル変数を参照できます。次の節では
+            scope の実装でこの性質を確かめます。「Rails の DSL でブロックが実行される仕組み」の節では、ルートを定義するブロックの中から、ブロックの外で作ったローカル変数 prefix を使います。
           </p>
         </>
       ),
@@ -1152,7 +1168,7 @@ add.binding.local_variable_get(:x)  # => 20
       body: (
         <>
           <p>
-            <code>class</code>、<code>module</code>、<code>def</code> の3つは、新しいローカル変数のスコープを作ります。その内側からは、外側のローカル変数が見えません。この境界をスコープゲートと呼ぶことがあります。一方、ブロックは新しいスコープを作らず、外側のローカル変数をそのまま参照できます
+            <code>class</code>、<code>module</code>、<code>def</code> の3つは、新しいローカル変数のスコープを作ります。その内側からは、外側のローカル変数が見えません。この境界を<Term en="scope gate">スコープゲート</Term>と呼ぶことがあります。一方、ブロックは新しいスコープを作らず、外側のローカル変数をそのまま参照できます
             <Ref n={4} />。
           </p>
           <Code
@@ -1188,8 +1204,9 @@ Klass.new.show               # => "top"
           </Figure>
           <p>
             <code>class</code> キーワードの代わりに <code>Class.new</code> を、<code>def</code> の代わりに <code>define_method</code>{' '}
-            を使うと、ブロックを使ってクラスやメソッドを定義できるため、外側の変数を内側に持ち込めます。Rails が <code>define_method</code> を多用する理由の1つがこれです。たとえば第5章で見た{' '}
-            <code>scope</code> の実装では、<code>define_method</code> のブロックの中から、<code>scope</code> メソッドの引数 <code>body</code> と、ブロックから作ったローカル変数 <code>extension</code>{' '}
+            を使うと、ブロックを使ってクラスやメソッドを定義できるため、外側の変数を内側に持ち込めます。外側の変数を使えることは、Rails が <code>define_method</code>{' '}
+            を多用する理由の1つです。たとえば
+            <ChapterLink n={3} section="class-methods" />で見た <code>scope</code> の実装では、<code>define_method</code> のブロックの中から、<code>scope</code> メソッドの引数 <code>body</code> と、ブロックから作ったローカル変数 <code>extension</code>{' '}
             を参照しています。該当する行をもう一度引用します。
           </p>
           <Code
@@ -1289,8 +1306,7 @@ undefined local variable or method 'name' for an instance of Broken
       body: (
         <>
           <p>
-            通常、ブロックの中の <code>self</code> は、ブロックを書いた場所の <code>self</code> と同じです。しかし、次のメソッドを使うと、<code>self</code>{' '}
-            を別のオブジェクトに切り替えてブロックを実行できます
+            self を別のオブジェクトに切り替えてブロックを実行するメソッドには、instance_exec を含めて次の3つがあります
             <Ref n={5} />
             <Ref n={6} />。
           </p>
@@ -1348,7 +1364,7 @@ Widget.build                     # => :class_method
           </p>
           <p>
             これらのメソッドはブロックの代わりに文字列を受け取ることもできます（<code>class_eval "def foo; end"</code>）。Rails はメソッドを生成するときに文字列版の{' '}
-            <code>class_eval</code> をよく使います。その理由は<ChapterLink n={5} />で説明します。
+            <code>class_eval</code> をよく使います。その理由は<ChapterLink n={5} section="define-method" />で説明します。
           </p>
           <h3>設定ファイルの configure のブロック</h3>
           <p>
@@ -1405,9 +1421,6 @@ end
       title: 'Rails の DSL でブロックが実行される仕組み',
       body: (
         <>
-          <p>
-            ここまでの知識で、Rails の DSL に渡したブロックがどう実行されるかを読めます。3つの例を見ます。
-          </p>
           <h3>routes.rb：Mapper を self としてブロックを実行する</h3>
           <p>
             <code>config/routes.rb</code> の <code>Rails.application.routes.draw do ... end</code> に渡したブロックの中では、<code>get</code> や <code>resources</code>{' '}
@@ -1517,7 +1530,8 @@ draw {
             <code>-&gt; {'{ where(published: true) }'}</code> と書けば、where を実行する処理を lambda として渡せるので、スコープを呼ぶたびに条件を組み立てられます。
           </p>
           <p>
-            次に、この lambda を実行するときの <code>self</code> と、<code>where</code> の呼び出し先を確認します。第5章で見た <code>scope</code> の実装は、
+            次に、この lambda を実行するときの <code>self</code> と、<code>where</code> の呼び出し先を確認します。
+            <ChapterLink n={4} section="scope-gate">「スコープゲート：新しいスコープが作られる場所」の節</ChapterLink>で引用した <code>scope</code> の実装は、
             <code>all._exec_scope(*args, &body)</code> を呼んでいました。
           </p>
           <p>
@@ -1563,7 +1577,8 @@ draw {
           </p>
           <h3>has_many のスコープ：引数の数で実行方法を変える</h3>
           <p>
-            <code>has_many :comments, -&gt; {'{ order(:created_at) }'}</code> のように関連にもスコープを付けられます。Rails は、lambda の引数の数（<code>arity</code>）を見て、実行方法を変えています。
+            Article モデルの <code>has_many :comments</code> は、記事が複数のコメントを持つことを宣言し、<code>article.comments</code> でその記事のコメントを読めるようにします。このようなモデルどうしのつながりを関連と呼びます。
+            <code>has_many :comments, -&gt; {'{ order(:created_at) }'}</code> のように lambda を付けると、関連で読み込むコメントに条件や並び順を付けられます。Rails は、この lambda の引数の数（<code>arity</code>）を見て、実行方法を変えています。
           </p>
           <Code
             lang="ruby"
@@ -1600,18 +1615,21 @@ one_arg.arity  # => 1
               なので、else に進みます。
             </li>
             <li>
-              <code>proc {'{ instance_exec(&scope) }'}</code> は、新しい通常の Proc を作って返します。この Proc は実行されると、Proc の中の self をそのまま self として、元の lambda
-              を実行します。
+              <code>proc {'{ instance_exec(&scope) }'}</code> は、新しい通常の Proc を作って返します。この Proc は、実行されたときの self（関連を読み込むときは Relation）を self にしたまま、元の
+              lambda を引数なしで実行します。
             </li>
             <li>
               else の <code>scope</code> は引数を取る lambda（または nil）をそのまま返します。
             </li>
           </ul>
           <p>
-            通常の Proc で包むことは、「Proc と lambda の違い」の節で見た引数の検査に関係します。関連を読み込むとき、Rails は{' '}
-            <code>relation.instance_exec(owner, &scope)</code> の形で、関連の持ち主であるモデルのインスタンス（owner）を引数に渡してスコープを実行します（activerecord/lib/active_record/reflection.rb
-            の scope_for）。引数を取らない lambda をこの形で直接実行すると、引数が1つ多いので ArgumentError になります。通常の Proc は余分な引数を使わずに処理を続けるので、包んだ Proc
-            は owner を渡されても実行でき、中の <code>instance_exec(&scope)</code> が引数なしで元の lambda を実行します。
+            引数のない lambda だけを通常の Proc で包む理由は、関連を読み込むときの呼び出し方にあります。関連を読み込むとき、Rails は <code>relation.instance_exec(owner, &scope)</code>{' '}
+            の形でスコープを実行します（activerecord/lib/active_record/reflection.rb の scope_for）。owner は関連の持ち主であるモデルのインスタンスで、<code>article.comments</code> なら
+            article です。つまり、スコープには必ず引数が1つ渡されます。
+          </p>
+          <p>
+            引数を取らない lambda をこの形で直接実行すると、引数が1つ多いので ArgumentError になります（「Proc と lambda の違い」の節）。通常の Proc は余分な引数を使わずに処理を続けるので、包んだ Proc
+            は owner を渡されても実行できます。そして、中の <code>instance_exec(&scope)</code> が元の lambda を引数なしで実行します。
           </p>
           <p>
             次の図は、has_many に書いた lambda が build_scope を通って保存され、関連を読み込むときに実行されるまでを、引数の数で左右に分けたものです。上から順に、has_many に書いた
@@ -1624,8 +1642,8 @@ one_arg.arity  # => 1
             <BuildScopeFigure />
           </Figure>
           <p>
-            引数のない lambda は <code>instance_exec</code> で包まれ、Relation を self として実行されます。<code>-&gt;(article) {'{ where(...) }'}</code>{' '}
-            のように引数を1つ取る lambda はそのまま保存され、関連を読み込むときにモデルのインスタンスを引数として受け取ります。Proc の <code>arity</code> で引数の数がわかるので、Rails は書き方を区別できます。
+            引数のない lambda は通常の Proc で包まれ、Relation を self として実行されます。<code>-&gt;(article) {'{ where(...) }'}</code>{' '}
+            のように引数を1つ取る lambda はそのまま保存され、関連を読み込むときにモデルのインスタンスを引数として受け取ります。Proc の <code>arity</code> で引数の数が分かるので、Rails は書き方を区別できます。
           </p>
         </>
       ),
@@ -1669,9 +1687,9 @@ Page.new.build2 # => ["GET /Page のタイトル → x#y"]
             に入れています。ローカル変数はブロックの中からも見えるので、タイトルが入りました。
           </p>
           <p>
-            同様に、外側のオブジェクトのメソッドをレシーバなしで呼ぶと、<code>self</code> である Mapper や Relation のメソッドとして探されます。DSL のブロックの中で外側の値を使いたい場合は、ローカル変数に入れてから参照します。
+            外側のオブジェクトのメソッドをレシーバなしで呼んだ場合も同じで、メソッドは self になったオブジェクト（routes.rb なら Mapper、scope の lambda なら Relation）から探されます。同じ RouteMapper と draw
+            で確かめます。
           </p>
-          <p>メソッドの場合を、同じ RouteMapper と draw で確かめます。</p>
           <Code
             lang="ruby"
             title="ブロックの中から外側のオブジェクトのメソッドを呼ぶ"
@@ -1701,12 +1719,13 @@ Page.new.build4 # => ["GET /pages → x#y"]
           </p>
           <p>
             Rails のブロックの中で「定義したはずのメソッドが見つからない」というエラーが出たときは、メッセージの <code>for</code>{' '}
-            の後ろに書かれたクラスを読みます。そこが自分のクラスと違い、Mapper や Relation などになっていれば、そのブロックは self を切り替えて実行されています。
+            の後ろに書かれたクラスを読みます。そこが自分のクラスと違い、Mapper や Relation などになっていれば、そのブロックは self を切り替えて実行されています。self
+            を切り替えるブロックの中で外側の値やメソッドを使いたいときは、build2 や build4 のように、ブロックの前でローカル変数に入れてから参照します。
           </p>
           <Callout kind="warn">
             <p>
               スコープの lambda の中で、モデルのクラスメソッドを呼べるのは、Relation が見つからないメソッドをモデルクラスに転送する仕組み（<code>_exec_scope</code> の{' '}
-              <code>@delegate_to_model</code> など）があるからです。この転送の仕組みは<ChapterLink n={12} />で扱います。
+              <code>@delegate_to_model</code> など）があるからです。この転送の仕組みは<ChapterLink n={12} section="delegation" />で扱います。
             </p>
           </Callout>
         </>

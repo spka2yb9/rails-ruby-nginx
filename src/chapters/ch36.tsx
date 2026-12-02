@@ -645,7 +645,7 @@ const chapter: Chapter = {
   part: 3,
   title: 'JOIN・集計・サブクエリ',
   summary:
-    '利用者一覧に部署名を表示したり、注文の件数を利用者ごとに数えたりするには、複数の表を一緒に使います。表を結ぶ列に注目して、SQL を実行したときにどの行が残るかを確かめます。',
+    'ユーザーの一覧に部署名を表示したり、注文の件数をユーザーごとに数えたりするには、複数の表を一緒に使います。表を結ぶ列に注目して、SQL を実行したときにどの行が残るかを確かめます。',
   goals: [
     '対応する部署や注文がない人を一覧に残すかどうかで JOIN を選べる',
     '行を絞る WHERE と、人数や合計を求めた後で絞る HAVING を使い分けられる',
@@ -659,10 +659,36 @@ const chapter: Chapter = {
       body: (
         <>
           <p>
-            ユーザーの一覧に部署名を表示し、各ユーザーの注文の金額も並べたいとします。1つの表で済ませるなら、users の行に部署名の列や「注文1の金額」「注文2の金額」のような列を持たせることになります。すると、部署名を変えるときにその部署のユーザーの行をすべて書き換えなければならず、注文の件数は人によって0件から何十件まで変わるので、列の数も決められません。
+            ユーザーの一覧に部署名を表示し、各ユーザーの注文の金額も並べたいとします。1つの表で済ませるなら、users の行に部署名の列や「注文1の金額」「注文2の金額」のような列を持たせることになります。次の表はその形の例です。
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">name</th>
+                  <th scope="col">部署名</th>
+                  <th scope="col">注文1の金額</th>
+                  <th scope="col">注文2の金額</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Alice</td><td>Engineering</td><td>15000</td><td>3000</td></tr>
+                <tr><td>Bob</td><td>Engineering</td><td>8000</td><td>（空）</td></tr>
+                <tr><td>Dave</td><td>Sales</td><td>（空）</td><td>（空）</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            この形には2つの問題があります。1つ目は Engineering という部署名が所属する人の数だけ書かれることです。部署名を変えるときは、その部署のユーザーの行をすべて書き換えなければなりません。2つ目は、注文の件数が人によって0件から何十件まで変わるので、注文の列をいくつ用意すればよいか決められないことです。
           </p>
           <p>
-            そこで、部署・ユーザー・注文を別々のテーブルに保存し、行どうしの関係は相手の行の id を入れた列で表します。この列を<Term en="foreign key">外部キー</Term>と呼びます。この章の実行欄のサンプル DB では、users の department_id が departments の id を、orders の user_id が users の id を指しています。id のように行を1つに決める列（主キー）とテーブルの基本は<ChapterLink n={35} section="database" />で扱いました。
+            そこで、部署・ユーザー・注文を別々のテーブルに保存し、行どうしの関係は相手の行の id を入れた列で表します。この列を<Term en="foreign key">外部キー</Term>と呼びます。id のように行を1つに決める列（主キー）とテーブルの基本は<ChapterLink n={35} section="database" />で扱いました。
+          </p>
+          <p>
+            テーブルを分けると、画面に必要な情報が複数のテーブルに散らばります。この章では分けたテーブルから必要な結果を1回の SQL で取り出す3つの方法を扱います。1つ目は外部キーの値が一致する行どうしを横に並べて1つの表にする JOIN です。ユーザー名と部署名を並べた一覧はこれで作ります。2つ目は部署ごとの人数のように、複数の行をまとめて数や合計を求める集計（GROUP BY）です。3つ目は「1万円以上の注文があるユーザー」のように、別の SELECT の結果を条件に使うサブクエリです。
+          </p>
+          <p>
+            この章の実行欄のサンプル DB では、users の department_id が departments の id を、orders の user_id が users の id を指しています。テーブルの定義は次のとおりです。
           </p>
           <Code
             lang="sql"
@@ -682,7 +708,7 @@ CREATE TABLE orders (
 `}
           />
           <p>
-            REFERENCES は外部キー制約で、存在しない部署の id を department_id に入れようとすると DB が拒否します（SQLite では <code>PRAGMA foreign_keys = ON</code> で検査が有効になります）。users の department_id には NOT NULL が無いので、部署に属さないユーザーも保存でき、サンプルデータでは Hana の department_id が NULL です。orders の user_id は NOT NULL なので注文は必ずどれかのユーザーに属しますが、注文が1件も無いユーザー（Dave・Frank・Grace・Hana）はいます。
+            REFERENCES は外部キー制約です。存在しない部署の id を department_id に入れようとすると、DB が拒否します（SQLite では <code>PRAGMA foreign_keys = ON</code> で検査が有効になります）。users の department_id には NOT NULL が無いので、部署に属さないユーザーも保存できます。サンプルデータでは Hana の department_id が NULL です。orders の user_id は NOT NULL なので、注文は必ずどれかのユーザーに属します。一方で、注文が1件も無いユーザー（Dave・Frank・Grace・Hana）はいます。
           </p>
           <Figure n="18-1" title="サンプル DB の3つのテーブルと外部キー" caption="実行欄のサンプル DB（public/sql/database/seed.js）の行をもとにした図。accounts は省略。">
             <TablesFigure />
@@ -691,7 +717,9 @@ CREATE TABLE orders (
             図 18-1 は3つのテーブルの行と、外部キーが指す行を示しています。この章の結果はどれもこの8人と6件の注文から計算されるので、最初に全体を載せました。点線の矢印1本が外部キーの値1つに当たり、矢印が多く集まる行ほど JOIN したときに結果の行が増えます。たとえば Alice（id 1）と Eve（id 5）には注文が2件ずつあるので、users と orders を JOIN すると2行ずつになります。
           </p>
           <p>
-            Rails では外部キーを持つ側のモデルに belongs_to を、指される側に has_many を書きます（関連の宣言と内部の仕組みは
+            Rails ではテーブルどうしのつながり（関連）をモデルのクラスに宣言します（
+            <ChapterLink n={35} section="active-record" />
+            ）。外部キーを持つ側のモデルに belongs_to を、指される側に has_many を書きます。宣言すると、<code>user.orders</code> でそのユーザーの注文を読めます。この章で使う joins などのメソッドもこの宣言をもとに JOIN の条件を組み立てます（関連の詳しい使い方は
             <ChapterLink n={13} section="basics" />
             ）。この章では同じ構造のテーブルを MySQL 8.4.13 に作り、Ruby 4.0.9・Rails 8.1.4.1 の Active Record から問い合わせた結果を載せます。モデルは次のとおりです。
           </p>
@@ -715,7 +743,7 @@ end
 `}
           />
           <p>
-            User の paid_orders は、orders と同じ orders テーブルを指す関連に条件を足したものです。第2引数の <code>{'-> { where(status: "paid") }'}</code> が関連に付ける絞り込みの条件で、<code>user.paid_orders</code> は status が paid の注文だけを返します。関連の名前 paid_orders からはモデルのクラスを決められないので、<code>class_name: &quot;Order&quot;</code> でクラスを指定しています。
+            User の paid_orders は、orders と同じ orders テーブルを指す関連に条件を足したものです。第2引数の <code>{'-> { where(status: "paid") }'}</code> が関連に付ける絞り込みの条件で、<code>user.paid_orders</code> は status が paid（支払い済み）の注文だけを返します。Rails は関連の名前からモデルのクラスを決めます（orders なら Order）。paid_orders という名前からは決められないので、<code>class_name: &quot;Order&quot;</code> でクラスを指定しています。
           </p>
           <p>
             MySQL のテーブルは create_table と、外部キー制約を付けた t.references で作りました。id は Rails の既定の bigint で、データは実行欄と同じ id と値で入れています。
@@ -728,18 +756,26 @@ end
       title: '正規化で更新する場所を一つにする',
       body: (
         <>
-          <p>利用者の行に部署 ID と部署名を両方保存すると、部署名を変えるたびに所属者全員の行を変更します。一部だけ古い値が残ると、同じ部署 ID に複数の名前が表示されます。また、所属する利用者がいない部署は利用者の表に登録できません。そこで、部署名を <code>departments</code> に保存し、<code>users</code> には参照先の <code>department_id</code> を置きます。<Ref n={22} /></p>
+          <p>ユーザーの行に部署 ID と部署名を両方保存すると、部署名を変えるたびに所属するユーザー全員の行を書き換えます。書き換えが一部の行で漏れると、同じ部署 ID に2つの名前が残ります。また、所属するユーザーがいない部署は、users の表には登録できません。そこで、部署名は <code>departments</code> に1回だけ保存し、<code>users</code> には部署を指す <code>department_id</code> だけを置きます。<Ref n={22} /></p>
+          <p>このように、同じ事実を1か所にだけ保存するようにテーブルを分けることを<Term>正規化</Term>と呼びます。正規化には段階があり、満たす条件ごとに第1正規形・第2正規形・第3正規形と名前が付いています。列の値が何によって決まるかを調べ、決まり方の違う列を別のテーブルに分けるという考え方は、どの段階でも同じです。</p>
+          <ul>
+            <li>第1正規形：1つの列には値を1つだけ入れます。商品 ID の並びのような複数の値を、1つの列に詰めません。</li>
+            <li>第2正規形：行を1つに決める列が複数の列の組のとき、その一部の列だけで決まる値は別のテーブルに置きます。</li>
+            <li>第3正規形：行を1つに決める列以外の列を経由して決まる値は、別のテーブルに置きます。</li>
+          </ul>
+          <p>次の表は注文のデータを例に、それぞれの条件に合わせてテーブルを分けた結果です。</p>
           <div className="table-wrap">
             <table>
               <thead><tr><th scope="col">正規形</th><th scope="col">注文を例に確認すること</th><th scope="col">分け方の例</th></tr></thead>
               <tbody>
-                <tr><th scope="row">第1正規形</th><td>商品 ID のリストを、検索や制約に使う明細として管理したい</td><td>1件の注文に複数の明細行を持たせる</td></tr>
-                <tr><th scope="row">第2正規形</th><td>明細のキーが注文 ID と明細番号の組でも、注文日時は注文 ID だけで決まる</td><td>注文日時を注文の行に置く</td></tr>
-                <tr><th scope="row">第3正規形</th><td>注文者名の現在値は、注文 ID から注文者 ID を経由して決まる</td><td>注文者名の現在値を利用者の行に置く</td></tr>
+                <tr><th scope="row">第1正規形</th><td>商品 ID のリストを注文の1つの列に入れると、商品ごとの検索や制約に使いにくい</td><td>明細のテーブルを作り、1件の注文に複数の明細行を持たせる</td></tr>
+                <tr><th scope="row">第2正規形</th><td>明細の行は注文 ID と明細番号の組で1つに決まるが、注文日時は注文 ID だけで決まる</td><td>注文日時を注文の行に置く</td></tr>
+                <tr><th scope="row">第3正規形</th><td>注文者名の現在値は、注文 ID から注文者 ID を経由して決まる</td><td>注文者名の現在値をユーザーの行に置く</td></tr>
               </tbody>
             </table>
           </div>
-          <p>分けた表は、主キーと外部キーで対応付けて JOIN できます。<code>User</code> の <code>belongs_to :department</code> はこの対応を Ruby の関連として表します。利用者の名前や商品名を「注文時に控えた値」として保存する場合は、現在値と役割が異なります。列名や更新の条件にその違いを表します。</p>
+          <p>分けたテーブルは、主キーと外部キーの値が一致する行どうしを JOIN で並べて読めます。<code>User</code> の <code>belongs_to :department</code> は、この対応（users の department_id が departments の id を指すこと）を Ruby の関連として表します。</p>
+          <p>ただし、注文した時点のユーザー名や商品名を、注文の行に控えておく場合があります。控えた名前は、その時点では現在の名前と同じ値でも、「注文時に控えた値」という別の事実です。後からユーザーや商品の名前が変わっても、注文の行の値は書き換えません。列名を現在の名前と区別できるものにし、値を書き込むのは注文を作るときだけにして、その違いを表します。</p>
         </>
       ),
     },
@@ -749,7 +785,7 @@ end
       body: (
         <>
           <p>
-            SQL を実行すると、結果の下に「SQLの構造と内部処理」が表示されます。どの段階で行が増えたり減ったりしたかを追えます。入力欄の使い方は<ChapterLink n={35} section="lab" />を参照してください。
+            JOIN や GROUP BY を使う SQL では、最終の結果だけを見ても、どの行どうしが組み合わされたかや、どの行が同じグループにまとめられたかは分かりません。そこで実行欄は結果の下に「SQLの構造と内部処理」を表示します。どの段階で行が増えたり減ったりしたかを追えます。入力欄の使い方は<ChapterLink n={35} section="lab" />を参照してください。
           </p>
           <ul>
             <li>
@@ -757,10 +793,10 @@ end
               ）、句ごとに並べたものです。ORDER BY の ASC・DESC を省略すると <code>null</code> と表示されますが、実行は昇順です。
             </li>
             <li>
-              論理的な処理順：FROM・WHERE・GROUP BY などのボタンを押すと、その段階までの句だけを残した SELECT を作り直して実行し、その時点の行を表示します。作り直した SQL は「この段階のプレビューSQL」で読めます。FROM の段階の表の <code>id:1</code> のような列は、2つ目の表にある同じ名前の列（orders の id など）です。
+              論理的な処理順：句を当てはめていく順（<ChapterLink n={35} section="where" />）に並べたボタンです。FROM・WHERE・GROUP BY などのボタンを押すと、その段階までの句だけを残した SELECT を作り直して実行し、その時点の行を表示します。作り直した SQL は「この段階のプレビューSQL」で読めます。FROM の段階の表の <code>id:1</code> のような列は、2つ目の表にある同じ名前の列（orders の id など）です。
             </li>
             <li>
-              JOIN: 行の対応：ON の条件だけで組み合わせた行を、各表の主キーと name 列を使って「users の id と name ↔ orders の id」のように並べます。WHERE を適用する前の対応で、相手の無い側は「NULL · no match」と表示されます。
+              JOIN: 行の対応：ON の条件（どの行どうしを組み合わせるかの条件。JOIN の節で説明します）だけで組み合わせた行を、各表の主キーと name 列を使って「users の id と name ↔ orders の id」のように並べます。WHERE を適用する前の対応で、相手の無い側は「NULL · no match」と表示されます。
             </li>
             <li>GROUP BY: 行をグループへ：WHERE を通過した行を、GROUP BY のキーの値ごとに箱へ分けます。</li>
             <li>Subquery: 内側の結果 → 外側の条件／表：SQL の中の別の SELECT を取り出して単独で実行し、その結果を表示します。</li>
@@ -793,7 +829,7 @@ end
       body: (
         <>
           <h3>SQL の構文と考え方</h3>
-          <p>JOIN は2つのテーブルの行を条件に合うものどうしで組み合わせ、横につないで1つの表にします。ユーザー名と注文の金額を並べる SQL は次のとおりです。</p>
+          <p>JOIN は2つのテーブルの行を条件に合うものどうしで組み合わせ、横につないで1つの表にします。たとえば users の Alice（id 1）の行と、user_id が 1 の orders の行をつなぐと、Alice の名前と注文の金額が1行に並びます。ユーザー名と注文の金額を並べる SQL は次のとおりです。</p>
           <Code
             lang="sql"
             code={`
@@ -802,8 +838,12 @@ FROM users u INNER JOIN orders o ON u.id = o.user_id;
 `}
           />
           <p>
-            FROM の後に2つのテーブルを <code>INNER JOIN</code> で並べ、ON の後に組み合わせる条件を書きます。<code>users u</code> の u はこの SQL の中だけで使うテーブルの<Term>別名</Term>で、どちらの表にもある id 列を <code>u.id</code>・<code>o.id</code> のように区別します。<code>o.id AS order_id</code> の AS は結果の列に名前を付けます。JOIN の種類は次のとおりです。
+            FROM の後に2つのテーブルを <code>INNER JOIN</code> で並べ、ON の後に、どの行どうしを組み合わせるかの条件を書きます。<code>ON u.id = o.user_id</code> は「users の id と orders の user_id が等しい行どうしを組み合わせる」という意味です。
           </p>
+          <p>
+            <code>users u</code> の u は、この SQL の中だけで使うテーブルの<Term>別名</Term>です。users にも orders にも id 列があるので、<code>u.id</code>・<code>o.id</code> のように別名を付けて、どちらの表の列かを区別します。<code>o.id AS order_id</code> の AS は、結果の列に order_id という名前を付けます。
+          </p>
+          <p>JOIN には、組み合わせる相手が見つからなかった行をどう扱うかによって、次の種類があります。</p>
           <ul>
             <li>INNER JOIN：ON の条件に合う組だけを結果にします。相手の無い行は出ません。</li>
             <li>LEFT JOIN（LEFT OUTER JOIN）：左側（FROM で先に書いた表）の行をすべて残し、相手の無い行では右側の表の列を NULL（値が無いことを表す特別な値）にします。</li>
@@ -883,7 +923,7 @@ FROM users u INNER JOIN orders o ON u.id = o.user_id;
             <li>Example で「INNER JOIN」を選び、「サンプルSQL挿入」を押してから実行すると6行になります。「CROSS JOIN」では users と departments のすべての組み合わせの24行になります。</li>
           </ol>
           <p>
-            INNER・LEFT・CROSS を切り替えると、行の組み合わせと件数を比べられます。LEFT JOIN では注文がない利用者も残ります。注文に条件を付ける場合は、次の2つの SQL のどちらでその利用者が残るかを比べます。
+            次は注文に条件を付ける場合です。全ユーザーの一覧に、支払い済み（paid）の注文だけを並べたいとします。status の条件を WHERE に書く (1) と、ON に書く (2) を実行し、注文の無いユーザーがどちらで残るかを比べます。
           </p>
           <Code
             lang="sql"
@@ -901,7 +941,7 @@ ORDER BY u.id, o.id;
 `}
           />
           <p>
-            (1) は4行で、注文の無い4人の行と、pending（未払い）の注文の行が消えます。論理的な処理順の WHERE を押すと、10行が4行に減るところを確認できます。(2) は8行で、8人全員が残り、paid（支払い済み）の注文が無い Dave などは order_id が NULL です。
+            (1) は4行で、注文の無い4人の行と、pending（未払い）の注文の行が消えます。論理的な処理順の WHERE を押すと、10行が4行に減るところを確認できます。(2) は8行で、8人全員が残り、paid の注文が無い Dave などは order_id が NULL です。
           </p>
 
           <h3>なぜそうなるか</h3>
@@ -917,7 +957,10 @@ ORDER BY u.id, o.id;
             図のとおり、結果の行の数は左の表の行の数ではなく、組み合わせの数で決まります。users は8行ですが、INNER JOIN の結果は6行、LEFT JOIN の結果は10行です。
           </p>
           <p>
-            ON と WHERE の違いは条件を判定する時点にあります。ON の条件は組を作るときに使われ、一致しなかった左側の行は LEFT JOIN が NULL の行として残します。WHERE は組み合わせが終わった後の行を判定します。NULL の行では <code>o.status = &apos;paid&apos;</code> が NULL と &apos;paid&apos; の比較になり、結果は真でも偽でもない UNKNOWN（不明）です。WHERE は真の行だけを残すので、NULL の行は消えます。図 18-3 は (1) の10行の判定と (2) の結果を並べたものです。MySQL のマニュアルも、ON は表をつなぐ条件に、WHERE は結果に含める行を選ぶ条件に使うのが一般的だと説明しています<Ref n={4} />。
+            ON と WHERE の違いは条件を判定する時点にあります。ON の条件は組を作るときに使われ、一致しなかった左側の行は LEFT JOIN が NULL の行として残します。WHERE は組み合わせが終わった後の行を判定します。
+          </p>
+          <p>
+            (1) では、注文の無いユーザーの行の o.status は NULL です。<code>o.status = &apos;paid&apos;</code> は NULL と &apos;paid&apos; の比較になり、結果は真でも偽でもない UNKNOWN（不明）です（<ChapterLink n={35} section="where" />）。WHERE は真の行だけを残すので、NULL の行は消えます。(2) では status の条件が組を作る段階で使われるので、pending の注文は組にならず、paid の注文が無いユーザーは NULL の行として残ります。図 18-3 は (1) の10行の判定と (2) の結果を並べたものです。MySQL のマニュアルも、ON は表をつなぐ条件に、WHERE は結果に含める行を選ぶ条件に使うのが一般的だと説明しています<Ref n={4} />。
           </p>
           <Figure n="18-3" title="右側の表の条件を WHERE に置く場合と ON に置く場合" caption="実行欄で (1)・(2) を実行した結果をもとにした図。判定の列は説明のために加えた。">
             <OnWhereFigure />
@@ -925,7 +968,7 @@ ORDER BY u.id, o.id;
 
           <h3>Active Record ではこう書く</h3>
           <p>
-            関連を宣言したモデルでは、<code>joins(:orders)</code> が INNER JOIN、<code>left_joins(:orders)</code>（<code>left_outer_joins</code> の別名）が LEFT OUTER JOIN の SQL を作り、ON の条件は関連の外部キー（user_id）から組み立てられます<Ref n={14} />。以下のコードでは、<code>#</code> の行が実行された SQL、<code>=&gt;</code> の行が戻り値です。
+            関連を宣言したモデルでは、<code>joins(:orders)</code> が INNER JOIN の SQL を、<code>left_joins(:orders)</code>（<code>left_outer_joins</code> の別名）が LEFT OUTER JOIN の SQL を作ります。ON の条件は関連の外部キー（user_id）から組み立てられるので、自分で書く必要はありません<Ref n={14} />。以下のコードでは、<code>#</code> の行が実行された SQL、<code>=&gt;</code> の行が戻り値です。
           </p>
           <Code
             lang="ruby"
@@ -970,7 +1013,10 @@ User.left_joins(:paid_orders).order(:id, "orders.id").pluck(:name, "orders.id")
 `}
           />
           <p>
-            JOIN では、関連のスコープの条件が ON 句に入りました。「注文が1件も無いユーザー」は、LEFT JOIN して右側の主キーが NULL の行を選ぶと求められます（MySQL のマニュアルにもこの例があります<Ref n={4} />
+            paid_orders を JOIN すると、関連に付けた条件（status が paid）が ON 句に入りました。
+          </p>
+          <p>
+            「注文が1件も無いユーザー」は、LEFT JOIN して右側の主キーが NULL の行を選ぶと求められます（MySQL のマニュアルにもこの例があります<Ref n={4} />
             ）。Rails では <code>where.missing</code> がこの SQL を作り、反対の <code>where.associated</code> は INNER JOIN と IS NOT NULL の条件を作ります<Ref n={14} />
             <Ref n={15} />。
           </p>
@@ -989,7 +1035,10 @@ User.where.associated(:orders).pluck(:name)
 `}
           />
           <p>
-            where.associated の結果に Alice と Eve が2回ずつ出るのは、INNER JOIN の結果が注文の数だけ行を持つからです。belongs_to の関連も JOIN でき、関連で表せない CROSS JOIN などは joins に SQL の文字列を渡します<Ref n={14} />。
+            where.associated の結果に Alice と Eve が2回ずつ出るのは、INNER JOIN の結果が注文の数だけ行を持つからです。
+          </p>
+          <p>
+            ユーザーから部署へ向かう belongs_to の関連も、同じように JOIN できます。関連で表せない CROSS JOIN などは joins に SQL の文字列を渡します<Ref n={14} />。
           </p>
           <Code
             lang="ruby"
@@ -1011,7 +1060,7 @@ User.joins("CROSS JOIN departments").count
           <h3>注意点</h3>
           <ul>
             <li>
-              has_many の関連を joins すると、親のレコードが相手の数だけ重複します。<code>User.joins(:orders).count</code> は 6、<code>distinct</code> を付けると 4 でした（下のコード）。Rails ガイドも、一意にしたいときは distinct を使うよう説明しています<Ref n={14} />。IN や EXISTS のサブクエリでも重複を避けられます。
+              has_many の関連を joins すると、has_many を書いた側（User）のレコードが相手の数だけ重複します。<code>User.joins(:orders).count</code> は 6 でした。重複した行を1つにまとめる <code>distinct</code>（SQL の DISTINCT）を付けると 4 です（下のコード）。Rails ガイドも、一意にしたいときは distinct を使うよう説明しています<Ref n={14} />。サブクエリの節で扱う IN や EXISTS でも重複を避けられます。
             </li>
             <li>LEFT JOIN の右側の表の条件を where に書くと、INNER JOIN と同じ結果になることがあります。相手の無い行も残すなら、条件を ON に入れます。</li>
             <li>JOIN の結果の順序は ORDER BY を書かない限り決まりません。</li>
@@ -1034,9 +1083,12 @@ User.joins(:orders).distinct.count   # => 4
       body: (
         <>
           <p>
-            <code>joins</code> はテーブルを結合して検索するための指定です。<code>includes</code> は、取得したレコードの関連を先読みします。N+1 は、一覧の各行で関連を読むたびに SQL が実行され、発行回数が件数に比例して増える問題です（
+            ユーザー一覧の各行に、そのユーザーの注文の件数を表示するとします。Ruby では <code>u.orders</code> でユーザー u の注文を読めます。ただし注文をまだ読み込んでいなければ、Rails はユーザーごとに注文を求める SQL を送ります。ユーザーが8人なら、一覧を読む SQL 1回に加えて8回です。一覧の件数を N とすると SQL が N+1 回になるので、この問題を N+1 と呼びます（
             <ChapterLink n={13} section="n-plus-one" />
-            ）。joins は SQL に JOIN を足すメソッドで、includes と eager_load は後で使う関連のレコードを先にまとめて読み込むメソッドです。ここでは3つのメソッドが実行する SQL と作られるレコードを、各ユーザーの注文の件数（<code>u.orders.size</code>）で比べます。
+            ）。
+          </p>
+          <p>
+            N+1 を避けるために、Rails には後で使う関連のレコードを先にまとめて読み込むメソッドがあります。<code>includes</code> と <code>eager_load</code> です。名前の似た <code>joins</code> は、SQL に JOIN を足して行を絞るためのメソッドで、関連のレコードは読み込みません。ここでは3つのメソッドが実行する SQL と作られるレコードを、各ユーザーの注文の件数（<code>u.orders.size</code>）で比べます。
           </p>
           <Code
             lang="ruby"
@@ -1064,10 +1116,10 @@ User.eager_load(:orders).order(:id).map { |u| [u.name, u.orders.size] }
           />
           <ul>
             <li>
-              joins は SQL に JOIN を加えて行を絞るだけで、orders のレコードを読み込みません。<code>u.orders.size</code> は、関連が読み込み済みなら読み込んだレコードの数を返し、読み込んでいなければ COUNT の SQL を実行します。そのため <code>u.orders.size</code> がユーザーごとに COUNT を実行しました（4人で4回）。結果は注文のあるユーザーだけです。
+              joins では、<code>u.orders.size</code> がユーザーごとに COUNT の SQL を実行しました（4人で4回）。<code>u.orders.size</code> は、関連が読み込み済みなら読み込んだレコードの数を返し、読み込んでいなければ COUNT の SQL を実行するからです。joins は orders のレコードを読み込まないので、後者になります。結果は注文のあるユーザーだけです。
             </li>
             <li>
-              includes はこの例では JOIN を使わず、users を読んだ後に orders を IN でまとめて読みました（関連を別の SELECT で読む preload と同じ動き）。SQL はユーザーの人数に関係なく2回です。注文の無いユーザーも含まれます。
+              includes はこの例では JOIN を使わず、users を読んだ後に orders を IN でまとめて読みました（関連を別の SELECT で読む preload と同じ動き）。<code>user_id IN (1, 2, …, 8)</code> は、user_id が括弧の中のどれかと等しいという条件です。SQL はユーザーの人数に関係なく2回です。注文の無いユーザーも含まれます。
             </li>
             <li>
               eager_load は LEFT OUTER JOIN の SQL 1回で両方を読み、結果の10行からユーザー8件とそれぞれの注文を組み立てました。SQL の <code>t0_r0</code>・<code>t1_r0</code> は Rails が付けた列の別名で、t0 が users、t1 が orders、r の後の数字がその表の中での列の番号です。users と orders のどちらにもある id も、この別名で区別して読み取れます。
@@ -1079,9 +1131,9 @@ User.eager_load(:orders).order(:id).map { |u| [u.name, u.orders.size] }
             ）。
           </p>
           <p>
-            includes は関連の表を条件や並び順に使うと eager_load と同じ JOIN の SQL に切り替わり（判定は
+            includes は、関連の表の列を where の条件や order の並び順に使うと、eager_load と同じ JOIN の SQL に切り替わります（判定は
             <ChapterLink n={13} section="includes" />
-            ）、条件に合わない関連のレコードは読み込まれません。
+            ）。orders の列で絞るには、users と orders を1つの SQL でつなぐ必要があるからです。このとき、条件に合わない関連のレコードは読み込まれません。
           </p>
           <Code
             lang="ruby"
@@ -1100,7 +1152,7 @@ User.where(id: Order.where(status: "paid").select(:user_id)).includes(:orders).o
 `}
           />
           <p>
-            1つ目では、Alice の注文は2件あるのに <code>u.orders</code> には paid の1件（id 1）しか入っていません。WHERE が JOIN の結果の行を絞った後で、残った行からレコードを組み立てるからです。paid の注文があるユーザーの注文をすべて表示したいなら、2つ目のように絞り込みをサブクエリにして読み込みと分けます。Rails ガイドも、読み込む関連に条件を付けることはできるが、この種の問い合わせには joins を使う方法を勧めると書いています<Ref n={14} />。
+            1つ目では、Alice の注文は2件あるのに <code>u.orders</code> には paid の1件（id 1）しか入っていません。WHERE が JOIN の結果の行を絞った後で、残った行からレコードを組み立てるからです。paid の注文があるユーザーの注文をすべて表示したいなら、2つ目のように絞り込みをサブクエリ（SQL の中に入れた別の SELECT。サブクエリの節で扱います）にして、読み込みと分けます。Rails ガイドも、読み込む関連に条件を付けることはできるが、この種の問い合わせには joins を使う方法を勧めると書いています<Ref n={14} />。
           </p>
           <p>次の図は、上の2つの書き方で u.orders に入る注文が決まるまでを、上から順に並べたものです。左が1つ目、右が2つ目で、下段の表を見比べると Alice と Eve の注文の数が違います。</p>
           <Figure title="includes と where で読み込まれる注文" caption="上のコードの実行結果をもとにした模式図。左の4行は図 18-3 の (1) と同じ行。色を付けた行は2つの書き方で u.orders の中身が違うユーザー。">
@@ -1116,6 +1168,9 @@ User.where(id: Order.where(status: "paid").select(:user_id)).includes(:orders).o
         <>
           <h3>SQL の構文と考え方</h3>
           <p>
+            部署ごとの人数や、ユーザーごとの注文の合計金額を表示したいとします。どちらも複数の行をまとめて1つの数を求める処理です。SQL ではこの計算に集約関数を使います。
+          </p>
+          <p>
             <Term>集約関数</Term>は複数の行から1つの値を計算する関数で、COUNT(*) は行の数、SUM(列) は合計、AVG(列) は平均、MAX(列)・MIN(列) は最大・最小を返します。GROUP BY を書かずに使うと、WHERE を通過した行全体が1つのまとまりになり、結果は1行です。
           </p>
           <Code
@@ -1127,7 +1182,10 @@ SELECT COUNT(*), COUNT(department_id), COUNT(DISTINCT department_id) FROM users;
           />
           <p>
             COUNT(*) は行の数（8）、COUNT(department_id) は department_id が NULL でない行の数（Hana を除く7）、COUNT(DISTINCT department_id) は NULL 以外の異なる値の数（3）です<Ref n={2} />
-            <Ref n={6} />。GROUP BY を書くと、指定した列の値が同じ行が1つのグループになり、集約関数はグループごとに計算されます。結果はグループごとに1行です。
+            <Ref n={6} />。DISTINCT は同じ値を1つにまとめてから数える指定です。
+          </p>
+          <p>
+            GROUP BY を書くと、指定した列の値が同じ行が1つのグループになり、集約関数はグループごとに計算されます。結果はグループごとに1行です。次の SQL では、department_id が 1 の Alice・Bob・Frank が1つのグループになり、COUNT(*) はそのグループの行の数 3 を返します。
           </p>
           <Code
             lang="sql"
@@ -1166,7 +1224,7 @@ GROUP BY department_id;
           </p>
           <p>
             COUNT(列) が NULL を数えないのは、COUNT(X) が X が NULL でない値の数を返すと定められているからで、AVG と SUM も NULL を除いて計算します<Ref n={2} />
-            <Ref n={6} />。<code>COUNT(age)</code> は age が NULL でない行を数えます。全行を数えるのは <code>COUNT(*)</code>、異なる年齢の数は <code>COUNT(DISTINCT age)</code> です。サンプル DB の age は NOT NULL なので、<code>COUNT(age)</code> と <code>COUNT(*)</code> はどちらも 8 になります。NULL を許す department_id を使うと違いが分かります。
+            <Ref n={6} />。<code>COUNT(age)</code> は age が NULL でない行を数えます。サンプル DB の age は NOT NULL なので、<code>COUNT(age)</code> と <code>COUNT(*)</code> はどちらも 8 になります。NULL を許す department_id を使うと違いが分かります。
           </p>
 
           <h3>Active Record ではこう書く</h3>
@@ -1204,7 +1262,7 @@ Order.group(:user_id).sum(:amount)
               <code>User.group(:department_id).count</code> は、部署 ID をキーにしたハッシュを返します。NULL のグループのキーは nil です。SQL の <code>count_all</code> や <code>users_department_id</code> は、Rails が結果を読み取るために付けた列の別名です。
             </li>
             <li>
-              average の値は BigDecimal で、<code>0.213333e2</code> は 21.3333 です。MySQL は整数の列の AVG を DECIMAL で返します<Ref n={6} />。実行欄の SQLite の AVG は 21.333333333333332 のような浮動小数点数です<Ref n={2} />。
+              average の値は BigDecimal（小数を10進数の桁のまま扱う Ruby のクラス）です。<code>0.213333e2</code> は 0.213333 × 10² のことで、21.3333 を表します。MySQL は整数の列の AVG を、10進数で桁数を決めて表す DECIMAL 型で返します<Ref n={6} />。実行欄の SQLite の AVG は 21.333333333333332 のような浮動小数点数（2進数で近い値を表す小数）です<Ref n={2} />。
             </li>
             <li>
               注文の無いユーザー（id 4・6・7・8）は sum のハッシュにキーがありません。<code>sums = Order.group(:user_id).sum(:amount)</code> としておき、表示するときは <code>sums.fetch(user.id, 0)</code> のように既定値を決めます。
@@ -1225,7 +1283,8 @@ User.joins(:department).group("departments.name").count
 # => {"Engineering" => 3, "Sales" => 3, "Design" => 1}
 `}
           />
-          <p>2つ目は INNER JOIN なので、部署の無い Hana は数えられません。集計値をハッシュではなくレコードの属性として受け取るには、select で集約関数の列に AS で別名を付けます。</p>
+          <p>2つ目は INNER JOIN なので、部署の無い Hana は数えられません。</p>
+          <p>部署の名前と人数を1つのオブジェクトから読みたいときは、集計値をハッシュではなくレコードの属性として受け取ります。select で集約関数の列に AS で別名を付けると、その別名で値を読めます。</p>
           <Code
             lang="ruby"
             code={`
@@ -1263,7 +1322,7 @@ MySQL 8.4.13：
 `}
           />
           <p>
-            SQLite はこのような列（bare column）の値をグループ内の任意の行から取ります<Ref n={1} />。既定の <code>ONLY_FULL_GROUP_BY</code> が有効な MySQL 8.4 は、集約せずに参照する列について、<code>GROUP BY</code> の列から値が一つに決まるかなどを確かめます<Ref n={5} />。上の Department の例が通ったのは、グループのキーである <code>departments.id</code> が主キーで、部署名も一つに決まるからです。
+            SQLite はこのような列（bare column）の値をグループ内の任意の行から取ります<Ref n={1} />。MySQL 8.4 では、SQL の扱い方を切り替える設定 sql_mode の項目 <code>ONLY_FULL_GROUP_BY</code> が既定で有効です。この項目が有効な MySQL は、集約せずに参照する列について、<code>GROUP BY</code> の列から値が一つに決まるかなどを確かめます<Ref n={5} />。上の Department の例が通ったのは、グループのキーである <code>departments.id</code> が主キーで、部署名も一つに決まるからです。
           </p>
           <p>ERROR 1055 が出たら、エラーに書かれた列（上の例では name）でグループから何を取り出したいかを決めて、SQL を直します。</p>
           <ul>
@@ -1293,7 +1352,10 @@ User.select(:department_id, "COUNT(*) AS user_count").group(:department_id).firs
 `}
           />
           <p>
-            1つ目は group だけを付けて読み込み、SELECT が <code>users.*</code> のままになった例です。Rails ガイドの <code>Order.group(&quot;status&quot;)</code> の例も同じ形の SQL です<Ref n={14} />。group を付けた Relation は、count などの集計のメソッドで終えるか、2つ目のように select で GROUP BY の列と集約関数だけを指定します。2つ目は、first が並び順の無い Relation に主キーの ORDER BY を足したため拒否された例で、<code>order(:department_id).first</code> のように並び順を指定すれば実行できます。
+            1つ目は group だけを付けて読み込み、SELECT が <code>users.*</code> のままになった例です。users.* には GROUP BY に無い id や name が含まれるので拒否されます。Rails ガイドの <code>Order.group(&quot;status&quot;)</code> の例も同じ形の SQL です<Ref n={14} />。group を付けた Relation は、count などの集計のメソッドで終えるか、select で GROUP BY の列と集約関数だけを指定します。
+          </p>
+          <p>
+            2つ目は select で列を指定していますが、first を呼んだために拒否されました。first は並び順の無い Relation に主キーの ORDER BY（<code>ORDER BY `users`.`id` ASC</code>）を足します。users.id は GROUP BY に無い列なので、MySQL が拒否しました。<code>order(:department_id).first</code> のように並び順を指定すれば実行できます。
           </p>
           <p>
             JOIN と集計を組み合わせるときは、COUNT が何の行を数えているかを確かめます。次の <code>joins(users: :orders)</code> は、departments に users を JOIN し、その users に orders を JOIN する書き方です。注文のあるユーザーの人数を部署ごとに求めるつもりで書いた1つ目と、数える対象を指定した2つ目を比べます。
@@ -1328,7 +1390,10 @@ Department.joins(users: :orders).group("departments.name").distinct.count("users
         <>
           <h3>SQL の構文と考え方</h3>
           <p>
-            WHERE はグループにまとめる前の1行ずつを判定し、HAVING は GROUP BY でまとめた後のグループを判定するので、COUNT(*) のような集約関数の値を条件に使えます。次の SQL は「20歳以上のユーザーが2人以上いる部署」を、人数の多い順に返します。
+            「20歳以上のユーザーが2人以上いる部署」を求めたいとします。この問い合わせには2種類の条件があります。「20歳以上」はユーザー1人ずつの年齢で決まる条件で、「2人以上」は部署ごとにまとめた人数で決まる条件です。
+          </p>
+          <p>
+            SQL ではこの2種類を別の句に書きます。WHERE はグループにまとめる前の1行ずつを判定します。HAVING は GROUP BY でまとめた後のグループを判定するので、COUNT(*) のような集約関数の値を条件に使えます。次の SQL はこの部署を人数の多い順に返します。
           </p>
           <Code
             lang="sql"
@@ -1342,7 +1407,7 @@ ORDER BY user_count DESC;
 `}
           />
           <p>
-            書くときは SELECT が先頭ですが、意味を考えるときは <code>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</code> の順に処理されるとみなします。この順番を<Term>論理的な処理順</Term>と呼びます。WHERE の時点ではグループが無く人数（COUNT(*)）が決まっていないので、「人数が2人以上」は HAVING に書きます。ORDER BY は SELECT の後なので、SELECT で付けた別名 user_count を使えます。
+            書くときは SELECT が先頭ですが、意味を考えるときは <code>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</code> の順に処理されるとみなします（GROUP BY と HAVING が無い場合の順は<ChapterLink n={35} section="where" />で見ました）。この順番を<Term>論理的な処理順</Term>と呼びます。WHERE の時点ではグループが無く人数（COUNT(*)）が決まっていないので、「人数が2人以上」は HAVING に書きます。ORDER BY は SELECT の後なので、SELECT で付けた別名 user_count を使えます。
           </p>
 
           <h3>実行欄で試す</h3>
@@ -1367,7 +1432,7 @@ ORDER BY user_count DESC;
             この順番は SQL の意味を説明するための論理的な順番で、DB が実際に処理する順番ではありません。SQLite のマニュアルは、段階に分けた説明は説明のためのもので、どの DB もその手順どおりに処理する必要はないと書いています<Ref n={1} />。
           </p>
           <p>
-            部署の人数は集約した後に決まるので、<code>HAVING COUNT(*) &gt;= 2</code> と書きます。WHERE に集約関数を書くと、SQLite は「misuse of aggregate: COUNT()」、MySQL 8.4.13 は「ERROR 1111 (HY000): Invalid use of group function」を返しました。ORDER BY に比較式を書くと、比較の結果で並べ替えます。行数は変わりません。
+            部署の人数は集約した後に決まるので、<code>HAVING COUNT(*) &gt;= 2</code> と書きます。WHERE に集約関数を書くと、SQLite は「misuse of aggregate: COUNT()」、MySQL 8.4.13 は「ERROR 1111 (HY000): Invalid use of group function」を返しました。また、<code>ORDER BY COUNT(*) &gt;= 2</code> のように比較式を ORDER BY に書いても、比較の結果で並べ替えるだけで、行数は変わりません。集約した値でグループを絞り込むには HAVING を使います。
           </p>
 
           <h3>Active Record ではこう書く</h3>
@@ -1384,7 +1449,7 @@ User.where("age >= ?", 20).group(:department_id).having("COUNT(*) >= ?", 2).coun
             Active Record では、<code>where</code>・<code>group</code>・<code>having</code> を呼んだ順序によらず、Rails が SQL の各句を構文どおりに並べます。
           </p>
           <p>
-            値が <code>&apos;20&apos;</code>・<code>&apos;2&apos;</code> と引用符付きなのは、MySQL のアダプター（Active Record の中で MySQL 向けの SQL の書き方を受け持つ部分）が <code>?</code> に渡した数値を文字列として埋め込むからで、Rails のドキュメントは問い合わせを操作する攻撃を防ぐためと説明しています<Ref n={18} />。比べる列 age は数値の列なので、MySQL は &apos;20&apos; を数値に変換して比べ、結果は変わりません。範囲のハッシュ <code>where(age: 20..)</code> なら <code>`users`.`age` &gt;= 20</code> と引用符なしで書かれました。
+            値が <code>&apos;20&apos;</code>・<code>&apos;2&apos;</code> と引用符付きなのは、MySQL のアダプター（Active Record の中で MySQL 向けの SQL の書き方を受け持つ部分）が、<code>?</code> に渡した数値を文字列として埋め込むからです（<ChapterLink n={35} section="where-rails" />）。Rails のドキュメントはその目的を、問い合わせを操作する攻撃を防ぐためと説明しています<Ref n={18} />。比べる列 age は数値の列なので、MySQL は &apos;20&apos; を数値に変換して比べ、結果は変わりません。範囲のハッシュ <code>where(age: 20..)</code> なら <code>`users`.`age` &gt;= 20</code> と引用符なしで書かれました。
           </p>
           <p>SQL のサンプルと同じ2列を、人数の多い順に受け取ることもできます。</p>
           <Code
@@ -1406,7 +1471,7 @@ User.select(:department_id, "COUNT(*) AS user_count")
           <h3>注意点</h3>
           <ul>
             <li>
-              集約関数を使わない条件は WHERE に書きます。MySQL のマニュアルは、HAVING は結果をクライアントに送る直前に最適化なしで適用されると書き、WHERE に書くべき条件を HAVING に書かないよう注意しています<Ref n={8} />。
+              集約関数を使わない条件は WHERE に書きます。MySQL のマニュアルは、HAVING は結果をクライアント（ここでは MySQL に接続した Rails のアプリケーション）に送る直前に最適化なしで適用されると書き、WHERE に書くべき条件を HAVING に書かないよう注意しています<Ref n={8} />。
             </li>
             <li>
               <code>HAVING user_count &gt;= 2</code> のような SELECT の別名は、MySQL 8.4.13 でも実行欄の SQLite でも使えました。MySQL のマニュアルによると、これは MySQL の拡張で、標準 SQL の HAVING で参照できるのは GROUP BY の列と集約関数の中の列です<Ref n={8} />。
@@ -1422,7 +1487,10 @@ User.select(:department_id, "COUNT(*) AS user_count")
         <>
           <h3>SQL の構文と考え方</h3>
           <p>
-            <Term en="subquery">サブクエリ</Term>は SQL の中に括弧で囲んで書いた別の SELECT で、置く場所によって使い方が変わります。
+            「1万円以上の注文があるユーザー」を求めるには、まず orders から金額が1万円以上の注文の user_id を選び、次にその user_id を持つ users の行を選びます。1つ目の問い合わせの結果を2つ目の条件に使う形です。この2つを1つの SQL にまとめるときは、1つ目の SELECT を2つ目の SQL の中に括弧で囲んで書きます。
+          </p>
+          <p>
+            このように SQL の中に括弧で囲んで書いた別の SELECT を<Term en="subquery">サブクエリ</Term>と呼びます。サブクエリは、置く場所によって使い方が変わります。
           </p>
           <ul>
             <li>WHERE の IN の右側：内側の SELECT が返した値の集合に、外側の行の値が含まれるかを判定します。</li>
@@ -1450,7 +1518,7 @@ WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id AND o.amount >= 1000
           />
           <p>
             3つ目の内側の SELECT は外側の列 <code>u.id</code> を参照しています。外側の行を参照するサブクエリを<Term en="correlated subquery">相関サブクエリ</Term>と呼び<Ref n={11} />
-            、外側の行ごとに u.id が変わるので内側の結果も行ごとに変わります。1つ目の内側は外側を参照しないので、単独で実行できます。1つ目と3つ目は同じユーザーを返します。
+            、外側の行ごとに u.id が変わるので内側の結果も行ごとに変わります。たとえば Alice の行を判定するときは u.id が 1 なので、内側は user_id が 1 で金額が1万円以上の注文を探します。1つ目の内側は外側を参照しないので、単独で実行できます。1つ目と3つ目は同じユーザーを返します。
           </p>
           <p>
             3つ目の <code>SELECT 1</code> は、見つかった行ごとに定数の 1 を返す書き方です。EXISTS は内側に行があるかどうかだけを判定し、列の値を使わないので、列の代わりに 1 と書いています。
@@ -1478,10 +1546,10 @@ WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id AND o.amount >= 1000
           </Figure>
           <p>
             EXISTS は内側の SELECT が返す行があるかどうかだけを見て、SELECT の後に書いた列や値は結果に影響しません<Ref n={10} />
-            <Ref n={3} />。<code>EXISTS</code> は内側の問い合わせの結果が1行以上あるかを判定します。<code>SELECT 1</code> の列の値は判定に使いません。
+            <Ref n={3} />。
           </p>
           <p>
-            図は問い合わせの意味を順に示したものです。SQLite のマニュアルでは、相関サブクエリは結果が必要になるたびに再評価し、相関のないサブクエリは1回だけ評価して結果を再利用すると説明しています<Ref n={3} />。MySQL のオプティマイザーは、IN や EXISTS のサブクエリを準結合（semijoin）に変換して処理することがあります<Ref n={13} />。選ばれた処理は実行計画で確かめます（
+            図は問い合わせの意味を順に示したものです。SQLite のマニュアルでは、相関サブクエリは結果が必要になるたびに再評価し、相関のないサブクエリは1回だけ評価して結果を再利用すると説明しています<Ref n={3} />。MySQL では、SQL をどの手順で実行するかを決める部分（オプティマイザー）が、IN や EXISTS のサブクエリを準結合（semijoin）に変換して処理することがあります<Ref n={13} />。準結合は外側の表の行のうち内側に一致する行があるものを、重複させずに返す JOIN の一種です。選ばれた処理は実行計画で確かめます（
             <ChapterLink n={37} />
             ）。
           </p>
@@ -1505,7 +1573,9 @@ Order.where(user_id: User.where(department_id: 2)).pluck(:id)
           <p>
             IN のサブクエリは users の1行ごとに、id が内側の集合に含まれるかを判定するだけです。注文が何件あってもユーザーは1回しか結果に出ないので、<code>joins(:orders)</code> で Alice と Eve が2回ずつ出たような重複は起きません。
           </p>
-          <p>内側の Relation に select が無いときは、その表の主キー（2つ目では users.id）が SELECT されます。Rails 8.1.4.1 では次の部分の処理です<Ref n={17} />。</p>
+          <p>
+            2つ目の例では、内側に select を書いていないのに、内側の SQL が <code>SELECT `users`.`id`</code> になりました。内側の Relation に select が無いときは、その表の主キーが SELECT されるからです。この動作を Rails 8.1.4.1 のソースで確かめます。次の call は、where のハッシュの値に Relation が渡されたときに呼ばれ、IN の条件を作るメソッドです。select が無いときに主キーの列を選ぶ部分に注目します<Ref n={17} />。
+          </p>
           <Code
             lang="ruby"
             title="activerecord/lib/active_record/relation/predicate_builder/relation_handler.rb（6〜21行目）"
@@ -1601,7 +1671,7 @@ User.where("EXISTS (?)", Order.select(1).where("orders.user_id = users.id").wher
 `}
           />
           <p>
-            内側の <code>&quot;orders.user_id = users.id&quot;</code> が外側の users を参照する相関の条件です。<code>Order.where(...).arel.exists</code> を where に渡してもほぼ同じ SQL（SELECT 1 の代わりに <code>`orders`.*</code>）になりましたが、Arel（Active Record が SQL を組み立てるために内部で使うライブラリ）の SelectManager は Rails の公開 API の文書に含まれない（:nodoc:）クラスです<Ref n={19} />。この章では、文字列の <code>?</code> に Relation を渡す上の書き方を使います。
+            内側の <code>&quot;orders.user_id = users.id&quot;</code> が外側の users を参照する相関の条件です。<code>Order.where(...).arel.exists</code> を where に渡してもほぼ同じ SQL（SELECT 1 の代わりに <code>`orders`.*</code>）になりましたが、Arel（Active Record が SQL を組み立てるために内部で使うライブラリ）の SelectManager は Rails の公開 API の文書に含まれない（:nodoc:）クラスです<Ref n={19} />。使い方が文書で説明されていないので、この章では、文字列の <code>?</code> に Relation を渡す上の書き方を使います。
           </p>
           <p>名前の似た <code>exists?</code> は、条件に合う行があるかを true・false で返し、呼ぶたびに SQL を1回実行する別のメソッドです（find の SELECT は省略）。</p>
           <Code
@@ -1631,7 +1701,7 @@ User.find(4).orders.exists?
         <>
           <h3>SQL の構文と考え方</h3>
           <p>
-            NULL は値が無いことを表すので、<code>department_id &lt;&gt; 1</code> のような比較は NULL の行で UNKNOWN になります（図 18-3 の WHERE の判定と同じ）。WHERE は真の行だけを残すので、否定の条件を書くと NULL の行は条件に合う側にも合わない側にも入りません。NULL かどうかは IS NULL・IS NOT NULL で調べます（
+            「部署1以外のユーザー」のような否定の条件では、NULL の行が結果から漏れやすくなります。NULL は値が無いことを表すので、<code>department_id &lt;&gt; 1</code> のような比較は NULL の行で UNKNOWN になります（図 18-3 の WHERE の判定と同じ）。WHERE は真の行だけを残すので、<code>department_id = 1</code> でも <code>department_id &lt;&gt; 1</code> でも、部署の無い Hana の行は結果に出ません。NULL かどうかは IS NULL・IS NOT NULL で調べます（
             <ChapterLink n={35} section="where" />
             ）。
           </p>
@@ -1645,7 +1715,7 @@ SELECT name FROM users WHERE department_id <> 1 OR department_id IS NULL;
 -- Carol・Dave・Eve・Grace・Hana
 `}
           />
-          <p>NOT IN のサブクエリでも同じことが起きます。「20歳未満のユーザーがいない部署」を NOT IN と NOT EXISTS で書きます。</p>
+          <p>NOT IN のサブクエリでも同じことが起きます。「20歳未満のユーザーがいない部署」を NOT IN と NOT EXISTS で書きます。20歳未満のユーザーは Carol（部署2）と Hana（部署なし）なので、期待する答えは部署2を除いた Engineering と Design です。</p>
           <Code
             lang="sql"
             code={`
@@ -1676,7 +1746,7 @@ WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.department_id = d.id AND u.age <
             <NotInFigure />
           </Figure>
           <p>
-            図 18-7 は、内側に NULL が1つ入ると NOT IN と NOT EXISTS の結果が分かれる例です。NOT EXISTS は、その部署と一致する利用者がいないかを判定します。Hana の部署 ID は NULL なので、どの部署にも一致しません。NOT IN では、NULL と比較する結果が UNKNOWN になるため、WHERE に残る行が変わります。
+            図 18-7 は、内側に NULL が1つ入ると NOT IN と NOT EXISTS の結果が分かれる例です。NOT EXISTS は部署ごとに、その部署の id と一致する20歳未満のユーザーがいないかを判定します。Hana の部署 ID は NULL なので、どの部署にも一致せず、判定に影響しません。NOT IN ではどの部署でも <code>id &lt;&gt; NULL</code> が UNKNOWN になるため、TRUE になる部署が無くなります。
           </p>
 
           <h3>Active Record ではこう書く</h3>
@@ -1729,9 +1799,9 @@ Department.where("NOT EXISTS (?)",
           </p>
 
           <h3>注意点</h3>
-          <p>否定の条件を書くときは、対象の列が NULL を許すかをスキーマで確かめます。NULL の行も含めるなら <code>.or(User.where(department_id: nil))</code> のように明示し、NOT IN の内側の列が NULL を許すなら、NULL を除くか NOT EXISTS や where.missing で書きます。</p>
+          <p>否定の条件を書くときは、対象の列が NULL を許すかをスキーマ（テーブルと列の定義）で確かめます。NULL の行も含めるなら <code>.or(User.where(department_id: nil))</code> のように明示します。NOT IN の内側の列が NULL を許すなら、NULL を除くか、NOT EXISTS や where.missing で書きます。</p>
           <p>
-            NOT IN の結果が0件になる動作は、内側の SELECT が NULL を1つでも返すようになった時点から始まり、エラーは出ません。上の例では、部署の無い20歳未満のユーザーが Hana 1人いるだけで、どの部署も返りませんでした。NULL の行が無いテストデータでは再現しないので、内側の列が NULL を許すかどうかを列の定義で確かめます。
+            NOT IN の結果が0件になる動作は、内側の SELECT が NULL を1つでも返すようになった時点から始まり、エラーは出ません。上の例では、部署の無い20歳未満のユーザーが Hana 1人いるだけで、どの部署も返りませんでした。NULL の行が無いテストデータでは再現しないので、テストが通っても、NULL の行がある本番のデータでは0件になることがあります。
           </p>
         </>
       ),

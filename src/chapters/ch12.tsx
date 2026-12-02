@@ -598,6 +598,9 @@ r1.to_sql     # => "SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\
             は、その Relation が SQL を実行して結果を受け取ったかどうかを返すメソッドで、受け取る前は nil、受け取った後は true でした。結果を受け取った後の <code>r3.map(&amp;:title)</code>{' '}
             では、SQL は送られていません。r3 を作った後も <code>r1.to_sql</code> は WHERE だけのままで、order や limit は元の r1 を書き換えていません。
           </p>
+          <p>
+            Relation は、中身が必要になるまで SQL を送りません。そのため、条件を何回に分けて足しても、MySQL に送る SELECT は1つにまとまります。
+          </p>
           <p>メソッドによって、戻り値と SQL を送る時点が違います。</p>
           <Code
             lang="text"
@@ -699,8 +702,50 @@ r
       body: (
         <>
           <p>
-            <code>Article.where(...)</code> の <code>where</code> は Article クラスのメソッドではありません。ActiveRecord::Querying が、<code>where</code> や <code>find</code>{' '}
-            などのメソッドを <code>all</code>（その時点のスコープの Relation）に委譲しています。
+            <Term>Relation</Term> を作っただけでは SQL が実行されないことを、デモのアプリケーションで確かめました
+            <Ref n={1} />。
+          </p>
+          <Code
+            lang="ruby"
+            code={`
+r = Article.where(status: :published)
+r.class      # => Article::ActiveRecord_Relation
+r.loaded?    # => nil（まだ読み込んでいない。SQL も実行されていない）
+r.to_sql     # => "SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\`status\` = 1"
+
+r3 = Article.where(author_id: 3).limit(2)   # この時点で SQL は0回
+r3.each { |a| }                              # ここで SELECT ... WHERE author_id = 3 LIMIT 2
+r3.to_a                                      # 2回目は SQL を実行しない
+r3.where!(id: 1)   # => ActiveRecord::UnmodifiableRelation
+`}
+          />
+          <p>
+            1行目の <code>status: :published</code> は SQL では <code>status = 1</code> になりました。デモの Article には{' '}
+            <code>enum :status, {'{'} draft: 0, published: 1, archived: 2 {'}'}</code> という宣言があります（<ChapterLink n={11} section="attribute-api" />）。enum は status
+            列に入っている整数の 0・1・2 を、draft（下書き）・published（公開）・archived（保管）という名前で扱えるようにする宣言です。名前の :published を整数の 1
+            に置き換える処理がどこで起きるかは、「Arel の構文木と SQL」の節で確かめます。
+          </p>
+          <p>
+            <code>r3</code> は <code>each</code> で読み込んだ後なので、次の <code>to_a</code> では SQL が実行されません。最後の行の <code>where!</code> は、where と動きが違います。
+            <code>where</code> は元の Relation を変えずに、条件を足した別の Relation を返します。<code>where!</code>{' '}
+            は別の Relation を作らずに、その Relation 自身に条件を書き込みます（実装は次の節で読みます）。読み込み済みの Relation は条件を変えられないので、例外{' '}
+            <code>ActiveRecord::UnmodifiableRelation</code> が発生しました。
+          </p>
+          <p>
+            ここからは、<code>Article.where</code> の <code>where</code> がどこに定義されていて、どうやって Relation を返すのかを確かめます。クラスの where と Relation の where
+            の定義場所を、<code>method(:where).owner</code>（そのメソッドを定義しているモジュールを返す）で調べました。
+          </p>
+          <Code lang="ruby" title="bin/rails runner で実行" code={`Article.method(:where).owner       # => ActiveRecord::Querying
+Article.all.method(:where).owner   # => ActiveRecord::QueryMethods
+Article.where(author_id: 3).to_sql == Article.all.where(author_id: 3).to_sql   # => true`} />
+          <p>
+            <code>Article.where</code> の where は ActiveRecord::Querying にあり、Relation の where は ActiveRecord::QueryMethods にあります。Article.where の where は Article
+            クラスに書かれたメソッドではありません。Querying の where は受け取った引数を、<code>all</code> が返す Relation の where にそのまま渡すだけです。そのため{' '}
+            <code>Article.where(author_id: 3)</code> と <code>Article.all.where(author_id: 3)</code> は同じ SQL になります。
+          </p>
+          <p>
+            受け取った呼び出しを、別のオブジェクトの同じ名前のメソッドにそのまま渡すことを<Term>委譲</Term>と呼びます。Querying は where のほかに、find や count
+            などもまとめて all に委譲しています。
           </p>
           <Code
             lang="ruby"
@@ -742,39 +787,12 @@ end
             が返す Relation の同じ名前のメソッドを呼んでいます。
           </p>
           <p>
-            <code>where</code> が返すのは <Term>Relation</Term> です。Relation は「どのテーブルから、どんな条件で、どの順に取り出すか」を保存したオブジェクトで、作っただけでは SQL
-            を実行しません
-            <Ref n={1} />。デモのアプリケーションで確かめました。
-          </p>
-          <Code
-            lang="ruby"
-            code={`
-r = Article.where(status: :published)
-r.class      # => Article::ActiveRecord_Relation
-r.loaded?    # => nil（まだ読み込んでいない。SQL も実行されていない）
-r.to_sql     # => "SELECT \`articles\`.* FROM \`articles\` WHERE \`articles\`.\`status\` = 1"
-
-r3 = Article.where(author_id: 3).limit(2)   # この時点で SQL は0回
-r3.each { |a| }                              # ここで SELECT ... WHERE author_id = 3 LIMIT 2
-r3.to_a                                      # 2回目は SQL を実行しない
-r3.where!(id: 1)   # => ActiveRecord::UnmodifiableRelation
-`}
-          />
-          <p>
-            1行目の <code>status: :published</code> は、Article の <code>enum :status</code> の宣言（<ChapterLink n={11} section="attribute-api" />）により、SQL では{' '}
-            <code>status = 1</code> になりました。この変換がどこで起きるかは「Arel の構文木と SQL」の節で確かめます。<code>r3</code> は <code>each</code>{' '}
-            で読み込んだ後なので、次の <code>to_a</code> では SQL が実行されません。最後の行の <code>where!</code>{' '}
-            は、複製を作らずにその Relation 自身に条件を加えるメソッドです（実装は次の節で読みます）。読み込み済みの Relation は条件を変えられないので、例外{' '}
-            <code>ActiveRecord::UnmodifiableRelation</code> が発生しました。
+            委譲先の <code>all</code> は、ふだんは条件の無い Relation（<code>SELECT `articles`.* FROM `articles`</code>）を返します
+            <Ref n={14} />。ただし、後の「スコープとクラスメソッドの委譲」の節で扱う scoping の中では違います。scoping はクラスのメソッドを実行している間だけ、呼び出し元の
+            Relation の条件を引き継がせる仕組みです。scoping の中の all はそのときの条件を持った Relation を返します。
           </p>
           <p>
             Relation のクラスは <code>Article::ActiveRecord_Relation</code> です。Rails はモデルごとに Relation のサブクラスを作り、そのモデル用の委譲メソッドをそこに定義します（「スコープとクラスメソッドの委譲」の節）。
-          </p>
-          <p>
-            SQL が送られる時点は、ログを読むときと、例外の発生場所を調べるときに関係します。コントローラーのアクションに{' '}
-            <code>@articles = Article.where(author_id: 3).order(views_count: :desc)</code> と書いても、この行では SQL は送られません。ビューの{' '}
-            <code>@articles.each</code> で初めて送られるので、ログの Article Load の行は、ビューを描画している間に出ます。<code>where("veiws_count &gt; 900")</code>{' '}
-            のように列の名前をつづり間違えた場合の例外も、<code>where</code> の行ではなく、SQL を送る <code>each</code> の行で発生します。
           </p>
         </>
       ),
@@ -833,10 +851,14 @@ r3.where!(id: 1)   # => ActiveRecord::UnmodifiableRelation
             </li>
           </ul>
           <p>
-            <code>spawn</code> は、通常は自分を <code>clone</code> したものを返します（<code>spawn_methods.rb</code> の 9〜11 行目）。Relation を clone すると、<code>@values</code>{' '}
-            のハッシュが複製され、読み込んだレコードは引き継がれません（<code>relation.rb</code> の <code>initialize_copy</code>）。複製した Relation に <code>where!</code>{' '}
-            で条件を加えるので、元の Relation は変わりません。<code>where_clause</code> などの値は <code>@values</code> というハッシュに保存されており、その読み書きのメソッドは{' '}
-            <code>class_eval</code> で生成されています。
+            <code>spawn</code> は、通常は自分を <code>clone</code> したものを返します（<code>spawn_methods.rb</code> の 9〜11 行目）。clone はオブジェクトの複製を作る Ruby
+            のメソッドです。Relation を clone すると、<code>@values</code> のハッシュが複製され、読み込んだレコードは引き継がれません（<code>relation.rb</code> の{' '}
+            <code>initialize_copy</code>）。複製した Relation に <code>where!</code> で条件を加えるので、元の Relation は変わりません。
+          </p>
+          <p>
+            where! の <code>self.where_clause += …</code> は、<code>where_clause=</code> というメソッドを呼んで値を書き込みます。where_clause などの値は Relation の{' '}
+            <code>@values</code> というハッシュに保存されます。@values を読み書きするメソッドは、値の種類ごとに <code>class_eval</code>{' '}
+            で生成されています。次のコードで確かめたいのは、値を書き込むメソッドが書き込む前に <code>assert_modifiable!</code> を呼んでいることです。
           </p>
           <Code
             lang="ruby"
@@ -863,14 +885,18 @@ r3.where!(id: 1)   # => ActiveRecord::UnmodifiableRelation
             <code>assert_modifiable!</code> を呼んでから <code>@values</code> に保存します。
           </p>
           <p>
-            値を書き込む前の <code>assert_modifiable!</code> は、読み込み済み（<code>@loaded</code>）か Arel を作成済み（<code>@arel</code>）なら <code>UnmodifiableRelation</code>{' '}
-            を投げます（同じファイルの 1774〜1776 行目）
-            <Ref n={2} />。前節の <code>where!</code> の例外はこれです。<code>!</code> の無い <code>where</code>{' '}
+            値を書き込む前の <code>assert_modifiable!</code> は、Relation が読み込み済み（<code>@loaded</code> が真）か、Arel を作成済み（<code>@arel</code> がある）なら{' '}
+            <code>UnmodifiableRelation</code> を投げます（同じファイルの 1774〜1776 行目）
+            <Ref n={2} />。@arel は Relation の条件から作った SQL の構文木で、次の節で扱います。読み込み済みの Relation の <code>@records</code>{' '}
+            は、読み込んだときの条件で取り出した記事です。ここで条件だけを書き換えられると、条件と @records が合わなくなります。
+          </p>
+          <p>
+            「Relation は SQL をすぐに実行しない」の節で、読み込み済みの r3 に <code>where!</code> を呼んで発生した例外はこれです。<code>!</code> の無い <code>where</code>{' '}
             は複製に条件を加えるので、読み込み済みの Relation に呼んでも例外になりません。複製は読み込んだレコードを引き継がないので、ビューで読み込み済みの{' '}
             <code>@articles</code> に <code>@articles.where(...)</code> を呼ぶと、その結果を使う時点で SQL がもう1回送られます。
           </p>
           <p>
-            次の図は前節の読み込み済みの <code>r3</code> に <code>where</code> と <code>where!</code> を呼んだとき、どのオブジェクトに条件が書き込まれるかを並べたものです。左の列が{' '}
+            次の図は、この読み込み済みの <code>r3</code> に <code>where</code> と <code>where!</code> を呼んだとき、どのオブジェクトに条件が書き込まれるかを並べたものです。左の列が{' '}
             <code>where</code>、右の列が <code>where!</code> で、上から下へ処理が進みます。
           </p>
           <Figure
@@ -880,7 +906,7 @@ r3.where!(id: 1)   # => ActiveRecord::UnmodifiableRelation
             <WhereBangFigure />
           </Figure>
           <p>
-            複製されることを、前の節の <code>r</code>（<code>Article.where(status: :published)</code>）で確かめました。
+            Relation が複製されることを、「Relation は SQL をすぐに実行しない」の節で作った <code>r</code>（<code>Article.where(status: :published)</code>）でも確かめました。
           </p>
           <Code
             lang="ruby"
@@ -895,9 +921,6 @@ r.values.keys         # => [:where]
             <code>equal?</code> は、2つが同じオブジェクトかどうかを返します。<code>values</code> は <code>@values</code> の複製を返すメソッドで、r には where
             の値だけが入っています。order と limit の値は r2 のほうにだけ保存されました。
           </p>
-          <p>
-            スコープを組み合わせても元の Relation が変わらないので、コントローラーで <code>base = Article.published</code> を作り、そこから条件の違う複数の Relation を作って使い分けられます。
-          </p>
         </>
       ),
     },
@@ -907,8 +930,11 @@ r.values.keys         # => [:where]
       body: (
         <>
           <p>
-            前節で作った「公開記事を新しい順に3件」という Relation を、Rails はどうやって SQL にするのでしょうか。まず <code>build_arel</code> が、保存しておいた条件・順序・件数から <Term>Arel</Term> の構文木を組み立てます。
+            前節の r2 と同じ「公開記事を新しい順に3件」という Relation を、Rails はどうやって SQL にするのでしょうか。Rails は2つの段階で SQL を作ります。まず{' '}
+            <code>build_arel</code> が、Relation の <code>@values</code> に保存した条件・順序・件数から <Term>Arel</Term> の構文木を組み立てます。次に、visitor
+            と呼ぶオブジェクトが、その構文木を SQL の文字列にします。
           </p>
+          <p>次の build_arel は @values の値を種類ごとに調べ、指定がある値だけを構文木に加えます。</p>
           <Code
             lang="ruby"
             title="activerecord/lib/active_record/relation/query_methods.rb（1778〜1800行目）"
@@ -958,25 +984,39 @@ Equality の右辺: ActiveRecord::Relation::QueryAttribute
   value=:published  value_for_database=1
 `}
           />
+          <p>
+            構文木のいちばん上の節点は SelectStatement です。その中の SelectCore が SELECT で取り出す列（projections）、FROM のテーブル（source）、WHERE の条件（wheres）を持ちます。並べ方（orders）と件数（limit）は
+            SelectStatement が持ちます（図 {figure(3)}）。
+          </p>
           <Figure n={figure(3)} title="Relation の値から SQL まで" caption="上の実行結果を図にしたもの。構文木は主な節点だけを描いている。">
             <ArelFigure />
           </Figure>
           <p>
             WHERE の右辺の <code>QueryAttribute</code> は、<ChapterLink n={11} />で見た ActiveModel::Attribute のサブクラスです。<code>status</code> 列の型（EnumType）を持っているので、
-            <code>:published</code> は SQL に入れるときに 1 に変換されます。構文木を SQL の文字列にするのは visitor で、MySQL では <code>Arel::Visitors::MySQL</code>{' '}
+            <code>:published</code> は SQL に入れるときに 1 に変換されます（上の出力の <code>value_for_database=1</code>）。
+          </p>
+          <p>
+            構文木を SQL の文字列にするのは <Term en="visitor">visitor</Term> です。visitor は構文木の節点を上から順にたどり、節点の種類ごとに決まった SQL
+            の断片を書き出すオブジェクトです。データベースによって SQL の書き方が少しずつ違うので、visitor はデータベースごとに用意されています。MySQL では <code>Arel::Visitors::MySQL</code>{' '}
             が使われました。テーブル名や列名をバッククォートで囲む、OFFSET だけを指定したときに大きな LIMIT を補う、などの MySQL 向けの処理が入っています（<code>arel/visitors/mysql.rb</code>）
             <Ref n={3} />。
           </p>
           <Callout kind="note">
             <p>
-              <code>r.arel.to_sql</code> は <code>... WHERE `articles`.`status` = ? ... LIMIT ?</code> のように値の位置を <code>?</code> にした SQL を返します。mysql2
-              アダプターは、値の位置を空けた SQL を事前に準備し、実行時に値を渡す仕組み（プリペアドステートメント）を既定で使わないので（<code>mysql2_adapter.rb</code> の <code>default_prepared_statements</code> が false）、実行時には値をクォートして（文字列の値を ' で囲み、中の ' などを SQL の区切りとして読まれない形に置き換えて）SQL
-              の文字列に埋め込みます。ログに値が入った SQL が出るのはこのためです
+              <code>r.arel.to_sql</code> は <code>... WHERE `articles`.`status` = ? ... LIMIT ?</code> のように、値の位置を <code>?</code> にした SQL
+              を返します。値の位置を空けた SQL をデータベースに先に渡して準備させ、実行するときに値だけを渡す仕組みを、<Term en="prepared statement">プリペアドステートメント</Term>と呼びます。
+            </p>
+            <p>
+              mysql2 アダプター（ActiveRecord のうち、mysql2 という gem を使って MySQL とやり取りする部分）は、この仕組みを既定では使いません（<code>mysql2_adapter.rb</code> の{' '}
+              <code>default_prepared_statements</code> が false）。そのため、実行するときには値をクォートして SQL の文字列に埋め込みます。クォートは文字列の値を ' で囲み、中の '
+              などを SQL の区切りとして読まれない形に置き換えることです。ログに値が入った SQL が出るのはこのためです
               <Ref n={4} />。
             </p>
           </Callout>
           <p>
-            visitor が構文木をたどる入口は、ToSql の <code>compile</code> です。Arel::Visitors::MySQL は ToSql のサブクラスで、compile を定義し直していないので、ToSql の compile が使われます。
+            visitor は節点のクラスを見て、そのクラス用のメソッドを呼び分けます。呼び分ける仕組みを、compile・accept・visit の3つのメソッドで確かめます。構文木を渡して最初に呼ぶメソッドは、ToSql の{' '}
+            <code>compile</code> です。ToSql はデータベースごとの違いを除いた共通の SQL の書き方を受け持つ visitor で、Arel::Visitors::MySQL はそのサブクラスです。MySQL のほうは compile
+            を定義し直していないので、ToSql の compile が使われます。
           </p>
           <Code
             lang="ruby"
@@ -1021,9 +1061,22 @@ Equality の右辺: ActiveRecord::Relation::QueryAttribute
         end
 `}
           />
-          <p>
-            compile は SQL の断片をためるオブジェクト（collector）を accept に渡し、最後に collector がためた文字列（<code>value</code>）を返します。accept は visit を呼ぶだけです。visit は節点のクラス名の <code>::</code> を <code>_</code> に置き換えて、呼ぶメソッドの名前を作ります。Arel::Nodes::Equality なら <code>visit_Arel_Nodes_Equality</code> で、作った名前は dispatch_cache に保存して使い回します。そのクラス用のメソッドが無いときは、先祖のクラスを順に調べ、メソッドが見つかったクラスの名前に置き換えてやり直します（<code>retry</code>）。<Ref n={15} />
-          </p>
+          <ul>
+            <li>
+              compile は SQL の断片をためるオブジェクト（collector）を accept に渡します。最後に、collector がためた文字列（<code>value</code>）を返します。
+            </li>
+            <li>accept は visit を呼ぶだけです。</li>
+            <li>
+              visit は節点のクラス名の <code>::</code> を <code>_</code> に置き換えて、呼ぶメソッドの名前を作ります。Arel::Nodes::Equality なら <code>visit_Arel_Nodes_Equality</code>{' '}
+              です。作った名前は dispatch_cache に保存して使い回します。
+            </li>
+            <li>
+              そのクラス用のメソッドが無いと、send で NoMethodError が発生します。visit はこれを rescue で受け取り、先祖のクラスを順に調べます。メソッドが見つかった先祖のクラスのメソッド名を、元のクラスに対応するメソッド名として dispatch に保存し直し、やり直します（
+              <code>retry</code>）。
+              <Ref n={15} />
+            </li>
+          </ul>
+          <p>visit が呼び分ける先のメソッドの例として、Equality（<code>=</code> の比較）用のメソッドを読みます。</p>
           <Code
             lang="ruby"
             title="activerecord/lib/arel/visitors/to_sql.rb（633〜646行目）"
@@ -1112,7 +1165,8 @@ ToSql#compile
       body: (
         <>
           <p>
-            <code>each</code> や <code>to_a</code> は、Relation の <code>records</code> を通して <code>load</code> を呼びます。
+            まず load と exec_queries を読みます。このコードで確かめたいことは2つあります。1つは、load が{' '}
+            <code>loaded?</code> を調べ、読み込み済みなら exec_queries を呼ばないことです。もう1つは、exec_queries が行を受け取ってから、その行でインスタンスを作ることです。
           </p>
           <Code
             lang="ruby"
@@ -1154,7 +1208,8 @@ ToSql#compile
 `}
           />
           <p>
-            初めて一覧を表示する通常の同期処理では、<code>exec_main_query</code> が SELECT を実行して、結果の行を <code>rows</code> に入れます。
+            <code>rows = if scheduled?</code> の <code>scheduled?</code> は、load_async（SQL を別のスレッドで先に実行させておくメソッド）で結果を予約したかどうかを返します。load_async
+            を使わない通常の場合は偽なので、<code>exec_main_query</code> が SELECT を実行して、結果の行を <code>rows</code> に入れます。
             <code>instantiate_records(rows)</code> は、その行から <code>Article</code> のインスタンスを作ります。内部で使う <code>instantiate_instance_of</code> は<ChapterLink n={11} />で読んだメソッドです。
             関連も先に読む指定があれば、続く <code>preload_associations</code> が担当します（<ChapterLink n={13} />）。<Ref n={1} />
           </p>
@@ -1262,7 +1317,10 @@ ActiveRecord::Relation#load  relation.rb:1207
 `}
           />
           <p>
-            select_all は3つのモジュールが同じ名前で定義していて、mysql2 用、クエリキャッシュ用（QueryCache）、共通の DatabaseStatements の順に super で進みました。共通の select_all の中で、to_sql_and_binds が ToSql#compile を呼んで SQL の文字列を作り、戻ってから select に進みます。perform_query が mysql2 のドライバーで SQL を MySQL に送り、それを囲む log が終わったところで sql.active_record の通知が出ました（[sql.active_record] の行）。exec_main_query から戻った exec_queries は、instantiate_records で行から Article のインスタンスを作ります。
+            select_all は3つのモジュールが同じ名前で定義していて、mysql2 用、クエリキャッシュ用（QueryCache）、共通の DatabaseStatements の順に super で進みました。共通の select_all の中で、to_sql_and_binds が ToSql#compile を呼んで SQL の文字列を作り、戻ってから select に進みます。
+          </p>
+          <p>
+            perform_query は mysql2 のドライバー（MySQL と通信する Ruby のライブラリ）で SQL を MySQL に送ります。log は perform_query を囲んでいて、perform_query が終わったところで sql.active_record という名前の通知を出しました（[sql.active_record] の行）。この通知は ActiveSupport::Notifications の仕組みで、SQL を実行したことを、購読しているオブジェクトに知らせます。ログの Article Load の行もこの通知をもとに書かれます。exec_main_query から戻った exec_queries は、instantiate_records で行から Article のインスタンスを作ります。
           </p>
           <p>
             このデモは Rails の要求の外で実行したので、クエリキャッシュは無効でした。要求を処理している間はクエリキャッシュが有効になり、QueryCache の select_all が先に SQL の文字列を作って、同じ SQL の結果が保存されていないかを調べます（「クエリキャッシュ」の節）。1件の要求の中でこの呼び出しがどこから始まるかは、<ChapterLink n={26} section="call-order" /> で確かめられます。
@@ -1359,8 +1417,9 @@ ActiveRecord::Relation#load  relation.rb:1207
             <ChapterLink n={36} section="not-and-null" /> で扱いました。
           </p>
           <p>
-            文字列で条件を書いた場合、Rails はその中身を解釈せず、括弧で囲んでそのまま SQL に入れます。<code>?</code> を使えば値はクォートされますが、文字列の式展開（
-            <code>{'"title = \'#{params[:q]}\'"'}</code>）で値を入れると SQL インジェクション（入力した文字列が SQL の一部として解釈され、意図しない SQL が実行される攻撃）になります。安全な書き方は<ChapterLink n={21} />で扱います。
+            文字列で条件を書いた場合、Rails はその中身を解釈せず、括弧で囲んでそのまま SQL に入れます。<code>?</code> を使えば、Rails が値をクォートしてから <code>?</code>{' '}
+            の位置に入れます。一方、文字列の式展開（<code>{'"title = \'#{params[:q]}\'"'}</code>）で、利用者が入力した値をそのまま入れると、その値はクォートされずに SQL
+            の一部になります。入力した文字列が SQL の一部として解釈され、意図しない SQL が実行される攻撃を SQL インジェクションと呼びます。安全な書き方は<ChapterLink n={21} />で扱います。
           </p>
         </>
       ),
@@ -1371,8 +1430,10 @@ ActiveRecord::Relation#load  relation.rb:1207
       body: (
         <>
           <p>
-            <code>Article.published.recent</code> のように、Relation に対してスコープやクラスメソッドを続けて呼べます。Relation に無いメソッドが呼ばれると、モデルごとの Relation
-            のサブクラスの <code>method_missing</code>（呼ばれたメソッドが見つからないときに Ruby が呼ぶメソッド。<ChapterLink n={2} section="method-missing" />）が、モデルにそのメソッドがあれば委譲メソッドを生成して呼びます。
+            ここでは、モデルのクラスメソッドを Relation で呼んだときの流れを追います。Relation のクラスに無いメソッドを呼ぶと、Ruby はメソッドを見つけられず、そのオブジェクトの <code>method_missing</code> を呼びます（
+            <ChapterLink n={2} section="method-missing" />）。Rails はモデルごとの Relation のサブクラス（Article::ActiveRecord_Relation など）で method_missing
+            を定義しています。この method_missing はモデルのクラスに同じ名前のメソッドがあれば、そのメソッドを呼ぶ委譲メソッドを Relation 側に生成し、モデルのメソッドを呼びます。委譲メソッドを生成するのは、次の{' '}
+            <code>generate_method</code> です。
           </p>
           <Code
             lang="ruby"
@@ -1399,9 +1460,14 @@ ActiveRecord::Relation#load  relation.rb:1207
 `}
           />
           <p>
-            生成されるメソッドは、<code>scoping</code> のブロックの中でモデルのクラスメソッドを呼びます。<code>scoping</code> の間は、その Relation が「現在のスコープ」として登録され、クラスメソッドの中の{' '}
+            メソッドの名前が普通の形（英字か <code>_</code> で始まり、英字・数字・<code>_</code> が続き、最後に <code>!</code> か <code>?</code> が付いてもよい）で、予約された名前でもなければ、module_eval
+            に渡した文字列のコードで定義します。そうでなければ define_method で定義します。どちらの場合も、生成されるメソッドは{' '}
+            <code>scoping</code> のブロックの中でモデルのクラスメソッドを呼びます。<code>scoping</code> の間は、その Relation が「現在のスコープ」として登録され、クラスメソッドの中の{' '}
             <code>where</code> などはそこから始まります
             <Ref n={5} />。2回目からは <code>method_missing</code> を通らず、生成済みのメソッドが直接呼ばれます。
+          </p>
+          <p>
+            検証用に、views_count が 900 より大きい記事を選ぶクラスメソッド popular を定義し、公開済みの記事の Relation（<code>Article.published</code>）で呼びました。
           </p>
           <Code
             lang="ruby"
@@ -1412,6 +1478,10 @@ Article.published.popular.to_sql
 Article.where(nil).class.ancestors[1]   # => Article::GeneratedRelationMethods
 `}
           />
+          <p>
+            published の条件（status = 1）と popular の条件が AND でつながりました。popular の中の where が scoping によって published の Relation から始まったためです。最後の行の ancestors
+            はメソッドを探す順に並んだクラスとモジュールの一覧です。Relation のクラス（Article::ActiveRecord_Relation）の次に GeneratedRelationMethods があり、生成された委譲メソッドはこのモジュールに定義されます。
+          </p>
           <Figure n={figure(5)} title="Relation からクラスメソッドを呼ぶ" caption="Rails 8.1.4.1 の relation/delegation.rb を読んでまとめた図。">
             <DelegationFigure />
           </Figure>
@@ -1428,7 +1498,8 @@ Article.where(nil).class.ancestors[1]   # => Article::GeneratedRelationMethods
       body: (
         <>
           <p>
-            <code>visible</code> や <code>recent</code> のような業務上の語で条件をまとめると、一覧やジョブの両方で同じルールを使えます。日付など毎回変わる値はラムダの内側で評価します。値の有無で選ぶ場合も <code>Relation</code> を返せるようにしておくと、呼び出し側で続けて条件を足せます。<Ref n={14} />
+            scope で条件に名前を付けるときは、<code>visible</code>（表示してよい記事）や <code>recent</code>（新しい順）のように、アプリの中でその条件を指す言葉を名前にします。同じ条件を、記事の一覧ページと、後でまとめて実行する処理（ジョブ）の両方で使うとき、条件を書く場所は scope の1か所で済みます。条件を変えるときに直す場所も1か所です。
+            <Ref n={14} />
           </p>
           <Code
             lang="ruby"
@@ -1441,11 +1512,43 @@ scope :published_since, ->(date) { where(published_at: date..) if date }
 Article.visible.published_since(1.week.ago).recent
 `}
           />
+          <ul>
+            <li>visible は published_at が nil でない記事（公開日時が入っている記事）を選びます。</li>
+            <li>
+              recent は published_at の新しい順に並べ、published_at が同じ記事は id の大きい順に並べます。2つ目の並べ方を加える理由は「WHERE・ORDER BY・LIMIT で行を選んで並べる」の節で見ました。
+            </li>
+            <li>
+              published_since は引数の日時以降に公開された記事を選びます。<code>date..</code> は終わりの無い範囲で、「date 以上」を表します。
+            </li>
+          </ul>
           <p>
-            上の条件付きスコープが <code>nil</code> を返す場合、<code>scope</code> は条件を足さずにチェーンを続けます。同じ用途をクラスメソッドで書く場合は、条件がない場合の Relation も明示して返すと、戻り値が揃います。
+            <code>1.week.ago</code> のように呼ぶたびに変わる値は、ラムダの中で計算するか、published_since のように引数で受け取ります。ラムダの中身はスコープを呼ぶたびに実行されるので、その時点の値が使われます。ラムダの外のクラスの本体で計算した値は、クラスを読み込んだときの値のまま変わりません。
           </p>
           <p>
-            <code>default_scope</code> は普通の取得にも条件を足し、等値条件は <code>new</code> や <code>create</code> の初期属性にも影響することがあります。たとえば論理削除のために全件を隠すと、管理画面、ユニーク制約、関連からの操作で「見えないが DB には存在する行」を考慮する必要があります。<code>unscoped</code> ではそのモデルに付いていた条件を外すため、親に紐づけた絞り込みまで落ちないよう、必要な条件を組み立て直します。通常の画面だけが特定の行を求めるなら、明示的に <code>Article.visible</code> を使えます。<Ref n={14} />
+            published_since は、date が <code>nil</code> のとき <code>if date</code> が成り立たないので、ラムダは nil を返します。scope で定義したスコープは、ラムダが nil
+            を返すと、条件を足さずに Relation（<code>all</code>）を返します。そのため、日付の指定が無いときも <code>.recent</code> などを続けて呼べます。同じ処理をクラスメソッドで書くと、nil
+            がそのまま戻り値になり、続けて呼んだ <code>.recent</code> は NoMethodError になります。クラスメソッドで書く場合は、条件が無いときに all を返すように書くと、戻り値が Relation にそろいます。
+          </p>
+          <p>
+            <code>default_scope</code> はそのモデルのすべての検索に自動で条件を足す宣言です。たとえば論理削除（行を DELETE で消さずに、削除した日時などを列に入れて、削除済みとして扱う方法）をした行を、default_scope
+            で隠したとします。このとき、次のことに注意が必要です。
+          </p>
+          <ul>
+            <li>
+              <code>where(status: :published)</code> のような「列 = 値」の条件（等値条件）を default_scope に書くと、<code>new</code> や <code>create</code>{' '}
+              で作るレコードの属性の初期値にもなります。
+            </li>
+            <li>
+              隠した行も DB には残っています。管理画面で削除済みの行を表示するとき、ユニーク制約（同じ値を持つ行を2つ作れないようにする DB の制約）のある列に、隠した行と同じ値を入れようとしたとき、関連から行を操作するときには、「見えないが DB
+              には存在する行」を考える必要があります。
+            </li>
+            <li>
+              条件を外すには <code>unscoped</code> を使います。unscoped はそのモデルに付いていた条件をすべて外すので、関連から呼んだときの親の条件（どの親に属する行か）まで外れます。必要な条件は組み立て直します。
+            </li>
+          </ul>
+          <p>
+            通常の画面でだけ特定の行を表示したいなら、default_scope を使わずに、その画面で <code>Article.visible</code> のようにスコープを明示して呼べます。
+            <Ref n={14} />
           </p>
         </>
       ),
@@ -1512,7 +1615,8 @@ where(author_id: 3).limit(3).pluck(:id, :title)
 `}
           />
           <p>
-            検索に使う列の組み合わせごとに、値の部分を差し替えられる文（<code>StatementCache</code>）を1回だけ作って保存し、2回目からは値を当てはめて実行します。主キー1つの{' '}
+            cached_find_by は検索に使う列の組み合わせ（keys）ごとに、値の部分を差し替えられる文（<code>StatementCache</code>）を1回だけ作って保存します。ブロックの中の{' '}
+            <code>params.bind</code> が値を後から差し替える位置です。2回目からは保存した文に値を当てはめて実行するので、Relation の組み立てと、構文木から SQL を作る処理を繰り返しません。主キー1つの{' '}
             <code>find</code> は、スコープが無い場合にこの経路を通ります（同じファイルの 269〜280 行目）
             <Ref n={6} />。
           </p>
@@ -1525,8 +1629,8 @@ where(author_id: 3).limit(3).pluck(:id, :title)
       body: (
         <>
           <p>
-            同じリクエストの中で同じ SELECT を2回実行すると、2回目はデータベースに問い合わせず、1回目の結果を返します。この<Term en="query cache">クエリキャッシュ</Term>は、
-            <ChapterLink n={8} />で見た Executor の run で有効になり、complete で消えます。
+            <Term en="query cache">クエリキャッシュ</Term>が効く範囲を、Executor の中と外で、同じ <code>Article.find(1)</code> を2回ずつ呼んで比べました。
+            <code>Rails.application.executor.wrap</code> は、渡したブロックの前後で Executor の run と complete を呼ぶメソッドです（<ChapterLink n={8} />）。
           </p>
           <Code
             lang="text"
@@ -1541,7 +1645,9 @@ Article.find(1); Article.find(1)    # Executor の外
 `}
           />
           <p>
-            Executor の中では2回目に CACHE と記録され、外では2回とも実行されました。キャッシュは接続プールごとに、さらにスレッド（またはファイバー。1つのスレッドの中で、処理を途中で止めて別の処理に切り替えるための Ruby の仕組み）ごとに分けて保存され（<code>connection_adapters/abstract/query_cache.rb</code> の QueryCacheRegistry）、INSERT・UPDATE・DELETE を実行すると消えます。この実測の「外」は、config/environment を require しただけのスクリプトで取りました。このようなスクリプトや自分で作ったスレッドで動かすコードでは、Executor
+            Executor の中では2回目に CACHE と記録され、外では2回とも実行されました。キャッシュは接続プールごとに分けて保存され、その中でさらにスレッドごと（またはファイバーごと）に分かれています（
+            <code>connection_adapters/abstract/query_cache.rb</code> の QueryCacheRegistry）。ファイバーは1つのスレッドの中で、処理を途中で止めて別の処理に切り替えるための Ruby
+            の仕組みです。INSERT・UPDATE・DELETE を実行すると、保存した結果は消えます。この実測の「外」は、config/environment を require しただけのスクリプトで取りました。このようなスクリプトや自分で作ったスレッドで動かすコードでは、Executor
             で包まない限りクエリキャッシュは効きません（<code>rails runner</code> は既定で Executor で包みます。<code>-w</code> を付けると包みません）。
           </p>
         </>
@@ -1574,7 +1680,8 @@ type=ALL  key=NULL  rows=9838  filtered=33.33  Extra=Using where; Using filesort
 `}
           />
           <p>
-            各列の意味は <ChapterLink n={37} section="explain-rails" /> で確認できます。ここでは、似た条件でもどの索引が選ばれ、別の並べ替え処理が必要になるかを比べます。<Ref n={7} />
+            type は行の探し方です。ref は索引を使って値が一致する行を読んだこと、ALL はテーブルのすべての行を読んだこと（全件走査）を表します。key は使った索引、rows は読むと見積もった行数です。Extra の Using filesort
+            は索引の並びを使えず、読んだ行を別に並べ替えたことを表します。各列の詳しい意味は <ChapterLink n={37} section="explain-rails" /> で確認できます。ここでは、似た条件でもどの索引が選ばれ、別の並べ替え処理が必要になるかを比べます。<Ref n={7} />
           </p>
           <p>
             ① は status = 1 の行だけを索引で読み、同じ status の中では published_at の順に並んでいるので、末尾から逆向きに読むだけで並べ替えが要りません。MySQL のマニュアルも、索引の1列目が定数で ORDER BY

@@ -364,7 +364,7 @@ const ch26: Chapter = {
   part: 5,
   title: '記事表示のリクエストを LB から DB まで追う',
   summary:
-    '記事を1件開いたときの要求を、ロードバランサーから Rails、MySQL、ブラウザーへの応答まで追います。各ログに残る要求 ID と時間を照合し、1件の処理を異なる場所から読んでみます。',
+    '記事のページが表示されるまでに、ロードバランサーが要求を振り分け、Rails が MySQL から記事を読み、ブラウザーに HTML を返します。同じ要求の記録をログから探し、どの処理まで進んだか、どこで時間がかかったかを調べます。',
   goals: [
     'GET /articles/1 が通る順番と、記事やコメントを読む SQL が送られる場所を説明できる',
     '要求の識別子を使い、前段のアクセスログと Rails のログから対応する記録を探せる',
@@ -377,12 +377,13 @@ const ch26: Chapter = {
       title: 'ブラウザーが HTTP を送る前に行う処理',
       body: (
         <>
+          <p>ブラウザーで <code>https://example.com/articles/1</code> を開くとします。記事を要求する前に、ブラウザーは接続先のアドレスを特定し、そのサーバーと通信できる状態にします。</p>
           <ol>
-            <li>すでに使える接続がなければ、ブラウザーは URL のホスト名に対応するアドレスを DNS で調べます。回答はキャッシュから得られることもあります（<ChapterLink n={105} />）。</li>
-            <li>HTTP/1.1 や HTTP/2 の HTTPS では公開先の TCP ポートへ接続します。ブラウザーは TLS でサーバーの証明書を検証し、通信を暗号化します。HTTP/3 は TCP の代わりに QUIC を使います（<ChapterLink n={104} />、<ChapterLink n={105} />）。</li>
-            <li>ロードバランサーが TLS を終端する構成では、ロードバランサーが HTTP を読み、選んだ転送先に別の接続で送ります。転送先まで暗号化する場合は、その区間にも TLS を設定します（<ChapterLink n={25} section="tls" />）。</li>
+            <li>再利用できる接続がなければ、URL の <code>example.com</code> に対応する IP アドレスを調べます。以前の DNS の回答が残っていれば、その値を使うこともあります（<ChapterLink n={105} />）。</li>
+            <li>HTTP/1.1 や HTTP/2 で HTTPS を使うときは、公開先の TCP ポートに接続します。ブラウザーは TLS で証明書を検証し、暗号化した接続を作ります。HTTP/3 では TCP の代わりに QUIC を使います（<ChapterLink n={104} />、<ChapterLink n={105} />）。</li>
+            <li>ロードバランサーで暗号を解く構成では、ロードバランサーが HTTP の要求を読み、選んだ転送先に別の接続で送ります。その接続も暗号化したい場合は、転送先との間にも TLS を設定します（<ChapterLink n={25} section="tls" />）。</li>
           </ol>
-          <p>Nginx や Rails のログで要求を見つけられるのは、要求がその層まで届いたときです。名前解決や証明書の検証で止まると、Rails のリクエストログは出ません。層をまたぐ順序は <a href="#/map">システム全体図</a> でも確認できます。</p>
+          <p>名前から IP アドレスが分からなかったり、証明書を検証できなかったりすると、ブラウザーは記事の要求を送りません。この場合、Rails のログにはその要求の記録がないので、ブラウザーのエラー表示や接続先を調べます。正常時の順序は <a href="#/map">システム全体図</a> でも確認できます。</p>
         </>
       ),
     },
@@ -392,8 +393,7 @@ const ch26: Chapter = {
       body: (
         <>
           <p>
-            記事のページ（/articles/1）をブラウザーで開くと、ブラウザーには HTML が1つ届きます。デモの構成に、curl で同じ要求を送りました（<code>-k</code> は自己署名の証明書の確認を省く指定です。
-            <ChapterLink n={25} section="tls" />）。
+            記事のページを開くと、まずページ本体の HTML が届きます。この HTML がどこで作られるかを確かめるため、ブラウザーの代わりに <code>curl</code> で <code>GET /articles/1</code> を送ります。デモではローカルの自己署名証明書を使うため、<code>-k</code> でサーバー証明書の検証を省いています（<ChapterLink n={25} section="tls" />）。
           </p>
           <Code
             lang="text"
@@ -403,7 +403,7 @@ $ curl -sk -o /dev/null -w '%{http_code} %{size_download} bytes %{time_total}s\\
 `}
           />
           <p>
-            ステータスコード 200 で、2391 バイトの HTML が約 0.13 秒で届きました。ブラウザーから見れば、URL を1つ開いて HTML を受け取っただけです。この間に、次の部品が順に動いています（図 44-1）。
+            出力の <code>200</code> は成功を表します。デモでは 2391 バイトの HTML を約 0.13 秒で受け取りました。図 44-1 と下の一覧で、要求が Rails に届き、記事を表示する HTML ができるまでの順序をたどります。
           </p>
           <ol>
             <li>
@@ -419,7 +419,7 @@ $ curl -sk -o /dev/null -w '%{http_code} %{size_download} bytes %{time_total}s\\
               ）。
             </li>
             <li>
-              ミドルウェア：Rails がすべての要求に同じ順で行う処理の並びです。https で届いたかの確認、要求 ID の付与、ログの書き出し、Cookie の読み書きなどを1つずつ行います（<ChapterLink n={6} />
+              ミドルウェアは、要求の前後で共通の処理を担当する部品です。HTTPS で届いたかの確認、要求を識別する ID の付与、ログの書き出し、Cookie の読み書きなどを順に行います（<ChapterLink n={6} />
               ）。
             </li>
             <li>
@@ -431,13 +431,13 @@ $ curl -sk -o /dev/null -w '%{http_code} %{size_download} bytes %{time_total}s\\
               ）。
             </li>
             <li>
-              モデル（ActiveRecord）：<code>Article.find(1)</code> を SELECT の SQL に変えて MySQL に送り、返ってきた行を Article のオブジェクトにします（<ChapterLink n={11} />・
+              モデル（Active Record）に <code>Article.find(1)</code> と書くと、Active Record は記事の行を取得する SELECT を MySQL に送ります。返ってきた行から Article のオブジェクトを作ります（<ChapterLink n={11} />・
               <ChapterLink n={12} />
               ）。記事のコメントのような関連するデータも、使う時点で SQL を送って読みます（<ChapterLink n={13} />
               ）。
             </li>
             <li>
-              MySQL：SQL を実行して、条件に合う行を返します。Rails はスレッドごとに、接続プールから MySQL への接続を借りて使います（<ChapterLink n={15} />
+              MySQL は SQL を実行し、条件に合う行を返します。Rails は SQL を送る際、接続プール（再利用できる接続の集まり）から MySQL への接続を借ります（<ChapterLink n={15} />
               ）。
             </li>
             <li>
@@ -489,7 +489,7 @@ $ curl -sk -o /dev/null -w '%{http_code} %{size_download} bytes %{time_total}s\\
       title: 'ロードバランサーから Puma まで',
       body: (
         <>
-          <p>実際に送った要求の、ロードバランサー役と Nginx のアクセスログです。</p>
+          <p>同じ <code>GET /articles/1</code> が、ロードバランサー役と転送先の Nginx の両方に記録されています。まず、両方の行にあるパスとステータスコード <code>200</code> を確認します。次に、Nginx の <code>request_id</code> を控えます。後で対応する Rails のログを探すための値です。</p>
           <Code
             lang="text"
             code={`
@@ -504,9 +504,7 @@ $ curl -sk -o /dev/null -w '%{http_code} %{size_download} bytes %{time_total}s\\
           </p>
           <ol>
             <li>
-              ロードバランサーが HTTPS を終端し、X-Forwarded-For にブラウザーの IP を、X-Forwarded-Proto に https を入れて Nginx に送ります。ここで起きうる問題は、ターゲットが1つも登録されていないときの 503、ヘルスチェックの失敗、接続できないときの
-              502・504、アイドルタイムアウト（ALB の既定 60 秒）による 504 です（<ChapterLink n={25} section="triage" />
-              ）。
+              ロードバランサーは HTTPS の暗号を解き、Nginx へ転送します。転送先でも元の接続が分かるよう、<code>X-Forwarded-For</code> にブラウザーの IP を、<code>X-Forwarded-Proto</code> に <code>https</code> を入れます。AWS の ALB では、転送先が1つも登録されていないと 503 が返ります。502 や 504 なら、転送先の接続や応答を待つ時間を調べます。通信が途切れてからの待ち時間（アイドルタイムアウト）は既定で 60 秒です。転送先が受け付け可能かはヘルスチェックの結果で確認できます（<ChapterLink n={25} section="triage" />）。
             </li>
             <li>
               Nginx は、<code>location /</code> の <code>try_files $uri @app</code> で public/articles/1 が無いことを確かめ、<code>@app</code> から Puma に送ります（
@@ -514,8 +512,7 @@ $ curl -sk -o /dev/null -w '%{http_code} %{size_download} bytes %{time_total}s\\
               ）。try_files は並べた候補のファイルを順に探し、どれも無ければ最後の引数（ここでは Puma に転送する location の名前 <code>@app</code>）に処理を移す設定です。Host・X-Forwarded-For・X-Forwarded-Proto・X-Request-Id をここで付けます。本文が client_max_body_size（Nginx が受け付ける要求の本文の上限）を超えれば、ここで 413 になり Rails には届きません。
             </li>
             <li>
-              Puma のワーカーが要求を読み、処理用のスレッドで Rails を呼びます（<ChapterLink n={23} section="cluster" />
-              ）。スレッドがすべてふさがっていれば、ここで待たされます。待ち時間は Rails のログには出ないので、Puma の /stats の backlog か、X-Request-Start との差で確かめます。backlog は、ワーカーが受け取ったものの、まだどのスレッドにも渡していない要求の数です。X-Request-Start は、前段の Nginx が時刻を入れて Puma に送るヘッダーで、アプリが要求を受け取った時刻との差から、スレッドを待った時間を見積もれます（設定は「時間の内訳を読む」の節）。
+              Puma のワーカーが要求を読み、処理用のスレッドで Rails を呼びます（<ChapterLink n={23} section="cluster" />）。スレッドが空くまでに待った時間は、Rails の処理時間には入りません。混雑は Puma の <code>/stats</code> にある <code>backlog</code> で確認できます。値は、Puma が受け取った接続のうち、処理用のスレッドを待っている数です。要求ごとの経過時間を見積もる場合は、Nginx から渡した時刻を使います（<ChapterLink n={26} section="timing">時間の内訳を読む</ChapterLink>）。
             </li>
           </ol>
           <p>次の Rails のログには、これと同じ要求について、アクションの実行にかかった時間が出ます。</p>
@@ -556,8 +553,7 @@ use Rack::TempfileReaper
 `}
           />
           <p>
-            本番環境では config.hosts が空なので HostAuthorization は無く、Server-Timing も入っていません（<ChapterLink n={6} section="rails-stack" />
-            ）。Logger より前のミドルウェアが返した応答（SSL のリダイレクトなど）は、Rails のログに出ません。同じ要求の Rails のログを、X-Request-Id で抜き出しました。
+            デモの本番環境の設定では、<code>config.hosts</code> が空なので HostAuthorization はありません。処理時間をヘッダーで返す Server-Timing も入っていません（<ChapterLink n={6} section="rails-stack" />）。ここで探すのは <code>Rails::Rack::Logger</code> です。それより前で HTTPS へのリダイレクトなどの応答を返すと、Logger まで届かず <code>Started GET</code> は記録されません。次のログは、Nginx から渡された <code>X-Request-Id</code> で抜き出したものです。
           </p>
           <Code
             lang="text"
@@ -591,14 +587,11 @@ use Rack::TempfileReaper
               ）。<code>as */*</code> は、curl の Accept が <code>*/*</code> だったことを表します。
             </li>
             <li>
-              ActiveRecord：<code>Article.find(1)</code> が SQL を送ります（<ChapterLink n={12} />
-              ）。接続は、このスレッドが接続プールから借りたものです（<ChapterLink n={15} section="pool" />
-              ）。接続が足りなければここで ConnectionTimeoutError、ロックの待ちがあればここで時間がかかります。
+              Active Record が記事を読み取る SQL は、<code>Article Load</code> の行に出ています（<ChapterLink n={12} />）。SQL を送る前に、スレッドが接続プールから接続を借ります。指定時間内に空きが出なければ <code>ConnectionTimeoutError</code> になります（<ChapterLink n={15} section="pool" />）。接続を借りられても、MySQL でロックを待つ種類の問い合わせなら、SQL の実行に時間がかかります。
             </li>
             <li>
               ビュー：レイアウトとテンプレートを描画する途中で、<code>@article.comments</code> の SQL が送られています（<ChapterLink n={16} section="flow" />
-              ）。コメントを表示件数ぶん別々に読む書き方なら、ここで N+1 になります（<ChapterLink n={13} section="n-plus-one" />
-              ）。
+              ）。このログでは2件のコメントを1回の <code>SELECT</code> で取得しています。たとえばコメントごとに投稿者を別の問い合わせで読むと、コメントが増えるたびに SQL も増えます。このような読み方が N+1 問題です（<ChapterLink n={13} section="n-plus-one" />）。
             </li>
           </ol>
         </>
@@ -610,7 +603,7 @@ use Rack::TempfileReaper
       body: (
         <>
           <p>
-            前の節のログに出るのは、各段が処理した結果です。ルーティングから SQL を送るまでに、Rails のどのメソッドがどの順に呼ばれたかは、ログからは分かりません。そこで、Rails 8.1.4.1 の1ファイルのアプリ（本番環境の設定、DB は SQLite）に <code>GET /articles/1</code> を1回処理させ、SQL を送った時点の呼び出し履歴を記録しました。呼び出し履歴は実行中のメソッドから、それを呼んだメソッドへ順にさかのぼった一覧で、Ruby の <code>caller_locations</code> で取り出せます。
+            前の節のログでは、記事を読む SQL とコメントを読む SQL が1回ずつ出ました。今度は、それぞれを送った時点で、どのメソッドがどのメソッドを呼んでいたかを調べます。Ruby の <code>caller_locations</code> は、実行中の処理を呼んだ場所を、内側から外側にさかのぼった一覧として返します。Rails 8.1.4.1 の1ファイルのアプリで <code>GET /articles/1</code> を1回処理させ、その一覧を記録しました。この実験では SQLite を使い、本番環境と同じ設定で Rails を動かします。
           </p>
           <Code
             lang="ruby"
@@ -714,11 +707,10 @@ activerecord/lib/active_record/connection_adapters/abstract/query_cache.rb:275:i
 `}
           />
           <p>
-            StatementCache は <code>find</code> のように形の決まった問い合わせについて、Arel の構文木を初回に作って保存しておき、次からは id などの値だけを差し替えて使う仕組みです。<Ref n={12} />主キー1つの <code>find</code> はこの作り置きの文を使うので、Relation の load と exec_queries を通りません（<ChapterLink n={12} section="finders" />
-            ）。どちらの SQL も、最後は同じ select_all に届きます。
+            この例の <code>Article.find(1)</code> は、検索条件の形を再利用する <code>StatementCache</code> を通ります。たとえば <code>find(2)</code> でも、「記事を ID で1件探す」という形は同じです。Active Record は問い合わせの組み立てに使う Arel の構造を初回に用意し、次から検索する ID を差し替えます。<Ref n={12} />この経路では、コメント取得で通った <code>Relation#load</code> と <code>exec_queries</code> を通りません。どちらの SQL も最後は <code>select_all</code> に届きます（<ChapterLink n={12} section="finders" />）。
           </p>
           <p>
-            Rails のログの Completed に出る時間（デモでは 5ms）は、Instrumentation の process_action が囲んだ範囲です。抜粋でそれより上にあるミドルウェア、RouteSet#call、Journey の処理の時間は、Nginx の urt（Nginx が Puma に接続してから応答を受け取り終えるまでの時間）には入りますが、Completed には入りません（「時間の内訳を読む」の節）。
+            Rails の <code>Completed</code> に出る 5ms は、Instrumentation の <code>process_action</code> が測った時間です。図 44-3 でその段より上にあるルートの照合などの処理は、Nginx が Puma の応答を受け取るまでの時間 <code>urt</code> に入ります。<code>Completed</code> の計測はアクションを処理する段階で始まるため、その前の時間は含まれません。
           </p>
         </>
       ),
@@ -763,11 +755,11 @@ X-Served-By: lb                                           ← デモのロード
       title: 'コメントの POST とバックグラウンドジョブ',
       body: (
         <>
-          <p>フォームからコメントを保存する <code>POST /articles/1/comments</code> も、Nginx、Puma、Rack、ルーティングを通ります。コントローラーは CSRF トークンを検証し、利用者が投稿できるかを確認してから、受け取る属性を Strong Parameters で限定します（<ChapterLink n={10} section="params" />、<ChapterLink n={21} section="csrf" />）。</p>
+          <p>記事を読む代わりに、フォームから記事1へコメントを投稿してみます。<code>POST /articles/1/comments</code> も Nginx と Puma を経由し、Rails に届きます。コントローラーでは、別サイトからフォームが送られるのを防ぐための CSRF トークンと、利用者に投稿する権限があるかを確認します。次に、Strong Parameters で本文など保存に使う項目を選びます（<ChapterLink n={10} section="params" />、<ChapterLink n={21} section="csrf" />）。</p>
           <ol>
             <li>コントローラーが関連を通じてコメントを保存します。Active Record は接続を借り、MySQL に INSERT を送り、トランザクションを確定します。入力が不正なら 422 の応答にエラー付きのフォームを返します。</li>
-            <li>コミット済みのコメントをメールで通知するなら、確定後にジョブを登録します。キューに登録したことと、メールが届いたことは別の状態です。通知の登録を失えない場合は、送信待ちの記録をコメントと同じトランザクションで保存する方法を検討します（<ChapterLink n={53} />）。</li>
-            <li>保存に成功した応答で 303 を返す設計なら、ブラウザーは Location に示した記事の URL に GET を送ります。ジョブは別のワーカーがキューから取り出します（<ChapterLink n={18} />）。</li>
+            <li>保存したコメントをメールで知らせる場合は、データベースで保存を確定した後、メール送信のジョブを実行待ちのキューに登録します。別のワーカーがキューからジョブを取り出して送信します（<ChapterLink n={18} />）。通知の登録を失えない場合は、コメントの保存と一緒に、後で送信するための記録を同じトランザクションで保存する方法があります（<ChapterLink n={53} />）。</li>
+            <li>保存に成功した応答で 303 を返す設計なら、ブラウザーは <code>Location</code> に示した記事の URL に GET を送り直します。記事を表示できたことと、通知メールが届くことは、それぞれ別に確かめます。</li>
           </ol>
           <p>2件の投稿が同時に来ると、Puma でスレッドを待つ場合と、Rails に入った後で DB 接続を待つ場合があります。接続を借りても、同じ行の更新なら MySQL のロックを待つことがあります。どの資源の待ち時間かを区別すると、スレッド数を増やすべきか、更新する範囲を狭めるべきか判断できます（<ChapterLink n={113} />）。</p>
         </>
@@ -824,10 +816,10 @@ X-Served-By: lb                                           ← デモのロード
             </table>
           </div>
           <p>
-            この記録では urt が 7ms、Completed が 5ms です。約2ms の差には、Puma がスレッドの空きを待つ時間のほか、ミドルウェア、ルーティング、応答を書き戻す時間も含まれます。待ち時間を調べたい場合は Puma の <code>backlog</code> と突き合わせます。
+            この記録では <code>urt</code> が 7ms、<code>Completed</code> が 5ms なので、Rails がアクションの処理時間に含めない区間が約2ms あります。この差だけでは、スレッドの空き待ち、ミドルウェア、ルーティング、応答を書き戻す処理のうち、どれに時間がかかったかは分かりません。同じ時間帯に Puma の <code>backlog</code> が増えていれば、スレッドの空き待ちを次に調べます。
           </p>
           <p>
-            次の図は、表の値を棒の長さにして、図 34-1 と同じように上下に並べたものです。上の行ほど外側の部品が測った時間で、下の行の範囲を含みます。
+            次の図では、下の棒ほど計測範囲が狭くなります。Nginx の 7ms の中に Rails の 5ms が入るので、合計を求めるときに足し合わせると、その 5ms を二重に数えます。
           </p>
           <Figure
             title="各ログの時間が測る範囲"
@@ -836,7 +828,7 @@ X-Served-By: lb                                           ← デモのロード
             <TimeRangesFigure />
           </Figure>
           <p>
-            Puma の説明書では、Nginx に <code>proxy_set_header X-Request-Start "$&#123;msec&#125;";</code> を設定し、転送時の時刻を記録する方法も紹介しています。Rack のミドルウェアで現在時刻との差を取ると、転送から Rails が要求を受け取るまでに経過した時間が分かります。<Ref n={3} />
+            要求ごとに Rails に届くまでの時間を調べたい場合は、Puma の説明書が紹介する <code>proxy_set_header X-Request-Start "$&#123;msec&#125;";</code> を使えます。Nginx が入れた時刻と、最初のミドルウェアで読んだ時刻を引き算します。差には、転送からアプリが処理を始めるまでの時間が入ります。スレッドを待つ時間を見積もるときは、要求本文が届くまでの時間なども考慮します。<Ref n={3} />
           </p>
           <p>
             rt に比べて urt が短い場合は、Nginx が要求を受け取る区間やクライアントへ本文を返す区間も調べます。表の <code>lb_time</code> はデモで Nginx が付けた名前です。AWS の ALB のアクセスログでは3つの処理時間を記録し、最後の <code>response_processing_time</code> はクライアントに応答を送り始めた時点までを測ります。本文を送り終える時点まで測るデモの 8ms とは、終点が違います。<Ref n={5} />

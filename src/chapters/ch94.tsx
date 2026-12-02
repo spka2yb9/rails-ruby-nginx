@@ -36,6 +36,28 @@ function UrlFigure() {
   )
 }
 
+/* ---------- 図（番号なし）実験の構成 ---------- */
+function LabFigure() {
+  return (
+    <Svg id="ch94-lab" w={640} h={230} label="手元のコンピューターの作業ディレクトリにある app.rb と config.ru を、コンテナ http-lab の /work として見せる。コンテナの中では Puma が 3000 番で待ち受けて DemoApp を実行し、docker exec で実行した curl が 127.0.0.1:3000 へ要求を送る。127.0.0.1 はコンテナ自身を指す">
+      <rect x={10} y={10} width={620} height={210} rx={8} fill="var(--fig-bg)" stroke="var(--fig-line)" />
+      <T x={22} y={30} fs={12} bold>手元のコンピューター</T>
+      <Box x={24} y={48} w={150} h={52} lines={['作業ディレクトリ', 'app.rb・config.ru']} fs={12} fill="box4" />
+      <T x={24} y={118} fs={11} tone="muted">-v で /work として見せる</T>
+      <rect x={200} y={40} width={416} height={166} rx={8} fill="var(--fig-box)" stroke="var(--fig-accent)" strokeWidth={2} />
+      <T x={212} y={60} fs={12} bold>コンテナ http-lab（ruby:4.0 のイメージから起動）</T>
+      <Box x={214} y={72} w={170} h={30} lines="/work（同じファイル）" fs={12} fill="box4" />
+      <Arrow x1={174} y1={74} x2={214} y2={87} dashed />
+      <T x={214} y={122} fs={11} tone="muted">docker exec で実行</T>
+      <Box x={214} y={130} w={80} h={40} lines="curl" bold />
+      <Arrow x1={294} y1={150} x2={404} y2={150} accent />
+      <T x={349} y={142} anchor="middle" fs={11} mono>127.0.0.1:3000</T>
+      <Box x={404} y={118} w={200} h={64} lines={['Puma（3000 番で待ち受け）', 'DemoApp（app.rb）を実行']} fs={12} bold accent subTone="muted" />
+      <T x={214} y={196} fs={11} tone="muted">127.0.0.1 はコンテナ自身を指す</T>
+    </Svg>
+  )
+}
+
 /* ---------- 図 1回のページ表示で送る複数の要求（段階送り） ---------- */
 const pageLoadMsgs: { y: number; right: boolean; label: string; mono?: boolean; step: number }[] = [
   { y: 84, right: true, label: 'GET /articles', step: 0 },
@@ -68,8 +90,8 @@ function PageLoadFigure({ step }: { step: number }) {
 
 const pageLoadSteps = [
   { label: 'HTML を要求する', text: <>ブラウザーはアドレス欄の URL から <code>GET /articles</code> の要求を送ります。この時点ではページに CSS や画像が必要かどうかはまだ分かりません。</> },
-  { label: 'HTML を受け取る', text: <>サーバーは記事一覧の HTML を返します。応答の <code>content-type</code> が <code>text/html</code> なので、ブラウザーは本文を HTML として読みます。</> },
-  { label: '参照を見つける', text: <>ブラウザーは HTML の <code>link</code> 要素や <code>img</code> 要素などから、スタイルシートや画像の URL を見つけます。追加の要求が必要だと分かるのは、HTML を受け取って読んだ後です。</> },
+  { label: 'HTML を受け取る', text: <>サーバーは記事一覧の HTML を返します。応答には本文の種類を示す <code>content-type</code> という項目があり、その値が <code>text/html</code> なので、ブラウザーは本文を HTML として読みます。</> },
+  { label: '参照を見つける', text: <>ブラウザーは HTML の <code>link</code> 要素（スタイルシートを読み込む指定）や <code>img</code> 要素（画像を表示する指定）などから、スタイルシートや画像の URL を見つけます。追加の要求が必要だと分かるのは、HTML を受け取って読んだ後です。</> },
   { label: 'CSS を要求する', text: <>見つけたスタイルシートの URL に GET を送り、<code>text/css</code> の応答を受け取ります。</> },
   { label: '画像を要求する', text: <>画像の URL にも GET を送ります。アドレス欄で1回移動しただけで、この図では3つの要求が送られました。開発者ツールのネットワーク欄では、これらが別々の行として表示されます。</> },
 ].map((s, i) => ({ label: s.label, detail: <><PageLoadFigure step={i} /><p>{s.text}</p></> }))
@@ -339,24 +361,48 @@ const chapter: Chapter = {
       title: '記事一覧を表示するまで',
       body: <>
         <p>ブラウザーのアドレス欄に記事一覧の URL を入力すると、ブラウザーがサーバーに一覧を要求します。この要求を出す側が<Term>クライアント</Term>です。要求を受け、応答を返す側が<Term>サーバー</Term>です。スマートフォンのアプリやコマンドラインの <code>curl</code> もクライアントになれます。サーバーと呼ぶときは、機械全体を指すことも、要求を受けるプログラムを指すこともあります。この章では、Rails のアプリを動かして要求を受けるプログラムをサーバーと呼びます。</p>
-        <p><Term>Web アプリケーション</Term>はクライアントから届いた要求に応じてサーバーで処理をして、結果を返すプログラムです。記事一覧なら、サーバーはデータベースから記事を検索し、一覧の HTML を作って返します。ブラウザーは受け取った HTML を表示するだけで、記事の検索はしません。どちらで何を実行しているかを区別しておくと、表示が遅いときや誤った内容が出たときに、調べる場所を決められます。たとえば検索条件の誤りはサーバー側のコードとログを、表示の崩れはブラウザーが受け取った HTML と CSS を調べます。</p>
-        <p>URL が <code>https://example.test/articles?page=2</code> なら、<code>https</code> は接続方法を指定するスキーム、<code>example.test</code> はホスト、<code>/articles</code> はパスです。<code>page=2</code> はクエリ文字列で、この例では一覧の2ページ目を選ぶ条件に使います。ポート番号を省略すると、<code>https</code> では 443 番、<code>http</code> では 80 番に接続します<Ref n={1} />。URL の末尾に <code>#comments</code> があれば、ブラウザーが受け取った文書を表示するときに、その位置へ移動するために使います。この部分は HTTP の要求先としてサーバーに送られません。</p>
+        <p><Term>Web アプリケーション</Term>はクライアントから届いた要求に応じてサーバーで処理をして、結果を返すプログラムです。記事一覧なら、サーバーはデータベース（データを保存し、条件で検索できるようにするソフトウェア）から記事を検索し、一覧の HTML を作って返します。ブラウザーは受け取った HTML を表示するだけで、記事の検索はしません。どちらで何を実行しているかを区別しておくと、表示が遅いときや誤った内容が出たときに、調べる場所を決められます。たとえば検索条件の誤りはサーバー側のコードとログを、表示の崩れはブラウザーが受け取った HTML と CSS（文字の色や配置などの見た目を指定する言語）を調べます。</p>
+        <p>ブラウザーはアドレス欄の URL から、どのコンピューターに接続して何を求めるかを読み取ります。URL が <code>https://example.test/articles?page=2</code> なら、各部分の意味は次のとおりです。</p>
+        <ul>
+          <li><code>https</code> はスキームで、接続の方式を表します。<code>https</code> は通信を暗号化して送り、<code>http</code> は暗号化せずに送ります。</li>
+          <li><code>example.test</code> はホストで、接続先のコンピューターの名前です。</li>
+          <li><code>/articles</code> はパスで、そのサーバーのどのデータや処理を求めるかを表します。</li>
+          <li><code>page=2</code> はクエリ文字列で、この例では一覧の2ページ目を選ぶ条件に使います。</li>
+        </ul>
+        <p>1台のコンピューターでは複数のプログラムが同時に通信を受け付けることがあるので、どのプログラムに届けるかをポート番号という番号で区別します（<ChapterLink n={104} />）。URL でポート番号を省略すると、<code>https</code> では 443 番、<code>http</code> では 80 番に接続します<Ref n={1} />。</p>
+        <p>URL の末尾に <code>#comments</code> があれば、ブラウザーが受け取った文書を表示するときに、その位置へ移動するために使います。この部分は HTTP の要求先としてサーバーに送られません。ホスト、パス、クエリは、ブラウザーがサーバーへ送る要求の中に書き込まれます（図 {figureNumber(94, 1)}）。要求の書き方は <ChapterLink n={94} section="request-response" />で読みます。</p>
         <Figure n={figureNumber(94, 1)} title="URL の部分と、要求に入る部分" caption="RFC 9110 の URI の構成をもとにした図。ホストは Host ヘッダーに、パスとクエリは要求行に入ります。HTTP/2 以降では同じ情報を別の形式で送ります。">
           <UrlFigure />
         </Figure>
-        <p>ブラウザーは要求を送る前に、ホスト名から接続先の IP アドレスを DNS で調べ、TCP で接続し、<code>https</code> なら TLS で暗号化の準備をします。この準備の手順は <ChapterLink n={104} /> と <ChapterLink n={105} /> で扱います。この章では、接続ができた後に送り合う HTTP のメッセージを読みます。</p>
-        <p>ブラウザーは応答の HTML を読み、そこに画像やスタイルシートへの参照があれば追加で要求を送ります。アドレス欄で一度移動したときも、ネットワーク上で複数の要求が発生します（図 {figureNumber(94, 2)}）。開発者ツールのネットワーク欄で、文書の要求と画像の要求を個別に開くと、異なるパスやステータスを確認できます。</p>
+        <p>ブラウザーが要求を送るまでには、次の準備があります。</p>
+        <ol>
+          <li>ホスト名から接続先の IP アドレスを調べます。IP アドレスはネットワーク上のコンピューターを示す番号で、名前から IP アドレスを調べる仕組みを DNS と呼びます。</li>
+          <li>そのコンピューターのポートへ TCP で接続します。TCP はデータを欠けや順番の入れ替わりなしに届けるための規約です。</li>
+          <li>スキームが <code>https</code> なら、TLS で暗号化の準備をします。TLS は通信を途中で読まれないようにし、書き換えられたら検出できるようにする規約です。</li>
+        </ol>
+        <p>これらの手順は <ChapterLink n={104} /> と <ChapterLink n={105} /> で扱います。この章では、接続ができた後に送り合う HTTP のメッセージを読みます。</p>
+        <p>ブラウザーは応答の HTML を読み、そこに画像やスタイルシート（CSS を書いたファイル）への参照があれば、追加で要求を送ります。そのため、アドレス欄で一度移動しただけでも、複数の要求が発生します（図 {figureNumber(94, 2)}）。ブラウザーの開発者ツール（ページの通信や HTML を調べるための、ブラウザーに付いている機能）のネットワーク欄では、要求が1つずつ別の行に表示されます。文書の要求と画像の要求を開くと、それぞれのパスや、応答の結果を表す番号（ステータスコード。後の節で扱います）を確認できます。</p>
         <Figure n={figureNumber(94, 2)} title="1回のページ表示で送る複数の要求（段階送り）" caption="順番を分かりやすくするための概念モデルです。実際のブラウザーは複数の要求を同時に送ることがあり、保存済みの CSS や画像は要求しないこともあります。Nginx などがファイルを直接返す構成では、CSS や画像の要求は Rails に届きません。">
           <Stepper steps={pageLoadSteps} />
         </Figure>
-        <p>本番では、ブラウザーと Rails の間にロードバランサーや Nginx が入ることがあります。それぞれが要求を受け取り、次の段へ別の接続で送り直します。どの段がどのヘッダーを付けたかを含めた経路は <ChapterLink n={26}>本番のリクエスト経路</ChapterLink>で追います。</p>
+        <p>利用者が実際に使う本番の環境では、ブラウザーと Rails の間にロードバランサーや Nginx が入ることがあります。ロードバランサーは届いた要求を複数のサーバーに振り分ける機器やサービスです。Nginx は要求を受け取って Rails へ転送したり、画像などのファイルを直接返したりする Web サーバーです。それぞれが要求を受け取り、次の段へ別の接続で送り直します。どの段がどのヘッダーを付けたかを含めた経路は <ChapterLink n={26}>本番のリクエスト経路</ChapterLink>で追います。</p>
       </>,
     },
     {
       id: 'lab',
       title: '実験用の Rails アプリを Docker で動かす',
       body: <>
-        <p>この章の実験では、記事を扱う小さな Rails アプリを1つのファイルに書き、Docker のコンテナで動かして curl で要求を送ります。<code>rails new</code> で作るアプリと違い、データベースもビューのファイルも使いません。記事は Ruby のハッシュに入れておくので、サーバーを止めると消えます。HTTP のやり取りを観察するための作りで、本番のアプリの書き方ではありません。</p>
+        <p>この章の実験では、記事を扱う小さな Rails アプリを1つのファイルに書き、Docker のコンテナで動かして、curl で要求を送ります。Docker は必要なソフトウェアをまとめたファイル（イメージ）から、手元のコンピューターの環境とは分けてプログラムを起動するツールです。こうして起動したものをコンテナと呼びます。curl はコマンドラインから HTTP の要求を送り、受け取った応答を表示するプログラムです。ブラウザーは受け取った HTML を画面に描き、自分が送ったヘッダーも画面には出しません。curl を使うと、送った要求と受け取った応答を文字のまま確かめられます。</p>
+        <p>通常の Rails アプリ（<code>rails new</code> コマンドで作るもの）と違い、このアプリはデータベースも、HTML のひな形を書くビューのファイルも使いません。記事は Ruby のハッシュ（キーと値の組を入れる入れ物）に入れておくので、サーバーを止めると消えます。HTTP のやり取りを観察するための作りで、本番のアプリの書き方ではありません。</p>
+        <p>各行の先頭の GET や POST は要求の種類を表す HTTP のメソッドで、意味は<ChapterLink n={94} section="methods">メソッドの節</ChapterLink>で説明します。このアプリは次の要求を受け付けます。</p>
+        <ul>
+          <li><code>GET /articles</code>：記事の一覧を返します。</li>
+          <li><code>GET /articles/1</code> など：指定した ID の記事を返します。</li>
+          <li><code>POST /articles</code>：送られた題名で記事を作ります。題名が空なら作りません。</li>
+          <li><code>DELETE /articles/1</code> など：指定した ID の記事を消します。</li>
+          <li><code>GET /visits</code>：同じクライアントから何回目の要求かを返します（Cookie の節で使います）。</li>
+        </ul>
+        <p>次のコードは3つの部分からできています。<code>Article</code> クラスは記事のデータと、題名が空なら保存しない検証を持ちます。<code>DemoApp</code> には Rails アプリの設定と、どの URL とメソッドの組をどの処理に回すかの対応（ルート）を書きます。<code>ArticlesController</code> と <code>VisitsController</code> は、要求を受けて応答を作るクラス（コントローラー）です。その中の <code>index</code> や <code>create</code> などの Ruby のメソッド（アクション）が、要求ごとの処理を受け持ちます。</p>
         <Code lang="ruby" title="app.rb（Rails 8.1.4.1・Ruby 4.0.9）" code={`
 require "rails"
 require "active_model/railtie"
@@ -445,8 +491,11 @@ class VisitsController < ActionController::Base
   end
 end
 `} />
-        <p><code>Article</code> は題名が空なら保存しない検証を持つ、記事のクラスです。<code>routes.append</code> のブロックの <code>resources :articles</code> は、一覧・1件の表示・作成・削除の4つのアクションへのルートを作ります。<code>VisitsController</code> は、同じクライアントから何回目の要求かをセッションに数えます。Cookie の節で使います。</p>
-        <p>Puma は Rails のアプリを読み込んで HTTP の要求を受け付けるサーバーです（<ChapterLink n={23} />）。<code>config.ru</code> に起動するアプリを書き、コンテナの中で Puma を起動します。curl は同じコンテナの中で実行しました。ruby:4.0 のイメージには curl 8.14.1 が入っています。</p>
+        <p><code>routes.append</code> のブロックにある <code>resources :articles</code> の1行で、上の一覧の最初の4つの要求を <code>index</code>（一覧）・<code>show</code>（1件の表示）・<code>create</code>（作成）・<code>destroy</code>（削除）のアクションに割り当てます。各アクションの <code>respond_to</code> は、HTML と JSON のどちらで返すかを選ぶ書き方で、次の節で動きを確かめます。</p>
+        <p>Puma は Rails のアプリを読み込み、HTTP の要求を受け付けるサーバーのプログラムです（<ChapterLink n={23} />）。<code>config.ru</code> は Puma に起動するアプリを伝えるファイルです。次のコマンドの <code>docker run</code> は、ruby:4.0 のイメージからコンテナを起動し、gem（Ruby のライブラリ）の Rails と Puma を入れてから、Puma に 3000 番のポートで要求を待ち受けさせます。<code>docker exec</code> は、そのコンテナの中で curl を実行します。ruby:4.0 のイメージには curl 8.14.1 が入っています。curl の宛先の 127.0.0.1 は、自分自身（ここではコンテナ自身）を指す IP アドレスです。curl と Puma が同じコンテナの中で動いているので、この宛先で Puma に届きます。手元のファイル、コンテナ、curl と Puma の関係を次の図に示します。</p>
+        <Figure title="実験の構成" caption="模式図。下の docker run と docker exec のコマンドで作る構成です。">
+          <LabFigure />
+        </Figure>
         <Code lang="bash" title="起動と要求の送信（検証では gem を入れたディレクトリを /usr/local/bundle にマウントした）" code={`
 # config.ru
 require_relative "app"
@@ -457,7 +506,9 @@ $ docker run -d --name http-lab -v "$PWD":/work -w /work ruby:4.0 \\
 $ docker exec http-lab curl -v http://127.0.0.1:3000/articles
 `} />
         <Callout kind="warn" title="最初の実行で POST がすべて 422 になった">
-          <p>最初は <code>DemoApp.initialize!</code> を <code>config.ru</code> に書き、コントローラーを定義した後で初期化していました。その状態では、題名を入れた POST も 422 になり、ログには <code>ActionController::InvalidAuthenticityToken</code> が出ました。<code>load_defaults 8.1</code> を指定したアプリでは、初期化の途中で <code>ActionController::Base</code> に CSRF の検査（<ChapterLink n={21} section="csrf" />）が加わります<Ref n={14} />。ActiveSupport のコールバックは親クラスに加えると定義済みのサブクラスにも加わるため、先に書いた <code>skip_forgery_protection</code> が効かなくなりました。初期化をコントローラーの定義より前に移すと、POST は期待どおりに処理されました。422 が返ったときは、検証の失敗と決めつけず、ログで例外の名前を確かめます。</p>
+          <p>最初は Rails アプリを初期化する <code>DemoApp.initialize!</code> を <code>config.ru</code> に書き、コントローラーを定義した後で初期化していました。その状態では、題名を入れた POST も 422 になり、ログには <code>ActionController::InvalidAuthenticityToken</code> が出ました。</p>
+          <p>原因は CSRF の検査（<ChapterLink n={21} section="csrf" />）でした。CSRF の検査は別のサイトのページから勝手に送られたフォームを拒否するための仕組みで、Rails が発行した確認用の値を含まない POST などを受け付けません。curl はこの値を送らないので、実験用のアプリでは <code>skip_forgery_protection</code> で検査を外しています。</p>
+          <p><code>load_defaults 8.1</code> を指定したアプリでは、初期化の途中で <code>ActionController::Base</code> に CSRF の検査が加わります<Ref n={14} />。ActiveSupport のコールバック（アクションの前後に呼ぶ処理を登録する仕組み）は、親クラスに加えると定義済みのサブクラスにも加わります。そのため、先に書いた <code>skip_forgery_protection</code> が効かなくなりました。初期化をコントローラーの定義より前に移すと、POST は期待どおりに処理されました。422 が返ったときは、検証の失敗と決めつけず、ログで例外の名前を確かめます。</p>
         </Callout>
       </>,
     },
@@ -465,7 +516,8 @@ $ docker exec http-lab curl -v http://127.0.0.1:3000/articles
       id: 'request-response',
       title: '要求と応答のどこを読むか',
       body: <>
-        <p><Term>HTTP</Term> は要求と応答の意味を定める通信規約です<Ref n={1} />。要求には操作を示すメソッドと対象、補足情報を載せるヘッダー、必要に応じて本文があります。応答には処理結果を示すステータスコード、ヘッダー、必要に応じて本文があります。実験用のアプリに <code>curl -v</code> で記事一覧を要求しました。<code>-v</code> を付けると、curl が送った行を <code>&gt;</code> で、受け取った行を <code>&lt;</code> で、接続の経過を <code>*</code> で始めて表示します<Ref n={12} />。</p>
+        <p>ブラウザーと Web アプリケーションは、別々の開発者が作ったプログラムです。それでも、どのブラウザーからどのサーバーへでも要求を送れるのは、要求と応答の書き方を共通の規約で決めているからです。<Term>HTTP</Term> はこの要求と応答の意味を定める通信規約です<Ref n={1} />。HTTP の決まりは IETF という標準化団体が RFC と呼ぶ番号付きの文書で公開しています。この章では、HTTP の意味を定めた RFC 9110 を根拠に使います。</p>
+        <p>要求には、操作の種類を示す<Term>メソッド</Term>（GET や POST。Ruby のメソッドとは別のものです）と対象のパス、補足情報を載せる<Term>ヘッダー</Term>、必要に応じて送るデータの本文があります。応答には、処理の結果を3桁の数で示す<Term>ステータスコード</Term>（成功なら 200）、ヘッダー、必要に応じて本文があります。実験用のアプリに <code>curl -v</code> で記事一覧を要求しました。<code>-v</code> を付けると、curl が送った行を <code>&gt;</code> で、受け取った行を <code>&lt;</code> で、接続の経過を <code>*</code> で始めて表示します<Ref n={12} />。</p>
         <Code lang="text" title="curl -v http://127.0.0.1:3000/articles の出力（Rails 8.1.4.1・Puma 8.0.2・curl 8.14.1）" code={`
 *   Trying 127.0.0.1:3000...
 * Connected to 127.0.0.1 (127.0.0.1) port 3000
@@ -492,13 +544,14 @@ Rails basics
 HTTP basics
 `} />
         <p>要求の1行目 <code>GET /articles HTTP/1.1</code> を要求行と呼び、メソッド、対象のパス、HTTP のバージョンを空白で区切って並べます。2行目からがヘッダーで、「名前: 値」を1行に1つずつ書きます。<code>Host</code> は接続先のホスト名とポート、<code>User-Agent</code> は要求を送ったプログラム、<code>Accept</code> は受け取りたい本文の種類です。<code>*/*</code> はどの種類でもよいという意味です。ヘッダーの後の空行で要求が終わります。GET の要求には本文がありません。</p>
-        <p>応答の1行目を状態行と呼び、バージョン、ステータスコードの <code>200</code>、その説明の語句 <code>OK</code> を並べます。<code>content-type</code> は本文の種類と文字コード、<code>content-length</code> は本文のバイト数です。本文の「Rails basics」「HTTP basics」と改行1つで24バイトになります。<code>x-runtime</code> は Rails が応答を作るのにかかった秒数で、この要求はサーバーを起動した直後の1回目なので 0.58 秒かかりました。2回目以降の要求では 0.006 秒前後でした。<code>x-frame-options</code> などの行は、Rails が既定で付けるセキュリティ関連のヘッダーです。どのミドルウェアが付けるかは <ChapterLink n={6} section="http-message" />で読みます。</p>
+        <p>応答の1行目を状態行と呼び、バージョン、ステータスコードの <code>200</code>、その説明の語句 <code>OK</code> を並べます。<code>content-type</code> は本文の種類と文字コード、<code>content-length</code> は本文のバイト数です。本文の「Rails basics」「HTTP basics」と改行1つで24バイトになります。<code>x-runtime</code> は Rails が応答を作るのにかかった秒数で、この要求はサーバーを起動した直後の1回目なので 0.58 秒かかりました。2回目以降の要求では 0.006 秒前後でした。<code>x-frame-options</code> などの行は、Rails が既定で付けるセキュリティ関連のヘッダーです。Rails の中のどの処理がこれらを付けるかは <ChapterLink n={6} section="http-message" />で読みます。</p>
         <Figure n={figureNumber(94, 3)} title="HTTP/1.1 のメッセージの構造" caption="後の節で送る JSON の POST と、その応答の実測をもとにした図。HTTP/2 以降は同じ項目をバイナリーの形式で送るため、curl の表示も変わります。">
           <MessageFigure />
         </Figure>
-        <p>ヘッダーの名前は大文字と小文字を区別しません<Ref n={1} />。curl が送った <code>Host</code> と、Rails が返した小文字の <code>content-type</code> は、どちらも規約どおりの書き方です。Rack 3 はアプリが返すヘッダー名を小文字にする決まりなので、Rails の応答のヘッダー名は小文字で届きます。プログラムでヘッダーを読むときは、名前の大文字と小文字を区別しない方法で探します。</p>
+        <p>ヘッダーの名前は大文字と小文字を区別しません<Ref n={1} />。curl が送った <code>Host</code> と、Rails が返した小文字の <code>content-type</code> は、どちらも規約どおりの書き方です。Rack は Ruby の Web アプリと Puma のようなサーバーが要求と応答を受け渡すときの約束事です。そのバージョン3は、アプリが返すヘッダー名を小文字で書く決まりなので、Rails の応答のヘッダー名は小文字で届きます。プログラムでヘッダーを読むときは、名前の大文字と小文字を区別しない方法で探します。</p>
         <h3>同じ URL から HTML と JSON を受け取る</h3>
-        <p>同じ記事一覧を、<code>Accept: application/json</code> を付けて要求しました。コントローラーの <code>respond_to</code> は要求の <code>Accept</code> ヘッダーや URL の拡張子から形式を選び、対応するブロックだけを実行します<Ref n={5} />。</p>
+        <p>HTML は、ブラウザーが画面に表示するための形式です。一方、スマートフォンのアプリやページの JavaScript のように、受け取ったデータをプログラムで使うクライアントもあります。そうしたクライアントには HTML から値を取り出すより、値だけを決まった書き方で並べた形式のほうが扱いやすくなります。その代表が <Term>JSON</Term> で、記事1件なら <code>{'{"id":1,"title":"Rails basics"}'}</code> のように書きます。JSON の値の種類は <ChapterLink n={94} section="json" />で扱います。</p>
+        <p>クライアントは受け取りたい形式を要求の <code>Accept</code> ヘッダーで伝えます。同じ記事一覧を、<code>Accept: application/json</code> を付けて要求しました。実験用のアプリの <code>index</code> アクションは、<code>respond_to</code> の中に HTML と JSON の2つの形式を書いています。<code>respond_to</code> は要求の <code>Accept</code> ヘッダーや URL の拡張子から形式を選び、対応するブロックだけを実行します<Ref n={5} />。</p>
         <Code lang="text" title="Accept を変えたときの応答（共通のヘッダーを省略）" code={`
 $ curl -v -H 'Accept: application/json' http://127.0.0.1:3000/articles
 > Accept: application/json
@@ -511,6 +564,7 @@ $ curl -v -H 'Accept: application/json' http://127.0.0.1:3000/articles
 $ curl -i -H 'Accept: application/xml' http://127.0.0.1:3000/articles/1
 HTTP/1.1 406 Not Acceptable
 `} />
+        <p>次の表では <code>text/html</code> や <code>application/json</code> のように本文の種類を表す名前を、メディアタイプと呼んでいます。</p>
         <div className="table-wrap"><table>
           <thead><tr><th scope="col">要求</th><th scope="col">ステータスとメディアタイプ</th><th scope="col">本文</th></tr></thead>
           <tbody>
@@ -522,7 +576,7 @@ HTTP/1.1 406 Not Acceptable
           </tbody>
         </table></div>
         <p><code>Accept</code> を変えると、応答の <code>content-type</code> と本文が変わりました。拡張子の <code>.json</code> を付けた場合も JSON が返ります。<code>respond_to</code> に XML の形式がないので、XML を求めた要求には 406 Not Acceptable が返りました。HEAD は GET と同じアクションを実行し、本文を除いた応答を返すメソッドで、curl では <code>-I</code> で送ります。RFC 9110 は HEAD の応答に、本文を作るときに決まるヘッダーを省いてよいとしています<Ref n={1} />。この実験では <code>content-length: 0</code> が返ったので、HEAD で本文の大きさを調べたいときは、相手のサーバーが何を返すかを先に確かめます。</p>
-        <p><code>vary: Accept</code> は「この応答は <code>Accept</code> の値によって変わる」ことを、ブラウザーや途中のキャッシュに伝えるヘッダーです。キャッシュは URL が同じでも <code>Accept</code> が違えば別の応答として保存します。HTML と JSON を同じ URL で返す場合に、JSON を求めた要求に HTML が返る事故を防ぎます。実際の出力の <code>vary</code> に <code>X-Requested-With</code> も並ぶのは、Rails が形式を選ぶときに、JavaScript から送った要求に付くことがある <code>X-Requested-With: XMLHttpRequest</code> の有無も見るからです<Ref n={17} />。</p>
+        <p>ブラウザーや途中のサーバーは、一度受け取った応答を保存しておき、同じ URL への次の要求に使い回すことがあります。この仕組みをキャッシュと呼びます。<code>vary: Accept</code> は「この応答は <code>Accept</code> の値によって変わる」ことを、キャッシュに伝えるヘッダーです。キャッシュは、URL が同じでも <code>Accept</code> が違えば別の応答として保存します。そのため、HTML と JSON を同じ URL で返しても、JSON を求めた要求に保存済みの HTML が返る事故を防げます。実際の出力では <code>vary</code> に <code>X-Requested-With</code> も並んでいます。JavaScript から送った要求には <code>X-Requested-With: XMLHttpRequest</code> が付くことがあり、Rails は形式を選ぶときにその有無も見るからです<Ref n={17} />。</p>
         <p><code>Accept</code> と <code>Content-Type</code> は役割が違います。<code>Accept</code> は応答としてほしい形式、<code>Content-Type</code> はそのメッセージに付いている本文の形式です。JSON を送るクライアントは要求の <code>Content-Type: application/json</code> で本文の形式を示し、Rails はその値を見て本文を JSON として読みます。フォームを送信するブラウザーは <code>application/x-www-form-urlencoded</code> などを使います。Rails が本文を何として解釈したかを調べるときは、実際に送ったヘッダーと本文を見ます。</p>
       </>,
     },
@@ -530,8 +584,8 @@ HTTP/1.1 406 Not Acceptable
       id: 'https',
       title: 'HTTPS で守られる範囲',
       body: <>
-        <p><Term>HTTPS</Term> は HTTP のメッセージを TLS で保護して送る方式です。TLS は3つのことを行います。通信の暗号化、途中で書き換えられたことの検出、接続先が証明書の持ち主であることの確認です<Ref n={8} />。HTTPS でも、送り合う HTTP のメッセージの中身は前の節と同じです。違いはそのメッセージを TLS の接続の中で送ることです。</p>
-        <p>実験用のアプリを、Puma の TLS の機能で 3443 番のポートでも受け付けるようにしました<Ref n={13} />。証明書は openssl で作った自己署名の証明書です。自己署名の証明書は、ブラウザーや curl が最初から信頼している認証局の署名を持ちません。</p>
+        <p><Term>HTTPS</Term> は HTTP のメッセージを TLS で保護して送る方式です。HTTP だけでは、メッセージは暗号化されずに流れます。そのため、利用者とサーバーの間にある機器や回線の途中で、Cookie や入力したパスワードを読まれたり、内容を書き換えられたりするおそれがあります。TLS はこれを防ぐために3つのことを行います。通信の暗号化、途中で書き換えられたことの検出、接続先が証明書の持ち主であることの確認です<Ref n={8} />。証明書は、そのサーバーがホスト名の正しい持ち主であることを、認証局と呼ばれる発行元が署名して保証するデータです。接続先を確かめなければ、暗号化していても、相手が偽のサーバーである可能性を除けません。HTTPS でも、送り合う HTTP のメッセージの中身は前の節と同じです。違いはそのメッセージを TLS の接続の中で送ることです。</p>
+        <p>実験用のアプリを、Puma の TLS の機能で 3443 番のポートでも受け付けるようにしました<Ref n={13} />。証明書は openssl で作った自己署名の証明書です。自己署名の証明書は、ブラウザーや curl が最初から信頼している認証局の署名を持ちません。次のコマンドでは、127.0.0.1 用の証明書 cert.pem と、それと対になってサーバーだけが持つ秘密鍵 key.pem を作り、Puma を 3000 番の HTTP と 3443 番の HTTPS の両方で待ち受けさせます。</p>
         <Code lang="bash" title="自己署名の証明書を作り、HTTP と HTTPS の両方で起動する" code={`
 $ openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 30 \\
     -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1'
@@ -562,22 +616,31 @@ $ curl -v --cacert cert.pem https://127.0.0.1:3443/articles
 Rails basics
 HTTP basics
 `} />
-        <p>1つ目の curl は、サーバーから証明書を受け取った時点で「信頼できない認証局」と判断して接続を閉じ、終了コード 60 で終わりました。HTTP の要求は送られていません。Rails のログを数えると、この接続の前後で <code>Started GET</code> の行は増えていませんでした。2つ目は <code>--cacert</code> で証明書を信頼する対象に加えたので検証が通り、その後の <code>GET /articles</code> と応答は HTTP の場合と同じ形でした。</p>
+        <p>1つ目の curl は、サーバーから証明書を受け取った時点で「信頼できない認証局」と判断して接続を閉じました。curl の終了コード（コマンドの結果を表す数で、成功なら 0）は 60 でした。HTTP の要求は送られていません。Rails は要求を受け取るたびに、ログに <code>Started GET</code> のような <code>Started</code> で始まる行を書きます。この接続の前後で、<code>Started GET</code> の行は増えていませんでした。2つ目は <code>--cacert</code> で証明書を信頼する対象に加えたので検証が通り、その後の <code>GET /articles</code> と応答は HTTP の場合と同じ形でした。</p>
         <Figure n={figureNumber(94, 4)} title="TLS で暗号化される範囲と、経路から分かること" caption="TLS 1.3（RFC 8446）をもとにした模式図。TLS を終端するロードバランサーや Nginx は暗号化を解くので、HTTP のメッセージ全体を読めます。">
           <TlsFigure />
         </Figure>
-        <p>TLS で暗号化されるのは HTTP のメッセージ全体です。URL のパスとクエリ、Cookie、本文は、経路の途中からは読めません。一方で、接続先の IP アドレスとポート、通信の量と時刻は経路から分かります。ECH（Encrypted Client Hello）を使わない通常の接続では、TLS の始めにクライアントが送る SNI の接続先のホスト名も暗号化されません（<ChapterLink n={105} section="sni" />）。クエリにトークンを入れた URL は経路では隠れますが、サーバーのアクセスログや、ブラウザーの履歴には残ります。そのため、トークンのような秘密の値はクエリに入れず、ヘッダーや本文で送ります。</p>
-        <p>TLS をロードバランサーで終端する構成では、ブラウザーとロードバランサーの間は HTTPS、ロードバランサーから Rails までは HTTP になることがあります。この場合、Rails は届いた要求だけでは元の要求が HTTPS だったかを判断できないため、ロードバランサーが <code>X-Forwarded-Proto</code> ヘッダーで元のスキームを伝えます。<code>config.force_ssl</code> による HTTPS への移動や Cookie の <code>Secure</code> 属性はこの値を使います（<ChapterLink n={21} section="host-ssl-csp" />、<ChapterLink n={105} section="termination" />）。</p>
-        <p>開発時にブラウザーとサーバーのどちらが失敗したかを調べるときは、HTTP のステータスが届いたかを先に確認します。上の1つ目のように TLS の検証で止まった場合は、ステータスもヘッダーもなく、Rails のログにも何も出ません。ステータスが届いていれば、接続と TLS は成功しており、エラーはアプリケーションかその手前のプロキシが返したものです。</p>
+        <p>TLS で暗号化されるのは HTTP のメッセージ全体です。URL のパスとクエリ、Cookie、本文は、経路の途中からは読めません。一方で、接続先の IP アドレスとポート、通信の量と時刻は経路から分かります。ECH（Encrypted Client Hello）を使わない通常の接続では、TLS の始めにクライアントが送る SNI の接続先のホスト名も暗号化されません（<ChapterLink n={105} section="sni" />）。利用者の確認に使う秘密の文字列（トークン）をクエリに入れた URL は、経路では隠れます。しかし、サーバーのアクセスログ（届いた要求の URL などを記録したファイル）や、ブラウザーの履歴には残ります。そのため、トークンのような秘密の値はクエリに入れず、ヘッダーや本文で送ります。</p>
+        <p>ロードバランサーで暗号化を解いてから Rails へ送る構成を、TLS をロードバランサーで終端すると言います。この構成では、ブラウザーとロードバランサーの間は HTTPS、ロードバランサーから Rails までは HTTP になることがあります。この場合、Rails は届いた要求だけでは元の要求が HTTPS だったかを判断できないため、ロードバランサーが <code>X-Forwarded-Proto</code> ヘッダーで元のスキームを伝えます。<code>config.force_ssl</code> による HTTPS への移動や、Cookie を HTTPS の要求にだけ付けさせる <code>Secure</code> 属性は、この値を使います（<ChapterLink n={21} section="host-ssl-csp" />、<ChapterLink n={105} section="termination" />）。</p>
+        <p>開発時にブラウザーとサーバーのどちらが失敗したかを調べるときは、HTTP のステータスが届いたかを先に確認します。上の1つ目のように TLS の検証で止まった場合は、ステータスもヘッダーもなく、Rails のログにも何も出ません。ステータスが届いていれば、接続と TLS は成功しています。その場合のエラーはアプリケーションか、その手前で要求を中継するプログラム（プロキシ。Nginx など）が返したものです。</p>
       </>,
     },
     {
       id: 'methods',
       title: 'メソッドの意味と「安全」「冪等」',
       body: <>
-        <p>HTTP メソッドは要求の意図を表します。<code>GET</code> では表現を取得し、<code>HEAD</code> は GET と同じ処理で本文を除いた応答を求めます。<code>POST</code> では対象のリソースに本文の処理を依頼します。記事一覧への POST は新しい記事を作る設計にできます。<code>PUT</code> は指定した対象の状態を、送った表現で置き換える要求です。<code>PATCH</code> は部分的な変更<Ref n={7} />、<code>DELETE</code> は対象と現在の機能の関連を削除する要求として使います。Rails の <code>resources</code> がメソッドとパスの組をどのアクションに割り当てるかは <ChapterLink n={9} section="resources" />で確認できます。</p>
+        <p>HTTP メソッドは要求の対象に対して何をしたいかを表します。対象は、記事一覧や記事1件のように URL で指すデータで、<ChapterLink n={94} section="rest" />ではこれをリソースと呼びます。主なメソッドの意味は次のとおりです。</p>
+        <ul>
+          <li><code>GET</code>：対象の現在の内容を、HTML や JSON などの形で受け取ります。<code>GET /articles/1</code> なら記事1を受け取ります。</li>
+          <li><code>HEAD</code>：GET と同じ処理を求め、本文を除いた応答を受け取ります。</li>
+          <li><code>POST</code>：送った本文の処理を対象に依頼します。記事一覧への <code>POST /articles</code> は新しい記事を作る設計にできます。</li>
+          <li><code>PUT</code>：対象の状態を送った内容で置き換えます。</li>
+          <li><code>PATCH</code>：対象の一部を変更します<Ref n={7} />。</li>
+          <li><code>DELETE</code>：対象を削除します。RFC 9110 の定義では、対象とそれに結び付いた現在の機能との関連を取り除く要求です。</li>
+        </ul>
+        <p>Rails の <code>resources</code> がメソッドとパスの組をどのアクションに割り当てるかは <ChapterLink n={9} section="resources" />で確認できます。</p>
         <p>RFC 9110 はメソッドの性質として「安全」と「冪等」を定義しています<Ref n={1} />。<dfn>安全</dfn>なメソッドとは、その定義上、クライアントがサーバーの状態の変更を要求せず、期待もしないメソッドです。GET、HEAD、OPTIONS、TRACE が該当します。アクセスログの記録やアクセス数の集計のように、要求の結果としてサーバー側で行われる処理はあり得ます。この定義が区別するのは、クライアントが変更を求めたかどうかです。クライアントは、求めていない変更の責任を問われません。</p>
-        <p>この定義には実務上の意味があります。検索エンジンの巡回プログラムや、ブラウザーの先読みの機能は、安全なメソッドであることを前提に GET を自由に送ります。<code>GET /articles/4/delete</code> のようなリンクで記事を削除する設計にすると、利用者がクリックしなくても、巡回プログラムが記事を消すことがあります。RFC 9110 も GET などの安全なメソッドで状態を変える動作が起きるリソースでは、その動作を無効にするよう求めています。</p>
+        <p>この定義には実務上の意味があります。検索エンジンの巡回プログラム（ページを集めるためにリンクを自動でたどるプログラム）や、ブラウザーの先読みの機能（利用者が開きそうなページを先に取得する機能）は、安全なメソッドであることを前提に GET を自由に送ります。<code>GET /articles/4/delete</code> のようなリンクで記事を削除する設計にすると、利用者がクリックしなくても、巡回プログラムが記事を消すことがあります。RFC 9110 も GET などの安全なメソッドで状態を変える動作が起きるリソースでは、その動作を無効にするよう求めています。</p>
         <p>同じ要求を何回送っても、サーバーに対して意図した効果が1回送った場合と同じであることを<dfn>冪等</dfn>と呼びます。PUT、DELETE と、安全なメソッドのすべてが冪等です。冪等は応答の中身が同じという意味ではありません。DELETE の2回目の応答が 404 でも、対象が存在しないという結果が同じなら、冪等の性質に当てはまります。</p>
         <Figure n={figureNumber(94, 5)} title="RFC 9110 のメソッドの性質と Rails での主な使い方" caption="PATCH は RFC 5789 で定義され、安全でも冪等でもないメソッドとして扱われます。送る内容によっては冪等な使い方もできます。">
           <div className="table-wrap"><table><thead><tr><th scope="col">メソッド</th><th scope="col">安全</th><th scope="col">冪等</th><th scope="col">resources での主な使い方</th></tr></thead>
@@ -615,7 +678,7 @@ $ curl -H 'Accept: application/json' http://127.0.0.1:3000/articles
           <IdempotentFigure />
         </Figure>
         <p>POST は2回とも 201 を返し、同じ題名の記事が2件できました。DELETE は1回目が 204、2回目が 404 で、記事4がない状態はどちらの後でも同じです。</p>
-        <p>冪等の性質は、通信が途中で切れたときの扱いに関わります。クライアントが要求を送った後に接続が切れると、サーバーが処理を終えたかどうかをクライアントは知ることができません。RFC 9110 は、冪等なメソッドの要求なら、応答を受け取る前に通信が失敗したときに自動で送り直してよいとしています。冪等でない要求は、冪等だと分かる手段がない限り自動で送り直すべきではないとしています。POST の作成を送り直すと、上の実験のように記事が2件できます。支払いのように重複が困る操作では、要求ごとの識別子をサーバーで記録して2回目を見分けます（<ChapterLink n={52} section="rails-impl" />）。</p>
+        <p>冪等の性質は、通信が途中で切れたときの扱いに関わります。クライアントが要求を送った後に接続が切れると、サーバーが処理を終えたかどうかをクライアントは知ることができません。RFC 9110 は、冪等なメソッドの要求なら、応答を受け取る前に通信が失敗したときに自動で送り直してよいとしています。冪等でない要求は、冪等だと分かる手段がない限り自動で送り直すべきではないとしています。POST の作成を送り直すと、上の実験のように記事が2件できます。支払いのように重複が困る操作では、クライアントが要求ごとに重ならない値（識別子）を付け、サーバーがそれを記録して2回目を見分けます（<ChapterLink n={52} section="rails-impl" />）。</p>
         <p>PATCH は送る内容によって冪等にも冪等でなくもなります。<code>{'{"title":"新しい題名"}'}</code> のように値を指定して上書きする変更は、何回送っても題名は同じ値になります。「閲覧数を1増やす」のような相対的な変更は、送るたびに結果が変わります。Rails の <code>update</code> で属性に値を代入する書き方は前者です。相対的な変更を受け付ける API では、送り直しの扱いを別に決めます。</p>
       </>,
     },
@@ -623,8 +686,8 @@ $ curl -H 'Accept: application/json' http://127.0.0.1:3000/articles
       id: 'status',
       title: 'ステータスコードの分類と Rails が返す値',
       body: <>
-        <p>ステータスコードは3桁の数で、百の位が分類を表します<Ref n={1} />。1xx は処理が続いていることの通知、2xx は成功、3xx はクライアントに追加の動作を求めるリダイレクト、4xx はクライアントの要求に原因があるエラー、5xx はサーバー側のエラーです。RFC 9110 は、知らないコードを受け取ったクライアントは、同じ分類の x00 として扱うよう定めています。たとえば知らない 299 は 200 と同じく成功として扱います。</p>
-        <p>実験用のアプリに、正しい JSON、題名が空の JSON、構文が壊れた JSON を送りました。</p>
+        <p>ステータスコードは3桁の数で、百の位が分類を表します<Ref n={1} />。1xx は処理が続いていることの通知、2xx は成功、3xx はクライアントに追加の動作を求めるリダイレクト、4xx はクライアントの要求に原因があるエラー、5xx はサーバー側のエラーです。クライアントは本文を読まなくても、この数から、成功したか、失敗ならどちらの側に原因があるかを判断できます。RFC 9110 は、知らないコードを受け取ったクライアントは、同じ分類の x00 として扱うよう定めています。たとえば知らない 299 は 200 と同じく成功として扱います。</p>
+        <p>実験用のアプリに、記事を作る POST を3回送りました。本文は正しい JSON、題名が空の JSON、途中で切れて構文が壊れた JSON です。</p>
         <Code lang="text" title="作成の要求に対する 201・422・400（共通のヘッダーを省略）" code={`
 $ curl -i -H 'Content-Type: application/json' -H 'Accept: application/json' \\
     -d '{"article":{"title":"Cookie basics"}}' http://127.0.0.1:3000/articles
@@ -648,8 +711,8 @@ Completed 422 Unprocessable Content in 248ms (Views: 0.3ms | GC: 0.0ms)
 
 ActionDispatch::Http::Parameters::ParseError (Error occurred while parsing request parameters)
 `} />
-        <p>201 Created は新しいリソースを作ったことを表し、<code>location</code> ヘッダーで作った記事の URL を伝えます。題名が空の要求は、JSON としては正しく読めたものの、記事として保存できない内容でした。この場合はコントローラーが自分で 422 を返しています。構文が壊れた JSON は、Rails がパラメーターを作る段階で <code>ParseError</code> になり、アクションを実行する前に 400 が返りました。</p>
-        <p>例外からステータスコードへの対応は、<code>ActionDispatch::ExceptionWrapper</code> の <code>rescue_responses</code> に登録されています。一覧にない例外は 500 になります<Ref n={10} />。</p>
+        <p>201 Created は新しいリソースを作ったことを表し、<code>location</code> ヘッダーで作った記事の URL を伝えます。題名が空の要求は、JSON としては正しく読めたものの、記事として保存できない内容でした。この場合はコントローラーが自分で 422 を返しています。構文が壊れた JSON は、Rails がパラメーター（要求の本文やクエリから作る、コントローラーで使う値）を作る段階で <code>ParseError</code> になり、アクションを実行する前に 400 が返りました。</p>
+        <p><code>ParseError</code> は Ruby の例外です。例外は、処理を続けられない誤りが起きたことを表すオブジェクトで、発生するとその後の処理を飛ばして、例外を受け止める処理へ移ります。Rails は、処理の途中で例外が起きると、例外の種類からステータスコードを決めます。その対応は <code>ActionDispatch::ExceptionWrapper</code> の <code>rescue_responses</code> に登録されています。一覧にない例外は 500 になります<Ref n={10} />。</p>
         <Code lang="ruby" title="actionpack/lib/action_dispatch/middleware/exception_wrapper.rb（12〜29行目から抜粋）" href={`${GH}/actionpack/lib/action_dispatch/middleware/exception_wrapper.rb#L12-L29`} code={`
 cattr_accessor :rescue_responses, default: Hash.new(:internal_server_error).merge!(
   "ActionController::RoutingError"                     => :not_found,
@@ -660,7 +723,7 @@ cattr_accessor :rescue_responses, default: Hash.new(:internal_server_error).merg
   # …
 )
 `} />
-        <p><code>Hash.new(:internal_server_error)</code> は、登録のないキーを引いたときに <code>:internal_server_error</code>（500）を返すハッシュです。前の節の 406 は <code>UnknownFormat</code> から、実験の最初に起きた CSRF の 422 は <code>InvalidAuthenticityToken</code> から決まりました。Active Record を読み込んだアプリでは、<code>ActiveRecord::RecordNotFound</code> が 404 になるよう、この一覧に追加されます。開発環境では例外の詳細を示す画面が、本番環境では <code>public/404.html</code> などの固定の画面が返ります。この流れは <ChapterLink n={10} section="exceptions" />で追えます。</p>
+        <p><code>Hash.new(:internal_server_error)</code> は、登録のないキーを引いたときに <code>:internal_server_error</code>（500）を返すハッシュです。前の節の 406 は <code>UnknownFormat</code> から、実験の最初に起きた CSRF の 422 は <code>InvalidAuthenticityToken</code> から決まりました。データベースを扱う Rails の部品である Active Record を読み込んだアプリでは、指定した ID の行がないときの <code>ActiveRecord::RecordNotFound</code> が 404 になるよう、この一覧に追加されます。開発環境では例外の詳細を示す画面が、本番環境では <code>public/404.html</code> などの固定の画面が返ります。この流れは <ChapterLink n={10} section="exceptions" />で追えます。</p>
         <Figure n={figureNumber(94, 7)} title="記事 API で使うステータスコードの例" caption="同じパスでも、操作と結果によって応答が変わります。表の右端は、この章の実験で見たものと Rails での返し方です。">
           <div className="table-wrap"><table><thead><tr><th scope="col">状況</th><th scope="col">コード</th><th scope="col">クライアントが受け取る情報</th><th scope="col">この章の実験と Rails での返し方</th></tr></thead>
           <tbody>
@@ -678,14 +741,14 @@ cattr_accessor :rescue_responses, default: Hash.new(:internal_server_error).merg
           </tbody></table></div>
         </Figure>
         <p>400 と 422 の違いは、要求を読めたかどうかです。RFC 9110 では、422 Unprocessable Content は本文の形式を理解でき、構文も正しいが、含まれる指示を処理できなかったことを表します。クライアントの側では、400 なら送るデータの組み立てを、422 なら入力の値を直します。Rails 8 では、以前の <code>:unprocessable_entity</code> の代わりに、RFC 9110 の名前に合わせた <code>:unprocessable_content</code> を使います。</p>
-        <p>401 と 403 も区別します。401 は「認証情報がない、または正しくない」ことを表し、応答の <code>WWW-Authenticate</code> ヘッダーで認証の方式を示します。403 は、認証できたかどうかに関係なく、その操作を許可しないことを表します。存在を知られたくない記事への要求に 403 ではなく 404 を返す設計もあります。どのコードを返しても、本文に内部の例外のメッセージやスタックトレースを含めません。それらはログに記録し、応答には <code>x-request-id</code> のような照合用の値だけを返すと、利用者からの問い合わせとログを結び付けられます。</p>
+        <p>401 と 403 も区別します。ここでは、利用者が誰かを確かめることを認証、確かめた利用者にその操作を許すかを決めることを認可と呼びます。401 は「認証情報がない、または正しくない」ことを表し、応答の <code>WWW-Authenticate</code> ヘッダーで認証の方式を示します。403 は、認証できたかどうかに関係なく、その操作を許可しないことを表します。存在を知られたくない記事への要求に 403 ではなく 404 を返す設計もあります。どのコードを返しても、本文に内部の例外のメッセージやスタックトレース（例外が起きるまでに呼ばれたメソッドの記録）を含めません。それらはログに記録し、応答には照合用の値だけを返します。最初の curl の出力にあった <code>x-request-id</code> は、Rails が要求ごとに付ける識別子です。この値を返しておくと、利用者からの問い合わせとログを結び付けられます。</p>
       </>,
     },
     {
       id: 'redirect',
       title: 'リダイレクトとフォーム送信後の移動',
       body: <>
-        <p><Term>リダイレクト</Term>は 3xx のステータスと <code>Location</code> ヘッダーで、別の URL に要求し直すようクライアントに求める応答です。RFC 9110 は、移動が恒久的か一時的かと、要求し直すときにメソッドを変えてよいかで、次のコードを定めています<Ref n={1} />。</p>
+        <p><Term>リダイレクト</Term>は 3xx のステータスと <code>Location</code> ヘッダーで、別の URL に要求し直すようクライアントに求める応答です。ページの URL を変えたときに古い URL から新しい URL へ案内する場合や、フォームを送信した後に結果のページを表示させる場合に使います。RFC 9110 は、移動が恒久的か一時的かと、要求し直すときにメソッドを変えてよいかで、次のコードを定めています<Ref n={1} />。恒久的な移動は、今後は新しい URL を使うべきことを表します。一時的な移動は、今回は別の URL を見てほしいが、次からも元の URL を使ってよいことを表します。</p>
         <div className="table-wrap"><table>
           <thead><tr><th scope="col">コード</th><th scope="col">移動</th><th scope="col">要求し直すときのメソッド</th></tr></thead>
           <tbody>
@@ -736,7 +799,8 @@ content-type: text/html; charset=utf-8
       id: 'cookies',
       title: 'Cookie とセッションで前の要求と結び付ける',
       body: <>
-        <p>HTTP の要求は、それぞれ独立して処理できるように設計されています。サーバーは要求のメソッドとパスだけでは、ある要求が前の要求と同じブラウザーから来たかを区別できません。ログイン後のページで利用者を特定するには、クライアントから、前の要求と結び付けるための値を毎回受け取ります。そのための仕組みが <Term>Cookie</Term> です<Ref n={6} />。サーバーが応答に <code>Set-Cookie</code> ヘッダーを付けると、ブラウザーは条件に従って値を保存し、後続の対象となる要求に <code>Cookie</code> ヘッダーを付けます。</p>
+        <p>ログインした利用者が次のページを開いたとき、サーバーはその要求が誰から来たかを知る必要があります。しかし、HTTP の要求は、それぞれ独立して処理できるように設計されています。サーバーは要求のメソッドとパスだけでは、ある要求が前の要求と同じブラウザーから来たかを区別できません。そこで、サーバーが応答で値を渡し、クライアントがその値を以後の要求に毎回付けて送り返す方法を使います。そのための仕組みが <Term>Cookie</Term> です<Ref n={6} />。サーバーが応答に <code>Set-Cookie</code> ヘッダーを付けると、ブラウザーは値を保存します。その後は、送り先のホストやパスなどの条件に合う要求に、保存した値を <code>Cookie</code> ヘッダーで付けます。</p>
+        <p>Rails はこの Cookie を使って<Term>セッション</Term>を提供します。セッションは同じクライアントからの要求をまたいで値を覚えておく機能で、コントローラーでは <code>session[:count]</code> のようにハッシュと同じ書き方で読み書きします。実験用のアプリの <code>VisitsController</code> は、<code>session[:count]</code> に要求の回数を数えています。</p>
         <p>実験用のアプリの <code>/visits</code> に、curl で3回要求しました。<code>-c</code> は受け取った Cookie をファイルに保存し、<code>-b</code> はファイルの Cookie を要求に付けます<Ref n={12} />。</p>
         <Code lang="text" title="curl -v -c jar.txt -b jar.txt http://127.0.0.1:3000/visits を3回（値の途中を省略）" code={`
 # 1回目（jar.txt はまだない）
@@ -757,7 +821,8 @@ visits=2
 < set-cookie: _demo_app_session=u2FedtVuXc%2BKxgEX…
 visits=3
 `} />
-        <p>1回目の応答の <code>set-cookie</code> は、<code>_demo_app_session</code> という名前の Cookie を、値と属性とともに保存させる指示です。2回目の要求では curl がその値を <code>Cookie</code> ヘッダーで送り返し、Rails は前回の続きとして <code>visits=2</code> を返しました。値は毎回変わっています。Rails の既定のセッションの保存先である CookieStore は、セッションの中身全体を暗号化して Cookie の値に入れるため、中身が変わるたびに新しい値を送ります<Ref n={4} />。値の <code>--</code> で区切られた3つの部分は、暗号文、初期化ベクトル、改ざんを検出するための認証タグです。</p>
+        <p>1回目の応答の <code>set-cookie</code> は、<code>_demo_app_session</code> という名前の Cookie を、値と属性とともに保存させる指示です。2回目の要求では curl がその値を <code>Cookie</code> ヘッダーで送り返し、Rails は前回の続きとして <code>visits=2</code> を返しました。</p>
+        <p>Cookie の値は毎回変わっています。Rails の既定のセッションの保存先である CookieStore は、セッションの中身全体を暗号化して Cookie の値に入れます<Ref n={4} />。中身（ここでは count の値）が変わるたびに暗号化し直すので、毎回新しい値を送ります。暗号化するのは、クライアントに中身を読まれたり書き換えられたりしないようにするためです。値の <code>--</code> で区切られた3つの部分は、暗号文、初期化ベクトル（暗号化のたびに変える値）、改ざんを検出するための認証タグです。</p>
         <Figure n={figureNumber(94, 10)} title="Cookie でセッションの値を運ぶ" caption="上の実行結果をもとにした図。値A〜C は暗号化したセッションの中身で、curl は中身を読めません。ブラウザーも同じように Cookie を保存して送り返します。">
           <CookieFigure />
         </Figure>
@@ -788,8 +853,8 @@ visits=2
         <Figure n={figureNumber(94, 11)} title="Set-Cookie と Cookie を1往復ずつ進める（段階送り）" caption="上の curl の実行結果を、要求と応答の1往復ずつに分けた概念モデルです。値A〜C は出力の値の先頭だけを示し、4回目と5回目に返った新しい値は省いています。実際のブラウザーは Cookie を属性の条件に合う要求にだけ付け、期限が切れた Cookie を消すなど、curl より多くの規則に従います。">
           <Stepper steps={cookieSteps} />
         </Figure>
-        <p>この性質から、ログイン状態の管理では、サーバー側にもセッションの記録を持つ方法がよく使われます。Rails 8 の <code>bin/rails generate authentication</code> が作るコードは、ログインのたびにデータベースの <code>sessions</code> テーブルに行を作り、その ID を署名付きの Cookie に入れます。ログアウトで行を消せば、古い Cookie を送られても利用者を特定できません（<ChapterLink n={102} section="session" />）。Cookie の大きさにも上限があり、RFC 6265 はブラウザーに1つの Cookie で少なくとも 4096 バイトを扱えることを求めています。CookieStore では、セッションに大きな値を入れると上限を超えて例外になります。</p>
-        <p>Cookie とセッションを Rails のどのミドルウェアが読み書きするかは <ChapterLink n={10} section="cookies-session" />で、セッションを盗まれたり固定されたりする攻撃への対策は <ChapterLink n={21} section="cookie-session" />で扱います。</p>
+        <p>この性質から、ログイン状態の管理では、サーバー側にもセッションの記録を持つ方法がよく使われます。Rails 8 の <code>bin/rails generate authentication</code> が作るコードは、ログインのたびに、データベースの <code>sessions</code> テーブル（ログインの記録を1件1行で保存する表）に行を作り、その ID を署名付きの Cookie（中身は読めるが、書き換えるとサーバーが検出できる Cookie）に入れます。ログアウトで行を消せば、古い Cookie を送られても利用者を特定できません（<ChapterLink n={102} section="session" />）。Cookie の大きさにも上限があり、RFC 6265 はブラウザーに1つの Cookie で少なくとも 4096 バイトを扱えることを求めています。CookieStore では、セッションに大きな値を入れると上限を超えて例外になります。</p>
+        <p>Cookie とセッションを Rails の中のどの処理が読み書きするかは <ChapterLink n={10} section="cookies-session" />で、セッションを盗まれたり固定されたりする攻撃への対策は <ChapterLink n={21} section="cookie-session" />で扱います。</p>
       </>,
     },
     {
@@ -797,7 +862,7 @@ visits=2
       title: 'リソースと表現から API を設計する',
       body: <>
         <p>記事そのものを<Term>リソース</Term>と考えると、<code>/articles/42</code> はその記事を指します。サーバーが返す HTML や JSON は、同じ記事を異なる形式で表したデータで、これを<Term>表現</Term>と呼びます。パスで対象を、メソッドで操作を指定すれば、<code>GET /articles/42</code> と <code>DELETE /articles/42</code> は同じ記事に対する別の要求だと読めます。この章の実験用のアプリも、<code>/articles</code> と <code>/articles/:id</code> の2種類のパスに、GET・POST・DELETE を組み合わせていました。</p>
-        <p><Term>REST</Term> は Roy Fielding が博士論文で示したアーキテクチャスタイルです<Ref n={3} />。アーキテクチャスタイルとは、システムの構成要素に課す制約の組です。REST の制約と、この章の実験で見たことの対応を表にまとめます。</p>
+        <p><Term>REST</Term> は Roy Fielding が博士論文で示したアーキテクチャスタイルです<Ref n={3} />。アーキテクチャスタイルとは、システムの構成要素に課す制約の組です。Fielding はこの論文で、HTTP や URL のような Web の仕組みを設計するときに守る制約を整理し、REST と名付けました。REST の制約と、この章の実験で見たことの対応を表にまとめます。</p>
         <Figure n={figureNumber(94, 12)} title="REST の制約と、この章の実験で見たこと" caption="Fielding の博士論文で REST を定義した章をもとにした表。コードを送ってクライアントで実行する制約（Code-On-Demand）は任意のため省いています。">
           <div className="table-wrap"><table><thead><tr><th scope="col">制約</th><th scope="col">内容</th><th scope="col">この章の実験で見たこと</th></tr></thead>
           <tbody>
@@ -811,14 +876,14 @@ visits=2
         <p>ステートレスはログイン状態を持てないという意味ではありません。サーバーが要求の間でクライアントとの会話の状態を保持せず、各要求が自分で必要な情報を運ぶという制約です。Cookie で毎回セッションの値を送る方式はこれに沿います。ただし前の節のように、その値でサーバー側の <code>sessions</code> テーブルを引く設計は、サーバーに状態を置く設計でもあります。どこまで制約に従うかは、失効のしやすさなどとの比較で決めます。</p>
         <p>Rails のリソースルーティングは HTTP のメソッドとパスを7つのアクションに整理する機能です（<ChapterLink n={9} section="resources" />）。採用しただけで、アプリケーション全体が REST の制約を満たすわけではありません。特に統一インターフェースのハイパーメディアの制約、つまり応答に含まれるリンクから次の操作を選ぶ設計は、多くの JSON API では満たされていません。Fielding 自身も、ハイパーテキストを使わない API を REST と呼ぶことに否定的な見解を書いています<Ref n={15} />。この本では、URL でリソースを識別し、メソッドとステータスコードを RFC 9110 の意味どおりに使う API を「RESTful な API」と呼び、REST そのものとは区別します。</p>
         <p>RESTful な API を設計するときは、次の点を決めます。パスには対象を表す名詞を使います（<code>POST /articles/42/publish</code> より、公開を表すリソースへの <code>POST /articles/42/publication</code>）。作成には 201 と <code>Location</code>、削除には 204 を返し、入力の誤りには 422 と誤りの一覧を返します。一覧は件数が増えるので、ページの指定をクエリで受け取ります。</p>
-        <p>管理者が記事を公開する処理では、記事の状態を <code>PATCH</code> で変更する方法と、公開という操作を独立したリソースとして作成する方法を比べられます。後者は公開時刻や実行者を履歴として扱いたいときに説明しやすくなります。どちらを選ぶ場合も、認可、同じ要求を受けたときの扱い、結果のステータスをクライアントとの契約に含めます。ルートの書き方は <ChapterLink n={9} section="resource-design" />で扱います。</p>
+        <p>管理者が記事を公開する処理では、記事の状態を <code>PATCH</code> で変更する方法と、公開という操作を独立したリソースとして作成する方法を比べられます。後者は公開時刻や実行者を履歴として扱いたいときに説明しやすくなります。どちらを選ぶ場合も、認可、同じ要求を受けたときの扱い、結果のステータスをクライアントとの契約に含めます。ここでの契約は API を提供する側と利用する側で取り決めた、要求と応答の形と意味のことです。ルートの書き方は <ChapterLink n={9} section="resource-design" />で扱います。</p>
       </>,
     },
     {
       id: 'json',
       title: 'JSON の値とアプリケーションの型',
       body: <>
-        <p><Term>JSON</Term> は値を文字列で表す交換形式です<Ref n={2} />。キーが文字列のオブジェクト、配列、文字列、数値、真偽値、<code>null</code> を表せます。記事に題名とタグと公開状態を持たせるなら、次のように異なる種類の値を組み合わせられます。</p>
+        <p>JSON はプログラムの間でデータを受け渡すために、値を文字で書き表す形式です<Ref n={2} />。キーが文字列のオブジェクト、配列、文字列、数値、真偽値、<code>null</code> を表せます。記事に題名とタグと公開状態を持たせるなら、次のように異なる種類の値を組み合わせられます。</p>
         <Code lang="json" title="記事の表現" code={`{
   "id": 42,
   "title": "Rails basics",
@@ -826,7 +891,7 @@ visits=2
   "published": false,
   "published_at": null
 }`} />
-        <p>Ruby の <code>JSON.parse</code> で、この形の JSON に価格と大きな整数を足したものを読み、値ごとのクラスを表示しました。Rails の <code>to_json</code> で Ruby の値を JSON にした結果も並べます。</p>
+        <p>JSON の値が Ruby のどの種類の値になるかを確かめるため、Ruby の <code>JSON.parse</code> で、この形の JSON に価格と大きな整数を足したものを読み、値ごとのクラス（Ruby で値の種類を表すもの）を表示しました。Rails の <code>to_json</code> で Ruby の値を JSON にした結果も並べます。</p>
         <Code lang="ruby" title="json_demo.rb（Ruby 4.0.9・json 3.1.0・activesupport 8.1.4.1）" code={`
 require "json"
 require "bigdecimal"
@@ -858,13 +923,13 @@ nil
 false
 {"at":"2026-11-27T20:00:00.000+09:00","price":"12.5","sym":"draft"}
 `} />
-        <p>オブジェクトは <code>Hash</code> に、配列は <code>Array</code> に、<code>null</code> は <code>nil</code> に、小数点のある数値は <code>Float</code> になりました。<code>12.50</code> は <code>12.5</code> になり、末尾の0は残りません。金額を Float で計算すると誤差が出るので、金額を受け取る API では整数の最小単位（円や銭）か文字列で受け渡す契約にします。Rails の <code>to_json</code> は <code>BigDecimal</code> を <code>"12.5"</code> という文字列にしました。</p>
+        <p>オブジェクトは <code>Hash</code> に、配列は <code>Array</code> に、<code>null</code> は <code>nil</code> に、小数点のある数値は <code>Float</code> になりました。<code>12.50</code> は <code>12.5</code> になり、末尾の0は残りません。Float は小数を2進数で近似して持つため、金額を Float で計算すると誤差が出ます。そこで、金額を受け取る API では整数の最小単位（円や銭）か文字列で受け渡す契約にします。Rails の <code>to_json</code> は <code>BigDecimal</code> を <code>"12.5"</code> という文字列にしました。</p>
         <p>大きな整数はクライアントによって正しく扱えません。Ruby は <code>9007199254740993</code> をそのまま読みましたが、同じ JSON を Node.js 26.13.1 の <code>JSON.parse</code> で読むと <code>9007199254740992</code> になりました。JavaScript の数値は倍精度の浮動小数点数で、正確に表せる整数の上限が 2<sup>53</sup> − 1 だからです。RFC 8259 も、この範囲を超える数値は相互運用性が保証されないと書いています<Ref n={2} />。外部に公開する長い ID は、文字列として契約する方法があります。</p>
-        <p>JSON には日時の型がありません。Rails の <code>to_json</code> は <code>ActiveSupport::TimeWithZone</code> を、タイムゾーンの時差とミリ秒を含む ISO 8601 形式の文字列 <code>"2026-11-27T20:00:00.000+09:00"</code> にしました<Ref n={16} />。Ruby 標準の <code>Time#to_s</code> の形式（<code>2026-11-27 20:00:00 +0900</code>）とは違うので、API の契約には日時の書式とタイムゾーンを明記します。シンボルの <code>:draft</code> は文字列の <code>"draft"</code> になり、受け取った側で区別できません。</p>
+        <p>JSON には日時の型がありません。Rails の <code>to_json</code> は <code>ActiveSupport::TimeWithZone</code> を、タイムゾーンの時差とミリ秒を含む ISO 8601（日時の書き方を定めた国際規格）の形式の文字列 <code>"2026-11-27T20:00:00.000+09:00"</code> にしました<Ref n={16} />。Ruby 標準の <code>Time#to_s</code> の形式（<code>2026-11-27 20:00:00 +0900</code>）とは違うので、API の契約には日時の書式とタイムゾーンを明記します。シンボル（Ruby で名前を表す値）の <code>:draft</code> は文字列の <code>"draft"</code> になり、受け取った側で区別できません。</p>
         <p>上の結果で <code>published_at</code> は項目として存在し、値が <code>null</code> です。<code>h["published_at"]</code> と、存在しない <code>h["missing"]</code> は、どちらも <code>nil</code> を返しました。<code>key?</code> を使うと <code>true</code> と <code>false</code> で区別できます。項目を省略した場合と <code>null</code> を送った場合が同じ意味かは、API の契約で決めます。更新要求では、省略は「その項目を変更しない」、<code>null</code> は「現在の値を消す」と決めることがあります。区別する実装では、<code>[]</code> の結果だけでなく項目の有無も確かめます。</p>
         <p>形式が正しくても、記事として保存できるとは限りません。題名が欠けているときや、<code>published</code> に文字列が渡ったときは、要求に対する検査が必要です。構文が壊れた JSON は Rails が 400 にしますが、構文が正しい JSON の中身を確かめるのはアプリケーションの役割で、その誤りには 422 を返します（<ChapterLink n={94} section="status" />）。</p>
         <p>同じ一覧を人が読む場合は HTML、別のプログラムが内容を使う場合は JSON が候補です。HTML には表示用の要素が入り、JSON にはクライアントが判断に使う項目を入れます。認証に使うハッシュや管理者向けの項目がデータベースの同じ行にあっても、公開 API では返す項目を明示します。実験用のアプリでは <code>attributes</code> に id と title だけを並べたので、<code>render json:</code> はその2つだけを返しました。Rails での引数の受け取りと応答の組み立ては <ChapterLink n={10} section="response-formats" />で追えます。</p>
-        <p>本文を使わない応答もあります。条件付き GET に対して以前取得した表現がまだ有効なら、サーバーは <code>304</code> を返せます。この応答に本文は入りません。クライアントは保存している表現を再利用します。毎回 JSON を読み取るプログラムでは、204 や 304 のように本文がないステータスを先に処理します。条件付き GET と保存したデータの扱いは <ChapterLink n={22} section="http-cache" />を参照してください。</p>
+        <p>本文を使わない応答もあります。条件付き GET は以前受け取った応答の <code>etag</code> などを送り、内容が変わっていなければ本文を省いてもらう GET です。条件付き GET に対して以前取得した表現がまだ有効なら、サーバーは <code>304</code> を返せます。この応答に本文は入りません。クライアントは保存している表現を再利用します。毎回 JSON を読み取るプログラムでは、204 や 304 のように本文がないステータスを先に処理します。条件付き GET と保存したデータの扱いは <ChapterLink n={22} section="http-cache" />を参照してください。</p>
       </>,
     },
     {

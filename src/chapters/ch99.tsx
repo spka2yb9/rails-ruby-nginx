@@ -6,6 +6,31 @@ import { Stepper } from '../sims/Stepper'
 
 const GH = 'https://github.com/rails/rails/blob/v8.1.4.1'
 
+/* ---------- 図（番号なし）環境の名前で選ばれるもの ---------- */
+function EnvSelectFigure() {
+  const targets = [
+    ['config/environments/production.rb', 'この環境だけの設定'],
+    ['config/database.yml の production:', '接続するデータベース'],
+    ['config/credentials/production.yml.enc', '秘密の値（ファイルがあるとき）'],
+    ['Gemfile の group :production', '読み込む gem のグループ'],
+  ]
+  return (
+    <Svg id="ch99-env-select" w={640} h={276} label="環境変数 RAILS_ENV=production を渡して起動すると、Rails.env は production になる。Rails はこの名前を使って、config/environments/production.rb、config/database.yml の production: の項目、config/credentials/production.yml.enc（ファイルがあるとき）、Gemfile の group :production を選ぶ">
+      <T x={10} y={14} fs={12} tone="muted">環境の名前で、読むファイルと項目が決まる（production で起動した場合）</T>
+      <Box x={10} y={112} w={170} h={50} lines={['環境変数', 'RAILS_ENV=production']} fs={12} fill="box4" />
+      <Arrow x1={180} y1={137} x2={198} y2={137} />
+      <Box x={200} y={112} w={110} h={50} lines={['Rails.env', '"production"']} fs={12} mono bold accent />
+      {targets.map((lines, i) => (
+        <g key={i}>
+          <Box x={340} y={32 + i * 56} w={290} h={46} lines={lines} fs={12} subTone="muted" />
+          <Arrow x1={310} y1={137} x2={338} y2={55 + i * 56} />
+        </g>
+      ))}
+      <T x={10} y={262} fs={11} tone="muted">development や test で起動すると、4か所の名前の部分がその環境の名前に変わる</T>
+    </Svg>
+  )
+}
+
 /* ---------- 図 設定ファイルとフックが実行される順序 ---------- */
 function LoadOrderFigure() {
   const steps = [
@@ -211,7 +236,7 @@ const configSteps = [
     detail: (
       <>
         <BootSnapshot at={0} values={['false', '（未設定）', ':debug', '（ロガーはまだない）']} changed={[0]} />
-        <p>application.rb のクラス本体の先頭で <code>config.load_defaults 8.1</code> を呼ぶと、5.0 から 8.1 までの各バージョンの既定値が古い順に適用されます。<code>yjit</code> は 7.2 の既定値で true になり、8.1 の既定値 <code>!Rails.env.local?</code> で false に変わります。<code>log_level</code> は Rails の初期値の <code>:debug</code> のままです。</p>
+        <p>application.rb のクラス本体の先頭で <code>config.load_defaults 8.1</code> を呼ぶと、5.0 から 8.1 までの各バージョンの既定値が古い順に適用されます。<code>yjit</code> は 7.2 の既定値で true になり、8.1 の既定値 <code>!Rails.env.local?</code>（development と test 以外で true）で false に変わります。<code>log_level</code> は Rails の初期値の <code>:debug</code> のままです。</p>
       </>
     ),
   },
@@ -306,14 +331,17 @@ const chapter: Chapter = {
   prerequisites: [1, 95],
   sections: [
     { id: 'environments', title: '開発・テスト・本番の環境', body: <>
-      <p>記事を保存するモデルは、開発中に動かしても、テストを実行しても、本番で要求を受けても同じコードです。ただし、使うデータベースや、コードを書き換えたときの動作まで同じにする必要はありません。開発中は書き換えたコードがすぐ反映されるほうが便利で、本番では起動時にすべてのコードを読み込んで速く動くほうが望ましく、テストでは毎回同じ条件で実行できることが必要です。Rails はこの動作用途の違いを<Term>環境</Term>として区別します<Ref n={1} />。</p>
-      <p>環境は名前で指定します。<code>rails new</code> したアプリには development・test・production の3つがあり、それぞれ <code>config/environments/</code> に同じ名前の設定ファイルがあります。現在の環境は <code>Rails.env</code> で確認できます。Rails は環境変数の <code>RAILS_ENV</code>、なければ <code>RACK_ENV</code> を読み、どちらもなければ development にします<Ref n={5} />。</p>
+      <p>記事を保存するモデルは、開発中に動かしても、テストを実行しても、本番（利用者が実際に使うサーバー）で要求を受けても同じコードです。ただし、使うデータベースや、コードを書き換えたときの動作まで同じにする必要はありません。開発中は、書き換えたコードがすぐ反映されるほうが便利です。本番では、起動時にすべてのコードを読み込んで速く動くほうが望ましいです。テストでは、毎回同じ条件で実行できることが必要です。Rails は、このように用途によって変えたい動作の組を<Term>環境</Term>として区別します<Ref n={1} />。</p>
+      <p>環境は名前で指定します。<code>rails new</code> したアプリには development（開発）・test（テスト）・production（本番）の3つがあり、それぞれ <code>config/environments/</code> に同じ名前の設定ファイル（<code>development.rb</code> など）があります。現在の環境は <code>Rails.env</code> で確認できます。</p>
+      <p>どの環境で動かすかは、起動するときに環境変数で指定します。<Term>環境変数</Term>は、プログラムを起動するときに外から渡す名前と値の組です。渡し方と注意点は「環境変数で値を渡す」の節で扱います。Rails は環境変数の <code>RAILS_ENV</code> を読み、なければ <code>RACK_ENV</code> を読み、どちらもなければ development にします<Ref n={5} />。<code>RACK_ENV</code> は、Rails 以外の Ruby の Web アプリでも使われる名前です。Rails のソースでは、この手順が次の1行で書かれています。</p>
       <Code lang="ruby" title="railties/lib/rails.rb（74〜76行目）" href={`${GH}/railties/lib/rails.rb#L74-L76`} code={`
 def env
   @_env ||= ActiveSupport::EnvironmentInquirer.new(ENV["RAILS_ENV"].presence || ENV["RACK_ENV"].presence || "development")
 end
 `} />
-      <p>この章の実験には、<code>rails new demo --minimal</code> で作り、SQLite を使う最小のアプリを使いました。Ruby 4.0.9・Rails 8.1.4.1・Bundler 4.0.20 の Docker コンテナで実行しています。環境ごとに、<code>Rails.env</code> と、Active Record が選んだデータベースを表示しました。</p>
+      <p><code>ENV["RAILS_ENV"].presence</code> は、値が空の文字列のときに <code>nil</code> を返します。そのため、空の <code>RAILS_ENV</code> は指定していないものとして扱われ、次の候補に進みます。<code>ActiveSupport::EnvironmentInquirer</code> は、環境名の文字列に <code>production?</code> のような判定のメソッドを足すクラスです。</p>
+      <p>この章の実験には、<code>rails new demo --minimal</code> で作ったアプリを使いました。<code>--minimal</code> は、メールの送信やリアルタイム通信などの機能を使わない設定で、最小の構成のアプリを作るオプションです。データベースは SQLite（データを1つのファイルに保存するデータベース）です。Ruby 4.0.9・Rails 8.1.4.1・Bundler 4.0.20（gem をインストールするツール）の Docker コンテナで実行しています。</p>
+      <p>次のスクリプトは、<code>Rails.env</code> と、Active Record（Rails のうちデータベースを読み書きする部分）が接続先に選んだデータベースを表示します。<code>bin/rails runner</code> は、Rails を起動してから、指定した Ruby のファイルやコードを実行するコマンドです。このスクリプトを、環境を切り替えて実行しました。</p>
       <Code lang="ruby" title="script/show_env.rb" code={`
 db = ActiveRecord::Base.connection_db_config
 puts "Rails.env=#{Rails.env} production?=#{Rails.env.production?} local?=#{Rails.env.local?} database=#{db.database}"
@@ -333,13 +361,17 @@ production
 $ bin/rails runner -e test 'puts Rails.env'
 test
 `} />
-      <p><code>Rails.env</code> は文字列のように使え、<code>production?</code> のように環境名に <code>?</code> を付けたメソッドで判定できます。<code>local?</code> は development と test のときに true を返します。環境変数を何も指定しないと development になり、<code>RAILS_ENV</code> がなければ <code>RACK_ENV</code> が使われました。<code>bin/rails</code> のコマンドでは <code>-e</code> でも指定できます。データベースは <code>config/database.yml</code> の環境名のキーから選ばれ、環境ごとに別のファイルになりました。</p>
+      <p><code>Rails.env</code> は文字列のように使え、<code>production?</code> のように環境名に <code>?</code> を付けたメソッドで判定できます。<code>local?</code> は development と test のときに true を返します。環境変数を何も指定しないと development になり、<code>RAILS_ENV</code> がなければ <code>RACK_ENV</code> が使われました。<code>bin/rails</code> のコマンドでは <code>-e</code> でも指定できます。データベースは環境ごとに別のファイルになりました。<code>config/database.yml</code> には development・test・production の名前ごとに接続先が書かれていて、Rails は現在の環境の名前の項目を選ぶからです。</p>
+      <p>環境の名前で選ばれるのはデータベースだけではありません。production で起動した場合に、名前で選ばれるファイルと項目を次の図に示します。</p>
+      <Figure title="環境の名前で選ばれるファイルと項目" caption="模式図。credentials は「秘密の値を credentials に置く」の節、Gemfile のグループは「Gemfile と Gemfile.lock」の節で扱います。">
+        <EnvSelectFigure />
+      </Figure>
       <Figure n={figureNumber(99, 1)} title="環境ごとの一般的な用途" caption="表は生成直後の Rails アプリを読むための目安です。各プロジェクトで変更できます。設定値の実測は「環境ごとの設定」の節にあります。"><div className="table-wrap"><table><thead><tr><th scope="col">環境</th><th scope="col">用途</th><th scope="col">確認する設定</th></tr></thead><tbody>
         <tr><td>development</td><td>作業中の変更を確かめる</td><td>コードの再読み込み、エラーの詳細表示、開発用 DB</td></tr>
-        <tr><td>test</td><td>自動テストの条件をそろえる</td><td>テスト用 DB、バックグラウンドジョブとメールのアダプター</td></tr>
+        <tr><td>test</td><td>自動テストの条件をそろえる</td><td>テスト用 DB、ジョブの実行方法とメールの送信方法</td></tr>
         <tr><td>production</td><td>利用者からの要求を受ける</td><td>起動時の読み込み、詳細を公開しないエラー応答、外部サービスの接続先</td></tr>
       </tbody></table></div></Figure>
-      <p>環境ごとに <code>enable_reloading</code> や <code>eager_load</code> の値がどう変わるかは、<ChapterLink n={7} section="environments" />で3つの環境の値を並べて確かめています。この章では、値をどこに書き、どう選ぶかを扱います。</p>
+      <p>コードを書き換えたときに読み込み直すか（<code>enable_reloading</code>）や、起動時にすべてのコードを読み込むか（<code>eager_load</code>）が環境ごとにどう変わるかは、<ChapterLink n={7} section="environments" />で3つの環境の値を並べて確かめています。この章では、設定の値をどこに書き、どう選ぶかを扱います。</p>
       <p>環境名は自分で増やせますが、名前を指定するだけでは動きません。<code>RAILS_ENV=staging</code> で起動すると、次のエラーになりました。</p>
       <Code lang="text" title="RAILS_ENV=staging bin/rails runner 'puts Rails.env' の出力（一部）" code={`
 config.eager_load is set to nil. Please update your config/environments/*.rb files accordingly:
@@ -350,17 +382,20 @@ config.eager_load is set to nil. Please update your config/environments/*.rb fil
 
 …: The \`staging\` database is not configured for the \`staging\` environment.
 `} />
-      <p><code>config/environments/staging.rb</code> がないので <code>eager_load</code> が設定されず、<code>database.yml</code> にも <code>staging</code> のキーがありません。環境を増やすと、環境設定のファイル、データベースの設定、環境別の credentials、Gemfile のグループなど、環境名で分けたものすべてに項目が必要になります。本番の確認用のサーバーは、環境を増やさずに production として起動し、接続先や送信先を環境変数で本番と別にする方法もあります。どちらの場合も、確認用のアプリが本番のデータベースやメールの送信先に接続しないことを、接続先の名前で確かめます。</p>
+      <p><code>config/environments/staging.rb</code> がないので <code>eager_load</code> が設定されず、<code>database.yml</code> にも <code>staging</code> の項目がありません。環境を増やすと、前の図の4か所のように、環境名で分けたものすべてに項目が必要になります。</p>
+      <p>本番に出す前に、本番と同じ条件で動作を確かめるサーバーを用意することがあります。このような確認用のサーバーは、staging という環境を増やす代わりに production として起動し、接続先や送信先だけを環境変数で本番と別にする方法もあります。どちらの場合も、確認用のアプリが本番のデータベースやメールの送信先に接続しないことを、接続先の名前で確かめます。</p>
       <p>テストはレコードを作成し、終了時に変更を取り消したりテーブルを空にしたりします。接続先を誤ると、実際の利用者のデータを変更しかねません。環境を切り替えるコマンドでは <code>Rails.env</code> に加え、接続先のホストとデータベース名を確認します。</p>
     </> },
     { id: 'configuration', title: '共通設定・環境設定・初期化処理', body: <>
-      <p>Rails の設定は主に次の3か所に書きます<Ref n={1} />。</p>
+      <p>Rails の設定は、<code>config.log_level = :debug</code> のように <code>config.項目名 = 値</code> の形で書きます。<code>log_level</code> は、ログにどこまで詳しい内容を書き出すかを決める項目です。設定を書く場所は主に次の3か所で、どこに書くかによって、すべての環境に効くか、1つの環境だけに効くかが変わります<Ref n={1} />。</p>
       <ul>
-        <li><code>config/application.rb</code>：すべての環境に共通の設定。<code>class Application &lt; Rails::Application</code> の本体に <code>config.○○ = 値</code> の形で書きます。</li>
+        <li><code>config/application.rb</code>：すべての環境に共通の設定。<code>class Application &lt; Rails::Application</code> のクラス本体に書きます。</li>
         <li><code>config/environments/環境名.rb</code>：その環境だけの設定。現在の環境と同じ名前のファイルだけが読まれ、<code>application.rb</code> と同じ項目を書いた場合はこちらの値が残ります。</li>
-        <li><code>config/initializers/*.rb</code>：起動時に1回実行する初期化のファイル。すべての環境で実行されます。gem ごとの設定などをファイルに分けて置きます。</li>
+        <li><code>config/initializers/*.rb</code>：<Term>initializer</Term> と呼ぶファイル。Rails が起動してから要求を受け付けるまでの準備（初期化）の途中で、1回実行されます。すべての環境で実行され、gem ごとの設定などをファイルに分けて置きます。</li>
       </ul>
-      <p>これらのファイルが実行される順序を確かめるため、デモのアプリの各ファイルに、アプリ独自の値 <code>config.x.greeting</code> を代入して表示する行を足しました。<code>before_initialize</code>・<code>after_initialize</code>・<code>to_prepare</code> は、初期化の決まった時点で実行するブロックを登録するメソッドです。</p>
+      <p>同じ項目を複数のファイルに書いたとき、どの値が残るかは、ファイルが実行される順序で決まります。この順序を確かめるため、デモのアプリの各ファイルに、<code>config.x.greeting</code> に値を代入して表示する行を足しました。<code>config.x.greeting</code> は、アプリが自分で名前を決めて値を入れられる設定です（次の節で扱います）。</p>
+      <p>あわせて、初期化の決まった時点でブロックを実行させる3つのメソッドも使いました。<code>before_initialize</code> は initializer より前に、<code>after_initialize</code> は初期化がすべて終わった後に、渡したブロックを実行します。<code>to_prepare</code> は、起動時に加えて、development でコードを読み込み直すたびにブロックを実行します。</p>
+      <p>最後に、initializer の中で <code>config.log_level</code> に <code>:warn</code>（警告以上だけを書き出す）を代入しました。そのうえで、起動を終えた時点の設定の値と、ログを書き出すオブジェクトのレベルを表示しています。ログを書き出すオブジェクトを<Term>ロガー</Term>と呼び、<code>Rails.logger</code> で取り出せます。<code>Rails.logger.level</code> はレベルを数値で返し、0 が最も詳しい debug、2 が warn です。</p>
       <Code lang="ruby" title="足した行（config/application.rb のクラス本体、development.rb、initializers/greeting.rb）" code={`
 # config/application.rb
 config.x.greeting = "application.rb"
@@ -394,13 +429,13 @@ Rails.env=development production?=false local?=true database=storage/development
         <LoadOrderFigure />
       </Figure>
       <p><code>application.rb</code> の値は <code>development.rb</code> で上書きされ、initializer の時点では上書き後の値が読めました。<code>to_prepare</code> は <code>after_initialize</code> より先に表示されています。注目するのは最後の行です。initializer で <code>config.log_level = :warn</code> を代入したので設定の値は <code>:warn</code> になりましたが、<code>Rails.logger.level</code> は debug を表す 0 のままでした。ロガーは環境設定のファイルを読んだ直後に作られ、そのときの <code>log_level</code> で決まります。initializer はその後に実行されるので、代入しても動いているロガーには反映されません。</p>
-      <p>このように、設定の項目には、読まれる時点が決まっているものがあります。ロガー、キャッシュストア、ミドルウェアの構成などは、initializer より前に使われるので、<code>application.rb</code> か環境設定のファイルに書きます。どの項目がどの時点で読まれるかは <ChapterLink n={7} section="config-files" />で、initializer の並び順は <ChapterLink n={7} section="initializers" />で、railties のソースから確かめています。この章では、迷ったら <code>application.rb</code> と環境設定のファイルに書き、gem のクラスを設定するコードだけを initializer に置く、という目安で十分です。</p>
-      <p><Term>initializer</Term> のファイルでは、ライブラリの設定や、アプリ全体で使うオブジェクトを登録します。初期化の途中でアプリケーションの自動再読み込みの対象のクラスを保持すると、ファイルを変更した後に古いクラスへの参照が残ることがあります。起動時に1回だけでよい処理と、再読み込みに合わせて行う処理を区別します。後者には <code>to_prepare</code> を使い、ブロックが複数回実行されても結果が壊れない書き方にします。</p>
-      <p>外部サービスと通信する設定を initializer に追加するときは、起動に通信が必要かを考えます。API の URL の読み取りと書式の検査だけを先に行い、実際の接続は要求を処理する時点に遅らせる設計もあります。この場合、配備時には設定の不足に気づけ、外部 API が一時的に応答しなくても、外部連携と無関係な要求はアプリケーションで処理できます。</p>
+      <p>このように、設定の項目には、読まれる時点が決まっているものがあります。ロガーのほか、キャッシュストア（計算結果などを一時的に保存しておく場所）の設定も、initializer より前に読まれます。これらは <code>application.rb</code> か環境設定のファイルに書きます。どの項目がどの時点で読まれるかは <ChapterLink n={7} section="config-files" />で、initializer の並び順は <ChapterLink n={7} section="initializers" />で、railties のソースから確かめています。この章では、迷ったら <code>application.rb</code> と環境設定のファイルに書き、gem のクラスを設定するコードだけを initializer に置く、という目安で十分です。</p>
+      <p>initializer のファイルには、ライブラリの設定や、アプリ全体で使うオブジェクトの登録を書きます。このとき、development でコードを書き換えると読み込み直されるクラス（app/models のモデルなど）を、initializer の中で変数や設定に保存しないようにします。例えば Article クラスを設定に保存しておくと、article.rb を書き換えて Rails が Article クラスを読み込み直した後も、保存した値は書き換える前の古いクラスを指したままになります。読み込み直すたびに行いたい処理は、<code>to_prepare</code> のブロックに書きます。このブロックは何度も実行されるので、例えば同じものを2回登録しても重複しない書き方にします。</p>
+      <p>外部サービスと通信する設定を initializer に足すときは、起動の時点で通信が必要かを考えます。起動のたびに外部 API への接続を試す initializer があると、その API が一時的に応答しないだけで、アプリが起動できなくなります。起動時には API の URL の読み取りと書式の検査だけを行い、実際の接続は要求を処理する時点まで遅らせる設計もあります。こうすると、設定の不足には配備（作ったアプリを本番のサーバーに置いて起動すること）の時点で気づけます。また、外部 API が応答しなくても、外部連携と無関係な要求は処理できます。</p>
     </> },
     { id: 'custom-config', title: 'アプリ独自の設定：config.x と config_for', body: <>
-      <p>外部 API の URL やタイムアウトの秒数のように、アプリ独自の設定値を置く場所として、Rails は <code>config.x</code> を用意しています<Ref n={1} />。<code>config.x.delivery.timeout = 5</code> のように、<code>x</code> の後に任意の名前を2段まで続けて代入でき、どこからでも <code>Rails.configuration.x.delivery.timeout</code> で読めます。前の節の <code>config.x.greeting</code> もこの使い方でした。</p>
-      <p>値が多いときや、環境ごとに違うときは、YAML のファイルにまとめて <code>config_for</code> で読み込めます。<code>config_for(:delivery)</code> は <code>config/delivery.yml</code> を読み、<code>shared</code> のキーと現在の環境のキーを合わせたものを返します<Ref n={6} />。</p>
+      <p>外部 API の URL やタイムアウトの秒数のように、アプリが独自に使う設定値を置く場所として、Rails は <code>config.x</code> を用意しています<Ref n={1} />。<code>config.x.delivery.timeout = 5</code> のように、<code>x</code> の後に自分で決めた名前を2段まで続けて代入できます。代入した値は、アプリのどこからでも <code>Rails.configuration.x.delivery.timeout</code> で読めます。前の節の <code>config.x.greeting</code> もこの使い方でした。</p>
+      <p>値が多いときや、環境ごとに値が違うときは、YAML のファイルにまとめて <code>config_for</code> で読み込めます。YAML は「名前: 値」の行を並べ、字下げで入れ子を表す設定ファイルの書式で、<code>config/database.yml</code> もこの書式です。<code>config_for(:delivery)</code> は <code>config/delivery.yml</code> を読み、<code>shared</code> の項目と現在の環境の項目を合わせたものを返します<Ref n={6} />。両方に同じ名前の項目があれば、環境の項目の値が使われます。</p>
       <Code lang="yaml" title="config/delivery.yml" code={`
 shared:
   timeout: 5
@@ -416,6 +451,7 @@ test:
 production:
   base_url: <%= ENV["DELIVERY_API_URL"] %>
 `} />
+      <p>production の <code>base_url</code> にある <code>{'<%= %>'}</code> は ERB の書き方です。ビューと同じように、中の Ruby の結果（ここでは環境変数 <code>DELIVERY_API_URL</code> の値）がその位置に入ります。この YAML を <code>application.rb</code> で読み込み、3つの環境で、読み込んだ値と、書いていない名前を読んだときの結果を表示しました。</p>
       <Code lang="ruby" title="config/application.rb のクラス本体に足した行と、script/show_config.rb" code={`
 config.x.delivery = config_for(:delivery)
 
@@ -439,22 +475,23 @@ env=production delivery={timeout: 5, retries: 2, base_url: "https://delivery.exa
 $ RAILS_ENV=production bin/rails runner 'p Rails.configuration.x.delivery.base_url'
 nil
 `} />
-      <p>test では <code>retries</code> が <code>shared</code> の 2 から 0 に上書きされ、production では起動時に渡した <code>DELIVERY_API_URL=https://delivery.example</code> が入りました（図 {figureNumber(99, 3)}）。返り値は <code>ActiveSupport::OrderedOptions</code> で、ハッシュのキーをメソッドのように呼べます<Ref n={15} />。存在しないキーを読むと例外にならずに <code>nil</code> が返り、<code>config.x</code> の未設定の名前は空の <code>OrderedOptions</code> を返しました。キー名を書き間違えても気づきにくいので、必須の値は <code>missing!</code> のように末尾に <code>!</code> を付けて読むと、値が空のときに <code>KeyError</code> になります。最後の実行のように、production で環境変数を渡し忘れると <code>base_url</code> は <code>nil</code> になり、起動は成功します。</p>
+      <p>test では <code>retries</code> が <code>shared</code> の 2 から 0 に上書きされ、production では起動時に渡した <code>DELIVERY_API_URL=https://delivery.example</code> が入りました（図 {figureNumber(99, 3)}）。返り値は <code>ActiveSupport::OrderedOptions</code> で、ハッシュのキーを <code>d.timeout</code> のようにメソッドとして呼べます<Ref n={15} />。</p>
+      <p>書いていない名前を読んだときは、どちらも例外になりませんでした。存在しないキー（<code>missing</code>）を読むと <code>nil</code> が返り、<code>config.x</code> の未設定の名前（<code>x.nothing</code>）は空の <code>OrderedOptions</code> を返しました。そのため、キー名を書き間違えても気づきにくくなります。必須の値は <code>missing!</code> のように末尾に <code>!</code> を付けて読むと、値が空のときに <code>KeyError</code> の例外になります。最後の実行のように、production で環境変数を渡し忘れると <code>base_url</code> は <code>nil</code> になり、起動は成功してしまいます。</p>
       <Figure n={figureNumber(99, 3)} title="config_for が shared と環境のキーを合わせる" caption="上の config/delivery.yml と実行結果をもとにした図。shared と環境のキーは deep_merge で合わせるので、入れ子のハッシュも1段ずつ上書きされます。">
         <ConfigForFigure />
       </Figure>
-      <p>最初は production の行を <code>{'<%= ENV.fetch("DELIVERY_API_URL") %>'}</code> と書いていました。<code>fetch</code> なら、本番で環境変数がないときに起動を止められると考えたためです。ところが、環境変数を渡さずに development で起動すると、次の例外で起動できませんでした。</p>
+      <p>最初は production の行を <code>{'<%= ENV.fetch("DELIVERY_API_URL") %>'}</code> と書いていました。<code>ENV.fetch</code> は、環境変数がないときに <code>KeyError</code> を起こすメソッドです。これなら、本番で環境変数がないときに起動を止められると考えました。ところが、環境変数を渡さずに development で起動すると、次の例外で起動できませんでした。</p>
       <Code lang="text" title="production の行に ENV.fetch を書いたときの development の起動" code={`
 /work/demo/config/delivery.yml:13:in 'fetch': key not found: "DELIVERY_API_URL" (KeyError)
 	from /work/demo/config/delivery.yml:13:in '<main>'
 	…
 	from /usr/local/bundle/gems/railties-8.1.4.1/lib/rails/application.rb:291:in 'Rails::Application#config_for'
 `} />
-      <p><code>config_for</code> は、ファイル全体を ERB として評価してから YAML として読み、その後で現在の環境のキーを取り出します。そのため、production の行の ERB も development で実行されます。本番でだけ必須の値は、YAML の中では <code>ENV[...]</code> で読み、<code>config/environments/production.rb</code> か、その値を使う直前で <code>!</code> 付きのメソッドや <code>presence</code> で確かめます。</p>
-      <p><code>config.x</code> と <code>config_for</code> はどちらも設定をコードの中の1か所に集める機能です。値そのものを秘密にする機能はありません。YAML に API キーを書くとリポジトリに入るので、秘密の値は後の節の credentials か環境変数で渡します。</p>
+      <p><code>config_for</code> は、ファイル全体を ERB として評価してから YAML として読み、その後で現在の環境のキーを取り出します。そのため、production の行の ERB も development で実行されます。本番でだけ必須の値は、YAML の中では <code>ENV[...]</code> で読みます（環境変数がなければ <code>nil</code> になります）。値があるかどうかは、<code>config/environments/production.rb</code> か、その値を使う直前で、<code>!</code> 付きのメソッドや <code>presence</code> を使って確かめます。</p>
+      <p><code>config.x</code> と <code>config_for</code> はどちらも設定をコードの中の1か所に集める機能です。値そのものを秘密にする機能はありません。YAML に API キーを書くと、そのファイルはリポジトリ（ソースコードとその変更履歴を保存する場所）に入り、リポジトリを読める人すべてに見えます。秘密の値は後の節の credentials か環境変数で渡します。</p>
     </> },
     { id: 'load-defaults', title: 'load_defaults で既定値をそろえる', body: <>
-      <p>Rails は新しいバージョンで、設定の既定値を変えることがあります。既定値をそのまま変えると、アップグレードしたアプリの動作が予告なく変わります。そこで Rails は、新しい既定値を <code>config.load_defaults</code> の引数のバージョンに結び付けています<Ref n={9} />。<code>rails new</code> は <code>application.rb</code> に、生成したときの Rails のバージョンを書きます。</p>
+      <p>Rails は新しいバージョンで、設定の既定値を変えることがあります。既定値をそのまま変えると、Rails をアップグレードしただけでアプリの動作が予告なく変わります。そこで Rails は、どのバージョンの既定値を使うかを <code>config.load_defaults</code> の引数で選ばせています<Ref n={9} />。<code>config.load_defaults 8.1</code> と書けば 8.1 までの既定値が使われ、Rails 本体を新しくしても、この数字を変えなければ既定値は変わりません。<code>rails new</code> は <code>application.rb</code> に、生成したときの Rails のバージョンを書きます。</p>
       <Code lang="ruby" title="config/application.rb（rails new が書いた行）" code={`
 config.load_defaults 8.1
 `} />
@@ -463,11 +500,17 @@ config.load_defaults 8.1
 loaded=8.0 yjit=true  relative_redirect=:log   escape_json=nil   render_tracker=nil
 loaded=8.1 yjit=false relative_redirect=:raise escape_json=false render_tracker=:ruby
 `} />
-      <p>8.1 では、パスの相対指定のリダイレクトを例外にする設定（<code>action_on_path_relative_redirect</code>）が <code>:raise</code> になり、JSON の応答で一部の文字をエスケープしない設定などが加わりました。<code>yjit</code> は、8.1 の既定値が <code>!Rails.env.local?</code> なので development では false です。8.0 で <code>nil</code> の項目は、<code>load_defaults</code> が値を設定せず、各フレームワークの古い動作のままになる項目です。</p>
-      <p>Rails をアップグレードするときは、<code>load_defaults</code> の数字を一度に上げず、次の順に進める方法が Rails のガイドで示されています<Ref n={9} />。<code>bin/rails app:update</code> を実行すると、<code>config/initializers/new_framework_defaults_8_1.rb</code> のように、新しい既定値を1行ずつコメントにしたファイルが作られます。コメントを1つずつ外して動作を確かめ、すべて有効にできたら <code>load_defaults</code> の数字を上げてそのファイルを消します。数字を上げずに Rails のバージョンだけ上げた状態でも、アプリは古い既定値で動きます。そのまま長く放置すると、新しい既定値を前提にした gem や記事の説明と動作が合わなくなります。バージョンごとの違いは <ChapterLink n={29} />にまとめています。</p>
+      <p>8.1 では、パスの相対指定のリダイレクトを例外にする設定（<code>action_on_path_relative_redirect</code>）が <code>:raise</code> になり、JSON の応答で一部の文字をエスケープしない設定などが加わりました。<code>yjit</code> は、YJIT（Ruby のコードを実行中に機械語に変換して速くする機能）を使うかどうかの設定です。8.1 の既定値は <code>!Rails.env.local?</code>（development と test 以外で true）なので、development では false です。8.0 で <code>nil</code> の項目は、<code>load_defaults</code> が値を設定せず、各フレームワークの古い動作のままになる項目です。</p>
+      <p>Rails をアップグレードするときは、<code>load_defaults</code> の数字を一度に上げず、次の順に進める方法が Rails のガイドで示されています<Ref n={9} />。</p>
+      <ol>
+        <li><code>bin/rails app:update</code> を実行します。<code>config/initializers/new_framework_defaults_8_1.rb</code> のように、新しい既定値を1行ずつコメントにしたファイルが作られます。</li>
+        <li>コメントを1つずつ外して、動作を確かめます。</li>
+        <li>すべて有効にできたら、<code>load_defaults</code> の数字を上げて、そのファイルを消します。</li>
+      </ol>
+      <p>数字を上げずに Rails のバージョンだけ上げた状態でも、アプリは古い既定値で動きます。ただし、そのまま長く放置すると、新しい既定値を前提にした gem や記事の説明と、アプリの動作が合わなくなります。バージョンごとの違いは <ChapterLink n={29} />にまとめています。</p>
     </> },
     { id: 'env-vars', title: '環境変数で値を渡す', body: <>
-      <p><Term>環境変数</Term>はプロセスを起動するときに外から渡す名前と値の組です。シェルで <code>DELIVERY_API_URL=https://… bin/rails server</code> と書いたり、Docker の <code>-e</code>、systemd のユニットファイルの <code>Environment=</code>、配備ツールの設定で指定したりします。Ruby では <code>ENV</code> から読めます<Ref n={14} />。同じコードとコンテナイメージを、環境変数だけ変えて検証用と本番用に使い分けられるので、接続先や外部サービスの URL を渡すのに向いています。</p>
+      <p>環境変数は、プロセス（実行中のプログラム）を起動するときに外から渡す名前と値の組です。シェルでは <code>DELIVERY_API_URL=https://… bin/rails server</code> のように、コマンドの前に書いて渡します。Docker では <code>-e</code> で渡し、systemd（Linux でサーバーのプログラムを起動・管理する仕組み）ではユニットファイルの <code>Environment=</code> の行に書きます。配備ツールの設定で指定することもあります。Ruby では <code>ENV</code> から読めます<Ref n={14} />。同じコードとコンテナイメージを、環境変数だけ変えて検証用と本番用に使い分けられるので、接続先や外部サービスの URL を渡すのに向いています。</p>
       <p>環境変数の値は常に文字列です。<code>FEATURE_X=false</code> と <code>RETRY=3x</code> を渡して、Ruby で読みました。</p>
       <Code lang="ruby" title="env_demo.rb と実行結果（docker run -e FEATURE_X=false -e RETRY=3x ruby:4.0 ruby env_demo.rb）" code={`
 v = ENV["FEATURE_X"]
@@ -479,16 +522,18 @@ p Integer(ENV["RETRY"], exception: false)    # => nil
 ENV.fetch("DELIVERY_API_URL")                # => KeyError: key not found: "DELIVERY_API_URL"
 p ENV.fetch("DELIVERY_API_URL", "http://localhost:4000")  # => "http://localhost:4000"
 `} />
-      <p>Ruby では <code>nil</code> と <code>false</code> 以外はすべて真なので、文字列の <code>"false"</code> は <code>if</code> で有効と判定されました。真偽値として使うときは <code>ActiveModel::Type::Boolean</code> のように、<code>"false"</code> や <code>"0"</code> を false にする変換を通します。<code>to_i</code> は <code>"3x"</code> を 3 にして誤りを隠すので、数値の検査には <code>Integer(…, exception: false)</code> を使い、<code>nil</code> なら起動を止めるといった扱いを決めます。<code>ENV.fetch</code> は、値がないときに例外を起こすか、2つ目の引数の既定値を返します。</p>
+      <p>Ruby では <code>nil</code> と <code>false</code> 以外はすべて真なので、文字列の <code>"false"</code> は <code>if</code> で有効と判定されました。真偽値として使うときは、Rails がフォームの入力を真偽値に変えるときに使う <code>ActiveModel::Type::Boolean</code> のように、<code>"false"</code> や <code>"0"</code> を false にする変換を通します。<code>to_i</code> は <code>"3x"</code> を 3 にして誤りを隠すので、数値の検査には <code>Integer(…, exception: false)</code> を使い、<code>nil</code> なら起動を止めるといった扱いを決めます。<code>ENV.fetch</code> は、値がないときに例外を起こすか、2つ目の引数の既定値を返します。</p>
       <p>既定値を付けるかどうかは、その値がないときに代わりの動作を許すかで決めます。開発環境で外部サービスの代わりにローカルの URL を使ってよいなら、既定値を付けます。本番で必須の値に既定値を付けると、渡し忘れても起動が成功し、最初の要求で誤った接続先に送ります。この場合は既定値を付けず、起動時に止めます。外部連携を使わないプロセス（ジョブの実行プロセスなど）も同じアプリを起動するなら、その連携を使う手前で検証する設計もあります。</p>
+      <p>起動時に止めるには、<code>config/environments/production.rb</code> で、既定値を付けずに <code>ENV.fetch</code> で読みます。環境変数を渡し忘れると、起動の時点で <code>KeyError</code> になります。</p>
       <Code lang="ruby" title="config/environments/production.rb の設定ブロック内" code={`
 config.x.delivery.base_url = ENV.fetch("DELIVERY_API_URL")
 `} />
-      <p>データベースの接続先は <code>DATABASE_URL</code> でも渡せます。<code>config/database.yml</code> にも設定があるときは両方を合わせ、同じ項目は原則として URL 側が優先されます。<code>url:</code> を <code>database.yml</code> に明示して接続先を指定する方法もあります。実際にどちらが使われたかは、最後の「実際に適用された値を確かめる」の節の方法で確かめます。</p>
-      <p>環境変数を指定したこと自体で値が暗号化されるわけではありません。同じマシンで動く別のプロセスや、診断のために環境変数を一覧で出力する機能から、値が見えることがあります。API キーのような値を環境変数で渡す場合は、配備基盤の秘密管理サービスに保存し、ログや診断の出力に値が含まれる経路を確認します。接続先の URL に認証情報が含まれる場合、その URL も秘密として扱います。</p>
+      <p>データベースの接続先は、環境変数 <code>DATABASE_URL</code> に <code>sqlite3:storage/check-target.sqlite3</code> のような URL を入れて渡すこともできます。<code>config/database.yml</code> にも設定があるときは両方を合わせ、同じ項目は原則として URL 側が優先されます。<code>url:</code> を <code>database.yml</code> に明示して接続先を指定する方法もあります。実際にどちらが使われたかは、最後の「実際に適用された値を確かめる」の節の方法で確かめます。</p>
+      <p>環境変数を指定したこと自体で値が暗号化されるわけではありません。同じマシンで動く別のプロセスや、診断のために環境変数を一覧で出力する機能から、値が見えることがあります。API キーのような値を環境変数で渡す場合は、配備基盤（アプリを動かすサーバーやクラウドのサービス）が用意する秘密管理の機能に保存し、ログや診断の出力に値が含まれる経路を確認します。接続先の URL に認証情報が含まれる場合、その URL も秘密として扱います。</p>
     </> },
     { id: 'credentials', title: '秘密の値を credentials に置く', body: <>
-      <p>Rails の <Term>credentials</Term> は秘密の値を暗号化したファイルに保存し、アプリの起動後に復号して読む機能です<Ref n={2} />。暗号化したファイル（<code>config/credentials.yml.enc</code>）はリポジトリに入れ、復号の鍵（<code>config/master.key</code>）はリポジトリに入れずに配備環境へ別に渡します。<code>rails new</code> は両方を作ります。鍵のファイルは <code>.gitignore</code> に書いて、リポジトリに含めません。</p>
+      <p>API キーやパスワードのような秘密の値を、そのまま設定ファイルに書いてリポジトリに入れると、リポジトリを読めるすべての人に値が見えます。Rails の <Term>credentials</Term> は、秘密の値を暗号化したファイルに保存し、アプリの起動後に復号して読む機能です<Ref n={2} />。暗号化は、鍵を持つ人だけが元に戻せる形にデータを変換することで、元に戻すことを復号と呼びます。</p>
+      <p>暗号化したファイル（<code>config/credentials.yml.enc</code>）はリポジトリに入れ、復号の鍵（<code>config/master.key</code>）はリポジトリに入れずに配備先へ別に渡します。<code>rails new</code> は両方を作ります。鍵のファイルは <code>.gitignore</code>（Git に記録しないファイルの一覧）に書かれ、リポジトリに含まれません。</p>
       <Code lang="text" title="credentials の中身と、暗号化したファイル（値の一部を省略）" code={`
 $ bin/rails credentials:show
 secret_key_base: 3f2962af57b1…
@@ -496,7 +541,8 @@ secret_key_base: 3f2962af57b1…
 $ cat config/credentials.yml.enc
 9HRgSbeVi+kmZmdHHETQSJ+m8Oh178l4P8OuBZJFyIoG7CInwmeuy/droMoAUZhnFP7k3KK9…--…--…
 `} />
-      <p><code>credentials:show</code> は鍵で復号した YAML を表示します。<code>rails new</code> の直後は、Cookie の署名や暗号化の鍵を作るための <code>secret_key_base</code> だけが入っています（<ChapterLink n={21} section="secrets" />）。暗号化したファイルは、暗号文・初期化ベクトル・認証タグを <code>--</code> でつないだ1行で、鍵がなければ中身を読めません。値を足すときは <code>bin/rails credentials:edit</code> を実行します。環境変数 <code>EDITOR</code> のエディターで復号した一時ファイルが開き、保存すると暗号化し直して <code>.enc</code> のファイルを更新します。</p>
+      <p><code>credentials:show</code> は、鍵で復号した中身（YAML）を表示します。<code>rails new</code> の直後は <code>secret_key_base</code> だけが入っています。<code>secret_key_base</code> は、Cookie の署名（内容が書き換えられていないことを確かめるための値）や、Cookie を暗号化する鍵を作るもとになる値です（<ChapterLink n={21} section="secrets" />）。</p>
+      <p>暗号化したファイルは、3つの値を <code>--</code> でつないだ1行です。暗号文と、初期化ベクトル（同じ内容でも毎回違う暗号文にするための乱数）と、認証タグ（改ざんを検出するための値）です。鍵がなければ中身を読めません。値を足すときは <code>bin/rails credentials:edit</code> を実行します。環境変数 <code>EDITOR</code> に指定したエディターで、復号した一時ファイルが開きます。保存すると、Rails が暗号化し直して <code>.enc</code> のファイルを更新します。</p>
       <p>環境ごとに別の credentials も作れます。実験では、エディターの代わりに、一時ファイルの末尾に YAML を書き足す小さな Ruby スクリプトを <code>EDITOR</code> に指定しました。共通の credentials に <code>delivery.api_key: global-key</code> を、production 用に <code>prod-key</code> を足しています。</p>
       <Code lang="text" title="bin/rails credentials:edit --environment production の出力（一部）" code={`
 Adding config/credentials/production.key to store the encryption key: 4f2e3b8e…
@@ -531,6 +577,7 @@ $ bin/rails runner 'p [Rails.env, Rails.application.credentials.dig(:delivery, :
       </Figure>
       <p>production は <code>production.yml.enc</code> だけを読み、共通のファイルの値とは合わせませんでした。共通のファイルにだけ書いた値は、production からは読めません。<code>secret_key_base</code> も production 用のものに変わるので、共通のファイルから環境別のファイルに切り替えると、本番で発行済みの Cookie のセッションは復号できなくなり、利用者はログインし直します。</p>
       <p>鍵のファイルを移動すると、例外が起きました。Rails は環境別の鍵のファイルがなければ <code>config/master.key</code> を使います<Ref n={7} />。共通の鍵で production 用のファイルを復号しようとして、認証タグが合わずに失敗しています。誤った鍵を <code>RAILS_MASTER_KEY</code> で渡したときも同じ例外です。どちらの場合も「鍵が見つからない」という表示にならないので、<code>InvalidMessage</code> を見たら、使われた鍵のファイルと環境変数を確かめます。</p>
+      <p>どのファイルと鍵を使うかは、railties の <code>credentials_defaults</code> で決まります。<code>content_path</code> が読むファイル、<code>key_path</code> が鍵のファイルで、どちらも環境名のファイルがなければ共通のファイルに切り替えます。</p>
       <Code lang="ruby" title="railties/lib/rails/application/configuration.rb（643〜650行目）" href={`${GH}/railties/lib/rails/application/configuration.rb#L643-L650`} code={`
 def credentials_defaults
   content_path = root.join("config/credentials/#{Rails.env}.yml.enc")
@@ -543,10 +590,11 @@ def credentials_defaults
 end
 `} />
       <p>本番の <code>secret_key_base</code> は、環境変数 <code>SECRET_KEY_BASE</code> があればそれを、なければ credentials の値を使います<Ref n={8} />。development と test でどちらもなければ、Rails が <code>tmp/local_secret.txt</code> に作った値を使います。</p>
-      <p>暗号化したファイルと鍵を同じ場所に置くと、その場所にアクセスできる人が復号できます。リポジトリを読める人と本番の鍵を持つ人の範囲を分けたいなら、環境別の credentials にして、本番の鍵だけを配備環境に渡します。秘密を誤ってログやリポジトリに出したときは、記録を削除してもすでに読み取られた値を使えます。値を失効させ、新しい値に更新してから、古い値で接続できないことを確認します。アプリ側で扱う秘密の範囲は <ChapterLink n={21} section="secrets" />で扱います。</p>
+      <p>暗号化したファイルと鍵を同じ場所に置くと、その場所にアクセスできる人が復号できます。リポジトリを読める人と本番の鍵を持つ人の範囲を分けたいなら、環境別の credentials にして、本番の鍵だけを配備環境に渡します。秘密を誤ってログやリポジトリに出したときは、記録を削除しても、すでに読み取った人はその値を使えます。その値を発行元で使えないようにし（失効させ）、新しい値に更新してから、古い値で接続できないことを確認します。アプリ側で扱う秘密の範囲は <ChapterLink n={21} section="secrets" />で扱います。</p>
     </> },
     { id: 'dependencies', title: 'Gemfile と Gemfile.lock', body: <>
-      <p>Ruby のライブラリを配る単位を<Term>gem</Term>と呼びます。<code>Gemfile</code> には Rails やデータベースのアダプターなど、アプリが直接使う gem と、許すバージョンの範囲を書きます<Ref n={12} />。Bundler は、各 gem がさらに必要とする gem の条件も調べ、すべての条件を満たすバージョンの組み合わせを決めます。決めた結果を書いたファイルが <code>Gemfile.lock</code> です<Ref n={3} />。<code>require</code> と <code>bundle exec</code> が読み込みパスをどう変えるかは <ChapterLink n={7} section="gems" />で扱います。</p>
+      <p>Ruby のライブラリを配る単位を<Term>gem</Term>と呼びます。<code>Gemfile</code> には、Rails やデータベースのアダプター（Ruby から特定のデータベースに接続するための gem）など、アプリが直接使う gem と、許すバージョンの範囲を書きます<Ref n={12} />。</p>
+      <p>ある gem が動くために別の gem を必要とすることを、依存と呼びます。例えば puma は nio4r という gem に依存しています。Bundler は、Gemfile に書いた gem の依存もたどり、すべての条件を満たすバージョンの組み合わせを決めます。この作業を依存関係の解決と呼び、決めた結果を書いたファイルが <code>Gemfile.lock</code> です<Ref n={3} />。Gemfile の条件は範囲なので、それだけでは、インストールした日によって選ばれるバージョンが変わります。Gemfile.lock に結果を記録しておけば、別のマシンでも同じバージョンをインストールできます。インストールした gem をアプリがどう読み込むか（<code>require</code> と <code>bundle exec</code>）は <ChapterLink n={7} section="gems" />で扱います。</p>
       <Code lang="ruby" title="Gemfile（rails new demo --minimal が作ったもの。コメントを省略）" code={`
 source "https://rubygems.org"
 
@@ -560,7 +608,7 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 end
 `} />
-      <p><code>gem</code> の後ろは gem の名前と、使ってよいバージョンの条件です。条件を書かない <code>propshaft</code> はどのバージョンでもよいという意味です。<code>platforms:</code> は、その gem を入れる Ruby の実装や OS を絞ります。<code>tzinfo-data</code> はタイムゾーンの情報を持たない Windows などでだけ使います。<code>group</code> は用途で gem を分け、<code>require:</code> は <code>Bundler.require</code> が gem を読み込むときのファイル名を指定します。</p>
+      <p><code>gem</code> の後ろは gem の名前と、使ってよいバージョンの条件です。条件を書かない <code>propshaft</code> はどのバージョンでもよいという意味です。<code>platforms:</code> は、その gem を入れる Ruby の実装（標準の Ruby である MRI や、Java の上で動く JRuby など）や OS を絞ります。<code>tzinfo-data</code> はタイムゾーンの情報を持たない Windows などでだけ使います。<code>group</code> は用途で gem を分けます。この Gemfile の debug は、development と test のグループに入っています。<code>require:</code> は、<code>Bundler.require</code> が gem を読み込むときのファイル名を指定します。<code>Bundler.require</code> は <code>config/application.rb</code> で呼ばれ、起動時に Gemfile の gem をまとめて読み込むメソッドです。</p>
       <p>Gemfile に書いたのは6個ですが、<code>bundle install</code> が作った <code>Gemfile.lock</code> には、依存する gem を含めて90行の gem が並びました。</p>
       <Code lang="text" title="Gemfile.lock（抜粋）" code={`
 GEM
@@ -593,14 +641,14 @@ BUNDLED WITH
       <Figure n={figureNumber(99, 5)} title="Gemfile と Gemfile.lock の構造" caption="デモのアプリの Gemfile と Gemfile.lock をもとにした図です。">
         <LockFigure />
       </Figure>
-      <p><code>GEM</code> の <code>specs</code> では、字下げが4つの行が選ばれた gem とそのバージョン、6つの行がその gem の依存の条件です。puma 8.0.2 は nio4r の 2.x を必要とし、選ばれた nio4r の行は別にあります。<code>PLATFORMS</code> はどの OS と CPU 向けに解決したかの一覧です。<code>DEPENDENCIES</code> は Gemfile の指定の写しで、Gemfile が変わったかを Bundler が判定するのに使います。<code>CHECKSUMS</code> には gem のファイルのハッシュ値が入り、ダウンロードした gem が記録と同じ内容かを確かめます。</p>
-      <p>アプリでは、開発・CI・配備で同じ組み合わせを使えるよう、Gemfile と Gemfile.lock の両方をリポジトリに入れます。ロックファイルが有効な状態で <code>bundle install</code> すると、新しいバージョンが公開されていても、ロック済みの組み合わせをインストールします。開発者のマシンが macOS の arm64、本番が Linux の x86_64 のように異なる場合は、<code>PLATFORMS</code> に両方があるかを確かめます。足りないときは <code>bundle lock --add-platform x86_64-linux</code> のように追加します。</p>
-      <p>ロックファイルで gem の組み合わせは固定できますが、それだけで Ruby 本体が同じになるわけではありません。<code>.ruby-version</code>（デモでは <code>ruby-4.0.9</code>）を読むバージョン管理ツールや、コンテナイメージの指定で Ruby をそろえます。C で書かれた拡張を含む gem では、ビルドに必要なライブラリの有無も配備の成否に関わります。<code>bundle install</code> の失敗を調べるときは、依存関係を解けない場合と、決めた gem を対象環境でインストールできない場合を区別します。</p>
-      <p>開発用やテスト用の gem は、本番で読み込む必要がないことがあります。グループを指定しても本番のインストールから外れるとは限りません。インストール時の <code>without</code> 設定（<code>BUNDLE_WITHOUT=development:test</code> など）と、起動時に <code>Bundler.require(*Rails.groups)</code> がどのグループを読み込むかの両方を確認します。</p>
+      <p><code>GEM</code> の <code>specs</code> では、字下げが4つの行が選ばれた gem とそのバージョン、6つの行がその gem の依存の条件です。puma 8.0.2 は nio4r の 2.x を必要とし、選ばれた nio4r の行は別にあります。<code>PLATFORMS</code> はどの OS と CPU 向けに解決したかの一覧です。<code>DEPENDENCIES</code> は Gemfile の指定の写しで、Gemfile が変わったかを Bundler が判定するのに使います。<code>CHECKSUMS</code> には gem のファイルのハッシュ値が入ります。ハッシュ値はファイルの内容から計算した短い値で、内容が変われば値も変わります。Bundler はこの値で、ダウンロードした gem が記録と同じ内容かを確かめます。</p>
+      <p>アプリでは、開発・CI（変更を記録するたびにテストなどを自動で実行する仕組み）・配備で同じ組み合わせを使えるよう、Gemfile と Gemfile.lock の両方をリポジトリに入れます。ロックファイルが有効な状態で <code>bundle install</code> すると、新しいバージョンが公開されていても、ロック済みの組み合わせをインストールします。開発者のマシンが macOS で CPU が arm64、本番が Linux で CPU が x86_64 のように異なる場合は、<code>PLATFORMS</code> に両方があるかを確かめます。足りないときは <code>bundle lock --add-platform x86_64-linux</code> のように追加します。</p>
+      <p>ロックファイルで gem の組み合わせは固定できますが、それだけで Ruby 本体が同じになるわけではありません。<code>.ruby-version</code>（デモでは <code>ruby-4.0.9</code>）を読んで Ruby のバージョンを切り替えるツールや、コンテナイメージの指定で Ruby をそろえます。C 言語で書かれた部分を含み、インストール時にビルドする gem では、ビルドに必要なライブラリが対象のマシンにあるかどうかも、配備の成否に関わります。<code>bundle install</code> の失敗を調べるときは、依存関係を解けない場合と、決めた gem を対象環境でインストールできない場合を区別します。</p>
+      <p>開発用やテスト用の gem は、本番で読み込む必要がないことがあります。グループを指定しても本番のインストールから外れるとは限りません。インストール時の <code>without</code> 設定（<code>BUNDLE_WITHOUT=development:test</code> など）と、起動時に <code>Bundler.require(*Rails.groups)</code> がどのグループを読み込むかの両方を確認します。<code>Rails.groups</code> は、default と現在の環境名を返します（環境変数 <code>RAILS_GROUPS</code> で指定したグループも加わります）。</p>
     </> },
     { id: 'versions', title: 'バージョンの指定と ~>', body: <>
       <p>gem のバージョンは <code>8.1.4.1</code> のように、点で区切った数字の並びです。多くの gem は先頭から順にメジャー・マイナー・パッチと呼ぶ<Term>セマンティックバージョニング</Term>の考え方に沿って番号を付けます。互換性のない変更でメジャーを、機能の追加でマイナーを、不具合の修正でパッチを上げます。ただし、これは gem の作者の約束で、RubyGems が強制するものではありません。Rails のように4つ目の数字を使う gem もあります。</p>
-      <p>Gemfile の条件で最もよく使うのが <code>~&gt;</code> です。<code>~&gt; 8.1.4</code> は「8.1.4 以上、最後の数字を除いた 8.1 の次の 8.2 未満」を表し、悲観的なバージョン制約とも呼ばれます<Ref n={13} />。デモのアプリで、4つの条件を7つのバージョンに当てはめました。</p>
+      <p>Gemfile の条件で最もよく使うのが <code>~&gt;</code> です。<code>~&gt; 8.1.4</code> は「8.1.4 以上 8.2 未満」を表し、悲観的なバージョン制約とも呼ばれます<Ref n={13} />。上限は、書いた数字の最後の1つを取り除き、残った最後の数字に1を足して決まります（8.1.4 → 8.1 → 8.2）。デモのアプリで、RubyGems の <code>Gem::Requirement</code> クラスを使って、4つの条件を7つのバージョンに当てはめました。</p>
       <Code lang="ruby" title="script/requirement.rb と実行結果" code={`
 versions = %w[8.0.9 8.1.3 8.1.4 8.1.4.1 8.1.9 8.2.0 9.0.0]
 [["~> 8.1"], ["~> 8.1.4"], ["~> 8.1.4", ">= 8.1.4.1"], ["~> 8.1.4.0"]].each do |req|
@@ -617,12 +665,12 @@ end
       <Figure n={figureNumber(99, 6)} title="バージョンの条件が許す範囲" caption="上の実行結果を数直線に並べた図です。目盛りの間隔はバージョンの差の大きさを表しません。">
         <RequirementFigure />
       </Figure>
-      <p><code>~&gt; 8.1</code> は数字が2つなので、最後の 1 を除いた 8 の次の 9.0 未満まで許し、8.2.0 も含みました。<code>~&gt; 8.1.4</code> は 8.2 未満なので、8.1 の範囲のパッチだけを受け入れます。<code>rails new</code> が書く <code>"~&gt; 8.1.4", "&gt;= 8.1.4.1"</code> は、2つの条件の両方を満たすバージョン、つまり 8.1.4.1 以上 8.2 未満です。<code>~&gt; 8.1.4.0</code> のように数字を1つ増やすと、範囲は 8.1.5 未満に狭まります。数字の個数で範囲が変わるので、<code>~&gt;</code> を書くときは、最後の数字を除いた部分が上限を決めることを確かめます。</p>
+      <p><code>~&gt; 8.1</code> は、最後の 1 を取り除いた 8 に1を足して 9.0 未満までを許すので、8.2.0 も含みました。<code>~&gt; 8.1.4</code> は 8.2 未満なので、8.1 の範囲のパッチだけを受け入れます。<code>rails new</code> が書く <code>"~&gt; 8.1.4", "&gt;= 8.1.4.1"</code> は、2つの条件の両方を満たすバージョン、つまり 8.1.4.1 以上 8.2 未満です。<code>~&gt; 8.1.4.0</code> のように数字を1つ増やすと、範囲は 8.1.5 未満に狭まります。このように数字の個数で範囲が変わるので、<code>~&gt;</code> を書くときは、最後の数字を取り除いた部分から決まる上限を確かめます。</p>
       <p>条件の書き方は、その gem のバージョンの付け方と、更新のときにどこまで確かめるかで決めます。Rails 本体のように、マイナーバージョンの更新で設定やアップグレードの作業が要るものは、<code>~&gt; 8.1.4</code> のようにマイナーまで固定します。条件を書かない gem や <code>&gt;= 5.0</code> だけの gem は、<code>bundle update</code> で大きく上がることがあります。次の節の実験では、<code>"&gt;= 5.0"</code> を指定した puma が、8.0 から 8.1 に上がりました。</p>
     </> },
     { id: 'bundle-commands', title: 'bundle install・update・outdated の違い', body: <>
       <p>Bundler の主なコマンドは、ロックファイルを書き換えるかどうかで分かれます。<code>bundle install</code> は Gemfile.lock に記録された組み合わせをインストールし、Gemfile が変わった部分だけを解決し直します。<code>bundle update</code> は、指定した gem（指定しなければすべて）を、Gemfile の条件の範囲で新しいバージョンに解決し直します<Ref n={10} />。<code>bundle outdated</code> は何も変えずに、新しいバージョンがある gem を一覧にします<Ref n={11} />。</p>
-      <p>Gemfile に <code>gem "faraday", "~&gt; 2.14.0"</code> を足して <code>bundle install</code> すると、faraday と、それが必要とする2つの gem がロックファイルに加わりました。ほかの gem のバージョンは変わっていません。</p>
+      <p>HTTP の要求を送る gem の faraday を、Gemfile に <code>gem "faraday", "~&gt; 2.14.0"</code> と書き足して <code>bundle install</code> しました。faraday と、それが必要とする2つの gem がロックファイルに加わり、ほかの gem のバージョンは変わっていません。次の差分では、<code>&gt;</code> で始まる行が Gemfile.lock に加わった行です。</p>
       <Code lang="text" title="gem を1つ足した bundle install と、Gemfile.lock の差分（CHECKSUMS を省略）" code={`
 Fetching faraday 2.14.4
 Fetching faraday-net_http 3.4.4
@@ -642,7 +690,7 @@ Installing net-http 0.10.0
 >       uri (>= 0.11.1)
 >   faraday (~> 2.14.0)
 `} />
-      <p>CI や本番の配備では、ロックファイルを書き換えないことを保証したい場面があります。<code>BUNDLE_FROZEN=true</code>（または <code>bundle config set frozen true</code>）を設定すると、Gemfile とロックファイルが合わないときに Bundler は解決をせずに止まります<Ref n={3} />。faraday を足した Gemfile を、元のロックファイルのまま試しました。</p>
+      <p>CI や本番の配備では、ロックファイルを書き換えないことを保証したい場面があります。配備先の <code>bundle install</code> がロックファイルを書き換えると、開発やテストで確かめていない組み合わせの gem で本番が動くからです。<code>BUNDLE_FROZEN=true</code>（または <code>bundle config set frozen true</code>）を設定すると、Gemfile とロックファイルが合わないときに Bundler は解決をせずに止まります<Ref n={3} />。faraday を足した Gemfile を、元のロックファイルのまま試しました。</p>
       <Code lang="text" title="BUNDLE_FROZEN=true bundle install の出力" code={`
 The dependencies in your gemfile changed, but the lockfile can't be updated
 because frozen mode is set
@@ -655,7 +703,7 @@ control.
 $ echo $?
 16
 `} />
-      <p>終了コードは 16 で、CI はここで失敗として止まります。ロックファイルの更新を忘れたまま Gemfile だけを変えたコミットを、配備の前に見つけられます。</p>
+      <p>終了コード（コマンドが成功したかを表す数値で、0 が成功）は 16 でした。0 以外なので、CI はここで失敗として止まります。ロックファイルの更新を忘れたまま Gemfile だけを変えたコミット（リポジトリに記録した変更）を、配備の前に見つけられます。</p>
       <p>次に、デモのアプリで更新できる gem を調べました。</p>
       <Code lang="text" title="bundle outdated と bundle outdated --only-explicit の出力（2026年11月27日に実行）" code={`
 $ bundle outdated
@@ -683,12 +731,17 @@ puma  8.0.2    8.1.3   >= 5.0     default  2026-11-24
       <p>更新の作業では、範囲を絞ったコマンドから使います。セキュリティの修正を取り込むだけなら、対象の gem を <code>--conservative</code> で上げ、差分がその gem だけであることを確かめます。まとめて上げるときは、ロックファイルの差分でバージョンが上がった gem を一覧にし、各 gem の変更履歴を読み、関連する機能のテストを実行します。<code>bundle update</code> を引数なしで実行すると多くの gem が同時に変わり、不具合が出たときに原因の gem を絞り込みにくくなります。</p>
     </> },
     { id: 'verify', title: '実際に適用された値を確かめる', body: <>
-      <p>「設定ファイルに値がある」と「実行中のプロセスがその値を使う」は別の事実です。設定の節で見た <code>log_level</code> のように、設定の値が変わっても、動いているオブジェクトに反映されないこともあります。本番の設定を変更するときは、どのプロセスに値を渡したか、起動時にだけ読む設定か、再起動や配備が済んだかを確かめます。アプリケーションサーバーとジョブの実行プロセスは別々に起動する場合があるので、どちらにも必要な設定を配ります。調査で値を表示する場合は、秘密の値の中身を表示する代わりに「設定あり」といった判定だけを記録できます。</p>
+      <p>「設定ファイルに値がある」と「実行中のプロセスがその値を使う」は別の事実です。「共通設定・環境設定・初期化処理」の節で見た <code>log_level</code> のように、設定の値が変わっても、動いているロガーなどのオブジェクトに反映されないこともあります。本番の設定を変更するときは、次の点を確かめます。</p>
+      <ul>
+        <li>どのプロセスに値を渡したか。アプリケーションサーバー（Puma など）とジョブの実行プロセスは別々に起動する場合があるので、どちらにも必要な設定を渡します。</li>
+        <li>起動時にだけ読む設定か。そうであれば、再起動や配備が済むまで新しい値は使われません。</li>
+      </ul>
+      <p>調査で値を表示する場合は、秘密の値の中身を表示する代わりに「設定あり」といった判定だけを記録できます。</p>
       <Code lang="bash" title="依存関係と環境の確認" code={`
 bundle check
 RAILS_ENV=test bin/rails runner 'puts Rails.env'
 `} />
-      <p><code>bundle check</code> は Gemfile.lock の gem がすべてインストールされているかを調べます<Ref n={16} />。デモでは <code>The Gemfile's dependencies are satisfied</code> と表示されました。<code>rails runner</code> は Rails を起動して短い Ruby コードを実行します。本番の実行と同じ設定を読んでいるかを調べる際は、別のシェルで値を確認するだけでなく、本番プロセスと同じ環境変数や実行ユーザーを使っているかも確認します。</p>
+      <p><code>bundle check</code> は Gemfile.lock の gem がすべてインストールされているかを調べます<Ref n={16} />。デモでは <code>The Gemfile's dependencies are satisfied</code> と表示されました。2つ目のコマンドは、test 環境で Rails を起動したときの <code>Rails.env</code> を表示します。<code>bin/rails runner</code> で本番の実行と同じ設定を読んでいるかを調べる際は、別のシェルで値を確認するだけでなく、本番プロセスと同じ環境変数や実行ユーザーを使っているかも確認します。</p>
       <h3>環境名と接続先を別々に確認する</h3>
       <p>デモのアプリでテスト環境の接続設定を比べます。<code>config/database.yml</code> の <code>test:</code> は <code>storage/test.sqlite3</code> を指しています。先頭のコマンドは実行するプロセスの環境から <code>DATABASE_URL</code> を外し、次のコマンドは別のファイルを指す URL を渡します。</p>
       <Code lang="bash" title="環境名、アダプター、データベース名を表示する" code={`env -u DATABASE_URL RAILS_ENV=test bin/rails runner '
@@ -707,7 +760,7 @@ DATABASE_URL=sqlite3:storage/check-target.sqlite3 RAILS_ENV=test bin/rails runne
       <Figure n={figureNumber(99, 8)} title="設定の値が決まる順（段階送り）" caption="この章の実行結果（development の起動の順序と値、production の credentials、test の接続先）と、railties の credentials_defaults・secret_key_base、Active Support の EncryptedFile#key をもとにした概念モデルです。実際の起動ではこれらの段階の間に gem やフレームワークの初期化も多数実行されます。段階 7・8 で強調した候補はこの章の実行で使われたもので、渡した環境変数やファイルの有無によって変わります。">
         <Stepper steps={configSteps} />
       </Figure>
-      <p>本番用の外部 API の URL をテストが使ってしまう事例では、テストでも読める本番の秘密を先に減らせます。環境別の credentials にすれば、test 環境は production の鍵を持たないので、本番の API キーを読めません。テスト環境では呼び出しを偽のクライアントに差し替え、少数の連携テストだけを専用環境で動かす方法があります。通信の境界を差し替える方法は <ChapterLink n={101} section="tests">外部 API を使うコードの検証</ChapterLink>につながります。</p>
+      <p>テストが誤って本番用の外部 API に要求を送る事故を防ぐには、まず、テスト環境から読める本番の秘密を減らします。環境別の credentials にすれば、test 環境は production の鍵を持たないので、本番の API キーを読めません。テスト環境では呼び出しを偽のクライアントに差し替え、少数の連携テストだけを専用環境で動かす方法があります。通信の境界を差し替える方法は <ChapterLink n={101} section="tests">外部 API を使うコードの検証</ChapterLink>につながります。</p>
       <p>設定を変えた後に動作を確かめる際は、配備のログでどの設定が適用されたかを追えるようにします。実行環境、アプリのバージョン、秘密を含まない接続先の識別名などがあると、同じ URL への要求が異なる結果を返す理由を調べられます。開発環境のログで設定を確認できても、別のプロセスの実行状態までは分かりません。</p>
     </> },
     { id: 'judgment', title: '判断基準とトレードオフ', body: <>

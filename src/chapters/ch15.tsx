@@ -461,12 +461,11 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
 `}
           />
           <p>
-            接続を作る処理は、SQL を1つ送る処理の約15倍の時間がかかりました。そのため Rails は作った接続を閉じずに残しておき、後の SQL でも使います。この仕組みが接続プールです。
+            このデモでは、新たに接続してから SQL を1つ送ると、作っておいた接続で送る場合の約15倍の時間がかかりました。Rails は接続を残しておき、次の SQL を送るときに再利用します。この仕組みが接続プールです。
           </p>
           <p>
             接続には、その接続だけの状態があります。トランザクション（複数の変更をまとめて確定し、まとめて取り消す仕組み。<ChapterLink n={38} section="transaction" />
-            ）も接続ごとにあり、ある接続で始めたトランザクションに、別の接続から送った SQL は入りません。上の例のように、Rails
-            では同時に動くスレッドがそれぞれ別の接続を使うので、あるスレッドのトランザクションに、別のスレッドの SQL が入ることはありません。
+            ）も接続ごとに管理します。たとえば接続 259 がトランザクションを始めても、接続 260 から送った SQL はそのトランザクションに入りません。
           </p>
           <Figure n="25-1" title="アプリケーションと MySQL の接続" caption="上の2つの実行結果をもとにした図。">
             <ConnectionFigure />
@@ -552,8 +551,8 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
             <TransactionBranchFigure />
           </Figure>
           <p>
-            トランザクションは、接続ごとの <code>TransactionManager</code> がスタックで管理しています。<code>begin_transaction</code> は、スタックが空なら <code>RealTransaction</code>（BEGIN と
-            COMMIT）、すでに積まれていれば <code>SavepointTransaction</code>（SAVEPOINT）を積みます。SAVEPOINT は、トランザクションの途中に、そこまで戻れる位置を記録する SQL です。
+            新しい範囲を作るとき、接続ごとの <code>TransactionManager</code> は開いているトランザクションを配列の末尾に追加します。終わったときは末尾から取り出します。このように最後に入れた要素から取り出す配列の使い方をスタックと呼びます。
+            最初の <code>begin_transaction</code> では <code>RealTransaction</code> を、すでに外側の範囲が開いている場合は <code>SavepointTransaction</code> を追加します。後者の <code>SAVEPOINT</code> は、トランザクションの途中に戻れる位置を記録する SQL です。
           </p>
           <Code
             lang="ruby"
@@ -619,8 +618,7 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
             の直前に送られていたのはこのためです。
           </p>
           <p>
-            遅らせると、SQL を1つも送らずに終わるブロックでは、BEGIN と COMMIT の2回の送信が無くなります。ログを読むときは、BEGIN の行が <code>transaction do</code>{' '}
-            の位置ではなく、ブロックの中の最初の SQL の直前に出ることに注意します。ブロックの先頭に時間のかかる Ruby の処理があっても、その間はまだトランザクションが始まっていません。
+            この仕組みで、DB を使わずに終わるブロックは <code>BEGIN</code> と <code>COMMIT</code> の送信を省けます。たとえばブロックの先頭で Ruby だけの計算をすると、その間は MySQL でトランザクションがまだ始まりません。ログで <code>BEGIN</code> を探すときは、最初に送った SQL の直前を見ます。
           </p>
           <p>
             図 25-2 は、左が接続のスタック、右上が <code>requires_new: true</code> を付けた入れ子、右下が付けない入れ子です。破線の矢印は、内側の transaction の SQL がスタックのどのトランザクションで実行されるかを指しています。
@@ -636,7 +634,7 @@ MySQL の PROCESSLIST（このコンテナからの接続）:
       title: '入れ子のトランザクション',
       body: (
         <>
-          <p>内側の transaction で <code>ActiveRecord::Rollback</code> を投げたとき、<code>requires_new</code> の有無で結果が変わります。</p>
+          <p>次の実験では、外側で記事1の閲覧数を変え、内側で記事2の閲覧数を変えた後、内側で <code>ActiveRecord::Rollback</code> を発生させます。2回目にだけ <code>requires_new: true</code> を指定します。記事2が最後に何件になったかと、<code>ROLLBACK TO SAVEPOINT</code> が出たかを比べます。</p>
           <Code
             lang="text"
             code={`
@@ -668,7 +666,7 @@ end
           <p>
             <code>requires_new</code> を付けない内側の transaction は外側に参加しているだけなので、内側の <code>ActiveRecord::Rollback</code>{' '}
             は内側で捕捉され、何も取り消されずに外側が COMMIT しました。内側だけを取り消したい場合は <code>requires_new: true</code> を付け、SAVEPOINT を使います。
-            <code>ActiveRecord::Rollback</code> 以外の例外はブロックの外まで伝わり、外側のトランザクション全体がロールバックされます
+            <code>ActiveRecord::Rollback</code> 以外の例外が外側のブロックからも出ると、外側のトランザクション全体がロールバックされます
             <Ref n={1} />。
           </p>
         </>
@@ -700,8 +698,7 @@ end
       body: (
         <>
           <p>
-            <Term en="optimistic locking">楽観的ロック</Term>は、更新が衝突することはまれだと考え、衝突したときだけ検出する方法です。テーブルに <code>lock_version</code>{' '}
-            という整数の列があると、ActiveRecord は自動で有効にします。
+            <Term en="optimistic locking">楽観的ロック</Term>を使うときは、テーブルに整数の <code>lock_version</code> 列を用意します。Active Record はこの列があると、行を読むときの番号を覚え、保存時に比較します。次のソースでは、保存する値を作る箇所と、更新した行がなければ例外を発生させる箇所を確認します。
           </p>
           <Code
             lang="ruby"
@@ -825,8 +822,8 @@ Article.where(id: 6..8).lock("FOR UPDATE SKIP LOCKED").pluck(:id)
       body: (
         <>
           <p>
-            InnoDB の FOR UPDATE や UPDATE は、条件に一致した行だけでなく、検索の途中で走査した索引のレコードにロックを掛けます。適した索引が無く表全体を走査すると、表のすべての行がロックされます
-            <Ref n={6} />。T1 が FOR UPDATE を実行している間に、T2 が別の行を UPDATE して確かめました。
+            このデモの InnoDB では <code>FOR UPDATE</code> や <code>UPDATE</code> が、探す途中で調べた索引の項目にもロックを掛けます。索引が使えず表全体を調べると、条件に合わない行の更新まで待たされることがあります<Ref n={6} />。
+            次の実験では、接続 T1 が記事を <code>FOR UPDATE</code> で確かめている間に、接続 T2 が条件に合わない別の記事を更新します。T2 がすぐに更新できるかを、索引のない題名と索引のある著者番号で比べます。
           </p>
           <Code
             lang="text"
@@ -896,7 +893,7 @@ pool.stat => {size: 2, connections: 2, busy: 2, dead: 0, idle: 0, waiting: 1, ch
           <Figure n="25-4" title="スレッドと接続プール" caption="上の実行結果を図にしたもの。">
             <PoolFigure />
           </Figure>
-          <p>接続の借り方には2つあります。</p>
+          <p>特定の処理の間だけ接続を使う場合は <code>with_connection</code> のブロックで範囲を決められます。複数のメソッドで同じ接続を保ちたい場合は <code>lease_connection</code> を使います。次のソースでは <code>checkout</code> で借り、<code>release_connection</code> で返す位置に注目します。</p>
           <Code
             lang="ruby"
             title="activerecord/lib/active_record/connection_adapters/abstract/connection_pool.rb（357〜362行目、452〜471行目）"

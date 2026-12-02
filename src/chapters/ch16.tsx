@@ -259,7 +259,7 @@ function AssetFigure() {
       <Box x={278} y={150} w={300} h={56} lines={['public/assets/application-8b441ae0.css', 'public/assets/.manifest.json']} mono fs={11} fill="box4" />
       <Box x={20} y={250} w={150} h={44} lines="ブラウザー" fill="bg" />
       <Arrow x1={170} y1={272} x2={226} y2={272} />
-      <Box x={228} y={250} w={160} h={44} lines={['Nginx', '（第40章）']} fs={12.5} fill="box" subTone="muted" />
+      <Box x={228} y={250} w={160} h={44} lines={['Nginx', '（Web サーバー）']} fs={12.5} fill="box" subTone="muted" />
       <Arrow x1={388} y1={262} x2={428} y2={210} />
       <T x={430} y={238} fs={11} tone="muted">
         ファイルを直接返す
@@ -621,7 +621,10 @@ const ch16: Chapter = {
           <p>
             Web のページは HTML という書き方の文字の並びでできています。HTML では文章の各部分を<Term en="tag">タグ</Term>ではさんで、その部分の役割を表します。タグは <code>{'<'}</code> と{' '}
             <code>{'>'}</code> で名前を囲んだもので、<code>{'<h1>記事の一覧</h1>'}</code> なら「記事の一覧」が大見出しになります。開始タグ（<code>{'<h1>'}</code>）から終了タグ（<code>{'</h1>'}</code>）までのひとまとまりを要素と呼びます。h1 は大見出し、p は段落、ul
-            は箇条書きの全体、li はその1項目です。<code>{'<li id="article_1">'}</code> の <code>id="article_1"</code> のように、開始タグの中に書く「名前="値"」を属性と呼びます。ブラウザーは受け取った HTML
+            は箇条書きの全体、li はその1項目です。
+          </p>
+          <p>
+            <code>{'<li id="article_1">'}</code> の <code>id="article_1"</code> のように、開始タグの中に書く「名前="値"」を属性と呼びます。ブラウザーは受け取った HTML
             を読み、見出しを大きな文字で表示するなどして画面を描きます
             <Ref n={17} />。
           </p>
@@ -652,7 +655,7 @@ const ch16: Chapter = {
 `}
           />
           <p>
-            記事を1件読み込んで <code>@article</code> に入れ、このテンプレートを描画しました。<code>published</code> は記事が公開済みかどうかを表す列で、id が 1 の記事は true、3 の記事は false です。
+            <code>bin/rails runner</code>（アプリケーションを読み込んだ状態で Ruby のコードを実行するコマンド）で記事を1件読み込んで <code>@article</code> に入れ、このテンプレートを描画しました。<code>published</code> は記事が公開済みかどうかを表す列で、id が 1 の記事は true、3 の記事は false です。
           </p>
           <Code
             lang="text"
@@ -695,7 +698,7 @@ const ch16: Chapter = {
           <p>
             ここでは <code>@article</code> を runner で入れましたが、実際の要求では、コントローラーのアクションが入れます。デモの ArticlesController の show アクションは、
             <code>@article = Article.find(params[:id])</code> の1行だけです。アクションが終わると、Rails は render を書かなくても articles/show.html.erb を描画します（
-            <ChapterLink n={10} section="render" />
+            <ChapterLink n={10} section="controller-role" />
             ）。アクションの中で <code>@</code> で始まる変数（インスタンス変数）に入れた値は、テンプレートの中でも同じ名前で使えます。ブラウザーが受け取るのは描画した後の HTML で、ERB のタグや Ruby のコードは送られません。
           </p>
         </>
@@ -738,7 +741,7 @@ const ch16: Chapter = {
             と呼ぶメソッドで、テンプレートの中から呼んで HTML のタグや URL を作ります。Rails が用意したヘルパーのほかに、app/helpers のファイルに自分で書くこともできます。
           </p>
           <p>
-            <Term en="partial">パーシャル</Term>はテンプレートの一部を別のファイルに分けたものです。ファイル名を <code>_</code> で始め、<code>render</code> で呼び出します。記事の一覧のページでは記事1件分の HTML
+            <Term en="partial">パーシャル</Term>はテンプレートの一部を別のファイルに分けたものです。同じ HTML を複数の画面で使うときや、繰り返し出力する1件分の HTML を分けて書きたいときに使います。ファイル名を <code>_</code> で始め、<code>render</code> で呼び出します。記事の一覧のページでは記事1件分の HTML
             をパーシャル _article.html.erb に書き、index.html.erb から記事の数だけ描画しています。
           </p>
           <Code
@@ -891,7 +894,7 @@ Completed 200 OK in 83ms (Views: 12.7ms | ActiveRecord: 10.1ms (1 query, 0 cache
             <Ref n={19} />。ファイルの内容を変えるとダイジェストも変わって URL が変わるので、ブラウザーは新しい URL のファイルを取りに来ます。この仕組みと本番環境での配信の方法は「アセットの配信」の節で扱います。
           </p>
           <p>
-            ここまでで、1つの画面は、Rails がテンプレートから HTML を作る処理と、ブラウザーがその HTML に書かれたファイルを取りに来る処理からできていることを見ました。次の節からは前者を詳しく追います。アクションが終わってから、Rails
+            ここまでで、1つの画面は、Rails がテンプレートから HTML を作る処理と、ブラウザーがその HTML に書かれたファイルを取りに来る処理からできていることを見ました。次の節からは、Rails がテンプレートから HTML を作る処理を詳しく追います。アクションが終わってから、Rails
             がどのテンプレートを選び、ERB をどのように実行して HTML の文字列を作るのかを、Rails のソースコードとともに確かめます。
           </p>
           <Figure n="27-2" title="1つの画面を表示するときの要求" caption="Chrome（Playwright）で記録したデモのアプリケーションの要求をもとにした模式図。">
@@ -908,6 +911,7 @@ Completed 200 OK in 83ms (Views: 12.7ms | ActiveRecord: 10.1ms (1 query, 0 cache
           <p>
             <ChapterLink n={10} section="render" />
             で見たとおり、アクションが render を呼ばなければ、アクション名と同じテンプレートが暗黙に描画されます。描画の本体は ActionView::Rendering の <code>render_to_body</code> です。
+            次のコードでは、<code>render_to_body</code> から <code>_render_template</code> に進み、<code>view_context</code> でビューのインスタンスを作るところを確かめます。
           </p>
           <Code
             lang="ruby"
@@ -978,7 +982,10 @@ Completed 200 OK in 83ms (Views: 12.7ms | ActiveRecord: 10.1ms (1 query, 0 cache
           <Figure title="コントローラーからビューへのインスタンス変数のコピー" caption="上の view_assigns と assign のコードをもとにした模式図。実線の矢印はコピーの処理、破線の矢印はオブジェクトへの参照を表す。@_action_name のように _protected_ivars に入っている名前はコピーしない。">
             <AssignsFigure />
           </Figure>
-          <p>その先は TemplateRenderer がテンプレートを決め、レイアウトと一緒に描画します（図 27-3）。</p>
+          <p>
+            ビューのインスタンスができた後は、TemplateRenderer がテンプレートを決め、レイアウトと一緒に描画します（図 27-3）。TemplateRenderer は、テンプレートを1つ選んで描画する処理を受け持つ Rails のクラスです。次のコードでは、テンプレートを決める{' '}
+            <code>render</code> と、テンプレートとレイアウトを描く順番を決める <code>render_with_layout</code> を読みます。
+          </p>
           <Code
             lang="ruby"
             title="actionview/lib/action_view/renderer/template_renderer.rb（5〜11行目、58〜84行目から抜粋）"
@@ -1009,8 +1016,9 @@ Completed 200 OK in 83ms (Views: 12.7ms | ActiveRecord: 10.1ms (1 query, 0 cache
 `}
           />
           <p>
-            記事のページなら、<code>determine_template</code> で記事用のテンプレートを決めます。レイアウトを使う場合は、そのテンプレートで作った本文を <code>view.view_flow.set(:layout, …)</code> に保存します。
-            続く <code>layout.render</code> が共通のレイアウトを描き、レイアウトの <code>yield</code> の位置に保存した本文が入ります。
+            記事のページなら、<code>determine_template</code> で記事用のテンプレートを決めます。<code>render_with_layout</code> の中の <code>yield(layout)</code> は、このメソッドに渡されたブロックを実行する式で、ここでテンプレートが描画されます。
+            レイアウトを使う場合は、テンプレートで作った本文を <code>view.view_flow.set(:layout, …)</code> で保存します。<code>view_flow</code> は、描画の途中でできた HTML を名前ごとに入れておくオブジェクトです。
+            続く <code>layout.render</code> が共通のレイアウトを描きます。レイアウトのテンプレートに書いた <code>{'<%= yield %>'}</code> の位置には、保存した本文が入ります。
           </p>
           <Figure n="27-3" title="render から出力まで" caption="Rails 8.1.4.1 の rendering.rb・template_renderer.rb・template.rb・base.rb を読んでまとめた模式図。">
             <FlowFigure />
@@ -1028,8 +1036,9 @@ Completed 200 OK in 83ms (Views: 12.7ms | ActiveRecord: 10.1ms (1 query, 0 cache
       body: (
         <>
           <p>
-            テンプレートを探すのは <Term en="LookupContext">ActionView::LookupContext</Term> です。名前（<code>show</code>）と接頭辞（<code>articles</code>、<code>application</code>
-            ）のほかに、次の4つの条件（details）を持っています。デモのアプリケーションで既定値を表示しました。
+            テンプレートを探すのは <Term en="LookupContext">ActionView::LookupContext</Term> です。探すときには名前（<code>show</code>）と接頭辞（<code>articles</code>、<code>application</code>
+            ）を使います。接頭辞はビューを置くディレクトリ（app/views など）の下で探すディレクトリの名前です。articles は ArticlesController に、application は親クラスの ApplicationController に対応します。
+            LookupContext はこのほかに、次の4つの条件（details）を持っています。デモのアプリケーションで既定値を表示しました。
           </p>
           <Code
             lang="text"
@@ -1041,9 +1050,10 @@ Completed 200 OK in 83ms (Views: 12.7ms | ActiveRecord: 10.1ms (1 query, 0 cache
 `}
           />
           <p>
+            handlers は、テンプレートを Ruby のコードに変換する方法の一覧で、ファイルの拡張子（<code>.erb</code> なら erb）で選ばれます。
             リクエストを処理するときは、formats は Accept ヘッダーや URL の拡張子（<code>.json</code>）から、locale は <code>I18n.locale</code> から、variants はコントローラーで設定した{' '}
             <code>request.variant</code> から決まります。ファイル名は、次の正規表現で各部分に分解されます
-            <Ref n={2} />。
+            <Ref n={2} />。名前付きの部分 prefix・partial・action・locale・format・variant・handler が、ファイル名のどこに当たるかを読みます。
           </p>
           <Code
             lang="ruby"
@@ -1090,9 +1100,13 @@ Completed 200 OK in 83ms (Views: 12.7ms | ActiveRecord: 10.1ms (1 query, 0 cache
 `}
           />
           <p>
-            暗黙の描画で 406（求められた形式で応答を返せないことを表すステータスコード）になりました。<ChapterLink n={10} section="render" />
-            で見たのは、どの形式のテンプレートも無い場合（HTML を求めれば 406、それ以外は 204）でした。ここでは show.html.erb のように別の形式のテンプレートがあるので、implicit_render.rb は ActionController::UnknownFormat
-            を投げ、これが 406 になります。<code>render</code> を明示的に呼んだ場合は ActionView::MissingTemplate になり、メッセージに探した条件と場所が出ます。
+            最後の GET /articles/1.json は、JSON 用のテンプレートが無いので、暗黙の描画で 406（求められた形式で応答を返せないことを表すステータスコード）になりました。
+            <ChapterLink n={10} section="render" />
+            で見たのは、どの形式のテンプレートも無い場合（HTML を求めれば 406、それ以外は 204）でした。今回は show.html.erb のように別の形式のテンプレートがあります。この場合、implicit_render.rb は ActionController::UnknownFormat
+            という例外を投げ、これが 406 になります。
+          </p>
+          <p>
+            アクションの中で <code>render</code> を明示的に呼んだ場合は、ActionView::MissingTemplate という例外になります。そのメッセージには、探した条件と場所が出ます。
           </p>
           <Code
             lang="text"
@@ -1105,7 +1119,7 @@ Searched in:
 `}
           />
           <p>
-            Searched in には、アプリケーションの app/views のほかに、ビューを提供する gem のディレクトリも並びます。テンプレートが見つからないときは、このメッセージの formats と Searched in
+            Missing template の後には探した名前（articles/show と application/show）と条件が出ます。Searched in には探したディレクトリが並び、アプリケーションの app/views のほかに、ビューを提供する gem のディレクトリも出ます。テンプレートが見つからないときは、このメッセージの formats と Searched in
             を見れば、どの条件でどこを探したかがわかります。
           </p>
           <Figure n="27-5" title="ファイル名と探索の条件" caption="Rails 8.1.4.1 のデモアプリケーションでの実測（find_all の結果）。">
@@ -1120,8 +1134,8 @@ Searched in:
       body: (
         <>
           <p>
-            見つかったテンプレートは、最初に描画するときに Ruby のメソッドに変換されます。変換するのは拡張子ごとのハンドラーで、ERB のハンドラーは Erubi という gem（Ruby のライブラリを配布する単位）を使います。Rails は Erubi
-            の変換の一部を上書きしています。
+            見つかったテンプレートは、最初に描画するときに Ruby のメソッドに変換されます。変換するのは拡張子ごとのハンドラー（「テンプレートの探索」の節の handlers）で、ERB のハンドラーは Erubi という gem（Ruby のライブラリを配布する単位）を使います。Rails は Erubi
+            の変換の一部を上書きしています。次のコードは、テンプレートの HTML の部分（<code>add_text</code>）と <code>{'<%= %>'}</code> の部分（<code>add_expression</code>）を、それぞれどんな Ruby のコードにするかを決めるメソッドです。
           </p>
           <Code
             lang="ruby"
@@ -1213,8 +1227,14 @@ Searched in:
 `}
           />
           <p>
-            Puma の複数のスレッドが同時に同じテンプレートを描画しても、コンパイルは Mutex で1回にまとめられます。<code>module_eval</code> の第2引数にテンプレートのパスを渡しているので、テンプレートの中で例外が起きると、バックトレースに
-            .erb のファイル名と行番号が出ます。<code>/articles</code> を2回要求して、ActiveSupport::Notifications のイベントを記録しました。
+            Puma は複数のスレッド（<ChapterLink n={23} section="thread" />）で要求を同時に処理するので、2つの要求が同じテンプレートを同時に初めて描画することがあります。
+            <code>compile!</code> は、Mutex（ある処理を同時に1つのスレッドだけが実行できるようにする Ruby のクラス）の <code>synchronize</code> の中でコンパイルします。後から来たスレッドは待ち、順番が来ると <code>@compiled</code> が true になっているのを見て、何もせずに戻ります。こうしてコンパイルは1回にまとめられます。
+          </p>
+          <p>
+            <code>module_eval</code> の第2引数にはテンプレートのパスを渡しています。このため、テンプレートの中で例外が起きると、バックトレース（例外が起きるまでに呼ばれたメソッドの、ファイル名と行番号の一覧）に .erb のファイル名と行番号が出ます。
+          </p>
+          <p>
+            Rails は「テンプレートをコンパイルした」「描画した」などの出来事を、ActiveSupport::Notifications という仕組みで、名前の付いたイベントとして知らせます。イベントの名前を指定すれば、その出来事を記録できます（<ChapterLink n={22} section="notifications" />）。このイベントを記録しながら <code>/articles</code> を2回要求しました。
           </p>
           <Code
             lang="text"
@@ -1274,7 +1294,7 @@ container=#<Class:0x00007f6249cf7120> superclass=ActionView::Base
           <p>
             一覧の index.html.erb では <code>{'<%= render @articles %>'}</code> と書きました。Relation を渡すと、Rails は各要素の <code>to_partial_path</code>（Article なら{' '}
             <code>"articles/article"</code>）からパーシャルを決め、コレクションとしてまとめて描画します。パーシャルの中では、要素が <code>article</code>、0から始まる番号が{' '}
-            <code>article_counter</code>、先頭・末尾の判定に使えるオブジェクトが <code>article_iteration</code> というローカル変数になります。
+            <code>article_counter</code>、先頭・末尾の判定に使えるオブジェクトが <code>article_iteration</code> というローカル変数になります。次のコードは、コレクションの要素ごとにこの3つのローカル変数を用意して、パーシャルを描画するところです。
           </p>
           <Code
             lang="ruby"
@@ -1300,12 +1320,12 @@ container=#<Class:0x00007f6249cf7120> superclass=ActionView::Base
 `}
           />
           <p>
-            テンプレートの探索は最初の要素で1回だけ行い、残りの要素では同じ Template の <code>render</code> を呼びます。ログでも、3件分の描画が Rendered collection of articles/_article.html.erb [3 times] の1行にまとまります。各要素で{' '}
+            <code>cache[path] ||= …</code> により、パーシャルの探索（<code>find_template</code>）は同じパスについて最初の要素で1回だけ行われます。残りの要素では、見つけたテンプレート（Template のオブジェクト）の <code>render</code> を呼ぶだけです。ログでも、3件分の描画が Rendered collection of articles/_article.html.erb [3 times] の1行にまとまります。each で繰り返しながら各要素で{' '}
             <code>{'<%= render partial: "article", locals: { article: a } %>'}</code> と書くと、要素の数だけパーシャルの描画の処理が繰り返されます。
           </p>
           <p>
             パーシャルの中で関連をたどると、<ChapterLink n={13} section="n-plus-one" />
-            の N+1 が起きます。パーシャルに分けると SQL を発行している場所がテンプレートからは見えにくくなるので、コントローラーで <code>includes</code> を付けるか、
+            の N+1 が起きます。たとえば _article.html.erb の中で <code>article.comments</code> を表示すると、記事1件ごとにコメントを読む SELECT が1回ずつ実行されます。パーシャルに分けると SQL を発行している場所がテンプレートからは見えにくくなるので、コントローラーで <code>includes</code> を付けるか、
             <code>strict_loading</code> で検出します。
           </p>
         </>
@@ -1319,6 +1339,7 @@ container=#<Class:0x00007f6249cf7120> superclass=ActionView::Base
           <p>
             一覧では記事の見出しだけ、詳細画面では見出しと本文の抜粋を表示するとします。同じパーシャルに「どの記事か」と「短い表示にするか」を渡せば、両方の画面で使えます。
             パーシャルが受け取る名前と既定値を先頭の <code>locals:</code> コメントに書く仕組みを strict locals と呼びます。<Ref n={20} />
+            宣言しておくと、パーシャルを開いただけで呼び出し側が何を渡せばよいかが分かり、渡し忘れや名前の書き間違いは描画するときのエラーで見つかります。
           </p>
           <Code
             lang="erb"
@@ -1338,7 +1359,7 @@ container=#<Class:0x00007f6249cf7120> superclass=ActionView::Base
             <code>compact:</code> を省くと既定値の false が使われ、本文の抜粋も表示されます。<code>article:</code> には既定値がないので省くと描画時にエラーになります。宣言にない名前を渡した場合もエラーになります。
           </p>
           <p>
-            このように画面をまたいで使う部分や、個別に描画してキャッシュする部分は、パーシャルに分ける候補です。必要な引数が多く、いつも一緒に変わる部分は、同じテンプレートに置くと変更箇所を追いやすくなります。
+            このように画面をまたいで使う部分や、描画した HTML を部分ごとに保存して使い回す（キャッシュする）部分（<ChapterLink n={22} section="fragment" />）は、パーシャルに分ける候補です。必要な引数が多く、いつも一緒に変わる部分は、同じテンプレートに置くと変更箇所を追いやすくなります。
           </p>
         </>
       ),
@@ -1349,7 +1370,7 @@ container=#<Class:0x00007f6249cf7120> superclass=ActionView::Base
       body: (
         <>
           <p>
-            テンプレートの中で <code>link_to</code> や <code>articles_path</code>、自分で書いた ApplicationHelper のメソッドを呼べるのは、ビューのクラスがそれらのモジュールを include しているからです。ビューのクラスはコントローラーごとに作られます。
+            テンプレートの中で <code>link_to</code> や <code>articles_path</code>、自分で書いた ApplicationHelper のメソッドを呼べるのは、ビューのクラスがそれらのモジュールを include しているからです。ビューのクラスはコントローラーごとに作られます。ビューのクラスを作るのは次のメソッドです。
           </p>
           <Code
             lang="ruby"
@@ -1392,8 +1413,11 @@ ApplicationHelper included? true
 `}
           />
           <p>
-            <code>ApplicationController::HelperMethods</code> は、コントローラーで <code>helper_method :current_user</code> と宣言したメソッドを、ビューからコントローラーへ転送するためのモジュールです。
-            <code>config.action_controller.include_all_helpers</code> の既定値は true で、ActionController::Base を直接継承するクラス（通常は ApplicationController）に <code>helper :all</code> が適用され、その子クラスのコントローラーはそれを引き継ぎます
+            <code>ApplicationController::HelperMethods</code> は、コントローラーで <code>helper_method :current_user</code> と宣言したメソッドを、ビューからコントローラーへ転送するためのモジュールです。ログイン中の利用者を返す{' '}
+            <code>current_user</code> のように、コントローラーに定義したメソッドをテンプレートでも使いたいときに宣言します。
+          </p>
+          <p>
+            <code>config.action_controller.include_all_helpers</code> の既定値は true です。この設定が true だと、ActionController::Base を直接継承するクラス（通常は ApplicationController）に <code>helper :all</code> が適用され、その子クラスのコントローラーはそれを引き継ぎます
             <Ref n={4} />。このため、app/helpers にあるすべてのヘルパーが、どのコントローラーのビューからも呼べます。別のファイルに同じ名前のメソッドがあると、後から include
             されたほうが使われるので、ヘルパーのメソッド名はファイルが違っても重ならないようにします。
           </p>
@@ -1526,7 +1550,7 @@ end
               <code>f.text_field :title</code> は、入力欄の名前を <code>article[title]</code> にします。この名前が、次に見る <code>params</code> の形を決めます。
             </li>
             <li>
-              <code>authenticity_token</code> は、このアプリケーションが出したフォームからの送信であることを確かめるための値です（<ChapterLink n={21} section="csrf" />）。トークンを付けずに POST
+              <code>authenticity_token</code> は、このアプリケーションが出したフォームからの送信であることを確かめるための値です。別のサイトに置いたフォームから、利用者の知らないうちに送信させる攻撃（CSRF）を防ぎます（<ChapterLink n={21} section="csrf" />）。トークンを付けずに POST
               すると、保存されずに 422 が返りました。
             </li>
             <li>
@@ -1617,7 +1641,7 @@ flash[:notice] => "記事を作成しました"
           <p>
             記事が保存済みなので、送信先は /articles/10009 になり、入力欄には現在の値が入り、ボタンは <code>Update Article</code> になりました。HTML のフォームは GET と POST しか送れないため、
             <code>form_with</code> は POST のフォームに <code>_method=patch</code> を加えます
-            <Ref n={12} />。<ChapterLink n={6} />で見た Rack::MethodOverride がこの値を見て要求のメソッドを PATCH に変えるので、ルーティングは update アクションを選びます。送信すると params に{' '}
+            <Ref n={12} />。Rails では、要求はルーティングに届く前に、ミドルウェアと呼ぶ部品を順に通ります。その1つの Rack::MethodOverride がこの値を見て、要求のメソッドを PATCH に変えます（<ChapterLink n={9} section="url-method" />）。そのため、ルーティングは update アクションを選びます。送信すると params に{' '}
             <code>"_method" =&gt; "patch"</code> が入った状態で update が呼ばれ、302 が返りました。
           </p>
         </>
@@ -1629,10 +1653,13 @@ flash[:notice] => "記事を作成しました"
       body: (
         <>
           <p>
-            記事に「Ruby」というタグを付けると、記事とタグを結ぶ行が taggings に1件できます。この行を「タグ付け」と呼びます。記事を親、タグ付けを子と考えると、1回の送信で記事の見出しと複数のタグ付けを編集できます。
+            デモのアプリケーションには、どの記事にどのタグが付いているかを、article_id と tag_id の組で1件1行に記録する taggings テーブルがあります（<ChapterLink n={13} section="through" />）。記事に「Ruby」というタグを付けると、記事とタグを結ぶ行が taggings に1件できます。この行を「タグ付け」と呼びます。
+            記事の編集画面で、見出しの変更と、タグの追加・変更・取り外しを1回の送信で済ませたいとします。記事を親、タグ付けを子と考えると、親のフォームの中に子の入力欄を並べて、まとめて送れます。
           </p>
           <p>
-            親の Article で <code>has_many :taggings</code> と <code>accepts_nested_attributes_for :taggings, allow_destroy: true, reject_if: :all_blank</code> を宣言します。これで親が子の属性を受け取り、空の新規行を無視し、指定された既存のタグ付けを外せます。新規画面では、表示したい入力行の数だけ <code>@article.taggings.build</code> で保存前の子を用意します。<Ref n={12} /><Ref n={21} />
+            そのために、親の Article で <code>has_many :taggings</code> と <code>accepts_nested_attributes_for :taggings, allow_destroy: true, reject_if: :all_blank</code> を宣言します。
+            <code>accepts_nested_attributes_for</code> により、親が子の属性を <code>taggings_attributes</code> という名前で受け取れるようになります。<code>reject_if: :all_blank</code> はすべての項目が空の新規行を無視し、<code>allow_destroy: true</code> は指定された既存のタグ付けを外せるようにします。
+            <code>fields_for</code> は関連にある子の数だけ入力欄を出すので、新規画面では、表示したい入力行の数だけ <code>@article.taggings.build</code> で保存前の子を用意します。<Ref n={12} /><Ref n={21} />
           </p>
           <Code
             lang="erb"
@@ -1649,10 +1676,12 @@ flash[:notice] => "記事を作成しました"
 `}
           />
           <p>
-            <code>fields_for</code> が最初の選択欄に付ける名前は <code>article[taggings_attributes][0][tag_id]</code> です。ここでタグ 5 を選ぶと「記事の、先頭のタグ付けの、タグ番号」に文字列 <code>"5"</code> が届きます。<code>0</code> はフォーム内の番号です。保存済みのタグ付けを特定する値は、別に送る <code>id</code> です。
+            <code>@tags</code> は、選択欄に並べるタグの一覧としてコントローラーで用意した変数です。<code>fields_for</code> が最初の選択欄に付ける名前は <code>article[taggings_attributes][0][tag_id]</code> です。ここでタグ 5 を選ぶと「記事の、先頭のタグ付けの、タグ番号」に文字列 <code>"5"</code> が届きます。
+            <code>0</code> はフォーム内の番号で、データベースの id ではありません。保存済みのタグ付けを特定する値は、別に送る <code>id</code> です。
           </p>
           <p>
-            コントローラーでは <code>params.expect(article: [:title, taggings_attributes: [[:id, :tag_id, :_destroy]]])</code> で各行の項目を許可し、その利用者が選べるタグかも確かめます。既存のタグ付けに対して「外す」を選ぶと、親の保存時にそのタグ付けが消え、タグ本体は残ります。タグ ID の配列だけを受け取る場合は <code>tag_ids: []</code>、関連が1件なら <code>profile_attributes: [:id, :display_name]</code> のように形が変わります。<Ref n={12} /><Ref n={22} />
+            コントローラーでは <code>params.expect(article: [:title, taggings_attributes: [[:id, :tag_id, :_destroy]]])</code> で各行の項目を許可します。<code>[[…]]</code> と二重のかっこで囲むのは、同じ項目を持つ行が複数並ぶことを表す書き方です。
+            あわせて、送られた tag_id がその利用者の選べるタグかも確かめます。既存のタグ付けに対して「外す」を選ぶと、親の保存時にそのタグ付けが消え、タグ本体は残ります。タグ ID の配列だけを受け取る場合は <code>tag_ids: []</code>、関連が1件なら <code>profile_attributes: [:id, :display_name]</code> のように形が変わります。<Ref n={12} /><Ref n={22} />
           </p>
           <NestedFormFigure />
           <p>
@@ -1667,9 +1696,10 @@ flash[:notice] => "記事を作成しました"
       body: (
         <>
           <p>
-            <code>{'<%= %>'}</code> は <code>append=</code> に変換されました。append= は ActionView::OutputBuffer の <code>{'<<'}</code> の別名で、値が{' '}
+            Rails はテンプレートを最初に描画するときに Ruby のコードに変換し、HTML の部分を <code>safe_append=</code> の呼び出しに、<code>{'<%= %>'}</code> の部分を <code>append=</code> の呼び出しにします（<ChapterLink n={16} section="compile" />）。
+            どちらも ActionView::OutputBuffer（描画中の HTML を足していくオブジェクト）のメソッドです。append= は <code>{'<<'}</code> の別名で、値が{' '}
             <code>html_safe?</code> でなければエスケープしてから足します
-            <Ref n={5} />。
+            <Ref n={5} />。safe_append= は、値をそのまま足します。
           </p>
           <Code
             lang="ruby"
@@ -1699,7 +1729,7 @@ flash[:notice] => "記事を作成しました"
           />
           <p>
             普通の String の <code>html_safe?</code> は false です。<code>html_safe</code> を呼ぶと、String を継承した <Term en="SafeBuffer">ActiveSupport::SafeBuffer</Term>{' '}
-            が返り、こちらの <code>html_safe?</code> は true です。SafeBuffer に普通の文字列を足すと、追加する文字列がエスケープされます。実際に確かめました。
+            が返り、こちらの <code>html_safe?</code> は true です。SafeBuffer に普通の文字列を足すと、追加する文字列がエスケープされます。実際に確かめました。次の出力は、左に試した操作を、右に結果を並べたものです。
           </p>
           <Code
             lang="text"
@@ -1718,8 +1748,12 @@ raw                         <script>alert(1)</script>
 `}
           />
           <p>
+            SafeBuffer に <code>{'<<'}</code>・<code>+</code>・<code>%</code> のどれで普通の文字列を足しても、エスケープされるのは普通の文字列の側だけで、SafeBuffer の側の <code>{'<p>'}</code> や <code>{'<b>'}</code> はタグのまま残ります。
+            OutputBuffer の行では、<code>{'<script>'}</code> の文字列はエスケープされ、<code>{'<br><i>ok</i>'}</code> はタグのまま残っています。
+          </p>
+          <p>
             <code>link_to</code> や <code>content_tag</code> は、引数の文字列をエスケープしたうえで、結果を SafeBuffer として返します。そのため、ヘルパーの戻り値を <code>{'<%= %>'}</code>{' '}
-            で出力しても二重にエスケープされません。<code>upcase</code> や <code>gsub</code> のように内容を変えるメソッドを SafeBuffer に呼ぶと、結果は安全でないものとして扱われます（output_safety.rb の{' '}
+            で出力しても二重にエスケープされません。<code>upcase</code> や <code>gsub</code> のように内容を変えるメソッドを SafeBuffer に呼ぶと、変えた後の内容が安全とは限らないので、結果は安全でないものとして扱われます（output_safety.rb の{' '}
             <code>UNSAFE_STRING_METHODS</code>）。
           </p>
           <p>
@@ -1736,8 +1770,11 @@ raw                         <script>alert(1)</script>
       body: (
         <>
           <p>
-            CSS・JavaScript・画像などのファイル（<Term en="assets">アセット</Term>）について、Rails 8 の新規アプリケーションは Propshaft を使います。Propshaft がするのは、読み込みパス（アセットを探すディレクトリの一覧）にあるファイルを、内容のダイジェストを付けた名前で配信することと、CSS
-            の中の <code>url()</code> をダイジェスト付きのパスに書き換えることだけで、変換・結合・圧縮はしません
+            Rails 8 の新規アプリケーションは、アセットを配信するために Propshaft という gem を使います。Propshaft がすることは2つです。1つは、読み込みパス（アセットを探すディレクトリの一覧）にあるファイルを、内容のダイジェストを付けた名前で配信することです。
+            もう1つは、CSS の中で画像などを指す <code>url()</code> を、ダイジェスト付きのパスに書き換えることです。参照先のファイル名にもダイジェストが付くので、CSS に書いた元の名前のままでは見つかりません。
+          </p>
+          <p>
+            Propshaft は、Sass や TypeScript で書いたファイルを CSS や JavaScript に直す変換も、複数のファイルを1つにまとめる結合も、空白などを削ってファイルを小さくする圧縮もしません
             <Ref n={6} />。ダイジェストは内容の SHA1 の先頭8文字です。
           </p>
           <Code
@@ -1765,8 +1802,11 @@ GET /assets/application-8b441ae0.css => 200 {"content-type" => "text/css; charse
 `}
           />
           <p>
-            開発環境では Propshaft::Server というミドルウェアが <code>/assets</code> へのリクエストを受け、読み込みパスからファイルを探して返します。内容が変わればダイジェストも変わるので、1年間（31536000
-            秒）キャッシュさせても、新しい内容は別の URL になります。本番環境では、デプロイ時に <code>bin/rails assets:precompile</code> がファイルを public/assets に書き出します。
+            開発環境では、Propshaft::Server が <code>/assets</code> へのリクエストを受け、読み込みパスからファイルを探して返します。Propshaft::Server はミドルウェアの1つです。ミドルウェアは、要求がコントローラーに届く前に順に通る部品で、自分で応答を返すことも、次の部品に渡すこともできます（<ChapterLink n={6} section="middleware" />）。
+            応答の cache-control ヘッダーの <code>max-age=31536000</code> は、ブラウザーにこのファイルを1年間（31536000 秒）保存して使ってよいと伝える指定です。内容が変わればダイジェストも変わるので、1年間キャッシュさせても、新しい内容は別の URL になります。古いダイジェストの URL や、ダイジェストの無い URL は 404 になりました。
+          </p>
+          <p>
+            本番環境では、デプロイ時に <code>bin/rails assets:precompile</code> がファイルを public/assets に書き出します。
           </p>
           <Code
             lang="text"
@@ -1779,15 +1819,15 @@ $ head -c 120 public/assets/.manifest.json
 `}
           />
           <p>
-            本番環境のヘルパーは、元のファイル名とダイジェスト付きのファイル名の対応表（マニフェスト）である .manifest.json から URL を引きます（Propshaft の assembly.rb は、マニフェストのファイルがあれば Resolver::Static を使います）。public/assets のファイルは、Nginx
-            が直接返すように設定するのが一般的です（<ChapterLink n={24} />
+            本番環境のヘルパーは、元のファイル名とダイジェスト付きのファイル名の対応表（マニフェスト）である .manifest.json から URL を引きます（Propshaft の assembly.rb は、マニフェストのファイルがあれば Resolver::Static を使います）。public/assets のファイルは、Rails の前に置いた Nginx（Web サーバー）が、Rails を通さずに直接返すように設定するのが一般的です（<ChapterLink n={24} section="static" />
             ）。Nginx を置かない場合は、Rails の ActionDispatch::Static が public のファイルを返します。
           </p>
           <Figure n="27-8" title="開発環境と本番環境のアセット配信" caption="propshaft 1.3.2 の server.rb・assembly.rb・railtie.rb と、デモアプリケーションでの実測をもとにした模式図。">
             <AssetFigure />
           </Figure>
           <p>
-            JavaScript については、デモでは import maps を使いました。<code>javascript_importmap_tags</code> は、論理名とダイジェスト付きの URL の対応表を HTML に埋め込みます。ブラウザーは{' '}
+            JavaScript のファイルは、<code>import "…"</code> と書いて別のファイルを読み込めます。この仕組みを ES モジュールと呼びます。デモでは ES モジュールのファイルをまとめずにそのまま配信する import maps を使いました。
+            <code>javascript_importmap_tags</code> は、"application" のような論理名とダイジェスト付きの URL の対応表を HTML に埋め込みます。ブラウザーは{' '}
             <code>import "application"</code> をこの表で URL に置き換えて読み込めます
             <Ref n={7} />。
           </p>
@@ -1803,7 +1843,10 @@ $ head -c 120 public/assets/.manifest.json
 <script type="module">import "application"</script>
 `}
           />
-          <p>アセットの扱い方は、次の4つの組み合わせで決まります。</p>
+          <p>
+            ファイルが多いと要求の数が増えるので、あらかじめ複数のファイルを1つにまとめる（バンドルする）方法もあります。バンドルには Node.js（ブラウザーの外で JavaScript を実行するプログラム）の上で動く esbuild などのツールを使います。
+            アセットの扱い方は、次の4つの gem の組み合わせで決まります。
+          </p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -1864,13 +1907,29 @@ $ head -c 120 public/assets/.manifest.json
       body: (
         <>
           <p>
-            表示を整える処理はヘルパーに小さな名前を付けられます。たとえば記事の公開状態をバッジとして返すヘルパーでは、<code>tag.span(label, class: css_class)</code> で HTML を作り、公開を許可する条件はモデルやポリシーに置きます。金額の表示に <code>number_to_currency</code>、桁区切りに <code>number_with_delimiter</code>、大きな数の表示に <code>number_to_human</code> が使えます。時刻は <code>l</code> や <code>time_ago_in_words</code>、文字列は <code>truncate</code>・<code>pluralize</code>・<code>simple_format</code>、DOM の ID は <code>dom_id</code> が候補です。利用者の本文を整形する際は、この章の自動エスケープの規則を一緒に確認します。<Ref n={23} />
+            テンプレートの中に表示を整えるための Ruby のコードが増えると、HTML の構造が読みにくくなります。そうした処理は名前を付けたヘルパーのメソッドに移せます。たとえば記事の公開状態をバッジとして表示するヘルパーなら、<code>tag.span(label, class: css_class)</code> で <code>{'<span>'}</code> の HTML を作ります。
+            ヘルパーに書くのは表示の仕方だけにして、記事を公開してよいかどうかの条件は、モデルやポリシー（利用者に操作を許すかを判断するクラス）に置きます。
+          </p>
+          <p>Rails にはよく使う表示のためのヘルパーが用意されています。<Ref n={23} /></p>
+          <ul>
+            <li>数値：<code>number_to_currency</code>（金額）、<code>number_with_delimiter</code>（桁区切り）、<code>number_to_human</code>（大きな数を読みやすい単位で表す）</li>
+            <li>時刻：<code>l</code>（言語の設定に合わせた書式で表す）、<code>time_ago_in_words</code>（今からどれだけ前かを言葉で表す）</li>
+            <li>文字列：<code>truncate</code>（長い文字列を切り詰める）、<code>pluralize</code>（数に合わせて単語を複数形にする）、<code>simple_format</code>（改行を段落や改行のタグにする）</li>
+            <li>HTML の id：<code>dom_id</code>（<code>"article_1"</code> のような id を作る）</li>
+          </ul>
+          <p>
+            利用者が書いた本文をこれらのヘルパーで整形するときは、「自動エスケープと SafeBuffer」の節の規則で、本文の中のタグがどう扱われるかを確かめます。
           </p>
           <p>
-            表示だけの移動に <code>link_to</code>、削除など状態を変える操作にはフォームを作る <code>button_to "削除", @article, method: :delete</code> が使えます。後者は Rails が受け取るメソッド指定と CSRF トークンをフォームに入れます。<code>tag.div</code> のブロックでは、装飾する HTML を中へ配置できます。<Ref n={23} />
+            別の画面へ移動するだけなら、<code>link_to</code> でリンクを作ります。リンクをクリックしたときにブラウザーが送るのは GET の要求です。削除のようにデータを変える操作には、<code>button_to "削除", @article, method: :delete</code> でフォームとボタンを作ります。
+            button_to は、メソッドを表す <code>_method=delete</code> と、CSRF を防ぐ authenticity_token を、hidden の入力欄としてフォームに入れます（「フォームから保存まで」の節）。
+            <code>tag.div do … end</code> のようにブロックを渡すと、ブロックの中で作った HTML が div の中に入ります。<Ref n={23} />
           </p>
           <p>
-            Slim は Rails で利用できるテンプレートの一つで、閉じタグをインデントで表します。アプリが Slim を選んでいる場合は <code>.html.slim</code> が参照されます。対応する記法を知っていれば、パーシャルから順に移行しても、渡すローカル変数やルートを保てます。<Ref n={24} /> 移行時は空白、コメント、フォームのブロックを含む HTML を移行前と比べます。
+            複数のタグを返すヘルパーでは、各要素を <code>tag.span(name)</code> で作り、<code>safe_join</code> で連結できます。safe_join は、要素が普通の文字列ならエスケープしてからつなぎ、結果を SafeBuffer で返します。表示用のクラス名やラベルを変更したら、ヘルパーのテストで、生成した HTML の要素と内容を確かめます。
+          </p>
+          <p>
+            Slim は、ERB の代わりに使えるテンプレートの書き方の1つで、同じ名前の gem で提供されます。終了タグを書かず、要素の入れ子を行頭の字下げ（インデント）で表します。Slim の gem を入れたアプリケーションでは、拡張子が <code>.html.slim</code> のファイルもテンプレートとして使えます。<Ref n={24} /> 次は記事の画面を Slim で書いた例です。
           </p>
           <Code
             lang="text"
@@ -1884,9 +1943,13 @@ article id=dom_id(@article)
 `}
           />
           <p>
-            <code>=</code> はエスケープ付き出力、<code>-</code> は出力しない Ruby の処理、<code>|</code> はテキストです。<code>==</code> や明示的な未エスケープの補間は、信頼済みの HTML に限ります。<code>/</code> のコメントは HTML に出力されず、<code>/!</code> は HTML コメントを出力します。空白が必要な箇所や複数行の Ruby は移行時に描画結果を見ます。ERB でも出力末尾の改行を削る <code>-%&gt;</code> と通常の <code>%&gt;</code> では、生成される HTML の空白が変わります。<Ref n={24} /><Ref n={20} />
+            行頭の <code>article</code> や <code>h1</code> は要素の名前で、字下げした行がその要素の中に入ります。<code>=</code> はエスケープ付きの出力（ERB の <code>{'<%= %>'}</code> に当たる）、<code>-</code> は出力しない Ruby の処理（<code>{'<% %>'}</code> に当たる）、<code>|</code> はテキストです。
+            <code>==</code> や明示的な未エスケープの補間はエスケープしないので、信頼できる HTML に限って使います。<code>/</code> のコメントは HTML に出力されず、<code>/!</code> は HTML コメントを出力します。<Ref n={24} />
           </p>
-          <p>複数のタグを返すヘルパーでは、各要素を <code>tag.span(name)</code> で作り、<code>safe_join</code> で連結できます。表示用のクラス名やラベルを変更したら、ヘルパーのテストでは生成した DOM の要素と内容を確かめます。ERB の一部を Slim に移す場合はパーシャル単位で置き換え、空白や改行で隣接するテキストがつながっていないかも表示結果で照合します。</p>
+          <p>
+            ERB の一部を Slim に移す場合は、パーシャル単位で置き換え、渡すローカル変数やルートはそのまま保ちます。移行前と移行後で描画した HTML を比べ、空白・コメント・フォームのブロックの出力が変わっていないかを確かめます。
+            特に、空白が必要な箇所や複数行の Ruby では、空白や改行が消えて隣り合うテキストがつながっていないかを表示結果で照合します。ERB でも、出力末尾の改行を削る <code>-%&gt;</code> と通常の <code>%&gt;</code> では、生成される HTML の空白が変わります。<Ref n={20} />
+          </p>
         </>
       ),
     },

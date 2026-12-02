@@ -134,6 +134,64 @@ export function BTreeFigure() {
   )
 }
 
+/* ---------- 番号なしの図：InnoDB でセカンダリインデックスから行を読む ---------- */
+const SECONDARY_ROWS = [
+  ['1', 'Alice', 'alice@example.com', '20'],
+  ['2', 'Bob', 'bob@example.com', '24'],
+  ['3', 'Carol', 'carol@example.com', '19'],
+]
+
+export function SecondaryLookupFigure() {
+  const y = (i: number) => 60 + i * 26
+  return (
+    <Svg
+      id="ch37-secondary-lookup"
+      w={640}
+      h={200}
+      label="左は email のセカンダリインデックスで、email の値と主キーの値の組を email の順に並べている。右はクラスタインデックスで、行そのもの（id、name、email、age）を主キーの id の順に並べている。email = 'alice@example.com' を探すときは、まず左のインデックスで alice@example.com を探して主キーの値 1 を得て、次にその 1 で右のクラスタインデックスを探し、Alice の行を読む"
+    >
+      <T x={20} y={22} bold fs={12.5}>
+        セカンダリインデックス（email の順）
+      </T>
+      <Box x={20} y={34} w={150} h={26} lines="email" mono fs={11.5} rx={0} fill="box4" />
+      <Box x={170} y={34} w={60} h={26} lines="主キー" fs={11.5} rx={0} fill="box4" />
+      {SECONDARY_ROWS.map(([id, , email], i) => (
+        <g key={id}>
+          <Box x={20} y={y(i)} w={150} h={26} lines={email} mono fs={11.5} rx={0} fill={i === 0 ? 'box5' : 'bg'} />
+          <Box x={170} y={y(i)} w={60} h={26} lines={id} mono fs={11.5} rx={0} fill={i === 0 ? 'box5' : 'bg'} />
+        </g>
+      ))}
+
+      <T x={300} y={22} bold fs={12.5}>
+        クラスタインデックス（id の順に行そのもの）
+      </T>
+      <Box x={300} y={34} w={40} h={26} lines="id" mono fs={11.5} rx={0} fill="box4" />
+      <Box x={340} y={34} w={70} h={26} lines="name" mono fs={11.5} rx={0} fill="box4" />
+      <Box x={410} y={34} w={150} h={26} lines="email" mono fs={11.5} rx={0} fill="box4" />
+      <Box x={560} y={34} w={50} h={26} lines="age" mono fs={11.5} rx={0} fill="box4" />
+      {SECONDARY_ROWS.map(([id, name, email, age], i) => {
+        const fill = i === 0 ? 'box5' : 'bg'
+        return (
+          <g key={id}>
+            <Box x={300} y={y(i)} w={40} h={26} lines={id} mono fs={11.5} rx={0} fill={fill} />
+            <Box x={340} y={y(i)} w={70} h={26} lines={name} mono fs={11.5} rx={0} fill={fill} />
+            <Box x={410} y={y(i)} w={150} h={26} lines={email} mono fs={11.5} rx={0} fill={fill} />
+            <Box x={560} y={y(i)} w={50} h={26} lines={age} mono fs={11.5} rx={0} fill={fill} />
+          </g>
+        )
+      })}
+      <Arrow x1={232} y1={73} x2={298} y2={73} accent />
+
+      <T x={20} y={158} fs={11.5} tone="acc">
+        ① email のインデックスで alice@example.com を探し、主キーの値 1 を得る
+      </T>
+      <T x={20} y={182} fs={11.5} tone="acc">
+        ② 主キーの値 1 でクラスタインデックスを探し、Alice の行を読む
+      </T>
+    </Svg>
+  )
+}
+
 /* ---------- 図 19-2 全件の走査とインデックスでの探索 ---------- */
 const EMAILS = ['alice', 'bob', 'carol', 'dave', 'eve', 'frank', 'grace', 'hana']
 

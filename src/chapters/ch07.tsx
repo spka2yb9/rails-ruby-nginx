@@ -609,14 +609,20 @@ const ch07: Chapter = {
       body: (
         <>
           <p>
-            <code>bin/rails server</code> を実行してから、要求を受け付けられるようになるまでの間に、Rails は次の準備をします。使う gem（インストールして使う Ruby
-            のライブラリ）の一覧を確かめる、gem とアプリケーションの設定のファイルを読み込む、設定に沿って各機能を準備する、の3つです。準備が終わると Puma
-            が要求を待ち始め、要求が届くたびに Rails のコードを呼びます（<ChapterLink n={6} section="web-server" />
-            ）。準備は起動時に1回だけ行い、要求ごとには繰り返しません。
+            <code>bin/rails server</code> を実行してから、要求を受け付けられるようになるまでの間に、Rails は次の3つの準備をします。
+          </p>
+          <ol>
+            <li>使う gem（インストールして使う Ruby のライブラリ）の一覧を確かめる。</li>
+            <li>Rails 本体と gem のファイル、アプリケーションの設定のファイルを読み込む。</li>
+            <li>設定の値に沿って、ログの出力先、キャッシュの保存先、ミドルウェアの並びなどを用意する。</li>
+          </ol>
+          <p>
+            準備が終わると Puma が要求を待ち始め、要求が届くたびに Rails のコードを呼びます（<ChapterLink n={6} section="web-server" />
+            ）。どの要求の処理にも同じ準備が要るので、準備は起動時に1回だけ行い、要求ごとには繰り返しません。
           </p>
           <p>
-            これを確かめるため、デモのアプリケーションのコピーに、1行だけ表示する初期化ファイル（起動時に実行するファイル。「環境ごとの設定」の節で扱います）を置いて起動し、curl
-            で記事のページを2回要求しました。
+            準備が起動時に1回だけ行われることを確かめるため、デモのアプリケーションのコピーに、1行だけ表示する初期化ファイルを置いて起動しました。初期化ファイルは config/initializers
+            ディレクトリに置く、起動時に実行される Ruby のファイルです（「環境ごとの設定」の節）。起動した後、curl で記事のページを2回要求しました。
           </p>
           <Code
             lang="ruby"
@@ -659,7 +665,8 @@ Completed 200 OK in 9ms (Views: 4.4ms | ActiveRecord: 1.5ms (2 queries, 0 cached
             から <code>Completed</code> まで）では出ていません。初期化ファイルは起動時に実行され、要求のたびには実行されないことが分かります。
           </p>
           <p>
-            起動の準備にかかる時間を段階ごとに測りました。<code>bin/rails server</code> が行う準備のうち、Rails の部分だけを順に実行するスクリプトです。<code>$LOADED_FEATURES</code>{' '}
+            次に、3つの準備にかかる時間を段階ごとに測りました。3つの準備は、それぞれ config/boot.rb、config/application.rb、<code>Rails.application.initialize!</code>{' '}
+            が受け持ちます。次のスクリプトはこの3つを順に呼び、1つ終わるたびに経過時間と、読み込み済みのファイルの数を表示します。Puma は起動しません。<code>$LOADED_FEATURES</code>{' '}
             は、<code>require</code> で読み込んだファイルの一覧を入れた配列で、その要素の数で読み込んだファイルの数が分かります
             <Ref n={14} />。
           </p>
@@ -694,9 +701,9 @@ report("initialize!（初期化）")
 `}
           />
           <p>
-            config/boot.rb では、Bundler という gem が、使う gem の一覧を確かめて読み込みの準備をします。config/application.rb では、Rails 本体と Gemfile に書いた gem
+            config/boot.rb では、Bundler という gem が、使う gem の一覧を確かめ、それらの gem のファイルを <code>require</code> で読み込めるようにします。config/application.rb では、Rails 本体と Gemfile に書いた gem
             のファイルを読み込みます。読み込んだファイルが約1000個増えた、いちばん大きな段階です。<code>Rails.application.initialize!</code>{' '}
-            は読み込んだ機能を設定に沿って準備するメソッドで、環境ごとの設定ファイルや初期化ファイルもここで読み込まれます（図 13-1）。<code>bin/rails server</code>{' '}
+            は、読み込んだ機能を設定の値に沿って使える状態にするメソッドです。ログの出力先やミドルウェアの並びはここで決まり、環境ごとの設定ファイルや初期化ファイルもここで読み込まれます（図 13-1）。<code>bin/rails server</code>{' '}
             はこの3つの段階の後に Puma を起動して要求を待ちます。次の節では、最初の2つの段階に関わる gem と Bundler を見ます。
           </p>
           <Figure n="13-1" title="起動から要求の受け付けまで" caption="上の2つの実行結果をもとにした図。秒と個数は開発環境での実測値。">
@@ -711,13 +718,15 @@ report("initialize!（初期化）")
       body: (
         <>
           <p>
-            Rails は起動時に、Gemfile.lock で選んだ gem を読み込めるようにします。デモで使う Rack 3.2.8 の場所は <code>/work/gems/gems/rack-3.2.8</code> です。Gemfile の指定と Gemfile.lock の管理は <ChapterLink n={99} /> で扱います。
+            インストールした gem は gem とバージョンごとのディレクトリに置かれ、その中の lib ディレクトリに Ruby のファイルが入っています
+            <Ref n={15} />。デモで使う Rack 3.2.8 の場所は <code>/work/gems/gems/rack-3.2.8</code> です。1台のコンピューターに、同じ gem の複数のバージョンがインストールされていることもあります。そこで Rails
+            は起動時に、Gemfile.lock（Bundler が決めた gem とバージョンの一覧）に書かれたバージョンの gem だけを読み込めるようにします。Gemfile の指定と Gemfile.lock の管理は <ChapterLink n={99} /> で扱います。
           </p>
           <p>
             Ruby のプログラムからライブラリを使うには <code>require</code> を呼びます。<code>require "rack"</code> は読み込みパス（<code>$LOAD_PATH</code>
             という配列に入ったディレクトリの一覧）から rack.rb を探して実行し、<code>true</code> を返します。同じファイルが読み込み済みなら、もう一度は実行せずに <code>false</code>{' '}
             を返します
-            <Ref n={14} />。次のスクリプトを、そのままの <code>ruby</code> と、Bundler の <code>bundle exec</code> を付けた場合とで実行しました。
+            <Ref n={14} />。<code>require</code> の戻り値と、読み込む前の <code>$LOAD_PATH</code> を確かめるため、次のスクリプトを、そのままの <code>ruby</code> と、Bundler の <code>bundle exec</code> を付けた場合とで実行しました。
           </p>
           <Code
             lang="ruby"
@@ -796,9 +805,12 @@ GEM
 `}
           />
           <p>
-            字下げが1段の行が gem とそのバージョン、2段の行はその gem が依存する gem です。puma 8.0.2 は nio4r を、rails 8.1.4.1 は同じバージョンの actionpack などを必要とします。Gemfile
-            には16個しか書いていませんが、<code>bundle list</code> で数えると、依存する gem を含めて90個でした。<code>bundle exec</code> と、それと同じ準備をする{' '}
-            <code>require "bundler/setup"</code> は、この90個の gem の、Gemfile.lock に書かれたバージョンのディレクトリを <code>$LOAD_PATH</code> に加えます
+            字下げが1段の行が gem とそのバージョン、2段の行はその gem が依存する gem です。puma 8.0.2 は nio4r を、rails 8.1.4.1 は同じバージョンの actioncable や railties などを必要とします。Gemfile
+            には16個しか書いていませんが、<code>bundle list</code> で数えると、依存する gem を含めて90個でした。
+          </p>
+          <p>
+            <code>bundle exec</code> は、この90個の gem について、Gemfile.lock に書かれたバージョンのディレクトリを <code>$LOAD_PATH</code> に加えてから、コマンドを実行します。Ruby
+            のプログラムの中で <code>require "bundler/setup"</code> を呼んでも、同じ準備がされます
             <Ref n={16} />
             <Ref n={17} />。デモで <code>$LOAD_PATH</code> の要素を数えると、<code>ruby</code> だけでは8個、<code>bundle exec</code> では113個でした。
           </p>
@@ -816,7 +828,7 @@ You can add csv to your Gemfile or gemspec to fix this error.
 `}
           />
           <p>
-            このように Bundler は、使える gem を Gemfile.lock に書かれた gem とバージョンに限ります（図 13-2）。Gemfile.lock を Git などで共有しておけば、開発者の手元でも本番のサーバーでも同じバージョンの gem が使われます。Rails
+            <code>ruby</code> だけで実行すると csv を読み込めましたが、<code>bundle exec</code> を付けると LoadError になりました。このように Bundler は、使える gem を Gemfile.lock に書かれた gem とバージョンに限ります（図 13-2）。Gemfile.lock を Git などで共有しておけば、開発者の手元でも本番のサーバーでも同じバージョンの gem が使われます。Rails
             では、config/boot.rb の <code>require "bundler/setup"</code> がこの準備をし、config/application.rb の <code>Bundler.require(*Rails.groups)</code> が Gemfile の gem
             をまとめて <code>require</code> します
             <Ref n={16} />。そのため、アプリケーションのコードに <code>require "sidekiq"</code> のように書かなくても、Gemfile に書いた gem のクラスを使えます。どのファイルがどの順に読み込まれるかは「起動時に読み込まれるファイル」の節で見ます。
@@ -957,7 +969,7 @@ Rails.application.configure do
             <EnvFilesFigure />
           </Figure>
           <p>
-            ここまでで、起動の3つの段階と、そこで読み込まれる設定ファイルの役割を見ました。本番環境では <code>bin/rails server</code> を使わずに Puma を直接起動することもあります。次の節からは、起動したときにどのファイルがどの順に読み込まれ、初期化の処理がどう並べられるかを、Rails のソースコードとともに追います。
+            ここまでで、起動の3つの段階と、そこで読み込まれる設定ファイルの役割を見ました。次の節からは、起動したときにどのファイルがどの順に読み込まれ、初期化の処理がどう並べられるかを、Rails のソースコードとともに追います。
           </p>
         </>
       ),
@@ -1040,11 +1052,18 @@ end
             boot.rb の1行目は、環境変数 BUNDLE_GEMFILE が設定されていないときに、アプリケーションの Gemfile の絶対パスを入れます（<code>||=</code> は、左辺が nil か false のときだけ代入する書き方です）。Bundler は、この環境変数に書かれたパスの Gemfile を使います。
           </p>
           <p>
-            <code>bundler/setup</code> は Gemfile.lock に書かれたバージョンの gem だけが <code>require</code> できるように読み込みパス（<code>$LOAD_PATH</code>）を設定し、<code>bootsnap/setup</code>{' '}
-            はファイルの検索結果やコンパイル結果をキャッシュ（一度求めた結果を保存して、次から使い回すこと）して起動を速くします。rails new の既定の application.rb には <code>require "rails/all"</code> と書かれ、ActiveRecord・ActiveStorage・ActionController・ActionView・ActionMailer・ActiveJob・ActionCable
+            <code>bundler/setup</code> は Gemfile.lock に書かれたバージョンの gem だけが <code>require</code> できるように読み込みパス（<code>$LOAD_PATH</code>）を設定します。<code>bootsnap/setup</code>{' '}
+            はファイルの検索結果やコンパイル結果をキャッシュ（一度求めた結果を保存して、次から使い回すこと）して起動を速くします。
+          </p>
+          <p>
+            application.rb は、boot.rb を読み込んだ後に Rails のフレームワークを読み込みます。フレームワークは、ActiveRecord（DB を扱う）や ActionController（コントローラーを動かす）のように、Rails を機能ごとに分けた gem です（<ChapterLink n={1} section="gems" />
+            ）。rails new の既定の application.rb には <code>require "rails/all"</code> と書かれ、ActiveRecord・ActiveStorage・ActionController・ActionView・ActionMailer・ActiveJob・ActionCable
             などの Railtie や Engine を定義するファイルを順に <code>require</code> します
             <Ref n={2} />。Railtie と Engine は、フレームワークや gem が起動時の処理と設定を Rails に登録するためのクラスで、次の節で説明します。デモのアプリケーションは Rails のフレームワークの一部を外して作ったので（<ChapterLink n={1} section="versions" />
-            ）、使うフレームワークのファイルを1つずつ <code>require</code> しています。<code>Bundler.require(*Rails.groups)</code> は、Gemfile のうち default グループと現在の環境のグループの gem を <code>require</code> します。sidekiq のような gem
+            ）、使うフレームワークのファイルを1つずつ <code>require</code> しています。
+          </p>
+          <p>
+            続く <code>Bundler.require(*Rails.groups)</code> は、Gemfile のうち default グループと現在の環境のグループの gem を <code>require</code> します。sidekiq のような gem
             が自分の Railtie を定義するのはこの時点です。
           </p>
           <p>
@@ -1076,10 +1095,10 @@ gem "rubocop", require: false   # Bundler.require では require されない
             がシステムテストのファイルを作らないようにします。
           </p>
           <p>
-            <code>bin/rails server</code> で起動した場合は、まず <code>bin/rails</code> が <code>config/boot.rb</code> を読み込み、サーバーのコマンドが Rackup::Server（rackup gem の、Rack アプリケーションを Web サーバーで起動するクラス）のサブクラスである{' '}
-            <code>Rails::Server</code> を作り、<code>config/application.rb</code> を <code>require</code> してからサーバーを起動します。サーバーが <code>config.ru</code>{' '}
-            を評価した後の流れは図 13-4 の2番以降と同じです
-            <Ref n={1} />。
+            <code>bin/rails server</code> で起動した場合は、ファイルを読み込む順が少し違います。まず <code>bin/rails</code> が <code>config/boot.rb</code> を読み込みます。次に、サーバーを起動するコマンドが <code>Rails::Server</code> のオブジェクトを作り、<code>config/application.rb</code> を <code>require</code>{' '}
+            してからサーバーを起動します。Rails::Server は Rack アプリケーションを Web サーバーで起動する Rackup::Server（rackup gem のクラス）のサブクラスです。サーバーが <code>config.ru</code>{' '}
+            を評価した後は図 13-4 の2番に進みます
+            <Ref n={1} />。boot.rb と application.rb は読み込み済みなので、environment.rb の1行目の <code>require_relative</code> はファイルを実行せずに戻り、8番の <code>initialize!</code> に進みます。
           </p>
         </>
       ),
@@ -1090,9 +1109,11 @@ gem "rubocop", require: false   # Bundler.require では require されない
       body: (
         <>
           <p>
-            <Term>Railtie</Term> は、gem やフレームワークが Rails の初期化に処理を追加するためのクラスです。Railtie のサブクラスは、初期化処理（initializer）、設定（config）、rake タスク（<code>bin/rails db:migrate</code> のようにコマンドで実行する処理）、ジェネレーター（<code>bin/rails generate</code> でファイルを作る機能）、コンソールやサーバーの起動時に実行するブロックを登録できます。
-            <Term>Engine</Term> は Railtie のサブクラスで、app/ や config/routes.rb などのディレクトリ構成を持つ部品です。アプリケーション本体の Rails::Application も Engine
-            のサブクラスです。
+            <Term>Railtie</Term> は、gem やフレームワークが Rails の初期化に処理を追加するためのクラスです。Railtie のサブクラスは、起動時に実行する処理を、名前を付けて登録できます。これを<Term en="initializer">初期化処理</Term>と呼びます。このほか、設定の項目（config）、rake タスク（<code>bin/rails db:migrate</code> のようにコマンドで実行する処理）、ジェネレーター（<code>bin/rails generate</code> でファイルを作る機能）、コンソールやサーバーの起動時に実行するブロックも登録できます。
+          </p>
+          <p>
+            <Term>Engine</Term> は Railtie のサブクラスで、Railtie の機能に加えて、アプリケーションと同じように app/ や config/routes.rb を持てます。gem の中にコントローラーやビュー、ルートを入れて配るときに使います。アプリケーション本体の Rails::Application も Engine
+            のサブクラスです。3つは継承の関係にあるので、初期化処理を登録して実行する仕組みを共有しています。
           </p>
           <p>Railtie という名前を知らなくても、次の所ですでに Railtie を使っています。</p>
           <ul>
@@ -1139,8 +1160,8 @@ end
           />
           <p>
             アプリケーションの側では、config/application.rb か config/environments のファイルに <code>config.my_gem.enabled = false</code> と書くと、この gem の設定を変えられます。gem
-            の初期化メソッドをアプリケーションのコードから呼ぶ行は要りません。config/initializers のファイルに書いた場合にこの例で反映されない理由は、「設定ファイルが読まれる時点」の節で説明します。Engine の例として、Rails ガイドは認証の機能を提供する Devise を挙げています。Engine は gem の中に app/controllers や app/views
-            を持てるので、gem の中のコントローラーやビューを、アプリケーションのものと同じように使えます。
+            の初期化メソッドをアプリケーションのコードから呼ぶ行は要りません。config/initializers のファイルに書いた場合にこの例で反映されない理由は、「設定ファイルが読まれる時点」の節で説明します。Engine の例として、Rails ガイドは認証の機能を提供する Devise を挙げています。Engine の gem の app/controllers や app/views
+            に入っているコントローラーやビューは、アプリケーションのものと同じように使えます。
           </p>
           <Figure n="13-5" title="Railtie・Engine・Application のクラス階層" caption="デモのアプリケーション（rails/all のうち ActionMailbox・ActionText などを除いたものと propshaft を読み込む構成）で読み込まれた Railtie の一部。ActionView::Railtie は名前に反して Engine のサブクラスである。">
             <RailtieFigure />
@@ -1203,8 +1224,9 @@ end
             の順でした。
           </p>
           <p>
-            各 Railtie の <code>config</code> は Railtie::Configuration のインスタンスで、メソッドが定義されていない名前の代入と参照を <code>method_missing</code>（<ChapterLink n={2} />
-            ）で受け取ります。次の引用で、<code>config.my_gem = ...</code> のように、Rails が知らない名前に代入したときに何が起きるかを確かめます。
+            MyGem::Railtie は <code>config.my_gem</code> という設定の項目を作っていました。Rails 本体は my_gem という名前を前もって知りません。それでも代入できるのは、config が知らない名前の呼び出しを{' '}
+            <code>method_missing</code>（呼ばれたメソッドが見つからないときに Ruby が呼ぶメソッド。<ChapterLink n={2} section="method-missing" />
+            ）で受け取るからです。各 Railtie の <code>config</code> は Railtie::Configuration のインスタンスで、メソッドが定義されていない名前の代入と参照をこの method_missing で扱います。次の引用で、<code>config.my_gem = ...</code> のように、Rails が知らない名前に代入したときに何が起きるかを確かめます。
           </p>
           <Code
             lang="ruby"
@@ -1251,7 +1273,7 @@ end
           </p>
           <p>
             値の保存先 <code>@@options</code> はクラス変数（<code>@@</code> で始まり、そのクラスとサブクラスで共有される変数）なので、すべての Railtie とアプリケーションの config が同じハッシュを共有します
-            <Ref n={4} />。ActiveRecord::Railtie はクラス本体で <code>config.active_record = ActiveSupport::OrderedOptions.new</code> を実行しており（OrderedOptions は、ハッシュのように値を入れ、<code>.xxx</code> の形のメソッドで読み書きできるオブジェクト）、アプリケーションの{' '}
+            <Ref n={4} />。そのため、アプリケーションが自分の config に書いた値を、gem の Railtie が自分の config から読めます。ActiveRecord::Railtie はクラス本体で <code>config.active_record = ActiveSupport::OrderedOptions.new</code> を実行しています。OrderedOptions は、ハッシュのように値を入れ、<code>.xxx</code> の形のメソッドで読み書きできるオブジェクトです。アプリケーションの{' '}
             <code>config.active_record.xxx = ...</code> はこのオブジェクトに値を書き込みます。
           </p>
           <p>
@@ -1293,14 +1315,14 @@ end
 `}
           />
           <p>
-            定義されたクラスを <code>Rails.app_class</code> に記録し、アプリケーションの lib/ を <code>$LOAD_PATH</code> に加え、<code>before_configuration</code>{' '}
+            このメソッドは3つのことをします。定義されたクラスを <code>Rails.app_class</code> に記録します。アプリケーションの lib/ を <code>$LOAD_PATH</code> に加えます。<code>before_configuration</code>{' '}
             のフック（決まった時点で呼ばれるように登録しておく処理）を実行します。この後でクラス本体が評価されます
-            <Ref n={5} />。<code>Rails.application</code> は <code>app_class.instance</code> を返すメソッドで、ここでアプリケーションのインスタンスが1つ作られます（<code>railties/lib/rails.rb</code>{' '}
-            の 44〜46 行目）。config/environment.rb の <code>Rails.application.initialize!</code> や config.ru の <code>run Rails.application</code> が、クラス名の Demo::Application
-            を書かずにアプリケーションを指せるのは、この記録があるためです。
+            <Ref n={5} />。<code>Rails.application</code> は <code>app_class.instance</code> を返すメソッドです（<code>railties/lib/rails.rb</code>{' '}
+            の 44〜46 行目）。<code>instance</code> は「Railtie・Engine・Application」の節で見たとおり、インスタンスを1つだけ作って返します。config/environment.rb の <code>Rails.application.initialize!</code> や config.ru の <code>run Rails.application</code> が、クラス名の Demo::Application
+            を書かずにアプリケーションを指せるのは、<code>inherited</code> が <code>Rails.app_class</code> にクラスを記録しているためです。
           </p>
           <p>
-            クラス本体の <code>config.load_defaults 8.1</code> は、Rails の各バージョンで変わった設定の既定値をまとめて設定するメソッドです。バージョンごとの <code>when</code> 節が1つ前のバージョンの{' '}
+            クラス本体の <code>config.load_defaults 8.1</code> は、Rails の各バージョンで変わった設定の既定値をまとめて設定するメソッドです。Rails は新しいバージョンで設定の既定値を変えることがあります。どのバージョンの既定値を使うかを数字で指定できるので、Rails 本体を上げた後も、アプリケーションを古いバージョンの既定値のまま動かせます。バージョンごとの <code>when</code> 節が1つ前のバージョンの{' '}
             <code>load_defaults</code> を呼ぶので、8.1 を指定すると 5.0 から 8.1 までの既定値が古い順に適用されます。次の引用は、<code>case target_version.to_s</code>{' '}
             で始まる分岐のうち、8.1 を指定したときに実行される部分です。8.1 で何の値が変わるかを確かめます。
           </p>
@@ -1379,9 +1401,8 @@ end
       body: (
         <>
           <p>
-            <code>Rails.application.initialize!</code> は、登録された<Term en="initializer">初期化処理</Term>を順に実行するメソッドです。初期化処理は、Railtie のクラス本体で{' '}
-            <code>initializer "名前" do ... end</code> と書いて登録します。「Railtie・Engine・Application」の節の MyGem::Railtie では、<code>initializer "my_gem.setup" do |app| ... end</code>{' '}
-            がこれに当たります。
+            「Railtie・Engine・Application」の節の MyGem::Railtie では、<code>initializer "my_gem.setup" do |app| ... end</code>{' '}
+            が初期化処理の登録に当たります。
           </p>
           <p>
             ここでいう初期化処理は、config/initializers ディレクトリのファイルとは別のものです。初期化処理は Railtie のクラスに登録された名前付きのブロックで、デモのアプリケーションには184個あります。config/initializers
@@ -1460,7 +1481,7 @@ end
             </li>
           </ul>
           <p>
-            Bootstrap は最初に行う準備（ロガー、キャッシュ、オートローダーなど）、<code>railties_initializers</code> は各 Railtie と Engine、アプリケーション自身の初期化処理、Finisher
+            Bootstrap は最初に行う準備で、ロガー、キャッシュ、オートローダー（クラスのファイルを自動で読み込む仕組み。<ChapterLink n={8} />）などを用意します。<code>railties_initializers</code> は各 Railtie と Engine、アプリケーション自身の初期化処理です。Finisher
             は最後にまとめて行う処理です
             <Ref n={5} />。<code>railties_initializers</code>（同じファイルの 612〜622 行目）は、読み込まれた Railtie と Engine の初期化処理を並び順につなぎ、既定ではアプリケーション自身の初期化処理を最後に置きます。この一覧を{' '}
             <code>run_initializers</code> が並べ替えて実行します。
@@ -1492,11 +1513,8 @@ end
             </li>
           </ul>
           <p>
-            <code>tsort_each</code> は Ruby の tsort ライブラリ（<Term en="topological sort">トポロジカルソート</Term>）のメソッドです。トポロジカルソートは、「A は B より後」という前後関係の集まりから、すべての関係を満たす1列の順を作る並べ替えです。「この初期化処理より先に実行すべきもの」を先に出しながら、一覧を前から順にたどります。Rails
-            8.1 の Collection は、<code>before</code>・<code>after</code> を名前で引けるハッシュに登録しており、依存先を名前で解決します（同じファイルの 63〜79 行目）。そのため、複数の Engine
-            に同じ名前の初期化処理（<code>set_load_path</code> など）があると、それらは続けて実行されます。<code>initializer.run</code> はブロックを Railtie のインスタンスの上で{' '}
-            <code>instance_exec</code> します（<ChapterLink n={4} />）。初期化処理のブロックの中で <code>config</code> や <code>paths</code> と書くと、そのブロックを登録した Railtie や Engine
-            のメソッドが呼ばれるのはこのためです。
+            <code>tsort_each</code> は Ruby の tsort ライブラリのメソッドです。tsort は<Term en="topological sort">トポロジカルソート</Term>という並べ替えを行います。トポロジカルソートは、「A は B より後」という前後関係の集まりから、すべての関係を満たす1列の順を作る並べ替えです。<code>tsort_each</code>{' '}
+            は一覧を前から順にたどり、ある処理を出す前に、それより先に実行すべき処理を先に出します。
           </p>
           <p>
             tsort の動作を、Rails を使わない小さなプログラムで確かめます。Collection と同じく、<code>TSort</code> を include して2つのメソッドを定義します。3つの処理を、実行したい順とは違う順に登録しました。
@@ -1547,6 +1565,15 @@ steps.tsort_each { |name| puts name }
             <code>tsort_each</code> は、登録順で先頭の「ミドルウェアを組み立てる」から始めます。その前に実行する「設定ファイルを読む」を先に出そうとし、さらにその前の「ロガーを作る」を先に出します。その結果、登録した順とは逆の順で出力されました。Rails
             の Collection では、<code>tsort_each_node</code> が登録された初期化処理を順に渡し、<code>tsort_each_child</code> が <code>before</code>・<code>after</code>{' '}
             で決まる「先に実行する初期化処理」を渡します。
+          </p>
+          <p>
+            Rails 8.1 の Collection は <code>before</code>・<code>after</code> に書かれた名前で依存先を探します（同じファイルの 63〜79 行目）。そのため、同じ名前の初期化処理が複数あると、依存先の指定はその全部を指します。たとえば{' '}
+            <code>set_load_path</code> は各 Engine が持つ初期化処理で、Engine の数だけあります。<code>set_load_path</code> の後に実行すると指定された処理は、すべての Engine の <code>set_load_path</code>{' '}
+            の後になります。その結果、同じ名前の初期化処理は続けて実行されます。後で見るデモの一覧でも、各 Engine とアプリケーションの <code>load_environment_config</code> が 10〜13 番に続けて並んでいます。
+          </p>
+          <p>
+            <code>initializer.run</code> はブロックを Railtie のインスタンスの上で <code>instance_exec</code>（ブロックの中の self を指定したオブジェクトにして実行するメソッド）します（<ChapterLink n={4} section="self-switch" />
+            ）。初期化処理のブロックの中で <code>config</code> や <code>paths</code> と書くと、そのブロックを登録した Railtie や Engine のメソッドが呼ばれるのはこのためです。
           </p>
           <p>デモのアプリケーションで、実行順に並べた初期化処理を数えると184個でした。主なものの位置は次のとおりです。</p>
           <Code
@@ -1628,10 +1655,12 @@ list.size # => 184
             </li>
           </ul>
           <p>
-            <code>load_environment_config</code> は <code>before: :load_environment_hook</code> を指定しているので、Bootstrap より前に実行されます。ロガーやキャッシュの設定を環境別ファイルに書けるのはこのためです。Bootstrap
+            <code>load_environment_hook</code> は Bootstrap の最初の初期化処理です。<code>load_environment_config</code> は <code>before: :load_environment_hook</code> を指定しているので、Bootstrap より前に実行されます。ロガーやキャッシュの設定を環境別ファイルに書けるのはこのためです。Bootstrap
             の <code>initialize_logger</code> は <code>config.logger</code> と <code>config.log_level</code> を読んで <code>Rails.logger</code> を用意し、<code>initialize_cache</code> は{' '}
             <code>config.cache_store</code> を読んで <code>Rails.cache</code> を作ります（<code>railties/lib/rails/application/bootstrap.rb</code> の 34〜64 行目、80〜91 行目）。環境別のファイルがその前に読み込まれているので、production.rb
             に書いた値がここで使われます。
+          </p>
+          <p>
             <code>config/initializers</code> のファイルは、パスを <code>sort</code> した順（ファイル名の辞書順）に <code>load</code>（require と違い、呼ぶたびにファイルを実行するメソッド）されます
             <Ref n={10} />。Rails ガイドは、初期化ファイルの間に依存がある場合は1つのファイルにまとめることを勧めています
             <Ref n={7} />。
@@ -1688,8 +1717,8 @@ list.size # => 184
             <ConfigTimingFigure />
           </Figure>
           <p>
-            Rails には、初期化の途中に処理を差し込むための5つのイベントがあります
-            <Ref n={7} />。<code>config.after_initialize do ... end</code> のように、config のイベントと同じ名前のメソッドにブロックを渡して登録します。config/application.rb のクラス本体、config/environments
+            初期化処理の順を調べなくても、決まった時点で自分の処理を実行させる方法があります。Rails には、初期化の途中に処理を差し込むための5つのイベントがあります
+            <Ref n={7} />。イベントにブロックを登録すると、そのイベントの時点でブロックが実行されます。<code>config.after_initialize do ... end</code> のように、config のイベントと同じ名前のメソッドにブロックを渡して登録します。config/application.rb のクラス本体、config/environments
             のファイル、Railtie のクラス本体に書けます。config/initializers のファイルでは <code>Rails.application.config.after_initialize do ... end</code>{' '}
             と書きます。デモのアプリケーションでの位置と合わせて表にまとめます。
           </p>
@@ -1990,11 +2019,13 @@ Rails.application.config.active_record.table_name_prefix = "app_"
           </ul>
           <p>
             <code>config.eager_load</code> が true（production の既定）のとき、<code>Zeitwerk::Loader.eager_load_all</code> が app/ 以下などのファイルをすべて読み込みます
-            <Ref n={13} />。リクエストを受ける前に全部のクラスを読み込んでおくことには、次の利点があります。スレッドは1つのプロセスの中で並行して進む処理の単位で、Puma
-            は複数のスレッドでリクエストを同時に処理します（<ChapterLink n={23} section="thread" />）。
+            <Ref n={13} />。リクエストを受ける前に全部のクラスを読み込んでおくことには、次の利点があります。
           </p>
           <ul>
-            <li>リクエストの処理中にファイルを読み込まないので、複数のスレッドが同時に同じ定数を読み込む状況が起きない。</li>
+            <li>
+              リクエストの処理中にファイルを読み込まないので、複数のスレッドが同時に同じ定数を読み込む状況が起きない。スレッドは1つのプロセスの中で並行して進む処理の単位で（<ChapterLink n={98} section="execution-units" />
+              ）、Puma は複数のスレッドでリクエストを同時に処理する（<ChapterLink n={23} section="thread" />）。
+            </li>
             <li>ファイル名と定数名の食い違いなどの誤りが、起動時に例外として見つかる（<ChapterLink n={8} />）。</li>
             <li>Puma のクラスタモード（アプリケーションのプロセスを複数動かす設定）で親プロセスが読み込んでから fork（実行中のプロセスを複製して子プロセスを作ること）すると、読み込んだコードのメモリーを子プロセスと共有できる（<ChapterLink n={23} />）。</li>
           </ul>

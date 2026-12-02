@@ -353,7 +353,7 @@ const ch20: Chapter = {
   part: 4,
   title: 'テスト（RSpec 中心）',
   summary:
-    '「タイトルが空の記事は保存できない」という仕様を RSpec で確かめます。テストをわざと失敗させて出力を読み、モデルだけで調べることと、フォームを送って初めて分かることを区別します。',
+    'RSpec は Ruby のプログラムを自動でテストする道具です。「タイトルが空の記事は保存できない」という仕様を例に、テストの書き方と失敗時の表示を学びます。確かめたい動作に応じて、モデルを直接呼ぶか、フォームから送られる要求を再現するか、ブラウザーで操作するかを選びます。',
   goals: [
     '入力・実行する操作・期待する結果を1件のテストに書き、失敗した行を見つけられる',
     'モデル、HTTP の要求、ブラウザー操作のうち、確かめたい動作が通る範囲を選べる',
@@ -367,9 +367,12 @@ const ch20: Chapter = {
       body: (
         <>
           <p>
-            プログラムを書き換えたときは、前から動いていた機能が変わっていないかを確かめる必要があります。ブラウザーで画面を開いて確かめる方法では、機能が増えるほど時間がかかり、確かめ忘れも起きます。テストは「この入力ならこの結果になるはず」という期待する結果と、実際にプログラムを動かした結果を、プログラムで比べるコードです。一度書けば、同じ確認を何度でも短い時間で繰り返せます。
+            記事一覧の表示を変更した後、長いタイトルが今までどおり短く表示されるかを確かめたいとします。修正のたびに画面を開いて確認する方法では、機能が増えるほど時間がかかり、確認漏れも起きます。
           </p>
-          <p>一覧のページで長いタイトルを短くして表示するメソッドを例にします。</p>
+          <p>
+            自動テストでは、入力と期待する結果をコードに書いておき、実際にプログラムを動かした結果と比べます。一度書けば、修正のたびに同じ確認を繰り返せます。
+            次の <code>short_title</code> は、10文字より長いタイトルを10文字で切って末尾に「…」を付けるメソッドです。短いタイトルはそのまま返します。
+          </p>
           <Code
             lang="ruby"
             title="short_title.rb"
@@ -422,8 +425,8 @@ NG  長いタイトルは10文字で切る: 期待 "RSpecでテストを…"、�
 `}
           />
           <p>
-            確認をプログラムにしておくと、変更で動作が変わったことに、実行するだけで気付けます（図 31-1）。確認が数百、数千と増えると、どの確認が失敗したか、期待した値と実際の値は何か、どのファイルの何行目かを見やすく表示する仕組みが欲しくなります。これをまとめた道具がテストのフレームワークで、Ruby
-            のテストフレームワークには RSpec などがあります。同じ確認を RSpec で書きました。
+            図 31-1 の上段は1件のテストの中身、下段はコードを変更した後にテストを使う流れです。テストが数百件、数千件に増えると、失敗したテストの名前や行番号をすぐに見つけられると修正しやすくなります。
+            テストをまとめて実行し、結果をそろえた形式で表示する道具を<Term>テストフレームワーク</Term>と呼びます。次は、同じ2件の確認を Ruby のテストフレームワークである RSpec で書きます。<code>_spec.rb</code> を付けたファイルにテストを置き、RSpec で実行します。
           </p>
           <Code
             lang="ruby"
@@ -502,14 +505,16 @@ rspec ./short_title_spec.rb:8 # short_title 10文字より長いタイトルは1
       body: (
         <>
           <p>
-            Rails のアプリケーションのテストでは、モデルを保存したり記事を数えたりと、データベースを使う確認が多くなります。開発中に使っているデータベースでテストをすると、テストが作ったり消したりした記事が開発用のデータに混ざります。逆に、開発用のデータが残っているせいで、記事の数を数えるテストの結果が変わることもあります。そのため、Rails
-            はテスト専用のデータベースを使います。
+            記事の保存や件数を確かめるテストでは、データベースを使います。開発用のデータベースで実行すると、テストが作った記事が開発用のデータに混ざります。開発用の記事が残っていると、テストで数えた件数も変わります。そのため、この章ではテスト専用のデータベースを使います。
           </p>
           <p>
-            Rails には、development（開発）、test（テスト）、production（本番）の3つの環境があります。環境は同じアプリケーションを目的に合わせた設定で動かすための区別です。どの環境で動かすかは環境変数（プログラムの外から渡す設定の値）の
-            RAILS_ENV で決まり、テストは test の環境で動きます。環境ごとの設定は config/environments/ の development.rb・test.rb・production.rb に、環境ごとの接続先のデータベースは
-            config/database.yml に書きます
-            <Ref n={2} />。<code>rails new demo -d mysql</code> で作ったアプリケーションの database.yml は次のとおりです。
+            Rails は同じアプリケーションを目的に合わせた設定で動かします。その区別を環境と呼びます。標準の環境は <code>development</code>（開発）、<code>test</code>（テスト）、<code>production</code>（本番）の3つです。
+          </p>
+          <p>
+            <code>RAILS_ENV</code> はプログラムの外から環境名を指定する値です。この章のテストは <code>test</code> 環境で動かします。
+            環境ごとの動作設定は <code>config/environments/</code> の development.rb・test.rb・production.rb に置きます。
+            データベースへの接続先は、<code>config/database.yml</code> で環境ごとに指定できます。<Ref n={2} />
+            次の設定例は <code>rails new demo -d mysql</code> で作ったものです。<code>development:</code> と <code>test:</code> の下の <code>database:</code> を比べてください。
           </p>
           <Code
             lang="yaml"
@@ -617,10 +622,13 @@ Finished in 0.19226 seconds (files took 1.73 seconds to load)
 `}
           />
           <p>
-            <code>delivery_method = :test</code> はメールを実際には送らずに <code>ActionMailer::Base.deliveries</code> という配列に入れる設定です。<code>cache_store = :null_store</code>{' '}
-            はキャッシュに何も保存しない設定で、<code>active_storage.service = :test</code> は添付したファイルを一時的なディレクトリに保存する設定です
-            <Ref n={13} />。テストの結果が、メールの送信先や、前のテストが残したキャッシュやファイルに左右されないようにしています（図 31-2）。
+            図 31-2 では各環境の設定ファイルとデータベースを対応させています。テスト用の <code>test.rb</code> では、メールや添付ファイルの扱いも変えています。<Ref n={13} />
           </p>
+          <ul>
+            <li><code>delivery_method = :test</code> では、メールを送信せず <code>ActionMailer::Base.deliveries</code> という配列に入れます。テストは配列の中身を調べて、宛先や本文を確認できます。</li>
+            <li><code>cache_store = :null_store</code> では、後で再利用するためのデータを通常は保持しません。</li>
+            <li><code>active_storage.service = :test</code> では、添付ファイルをテスト用の一時ディレクトリに保存します。</li>
+          </ul>
           <p>次の節では Rails のアプリケーションに RSpec を入れて、テスト環境で Article のモデルを確かめるテストを書きます。</p>
           <Figure n="31-2" title="環境ごとの設定とデータベース" caption="rails new demo -d mysql（Rails 8.1.4.1）が作る database.yml・config/environments と、デモでの実測をもとにした模式図。">
             <EnvFigure />
@@ -634,11 +642,11 @@ Finished in 0.19226 seconds (files took 1.73 seconds to load)
       body: (
         <>
           <p>
-            モデルの具体例として、<ChapterLink n={11} section="crud" />で使った「タイトルが空なら保存しない」検証を取り上げます。RSpec で入力と期待値を記述して実行すると、失敗した場合は実際の値との差も表示されます。
+            <ChapterLink n={11} section="crud" />で使った <code>Article</code> の検証をテストします。タイトルが入った記事と空の記事を1件ずつ作り、それぞれの <code>valid?</code> の結果を調べます。空の例では、エラーメッセージも確認します。
           </p>
           <h3>準備</h3>
           <p>
-            Rails で RSpec を使うには、Gemfile の development と test のグループに rspec-rails を入れ、<code>bin/rails generate rspec:install</code> を実行します。このコマンドは{' '}
+            Rails 向けにモデルや要求をテストする機能は、<code>rspec-rails</code> というライブラリが提供します。Gemfile の development と test のグループに追加して <code>bundle install</code> でインストールします。続けて <code>bin/rails generate rspec:install</code> を実行します。このコマンドは{' '}
             <code>.rspec</code>、<code>spec/spec_helper.rb</code>、<code>spec/rails_helper.rb</code> を作ります
             <Ref n={8} />。
           </p>
@@ -659,11 +667,10 @@ bin/rails generate rspec:install
 `}
           />
           <p>
-            <code>rails_helper.rb</code> は、テスト用の環境（RAILS_ENV=test）で Rails を読み込みます。テストのデータベースの構造が古ければ <code>db/schema.rb</code>{' '}
-            から作り直す処理と、例ごとにデータを巻き戻す設定（<ChapterLink n={20} section="transaction">この章の「トランザクションによる巻き戻し」</ChapterLink>）も入っています。モデルのテストは{' '}
-            <code>spec/models/</code> に置きます。<code>bin/rails generate rspec:model Article</code> を実行すると、中身が <code>pending</code>（未実装の印）だけの{' '}
-            <code>spec/models/article_spec.rb</code> が作られます
-            <Ref n={8} />。
+            <code>rails_helper.rb</code> は、通常 <code>RAILS_ENV=test</code> で Rails を読み込みます。テスト用データベースの構造がアプリの定義と合っているかを確認し、必要なら、このデモでは <code>db/schema.rb</code> から読み込み直します。各例が終わった後にデータベースの変更を取り消す設定も、ここにあります（<ChapterLink n={20} section="transaction">トランザクションによる巻き戻し</ChapterLink>）。
+          </p>
+          <p>
+            モデルのテストは <code>spec/models/</code> に置きます。<code>bin/rails generate rspec:model Article</code> を実行すると、ひな形の <code>spec/models/article_spec.rb</code> ができます。中には、まだ確認内容を書いていないことを示す <code>pending</code> が入っています。<Ref n={8} />
           </p>
           <h3>テストを書く</h3>
           <p>Article に <code>validates :title, presence: true</code> がある状態で、次のテストを書きました。</p>
@@ -842,8 +849,7 @@ end
       body: (
         <>
           <p>
-            前の節で使った <code>describe</code>・<code>it</code> と、<code>let</code> は、<ChapterLink n={4} />
-            で見た「ブロックを受け取るメソッド」です。次の spec で、何が作られるかを表示しました。
+            次のテストでは、<code>describe</code> の中にもう一つ <code>describe</code> を置きます。出力の <code>self.class.superclass</code> を見れば、内側のグループがどのクラスを継承しているかが分かります。<code>object_id</code> を比べると、各例が同じインスタンスを使っているかを確かめられます。
           </p>
           <Code
             lang="ruby"
@@ -884,8 +890,8 @@ end
 `}
           />
           <p>
-            <code>describe</code> は ExampleGroup の子クラスを作り、ブロックをそのクラスの本体として <code>module_exec</code> で評価します
-            <Ref n={1} />。入れ子の describe は、外側のクラスの子クラスになります。外側の <code>let</code> や <code>before</code> が内側でも使えるのは、継承しているからです。
+            最初の <code>describe</code> は <code>RSpec::Core::ExampleGroup</code> を継承するクラスを作ります。内側の <code>describe</code> は外側のグループのクラスを継承するので、外側で定義した <code>let</code> や <code>before</code> を使えます。出力の <code>ancestors</code> は、親クラスや組み込んだモジュールをメソッドの探索順に並べたものです。
+            次のソースでは、<code>Class.new(parent)</code> がクラスを作り、<code>module_exec</code> がそのクラスを <code>self</code> としてブロックを実行します。<Ref n={1} />
           </p>
           <Code
             lang="ruby"
@@ -908,8 +914,7 @@ end
 `}
           />
           <p>
-            <code>let(:article)</code> は、LetDefinitions モジュールにブロックをそのままメソッドとして定義し、クラスにはその結果を <code>__memoized</code> に保存するメソッドを定義します。1つの例の中で何度呼んでも同じオブジェクト（
-            <code>equal?</code> が true）になるのはこのためです。
+            <code>let(:article)</code> が定義するメソッドは2つあります。値を作るメソッドは <code>LetDefinitions</code> モジュールに、作った値を <code>__memoized</code> に保存して使い回すメソッドはグループのクラスに定義されます。テストが呼ぶのはクラス側のメソッドです。出力の <code>article.equal?(article)</code> が <code>true</code> になるのは、2回とも同じオブジェクトが返るためです。
           </p>
           <Code
             lang="ruby"
@@ -970,10 +975,10 @@ end
             小さい範囲のテストを多めにし、ブラウザーを動かす時間のかかるテストを代表的な操作に絞る考え方をテストピラミッドと呼びます。どの層で失敗したら何が分かるかを基準に、確かめる場所を選びます。<Ref n={14} /><Ref n={15} />
           </p>
           <p>
-            公開済みの記事だけが一覧に出るなら、モデルのスコープを公開・下書き両方のデータで確かめます。編集権限まで必要なら、request spec で所有者か他人かを変え、ステータスだけでなく「他人のデータが更新されない」ことも確認します。テスト名は対象のメソッド名だけでなく、満たすべき振る舞いがわかる形にします。
+            公開済みの記事を選ぶ条件は、公開と下書きの記事を用意し、モデルのスコープ（条件に合うレコードを取得するメソッド）がどちらを返すかを調べます。編集権限を試す場合は、所有者と別の利用者でそれぞれ要求を送り、応答に加えて、権限がない場合に記事が更新されないことも確かめます。テスト名には「所有者以外は記事を更新できない」のように、確かめたい動作を書きます。
           </p>
           <p>
-            TDD（テスト駆動開発）では、期待する振る舞いを失敗するテストで表し、必要な実装で成功させてから整理します。既存の不具合では先に再現テストを追加すると修正の有無がわかります。仕様もまだ探索中の画面では、小さな試作で振る舞いを決め、確定した部分をテストに残す進め方もあります。<Ref n={14} />
+            <Term>TDD（テスト駆動開発）</Term>では、まず仕様を表すテストを書いて失敗することを確かめます。次にテストが成功するように実装し、成功する状態を保ちながらコードを整理します。不具合を直すときも、先に不具合を再現するテストがあれば、修正できたかを確かめられます。仕様を検討している画面では、先に小さな画面を試作し、動作が決まってからテストを書く進め方もあります。<Ref n={14} />
           </p>
         </>
       ),
@@ -984,12 +989,12 @@ end
       body: (
         <>
           <p>
-            rspec-rails は、spec の <code>type:</code>（model・request・system など）に応じて、Rails のテスト用のモジュールを include します。どのモジュールを include するかで、テストがアプリケーションのどの層から処理を呼び出すかが決まります（図 31-4）。
+            <code>type:</code> に合わせて、rspec-rails はテストで使う機能をモジュールから組み込みます。たとえば <code>type: :request</code> では <code>get</code> や <code>post</code> が使えます。図 31-4 の帯は、記事を保存して表示する場面を調べるときに、各テストが通る範囲を示しています。
           </p>
           <ul>
-            <li>model spec：モデルのクラスを直接呼ぶ。コントローラーやルーティングは通らない</li>
-            <li>request spec：<code>get</code>・<code>post</code> が Rails.application を Rack のアプリケーションとして呼ぶ。HTTP サーバーは通らない</li>
-            <li>system spec で Selenium を使うと、Capybara が Chrome などのブラウザーを操作する。ブラウザーはテスト用の Puma に HTTP で要求を送り、受け取った画面の JavaScript も実行する</li>
+            <li>model spec はモデルのクラスを直接呼びます。たとえば、タイトルが空なら <code>valid?</code> が <code>false</code> になることを確かめます。</li>
+            <li>request spec は <code>get</code> や <code>post</code> で <code>Rails.application</code> を呼びます。HTTP サーバーへの通信を省いて、Rails が返す応答を調べます。</li>
+            <li>Selenium を選んだ system spec では、Capybara が Chrome などを操作します。ブラウザーはテスト用の Puma に HTTP で要求を送り、ページの JavaScript も実行します。</li>
           </ul>
           <Code
             lang="ruby"
@@ -1049,8 +1054,7 @@ end
       body: (
         <>
           <p>
-            rails_helper.rb の <code>config.use_transactional_fixtures = true</code> は、各例をデータベースのトランザクションで包み、例が終わったらロールバックする設定です。テストのログを見ると、次の順に SQL
-            が実行されていました。
+            <code>rails_helper.rb</code> にある <code>config.use_transactional_fixtures = true</code> は、各例の前にトランザクションを始め、例の後にその例の変更を取り消す設定です。下のログには <code>BEGIN</code> が3回出ます。最初の1回は、テストで共通に使う著者データ（フィクスチャー）を用意して確定する処理です。残りの2回は各例の開始で、どちらも <code>ROLLBACK</code> で終わっています。
           </p>
           <Code
             lang="text"
@@ -1075,8 +1079,8 @@ INSERT INTO \`authors\` (\`id\`, \`name\`, \`email\`, …) VALUES (663665735, 'A
 `}
           />
           <p>
-            例の中の <code>create!</code> は、外側にテストのトランザクションがあるので SAVEPOINT になります（<ChapterLink n={15} section="nested" />
-            ）。テストのトランザクションを始めるのは、test_fixtures.rb から呼ばれる接続プールの <code>pin_connection!</code> です
+            ログの「例 2」では、著者と記事の <code>INSERT</code> の前に、それぞれ <code>SAVEPOINT</code> が出ています。<code>create!</code> による保存は、テスト全体のトランザクションの内側で行われるためです。例が終わると、外側の <code>ROLLBACK</code> が両方の保存を取り消します（<ChapterLink n={15} section="nested" />）。
+            外側のトランザクションを始めるのは、test_fixtures.rb から呼ばれる接続プールの <code>pin_connection!</code> です
             <Ref n={6} />。
           </p>
           <Code
@@ -1102,10 +1106,10 @@ INSERT INTO \`authors\` (\`id\`, \`name\`, \`email\`, …) VALUES (663665735, 'A
 `}
           />
           <p>
-            読み取れることが2つあります。1つ目は、接続が1本に固定（pin）されることです。同じプロセスの別のスレッドが接続を求めても、この接続が渡されます。2つ目は、トランザクションが <code>joinable: false</code>{' '}
-            で始まることです。Rails の <code>begin_transaction</code> は、外側が参加不可（joinable でない）のときに、内側のトランザクションの終わりで after_commit を実行するように作られています（transaction.rb の{' '}
-            <code>run_commit_callbacks = !current_transaction.joinable?</code>）
-            <Ref n={7} />。デモで確かめました。
+            <code>pin_connection!</code> は、テストに使う接続をプールごとに1本に固定します。同じプロセスの別のスレッドが同じプールに接続を求めると、その接続が渡されます。
+          </p>
+          <p>
+            最後の <code>begin_transaction</code> は、テスト用のトランザクションを <code>joinable: false</code> で始めます。例の中で保存すると、この外側のトランザクションに参加する代わりに、内側の処理が <code>SAVEPOINT</code> で区切られます。Rails はこの設定で、内側の処理が成功した時点で <code>after_commit</code> を実行します。ソースでは transaction.rb の <code>run_commit_callbacks = !current_transaction.joinable?</code> がその判定です。<Ref n={7} />
           </p>
           <Code
             lang="text"
@@ -1119,8 +1123,7 @@ INSERT INTO \`authors\` (\`id\`, \`name\`, \`email\`, …) VALUES (663665735, 'A
 `}
           />
           <p>
-            実際には COMMIT されていませんが、after_commit は実行されました。別のスレッドからも作成した行が見えたのは、固定された接続を共有しているからです。system spec でテストのスレッドと Puma
-            のスレッドが同じデータを見られるのも、この仕組みによります（図 31-5）。
+            出力の <code>transaction_open? true</code> は外側のトランザクションが開いたままであることを表します。その時点ですでに内側の保存が終わり、<code>after_commit</code> が実行されています。別のスレッドからも同じ1件が見えたのは、同じデータベース接続を使っているためです。テスト用の Puma が同じプロセスで動く system spec でも、同じ接続を使ってテスト中のデータを読み取れます（図 31-5）。
           </p>
           <Figure n="31-5" title="テストのトランザクション" caption="Rails 8.1.4.1 の test_fixtures.rb・connection_pool.rb・transaction.rb を読み、デモのテストのログで確かめてまとめた模式図。">
             <RollbackFigure />
@@ -1147,8 +1150,7 @@ INSERT INTO \`authors\` (\`id\`, \`name\`, \`email\`, …) VALUES (663665735, 'A
       body: (
         <>
           <p>
-            テストのデータの用意には、YAML で書く <Term en="fixtures">フィクスチャー</Term>と、Ruby で書く FactoryBot がよく使われます。前節のログのとおり、fixtures は実行の最初に1回だけ投入されて COMMIT され、各例はそれを前提に始まります。id
-            はラベル（<code>alice</code>）から計算された値（663665735）になります。FactoryBot の <code>create</code> は、例の中で毎回 INSERT します。
+            このデモでは、前節のログのとおり、フィクスチャーを最初に1回登録して <code>COMMIT</code> しています。各例は登録済みの著者を使えます。<code>id</code> を指定していない行には、ラベル（ここでは <code>alice</code>）から計算した値（663665735）が入ります。FactoryBot の <code>create</code> では、呼び出すたびに新しい行を <code>INSERT</code> します。次のログで、フィクスチャーの読み出しは <code>SELECT</code>、記事の作成は <code>INSERT</code> になっていることを確かめます。
           </p>
           <Code
             lang="text"
@@ -1166,8 +1168,7 @@ INSERT INTO \`authors\` (\`id\`, \`name\`, \`email\`, …) VALUES (663665735, 'A
 `}
           />
           <p>
-            <code>create(:article)</code> は、ファクトリーの <code>author</code> の行に従って著者も作りました。関連の多いファクトリーでは、1つの <code>create</code>{' '}
-            が多数の INSERT になり、テストが遅くなる主な原因になります。<code>build_stubbed</code> は SQL を実行せずに、id を持ち保存済みに見えるオブジェクトを作ります。データベースを使わない処理のテストに向いています。
+            <code>create(:article)</code> では、ファクトリーの <code>author</code> の行に従って、記事を保存する前に著者も保存しました。関連するデータが増えるほど、1回の <code>create</code> で実行される <code>INSERT</code> が増え、テストに時間がかかります。値を持つオブジェクトだけで確かめられる処理なら、<code>build_stubbed</code> が使えます。実際に保存せずに <code>id</code> を設定し、<code>persisted?</code> が <code>true</code> を返すオブジェクトを作ります。
           </p>
           <div className="table-wrap">
             <table>
@@ -1181,12 +1182,12 @@ INSERT INTO \`authors\` (\`id\`, \`name\`, \`email\`, …) VALUES (663665735, 'A
               <tbody>
                 <tr>
                   <td>投入の時点</td>
-                  <td>実行の最初に1回（全例で共有）</td>
+                  <td>このデモでは最初に1回（全例で共有）</td>
                   <td>例の中で create を呼ぶたび</td>
                 </tr>
                 <tr>
                   <td>速さ</td>
-                  <td>例の数が増えても投入は1回</td>
+                  <td>このデモでは例の数が増えても投入は1回</td>
                   <td>関連を含めて毎回 INSERT</td>
                 </tr>
                 <tr>
@@ -1209,7 +1210,7 @@ INSERT INTO \`authors\` (\`id\`, \`name\`, \`email\`, …) VALUES (663665735, 'A
             たとえば記事一覧が新しい記事を表示するかを試すとします。<code>let(:article) &#123; create(:article) &#125;</code> は、<code>article</code> を初めて参照した時点で記事を保存します。同じ例の中で2回目に参照すると、最初に作った記事が返ります。
           </p>
           <p>
-            記事に触れる前に <code>get articles_path</code> を呼ぶと、その応答を作った時点では記事はまだ DB にありません。比較のために後から <code>article.title</code> を読んでも、すでに受け取った一覧の内容は変わりません。要求の前に明示的に記事を作るか、各例の開始時に作成する <code>let!</code> を使います。<code>before</code> には各例に共通の準備を置きます。<Ref n={15} />
+            <code>article</code> を呼ぶ前に <code>get articles_path</code> で一覧を要求すると、Rails が応答を作る時点では記事がまだデータベースにありません。応答を受け取った後に <code>article.title</code> を読んで記事を保存しても、受け取った一覧は変わりません。要求の前に例の中で記事を作るか、例の本体より先に記事を作る <code>let!</code> を使います。複数の例で共通の準備を先に済ませたいときは、<code>before</code> に書けます。<Ref n={15} />
           </p>
           <p>
             次の図は同じ例を <code>let</code>（左）と <code>let!</code>（右）で書いた場合に、例の中で何が起きるかを上から時間の順に並べたものです。左端の列は例の中で実行するコードです。真ん中の get articles_path の行で、2つの列の結果が分かれます。
@@ -1221,10 +1222,13 @@ INSERT INTO \`authors\` (\`id\`, \`name\`, \`email\`, …) VALUES (663665735, 'A
             <LetTimingFigure />
           </Figure>
           <p>
-            FactoryBot の <code>trait :published</code> のような名前付きの変化を使うと、基本の factory を小さく保ち、記事の公開や付随するデータを各例が選べます。<code>build</code>、<code>build_stubbed</code>、<code>create</code> の選び方に加え、factory 内の関連が実際に何件 INSERT するかも見ます。作るだけで大量の関連を作る定義を避けると、テストの前提と時間を把握しやすくなります。<Ref n={16} />
+            公開済みの記事が一部の例でだけ必要なら、公開状態にする設定を <code>trait :published</code> のような名前付きの追加設定にすると、必要な例だけで選べます。データベースに行を保存する必要があるなら <code>create</code>、保存前の状態を使うなら <code>build</code>、保存済みとして扱うオブジェクトだけが必要なら <code>build_stubbed</code> が候補です。<code>create</code> を使うときは、記事のほかにどのデータが保存されるかも確認します。<Ref n={16} />
           </p>
           <p>
-            スタブは依存先の戻り値を差し替え、モックは依存先が決めた約束どおり呼ばれたかを確かめる方法です。HTTP/API などアプリの外との境界に使うと、通信に依存せずに成功・タイムアウト・エラーの経路を再現できます。アプリ内部では、メソッドの呼び順を全て固定するより、保存結果や応答のような外から見える変化を確認すると、仕様が同じまま実装を整理できます。<Ref n={15} /><Ref n={17} />
+            外部の商品情報サービスへの通信は、テストで決めた応答に差し替えられます。このように戻り値や応答を差し替える方法を<Term>スタブ</Term>と呼びます。成功応答だけでなく、タイムアウトやエラー時の処理も、実際のサービスに接続せずに確かめられます。<Term>モック</Term>を使う場合は、どのメソッドを何回呼ぶかといった期待をテストに書きます。アプリ内の処理では、結果として保存されたデータや返った応答を調べると、仕様を保ったままメソッドの呼び方を変えやすくなります。<Ref n={15} /><Ref n={17} />
+          </p>
+          <p>
+            次の例では、WebMock が商品 42 の情報を取りに行く <code>GET</code> を捕まえます。アプリには、成功を表す <code>200</code> と商品 ID を含む応答が返ります。
           </p>
           <Code
             lang="ruby"
@@ -1266,8 +1270,7 @@ stub_request(:get, "https://catalog.example.test/items/42")
 `}
           />
           <p>
-            <code>deliver_later</code> の時点ではメールは送られず、<code>perform_enqueued_jobs</code> で記録されたジョブを同じプロセスで実行すると、テスト用の配送方法（
-            <code>delivery_method = :test</code>）の <code>deliveries</code> に入りました。rspec-rails は、Rails 用のすべての例に ActiveJob::TestHelper を include しています
+            <code>deliver_later</code> でジョブを登録した直後、<code>deliveries.size</code> は0件です。<code>perform_enqueued_jobs</code> が記録されたジョブを同じプロセスで実行すると、<code>deliveries</code> に通知メールが1件入ります。rspec-rails は Rails 用の例に <code>ActiveJob::TestHelper</code> を組み込むため、例の中で <code>perform_enqueued_jobs</code> を使えます
             <Ref n={4} />。
           </p>
           <p>
@@ -1292,13 +1295,16 @@ stub_request(:get, "https://catalog.example.test/items/42")
       body: (
         <>
           <p>
-            Devise を使う構成では request spec に <code>Devise::Test::IntegrationHelpers</code> を組み込んで <code>sign_in(user)</code> で認証済みの条件を作れます。ログインそのものを試す目的なら、フォームやログインのリクエストを経由して、セッション成立を別のテストで確認します。<Ref n={15} /><Ref n={18} />
+            ログイン済みの利用者だけが記事を編集できる仕様のように、ログイン後の動作を調べることがあります。ログインに Devise を使うアプリでは、request spec に <code>Devise::Test::IntegrationHelpers</code> を組み込み、<code>sign_in(user)</code> でログイン済みの状態を用意できます。ログインそのものを調べるテストでは、フォームを送信するか、ログイン用の要求を送ります。その後の要求で利用者が識別されることを確かめます。<Ref n={15} /><Ref n={18} />
           </p>
           <p>
-            system spec では Capybara を使ってフォームに入力し、ボタンを押せます。<code>driven_by</code> で選ぶドライバーによって動かし方が変わります。<code>:rack_test</code> は Ruby からアプリを呼びます。JavaScript で入力欄が増えるところも試すなら、Selenium などのドライバーで実際のブラウザーを使います。画面のラベルやボタンの名前で操作対象を探せば、Capybara が対象の表示を待てます。<Ref n={14} /><Ref n={19} />
+            Capybara は、テストからフォームに入力したりボタンを押したりするための道具です。画面をどう動かすかは <code>driven_by</code> でドライバーを選びます。<code>:rack_test</code> は Ruby からアプリを直接呼びます。JavaScript で入力欄が増える動作も調べたいなら、Selenium などでブラウザーを動かします。ウィンドウを表示せずに動かすブラウザーをヘッドレスと呼びます。入力欄のラベルやボタンの名前を指定すれば、Capybara が対象の表示を待ってから操作できます。<Ref n={14} /><Ref n={19} />
           </p>
           <p>
-            CI（継続的インテグレーション）では、PR と更新を契機に同じ設定でテストを実行します。GitHub Actions で Ruby を用意するなら <code>ruby/setup-ruby</code> の <code>bundler-cache: true</code> を使えます。MySQL や PostgreSQL を使うスイートならサービスと接続用のテスト設定を用意し、<code>RAILS_ENV=test bin/rails db:prepare</code> でスキーマを揃えてから <code>bundle exec rspec</code> を実行します。ブラウザーの失敗時にはスクリーンショットを成果物として残せます。デプロイへ進む条件とテスト環境の設定をリポジトリで共有しておくと、手作業での確認漏れを減らせます。<Ref n={20} /><Ref n={21} />
+            開発者が少しずつ変更を取り込み、そのたびに決まった環境で自動テストを実行する進め方を CI（継続的インテグレーション）と呼びます。GitHub Actions なら、変更を提案するプルリクエストやコードの更新をきっかけにテストを実行できます。
+          </p>
+          <p>
+            たとえば <code>ruby/setup-ruby</code> で Ruby を用意し、<code>bundler-cache: true</code> でインストール済みのライブラリを再利用できます。MySQL や PostgreSQL を使うテストなら、データベースを起動して接続先を設定します。<code>RAILS_ENV=test bin/rails db:prepare</code> でテーブルの構造をそろえた後、<code>bundle exec rspec</code> を実行します。ブラウザーのテストが失敗したときは、画面の画像を実行結果に残せます。デプロイへ進む条件とテスト環境の設定をコードと同じリポジトリで共有すると、各自の手作業による確認漏れを減らせます。<Ref n={20} /><Ref n={21} />
           </p>
         </>
       ),
@@ -1309,7 +1315,8 @@ stub_request(:get, "https://catalog.example.test/items/42")
       body: (
         <>
           <p>送料の見積もりが外部サービスに依存していると、テストを実行するたびにネットワークやサービスの状態の影響を受けます。通常の戻り値やタイムアウト時の表示を確かめるテストでは、外部サービスを呼ぶクライアントをテスト用の代役に替えられます。</p>
-          <p><code>allow</code> は、指定したメソッドが決めた値を返すか、例外を発生させるように差し替えます。この代役をスタブと呼びます。<code>expect(...).to receive</code> は呼び出し自体を確認します。外部サービスへの依頼が一度だけ送られることが仕様なら、呼び出し回数を確認します。画面に表示する値が仕様なら、内部の呼び出し順や回数まで固定するとテストを保ちにくくなります。<Ref n={22} /></p>
+          <p>次の例では、<code>ShippingClient</code> の代わりにテスト用のオブジェクトを <code>ShippingFee</code> に渡します。<code>allow</code> で送料を800円に設定し、<code>ShippingFee</code> がその値を返すことを確かめます。通信に失敗した場合のテストでは、<code>allow</code> で例外を起こすようにも設定できます。</p>
+          <p>外部サービスへの依頼が一度だけ送られることを調べたい場合は、<code>expect(...).to receive</code> で呼び出しを確認できます。画面に表示する値だけが仕様なら、結果を確認するテストの方が、実装を変更した後も使い続けやすくなります。<Ref n={22} /></p>
           <Code lang="ruby" title="RSpec でクライアントの代役を使う例" code={`
 require "rspec"
 
@@ -1339,8 +1346,8 @@ RSpec.describe ShippingFee do
 end
 `} />
           <p><code>instance_double(ShippingClient)</code> を使うと、実際のクラスにないメソッドや合わない引数を指定したときに RSpec が検出します。HTTP の URL や JSON の変換はクライアント自体のテストで確かめます。アプリが外部 API の仕様に追従できているかは、仕様の資料や提供元のテスト環境でも確認します（<ChapterLink n={101} />）。</p>
-          <h3>ブラウザーでしか分からない挙動を system spec に残す</h3>
-          <p>入力したタイトルが保存後に表示されるかは、フォームを操作する system spec で確かめられます。注文の認可や失敗応答は request spec で分岐ごとに確認し、system spec は入力から表示までを通して確認する場面に絞れます。<Ref n={19} /></p>
+          <h3>フォームの入力から結果の表示まで確かめる</h3>
+          <p>入力したタイトルが保存後に表示されるかは、フォームを操作する system spec で確かめられます。記事の編集権限やエラー応答のように、条件ごとの結果を調べる場合は request spec を使えます。system spec に残すのは、入力から保存後の表示までを通して確認したい操作です。<Ref n={19} /></p>
           <Code lang="ruby" title="spec/system/articles_spec.rb の例" code={`
 require "rails_helper"
 
@@ -1374,7 +1381,7 @@ end
           <li>request spec は Rails.application をミドルウェアから呼びます。画面の操作や JavaScript の動きは、ブラウザーを動かすドライバーを使った system spec で確かめられます。</li>
           <li>テストのトランザクションは接続を固定し、参加不可のトランザクションとして始まります。例の中の保存は SAVEPOINT になり、after_commit も実行され、最後に ROLLBACK されます。</li>
           <li>同じプロセスのスレッドは固定された接続を共有しますが、別のプロセスからは COMMIT 前のデータは見えません。並行するトランザクションのテストはトランザクションを無効にします。</li>
-          <li>fixtures は最初に1回投入され、FactoryBot の create は例ごとに関連を含めて INSERT します。</li>
+          <li>デモでは、フィクスチャーを最初に登録し、各例が共通で使います。FactoryBot の <code>create</code> は、呼び出した例の中で必要な行を作ります。</li>
           <li>テスト環境の ActiveJob は TestAdapter で、perform_enqueued_jobs でジョブを同じプロセスで実行できます。</li>
         </ul>
       ),

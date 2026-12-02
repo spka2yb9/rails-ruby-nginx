@@ -1,4 +1,4 @@
-import { ChapterLink, Code } from '../components/content'
+import { ChapterLink, Code, Term } from '../components/content'
 import { guide, primarySource, type Explanations } from './shared'
 
 export const explanation16: Explanations = {
@@ -80,12 +80,7 @@ klass.instance_methods(false) # => [:greet]
 klass.new.greet("Rails")      # => "こんにちは、Railsさん"`} />
       <p>
         この節では ERB から作ったコードの文字列を、Rails が同じ方法でメソッドにするところを確かめます。
-        定義したメソッドを使い回しても、呼ぶたびに渡す値が違えば出力は変わります。コンパイルを1回で済ませることと、描画した HTML を保存して使い回すキャッシュ（<ChapterLink n={22} section="fragment" />）とは別のものです。
-      </p>
-      <p>
-        この節には次の用語も出てきます。Mutex は、ある処理を同時に1つのスレッドだけが実行できるようにする Ruby のクラスです（スレッドは<ChapterLink n={23} section="thread" />）。
-        ActiveSupport::Notifications は「テンプレートをコンパイルした」「描画した」などの出来事を、Rails が名前の付いたイベントとして知らせる仕組みで、イベントの名前を指定して記録できます（<ChapterLink n={22} section="notifications" />）。
-        バックトレースは、例外が起きたときに表示される、そこまでに呼ばれたメソッドとファイル名・行番号の一覧です。{cite}
+        定義したメソッドを使い回しても、呼ぶたびに渡す値が違えば出力は変わります。コンパイルを1回で済ませることと、描画した HTML を保存して使い回すキャッシュ（<ChapterLink n={22} section="fragment" />）とは別のものです。{cite}
       </p>
     </>,
     'layout-partial': () => <>
@@ -116,6 +111,7 @@ end
 View.new.hello          # => "こんにちは"
 View.ancestors.first(3) # => [View, Greeting, Object]`} />
       <p>
+        テンプレートの中のコードは、コントローラーとは別のオブジェクトの中で実行されます（<ChapterLink n={16} section="flow" />）。この章では、そのオブジェクトのクラスをビューのクラスと呼びます。
         Rails はビューのクラスに app/helpers のモジュールや、URL を作るヘルパーのモジュールを include します。この節で表示する祖先の一覧は、この仕組みで並んだものです。
         <code>Class.new</code> は名前の無いクラスを作るメソッドで、一覧の <code>{'#<Class:0x…>'}</code> はこの名前の無いクラスです。{cite}
       </p>
@@ -160,9 +156,7 @@ View.ancestors.first(3) # => [View, Greeting, Object]`} />
 Digest::SHA1.hexdigest("body { color: red; }")[0, 8]  # => "9c507b84"
 Digest::SHA1.hexdigest("body { color: blue; }")[0, 8] # => "a1d2ece7"`} />
       <p>
-        この節には次の用語も出てきます。ミドルウェアは、要求がコントローラーに届く前に順に通る部品で、自分で応答を返すことも、次の部品に渡すこともできます（<ChapterLink n={6} section="middleware" />）。
-        JavaScript のファイルは <code>import "…"</code> と書いて別のファイルを読み込めます（ES モジュール）。
-        ファイルが多いと要求の数が増えるので、あらかじめ1つのファイルにまとめる（バンドルする）方法もあり、Node.js（ブラウザーの外で JavaScript を実行するプログラム）の上で動く esbuild などのツールを使います。
+        <code>red</code> を <code>blue</code> に変えただけで、先頭8文字はまったく違う値になりました。ファイル名にこの値を付けておけば、内容を変えたファイルは別の名前になります。
       </p>
     </>,
   },
@@ -178,8 +172,7 @@ export const explanation18: Explanations = {
     overview: cite => <>
       <p>
         ここまでの3つの節で、perform_later がジョブを Redis のキューに入れてすぐに戻り、別のプロセスの Sidekiq が取り出して perform を実行することを見ました。
-        ActiveJob が決めているのはジョブの書き方と投入の仕方で、ジョブを実際にどこに保存し、どのプロセスが実行するかは、アダプターで切り替えます。
-        デモの開発環境は <code>config.active_job.queue_adapter = :sidekiq</code> で Sidekiq と Redis を使い、Rails 8 の新規のアプリケーションの本番環境は Solid Queue（「Solid Queue との違い」の節）を使います。
+        この節では、投入から実行までに関わる部品を順に並べます。
       </p>
       <p>
         Rails のプロセスと Sidekiq のプロセスはメモリーが別なので、Ruby のオブジェクトをそのまま渡せません。そこでジョブを JSON という文字列にして Redis に入れます。
@@ -198,11 +191,17 @@ JSON.parse(json)
 # => {"note" => "メモ", "tags" => ["urgent"], "at" => "2026-11-16 09:00:00 UTC"}`} />
       <p>
         読み戻すと、Hash のキーの Symbol（<code>:note</code>）と配列の中の Symbol（<code>:urgent</code>）は文字列になり、Time は時刻を書いた文字列になりました。
-        perform に Symbol や Time や記事のオブジェクトを渡しても、実行する側で元の型に戻せるように、ActiveJob は JSON にする前に型の情報を書き足します。
-        値を保存・転送できる形に変えることをシリアライズ、元に戻すことをデシリアライズと呼びます。{cite}
+        JSON にするだけでは、perform_later に渡した Symbol が perform には文字列として届きます。
+      </p>
+      <p>
+        値を保存・転送できる形（ここでは JSON の文字列）に変えることをシリアライズ、元に戻すことをデシリアライズと呼びます。
+        ActiveJob は、Symbol や Time や記事のオブジェクトを実行する側で元の型に戻せるように、シリアライズするときに型の情報を書き足します。{cite}
       </p>
     </>,
     sidekiq: cite => <>
+      <p>
+        この節では、perform_later が Redis のどのキーに何を入れ、Sidekiq のプロセスがそれをどう取り出して perform を呼ぶかを確かめます。ジョブが実行されないときや遅れて実行されるときに、Redis のどのキーを調べるかがここからわかります。
+      </p>
       <p>
         Redis は値をキー（名前）ごとに保存します。この節に出てくる <code>queue:default</code>・<code>schedule</code>・<code>retry</code> は、Sidekiq が使うキーの名前です。
         値の種類には「キューとワーカー、Redis」の節で使ったリストのほかに、ZSET（ソート済みセット）があります。ZSET は値ごとにスコアという数値を持ち、スコアの小さい順に並びます。
@@ -229,18 +228,22 @@ $ redis-cli ZRANGEBYSCORE demo18:at -inf 1794812900   # スコアが 1794812900 
         一方で、記事が削除されたために起きた例外は、何度やり直しても成功しません。再試行を使い切っても成功しなかったジョブは、原因を調べられるように Dead という置き場所に残します。
       </p>
       <p>
-        この節の待ち時間には揺らぎ（jitter）が足されます。揺らぎは毎回変わる乱数の秒数で、同時に失敗したジョブでも、再実行の時刻がジョブごとにずれます。
-        <code>retry_on</code> と <code>discard_on</code> は、ジョブのクラスの中に書いて、例外の種類ごとに再試行するか捨てるかを決めるメソッドです（このような書き方は<ChapterLink n={5} section="class-macro" />）。
+        再試行の仕組みは Sidekiq と ActiveJob の両方にあります。この節では、まず Sidekiq の再試行を、次に ActiveJob の <code>retry_on</code> を見て、両方を使ったときに何が起きるかを確かめます。
       </p>
     </>,
     transaction: () => <>
       <p>
         トランザクションは複数の SQL をまとめて、全部を確定する（COMMIT）か全部を取り消す（ROLLBACK）かのどちらかにする仕組みです（<ChapterLink n={38} section="transaction" />）。
-        このデモの MySQL の設定では、COMMIT する前の変更は、その変更を行った接続から読めます。Sidekiq が別の接続で記事を探しても、まだ見つかりません。
+        記事を作るトランザクションの中で、その記事を読むジョブを perform_later で投入すると、次の2つの問題が起きることがあります。
       </p>
-      <p>
-        また、Redis へのジョブの投入はデータベースのトランザクションとは別の処理なので、後で ROLLBACK しても、投入したジョブは取り消されません。記事が存在しないまま、ジョブだけが残ることになります。
-      </p>
+      <ul>
+        <li>
+          COMMIT の前にジョブが実行されると、記事が見つかりません。このデモの MySQL の設定では、COMMIT する前の変更は、その変更を行った接続（プログラムが MySQL と SQL をやり取りするためのつながり）からは読めますが、別の接続からは読めません。Sidekiq のプロセスは別の接続を使うので、COMMIT の前に記事を探しても見つかりません。
+        </li>
+        <li>
+          ROLLBACK しても、投入したジョブは取り消されません。Redis へのジョブの投入は、データベースのトランザクションとは別の処理だからです。記事が存在しないまま、ジョブだけが残ることになります。
+        </li>
+      </ul>
     </>,
     idempotency: () => <>
       <p>
@@ -263,12 +266,7 @@ export const explanation19: Explanations = {
         「メーラーでメールを作って送る」の節では、メーラーがアクションで値を用意し、テンプレートで本文を作ることを見ました。
         この節では、メーラーのクラスがどのクラスを継承しているかをたどります。
         <code>class ArticleMailer &lt; ApplicationMailer</code> のように書く継承では、親のクラスに定義したメソッドを子のクラスでも使えます。
-        コントローラーも <code>ArticlesController &lt; ApplicationController &lt; ActionController::Base</code> と親のクラスをたどれます（<ChapterLink n={10} section="hierarchy" />）。
-      </p>
-      <p>
-        メールの中のリンクには <code>http://localhost:3000/articles/1</code> のような、ホスト名から始まる完全な URL が必要です。
-        ブラウザーで開いたページなら、<code>/articles/1</code> のようなパスだけのリンクでも、ブラウザーが開いているサイトのホスト名を補います。
-        メールソフトで開いたメールにはそのようなサイトが無いので、パスだけではどのサイトを開くか決まりません。{cite}
+        コントローラーも <code>ArticlesController &lt; ApplicationController &lt; ActionController::Base</code> と親のクラスをたどれます（<ChapterLink n={10} section="hierarchy" />）。{cite}
       </p>
     </>,
     deliver: cite => <>
@@ -276,10 +274,10 @@ export const explanation19: Explanations = {
         「メーラーでメールを作って送る」の節では、<code>deliver_now</code> がメールを作って SMTP サーバーに渡し終えるまで戻らないことを見ました。
         Web の要求の処理の中でこれを呼ぶと、そのあいだ利用者は応答を待ちます。
         <code>deliver_later</code> はメールを送る処理をジョブにして後で実行させます。
-        ジョブは後で実行する処理の単位で、引数と一緒に Redis などのキュー（実行を待つジョブを順に並べておく場所）に入れておき、Sidekiq などの別のプロセスが取り出して実行します（<ChapterLink n={18} section="overview" />）。
+        ジョブは後で実行する処理の単位で、引数と一緒に Redis などのキュー（実行を待つジョブを順に並べておく場所）に入れておき、Sidekiq などの別のプロセスが取り出して実行します（<ChapterLink n={18} section="queue-worker" />）。
       </p>
       <p>
-        キューには文字列や数値のような値しか入れられないので、Article のオブジェクトはそのままでは入りません。
+        ジョブは JSON（文字列・数値・配列・Hash を決まった形式で書いた文字列）にしてキューに入れるので、Article のオブジェクトはそのままでは入りません。
         ActiveJob は ActiveRecord のオブジェクトを GlobalID という文字列に変えて保存し、ジョブを実行するときに、その文字列からデータベースの行を読み直します（<ChapterLink n={18} section="serialize" />）。
       </p>
       <Code lang="ruby" title="GlobalID の例（bin/rails runner で実行）" code={`gid = Article.find(1).to_global_id.to_s
@@ -289,8 +287,8 @@ puts "locate: #{a.class} id=#{a.id} title=#{a.title}"
 # => to_global_id: gid://demo/Article/1
 # => locate: Article id=1 title=変更後のタイトル`} />
       <p>
-        この節のコードの <code>@mail_message ||= …</code> は、<code>@mail_message</code> が nil のときだけ右辺を実行して代入する書き方で、2回目からは代入済みの値を返します。
-        トランザクションは複数の SQL の変更をまとめて確定（COMMIT）するか取り消す仕組みで、COMMIT するまでは、ほかのデータベースの接続から変更が見えません（<ChapterLink n={38} section="transaction" />）。{cite}
+        記事1は <code>gid://demo/Article/1</code> という文字列になり、<code>GlobalID::Locator.locate</code> でその文字列から記事1を読み直せました。
+        文字列に入っているのはアプリケーションの名前（demo）、モデルの名前、id だけなので、読み直したときのタイトルなどはその時点のデータベースの値です。{cite}
       </p>
     </>,
     tables: cite => <>
@@ -312,18 +310,18 @@ puts "locate: #{a.class} id=#{a.id} title=#{a.title}"
       </p>
       <p>
         リダイレクトは「別の URL を要求し直してほしい」と伝える応答です。ステータスコード 302 と、移動先の URL を入れた location ヘッダーを返すと、ブラウザーはその URL へ自動で要求を送り直します。
-        CDN は配信するファイルの複製を利用者に近い多数のサーバーに置いて返すサービスで、同じファイルへの要求を Rails まで届けずに返せます。
         署名付きの ID の「署名」は、値が書き換えられていないことを確かめるための文字列です（<ChapterLink n={21} section="secrets" />）。{cite}
       </p>
     </>,
     'direct-upload': cite => <>
       <p>
         「ファイルのアップロードと保存先」の節の方法では、ファイルの中身がいったん Rails に届き、Rails がそれを保存先へ送ります。
-        Nginx は Puma の前で要求を受け取るサーバーで、受け付ける要求の本文の大きさに上限があります（<ChapterLink n={24} section="body-size" />）。
-        直接アップロードでは、ブラウザーの JavaScript が保存先にファイルを送る操作と、記事のフォームを送る操作を分けます。ファイルを送るときの PUT は、指定した URL の場所にデータを置く HTTP のメソッドです。
+        大きな動画や写真では、ファイルを受け取って保存先へ送り終えるまで、要求を処理している Puma のスレッドがふさがります。
+        また、Puma の前で要求を受け取る Nginx には、受け付ける要求の本文の大きさに上限があり、それを超えるファイルは Rails まで届きません（<ChapterLink n={24} section="body-size" />）。
+        直接アップロードは、ブラウザーがファイルの中身を保存先（S3 など）へ直接送る方法です。ブラウザーの JavaScript が保存先にファイルを送る操作と、記事のフォームを Rails に送る操作を分けて行います。ファイルを送るときの PUT は、指定した URL の場所にデータを置く HTTP のメソッドです。
       </p>
       <p>
-        最初の要求の checksum はファイルの中身から計算した短い文字列です。中身が少しでも違えばほぼ確実に別の値になるので、受け取った側で同じ計算をして、ファイルが途中で壊れていないかを確かめられます。
+        ブラウザーが最初に Rails に送る要求には、ファイル名や大きさと一緒に checksum が入ります。checksum はファイルの中身から計算した短い文字列です。中身が少しでも違えばほぼ確実に別の値になるので、受け取った側で同じ計算をして、ファイルが途中で壊れていないかを確かめられます。
       </p>
       <Code lang="ruby" title="ファイルの中身の checksum（Ruby 4.0.9 で実行）" code={`require "digest"
 data = File.binread("photo.png")
@@ -337,9 +335,11 @@ puts Digest::MD5.base64digest(data)   # => 8PX+MJaqDskOIzeHNUffAw==`} />
     </>,
     variants: cite => <>
       <p>
-        元の大きな画像をそのまま一覧に出す代わりに、表示用に縮小した画像を作ることがあります。
-        バリアントはこうした変換後の画像です。元ファイル、変換内容の指定、生成した結果を区別して管理します。
-        サイズの指定をコードに書くことと、実際に画像を加工して保存することは別の時点になり得ます。
+        記事の一覧に表紙を小さく並べるとき、元の大きな画像をそのまま送ると、ブラウザーが受け取るデータが必要以上に多くなります。
+        そこで、表示用に縮小した画像を別に作ります。たとえばデモの 800×600 の画像を 100×100 に収まるよう縮小すると 100×75 になり、画素の数は64分の1になります。
+        ActiveStorage ではこのような変換後の画像をバリアント（variant）と呼びます。
+        元の画像の blob はそのまま残し、縮小した画像は別の blob として保存します。
+        「100×100 に収まるよう縮小する」という指定はモデルに書きますが、実際に画像を縮小して保存するのは、既定ではその画像が初めて要求されたときです。
       </p>
       <p>
         最初の取得時に変換する場合、その要求には画像の読み込みと加工の時間もかかります。
@@ -355,12 +355,13 @@ export const explanation20: Explanations = {
   sections: {
     dsl: cite => <>
       <p>
-        Ruby のメソッドは引数のほかに <code>do … end</code> のブロックを受け取れます。<code>describe "…" do … end</code> や <code>it "…" do … end</code> も、文字列とブロックを受け取るメソッドの呼び出しです（<ChapterLink n={4} section="block-yield" />）。
-        RSpec はファイルを読む段階で、describe のブロックを実行して例を登録し、それぞれの例のブロックは後でまとめて実行します。
-        この節では、その登録で作られるものが、Ruby のクラスとメソッドであることを確かめます。
+        <code>describe</code>、<code>it</code>、<code>let</code> は Ruby のメソッドです。引数と一緒に、<code>do … end</code> や波かっこで囲んだ処理（ブロック）を受け取れます（<ChapterLink n={4} section="block-yield" />）。
+        RSpec がファイルを読むと、<code>describe</code> のブロックでグループの中身を読み、<code>it</code> が各例のブロックを登録します。登録した例の中身は、テストを実行する段階で動きます。
+        <code>describe</code> や <code>it</code> を並べてテストの意図を表す書き方は、テストを書く目的に特化しているため、DSL（特定の用途に合わせた書き方）と呼ばれます。
       </p>
       <p>
-        <code>let</code> は値を作るメソッドを定義します。作った値を覚えておき、2回目からは同じ値を返す書き方をメモ化と呼びます。Ruby では <code>@変数 ||= …</code> でよく書きます。
+        <code>let</code> は、例の中で使う値を取り出すメソッドを定義します。そのメソッドを最初に呼んだときに値を作り、同じ例の2回目以降はその値を返します。このように計算結果を保存して繰り返し使うことを<Term>メモ化</Term>と呼びます。
+        次の Ruby の例では、<code>@article</code> が未設定のときに文字列を作り、2回目はその文字列を再利用します。
       </p>
       <Code lang="ruby" title="メモ化の例（Ruby 4.0.9 で実行）" code={`class Example
   def article
@@ -377,27 +378,22 @@ puts e.article
 puts Example.new.article
 # => 記事を作る / 記事 / 記事 / 記事を作る / 記事`} />
       <p>
-        同じインスタンスで2回呼ぶと「記事を作る」は1回だけ表示され、別のインスタンスではもう一度表示されました。let の値も1つの例の中では最初に作った値を返し、別の例では作り直されます。
-        出力の ancestors は、クラスが継承している親のクラスと include したモジュールを、メソッドを探す順に並べた配列です。{cite}
+        同じインスタンス <code>e</code> で <code>article</code> を2回呼んでも、「記事を作る」の表示は1回です。新しいインスタンスではもう一度表示されます。<code>let</code> も例ごとに値を作るため、別の例に値は引き継がれません。{cite}
       </p>
     </>,
     types: cite => <>
       <p>
-        「テスト用の環境とデータベース」の節の例は、モデルのメソッドを直接呼んで確かめるテストでした。テストには、アプリケーションをどこから呼び出して確かめるかによっていくつかの種類があります。
-        Rails のアプリケーションは、Puma のような HTTP サーバーが受け取った要求を、Rack という決まった形のメソッドの呼び出し（<code>call(env)</code>）で受け取ります。
-        要求はまずミドルウェア（Cookie やセッションの処理など、要求の前後に処理を挟む部品）を順に通り、ルーティングでコントローラーのアクションに渡されます（<ChapterLink n={6} section="middleware" />）。
+        空のタイトルを検出できるか、保存に失敗したときに入力画面を返すか、画面上のボタンが動くかは、同じ記事の機能でも調べる範囲が違います。RSpec では、モデルを直接呼ぶ model spec、Rails に要求を渡す request spec、画面の操作を調べる system spec を使い分けます。
       </p>
       <p>
-        request spec は HTTP サーバーを使わずに、この Rack の呼び出しをテストの中から直接行います。
-        system spec は Capybara という道具でブラウザーを操作し、テストの中で起動した Puma に要求を送ります。既定のブラウザーは headless の Chrome（画面に表示せずに動く Chrome）です。
-        <code>type:</code> の指定で、それぞれの呼び出し方に必要なメソッドを持つモジュールが include されます。{cite}
+        普段は Puma のような HTTP サーバーが要求を受け取り、Rack の規約に沿って <code>call(env)</code> で Rails に渡します。Rails に届いた要求は、Cookie の読み書きなどを行うミドルウェアを通ります。その後、ルーティングが URL と HTTP メソッドを調べ、対応するコントローラーのアクションに渡します（<ChapterLink n={6} section="middleware" />）。{cite}
       </p>
     </>,
     transaction: cite => <>
       <p>
-        「テスト用の環境とデータベース」の節では、1つ目の例で作った記事が、2つ目の例では0件に戻っていました。これはデータベースのトランザクションを使っています。
-        トランザクションは複数の SQL の変更をまとめて扱う仕組みで、BEGIN で始め、COMMIT で変更を確定し、ROLLBACK で BEGIN からの変更をすべて取り消します（<ChapterLink n={38} section="transaction" />）。
-        テスト環境で、記事を作った後に ROLLBACK しました。
+        「テスト用の環境とデータベース」の節では、最初の例で記事を3件作りました。次の例を同じ条件で始められるよう、RSpec は最初の例が終わった時点でデータベースの変更を取り消します。
+        ここで使うのが、複数の変更をまとめて扱うトランザクションです。<code>BEGIN</code> からの変更は、<code>COMMIT</code> で確定し、<code>ROLLBACK</code> で取り消せます（<ChapterLink n={38} section="transaction" />）。
+        次の実行結果では、記事の件数が <code>INSERT</code> の後で1件に増え、<code>ROLLBACK</code> の後で0件に戻ります。
       </p>
       <Code lang="ruby" title="RAILS_ENV=test bin/rails runner で実行（SQL のログを表示）" code={`puts "記事の数: #{Article.count}"
 ActiveRecord::Base.transaction do
@@ -420,9 +416,8 @@ ROLLBACK の後: 0`} />
     </>,
     data: cite => <>
       <p>
-        テストで使うデータを用意する方法には、fixtures と FactoryBot があります。
-        fixtures はテーブルの行を名前付きで YAML（字下げで階層を表すデータの書き方）のファイルに並べます。
-        FactoryBot はレコードの作り方（ファクトリー）を Ruby で定義しておき、例の中で <code>create</code> を呼んで作ります。
+        複数のテストが同じ著者を使うなら、著者のデータをあらかじめ用意できます。テスト用のデータを名前付きで並べたものを<Term en="fixtures">フィクスチャー</Term>と呼びます。字下げで項目のまとまりを表す YAML ファイルに書きます。
+        各例で異なる記事や著者が必要なら、FactoryBot で作る方法があります。ファクトリー（データの作り方）を Ruby で定義し、例の中で <code>create</code> を呼ぶと、指定したデータが保存されます。次のコードでは、著者を用意するのに必要な定義を比べます。
       </p>
       <Code lang="yaml" title="spec/fixtures/authors.yml（デモ）" code={`alice:
   name: Alice
@@ -448,13 +443,11 @@ end`} />
     </>,
     'jobs-mail': cite => <>
       <p>
-        ジョブは後で実行する処理の単位で、キューに入れておき、Sidekiq などの別のプロセスが取り出して実行します（<ChapterLink n={18} section="overview" />）。
-        ジョブをキューに入れる部品をアダプターと呼び、テスト環境ではジョブを実行せずに記録するだけのテスト用のアダプターを使います。
-        「ジョブを登録した」ことと「ジョブの処理が成功した」ことは別なので、登録したクラスと引数を確かめ、必要ならジョブを実行して結果も確かめます。
+        記事を公開したときに通知メールを送る処理を、後から実行するジョブとして登録する場合を考えます。登録したジョブはキュー（実行待ちの仕事を置く場所）に入り、Sidekiq などが取り出して実行します（<ChapterLink n={18} section="overview" />）。
+        テストでは、公開したときに正しいジョブが登録されるかと、そのジョブが狙いどおりのメールを作るかを分けて確かめます。テスト用のアダプターは実行待ちのジョブを記録するため、登録したジョブのクラスや引数を確認できます。
       </p>
       <p>
-        メールは「テスト用の環境とデータベース」の節で見た <code>delivery_method = :test</code> により、送らずに <code>ActionMailer::Base.deliveries</code> の配列に入ります。
-        <code>deliver_later</code> はメールを送るジョブを登録するだけなので（<ChapterLink n={19} section="deliver" />）、登録したことと、ジョブを実行して配列にメールが入ったことを分けて確かめます。{cite}
+        <code>deliver_later</code> を呼んだ直後に確かめるのは、メールを送るジョブの登録です（<ChapterLink n={19} section="deliver" />）。続けてジョブを実行し、通知メールが作られたことを確かめます。<code>delivery_method = :test</code> では、作ったメールが <code>ActionMailer::Base.deliveries</code> の配列に入ります。{cite}
       </p>
     </>,
   },

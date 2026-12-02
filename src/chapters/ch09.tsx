@@ -526,10 +526,13 @@ $ curl -s -v -o /dev/null 'http://127.0.0.1:3300/articles/1?preview=true'
             </table>
           </div>
           <p>
-            同じ <code>/articles/1</code> というパスでも、GET なら記事の表示、DELETE なら記事の削除というように、メソッドによって求める処理が変わります。HTML
-            のフォームが送れるメソッドは GET と POST だけです。そこで Rails のフォームは PATCH や DELETE を送るときに POST を使い、<code>_method</code>{' '}
-            という名前の隠れた入力欄に <code>patch</code> などの値を入れて送ります。Rails の側では、ミドルウェアの Rack::MethodOverride がこの値を見て、要求のメソッドを PATCH などに直します（
-            <ChapterLink n={6} section="rails-stack" />）
+            同じ <code>/articles/1</code> というパスでも、GET なら記事の表示、DELETE なら記事の削除というように、メソッドによって求める処理が変わります。そのため、Rails
+            が要求を処理する方法を決めるときは、パスとメソッドの両方を見ます（次の節）。
+          </p>
+          <p>
+            HTML のフォームが送れるメソッドは GET と POST だけです。そこで Rails のフォームは PATCH や DELETE を送るときに POST を使い、<code>_method</code>{' '}
+            という名前の隠れた入力欄に <code>patch</code> などの値を入れて送ります。Rails の側では、Rack::MethodOverride がこの値を見て、要求のメソッドを PATCH などに直します。Rack::MethodOverride
+            は、要求がコントローラーに届く前に共通の処理をする部品（ミドルウェア）の1つです（<ChapterLink n={6} section="rails-stack" />）
             <Ref n={10} />。
           </p>
         </>
@@ -541,12 +544,17 @@ $ curl -s -v -o /dev/null 'http://127.0.0.1:3300/articles/1?preview=true'
       body: (
         <>
           <p>
+            1つのアプリケーションには、記事の一覧を見る、1件の記事を見る、記事を作るなど、目的の違う要求が届きます。Rails
+            では、要求の種類ごとに処理を別のメソッドに書きます。そのため、届いた要求をどのメソッドに渡すかを決める仕組みが必要です。
+          </p>
+          <p>
             Rails のアプリケーションは要求を受け取ると、メソッドとパスの組み合わせから、どのコントローラーのどのアクションで処理するかを決めます。この仕組みを<Term en="routing">ルーティング</Term>
             と呼びます。コントローラーは要求を処理するクラス（ArticlesController など）で、アクションはそのクラスの public メソッド（show など）です。コントローラーの中で何をするかは
             <ChapterLink n={10} />で扱います。
           </p>
           <p>
-            メソッドとパスと呼び出し先の組み合わせを<Term en="route">ルート</Term>と呼び、<code>config/routes.rb</code> に書きます。1つのルートを1行で書くと、次のようになります。
+            「GET で /articles/1 のような形のパスが来たら、ArticlesController の show を呼ぶ」という、メソッドとパスと呼び出し先の組み合わせを<Term en="route">ルート</Term>と呼びます。ルートは{' '}
+            <code>config/routes.rb</code> に書きます。1つのルートを1行で書くと、次のようになります。
           </p>
           <Code
             lang="ruby"
@@ -559,7 +567,8 @@ end
           />
           <p>
             <code>get</code> は GET の要求のルートを作るメソッドで、ほかに <code>post</code>・<code>patch</code>・<code>delete</code> があります。<code>"/articles/:id"</code>{' '}
-            はパスの形で、<code>:</code> で始まる部分には任意の値が入ります。<code>"articles#show"</code> は ArticlesController の show アクションを表します。
+            はパスの形で、<code>:</code> で始まる部分には任意の値が入ります。<code>/articles/1</code> も <code>/articles/42</code> もこのルートに合い、<code>:id</code>{' '}
+            の位置にある <code>1</code> や <code>42</code> が <code>id</code> という名前の値として取り出されます。<code>"articles#show"</code> は ArticlesController の show アクションを表します。
           </p>
           <p>
             デモのアプリケーションに <code>GET /articles/1?preview=true</code> を送ると、開発サーバーのログに次の行が出ました。
@@ -577,9 +586,9 @@ Completed 200 OK in 10ms (Views: 5.8ms | ActiveRecord: 1.8ms (2 queries, 0 cache
           />
           <p>
             <code>Started</code> の行は受け取った要求のメソッドとパスです。<code>Processing by</code> の行は、ルーティングが選んだコントローラーとアクションです（<code>as HTML</code>{' '}
-            は HTML を返す要求として扱ったことを表します）。<code>Parameters</code> の行には、パスの <code>:id</code> に当たる <code>"1"</code> が <code>id</code>{' '}
-            という名前で、クエリ文字列の <code>preview</code> と一緒に入っています。アクションの中では、これらを <code>params[:id]</code>・<code>params[:preview]</code>{' '}
-            で取り出せます。値はどちらも文字列です。show アクションの <code>Article.find(params[:id])</code> は、この <code>"1"</code> を使って id が1の記事を読み出しています。
+            は HTML を返す要求として扱ったことを表します）。<code>Parameters</code> の行は、要求から取り出した名前付きの値の一覧で、この値を<Term en="parameters">パラメーター</Term>
+            と呼びます。パスの <code>:id</code> に当たる <code>"1"</code> が <code>id</code> という名前で、クエリ文字列の <code>preview</code> と一緒に入っています。アクションの中では、これらを{' '}
+            <code>params[:id]</code>・<code>params[:preview]</code> で取り出せます。値はどちらも文字列です。show アクションの <code>Article.find(params[:id])</code> は、この <code>"1"</code> を使って id が1の記事を読み出しています。
           </p>
           <p>
             デモのアプリケーションには、<code>/articles/1</code> への DELETE のルートがありません。DELETE の要求を送ると、どのアクションも呼ばれずに 404 が返り、ログには次の行が出ました。
@@ -606,8 +615,11 @@ ActionController::RoutingError (No route matches [DELETE] "/articles/1"):
       body: (
         <>
           <p>
-            記事のように、一覧・表示・作成・更新・削除がそろう対象には、<code>get</code> を1行ずつ書く代わりに <code>resources</code> を使います。routes.rb を{' '}
-            <code>resources :articles</code> の1行だけにしたデモのアプリケーションのコピーで、<code>bin/rails routes</code> を実行しました。このコマンドは登録されたルートを一覧で表示します。
+            記事の一覧、個別表示、作成用のフォーム、作成、編集用のフォーム、更新、削除には、それぞれルートが必要です。コメントやユーザーでも同じ操作を用意すると、似た形のルートを何度も書くことになります。
+            <code>resources :articles</code> の1行で、この7つのアクションへのルートを作れます。パスとアクションの名前は Rails の規約にそろいます。
+          </p>
+          <p>
+            routes.rb を <code>resources :articles</code> の1行だけにしたデモのアプリケーションのコピーで、<code>bin/rails routes</code> を実行しました。このコマンドは登録されたルートを一覧で表示します。
           </p>
           <Code
             lang="text"
@@ -625,9 +637,8 @@ edit_article GET    /articles/:id/edit(.:format) articles#edit
 `}
           />
           <p>
-            Verb はメソッド、URI Pattern はパスの形、Controller#Action は呼ばれるコントローラーとアクションです。Prefix はルートの名前で、次の「URL ヘルパーでパスを作る」の節で使います。Prefix
-            が空の行は、上の行と同じパスのルートです。1行の <code>resources :articles</code> が7つのアクションへのルートを作りました（update には PATCH と PUT の2つのルートがあるので、行は8行です）
-            <Ref n={5} />。
+            この一覧の Verb は HTTP メソッド、URI Pattern はパスの形です。Controller#Action には、呼ばれるコントローラーとアクションが表示されます。Prefix はルートの名前で、名前のないルートでは空欄です。
+            一覧には7つのアクションが出ています。<code>update</code> には PATCH と PUT の2行があるため、全体では8行です。<Ref n={5} />
           </p>
           <div className="table-wrap">
             <table>
@@ -718,8 +729,8 @@ end
 `}
           />
           <p>
-            <code>resources :articles, only: [:index, :show]</code> は index と show のルートだけを作ります。RouteSet（ルートの一覧を持つ Rails のオブジェクト）に次の2行を登録した場合と、
-            <code>bin/rails routes</code> と同じ形式の表示が一致しました（<code>as:</code> はルートの名前を付けるオプションです）。
+            <code>resources :articles, only: [:index, :show]</code> は index と show のルートだけを作り、次の2行を書いた場合と同じルートになります。<code>as:</code>{' '}
+            はルートに名前を付けるオプションで、付けた名前は <code>bin/rails routes</code> の Prefix の列に出ます。
           </p>
           <Code
             lang="ruby"
@@ -729,7 +740,11 @@ get "articles/:id" => "articles#show", as: :article
 `}
           />
           <p>
-            <code>resources</code> のブロックの中に <code>resources</code> を書くと、ルートが入れ子になります。コメントは記事に属するので、パスの前に記事のパスが付きます。
+            2つの書き方が同じルートを作ることは、次のように確かめました。2行を別の RouteSet（ルートの一覧を持つ Rails のオブジェクト）に登録し、両方のルートを <code>bin/rails routes</code>{' '}
+            と同じ形式で表示すると、表示が一致しました。
+          </p>
+          <p>
+            <code>resources</code> のブロックの中に <code>resources</code> を書くと、ルートが入れ子になります。コメントは記事に属します。コメントを作るときは、どの記事へのコメントかが分からなければならないので、パスの前に記事のパスが付き、記事の id がパスに入ります。
           </p>
           <Code
             lang="text"
@@ -742,7 +757,11 @@ new_article_comment GET  /articles/:article_id/comments/new(.:format) comments#n
           />
           <p>
             記事の id はパスの <code>:article_id</code> の部分に入り、CommentsController の中では <code>params[:article_id]</code> で取り出せます。
-            <code>/articles/1/comments/new</code> に合うルートを探させると、結果は <code>{'{controller: "comments", action: "new", article_id: "1"}'}</code> でした（確かめ方は「ルートの順序」の節で使う <code>recognize_path</code> です）。Rails ガイドは入れ子を1段までにすることを勧めています
+            <code>Rails.application.routes.recognize_path</code> は、パスを渡すと、合うルートの controller と action、パスから取り出した値をハッシュで返すメソッドです。
+            <code>/articles/1/comments/new</code> を渡すと、結果は <code>{'{controller: "comments", action: "new", article_id: "1"}'}</code> でした。
+          </p>
+          <p>
+            Rails ガイドは入れ子を1段までにすることを勧めています。入れ子を深くすると、パスと、次の節で扱う URL ヘルパーの名前が長くなり、扱いにくくなるためです
             <Ref n={5} />。
           </p>
         </>
@@ -754,8 +773,13 @@ new_article_comment GET  /articles/:article_id/comments/new(.:format) comments#n
       body: (
         <>
           <p>
-            ビューでリンクを作るときは、<code>"/articles/1"</code> のような文字列を書く代わりに、ルートの名前から作られたメソッドを使います。<code>bin/rails routes</code> の Prefix
-            が <code>article</code> のルートには、パスを返す <code>article_path</code> と、ホスト名を含む URL を返す <code>article_url</code> ができます。このようなメソッドを URL
+            ビューでリンクを作るときは、<code>"/articles/1"</code> のような文字列を書く代わりに、ルートの名前から作られたメソッドを使います。このメソッドは routes.rb
+            のルートの定義からパスを組み立てるので、routes.rb でパスを変えても、ビューを書き直さずに済みます。
+          </p>
+          <p>
+            <code>bin/rails routes</code> の Prefix が <code>article</code> のルートには、<code>article_path</code> と <code>article_url</code> の2つのメソッドができます。
+            <code>article_path</code> は <code>"/articles/1"</code> のようなパスを返します。<code>article_url</code> は <code>"http://example.com/articles/1"</code>{' '}
+            のように、スキームとホストから始まる URL を返します。メールの本文に書くリンクのように、ホストまで含めた URL が必要な場所では <code>_url</code> の方を使います。このようなメソッドを URL
             ヘルパーと呼びます。デモのアプリケーションで呼び出した結果です。
           </p>
           <Code
@@ -773,11 +797,13 @@ article_url(a)              # => "http://example.com/articles/1"（ホストを 
           />
           <p>
             <code>:id</code> の部分には引数が入ります。モデルのオブジェクトを渡すと、その id が使われます。パスに無い名前（<code>page: 2</code>）を渡すと、クエリ文字列になります。
-            <code>resources :articles</code> の7つのルートなら、<code>articles_path</code>・<code>new_article_path</code>・<code>edit_article_path(1)</code>（<code>"/articles/1/edit"</code>
-            ）・<code>article_path(1)</code> の4つで、すべてのパスを作れます
+            <code>resources :articles</code> の7つのアクションが使うパスは4種類です。たとえば一覧の GET と作成の POST は、どちらも <code>/articles</code> です。そのため、<code>articles_path</code>、<code>new_article_path</code>、<code>edit_article_path(1)</code>（<code>"/articles/1/edit"</code>）、<code>article_path(1)</code> の4つのヘルパーで、すべてのパスを作れます
             <Ref n={5} />。
           </p>
-          <p>デモのアプリケーションの記事のページ（show.html.erb）では、URL ヘルパーをリンクの作成に使っています。</p>
+          <p>
+            デモのアプリケーションの記事のページ（show.html.erb）では、URL ヘルパーをリンクの作成に使っています。<code>link_to</code> は、1つ目の引数を表示する文字、2つ目の引数をリンク先にした{' '}
+            <code>&lt;a&gt;</code> の HTML を作るメソッドです。
+          </p>
           <Code
             lang="erb"
             title="app/views/articles/show.html.erb（一部）"
@@ -795,13 +821,13 @@ article_url(a)              # => "http://example.com/articles/1"（ホストを 
 `}
           />
           <p>
-            URL ヘルパーはルートの定義からパスを作るので、routes.rb でパスを変えると、ヘルパーが返すパスも変わります。<code>resources :articles, path: "posts"</code> と書いた場合、
+            routes.rb でパスを変えると、ヘルパーが返すパスも変わります。<code>resources :articles, path: "posts"</code> と書いた場合、
             <code>article_path(1)</code> は <code>"/posts/1"</code> を返しました。ビューに <code>"/articles/1"</code> と直接書いていると、書き直す必要があります。名前の無いルート（
             <code>as:</code> を付けずに <code>get "articles/:id" =&gt; "articles#show"</code> と書いたもの）は Prefix が空になり、URL ヘルパーもできません。
           </p>
           <p>
-            ここまでで、routes.rb に書いた定義を使って、要求からアクションを選ぶことと、ルートの名前からパスを作ることを見ました。どちらも起動時に routes.rb を実行して作ったルートの一覧を使っています。次の節からは、routes.rb
-            の1行がルートのオブジェクトとして登録されるまで（「routes.rb の定義が登録されるまで」の節）、要求に合うルートが選ばれるまで（「リクエストの認識」の節）、URL
+            ここまでで、routes.rb に書いた定義を使って、要求からアクションを選ぶことと、ルートの名前からパスを作ることを見ました。どちらも、routes.rb を実行して前もって作っておいたルートの一覧を使っています。次の節では、URL
+            で表す対象の選び方を扱います。その後の節では、routes.rb の1行がルートのオブジェクトとして登録されるまで（「routes.rb の定義が登録されるまで」の節）、要求に合うルートが選ばれるまで（「リクエストの認識」の節）、URL
             ヘルパーのメソッドが定義されるまで（「URL ヘルパーの定義」の節）を、Rails のソースで追います。
           </p>
         </>
@@ -813,11 +839,17 @@ article_url(a)              # => "http://example.com/articles/1"（ホストを 
       body: (
         <>
           <p>
-            記事やコメントのように、URL で識別して取得・変更する対象をリソースと呼びます。<code>/articles/42</code> が「42番の記事」を表し、GET なら表示、PATCH なら変更という形にすると、対象と操作を別々に読み取れます。GET は取得用にし、更新には PATCH などを使うと、リンクの再表示や検索ロボットの巡回で状態が変わる事故を防げます。この考え方と REST の関係は <ChapterLink n={94} /> で扱います。<Ref n={11} />
+            記事やコメントのように、URL で識別して取得・変更する対象をリソースと呼びます。<code>/articles/42</code> が「42番の記事」を表し、GET なら表示、PATCH なら変更という形にすると、パスから対象を、メソッドから操作を別々に読み取れます。
+          </p>
+          <p>
+            GET は取得だけに使い、データを変える操作には POST・PATCH・DELETE を使います。GET の要求は、ブラウザーでページを再読み込みしたときや、検索エンジンのプログラムがリンクをたどってページを集めるときにも送られます。たとえば{' '}
+            <code>GET /articles/42/delete</code> で記事を消すルートを作ると、そのリンクをたどられただけで記事が消えてしまいます。リソースと REST の考え方は{' '}
+            <ChapterLink n={94} section="rest" /> で説明しています。<Ref n={11} />
           </p>
           <h3>単数リソースと親子の URL</h3>
           <p>
-            同じ記事に公開記録が最大1件なら、<code>resource :publication</code> のように単数形にできます。子自身の <code>:id</code> を URL に含めず、親の記事で対象が決まります。Rails は単数リソースでも複数形のコントローラー名を使います。<Ref n={11} />
+            例として、記事を公開したことの記録を Publication というモデルで持ち、1つの記事に公開の記録は最大1件だとします。このように親1件に対して子が最大1件のときは、<code>resource :publication</code>{' '}
+            のように単数形で書けます。記事が決まれば公開の記録も1つに決まるので、URL に子自身の <code>:id</code> を含めません。Rails は単数リソースでも、PublicationsController のような複数形のコントローラー名を使います。<Ref n={11} />
           </p>
           <Code
             lang="ruby"
@@ -830,12 +862,28 @@ end
 `}
           />
           <p>
-            公開の作成と取り消しは <code>POST /articles/:article_id/publication</code> と <code>DELETE /articles/:article_id/publication</code> で、<code>Articles::PublicationsController</code> に渡ります。<code>module: :articles</code> は、コントローラーを <code>Articles</code> という名前空間の中から探す指定です（ファイルは <code>app/controllers/articles/publications_controller.rb</code> に置きます）。 URL を生成するヘルパーはどちらも <code>article_publication_path(article)</code> です。ArticlesController に <code>publish</code> のようなアクションを増やす場合と比べ、公開の条件・記録・権限を置く場所が明確になります。対象の単位を考えると、「記事へのいいねを作る・消す」「検索結果の一覧を GET で取得する」といった設計にも同じ考え方を使えます。
+            この routes.rb では、記事の公開は <code>POST /articles/:article_id/publication</code>、公開の取り消しは <code>DELETE /articles/:article_id/publication</code> で、どちらも{' '}
+            <code>Articles::PublicationsController</code> に渡ります。<code>module: :articles</code> は、コントローラーを <code>Articles</code> という名前空間の中から探す指定です（ファイルは{' '}
+            <code>app/controllers/articles/publications_controller.rb</code> に置きます）。URL を生成するヘルパーはどちらも <code>article_publication_path(article)</code> です。
           </p>
           <p>
-            子の一覧や作成では、どの記事のコメントかを <code>/articles/:article_id/comments</code> で受け取ります。<code>shallow: true</code> を付けると、既存のコメントを参照・更新・削除するパスは <code>/comments/:id</code> になります。コメントの ID だけで行を特定できるためです。深いネストは URL・ヘルパー・取得処理を長くするので、親が必要な操作に絞ります。短い URL でも、誰が子を操作できるかは認可で確かめます（<ChapterLink n={21} section="object-authorization">レコード単位の認可</ChapterLink>）。<Ref n={11} />
+            公開の操作は、ArticlesController に <code>publish</code> のようなアクションを足しても書けます。ただ、その書き方では、公開してよい条件、公開の記録、操作できる利用者の確認がすべて ArticlesController
+            に増えていきます。「公開」を1つのリソースとして扱うと、これらを PublicationsController の create と destroy に置けるので、置き場所がはっきりします。「記事へのいいねを作る・消す」「検索結果の一覧を
+            GET で取得する」といった設計でも、操作の対象を1つのリソースとして考える方法を使えます。
+          </p>
+          <p>
+            子の一覧や作成では、どの記事のコメントかを <code>/articles/:article_id/comments</code> で受け取ります。<code>shallow: true</code> を付けると、既存のコメントを参照・更新・削除するパスは{' '}
+            <code>/comments/:id</code> になります。コメントの id だけで、どのコメントかが1つに決まるためです。深いネストは URL・ヘルパー・取得処理を長くするので、親が必要な操作に絞ります。
+          </p>
+          <p>
+            URL を短くしても、どの利用者がそのコメントを操作してよいかは、別に確かめる必要があります。この確認を認可と呼びます（
+            <ChapterLink n={21} section="object-authorization">レコード単位の認可</ChapterLink>）。<Ref n={11} />
           </p>
           <h3>標準の操作を越えるルート</h3>
+          <p>
+            resources の7つのアクションに当てはまらない操作や、管理画面のようにまとめて扱いたいルートには、次の書き方を使います。<code>on: :member</code> は1件の記事を対象にするルート（パスに{' '}
+            <code>:id</code> が入る）、<code>on: :collection</code> は記事の集まりを対象にするルート（パスに <code>:id</code> が入らない）を作ります。
+          </p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -869,14 +917,27 @@ end
             </table>
           </div>
           <p>
-            管理画面の名前空間は URL とコードの置き場所をまとめます。<code>namespace :admin</code> と書いても、<code>/admin/articles</code> を開ける利用者は制限されません。管理者しか操作できないという条件は、Admin のコントローラーの側に、認証・認可の処理として書きます。<Ref n={11} />
+            管理画面の名前空間は、管理画面の URL とコントローラーの置き場所を1か所にまとめます。ただし、<code>namespace :admin</code> と書いても、<code>/admin/articles</code>{' '}
+            を開ける利用者は制限されません。管理者しか操作できないという条件は、Admin のコントローラーの側に書きます。書くのは、ログインしている利用者が誰かを確かめる処理（認証）と、その利用者に操作を許すかを判定する処理（認可）です。<Ref n={11} />
           </p>
           <h3>生成されたルートを確認する</h3>
           <p>
-            <code>bin/rails routes -g comment</code> で名前・パスなどに <code>comment</code> を含むルートを探せます。開発環境の <code>/rails/info/routes</code> にはルート一覧の画面があります。パスの形式に加えて、<code>constraints subdomain: "staff" do ... end</code> などで要求のサブドメイン（<code>staff.example.com</code> の <code>staff</code> の部分）を条件にできます。パスの形式を満たすことと、レコードが存在したり利用者に権限があったりすることは別々に判定します。<code>/articles/999</code> は <code>/articles/:id</code> のルートに合いますが、id が 999 の記事があるかどうかは、アクションの中で <code>Article.find</code> を呼ぶまで分かりません。<Ref n={11} />
+            <code>bin/rails routes -g comment</code> で、名前・パスなどに <code>comment</code> を含むルートを探せます。開発環境では、ブラウザーで <code>/rails/info/routes</code>{' '}
+            を開くとルート一覧の画面が表示されます。
           </p>
           <p>
-            <code>polymorphic_path([:admin, @article])</code> のように名前空間とモデルを並べると、その組から登録済みのヘルパーを選べます。この例は <code>admin_article_path(@article)</code> を呼んだ場合と同じパスを返します。記事に属するコメントの新規フォームなら <code>form_with model: [@article, @comment]</code> が親子の作成先を選びます。<code>@comment</code> が保存前のオブジェクトなら、送信先は <code>article_comments_path(@article)</code> と同じパスになります。<Ref n={11} />
+            ルートの条件には、パスの形式のほかに要求のサブドメイン（<code>staff.example.com</code> の <code>staff</code> の部分）も使えます。<code>constraints subdomain: "staff" do ... end</code>{' '}
+            のブロックの中に書いたルートは、サブドメインが staff の要求にだけ合います。
+          </p>
+          <p>
+            ルーティングが調べるのは、メソッド、パスの形式、constraints の条件だけです。レコードが存在するか、利用者に権限があるかは判定しません。<code>/articles/999</code> は <code>/articles/:id</code>{' '}
+            のルートに合いますが、id が 999 の記事があるかどうかは、アクションの中で <code>Article.find</code> を呼ぶまで分かりません。<Ref n={11} />
+          </p>
+          <p>
+            URL ヘルパーの名前を直接書かずに、名前空間とモデルの組からヘルパーを選ばせることもできます。<code>polymorphic_path([:admin, @article])</code> は、<code>admin_article_path(@article)</code>{' '}
+            を呼んだ場合と同じパスを返します。フォームを作るメソッドの <code>form_with</code> も同じ仕組みを使います（フォームは <ChapterLink n={16} section="form" /> で扱います）。記事に属するコメントの新規フォームを{' '}
+            <code>form_with model: [@article, @comment]</code> と書くと、親の記事と子のコメントの組から送信先が決まります。<code>@comment</code> が保存前のオブジェクトなら、送信先は{' '}
+            <code>article_comments_path(@article)</code> と同じパスになります。<Ref n={11} />
           </p>
         </>
       ),
@@ -887,8 +948,9 @@ end
       body: (
         <>
           <p>
-            routes.rb に書いた1行がルートとして登録されるまでを、この節と次の節で追います。ここから「URL ヘルパーの定義」の節までに出てくる Rails の内部のクラスは、次の6つです。
-            <Term>Journey</Term>（<code>ActionDispatch::Journey</code>）は ActionDispatch の中のモジュールで、パスのパターンの解析と、要求のパスとの照合を受け持ちます。
+            routes.rb に書いた1行がルートとして登録されるまでを、この節と次の節で追います。ここから「URL ヘルパーの定義」の節までに出てくる Rails の内部のクラスは、次の6つです。クラスの名前に付いている
+            ActionDispatch は、Rails のうち、要求の受け付けとルーティングを受け持つ部分のモジュールです（ソースは actionpack という gem にあります）。<Term>Journey</Term>（
+            <code>ActionDispatch::Journey</code>）は ActionDispatch の中のモジュールで、パスのパターンの解析と、要求のパスとの照合を受け持ちます。
           </p>
           <div className="table-wrap">
             <table>
@@ -948,8 +1010,8 @@ end
             <RouteObjectsFigure />
           </Figure>
           <p>
-            <code>config/routes.rb</code> のブロックは、<code>ActionDispatch::Routing::Mapper</code> のインスタンスを self として <code>instance_exec</code> されます（<ChapterLink n={4} />
-            ）。デモのアプリケーションの routes.rb は次のとおりです。
+            この節の初めに見たとおり、<code>config/routes.rb</code> のブロックは Mapper のインスタンスを self として実行されます。ここからの節では、デモのアプリケーションの次の routes.rb
+            で確かめます（「resources と7つのアクション」の節の routes.rb から、コメントのルートを除いたものです）。
           </p>
           <Code
             lang="ruby"
@@ -1052,8 +1114,8 @@ rails_health_check GET  /up(.:format)           rails/health#show
 `}
           />
           <p>
-            パスの文字列（<code>/articles/:id(.:format)</code>）を <code>Journey::Parser</code> で構文木にし、スコープ（namespace や scope の設定）やコントローラー名、HTTP メソッドの指定とまとめて{' '}
-            <code>Mapping</code> を作り、RouteSet に渡します
+            このメソッドは、まずパスの文字列（<code>/articles/:id(.:format)</code>）を <code>Journey::Parser</code> で構文木にします。次に、構文木とスコープ（namespace や scope
+            の設定）、コントローラー名、HTTP メソッドの指定をまとめて <code>Mapping</code> を作り、RouteSet に渡します
             <Ref n={1} />。行ごとに読むと次のとおりです。
           </p>
           <ul>
@@ -1083,7 +1145,7 @@ rails_health_check GET  /up(.:format)           rails/health#show
               <code>(.:format)</code> が付くのは、この行の結果です。
             </li>
             <li>
-              <code>ast = Journey::Parser.parse path</code>：パスの文字列を構文木にします。結果は、この節の初めに見た Cat や Symbol の木です。
+              <code>ast = Journey::Parser.parse path</code>：パスの文字列を構文木にします。構文木の中身は、この一覧の後で見ます。
             </li>
             <li>
               <code>mapping = Mapping.build(...)</code>：ここまでに決めたパスの構文木、コントローラー、アクション、HTTP メソッド、制約を1つの Mapping にまとめます。
@@ -1092,6 +1154,23 @@ rails_health_check GET  /up(.:format)           rails/health#show
               <code>@set.add_route(mapping, as)</code>：Mapper の <code>@set</code> は RouteSet（<code>Rails.application.routes</code>）です。Mapping とルートの名前を渡します。
             </li>
           </ul>
+          <p>
+            <code>Journey::Parser.parse</code> が作る構文木は、文字列を部品に分け、部品の組み合わせを木の形で表したものです。Rails はこの構文木をもとに、要求のパスとの照合と、パスから :id などの値を取り出す処理を行います（「Journey::Route が持つ情報」の節と「リクエストの認識」の節）。
+            <code>Journey::Parser.parse("/articles/:id(.:format)")</code> の結果を、部品の種類と値で表示すると次のようになりました。Cat は2つの部品が続くこと、Slash と Literal と Dot
+            は決まった文字、Symbol は値が入る部分、Group は省略できる部分を表します。
+          </p>
+          <Code lang="text" title="/articles/:id(.:format) の構文木（bin/rails runner で表示）" code={`Cat
+  Slash "/"
+  Cat
+    Literal "articles"
+    Cat
+      Slash "/"
+      Cat
+        Symbol ":id"
+        Group
+          Cat
+            Dot "."
+            Symbol ":format"`} />
           <p>RouteSet の側の <code>add_route</code> は次のとおりです。ここでは、ルートの名前の確認と、ルートの一覧への追加を確かめます。</p>
           <Code
             lang="ruby"
@@ -1136,8 +1215,8 @@ rails_health_check GET  /up(.:format)           rails/health#show
             引用したのはメソッドの途中までです。この後には、非推奨の書き方への警告と、<code>route</code> を返す行が続きます。
           </p>
           <p>
-            <code>@set</code> は <code>Journey::Routes</code> のインスタンスで、ルートの配列を持ちます。名前（<code>as</code>）が付いたルートは <code>named_routes</code>{' '}
-            にも登録され、ここで URL ヘルパーが定義されます（後述）。同じ名前を2回使うと、この時点で例外になります
+            まとめると、ルートは <code>Journey::Routes</code> の配列に追加されます。名前（<code>as</code>）が付いたルートは <code>named_routes</code>{' '}
+            にも登録され、このときに URL ヘルパーが定義されます（「URL ヘルパーの定義」の節）。同じ名前を2回使うと、この時点で例外になります
             <Ref n={2} />。
           </p>
           <p>
@@ -1157,7 +1236,7 @@ rails_health_check GET  /up(.:format)           rails/health#show
       body: (
         <>
           <p>
-            Journey は ActionDispatch の中にあるルーティングの実装です。前の節の最後で RouteSet が呼んだ <code>Journey::Routes#add_route</code> は、Mapping から{' '}
+            前の節の最後で RouteSet が呼んだ <code>Journey::Routes#add_route</code> は、Mapping から{' '}
             <code>Journey::Route</code> を作り、配列に追加します。次の引用では、1つのルートが何番目として、どの入れ物に保存されるかを確かめます。メソッドは3つあり、呼ばれる順は下の{' '}
             <code>add_route</code>、上の <code>partition_route</code>、中央の <code>simulator</code> です。
           </p>
@@ -1201,8 +1280,10 @@ rails_health_check GET  /up(.:format)           rails/health#show
               <code>routes &lt;&lt; route</code>：作ったルートを配列の末尾に足します。
             </li>
             <li>
-              <code>partition_route(route)</code>：ルートを <code>anchored_routes</code> と <code>custom_routes</code> のどちらかの配列にも入れます。<code>route.path.anchored</code>{' '}
-              は、パターン全体がパスと一致する必要があるルートで true になります。<code>requirements_anchored?</code> は、パターンの <code>articles</code> や <code>:id</code>{' '}
+              <code>partition_route(route)</code>：ルートを <code>anchored_routes</code> と <code>custom_routes</code> のどちらかの配列にも入れます。2つに分けるのは、照合の方法が違うためです。
+              <code>/articles/:id</code> のような通常のルートは、パスの全体がパターンと一致したときだけ合います（<code>/articles/1</code> には合い、<code>/articles/1/comments</code>{' '}
+              には合いません）。このようなルートは <code>anchored_routes</code> に入り、まとめて状態遷移表で照合されます。mount したルートのようにパスの先頭だけ一致すればよいルートは{' '}
+              <code>custom_routes</code> に入り、1つずつ試されます。<code>route.path.anchored</code> は、パターン全体がパスと一致する必要があるルートで true になります。<code>requirements_anchored?</code> は、パターンの <code>articles</code> や <code>:id</code>{' '}
               のような部品が <code>/</code> か <code>.</code> で区切られていて、固定の文字列と直接つながっていないかを調べます（<code>journey/path/pattern.rb</code> の 36〜56 行目）。<code>/articles/:id(.:format)</code> は両方とも true で、<code>anchored_routes</code>{' '}
               に入ります。
             </li>
@@ -1219,8 +1300,8 @@ rails_health_check GET  /up(.:format)           rails/health#show
           </ul>
           <p>
             <code>make_route</code> の2つ目の引数 <code>routes.length</code> がルートの <code>precedence</code> になります。つまり precedence は登録された順の番号です
-            <Ref n={3} />。ルートは、パターン全体がパスと一致する必要がある通常のルート（<code>anchored_routes</code>）と、mount のようにパスの先頭だけ一致すればよいルートなど（
-            <code>custom_routes</code>）に分けて保存されます。<code>simulator</code> は、通常のルートすべてのパターンをまとめた状態遷移表です。次節で使います。
+            <Ref n={3} />。ルートは通常のルート（<code>anchored_routes</code>）と、mount のようにパスの先頭だけ一致すればよいルートなど（<code>custom_routes</code>
+            ）に分けて保存されます。<code>simulator</code> は、通常のルートすべてのパターンをまとめた状態遷移表で、「リクエストの認識」の節で使います。
           </p>
           <p>デモのアプリケーションで、登録されたルートの中身を表示しました（一部）。</p>
           <Code
@@ -1244,7 +1325,8 @@ end
           <p>
             precedence が 8 から始まっているのは、development では Rails が <code>/rails/info</code> や <code>/rails/mailers</code> などの内部用ルート（<code>internal</code>
             ）を先頭に追加しているためです。コードの <code>next if r.internal</code> は、この内部用ルートを表示から除いています。production ではこれらが無く、<code>articles</code> の
-            precedence は 1 でした。0 でないのは、ActionCable のエンジンが <code>/cable</code> の mount（internal）をどの環境でも先頭に追加するためです。
+            precedence は 1 でした。0 でないのは、ActionCable のエンジンが <code>/cable</code> の mount（internal）をどの環境でも先頭に追加するためです。ActionCable
+            は、ブラウザーとサーバーの接続をつないだままにして、サーバーから画面へ変更を送る Rails の機能です。
           </p>
           <p>
             <code>defaults</code> の <code>controller</code> と <code>action</code> が、どのコントローラーのどのアクションを呼ぶかを表します。<code>app</code> は、ルートが選ばれたときに <code>serve</code> を呼ばれるオブジェクトで、通常のルートでは{' '}
@@ -1259,7 +1341,7 @@ end
       body: (
         <>
           <p>
-            ミドルウェアの最後のエンドポイントは RouteSet でした（<ChapterLink n={6} />）。RouteSet の <code>call</code> は次のとおりです。
+            RouteSet の <code>call</code> は次のとおりです。この引用では、要求のパスを整えてから Journey::Router に渡すまでを確かめます。
           </p>
           <Code
             lang="ruby"
@@ -1275,7 +1357,8 @@ end
           />
           <p>
             <code>make_request(env)</code> は、env を <code>ActionDispatch::Request</code> のオブジェクトで包みます。<code>req.path_info</code> は env の <code>PATH_INFO</code>
-            （要求のパス）を読み書きするメソッドです。<code>normalize_path</code> は、連続するスラッシュをまとめる、末尾のスラッシュを取り除くなどしてパスを正規化します。<code>@router</code> は <code>Journey::Router</code> です。
+            （要求のパス）を読み書きするメソッドです。<code>normalize_path</code> は、連続するスラッシュをまとめる、末尾のスラッシュを取り除くなどして、パスの書き方の違いをそろえます（正規化）。たとえば{' '}
+            <code>/articles//1/</code> は <code>/articles/1</code> になり、同じルートで照合できます。<code>@router</code> は <code>Journey::Router</code> です。
           </p>
           <p>
             Journey::Router の <code>serve</code> と、<code>serve</code> が呼ぶ <code>recognize</code> の前半は次のとおりです。<code>serve</code>{' '}
@@ -1340,7 +1423,7 @@ end
             </li>
             <li>
               <code>return response unless headers[Constants::X_CASCADE] == "pass"</code>：<code>Constants::X_CASCADE</code> は <code>"x-cascade"</code>{' '}
-              という文字列の定数です。ブロックの中の <code>return</code> は <code>serve</code> メソッドから戻るので、ヘッダーの値が pass でなければ、応答を返して <code>serve</code>{' '}
+              という文字列の定数です。x-cascade は Rails が使う応答のヘッダーで、値が pass のときは「このルートでは処理しないので、次の候補を試す」ことを表します。ブロックの中の <code>return</code> は <code>serve</code> メソッドから戻るので、ヘッダーの値が pass でなければ、応答を返して <code>serve</code>{' '}
               が終わります。pass なら何もせずにブロックが終わり、<code>recognize</code> が次の候補でブロックをもう一度呼びます。
             </li>
             <li>
@@ -1360,7 +1443,8 @@ end
               <code>custom_routes</code> は1つずつ <code>match?</code> で試して候補に加える。
             </li>
             <li>
-              <code>matches?</code> で HTTP メソッドや constraints を確かめる。HEAD のリクエストは、HEAD 用のルートが無ければ GET のルートで探す。
+              <code>matches?</code> で HTTP メソッドや constraints（ルートに付ける追加の条件。例は「ルートの順序」の節で見る）を確かめる。HEAD
+              は、GET と同じ要求を送り、応答の本文を除いてヘッダーだけを返させるメソッドで、HEAD 用のルートが無ければ GET のルートで探す。
             </li>
             <li>precedence の小さい順（定義した順）に並べる。</li>
           </ol>
@@ -1383,8 +1467,22 @@ end
           </Figure>
           <p>
             応答の <code>x-cascade</code> ヘッダーが <code>pass</code> の場合、ルーティングはその応答を捨てて次の候補を試します。候補が尽きると、<code>x-cascade: pass</code>{' '}
-            付きの 404 を返します。ミドルウェアの DebugExceptions はこの応答を見つけると <code>ActionController::RoutingError</code>（<code>No route matches [GET] "/..."</code>）を投げます（<code>debug_exceptions.rb</code> の 31〜36 行目）。この例外は同じ DebugExceptions の rescue で受け取られ、その後は環境で分かれます。詳しいエラーページを出す設定の development では、DebugExceptions が No route matches のエラーページを 404 で返します。production では例外をそのまま外へ投げ直し、外側の ShowExceptions が public/404.html の内容で 404 の応答を作ります（<ChapterLink n={10} section="exceptions" />）。「ルーティングが決めること」の節で DELETE の要求を送ったときのログの{' '}
-            <code>No route matches [DELETE] "/articles/1"</code> は、この経路で出たものです。
+            付きの 404 を返します。この 404 は、RouteSet の外側にあるミドルウェアで、次の順に扱われます。
+          </p>
+          <ol>
+            <li>
+              例外をログに出すミドルウェアの DebugExceptions が、この応答を見つけて <code>ActionController::RoutingError</code>（<code>No route matches [GET] "/..."</code>
+              ）を投げます（<code>debug_exceptions.rb</code> の 31〜36 行目）。
+            </li>
+            <li>この例外は、同じ DebugExceptions の rescue で受け取られます。ここから先は環境で分かれます。</li>
+            <li>詳しいエラーページを出す設定の development では、DebugExceptions が No route matches のエラーページを 404 で返します。</li>
+            <li>
+              production では、DebugExceptions が例外をそのまま外へ投げ直します。外側にある、例外をエラー応答に変えるミドルウェアの ShowExceptions が、public/404.html の内容で 404 の応答を作ります（
+              <ChapterLink n={10} section="exceptions" />）。
+            </li>
+          </ol>
+          <p>
+            「ルーティングが決めること」の節で DELETE の要求を送ったときのログの <code>No route matches [DELETE] "/articles/1"</code> は、この経路で出たものです。
           </p>
           <p>
             業務で <code>No route matches</code> のログを調べるときは、この節の絞り込みの順に確かめます。
@@ -1531,7 +1629,8 @@ t2.recognize_path("/articles/new")
             <li>
               <code>rescue ActionController::RoutingError</code> から後：上の4行の途中でこの例外が起きたときの処理です。<code>@raise_on_name_error</code> が true なら例外をそのまま上げ、false なら{' '}
               <code>x-cascade: pass</code> の 404 を返して、ルーティングに次の候補を試させます。<code>"articles#show"</code> や <code>resources</code>{' '}
-              のようにコントローラーが決まっているルートでは true です（Mapping が <code>defaults.key?(:controller)</code> の結果を渡します。<code>mapper.rb</code> の 290〜300 行目）。
+              のようにコントローラーが決まっているルートでは true です（Mapping が <code>defaults.key?(:controller)</code> の結果を渡します。<code>mapper.rb</code> の 290〜300 行目）。false
+              になるのは、<code>get ":controller/:action"</code> のように、パスの値でコントローラーを決めるルートです。
             </li>
           </ul>
           <p>
@@ -1543,8 +1642,11 @@ t2.recognize_path("/articles/new")
           </p>
           <p>
             ルートを登録するとき、Rails はコントローラーのクラスを参照しません。Journey::Route が持つのは <code>"articles"</code> という文字列です。そのため、
-            <code>app/controllers/articles_controller.rb</code> が無くても <code>bin/rails routes</code> にはルートが表示され、要求が届いて <code>controller_class</code> が{' '}
-            <code>constantize</code> を呼んだ時点で初めて例外になります。例外のクラスは <code>ActionDispatch::MissingController</code> で、メッセージには <code>constantize</code>{' '}
+            <code>app/controllers/articles_controller.rb</code> が無くても <code>bin/rails routes</code> にはルートが表示されます。例外になるのは、要求が届いて <code>controller_class</code> が{' '}
+            <code>constantize</code> を呼んだ時点です。
+          </p>
+          <p>
+            例外のクラスは <code>ActionDispatch::MissingController</code> で、メッセージには <code>constantize</code>{' '}
             が出した NameError のメッセージ（<code>uninitialized constant ArticlesController</code>）がそのまま入ります（<code>request.rb</code> の 97〜101 行目）。
             <code>bin/rails routes</code> にルートがあるのに要求がこの例外で失敗するときは、コントローラーのファイルがあるかと、ファイルの名前がルートの controller の名前に合っているか（<code>"articles"</code> なら{' '}
             <code>articles_controller.rb</code>）を確かめます。
@@ -1567,7 +1669,8 @@ t2.recognize_path("/articles/new")
       body: (
         <>
           <p>
-            名前（<code>as</code>）を持つルートを<Term en="named route">名前付きルート</Term>と呼びます。名前付きルートを登録すると、<code>NamedRouteCollection#add</code> が <code>article_path</code> と <code>article_url</code> を定義します。「routes.rb の定義が登録されるまで」の節で見た RouteSet の{' '}
+            名前を持つルートを<Term en="named route">名前付きルート</Term>と呼びます。名前は <code>as:</code> で付けたものと、<code>resources</code> が付けた <code>articles</code>・
+            <code>article</code> などのものがあります。名前付きルートを登録すると、<code>NamedRouteCollection#add</code> が <code>article_path</code> と <code>article_url</code> を定義します。「routes.rb の定義が登録されるまで」の節で見た RouteSet の{' '}
             <code>named_routes[name] = route</code> が、この <code>add</code> の呼び出しです（<code>named_routes</code> は NamedRouteCollection のインスタンスで、<code>[]=</code> は{' '}
             <code>add</code> の別名です）。次の引用では、1つの名前から2つのメソッドがどこに定義されるかを確かめます。
           </p>
@@ -1762,7 +1865,8 @@ res = Rack::MockRequest.new(t3).get("/nothing")
             Journey::Router は、先頭だけ一致するルートを呼ぶ前に、一致した部分を <code>SCRIPT_NAME</code> に足し、残りを <code>PATH_INFO</code> にします。戻った後は元の値に戻します（
             <code>router.rb</code> の 85〜96 行目）
             <Ref n={4} />。<ChapterLink n={6} />で見た Rack の取り決めのとおり、マウントされたアプリは <code>PATH_INFO</code>{' '}
-            だけを見れば自分の中のルーティングができ、URL を作るときは <code>SCRIPT_NAME</code> を前に付ければよいことになります。
+            だけを見れば自分の中のルーティングができ、URL を作るときは <code>SCRIPT_NAME</code> を前に付ければよいことになります。そのため、同じアプリを <code>/status</code>{' '}
+            に置いても <code>/health</code> に置いても、アプリのコードを変えずに済みます。
           </p>
           <p>
             mount に <code>constraints</code> を付けたルートを調べるときは、この節の初めに見た Constraints の動作を使います。管理者だけに見せる画面を{' '}

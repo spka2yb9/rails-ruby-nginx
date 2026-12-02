@@ -120,6 +120,30 @@ function WarmupFigure() {
   )
 }
 
+/* ---------- 番号なしの図 サンプリングでスタックを記録する ---------- */
+function SamplingFigure() {
+  const gsub = ['render_comments', 'serialize', 'strip_tags', 'String#gsub']
+  const samples = [gsub, gsub, ['render_comments', 'serialize', 'format_time', 'Time#strftime'], gsub]
+  const colX = (i: number) => 40 + i * 146
+  return (
+    <Svg id="ch112-sampling" w={640} h={244} label="0.5 ms ごとに4回スタックを記録した模式図。1回目、2回目、4回目は下から render_comments、serialize、strip_tags、String#gsub。3回目は render_comments、serialize、format_time、Time#strftime。一番上に現れた回数（SAMPLES）は String#gsub が3、Time#strftime が1。どこかに現れた回数（TOTAL）は render_comments と serialize が4、strip_tags が3。">
+      {samples.map((stack, i) => (
+        <g key={i}>
+          <T x={colX(i) + 64} y={24} fs={12} anchor="middle">{`${i + 1}回目（${((i + 1) * 0.5).toFixed(1)} ms）`}</T>
+          {stack.map((name, level) => (
+            <Box key={level} x={colX(i)} y={146 - level * 28} w={128} h={24} rx={2} lines={name} fs={11} mono fill={level === 3 ? 'box5' : 'box'} />
+          ))}
+          <circle cx={colX(i) + 64} cy={182} r={4} fill="var(--fig-accent)" />
+        </g>
+      ))}
+      <Arrow x1={30} y1={182} x2={598} y2={182} />
+      <T x={604} y={182} fs={11} tone="muted">時間</T>
+      <T x={40} y={210} fs={12}>一番上に現れた回数（SAMPLES）：String#gsub 3、Time#strftime 1</T>
+      <T x={40} y={232} fs={12}>どこかに現れた回数（TOTAL）：render_comments 4、serialize 4、strip_tags 3</T>
+    </Svg>
+  )
+}
+
 /* ---------- 図4 フレームグラフ ---------- */
 function FlameGraphFigure() {
   const s = 740 / 244
@@ -366,12 +390,19 @@ const chapter: Chapter = {
       title: "どの区間に時間がかかるかを観測する",
       body: (
         <>
-          <p>記事一覧の API が遅いと分かったとき、すぐにコードを書き換えるのではなく、まずどこに時間を使っているかを調べます。調べる作業には2種類あります。<Term en="profiling">プロファイリング</Term>は実行中の処理を観測して、どのメソッドや種類の仕事に時間やメモリーを使ったかを調べる作業です。<Term en="benchmark">ベンチマーク</Term>は入力と条件を決めて実行し、処理時間や完了数を測る作業です。一覧 API の例ではプロファイルで改修の候補を探し、ベンチマークで修正前後を比較します。</p>
-          <p>まず URL やリクエスト ID を手掛かりに、同じ要求の応答時間とエラーを特定します。Nginx が要求を受けてから測る時間と、Rails がアクションに入ってから測る時間には違いがあります（<ChapterLink n={111} section="latency" />）。それぞれで計測した時間が重なる場合、単純に足すと同じ時間を二度数えます。どちらの時刻から計ったかを確かめて、Rails の区間外の待ちを推定します。</p>
+          <p>記事一覧の API が遅いと分かったとき、すぐにコードを書き換えるのではなく、まずどこに時間を使っているかを調べます。遅い原因が SQL にあるのに Ruby のコードを書き換えても、応答は速くならないからです。調べる作業には2種類あります。</p>
+          <p><Term en="profiling">プロファイリング</Term>は実行中の処理を観測して、どのメソッドや処理に時間やメモリーを使ったかを調べる作業です。「1回の要求の 300 ms のうち、どのメソッドに何 ms 使ったか」に答えます。プロファイリングをする道具をプロファイラー、その結果をプロファイルと呼びます。<Term en="benchmark">ベンチマーク</Term>は入力と条件を決めて処理を実行し、処理時間や完了した件数を測る作業です。「書き換える前と後で、同じ処理に何 ms かかるか」に答えます。一覧 API の例ではプロファイルで書き換える候補を探し、ベンチマークで書き換えの前後を比べます。</p>
+          <p>調べ始めるときは URL やリクエスト ID（要求ごとに付く番号。<ChapterLink n={28} section="rails-log" />）を手掛かりに、遅かった要求の応答時間とエラーをログから見つけます。このとき、Nginx が測った時間と Rails が測った時間を区別します（<ChapterLink n={111} section="latency" />）。Nginx は要求を受け取った時点から、Rails はアクションに入った時点から測るので、Nginx の時間の中に Rails の時間が含まれます。2つを足すと同じ時間を二度数えることになります。Nginx の時間から Rails の時間を引いた残りが、Rails の外でかかった時間（通信や、Puma の中で順番を待った時間など）の目安です。</p>
           <Figure n={figure(1)} title="知りたいことと使う道具" caption="上の4段で調べる範囲を狭め、下の2段で直した結果を確かめます。この章では各段の道具を Docker で実行した結果とともに扱います。">
             <ToolLadderFigure />
           </Figure>
-          <p>図 {figure(1)} の上の段ほど広い範囲を安い費用で観測でき、下の段ほど狭い範囲を詳しく調べられます。いきなりプロファイラーを全体にかけると、遅い要求と関係の無い処理の結果も混ざります。ログや監視で遅い要求の種類を決め、区間の時間で SQL か Ruby かを分け、その区間だけをプロファイルにかける順に進めます。この章で使う道具のうち、benchmark-ips・stackprof・vernier・memory_profiler は Ruby の標準添付ではない gem で、実行には Gemfile への追加が要ります。</p>
+          <p>図 {figure(1)} の上の段の道具ほど、アプリの実行に与える負荷が小さく、広い範囲を観測できます。下の段の道具ほど負荷が大きい代わりに、狭い範囲を詳しく調べられます。いきなりプロファイラーをアプリ全体にかけると、遅い要求と関係の無い処理の結果も混ざります。そこで、次の順に範囲を狭めます。</p>
+          <ol>
+            <li>ログや APM（本番で受けた要求の時間を集計するサービス。この章の「rack-mini-profiler と本番の APM」の節で扱います）で、どの URL の要求が遅いかを決めます。</li>
+            <li>その要求の中の区間（SQL の実行、画面の描画など）の時間を測り、SQL と Ruby のどちらに時間を使ったかを分けます。</li>
+            <li>時間を使っていた区間だけをプロファイラーにかけ、どのメソッドかを探します。</li>
+          </ol>
+          <p>図の道具のうち、benchmark-ips・stackprof・vernier・memory_profiler は Ruby に標準で付いていない gem なので、使うには Gemfile への追加が要ります。</p>
           <Ref n={1} />
         </>
       ),
@@ -388,13 +419,14 @@ const chapter: Chapter = {
             <tbody>
               <tr><th scope="row">何を測るか</th><td>経過時間、CPU 時間、割り当て数、SQL の回数、1秒あたりの完了件数</td><td>経過時間だけを比べ、待ちが減ったのか計算が減ったのか分からない</td></tr>
               <tr><th scope="row">入力とデータ</th><td>記事 1,000 件、コメント 0〜800 件の分布、本番と同じ索引</td><td>開発用の 10 件のデータでは差が出ない</td></tr>
-              <tr><th scope="row">実行環境</th><td>Ruby 4.0.9、YJIT の有無、RAILS_ENV、CPU の割り当て、同時に動く処理</td><td>development と production でキャッシュや YJIT の設定が違う</td></tr>
+              <tr><th scope="row">実行環境</th><td>Ruby 4.0.9、YJIT の有無、RAILS_ENV、使える CPU の数、同時に動く処理</td><td>development と production でキャッシュや YJIT の設定が違う</td></tr>
               <tr><th scope="row">状態</th><td>予行の回数、クエリキャッシュ、GC の直後か</td><td>1回目だけ遅い結果を改善前の値として使ってしまう</td></tr>
               <tr><th scope="row">回数と集計</th><td>7回繰り返して中央値、最小と最大も記録、実行順を入れ替える</td><td>1回の値が偶然の揺れか差なのか判断できない</td></tr>
             </tbody>
           </table></div>
-          <p>測る値は改善したいことに合わせます。Rails の応答を速くしたいなら経過時間ですが、その中身を分けるには CPU 時間と待ち時間を別に取ります。メモリーや GC を減らしたいなら割り当て数を数えます。割り当て数は同じコードと入力なら実行ごとにほぼ変わらないので、時間より小さな差を確かめやすい値です（次の節で確かめます）。</p>
-          <p>実行環境のうち、Rails では RAILS_ENV の違いが大きく影響します。development ではコードの再読み込みのための確認が入り、Rails 8.1 の <code>load_defaults 8.1</code> は development と test で YJIT を有効にしません。<Ref n={13} /> 本番の性能を見積もるには、production と同じ設定で測ります。Ruby 4.0 では <code>benchmark</code> が標準添付の default gem から bundled gem に移ったため、Bundler を使うアプリケーションで <code>require "benchmark"</code> するには Gemfile に <code>gem "benchmark"</code> を書きます。<Ref n={10} /></p>
+          <p>測る値は改善したいことに合わせます。Rails の応答を速くしたいなら経過時間を測ります。経過時間の中身を分けるには、CPU 時間（スレッドが実際に CPU を使っていた時間）と、残りの待ち時間を別に取ります（<ChapterLink n={111} section="constraints" />）。</p>
+          <p>メモリーの使用量や GC の負担を減らしたいなら、割り当て数を数えます。割り当て数は処理の間に Ruby が新しく作ったオブジェクトの数です。Ruby はオブジェクトを1つ作るたびにメモリーを確保します。作る数が多いほどメモリーを使い、GC（使われなくなったオブジェクトのメモリーを Ruby が回収する処理）の仕事も増えます。割り当て数は同じコードと入力なら実行ごとにほぼ変わりません。そのため、時間より小さな差を確かめやすい値です（次の節で確かめます）。</p>
+          <p>実行環境のうち、Rails では RAILS_ENV の違いが大きく影響します。development ではコードを再読み込みするために、ファイルが書き換えられていないかの確認が入ります。また、Rails 8.1 の <code>load_defaults 8.1</code> は、development と test では YJIT を有効にしません。<Ref n={13} /> YJIT は Ruby のコードを実行中に機械語に変換して速くする仕組みで、この章の「ウォームアップ・GC・キャッシュの影響」の節で扱います。本番の性能を見積もるには、production と同じ設定で測ります。</p>
           <p>回数は結果の揺れを確かめられる数にします。この章の実験はほかの作業も動いている4コアのホストで、CPU を1つに制限した Docker のコンテナ（ruby:4.0、Ruby 4.0.9）を使いました。同じスクリプトでも経過時間は実行ごとに2倍以上変わることがあり、1回の値では判断できません。繰り返した値の中央値と、最小・最大を一緒に記録します。</p>
         </>
       ),
@@ -404,7 +436,9 @@ const chapter: Chapter = {
       title: "変更する条件を一つに絞る",
       body: (
         <>
-          <p>単体ベンチマークでは同じ引数で同じ処理を繰り返したときの CPU 時間や経過時間を比較できます。以下は Ruby の <code>Benchmark</code> を使う例です。一方は配列の各要素を変換した配列を作った後で集計し、もう一方は要素の変換と集計を同時に行います。結果が一致することを測る前に確かめています。</p>
+          <p>2つの書き方の速さを比べるときは、書き方以外の条件（入力、繰り返す回数、実行環境）をそろえ、違いを書き方の1点だけにします。そうすると、測った時間の差を書き方の違いによるものと考えられます。数行のコードだけを取り出し、同じ入力で何度も繰り返して時間を比べる計測を<Term en="microbenchmark">マイクロベンチマーク</Term>と呼びます。</p>
+          <p>次の例では Ruby の <code>Benchmark</code> で、1 から 10,000 までの各数を2乗して合計する2つの書き方を比べます。map then sum は2乗した値を並べた配列をいったん作ってから合計し、sum with block は配列を作らずに2乗した値を1つずつ足していきます。測る前に、2つの書き方の結果が同じであることを <code>raise unless</code> の行で確かめています。結果が違えば、別の処理を比べていることになるからです。</p>
+          <p>Ruby 4.0 では、<code>benchmark</code> ライブラリの扱いが default gem（Ruby に組み込まれ、Gemfile に書かなくても使える gem）から bundled gem（Ruby と一緒に配布されるが、Bundler を使うアプリでは Gemfile に書かないと読み込めない gem）に変わりました。そのため、Rails アプリで <code>require "benchmark"</code> するには Gemfile に <code>gem "benchmark"</code> を書きます。<Ref n={10} /></p>
           <Code lang="ruby" title="bmbm.rb" code={`require "benchmark"
 
 values = (1..10_000).to_a
@@ -422,11 +456,25 @@ sum with block   0.083065   0.000000   0.083065 (  0.085728)
                      user     system      total        real
 map then sum     0.099047   0.000000   0.099047 (  0.121873)
 sum with block   0.086423   0.000000   0.086423 (  0.129590)`} />
-          <p><code>bmbm</code> は同じ処理を2回ずつ実行します。前半の Rehearsal は予行で、後半が本計測です。列の user はプロセスがユーザー空間で CPU を使った秒数、system はカーネルの処理に使った秒数、total はその合計、括弧の中の real が経過時間です。<Ref n={3} /> 本計測の user では sum with block の方が短いのに、real では逆になりました。real にはほかの処理が CPU を使っている間に待った時間が入るためです。CPU の計算量を比べたいときは user や total を、待ちも含めた体感の速さを比べたいときは real を使います。</p>
-          <p>同じプロセスで動かすと、先に実行した処理がメモリーの状態に影響し得ます。この方法では予行と本計測が分かれますが、実行順や負荷などの影響がすべてなくなるわけではありません。Ruby のバージョン、JIT の有無、入力、試行回数、計測環境を記録し、処理順を逆にした試行などでも傾向を確認します。この例の結果から、Rails の応答全体がどれだけ速くなるかを見積もることはできません。</p>
+          <p><code>bmbm</code> は同じ処理を2回ずつ実行します。前半の Rehearsal は予行で、後半が本計測です。各列の意味は次のとおりです。<Ref n={3} /></p>
+          <ul>
+            <li>user：このプロセス自身のコードを実行するのに CPU を使った秒数</li>
+            <li>system：このプロセスの依頼で OS の中核部分（カーネル）が働き、メモリーの確保やファイルの読み書きなどに CPU を使った秒数</li>
+            <li>total：user と system の合計</li>
+            <li>括弧の中の real：開始から終了までを時計で測った経過時間</li>
+          </ul>
+          <p>本計測の user では sum with block（0.086 秒）の方が map then sum（0.099 秒）より短いのに、real では逆になりました。real には、ほかの処理が CPU を使っている間に順番を待った時間も入るためです。CPU を使う計算の量を比べたいときは user や total を、待ちも含めた体感の速さを比べたいときは real を使います。</p>
+          <p>予行をするのは、同じプロセスで続けて動かすと、先に実行した処理が後の処理の条件を変えることがあるからです。たとえば、先に実行した処理と後に実行した処理では、GC にかかる時間が違うことがあります。ただし、予行をしても、実行順やほかの負荷の影響がすべてなくなるわけではありません。Ruby のバージョン、JIT の有無、入力、試行回数、計測環境を記録し、処理順を逆にした試行などでも傾向を確認します。また、この例の結果から、Rails の応答全体がどれだけ速くなるかを見積もることはできません。測ったのは数行の計算だけだからです。</p>
           <h3>SQL の本数が同じでも Ruby 側の費用は変わる</h3>
-          <p>記事の題名を一覧にする処理を <code>select(:title).map(&amp;:title)</code> と <code>pluck(:title)</code> で比べます。<code>select</code> では各行からモデルを作って題名を読み、<code>pluck</code> はモデルを作らずに列の値を取得します。<Ref n={5} /> <code>title</code> は標準の属性の読み取りメソッドです。</p>
-          <p>Active Record 8.1.4.1 と sqlite3 gem 2.10.2 を利用できる Ruby 4.0.9 の環境で <code>ruby benchmark-ar.rb</code> を実行します。スクリプトはメモリー上に専用 DB を作り、1,000件の題名が順序も含めて一致することを確認します。クエリキャッシュを無効にした測定では、1試行に読み取りを10回実行します。両方式を7試行ずつ測り、先に測る方式は試行ごとに入れ替えます。経過時間は <code>Process.clock_gettime</code> の単調増加時計で、割り当て数は <code>GC.stat(:total_allocated_objects)</code> の差で測ります。<Ref n={6} /></p>
+          <p>次は Rails のコードで比べます。記事の題名を一覧にする処理を、<code>select(:title).map(&amp;:title)</code> と <code>pluck(:title)</code> の2つの書き方で比べます。どちらも DB に送る SELECT は1回で、返す題名の配列も同じです。違いは Ruby の中で作るものにあります。<code>select(:title)</code> は読んだ行ごとに Article のオブジェクト（モデル）を作り、<code>map(&amp;:title)</code> でそこから題名を取り出します。<code>pluck(:title)</code> はモデルを作らず、列の値をそのまま配列にして返します。<Ref n={5} /> ここで呼ぶ <code>title</code> は、Rails が列から自動で作る読み取りメソッドで、独自の処理は入っていません。</p>
+          <p>次の <code>benchmark-ar.rb</code> は Active Record 8.1.4.1 と sqlite3 gem 2.10.2 を入れた Ruby 4.0.9 の環境で、<code>ruby benchmark-ar.rb</code> で実行します。スクリプトは次のことを行います。</p>
+          <ul>
+            <li>メモリー上に専用の DB を作り、記事を 1,000 件入れます。2つの書き方が返す 1,000 件の題名が、順序も含めて一致することを確かめます。</li>
+            <li>クエリキャッシュ（同じ SQL の2回目以降に DB へ問い合わせず前の結果を返す仕組み）を <code>Article.uncached</code> で無効にします。</li>
+            <li>読み取りを10回続けて実行するのを1試行とし、2つの書き方を7試行ずつ測ります。先に測る書き方は試行ごとに入れ替えます。</li>
+            <li>経過時間は <code>Process.clock_gettime</code> の単調増加時計で測ります。単調増加時計は時刻合わせで巻き戻ることのない時計で、2つの時点の差を測るのに使います。<Ref n={6} /></li>
+            <li>割り当て数は <code>GC.stat(:total_allocated_objects)</code> の差で測ります。この値はプロセスの開始から Ruby が作ったオブジェクトの総数なので、試行の前後の差がその試行で作った数です。</li>
+          </ul>
           <Code lang="ruby" title="benchmark-ar.rb" code={`require "active_record"
 
 ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:")
@@ -491,7 +539,7 @@ values: median 19.2 ms, median 30740 objects`} />
             <VarianceFigure />
           </Figure>
           <p>SELECT の回数はどちらも1回でした。各行からモデルを作る方式は2回の実行のどちらでも経過時間が長く、割り当て数も約3倍でした。一方、経過時間そのものは1回目が 265.4 ms、2回目が 80.3 ms と大きく違います。ホストで動いていたほかの処理の量が違ったためで、時間の絶対値は環境の状態に強く左右されます。割り当て数は同じコードと入力では毎回同じなので、Ruby 側の仕事の量を比べる指標として扱いやすい値です。</p>
-          <p>割り当て数は試行中に作ったオブジェクトの数です。処理後に残ったオブジェクト数やプロセスの常駐メモリーを確かめる場合は <ChapterLink n={97} section="diagnostics">GC の計測</ChapterLink>で扱う指標を別に測ります。経過時間には SQLite と Ruby の処理が含まれます。実際のページではモデル固有の処理が必要かを確かめ、DB やレスポンス生成を含めた条件で改めて測ります。</p>
+          <p>割り当て数は試行中に作ったオブジェクトの数です。処理の後まで残ったオブジェクトの数や、プロセスが実際に使っているメモリーの量は表しません。それらを確かめる場合は <ChapterLink n={97} section="diagnostics">GC の計測</ChapterLink>で扱う指標を別に測ります。また、この経過時間には SQLite と Ruby の処理だけが含まれます。実際のページで pluck に替えるときは、まず、その画面がモデルに定義したメソッド（たとえば題名を整形するメソッド）を使っていないかを確かめます。使っているならモデルを作る必要があります。そのうえで、DB の処理や応答の生成を含めた条件で改めて測ります。</p>
         </>
       ),
     },
@@ -500,8 +548,8 @@ values: median 19.2 ms, median 30740 objects`} />
       title: "benchmark-ips で1秒あたりの実行回数を比べる",
       body: (
         <>
-          <p><code>Benchmark</code> では繰り返す回数（上の例では100回）を自分で決めます。処理が速すぎると計測の誤差に埋もれ、遅すぎると待ち時間が長くなります。benchmark-ips は決めた時間（既定は5秒）の間に処理を何回実行できたかを数え、1秒あたりの実行回数（iterations per second、i/s）とその標準偏差を表示する gem です。<Ref n={7} /> 回数を調整する必要が無く、比べた結果に誤差の範囲を付けて表示します。</p>
-          <p>コメント1万件を記事ごとに数える3つの書き方を比べます。<code>Comment</code> は id と記事の id だけを持つ構造体で、乱数の種を固定して作ります。3つの結果が同じであることを測る前に確かめます。</p>
+          <p><code>Benchmark</code> では繰り返す回数（bmbm.rb では100回）を自分で決めます。回数が少なすぎると、測る時間が短すぎて時計の誤差に埋もれます。多すぎると、計測が終わるまで長く待つことになります。benchmark-ips はこの回数を自分で決めずに済む gem です。決めた時間（既定は5秒）の間に処理を何回実行できたかを数え、1秒あたりの実行回数（iterations per second、i/s）を表示します。<Ref n={7} /> あわせて、測った値のばらつきの大きさ（標準偏差）も表示するので、2つの書き方の差が誤差の範囲かどうかを判断できます。</p>
+          <p>次の例ではコメント1万件を記事ごとに数える3つの書き方を比べます。<code>Comment</code> は id と記事の id だけを持つ <code>Struct</code> です。記事の id は乱数で決めますが、<code>Random.new(1)</code> で乱数の種を固定しているので、実行するたびに同じ値になります。測る前に、3つの書き方の結果が同じであることを確かめます。</p>
           <Code lang="ruby" title="ips.rb" code={`require "benchmark/ips"
 
 Comment = Struct.new(:id, :article_id)
@@ -534,7 +582,7 @@ Comparison:
  group_by + size:      549.8 i/s
      map + tally:      476.0 i/s - same-ish: difference falls within error
 each_with_object:      276.6 i/s - 1.99x  slower`} />
-          <p>Warming up の段は2秒間の予行で、100 ms あたりに実行できた回数（i/100ms）から、本計測で何回実行するかの目安を決めます。Calculating の段が5秒間の本計測です。<code>549.773 (±12.0%) i/s</code> は1秒あたり約550回で、括弧の中は標準偏差の割合です。<code>(1.82 ms/i)</code> は1回あたりの時間です。</p>
+          <p>Warming up の段は2秒間の予行で、100 ms あたりに実行できた回数（i/100ms）から、本計測で何回実行するかの目安を決めます。Calculating の段が5秒間の本計測です。<code>549.773 (±12.0%) i/s</code> は1秒あたり約550回実行できたことを表します。括弧の中の ±12.0% は、標準偏差がその値の 12% ほどあることを表します。<code>(1.82 ms/i)</code> は1回あたりの時間です。</p>
           <p>Comparison の段では最も速い書き方に対する倍率を示します。map + tally は group_by + size より数字の上では遅いものの、<code>same-ish: difference falls within error</code>（差が誤差の範囲内）と表示されました。benchmark-ips は2つの結果で誤差の範囲が重なるとき、この表示にします。この実行では ±41.8% と揺れが大きく、差があるとは言えません。each_with_object は 1.99 倍遅いと表示されましたが、こちらも ±40.9% の揺れがあります。揺れが大きいときは、ほかの処理を止める、実行時間を延ばす、何度か実行して同じ順位になるかを見る、のいずれかで確かめてから結論を出します。</p>
           <p>benchmark-ips が向いているのは、数行のコードの書き方を比べる場合です。1回の実行が数百 ms を超える処理や、DB の状態が実行ごとに変わる処理では、1秒あたりの回数が少なくなり、標準偏差の推定も不安定になります。その場合は前の節のように回数を決めて <code>Benchmark</code> や単調増加時計で測ります。</p>
         </>
@@ -545,7 +593,13 @@ each_with_object:      276.6 i/s - 1.99x  slower`} />
       title: "ウォームアップ・GC・キャッシュの影響",
       body: (
         <>
-          <p>同じ処理でも、1回目と2回目以降で時間が大きく違うことがあります。1回目にはクラスの読み込み、テーブルの列の情報の取得、SQL の準備、メソッドの探索結果のキャッシュの作成などが含まれるためです。この準備を済ませるために本計測の前に実行することを<Term en="warm-up">ウォームアップ</Term>（予行）と呼びます。GC とキャッシュも測る時点の状態によって結果を変えます。次のスクリプトで3つの影響を確かめます。</p>
+          <p>同じ処理でも、1回目と2回目以降で時間が大きく違うことがあります。1回目にはクラスの読み込み、テーブルの列の情報の取得、SQL の準備などの処理が含まれるためです。どのメソッドを呼ぶかを調べた結果を覚えておく処理も、1回目に行われます。本計測の前に同じ処理を実行して、こうした準備を済ませておくことを<Term en="warm-up">ウォームアップ</Term>と呼びます。この章のスクリプトで「予行」と書いた実行がウォームアップです。</p>
+          <p>1回目の準備のほかに、GC とクエリキャッシュも測る時点の状態によって結果を変えます。次のスクリプトはこの3つの影響を順に確かめます。</p>
+          <ol>
+            <li><code>Article.find(1)</code> を5回続けて呼び、1回ごとの時間を表示します。</li>
+            <li>1,000 件の題名を大文字にする処理を300回繰り返す仕事を5回測り、そのたびに GC が動いた回数と時間を表示します。前半はそのまま続けて測り、後半は毎回 <code>GC.start</code>（その場で GC を実行するメソッド）を呼んでから測ります。</li>
+            <li><code>ActiveRecord::Base.cache</code> のブロックでクエリキャッシュを有効にし、同じ SQL を2回実行します。</li>
+          </ol>
           <Code lang="ruby" title="warmup.rb" code={`require "active_record"
 
 ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:")
@@ -608,10 +662,11 @@ end`} />
   Article Load 0.800 ms  cached=nil
   Article Load 0.021 ms  cached=true`} />
           <p>1つ目では <code>Article.find(1)</code> の1回目が 24.01 ms、4回目以降は 0.07 ms でした。1回目にはテーブルの列の情報を DB から読んでモデルの属性を定義する処理などが入っています。改善前に1回目だけを測り、改善後に準備済みの状態で測ると、改修と無関係な差が出ます。逆に、デプロイ直後の最初の要求を速くしたい場合は、準備済みの状態だけを測っても目的を確かめられません。</p>
-          <p>2つ目では1回目の試行だけ GC の時間が 30.30 ms と、2回目以降の約2倍でした。この試行でヒープのページが 25 増えています。Ruby のヒープが必要な大きさまで広がるまでは、GC が多く働きます。2回目以降は GC の回数も時間もほぼ同じなのに、経過時間は 103〜214 ms と変わりました。<code>GC.start</code> の有無ではなく、ホストのほかの処理の影響です。GC の影響を比べたいときは、経過時間と一緒に GC の回数と時間を記録すると、時間の差が GC によるものかを切り分けられます。GC の仕組みは <ChapterLink n={97} section="gc" /> で扱います。</p>
+          <p>2つ目では1回目の試行だけ GC の時間が 30.30 ms と、2回目以降の約2倍でした。この試行でヒープのページが 25 増えています。ヒープは Ruby がオブジェクトを置くメモリーの領域で、足りなくなるとページという単位で広げます。ヒープが必要な大きさまで広がるまでは、GC が多く働きます。2回目以降は GC の回数も時間もほぼ同じなのに、経過時間は 103〜214 ms と変わりました。<code>GC.start</code> の有無ではなく、ホストのほかの処理の影響です。GC の影響を比べたいときは、経過時間と一緒に GC の回数と時間を記録すると、時間の差が GC によるものかを切り分けられます。GC の仕組みは <ChapterLink n={97} section="gc" /> で扱います。</p>
           <p>3つ目では <code>ActiveRecord::Base.cache</code> のブロックの中で同じ SQL を2回実行しました。2回目は <code>cached=true</code> で、DB に問い合わせずに結果を返しています。Rails の要求の中では、クエリキャッシュが既定で有効です。同じ処理を要求の中で繰り返すベンチマークでは、2回目以降が DB の時間を含まなくなります。<code>benchmark-ar.rb</code> で <code>Article.uncached</code> を使ったのはこのためです。</p>
           <h3>YJIT の準備</h3>
-          <p>YJIT は実行中によく呼ばれる Ruby のコードを機械語に変換する JIT コンパイラーです。変換は実行中に行うので、JIT を有効にしたときの計測では、変換が済む前と後で時間が変わります。再帰でフィボナッチ数を求める <code>fib(27)</code> を10回呼び、YJIT なしとありで比べました。</p>
+          <p>Ruby は通常、ソースコードを Ruby 用の命令の列に変換し、その命令を1つずつ読んで実行します。YJIT は実行中によく呼ばれるコードを CPU が直接実行できる機械語に変換し、次からはその機械語を実行します。命令を1つずつ読む手間が減るので速くなります。このように、プログラムの実行中に機械語へ変換する仕組みを JIT コンパイラーと呼びます（<ChapterLink n={97} section="jit" />）。</p>
+          <p>変換は実行中に行うので、YJIT を有効にしたときの計測では、変換が済む前と後で時間が変わります。次の例では再帰でフィボナッチ数を求める <code>fib(27)</code> を10回呼び、YJIT なしとありで比べました。</p>
           <Code lang="ruby" title="yjit.rb（ruby yjit.rb と ruby --yjit yjit.rb で実行）" code={`def fib(n) = n < 2 ? n : fib(n - 1) + fib(n - 2)
 
 times = 10.times.map do
@@ -625,7 +680,7 @@ YJIT=true: 7 4 3 4 6 15 8 15 3 4 ms`} />
           <Figure n={figure(3)} title="1回目の遅さと YJIT の準備" caption="上の2つの実行結果を描いた図です。左は縦軸を対数にしています。右の YJIT ありの 15 ms はほかの処理の影響と考えられる揺れです。">
             <WarmupFigure />
           </Figure>
-          <p>YJIT ありの1回目は 7 ms で、その後の多くは 3〜4 ms でした。1回目の中で変換が進んでいます。この計算は Ruby のメソッド呼び出しを大量に行う処理なので差が大きく出ていますが、DB の待ちが多い Rails の要求では差は小さくなります。YJIT の効果を見積もるときも、ウォームアップの後の値と、起動直後の値を分けて記録します。</p>
+          <p>YJIT ありの1回目は 7 ms で、その後の多くは 3〜4 ms でした。1回目の中で変換が進んでいます。この計算は Ruby のメソッド呼び出しを大量に行う処理なので、差が大きく出ました。一方、DB の応答を待つ時間が長い Rails の要求では、差は小さくなります。YJIT が速くするのは Ruby のコードの実行だけで、DB を待つ時間は変わらないからです。YJIT の効果を見積もるときも、ウォームアップの後の値と、起動直後の値を分けて記録します。</p>
         </>
       ),
     },
@@ -634,10 +689,20 @@ YJIT=true: 7 4 3 4 6 15 8 15 3 4 ms`} />
       title: "CPU・経過時間・割り当てを見る",
       body: (
         <>
-          <p>サンプリング型のプロファイラーは、実行中のスタックを一定の間隔などで採取します。スタックは、その時点で実行しているメソッドと呼び出し元の並びです。同じスタックが多数のサンプルに現れれば、計測した条件ではその経路に時間を使った可能性があります。個々のメソッドの呼び出し回数をすべて記録した結果とは異なります。</p>
-          <p>StackProf には CPU 時間で採取する <code>:cpu</code>、経過時間で採取する <code>:wall</code>、オブジェクトの割り当てで採取する <code>:object</code> のモードがあります。<Ref n={2} /> Ruby の計算が長い場合は <code>:cpu</code> が候補です。接続先を待つ時間も含めて調べたいときは <code>:wall</code> を使います。大量に一時オブジェクトを作っていると見られる処理では、どこで割り当てが起きたかを <code>:object</code> で調べます。アプリケーションの外で発生する待ちは、接続先側の観測値も使って切り分けます。</p>
+          <p>この節で使う stackprof と vernier は、サンプリング型のプロファイラーです。サンプリングではスタックを記録します。スタックはある時点で実行しているメソッドと、その呼び出し元をさかのぼって並べたものです。たとえば <code>render_comments</code> が <code>serialize</code> を呼び、<code>serialize</code> が <code>strip_tags</code> を呼んでいる最中なら、スタックは下から <code>render_comments</code>・<code>serialize</code>・<code>strip_tags</code> の順に積まれます。一番上がその時点で実際に実行しているメソッドです。</p>
+          <p>サンプリング型のプロファイラーは一定の間隔（たとえば 0.5 ms ごと）に、その時点のスタックを記録します。記録した1回分をサンプルと呼びます。時間を多く使うメソッドほど、多くのサンプルに現れます。そのため、サンプルの数を数えれば、どのメソッドに時間を使ったかが分かります。メソッドの呼び出しをすべて記録する方法に比べて、プロファイラー自身が実行を遅くする度合いが小さくて済みます。その代わり、結果はメソッドの呼び出し回数ではなく、何回のサンプルに現れたかを表します。</p>
+          <Figure title="サンプリングでスタックを記録する" caption="模式図。この後の render.rb の処理を 0.5 ms ごとに4回記録した場合。各列の下が呼び出し元、一番上が記録した時点で実行していたメソッドです。SAMPLES と TOTAL は stackprof の出力にある列の名前で、後の実行結果に出てきます。">
+            <SamplingFigure />
+          </Figure>
+          <p>StackProf には記録の間隔を何で数えるかによって3つのモードがあります。<Ref n={2} /></p>
+          <ul>
+            <li><code>:cpu</code>：CPU 時間で数えます。CPU を使っている間だけ時計が進むので、DB や外部の応答を待っている間はサンプルが記録されません。Ruby の計算に時間がかかっている場合に使います。</li>
+            <li><code>:wall</code>：経過時間で数えます。待っている間も記録するので、接続先を待つ時間も含めて調べたいときに使います。</li>
+            <li><code>:object</code>：オブジェクトを一定の数だけ作るごとに記録します。大量の一時オブジェクトを作っていると見られる処理で、どこで割り当てが起きたかを調べます。</li>
+          </ul>
+          <p>DB や外部のサービスなど、アプリケーションの外で発生する待ちは、その中で何に時間を使ったかまではプロファイラーでは分かりません。接続先の側で測った値も使って切り分けます。</p>
           <h3>stackprof で CPU を使ったメソッドを探す</h3>
-          <p>コメント 2,000 件を JSON にする処理を用意します。本文から HTML のタグを取り除く <code>strip_tags</code> と、日時を整形する <code>format_time</code> を各コメントに適用します。</p>
+          <p>コメント 2,000 件を JSON にする処理を用意します。render.rb の <code>render_comments</code> は各コメントに <code>serialize</code> を適用し、<code>serialize</code> は本文から HTML のタグを取り除く <code>strip_tags</code> と、日時を整形する <code>format_time</code> を呼びます。stackprof_cpu.rb は予行を1回した後、<code>render_comments</code> を100回呼ぶ間のスタックを <code>StackProf.run</code> で記録し、メソッドごとの集計を表示します。</p>
           <Code lang="ruby" title="render.rb" code={`require "json"
 require "time"
 
@@ -675,17 +740,24 @@ StackProf::Report.new(profile).print_text(false, 8)`} />
        202  (82.8%)           6   (2.5%)     Object#serialize
        173  (70.9%)           4   (1.6%)     Object#strip_tags
        216  (88.5%)           1   (0.4%)     Object#render_comments`} />
-          <p><code>interval: 500</code> は CPU 時間 500 マイクロ秒ごとにスタックを採取する指定で、244 個のサンプルが集まりました。SAMPLES はそのメソッドがスタックの一番上にいた（そのメソッド自身が CPU を使っていた）回数、TOTAL はスタックのどこかにいた（そこから呼んだ処理も含む）回数です。<code>String#gsub</code> は SAMPLES と TOTAL がどちらも 169 で、全体の 69.3% です。<code>Object#serialize</code> は TOTAL が 202 でも SAMPLES は 6 で、時間の大部分は呼び出した先で使っています。GC の 28 サンプル（11.48%）は GC の処理中に採取したサンプルです。</p>
+          <p><code>interval: 500</code> は CPU 時間 500 マイクロ秒ごとにスタックを採取する指定で、244 個のサンプルが集まりました。SAMPLES はそのメソッドがスタックの一番上にいた（そのメソッド自身が CPU を使っていた）回数、TOTAL はスタックのどこかにいた（そこから呼んだ処理も含む）回数です。<code>String#gsub</code> は SAMPLES と TOTAL がどちらも 169 で、全体の 69.3% です。<code>Object#serialize</code> は TOTAL が 202 でも SAMPLES は 6 で、時間の大部分は呼び出した先で使っています。GC の 28 サンプル（11.48%）は GC の処理中に採取したサンプルです。表の (marking) と (sweeping) は GC の2つの段階を表し、合わせると 28 になります。</p>
           <p>この結果から、改修の候補は <code>strip_tags</code> の <code>gsub</code> だと分かります。<code>format_time</code>（<code>Time#strftime</code> の 22 サンプル）を速くしても、全体の約9% にしか効きません（<ChapterLink n={111} section="amdahl" />）。</p>
           <h3>フレームグラフの読み方</h3>
-          <p><code>raw: true</code> を付けて採取すると、サンプルごとのスタックが残り、<Term en="flame graph">フレームグラフ</Term>を描けます。stackprof では <code>stackprof --d3-flamegraph stackprof-cpu.dump &gt; flamegraph.html</code> でブラウザーで見られる HTML を作れます。<Ref n={2} /> 次の図は同じ 244 サンプルを集計して描いたものです。</p>
+          <p>上の表はメソッドごとの合計なので、どのメソッドがどこから呼ばれたかは分かりません。呼び出しの関係も一緒に見るには、<Term en="flame graph">フレームグラフ</Term>を使います。フレームグラフは記録したスタックを積み重ねた形で描き、同じ呼び出しの経路を横にまとめた図です。<code>raw: true</code> を付けて採取すると、サンプルごとのスタックが残るので、フレームグラフを描けます。stackprof では <code>stackprof --d3-flamegraph stackprof-cpu.dump &gt; flamegraph.html</code> でブラウザーで見られる HTML を作れます。<Ref n={2} /> 次の図は同じ 244 サンプルを集計して描いたものです。</p>
           <Figure n={figure(4)} title="stackprof の CPU プロファイルのフレームグラフ" caption="上の実行の raw のデータを print_stackcollapse で集計して描いた図です。最下段の5つのフレーム（<main>、StackProf.run、ブロック、Integer#times、ブロック）は1つにまとめています。">
             <FlameGraphFigure />
           </Figure>
-          <p>フレームグラフは、下の段が呼び出し元、上の段が呼び出し先で、箱の横幅がサンプル数を表します。読むときは次の順に見ます。まず、幅の広い箱をたどって上へ進みます。この図では render_comments → map のブロック → serialize → strip_tags → gsub です。次に、箱の上に何も載っていない部分を探します。その部分が、そのメソッド自身が CPU を使った時間です。gsub は上に何も無く、幅いっぱいが自身の時間です。serialize の右端の上には何も載っていない部分（6 サンプル）があり、これが serialize 自身の時間です。左右の並びは時刻の順ではなく、同じ呼び出し元の中でまとめて並べたものです。</p>
+          <p>フレームグラフは、下の段が呼び出し元、上の段が呼び出し先で、箱の横幅がサンプル数を表します。左右の並びは時刻の順ではなく、同じ呼び出し元の中でまとめて並べたものです。</p>
+          <p>読むときは次の順に見ます。まず、幅の広い箱をたどって上へ進みます。この図では render_comments → map のブロック → serialize → strip_tags → gsub です。次に、箱の上に何も載っていない部分を探します。その部分が、そのメソッド自身が CPU を使った時間です。gsub は上に何も無く、幅いっぱいが自身の時間です。serialize の右端の上には何も載っていない部分（6 サンプル）があり、これが serialize 自身の時間です。</p>
           <p>プロファイルを採取する処理自体が実行時間に影響することもあります。必要な範囲と期間だけで採取し、結果を比べる条件をそろえます。サンプリングは一定間隔で採るので、間隔より短い処理は現れなかったり、現れる回数が実際の時間の割合とずれたりします。結論を出す前に、サンプル数が十分か（この例では 244）を確かめます。</p>
           <h3>vernier で GVL と GC の待ちも記録する</h3>
-          <p>vernier は Ruby 3.3 以降で使えるサンプリング型のプロファイラーで、複数のスレッド、GVL の取得待ち、GC の停止、待機の時間も記録します。<Ref n={9} /> 結果は JSON で保存し、Firefox Profiler をもとにした vernier.prof などの画面で、フレームグラフや時刻順のスタックを見ます。同じ <code>render_comments</code> を記録しました。</p>
+          <p>vernier は Ruby 3.3 以降で使えるサンプリング型のプロファイラーです。複数のスレッドのスタックを記録でき、次の時間も記録します。<Ref n={9} /></p>
+          <ul>
+            <li>GVL の取得待ち：GVL は1つのプロセスで Ruby のコードを実行できるスレッドを同時に1つに限る仕組みです（<ChapterLink n={111} section="constraints" />）。ほかのスレッドが Ruby のコードを実行している間、そのスレッドは順番を待ちます。</li>
+            <li>GC の停止：GC が動いている間、プログラムが止まっていた時間です。</li>
+            <li>待機：スリープや I/O の応答などを待っていた時間です。</li>
+          </ul>
+          <p>結果は JSON で保存し、Firefox Profiler をもとにした vernier.prof などの画面で、フレームグラフや時刻順のスタックを見ます。同じ <code>render_comments</code> を記録しました。</p>
           <Code lang="ruby" title="vernier_run.rb" code={`require "vernier"
 require "json"
 require_relative "render"
@@ -709,7 +781,8 @@ puts "記録したマーカーの種類: #{thread.dig("stringArray").grep(/GVL|G
       title: "memory_profiler で割り当てを数える",
       body: (
         <>
-          <p>前の節までで、select + map は pluck の約3倍のオブジェクトを作ることが分かりました。どのクラスのオブジェクトを、どの行で作ったかは memory_profiler で調べられます。memory_profiler はブロックの実行中に作られたオブジェクトを記録し、割り当て（allocated）と、ブロックの終了後も残っているもの（retained）を、gem・ファイル・行・クラスごとに集計します。<Ref n={8} /></p>
+          <p>「変更する条件を一つに絞る」の節の benchmark-ar.rb で、select + map は pluck の約3倍のオブジェクトを作ることが分かりました。どのクラスのオブジェクトを、どの行で作ったかは memory_profiler で調べられます。memory_profiler はブロックの実行中に作られたオブジェクトを記録し、作られたもの（allocated）と、ブロックの終了後も残っているもの（retained）を、gem・ファイル・行・クラスごとに集計します。<Ref n={8} /></p>
+          <p>memory.rb は benchmark-ar.rb と同じ 1,000 件の articles テーブルを作ります。2つの書き方を1回ずつ <code>MemoryProfiler.report</code> のブロックの中で実行し、作ったオブジェクトの数と量、多いクラスの上位4つを表示します。最後に、pluck がどのファイルの何行目でオブジェクトを作ったかを、多い順に3件表示します。</p>
           <Code lang="ruby" title="memory.rb" code={`require "active_record"
 require "memory_profiler"
 
@@ -766,8 +839,17 @@ end`} />
       title: "ActiveSupport::Notifications で区間の時間を取る",
       body: (
         <>
-          <p>プロファイラーはメソッド単位で時間を示しますが、アプリケーションでは「記事を読む」「外部に送る」のような業務上の区間ごとに時間を知りたいことがあります。Active Support は、アクションや SQL などで計測イベントを発行します。自分のコードでも <code>ActiveSupport::Notifications.instrument</code> で区間に名前を付けてイベントを発行し、<code>subscribe</code> で受け取れます。<Ref n={1} /> 仕組みの説明と Rails が発行するイベントの一覧は <ChapterLink n={22} section="notifications" /> にあります。ここでは、受け取ったイベントから何を読めるかを確かめます。</p>
-          <p>Rails 8.1 のイベント（<code>ActiveSupport::Notifications::Event</code>）は、経過時間の <code>duration</code> のほかに、そのスレッドの CPU 時間の <code>cpu_time</code>、経過時間から CPU 時間を引いた <code>idle_time</code>、割り当て数の <code>allocations</code>、GC の時間の <code>gc_time</code> を持ちます。<Ref n={11} /> 次のスクリプトは題名を読み、外部への送信を待ち、JSON にする3つの区間を、全体を表す <code>export.demo</code> の中で発行します。外部への送信は 50 ms の <code>sleep</code> で代わりにしています。</p>
+          <p>プロファイラーはメソッド単位で時間を示します。しかし、アプリケーションでは「記事を読む」「外部に送る」のような、仕事のまとまりごとの時間を知りたいことがあります。この用途には ActiveSupport::Notifications を使います。</p>
+          <p>Rails はアクションを1つ処理したときや SQL を1本実行したときに、その区間の名前と測った時間などを通知します。たとえば SQL なら、<code>sql.active_record</code> という名前で、SQL の文とかかった時間を通知します。この通知を<Term>計測イベント</Term>と呼びます。イベントを通知することを「発行する」、通知を受け取るブロックを登録しておくことを「購読する」と言います。自分のコードでも、<code>ActiveSupport::Notifications.instrument</code> で区間に名前を付けてイベントを発行し、<code>subscribe</code> で購読できます。<Ref n={1} /> 仕組みの説明と Rails が発行するイベントの一覧は <ChapterLink n={22} section="notifications" /> にあります。ここでは、受け取ったイベントから何を読めるかを確かめます。</p>
+          <p>Rails 8.1 のイベント（<code>ActiveSupport::Notifications::Event</code>）は、次の値を持ちます。<Ref n={11} /></p>
+          <ul>
+            <li><code>duration</code>：区間の経過時間</li>
+            <li><code>cpu_time</code>：その区間でスレッドが CPU を使った時間</li>
+            <li><code>idle_time</code>：経過時間から CPU 時間を引いた時間</li>
+            <li><code>allocations</code>：その区間の割り当て数</li>
+            <li><code>gc_time</code>：その区間で GC に使った時間</li>
+          </ul>
+          <p>次のスクリプトの <code>export_titles</code> は、全体を表す区間 <code>export.demo</code> の中で3つの区間を順に発行します。<code>load.demo</code> で題名を読み、<code>upload.demo</code> で外部への送信を待ち、<code>encode.demo</code> で JSON にします。外部への送信は 50 ms の <code>sleep</code> で代わりにしました。</p>
           <Code lang="ruby" title="notify.rb" code={`require "active_record"
 require "json"
 
@@ -802,7 +884,7 @@ export.demo        経過  52.50 ms  CPU  2.45 ms  待ち 50.06 ms  割り当て
           </Figure>
           <p>イベントは区間が終わった順に通知されます。そのため、内側の <code>sql.active_record</code> が <code>load.demo</code> より先に、外側の <code>export.demo</code> が最後に出ました。外側のイベントの値は内側の値を含みます。<code>export.demo</code> の割り当て 6,219 は <code>load.demo</code> の 3,124 と <code>encode.demo</code> の 3,002 などの合計です。全体を求めるために、入れ子のイベントの値を足してはいけません。</p>
           <p><code>upload.demo</code> は経過 50.12 ms のうち CPU 時間が 0.06 ms で、ほぼすべてが待ち時間です。この区間を速くするには、Ruby のコードではなく送信先の応答時間や送り方を変える必要があります。待ち時間を測るときに使う <code>idle_time</code> は、CPU を待っていた時間（ほかのスレッドが GVL を持っていた時間や、ホストの CPU が混んでいた時間）も含みます。同じスクリプトを最初に実行したときは、<code>load.demo</code> の待ち時間が 49 ms と出ました。I/O を待った時間と CPU を待った時間はこの値だけでは区別できないので、何回か実行して確かめます。</p>
-          <p>一時的に購読したい場合は <code>ActiveSupport::Notifications.subscribed</code> を使います。<code>benchmark-ar.rb</code> の <code>select_count</code> は、ブロックを実行する間だけ <code>sql.active_record</code> を購読して SELECT の回数を数えています。<code>sql.active_record</code> のペイロードにはキャッシュから応答した SQL（<code>cached: true</code>）やスキーマの問い合わせ（<code>name: "SCHEMA"</code>）も含まれるので、数える目的に合わせて除外します。購読している間は同じプロセスのほかのスレッドが発行したイベントも受け取ります。区間の時間をログに出したり監視サービスに送ったりする方法は <ChapterLink n={89} section="apply" /> で扱います。</p>
+          <p>一時的に購読したい場合は <code>ActiveSupport::Notifications.subscribed</code> を使います。<code>benchmark-ar.rb</code> の <code>select_count</code> は、ブロックを実行する間だけ <code>sql.active_record</code> を購読して SELECT の回数を数えています。イベントにはペイロードと呼ぶ付加情報のハッシュが付いています。<code>sql.active_record</code> のイベントには、キャッシュから応答した SQL（ペイロードが <code>cached: true</code>）や、テーブルの構造の問い合わせ（<code>name: "SCHEMA"</code>）も含まれます。そのため、数える目的に合わせて除外します。購読している間は同じプロセスのほかのスレッドが発行したイベントも受け取ります。区間の時間をログに出したり監視サービスに送ったりする方法は <ChapterLink n={89} section="apply" /> で扱います。</p>
         </>
       ),
     },
@@ -811,8 +893,8 @@ export.demo        経過  52.50 ms  CPU  2.45 ms  待ち 50.06 ms  割り当て
       title: "計測値から次に調べる場所を決める",
       body: (
         <>
-          <p>計測例として、一覧の応答に 300 ミリ秒かかり、その間に 180 ミリ秒が SQL の計測イベントに含まれるとします。イベントを調べると、同じ形の短い問い合わせが数十回ある場合と、一つの問い合わせに時間の大半を使う場合があります。前者では Active Record の関連をまとめて読む方法を、後者では実行計画やデータの分布を調べます。合計時間は同じでも、選ぶ改修は異なります。</p>
-          <p>この例で SQL 以外に 120 ミリ秒かかったとは、区間が互いに重複せず、同じ要求の中で計測した場合に限っていえます。別のスレッドが行った処理や、SQL の子イベントの結果を合算している場合は、重なった箇所を取り除きます。残った時間の中にレンダリング、接続待ち、外部サービスとの通信が含まれる場合は、さらに区間を測ります。</p>
+          <p>計測例として、一覧の応答に 300 ミリ秒かかり、そのうち <code>sql.active_record</code> イベントの時間の合計が 180 ミリ秒だったとします。個々のイベントを調べると、同じ形の短い問い合わせが数十回ある場合と、一つの問い合わせに時間の大半を使う場合があります。前者では N+1 になっていないかを確かめ、Active Record の関連をまとめて読む方法を検討します。後者ではその問い合わせの実行計画やデータの分布を調べます。合計時間は同じでも、選ぶ改修は異なります。</p>
+          <p>300 − 180 = 120 ミリ秒を「SQL 以外にかかった時間」と言えるのは、180 ミリ秒の中に二重に数えた時間や、ほかの要求の時間が入っていない場合だけです。たとえば、SQL を含む区間のイベント（前の節の <code>load.demo</code>）と、その中の <code>sql.active_record</code> を両方足していたり、購読中に別のスレッドが実行した SQL まで数えていたりすると、180 ミリ秒は実際より大きくなります。その場合は重なった分を取り除きます。残った時間の中に、画面の描画、接続待ち、外部サービスとの通信が含まれる場合は、それぞれの区間をさらに測ります。</p>
           <p>残った 120 ミリ秒の CPU 時間が長ければ、その区間を stackprof の <code>:cpu</code> で調べます。CPU 時間が短く待ち時間が長ければ、<code>:wall</code> や vernier で何を待っているかを調べます。割り当て数が多く GC の時間も長ければ、memory_profiler で割り当ての多い行を探します。前の節の <code>cpu_time</code>・<code>idle_time</code>・<code>allocations</code>・<code>gc_time</code> は、次にどの道具を使うかを決める材料になります。</p>
           <p>初回の実行だけが遅い場合は、Ruby の定数の読み込み、DB への接続、各層のキャッシュの準備が原因の場合があります。通常時の比較で事前の実行を行うなら、その回数や条件も記録します。デプロイ直後の応答を改善したい場合は、準備済みの状態だけを測っても目的を達成したか分かりません。</p>
         </>
@@ -823,9 +905,10 @@ export.demo        経過  52.50 ms  CPU  2.45 ms  待ち 50.06 ms  割り当て
       title: "rack-mini-profiler と本番の APM",
       body: (
         <>
-          <p>ここまでの道具はスクリプトやコンソールで特定の処理を調べるものでした。画面を開いたときの内訳をその場で見るには rack-mini-profiler を使います。rack-mini-profiler は Rack のミドルウェアとして要求の処理時間と SQL を記録し、HTML のページの隅に内訳を表示します。<code>?pp=flamegraph</code> を URL に付けると stackprof を使ってフレームグラフを、<code>?pp=profile-memory</code> を付けると memory_profiler を使って割り当てを表示します。<Ref n={12} /> 導入の手順と、Bullet などの調査用の gem との使い分けは <ChapterLink n={28} section="profiling" /> で扱っています。</p>
-          <p>本番環境では開発環境と違ってデータの量、同時に届く要求、キャッシュの状態が実際の値になります。本番で遅い要求を調べるには、APM（Application Performance Monitoring）のサービスを使うのが一般的です。New Relic、Datadog、Skylight などの Ruby のエージェントは、Rails が発行する計測イベントを購読して、要求ごとの区間の時間を集め、エンドポイントごとの件数・失敗・応答時間の分布を表示します（<ChapterLink n={22} section="notifications" />）。サービスによっては、要求の一部を抽出してスタックのサンプリングも行います。</p>
-          <p>APM を使うときは、次の点を事前に確かめます。1つ目は費用と負荷で、エージェントは要求ごとに処理を加え、送信するデータの量に応じて料金がかかります。2つ目はデータの扱いで、SQL の文やパラメーターに個人情報が含まれる場合、送る前に伏せる設定が要ります。3つ目は抽出で、すべての要求を記録しない設定では、まれな遅い要求が記録に残らないことがあります。OpenTelemetry のような共通の形式でトレースを送る方法は <ChapterLink n={89} /> で扱います。</p>
+          <p>ここまでの道具はスクリプトやコンソールで特定の処理を調べるものでした。画面を開いたときの内訳をその場で見るには rack-mini-profiler を使います。rack-mini-profiler は、Rails が要求を処理する前後に処理を挟む部品（Rack のミドルウェア）として組み込まれます。要求ごとに処理時間と SQL を記録し、HTML のページの隅に内訳を表示します。<code>?pp=flamegraph</code> を URL に付けると stackprof を使ってフレームグラフを、<code>?pp=profile-memory</code> を付けると memory_profiler を使って割り当てを表示します。<Ref n={12} /> 導入の手順と、Bullet などの調査用の gem との使い分けは <ChapterLink n={28} section="profiling" /> で扱っています。</p>
+          <p>本番環境では開発環境と違って、データの量、同時に届く要求、キャッシュの状態が実際の値になります。本番で遅い要求を調べるには、APM（Application Performance Monitoring）のサービスを使うのが一般的です。APM は本番で動いているアプリの要求ごとの時間を記録し続け、集計して画面に表示するサービスです。New Relic、Datadog、Skylight などがあります。</p>
+          <p>APM を使うには、サービスが提供する gem（エージェント）をアプリに入れます。Ruby のエージェントは、Rails が発行する計測イベントを購読して、要求ごとの区間の時間を集めます（<ChapterLink n={22} section="notifications" />）。サービスの画面にはアクションごとの件数・失敗・応答時間の分布が表示されます。サービスによっては、要求の一部を選んでスタックのサンプリングも行います。</p>
+          <p>APM を使うときは、次の点を事前に確かめます。1つ目は費用と負荷で、エージェントは要求ごとに処理を加え、送信するデータの量に応じて料金がかかります。2つ目はデータの扱いで、SQL の文やパラメーターに個人情報が含まれる場合、送る前に伏せる設定が要ります。3つ目は抽出で、すべての要求を記録しない設定では、まれな遅い要求が記録に残らないことがあります。OpenTelemetry のような共通の形式で、1件の要求を区間ごとに記録したもの（トレース）を送る方法は <ChapterLink n={89} /> で扱います。</p>
           <div className="table-wrap"><table>
             <caption>道具ごとの用途と、使う環境</caption>
             <thead><tr><th scope="col">道具</th><th scope="col">分かること</th><th scope="col">使う環境</th><th scope="col">実行への負荷</th></tr></thead>
@@ -847,13 +930,14 @@ export.demo        経過  52.50 ms  CPU  2.45 ms  待ち 50.06 ms  割り当て
       title: "HTTP の計測と SQL の実行計画を使い分ける",
       body: (
         <>
-          <p>SQL の改善では、テーブルの件数や値の分布をそろえて実行計画を見ます。MySQL の <code>EXPLAIN</code> はオプティマイザーが選んだ計画を表示し、 <code>EXPLAIN ANALYZE</code> は文を実際に実行して時間や行数などを示します。<Ref n={4} /> 実行する文の影響と負荷を確認し、調査用のデータで確かめます。実行計画の読み方は <ChapterLink n={37} /> で扱います。</p>
-          <p>アプリ全体の負荷試験では、到着率、同時接続数、要求の種類と割合、試行時間を指定します。少しずつ負荷を上げると、待ちが増え始める条件を確認できます。前の応答が返るまで次の要求を送らない試験では、サーバーが遅くなると試験から届く要求数も減ります。利用者の到着数がサーバー応答と独立している状態を再現したい場合は、到着率を指定できる方法も使います。</p>
+          <p>SQL の改善では、テーブルの件数や値の分布を本番に近づけてから実行計画を見ます。MySQL の <code>EXPLAIN</code> は MySQL の中で実行の手順を決める部分（オプティマイザー）が選んだ計画を表示します。<code>EXPLAIN ANALYZE</code> は文を実際に実行して、かかった時間や読んだ行数などを示します。<Ref n={4} /> 実際に実行するので、その文が DB に与える影響と負荷を確認し、調査用のデータで確かめます。実行計画の読み方は <ChapterLink n={37} /> で扱います。</p>
+          <p>アプリ全体の性能は負荷試験で確かめます。負荷試験は多数の要求をアプリに送り続けて、応答時間や完了した件数がどう変わるかを測る試験です。負荷試験では1秒あたりに届く要求の数（到着率）、同時接続数、要求の種類と割合、試験を続ける時間を指定します。負荷を少しずつ上げると、待ちが増え始める条件を確認できます。</p>
+          <p>要求の送り方には2つの方式があります。前の応答を受け取ってから次の要求を送る方式を<Term en="closed-loop">閉ループ</Term>、応答と関係なく決めた間隔で送る方式を<Term en="open-loop">開ループ</Term>と呼びます。図 {figure(7)} は、1つの送り手が送る場合の2つの方式を描いたものです。</p>
           <Figure n={figure(7)} title="前の応答を待って送る試験と、到着の間隔を決めて送る試験" caption="模式図です。1つの送り手が 50 ms ごとに送る場合を描いています。前の応答を待つ方式では、サーバーが遅くなると送る数が減るので、待ち時間の増え方が実際より小さく見えます。">
             <LoadModelFigure />
           </Figure>
-          <p>図 {figure(7)} の上の方式はテストの送り手の数だけ同時に要求が存在する状態を作ります。サーバーが遅くなると送る数も減るので、サーバーの前に要求が並ぶ状態を作れません。下の方式は、利用者がサーバーの状態と関係なく到着する本番の状態に近く、<ChapterLink n={111} section="queueing" /> で見た待ち行列の伸びを再現できます。どちらの方式で測ったかを、結果と一緒に記録します。Rails ガイドは、負荷試験には自作のスクリプトではなく負荷試験用のプログラムを使い、本番と同等のハードウェアで、ウォームアップの要求を含めて測ることを勧めています。<Ref n={14} /> Puma の設定を変えて負荷をかける実験は <ChapterLink n={113} section="verify" /> で扱います。</p>
-          <p>前の応答を待って次を送る方式を<Term en="closed-loop">閉ループ</Term>、応答と関係なく決めた間隔で送る方式を<Term en="open-loop">開ループ</Term>と呼びます。図 {figure(8)} では2つの方式を切り替えて、同じようにサーバーが遅くなったときの記録を比べられます。閉ループでは遅くなった後に送る要求が減り、応答時間は処理時間と同じ値のままです。開ループでは届く要求の数は変わらず、処理時間が送る間隔の 50 ms を超えると、後に届いた要求ほど長く待ちます。閉ループの記録だけを見ると、到着が減ったことに気付かず、応答時間の悪化を小さく見積もります。</p>
+          <p>図 {figure(7)} の上の段の閉ループでは、同時に存在する要求の数が送り手の数を超えません。サーバーが遅くなると送る数も減るので、サーバーの前に要求が並ぶ状態を作れません。下の段の開ループは、利用者がサーバーの状態と関係なく到着する本番の状態に近く、<ChapterLink n={111} section="queueing" /> で見た待ち行列の伸びを再現できます。どちらの方式で測ったかを、結果と一緒に記録します。Rails ガイドは、負荷試験には自作のスクリプトではなく負荷試験用のプログラムを使い、本番と同等のハードウェアで、ウォームアップの要求を含めて測ることを勧めています。<Ref n={14} /> Puma の設定を変えて負荷をかける実験は <ChapterLink n={113} section="verify" /> で扱います。</p>
+          <p>図 {figure(8)} では2つの方式を切り替えて、同じようにサーバーが遅くなったときの記録を比べられます。閉ループでは遅くなった後に送る要求が減り、応答時間は処理時間と同じ値のままです。開ループでは届く要求の数は変わらず、処理時間が送る間隔の 50 ms を超えると、後に届いた要求ほど長く待ちます。閉ループの記録だけを見ると、到着が減ったことに気付かず、応答時間の悪化を小さく見積もります。</p>
           <LoadModeSim />
         </>
       ),

@@ -369,14 +369,13 @@ CREATE TABLE \`authors\` (
 `}
           />
           <p>
-            括弧の中の1行が1つの列の定義で、列の名前の後ろに<Term en="data type">型</Term>が続きます。型はその列に入れられる値の種類です。bigint は整数、varchar(255) は255文字までの文字列、datetime(6)
-            は日時（秒の小数点以下6桁まで）です<Ref n={13} />。<code>NOT NULL</code> は、値が無いこと（NULL）を許さない指定です。後ろの2行は索引の定義で、<code>PRIMARY KEY</code> は id
-            の値で行を区別すること、<code>UNIQUE KEY</code> は email に同じ値が2つ入らないことを表します。
+            <code>CREATE TABLE</code> の出力は、列名から読み始めます。たとえば <code>name</code> の行の <code>varchar(255)</code> は、名前が255文字までの文字列であることを表します。このように、列に入れられる値の種類を<Term en="data type">型</Term>と呼びます。<code>bigint</code> は整数、<code>datetime(6)</code> は秒を小数点以下6桁まで持てる日時です。<Ref n={13} />
           </p>
           <p>
-            <Term>索引</Term>（インデックス）は、ある列の値から行をすぐに見つけるために、DB がその列の値を並べて持っているデータです。索引の無い列で探すと、MySQL
-            は先頭の行から順にすべての行を調べます<Ref n={10} />。索引の仕組みと、EXPLAIN で索引が使われるかを確かめる方法は <ChapterLink n={37} section="what-is-index" />{' '}
-            で扱いました。
+            <code>NOT NULL</code> は、その列に値が必要という決まりです。末尾の <code>PRIMARY KEY</code> は <code>id</code> で行を一意に識別する指定です。<code>UNIQUE KEY</code> は、同じメールアドレスを持つ行が2件できないようにします。
+          </p>
+          <p>
+            メールアドレスを指定して著者を探すとき、MySQL はメールアドレスの値から行を探せる<Term>索引</Term>（インデックス）を使えます。検索に使える索引がなければ、テーブルの行を順に調べます。実際にどの索引を使うかは <code>EXPLAIN</code> で確認できます（<ChapterLink n={37} section="what-is-index" />）。<Ref n={10} />
           </p>
           <p>
             NOT NULL や UNIQUE のように、列に入れてよい値を DB が確かめる決まりを<Term en="constraint">制約</Term>と呼びます。articles テーブルの author_id には<Term en="foreign key">外部キー</Term>
@@ -427,10 +426,13 @@ name なし: ActiveRecord::NotNullViolation
       body: (
         <>
           <p>
-            著者名やタグ文字列を記事の各行にコピーして持つと、著者が改名したときやタグの表記を直すときに、修正対象の行が増えます。著者の事実は <code>authors</code>、記事との関係は <code>articles.author_id</code>、記事とタグの組は <code>taggings</code> に置けば、同じ事実を一か所から参照できます。このように重複や更新の不整合を減らすために事実を分けることを正規化と呼びます。一覧で何度も数えるリアクション数などをあえて行に持つなら、何を正とし、集計列をどの操作で更新するかを決めます（<ChapterLink n={13} section="counter-inverse">カウンターキャッシュ</ChapterLink>）。
+            同じ著者が10本の記事を書いたとします。どの記事にも著者名を保存すると、著者が改名したときに10行を書き換えます。1行でも漏れると、記事によって違う名前が表示されます。著者名を <code>authors</code> に持たせ、記事には著者の ID（<code>articles.author_id</code>）を入れれば、直す著者名は1か所です。記事とタグの組は、別の <code>taggings</code> テーブルに置けます。
           </p>
           <p>
-            外部キーの列は <code>t.references :author, null: false, foreign_key: true</code> のように用意できます。複数所属などの中間テーブルでは、二つの参照を置き、同じ組を繰り返し作れない要件なら複合一意索引を設定します。子が親なしで存在できるか、履歴を維持する必要があるかに合わせて <code>NULL</code> や削除時の方針を決めます（<ChapterLink n={13} section="association-lifecycle">関連と削除</ChapterLink>）。<Ref n={1} />
+            このように、同じ情報の重複や更新漏れを減らすため、役割ごとにテーブルを分けることを<Term>正規化</Term>と呼びます。毎回数えると時間がかかるリアクション数を記事に保存する場合は、どの記録を元に数え、どの操作で集計値を更新するかを決めます（<ChapterLink n={13} section="counter-inverse">カウンターキャッシュ</ChapterLink>）。
+          </p>
+          <p>
+            <code>t.references :author, null: false, foreign_key: true</code> は、記事に必須の <code>author_id</code> を追加し、存在する著者だけを指定できるようにします。<code>taggings</code> には記事とタグの ID を置きます。同じ記事に同じタグを2回付けられない仕様なら、2列の組が重複しないように複合一意索引を作ります。著者が削除された後も記事を残すかなど、関連する行の扱いに合わせて、空欄や削除の規則を決めます（<ChapterLink n={13} section="association-lifecycle">関連と削除</ChapterLink>）。<Ref n={1} />
           </p>
           <p>
             アプリの検証は入力を直すためのメッセージを返せます。DB の <code>NOT NULL</code>、一意索引、外部キー、<code>CHECK</code> は一括更新などモデルを経由しない経路からも制約を適用します。たとえば注文数の下限を <code>add_check_constraint :order_items, "quantity &gt; 0", name: "positive_order_item_quantity"</code> で表現できます。長い履歴から制約を追加する場合は、既存行が満たすかを先に検査します。<Ref n={1} /><Ref n={14} />
@@ -444,10 +446,13 @@ name なし: ActiveRecord::NotNullViolation
       body: (
         <>
           <p>
-            状態の候補が少ない場合は <code>enum :status, &#123; draft: 0, published: 1, archived: 2 &#125;, default: :draft, validate: true</code> のように列の値と名前を対応付けられます。既にデータがある環境では、配列形式の途中に新しい候補を挿入すると保存済みの番号の意味が変わります。明示的な割り当てなら既存の番号を保持できます。<code>validate: true</code> では候補外を検証エラーとして扱えます。許可する状態遷移や実行者に関する規則は別のモデルの操作や制約で定めます。<Ref n={15} />
+            記事が下書き、公開済み、保存済みのいずれかの状態を取る例を考えます。整数の列を <code>enum :status, &#123; draft: 0, published: 1, archived: 2 &#125;, default: :draft, validate: true</code> と指定すると、DB の <code>1</code> を Ruby では <code>published</code> として扱えます。候補を配列で指定する方法では、途中に候補を足すと、保存済みの番号の意味が変わります。この例のように番号を明示すると、既存の番号を保てます。
           </p>
           <p>
-            STI（単一テーブル継承）は、<code>type</code> 列でクラスを選び、基底クラスと派生クラスが同じテーブルを使う方法です。共通する属性が多く、型ごとに振る舞いが異なる場合に使えます。型によって使う列や制約が大きく異なり、空欄の列が増える場合は、別テーブルに分けて関連付ける設計を比較します。STI の型やポリモーフィック関連は保存されたクラス名にも依存するので、名前を変えるときは既存データも考えます。<Ref n={16} />
+            <code>validate: true</code> では、候補にない値を入力したときに検証エラーになります。「下書きの記事は編集者が公開できる」のような、誰がどう状態を変えられるかの規則は、アプリの操作や必要な制約として定めます。<Ref n={15} />
+          </p>
+          <p>
+            たとえば記事の通常版と特集版で多くの列を共有し、Ruby の処理を分けたい場合に、<Term>STI（単一テーブル継承）</Term>が使えます。親クラスと子クラスが同じテーブルを使い、Active Record は行の <code>type</code> に保存された値を見てどのクラスのオブジェクトを作るか決めます。種類ごとに列や制約が大きく違うと、1つのテーブルでは空欄が増えるため、テーブルを分ける方法も検討します。STI や、異なる種類のモデルを参照できるポリモーフィック関連では、保存済みのクラス名があるため、クラスの改名時に既存データも確認します。<Ref n={16} />
           </p>
           <div className="table-wrap">
             <table>
@@ -519,7 +524,7 @@ end
             の動作で実行するという指定で、MySQL のバージョンとは関係ありません。
           </p>
           <p>
-            ファイルを作っただけでは、DB は変わりません。<code>bin/rails db:migrate:status</code> で各マイグレーションが適用済み（up）か未適用（down）かを確かめてから、db:migrate を実行しました。
+            ファイルを作った段階では、変更はまだ DB に適用されていません。<code>bin/rails db:migrate:status</code> の <code>down</code> は未適用、<code>up</code> は適用済みです。次の出力では、番号 <code>20261116070437</code> の状態が <code>db:migrate</code> の前後でどう変わるかを見ます。
           </p>
           <Code
             lang="text"
@@ -726,10 +731,13 @@ Time  State                            Info
 `}
           />
           <p>
-            MySQL は列の型を変えるとき、新しい型のテーブルを作り、すべての行を写します（SHOW PROCESSLIST の copy to tmp table）。この変更の間は同じテーブルに書き込めません<Ref n={3} />
-            。約21秒の間に送った SELECT は 0.57 秒で返りましたが、UPDATE は Waiting for table metadata lock（テーブルの定義にかかるロックの待ち）の状態になり、ALTER TABLE
-            が終わるまで約18秒待ちました（図 46-3）。本番環境なら、その間に記事を保存しようとした要求は、応答を返せずに待ち続けます。一方、同じ 786,432 行のテーブルに add_column で列を追加したときは
-            0.0939 秒で終わりました。MySQL 8.4 は列の追加を、行を写さずにテーブルの定義の情報だけを書き換える方式（INSTANT）で行うからです<Ref n={3} />。
+            この型変更では、MySQL が新しい定義のテーブルに全行をコピーしました。<code>SHOW PROCESSLIST</code> の <code>copy to tmp table</code> がコピー中を表します。この間、同じテーブルへの書き込みは待たされます。<Ref n={3} />
+          </p>
+          <p>
+            変更にかかった約21秒の間に、<code>SELECT</code> は 0.57 秒で返りました。<code>UPDATE</code> は <code>Waiting for table metadata lock</code> になり、<code>ALTER TABLE</code> が終わるまで約18秒待ちました（図 46-3）。本番で記事を保存する要求でも、同じ場所で応答を返せずに待つ可能性があります。
+          </p>
+          <p>
+            同じ 786,432 行のテーブルでも、この実験の <code>add_column</code> は 0.0939 秒で終わりました。MySQL 8.4 は、この列追加では <code>INSTANT</code> 方式で定義を書き換え、行をコピーしませんでした。<Ref n={3} />
           </p>
           <p>
             このように、本番環境のマイグレーションでは変更の内容に加えて、変更の間に動いているコードと、変更にかかる時間とロックを考えます。次の節では適用の記録をもう一度整理し、その後の節で、古いコードと新しいコードが同時に動いても失敗しない変更の順序と、MySQL
@@ -744,7 +752,7 @@ Time  State                            Info
     },
     { id: 'basics', title: 'マイグレーションはDBの構造を変更するコード', body: <>
       <p>テーブル、列、型、索引、制約などのDBの構造を<Term en="schema">スキーマ</Term>と呼びます。マイグレーションはこの構造を変更するSQLを対象の環境で実行します。本章では「何を変更するか」に加え「いつ、どのコードと組み合わせて変更するか」を扱います。</p>
-      <p>Railsは、適用が完了したマイグレーションの番号を schema_migrations テーブルに記録します。番号は通常、ファイル名の先頭の日時です。db/schema.rb はDBの構造をRubyで表した記録で、業務データそのものを保存したバックアップではありません。DB固有の機能を記録したい場合はSQL形式の structure.sql も選べます。<Ref n={1} /></p>
+      <p><code>schema_migrations</code> テーブルは、どの変更を適用したかを番号で覚えています。番号は通常、ファイル名の先頭の日時です。<code>db/schema.rb</code> は、適用した結果どんな構造になったかを Ruby で記録するファイルです。たとえば記事テーブルの列を再現できますが、書き込まれた記事を取り戻すにはデータのバックアップが必要です。DB 固有の構造も記録する場合は SQL 形式の <code>structure.sql</code> を選べます。<Ref n={1} /></p>
       <Code lang="bash" title="開発用DBで適用状況と構造の変更を確認する" code={`
 bin/rails generate migration AddDisplayTitleToArticles display_title:string
 bin/rails db:migrate:status
@@ -764,7 +772,7 @@ class AddDisplayTitleToArticles < ActiveRecord::Migration[8.1]
 end
 `} />
       <p>検証用の lab_articles テーブルでは、適用後に display_title が存在し、逆方向の実行後には存在しなくなることを確認しました。追加した列に値を書いていた場合、その値も削除されます。remove_column に型を添えて逆に列を作れるようにしても、消えた値までは復元されません。</p>
-      <p>MySQLで ALTER TABLE などの構造変更を行うSQLを<Term en="Data Definition Language">DDL</Term>と呼びます。多くのDDLは実行中のトランザクションを暗黙に確定します。transaction（<ChapterLink n={15} section="transaction" />）で囲めば、複数のDDLがまとめて取り消される、とは考えられません。MySQLの「atomic DDL」も、1つの対応するDDL文の整合性を守る仕組みであり、マイグレーション全体をユーザーのROLLBACKで戻す機能ではありません。<Ref n={2} /><Ref n={7} /></p>
+      <p><code>ALTER TABLE</code> のように、データベースの構造を変える SQL を<Term en="Data Definition Language">DDL</Term>と呼びます。MySQL では多くの DDL が、先に進行中のトランザクションを確定します。そのため、マイグレーションで列を追加した直後に次の操作が失敗しても、追加済みの列が残ることがあります（<ChapterLink n={15} section="transaction" />）。MySQL の atomic DDL が一まとまりとして成功・失敗を扱う単位は、対応する DDL 文1つです。<Ref n={2} /><Ref n={7} /></p>
       <Code lang="text" title="隔離したDBでの実測：列の追加に続けて不正なSQLを実行" code={`
 add_column :lab_articles, :display_title, :string  # 成功
 execute "INVALID SQL FOR LAB"                     # 失敗
@@ -795,7 +803,7 @@ article.update!(title: new_title, display_title: new_title)
       </p>
     </> },
     { id: 'backfill', title: '既存のデータは分割して補完する', body: <>
-      <p>すでに存在する行に、新しい列の値を補う処理を<Term en="backfill">バックフィル</Term>と呼びます。大量の行をマイグレーションの中で一度に更新すると、デプロイが長時間終わらず、行ロックも長く保持します。構造の変更と、大量のデータの更新を別の処理に分けると、負荷を見て止めたり再開したりできます。<Ref n={1} /></p>
+      <p>構造を変える処理と既存データを更新する処理を分ければ、更新の途中で DB の負荷を見て止めたり、後で再開したりできます。次の例は500件ずつ処理します。処理対象を選んだ後にも <code>UPDATE</code> の条件で <code>NULL</code> を確認するので、他の処理がその間に入れた値を上書きしません。<Ref n={1} /></p>
       <Code lang="ruby" title="説明用：新列がNULLの行だけを、まとまりごとに補完する" code={`
 # 通常の Article の検証やコールバックを持たない、作業専用のモデル
 class BackfillArticle < ActiveRecord::Base
@@ -887,7 +895,7 @@ end
       ),
     },
     { id: 'recovery', title: '失敗したら定義・データ・コードを分けて確認する', body: <>
-      <p>失敗したときは、まずどのSQLまで成功したか、現在どのコードが動いているかを確認します。db:migrate:status、実行ログ、SHOW CREATE TABLE、索引と制約の情報を照合します。schema.rbは手元の記録なので、失敗した環境の実際の状態と一致するとは限りません。</p>
+      <p>たとえば列を追加した後にマイグレーションが止まった場合は、再実行の前に、失敗した環境の状態を調べます。<code>db:migrate:status</code> で適用履歴を見て、実行ログで最後に成功した SQL を探します。<code>SHOW CREATE TABLE</code> で実際に残った列・索引・制約を確認し、現在動いているコードがどれを必要とするかを照合します。<code>schema.rb</code> はファイルを書き出した時点の記録です。</p>
       <Figure n="46-6" title="途中失敗から復旧方法を選ぶ" caption="模式図。列が残る現象は、本章のMySQL検証でも確認しました。"><RecoveryFigure /></Figure>
       <p>問題が新しいコードだけにあり、DBは旧コードと互換なら、コードだけ戻す選択肢があります。一方、列を削除した後に旧コードへ戻しても動きません。DBの逆操作を実行する場合も、その操作でさらにデータを失わないか、実行に必要な時間とロックを確認します。</p>
       <p>削除・変換で失った値は、バックアップや更新履歴からの復元が必要です。バックアップの取得時点以降の更新をどう扱うかまで含めて復旧方法を考えます。適用履歴を手で書き換えて成功したことにする、エラーを無条件で無視する、といった対処では、環境ごとの状態の違いが残ります。</p>
@@ -900,7 +908,7 @@ end
       body: (
         <>
           <p>
-            マイグレーションを巻き戻すことと、消えたデータをバックアップから復元することは別の操作です。DB のスナップショットやダンプは、いつの状態まで戻るかを示します。ある時点に戻す復旧には、環境によって変更ログや復旧サービスも使います。DB にある添付のメタデータだけでなく、オブジェクトストレージにあるファイルや復号に必要な鍵の保管方式も確認します。<Ref n={19} /><Ref n={20} />
+            削除した列をマイグレーションで作り直しても、そこに入っていた値は戻りません。値が必要なら、データの複製（スナップショット）や書き出しファイル（ダンプ）から復元します。バックアップを取った後の時点まで戻す場合は、環境に応じて更新のログや復旧サービスを使います。記事に添付があるなら、DB にあるファイル名などの情報に加えて、オブジェクトストレージに置いたファイル本体と、暗号化している場合に必要な鍵も確認します。<Ref n={19} /><Ref n={20} />
           </p>
           <p>
             定期的に別の DB へ復元し、スキーマ、代表的な件数、アプリからの読み出しまで確認します。「最大どれだけのデータを失ってよいか」と「何分・何時間でサービスを戻す必要があるか」からバックアップの頻度と復元手順を決めます。リリースで破壊的な変更を避けると、アプリの切り戻しに DB の復元が必要になる場面を減らせます（<ChapterLink n={27} section="deploy-order">互換性を保った変更</ChapterLink>）。<Ref n={19} />

@@ -483,7 +483,10 @@ const ch03: Chapter = {
             <Term en="subclass">サブクラス</Term>と呼び、親クラス、子クラスとも呼びます
             <Ref n={3} />。
           </p>
-          <p>Rails のコントローラーをまねた小さな例で確かめます。</p>
+          <p>
+            Rails のコントローラーをまねた小さな例で、親クラスのメソッドを子クラスから呼ぶ場合と、親と子に同じ名前のメソッドがある場合を確かめます。BaseController は Rails が用意する親クラスの代わり、PostsController
+            はアプリケーションで書くコントローラーの代わりです。
+          </p>
           <Code
             lang="ruby"
             title="inherit.rb"
@@ -518,12 +521,15 @@ BaseController
           <p>
             PostsController には render を定義していませんが、index の中の <code>render("記事の一覧")</code> は親クラス BaseController の render として実行されました。greeting
             は両方のクラスに定義されているので、子クラス PostsController の定義が使われます。子クラスの greeting の中の <code>super</code> は、親クラスにある同じ名前のメソッドを呼びます。ここでは
-            BaseController の greeting が返した「ようこそ」に、「（記事のページ）」を付け足しています。
+            BaseController の greeting が返した「ようこそ」に、「（記事のページ）」を付け足しています。super を使うと、親クラスの処理を書き写さずに、その結果に子クラスの処理を加えられます。
           </p>
           <p>
-            <code>superclass</code> は親クラスを返します。<code>ancestors</code> はメソッドを探す順番をクラスの配列で返します（<ChapterLink n={2} section="method-lookup" />
-            ）。<code>c.index</code> を呼ぶと、Ruby は PostsController、BaseController、Object…の順に index を探し、最初に見つかった定義を実行します（図 5-1）。Object・Kernel・BasicObject
-            は、親を書かずに定義したクラスの ancestors にも入る、Ruby に最初からあるものです。Kernel は次の節で説明するモジュールです。
+            <code>c.index</code> を呼ぶと、Ruby はまず c のクラスの PostsController で index を探します。見つからなければ親クラスの BaseController、その親の Object…と順にたどり、最初に見つかった定義を実行します（図
+            5-1）。<code>ancestors</code> は、この探す順番を配列で返します（<ChapterLink n={2} section="method-lookup" />）。<code>superclass</code> が返すのは、すぐ上の親クラス1つだけです。
+          </p>
+          <p>
+            BaseController のように親を書かずに定義したクラスの親クラスは、Object になります。ancestors の末尾の Object・Kernel・BasicObject は Ruby に最初からあるもので、Kernel には puts や p
+            のように、どのクラスの中でも呼べるメソッドが定義されています。BasicObject はすべてのクラスの最上位にあるクラスです（<ChapterLink n={2} section="kernel" />）。Kernel はクラスではなく、次の節で説明するモジュールです。
           </p>
           <p>デモのアプリのクラスでも、親クラスをたどりました。</p>
           <Code
@@ -540,10 +546,11 @@ ApplicationRecord.superclass      # => ActiveRecord::Base
             rails new で作ったアプリケーションでは、コントローラーは ApplicationController を継承し、ApplicationController は Rails の ActionController::Base を継承します
             <Ref n={9} />。モデルも同じ形で、Article は ApplicationRecord を、ApplicationRecord は ActiveRecord::Base を継承します
             <Ref n={10} />。すべてのコントローラーで使う処理は ApplicationController に、すべてのモデルで使う処理は ApplicationRecord に書けば、継承によってそれぞれのクラスから呼べます。
-            <code>(abstract)</code> は、ApplicationRecord が継承されるためだけのクラス（抽象クラス）で、対応するテーブルを持たないことを表しています。
+            Article.superclass の表示の <code>(abstract)</code> は、ApplicationRecord が抽象クラスであることを表します。抽象クラスはほかのクラスに継承されるためだけに作るクラスで、ApplicationRecord
+            には対応するテーブルがありません。
           </p>
           <p>
-            では、コントローラーで使う respond_to や cookies は、どこに定義されているのでしょうか。<code>instance_method(:名前).owner</code>{' '}
+            ArticlesController では、HTML と JSON のどちらを返すかを選ぶ respond_to や、Cookie を読み書きする cookies も呼べます。これらはどこに定義されているのでしょうか。<code>instance_method(:名前).owner</code>{' '}
             は、そのメソッドを定義しているクラスやモジュールを返します（<ChapterLink n={1} section="find-source" />
             ）。
           </p>
@@ -559,8 +566,13 @@ ActionController::Base.ancestors.select { |m| m.instance_of?(Class) }
 `}
           />
           <p>
-            どちらの定義元も図 5-1 の右側に並ぶクラスではありません。ActionController::Base の ancestors には69個が並び、そのうちクラス（<code>instance_of?(Class)</code>{' '}
-            が真のもの）は5つだけで、残りの64個はモジュールです。親クラスは1つしか指定できないので、Rails は機能ごとにモジュールを作り、ActionController::Base に組み込んでいます。次の節ではモジュールの作り方と組み込み方を確かめます。
+            1行目と2行目のとおり、respond_to の定義元は ActionController::MimeResponds、cookies の定義元は ActionController::Cookies で、どちらも図 5-1 の右側に並ぶクラスではありません。3行目は ActionController::Base の
+            ancestors に69個が並ぶことを示しています。4行目の <code>select</code> は配列の要素を1つずつブロックに渡し、ブロックが真を返した要素だけを集めます。ここでは{' '}
+            <code>instance_of?(Class)</code> でクラスだけを取り出し、結果は5つでした。残りの64個はモジュールです。
+          </p>
+          <p>
+            継承では親クラスを1つしか指定できません。そこで Rails は、Cookie の読み書き、HTML と JSON の切り替え、リダイレクトのような機能を別々のモジュールとして作り、それらを ActionController::Base
+            に組み込んでいます。次の節では、モジュールの作り方と組み込み方を確かめます。
           </p>
           <Figure n="5-1" title="継承とメソッドを探す順番" caption="左は inherit.rb の PostsController、右はデモのアプリで superclass をたどった結果（Rails 8.1.4.1）。">
             <InheritFigure />
@@ -578,6 +590,7 @@ ActionController::Base.ancestors.select { |m| m.instance_of?(Class) }
             <code>include モジュール名</code> と書くと、そのクラスのインスタンスからモジュールのメソッドを呼べます
             <Ref n={1} />。継承と違って、1つのクラスに複数のモジュールを include でき、親子の関係が無いクラスどうしでも同じモジュールを使えます。
           </p>
+          <p>次の例では、利用者を表す User と店を表す Shop の両方に、自己紹介の文を返す hello を持たせます。2つのクラスに親子の関係はありません。</p>
           <Code
             lang="ruby"
             title="module_share.rb"
@@ -618,10 +631,13 @@ Greeting
 `}
           />
           <p>
-            User と Shop には継承の関係がありませんが、どちらのインスタンスからも Greeting の hello を呼べました。hello の中の name は hello を呼んだインスタンスの name メソッドを呼ぶので、User
-            では「田中」、Shop では「Ruby書店」になります。ancestors を見ると、include したモジュールがクラスのすぐ後ろに入っています（図 5-2）。User のインスタンスで hello を探すと、User
-            には無く、次の Greeting で見つかります。include はモジュールのメソッドをクラスに写すのではなく、メソッドを探す順番にモジュールを加えます。<code>include?</code>{' '}
-            はモジュールが ancestors に入っているかを返し、<code>owner</code> は hello の定義元が Greeting のままであることを示しています。
+            User と Shop には継承の関係がありませんが、どちらのインスタンスからも Greeting の hello を呼べました。hello の中の name は、hello を呼んだインスタンスの name メソッドを呼ぶので、User
+            では「田中」、Shop では「Ruby書店」になります。
+          </p>
+          <p>
+            ancestors を見ると、include したモジュールがクラスのすぐ後ろに入っています（図 5-2）。User のインスタンスで hello を探すと、User には無く、次の Greeting で見つかります。include
+            はモジュールのメソッドをクラスにコピーするのではなく、メソッドを探す順番にモジュールを加えます。<code>include?</code> はモジュールが ancestors に入っているかを返します。<code>owner</code>{' '}
+            が Greeting を返したことから、include した後も hello の定義元は Greeting のままだと分かります。
           </p>
           <p>
             ActionController::Base も同じ書き方で機能ごとのモジュールを include しています
@@ -653,8 +669,8 @@ Greeting
 `}
           />
           <p>
-            前の節で owner として出てきた MimeResponds と Cookies が、ここで include されています（このファイルは ActionController の中に書かれているので、<code>ActionController::</code>{' '}
-            を付けずに書けます）。ArticlesController のインスタンスで respond_to を呼ぶと、Ruby は ArticlesController、ApplicationController、ActionController::Base
+            前の節で owner として出てきた MimeResponds と Cookies が、ここで include されています。base.rb のこの部分は <code>module ActionController</code> の中に書かれているので、
+            <code>ActionController::</code> を省略できます（この書き方は「モジュールの2つの用途」の節で説明します）。ArticlesController のインスタンスで respond_to を呼ぶと、Ruby は ArticlesController、ApplicationController、ActionController::Base
             の順に探し、その後ろに並ぶモジュールの中で MimeResponds の respond_to を見つけます。モデルの ActiveRecord::Base も同じで、保存、バリデーション（保存の前に値を検査する機能）、コールバック（保存などの前後に自動で呼ばれる処理）を、それぞれ
             Persistence・Validations・Callbacks というモジュールに分けて include しています
             <Ref n={12} />。
@@ -713,9 +729,9 @@ undefined method 'table' for an instance of Book
 `}
           />
           <p>
-            メソッド名の前に <code>self.</code> を付けて定義すると、クラスメソッドになります。クラスの本体の中では、self はそのクラス自身を指すからです（
+            <code>def self.table</code> のように、メソッド名の前に <code>self.</code> を付けて定義すると、クラスメソッドになります。クラスの本体では self はそのクラス自身（ここでは Book）を指すので（
             <ChapterLink n={2} section="self" />
-            ）
+            ）、<code>def self.table</code> は Book に対して呼ぶ table を定義します
             <Ref n={3} />。Book.table はクラスに対して呼べますが、インスタンスに対しては呼べません。title はその逆です。エラーの文の <code>for class Book</code> はクラスに対して呼んだこと、
             <code>for an instance of Book</code> はインスタンスに対して呼んだことを表しています。<code>singleton_methods</code> はクラスメソッドの名前の一覧を、
             <code>instance_methods(false)</code> はそのクラス自身に定義したインスタンスメソッドの名前の一覧を返します。
@@ -753,22 +769,23 @@ Article.new.respond_to?(:has_many) # => false
       title: 'モジュールの2つの用途',
       body: (
         <>
-          <p>
-            <Term en="module">モジュール</Term>は、メソッドや定数をまとめたものです。クラスと違ってインスタンスを作れず、継承もできません。実は <code>Class</code> は <code>Module</code>{' '}
-            のサブクラスで（<ChapterLink n={2} section="class-is-object" />の図4-4）、クラスは「インスタンスを作れるモジュール」とも言えます。
-          </p>
-          <p>モジュールには2つの用途があります。</p>
+          <p>ここまでに見たモジュールの2つの使い方には、それぞれ名前があります。</p>
           <ol>
             <li>
-              名前空間：<code>ActiveRecord::Base</code> の <code>ActiveRecord</code> のように、クラスや定数をまとめて名前の衝突を防ぎます。
+              <Term en="namespace">名前空間</Term>：<code>ActiveRecord::Base</code> の <code>ActiveRecord</code> のように、クラスや定数をモジュールの中に入れて、名前の衝突を防ぐ使い方です。
             </li>
             <li>
-              Mix-in：<code>include</code> などでクラスに組み込み、モジュールのメソッドをそのクラスのインスタンスのメソッドとして使えるようにします。
+              <Term>Mix-in</Term>：<code>include</code> などでクラスに組み込み、モジュールのメソッドをそのクラスのインスタンスのメソッドとして使えるようにする使い方です。
             </li>
           </ol>
           <p>
-            Rails では両方の用途が使われています。第4章の図4-6 で見た Article の ancestors に並ぶ65個のモジュールは、2つ目の用途で <code>ActiveRecord::Base</code>{' '}
-            に組み込まれたものです。保存、バリデーション、コールバックといった機能ごとにモジュールを分け、それらを <code>ActiveRecord::Base</code> に組み込む構成になっています。
+            <Term en="module">モジュール</Term>は、メソッドや定数をまとめたものです。クラスと違って、new でインスタンスを作ることも、<code>class A &lt; M</code> のように継承することもできません。クラスはすべて{' '}
+            <code>Class</code> クラスのインスタンスで、<code>Class</code> は <code>Module</code> のサブクラスです（<ChapterLink n={2} section="class-is-object" />）。クラスは、インスタンスを作る機能と継承の機能を持つモジュールとも言えます。
+          </p>
+          <p>
+            Rails では両方の使い方をしています。ActiveRecord や ActionController は名前空間で、Rails のクラスをその中にまとめています。一方、「継承でメソッドを受け継ぐ」の節で見た ActionController::Base の ancestors
+            に並ぶ64個のモジュールは、Mix-in として組み込まれたものです。モデルの側も同じで、Article の ancestors には、保存、バリデーション、コールバックといった機能ごとのモジュールが、<code>ActiveRecord::Base</code>{' '}
+            の後ろに65個並びます（<ChapterLink n={2} section="rails-ancestors" />）。
           </p>
         </>
       ),
@@ -779,9 +796,8 @@ Article.new.respond_to?(:has_many) # => false
       body: (
         <>
           <p>
-            クラスでモジュールを <code>include</code> すると、そのモジュールは ancestors の中で「クラスの直後」に入ります。複数のモジュールを include すると、後から include
-            したものほどクラスに近い位置に入ります
-            <Ref n={1} />。
+            複数のモジュールを include すると、後から include したものほどクラスに近い位置に入ります
+            <Ref n={1} />。次の例では、Post に Publishable と Searchable を順に include します。どちらのモジュールも publish という同じ名前のメソッドを定義しています。
           </p>
           <Code
             lang="ruby"
@@ -818,8 +834,8 @@ Post.ancestors.take(4) # => [Post, Searchable, Publishable, Object]
             <IncludeOrderFigure />
           </Figure>
           <p>
-            <code>Post.new.publish</code> では、まず <code>Post</code> で <code>publish</code> を探します。定義が無いので次の <code>Searchable</code> を探すと見つかります。<code>Searchable#publish</code> の中の{' '}
-            <code>super</code> は、ancestors で次にある <code>Publishable</code> の <code>publish</code> を呼びます。
+            <code>Post.new.publish</code> では、まず <code>Post</code> で <code>publish</code> を探します。定義が無いので次の <code>Searchable</code> を探すと見つかります。<code>Searchable#publish</code>（Searchable に定義された publish
+            を表す書き方）の中の <code>super</code> は、ancestors で次にある <code>Publishable</code> の <code>publish</code> を呼びます。
           </p>
           <p>
             include したモジュールはクラスより後ろにあるので、クラス自身に同じ名前のメソッドを定義すると、クラスのメソッドが先に見つかります。モデルで <code>save</code>{' '}
@@ -834,8 +850,8 @@ Post.ancestors.take(4) # => [Post, Searchable, Publishable, Object]
       body: (
         <>
           <p>
-            <code>prepend</code> は、モジュールを「クラスの手前」に入れます。クラスに同じ名前のメソッドがあっても、モジュールのメソッドが先に見つかります
-            <Ref n={1} />。モジュールの中で <code>super</code> を呼ぶと、クラス自身のメソッドが呼ばれます。
+            次の例では、Draft の save の前後にメッセージを表示する Logging を、Draft に prepend します
+            <Ref n={1} />。
           </p>
           <Code
             lang="ruby"
@@ -869,7 +885,7 @@ Draft.new.save
             <IncludePrependFigure />
           </Figure>
           <p>
-            include では、モジュールのメソッドからクラスのメソッドを <code>super</code> で呼ぶことはできません。モジュールがクラスの後ろにあるためです。上の例の <code>prepend Logging</code> を <code>include Logging</code> に変えると、ancestors は{' '}
+            上の例の <code>prepend Logging</code> を <code>include Logging</code> に変えると、ancestors は{' '}
             <code>[Draft, Logging, Object]</code> になります。Draft の save が先に見つかるので、Logging の save は実行されず、「保存前」も表示されません。既存のクラスのメソッドに前後の処理を追加したい場合は{' '}
             <code>prepend</code> を使います。
           </p>
@@ -980,10 +996,18 @@ Memo.instance_methods(false).sort # => [:save, :save_without_log]
       body: (
         <>
           <p>
-            <code>super</code> の動作を正確に言うと、「レシーバのクラスの ancestors の中で、いま実行しているメソッドの定義元（owner）より後ろにある要素から、同じ名前のメソッドを探して呼ぶ」です
-            <Ref n={2} />。親クラスのメソッドを呼ぶとは限らず、間にモジュールがあればそのモジュールのメソッドが呼ばれます。レシーバはメソッドを呼ばれるオブジェクト（<code>obj.foo</code> の <code>obj</code>）です。
+            <code>super</code> を実行すると、Ruby は次の手順で呼び出す定義を決めます
+            <Ref n={2} />。
           </p>
-          <p>引数の渡し方は書き方で変わります。</p>
+          <ol>
+            <li>
+              メソッドを呼ばれたオブジェクト（レシーバ。<code>obj.foo</code> の <code>obj</code>）のクラスの ancestors を取り出します。
+            </li>
+            <li>その中から、いま実行しているメソッドを定義しているクラスかモジュール（owner）を見つけます。</li>
+            <li>owner より後ろの要素から同じ名前のメソッドを探し、最初に見つかった定義を呼びます。</li>
+          </ol>
+          <p>そのため、super が親クラスのメソッドを呼ぶとは限りません。クラスと親クラスの間にモジュールがあれば、そのモジュールのメソッドが呼ばれます。</p>
+          <p>super に渡す引数は書き方で変わります。</p>
           <ul>
             <li>
               <code>super</code>（括弧も引数もなし）：いまのメソッドが受け取った引数をそのまま渡します。ブロックも渡されます。
@@ -995,6 +1019,10 @@ Memo.instance_methods(false).sort # => [:save, :save_without_log]
               <code>super(a, b)</code>：指定した引数を渡します。
             </li>
           </ul>
+          <p>
+            次の例では、名前を受け取って挨拶の文字列を返す greet を、Base・Loud・Trim の3か所に定義します。Loud は戻り値を大文字にし、Trim は名前の前後の空白を取り除きます。Child は Base を継承し、Loud と Trim を
+            include します。
+          </p>
           <Code
             lang="ruby"
             code={`
@@ -1082,8 +1110,8 @@ Kid2.new("a").instance_variables # => [:@items, :@name]
             は受け取れる引数の数です。<code>super()</code> と書いた Kid2 では親の initialize が引数なしで実行され、@items と @name の両方が設定されています。
           </p>
           <p>
-            第2章で調べた <code>process_action</code>（コントローラーがアクションを実行するときに通るメソッド）の7つの定義が上から順に呼ばれるのも、同じ規則によるものです。<code>ApplicationController.ancestors</code> から <code>process_action</code>{' '}
-            を定義しているものだけを取り出すと、第2章の図2-6 と同じ順序になります。
+            <ChapterLink n={1} section="find-source" />で調べた <code>process_action</code>（コントローラーがアクションを実行するときに通るメソッド）の7つの定義が上から順に呼ばれるのも、同じ規則によるものです。
+            <code>ApplicationController.ancestors</code> から <code>process_action</code> を定義しているものだけを取り出すと、その節で並べた7つと同じ順序になります。
           </p>
           <Code
             lang="ruby"
@@ -1121,7 +1149,7 @@ end
       body: (
         <>
           <p>
-            Ruby では特定の1つのオブジェクトだけにメソッドを定義できます。これを<Term en="singleton method">特異メソッド</Term>と呼びます。
+            このように1つのオブジェクトだけに定義したメソッドを<Term en="singleton method">特異メソッド</Term>と呼びます。次の例では obj にだけ greet を定義し、同じ Object クラスのインスタンスの other と比べます。
           </p>
           <Code
             lang="ruby"
@@ -1137,8 +1165,12 @@ other.respond_to?(:greet) # => false
 `}
           />
           <p>
-            メソッドはクラスが持つ、と<ChapterLink n={2} />で説明しました。特異メソッドも例外ではなく、そのオブジェクト専用のクラスに定義されます。このクラスは <code>obj.class</code> の結果には現れません。これを<Term en="singleton class">特異クラス</Term>
-            と呼び、<code>singleton_class</code> で取り出せます
+            <code>singleton_methods</code> はそのオブジェクトの特異メソッドの名前の一覧を返し、<code>respond_to?</code> はその名前のメソッドを呼べるかを返します。other では false
+            なので、greet は obj だけのメソッドです。
+          </p>
+          <p>
+            メソッドはクラスに定義されるものでした（<ChapterLink n={2} />）。しかし greet を obj のクラスの Object に定義すると、other からも呼べてしまいます。そこで Ruby は obj のためだけのクラスを用意し、greet
+            をそこに定義します。このクラスを<Term en="singleton class">特異クラス</Term>と呼びます。特異クラスは <code>obj.class</code> の結果には現れず、<code>singleton_class</code> で取り出せます
             <Ref n={3} />。
           </p>
           <Code
@@ -1155,10 +1187,10 @@ obj.singleton_class.ancestors.take(3)
           </p>
           <p>
             特異クラスはそのオブジェクトのメソッド探索で最初に探される場所です。<code>obj.class</code> は <code>Object</code> のままですが、探索は特異クラスから始まり、その後に{' '}
-            <code>Object</code> へ進みます（図 5-5）。<code>#&lt;Class:...&gt;</code> は特異クラスを表す表記です。
+            <code>Object</code> へ進みます（図 5-5）。そのため <code>obj.greet</code> は、普通のメソッドと同じ書き方で呼べます。
           </p>
           <p>
-            <code>#&lt;Class:...&gt;</code> のコロンの後ろには、どのオブジェクトの特異クラスかが入ります。上の実行結果と、この章のほかの節に出てくる表示を並べると、次のように読めます。
+            <code>#&lt;Class:...&gt;</code> は特異クラスを表す表記で、コロンの後ろには、どのオブジェクトの特異クラスかが入ります。上の実行結果と、この章のほかの節に出てくる表示を並べると、次のように読めます。
           </p>
           <div className="table-wrap">
             <table>
@@ -1211,8 +1243,8 @@ obj.singleton_class.ancestors.take(3)
       body: (
         <>
           <p>
-            クラスもオブジェクトなので、特異クラスを持ちます。<code>def self.foo</code> や <code>class &lt;&lt; self</code> の中で定義するクラスメソッドは、クラスというオブジェクトの特異メソッド、つまりクラスの特異クラスに定義されたメソッドです
-            <Ref n={3} />。
+            クラスもオブジェクトなので、特異クラスを持ちます。クラスメソッドは、クラスというオブジェクトの特異メソッド、つまりクラスの特異クラスに定義されたメソッドです
+            <Ref n={3} />。次の例では、<code>def self.</code> と、<code>class &lt;&lt; self</code> という別の書き方の2通りで Record にクラスメソッドを定義し、子クラスの User から呼びます。
           </p>
           <Code
             lang="ruby"
@@ -1259,7 +1291,7 @@ User.singleton_class.ancestors.take(4)
           </Figure>
           <h3>Rails のモデルで確かめる</h3>
           <p>
-            第2章の TracePoint（実行されたメソッドを記録する Ruby の機能）の出力で、<code>published</code> の定義元が <code>#&lt;Class:Article(...)&gt;</code> と表示されていました。<code>scope</code> は、Article
+            <ChapterLink n={1} section="trace" />の TracePoint（実行されたメソッドを記録する Ruby の機能）の出力で、<code>published</code> の定義元が <code>#&lt;Class:Article(...)&gt;</code> と表示されていました。<code>scope</code> は、Article
             の特異クラスにメソッドを定義します。<code>ActiveRecord::Scoping::Named</code> の該当部分を引用します。この引用では、メソッドをどこに定義しているかと、定義したメソッドが呼ばれたときに何を実行するかを確かめます。
           </p>
           <p>
@@ -1388,6 +1420,10 @@ Tool.singleton_class.ancestors.take(3)
 `}
           />
           <p>
+            前半は1つの文字列 s だけに extend した例です。<code>+"str"</code> の + は変更できる（凍結されていない）文字列を作ります。凍結された文字列には extend できません。Ruby は引用符で書いた文字列を将来のバージョンで凍結する予定なので、この例では + を付けています。s.hello
+            は呼べるようになり、s の特異クラスには Greeting が include されています。後半はクラス本体で Tool 自身に extend した例です。
+          </p>
+          <p>
             最後の行の ancestors では、Greeting が <code>#&lt;Class:Tool&gt;</code> のすぐ後ろに入っています。クラスに include したモジュールがクラスのすぐ後ろに入るのと同じ位置です。Tool
             の特異クラスの ancestors は Tool のクラスメソッドを探す順番なので（前の節）、<code>Tool.hello</code> と呼ぶと Greeting の hello が見つかります。Tool 自身の ancestors には Greeting が入らないので、
             <code>Tool.new.hello</code> は NoMethodError になります。
@@ -1405,6 +1441,10 @@ Tool.singleton_class.ancestors.take(3)
             クラス本体で <code>extend M</code> と書くと、<code>M</code> のメソッドがそのクラスのクラスメソッドになります。Rails のモデルで使う <code>has_many</code> の定義元{' '}
             <code>ActiveRecord::Associations::ClassMethods</code> も、この形で組み込まれています。実際に <code>Article.singleton_class.ancestors</code>{' '}
             を調べると、このモジュールが含まれています。どのようにして extend されるかは、<ChapterLink n={5} />の <code>ActiveSupport::Concern</code> で説明します。
+          </p>
+          <p>
+            Rails のソースに <code>base.extend(ClassMethods)</code> が出てきたら、base に入っているクラスに、ClassMethods のメソッドをクラスメソッドとして加えている、と読めます。次の節の例のように、base
+            にはモジュールを include したクラスが入ります。<code>ClassMethods</code> は特別な構文ではなく、普通のモジュールの名前です。
           </p>
           <div className="table-wrap">
             <table>
@@ -1449,14 +1489,15 @@ Tool.singleton_class.ancestors.take(3)
       body: (
         <>
           <p>
-            モデルに <code>include</code> を1行書くだけで、インスタンスメソッドに加えて、クラスメソッドや scope まで使えるようになるモジュールがあります。app/models/concerns に置くモジュールの{' '}
-            <code>included do … end</code> がその例です。これは、include のときに Ruby が自動で呼ぶメソッドを使って作られています（<ChapterLink n={5} section="concern" />
-            ）。クラスを継承したときにも、同じように自動で呼ばれるメソッドがあります。
+            include したモジュールのメソッドは、インスタンスメソッドになります。ところが Rails には、モデルに <code>include</code> を1行書くだけで、インスタンスメソッドに加えて、クラスメソッドや scope
+            まで使えるようになるモジュールがあります。複数のモデルで共有するモジュールを置く app/models/concerns で、<code>included do … end</code> と書くモジュールがその例です（
+            <ChapterLink n={5} section="concern" />
+            ）。include だけではクラスメソッドは増えないので、include されたときに、モジュールの側で追加の処理を実行しています。
           </p>
           <p>
             Ruby には、モジュールが組み込まれたときや、クラスが継承されたときに自動で呼ばれるメソッドがあります。これらを<Term en="hook">フック</Term>と呼びます
             <Ref n={1} />
-            <Ref n={4} />。
+            <Ref n={4} />。フックに処理を書いておくと、組み込んだ側や継承した側のクラスに、メソッドを追加したり、初期値を設定したりできます。
           </p>
           <div className="table-wrap">
             <table>
@@ -1645,7 +1686,7 @@ Model.table_name   # => nil
           </ul>
           <p>
             コメントにあるとおり、クラスを定義した時点でキャッシュを初期化しておくことで、複数のスレッド（1つのプログラムの中で並行して処理を進める流れ。<ChapterLink n={23} section="thread" />）が同時に初回アクセスしたときの競合を避けています。最後の{' '}
-            <code>@generated_association_methods</code> は、<code>comments</code> などの関連メソッドを入れるモジュール（図4-6 の添字1）を指す変数です。
+            <code>@generated_association_methods</code> は、<code>comments</code> などの関連メソッドを入れるモジュール（<ChapterLink n={2} section="rails-ancestors" />で見た Article::GeneratedAssociationMethods）を指す変数です。
           </p>
           <Callout kind="warn">
             <p>
@@ -1662,7 +1703,7 @@ Model.table_name   # => nil
       body: (
         <>
           <p>
-            <ChapterLink n={2} section="open-class" />で説明したクラスの再オープンは、プログラム全体に影響します。<Term>Refinements</Term>{' '}
+            <ChapterLink n={2} section="open-class" />で説明したクラスの再オープンは、プログラム全体に影響します。たとえば2つの gem が、どちらも String に同じ名前のメソッドを別々の内容で追加すると、後から読み込まれた方の定義だけが残ります。<Term>Refinements</Term>{' '}
             は、変更を有効にする範囲を限定する仕組みです。<code>refine</code> で変更内容を定義し、<code>using</code> を書いたファイルやモジュールの中だけで有効になります
             <Ref n={5} />。
           </p>
