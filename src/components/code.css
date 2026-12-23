@@ -1,0 +1,25 @@
+/* ===== コード ===== */
+.code-block { margin: 1.2em 0 1.4em; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
+.code-head { display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 12px; border-bottom: 1px solid var(--line); background: var(--bg-elev); font-size: 12px; line-height: 1.6; }
+.code-lang { font-weight: 600; color: var(--fg); white-space: nowrap; }
+/* 言語名の前の色の印。必要な言語だけ追加する */
+.code-ts .code-lang::before, .code-rb .code-lang::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0.05em; }
+.code-ts .code-lang::before { background: #3178c6; }
+.code-rb .code-lang::before { background: #b5312a; border-radius: 50%; }
+.code-path { color: var(--fg-muted); font-family: var(--mono); overflow-wrap: anywhere; flex: 1; min-width: 0; }
+.code-copy { font-size: 12px; background: none; border: 1px solid var(--line); border-radius: 5px; padding: 1px 8px; cursor: pointer; color: var(--fg-muted); white-space: nowrap; }
+.code-copy:hover { color: var(--fg); border-color: var(--line-strong); }
+.code-pre { margin: 0; padding: 12px 14px; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.65; tab-size: 2; }
+.code-pre code { font-family: inherit; font-size: inherit; background: none; padding: 0; white-space: pre; }
+.code-caption { padding: 6px 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--fg-muted); background: var(--bg-elev); line-height: 1.6; }
+
+/* Prism のトークン（GitHub の配色に近い、ライト／ダーク） */
+.token.comment, .token.prolog { color: #59636e; font-style: italic; }
+.token.keyword, .token.important, .token.atrule { color: #cf222e; }
+.token.string, .token.char, .token.attr-value, .token.regex, .token.url { color: #0a3069; }
+.token.number, .token.boolean, .token.constant, .token.symbol { color: #0550ae; }
+.token.function, .token.method { color: #8250df; }
+.token.class-name, .token.builtin { color: #953800; }
+.token.property, .token.variable, .token.attr-name { color: #0550ae; }
+.token.punctuation, .token.operator { color: #57606a; }
+.token.interpolation-punctuation, .token.delimiter { color: #cf222e; }

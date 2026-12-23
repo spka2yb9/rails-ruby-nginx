@@ -1,0 +1,1356 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "rspec": "3.13.6",
+  "trials": [
+    {
+      "change": "none",
+      "design": "repeated",
+      "patch": null,
+      "files": [],
+      "examples": [
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": false,
+          "message": "expected false\n     got true"
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": false,
+          "message": "expected false\n     got true"
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": false,
+          "message": "expected false\n     got true"
+        }
+      ]
+    },
+    {
+      "change": "pause",
+      "design": "repeated",
+      "patch": "pause_web",
+      "files": [
+        {
+          "file": "event.rb",
+          "added": 1,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": false,
+          "message": "expected false\n     got true"
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": false,
+          "message": "expected false\n     got true"
+        }
+      ]
+    },
+    {
+      "change": "pause",
+      "design": "repeated",
+      "patch": "pause_repeated",
+      "files": [
+        {
+          "file": "event.rb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "host_reservations_controller.rb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "roster_registration.rb",
+          "added": 1,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "change": "pause",
+      "design": "gathered",
+      "patch": "pause_gathered",
+      "files": [
+        {
+          "file": "booking_intake.rb",
+          "added": 1,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "受付の停止中は受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "change": "trim",
+      "design": "repeated",
+      "patch": "trim_repeated",
+      "files": [
+        {
+          "file": "reservation.rb",
+          "added": 1,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名前の前後の空白を取り除く",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名前の前後の空白を取り除く",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名前の前後の空白を取り除く",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "change": "trim",
+      "design": "gathered",
+      "patch": "trim_gathered",
+      "files": [
+        {
+          "file": "reservation.rb",
+          "added": 1,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名前の前後の空白を取り除く",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名前の前後の空白を取り除く",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名前の前後の空白を取り除く",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "change": "late",
+      "design": "repeated",
+      "patch": "late_repeated",
+      "files": [
+        {
+          "file": "host_reservations_controller.rb",
+          "added": 0,
+          "removed": 1
+        }
+      ],
+      "examples": [
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切り後は主催者の代理入力だけを受け付ける",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切り後は主催者の代理入力だけを受け付ける",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切り後は主催者の代理入力だけを受け付ける",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "change": "late",
+      "design": "gathered",
+      "patch": "late_gathered",
+      "files": [
+        {
+          "file": "booking_intake.rb",
+          "added": 2,
+          "removed": 1
+        }
+      ],
+      "examples": [
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切り後は主催者の代理入力だけを受け付ける",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切り後は主催者の代理入力だけを受け付ける",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切り後は主催者の代理入力だけを受け付ける",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "change": "visit",
+      "design": "repeated",
+      "patch": "visit_repeated",
+      "files": [
+        {
+          "file": "visits_controller.rb",
+          "added": 10,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席でも受け付け、予約の人数を変えない",
+          "group": "申し込み経路 見学の申し込み",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "change": "visit",
+      "design": "gathered",
+      "patch": "visit_gathered",
+      "files": [
+        {
+          "file": "booking_intake.rb",
+          "added": 4,
+          "removed": 2
+        },
+        {
+          "file": "visits_controller.rb",
+          "added": 10,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 本人の画面",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 主催者の代理入力",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "空席があれば予約を受け付け、登録した人を履歴に残す",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら受け付けない",
+          "group": "申し込み経路 CSVのインポート",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席でも受け付け、予約の人数を変えない",
+          "group": "申し込み経路 見学の申し込み",
+          "passed": true,
+          "message": null
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "from": "web",
+      "scene": "open",
+      "result": 303,
+      "log": [
+        {
+          "at": "controller",
+          "kind": "start"
+        },
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"森\"",
+            "source": "\"web\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "1 AS one"
+        },
+        {
+          "at": "table",
+          "kind": "COUNT"
+        },
+        {
+          "at": "table",
+          "kind": "INSERT INTO reservations"
+        },
+        {
+          "at": "table",
+          "kind": "INSERT INTO booking_changes"
+        },
+        {
+          "at": "table",
+          "kind": "COMMIT"
+        }
+      ],
+      "saved": {
+        "id": 2,
+        "name": "森",
+        "source": "web",
+        "actor": [
+          3
+        ]
+      }
+    },
+    {
+      "from": "web",
+      "scene": "full",
+      "result": 409,
+      "log": [
+        {
+          "at": "controller",
+          "kind": "start"
+        },
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"森\"",
+            "source": "\"web\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "1 AS one"
+        },
+        {
+          "at": "table",
+          "kind": "COUNT"
+        },
+        {
+          "at": "table",
+          "kind": "ROLLBACK"
+        }
+      ],
+      "saved": null
+    },
+    {
+      "from": "web",
+      "scene": "closed",
+      "result": 409,
+      "log": [
+        {
+          "at": "controller",
+          "kind": "start"
+        },
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"森\"",
+            "source": "\"web\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "ROLLBACK"
+        }
+      ],
+      "saved": null
+    },
+    {
+      "from": "web",
+      "scene": "blank",
+      "result": 422,
+      "log": [
+        {
+          "at": "controller",
+          "kind": "start"
+        },
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"\"",
+            "source": "\"web\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "1 AS one"
+        },
+        {
+          "at": "table",
+          "kind": "COUNT"
+        },
+        {
+          "at": "table",
+          "kind": "ROLLBACK"
+        }
+      ],
+      "saved": null
+    },
+    {
+      "from": "host",
+      "scene": "open",
+      "result": 303,
+      "log": [
+        {
+          "at": "controller",
+          "kind": "start"
+        },
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"森\"",
+            "source": "\"host\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "1 AS one"
+        },
+        {
+          "at": "table",
+          "kind": "COUNT"
+        },
+        {
+          "at": "table",
+          "kind": "INSERT INTO reservations"
+        },
+        {
+          "at": "table",
+          "kind": "INSERT INTO booking_changes"
+        },
+        {
+          "at": "table",
+          "kind": "COMMIT"
+        }
+      ],
+      "saved": {
+        "id": 2,
+        "name": "森",
+        "source": "host",
+        "actor": [
+          4
+        ]
+      }
+    },
+    {
+      "from": "host",
+      "scene": "full",
+      "result": 409,
+      "log": [
+        {
+          "at": "controller",
+          "kind": "start"
+        },
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"森\"",
+            "source": "\"host\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "1 AS one"
+        },
+        {
+          "at": "table",
+          "kind": "COUNT"
+        },
+        {
+          "at": "table",
+          "kind": "ROLLBACK"
+        }
+      ],
+      "saved": null
+    },
+    {
+      "from": "host",
+      "scene": "closed",
+      "result": 409,
+      "log": [
+        {
+          "at": "controller",
+          "kind": "start"
+        },
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"森\"",
+            "source": "\"host\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "ROLLBACK"
+        }
+      ],
+      "saved": null
+    },
+    {
+      "from": "host",
+      "scene": "blank",
+      "result": 422,
+      "log": [
+        {
+          "at": "controller",
+          "kind": "start"
+        },
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"\"",
+            "source": "\"host\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "1 AS one"
+        },
+        {
+          "at": "table",
+          "kind": "COUNT"
+        },
+        {
+          "at": "table",
+          "kind": "ROLLBACK"
+        }
+      ],
+      "saved": null
+    },
+    {
+      "from": "console",
+      "scene": "open",
+      "result": 2,
+      "log": [
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"森\"",
+            "source": "\"host\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "1 AS one"
+        },
+        {
+          "at": "table",
+          "kind": "COUNT"
+        },
+        {
+          "at": "table",
+          "kind": "INSERT INTO reservations"
+        },
+        {
+          "at": "table",
+          "kind": "INSERT INTO booking_changes"
+        },
+        {
+          "at": "table",
+          "kind": "COMMIT"
+        }
+      ],
+      "saved": {
+        "id": 2,
+        "name": "森",
+        "source": "host",
+        "actor": [
+          4
+        ]
+      }
+    },
+    {
+      "from": "console",
+      "scene": "full",
+      "result": "Reservation::Conflict: full",
+      "log": [
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"森\"",
+            "source": "\"host\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "1 AS one"
+        },
+        {
+          "at": "table",
+          "kind": "COUNT"
+        },
+        {
+          "at": "table",
+          "kind": "ROLLBACK"
+        }
+      ],
+      "saved": null
+    },
+    {
+      "from": "console",
+      "scene": "closed",
+      "result": "Reservation::Closed: closed",
+      "log": [
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"森\"",
+            "source": "\"host\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "ROLLBACK"
+        }
+      ],
+      "saved": null
+    },
+    {
+      "from": "console",
+      "scene": "blank",
+      "result": "ActiveRecord::RecordInvalid: Validation failed: Name can't be blank",
+      "log": [
+        {
+          "at": "intake",
+          "kind": "start",
+          "args": {
+            "event": "イベントID 7",
+            "account": "mori",
+            "name": "\"\"",
+            "source": "\"host\""
+          }
+        },
+        {
+          "at": "table",
+          "kind": "BEGIN"
+        },
+        {
+          "at": "table",
+          "kind": "FOR UPDATE"
+        },
+        {
+          "at": "table",
+          "kind": "1 AS one"
+        },
+        {
+          "at": "table",
+          "kind": "COUNT"
+        },
+        {
+          "at": "table",
+          "kind": "ROLLBACK"
+        }
+      ],
+      "saved": null
+    }
+  ],
+  "places": [
+    {
+      "rule": "name",
+      "place": "model",
+      "results": [
+        {
+          "job": "host",
+          "error": null,
+          "log": [
+            4
+          ]
+        },
+        {
+          "job": "blank",
+          "error": "Validation failed: Name can't be blank",
+          "log": []
+        },
+        {
+          "job": "move",
+          "error": null,
+          "log": []
+        },
+        {
+          "job": "erase",
+          "error": null,
+          "log": []
+        }
+      ]
+    },
+    {
+      "rule": "name",
+      "place": "intake",
+      "results": [
+        {
+          "job": "host",
+          "error": null,
+          "log": [
+            4
+          ]
+        },
+        {
+          "job": "blank",
+          "error": null,
+          "log": []
+        },
+        {
+          "job": "move",
+          "error": null,
+          "log": []
+        },
+        {
+          "job": "erase",
+          "error": null,
+          "log": []
+        }
+      ]
+    },
+    {
+      "rule": "closed",
+      "place": "model",
+      "results": [
+        {
+          "job": "host",
+          "error": null,
+          "log": [
+            4
+          ]
+        },
+        {
+          "job": "blank",
+          "error": "Validation failed: Name can't be blank",
+          "log": []
+        },
+        {
+          "job": "move",
+          "error": "Validation failed: 締め切りを過ぎています",
+          "log": []
+        },
+        {
+          "job": "erase",
+          "error": "Validation failed: 締め切りを過ぎています",
+          "log": []
+        }
+      ]
+    },
+    {
+      "rule": "closed",
+      "place": "intake",
+      "results": [
+        {
+          "job": "host",
+          "error": null,
+          "log": [
+            4
+          ]
+        },
+        {
+          "job": "blank",
+          "error": "Validation failed: Name can't be blank",
+          "log": []
+        },
+        {
+          "job": "move",
+          "error": null,
+          "log": []
+        },
+        {
+          "job": "erase",
+          "error": null,
+          "log": []
+        }
+      ]
+    },
+    {
+      "rule": "log",
+      "place": "model",
+      "results": [
+        {
+          "job": "host",
+          "error": null,
+          "log": [
+            3
+          ]
+        },
+        {
+          "job": "blank",
+          "error": "Validation failed: Name can't be blank",
+          "log": []
+        },
+        {
+          "job": "move",
+          "error": null,
+          "log": [
+            3
+          ]
+        },
+        {
+          "job": "erase",
+          "error": null,
+          "log": []
+        }
+      ]
+    },
+    {
+      "rule": "log",
+      "place": "intake",
+      "results": [
+        {
+          "job": "host",
+          "error": null,
+          "log": [
+            4
+          ]
+        },
+        {
+          "job": "blank",
+          "error": "Validation failed: Name can't be blank",
+          "log": []
+        },
+        {
+          "job": "move",
+          "error": null,
+          "log": []
+        },
+        {
+          "job": "erase",
+          "error": null,
+          "log": []
+        }
+      ]
+    }
+  ]
+}

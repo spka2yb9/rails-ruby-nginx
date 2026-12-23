@@ -1,0 +1,891 @@
+{
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "cells": [
+    {
+      "version": "v3",
+      "state": "note",
+      "running": {
+        "borrow": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡をお願いします')",
+          "value": null
+        },
+        "none": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note) VALUES (7, 1, '伊藤', 'confirmed', NULL)",
+          "value": null
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, note) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡をお願いします')",
+        "value": null
+      }
+    },
+    {
+      "version": "v3",
+      "state": "both",
+      "running": {
+        "borrow": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡をお願いします')",
+          "value": null
+        },
+        "none": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note) VALUES (7, 1, '伊藤', 'confirmed', NULL)",
+          "value": null
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡をお願いします', NULL)",
+        "value": null
+      }
+    },
+    {
+      "version": "v3",
+      "state": "item",
+      "running": {
+        "borrow": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡をお願いします')",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'note' in 'field list'"
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note) VALUES (7, 1, '伊藤', 'confirmed', NULL)",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'note' in 'field list'"
+        },
+        "read": {
+          "ok": false,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+          "error": "ActiveModel::MissingAttributeError　missing attribute 'note' for Reservation"
+        }
+      },
+      "restarted": {
+        "ok": false,
+        "sql": null,
+        "error": "NoMethodError　undefined method 'note=' for an instance of Reservation"
+      }
+    },
+    {
+      "version": "v3",
+      "state": "must",
+      "running": {
+        "borrow": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡をお願いします')",
+          "error": "ActiveRecord::NotNullViolation　Field 'loan_item' doesn't have a default value"
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note) VALUES (7, 1, '伊藤', 'confirmed', NULL)",
+          "error": "ActiveRecord::NotNullViolation　Field 'loan_item' doesn't have a default value"
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": false,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡をお願いします', NULL)",
+        "error": "ActiveRecord::NotNullViolation　Column 'loan_item' cannot be null"
+      }
+    },
+    {
+      "version": "v4",
+      "state": "note",
+      "running": {
+        "borrow": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'loan_item' in 'field list'"
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'loan_item' in 'field list'"
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": false,
+        "sql": null,
+        "error": "NoMethodError　undefined method 'loan_item=' for an instance of Reservation"
+      }
+    },
+    {
+      "version": "v4",
+      "state": "both",
+      "running": {
+        "borrow": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+          "value": null
+        },
+        "none": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "value": null
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+        "value": null
+      }
+    },
+    {
+      "version": "v4",
+      "state": "item",
+      "running": {
+        "borrow": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'note' in 'field list'"
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'note' in 'field list'"
+        },
+        "read": {
+          "ok": false,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+          "error": "ActiveModel::MissingAttributeError　missing attribute 'note' for Reservation"
+        }
+      },
+      "restarted": {
+        "ok": false,
+        "sql": null,
+        "error": "NoMethodError　undefined method 'note=' for an instance of Reservation"
+      }
+    },
+    {
+      "version": "v4",
+      "state": "must",
+      "running": {
+        "borrow": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+          "value": null
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "error": "ActiveRecord::NotNullViolation　Column 'loan_item' cannot be null"
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+        "value": null
+      }
+    },
+    {
+      "version": "v5",
+      "state": "note",
+      "running": {
+        "borrow": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'loan_item' in 'field list'"
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'loan_item' in 'field list'"
+        },
+        "read": {
+          "ok": false,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+          "error": "ActiveModel::MissingAttributeError　missing attribute 'loan_item' for Reservation"
+        }
+      },
+      "restarted": {
+        "ok": false,
+        "sql": null,
+        "error": "NoMethodError　undefined method 'loan_item=' for an instance of Reservation"
+      }
+    },
+    {
+      "version": "v5",
+      "state": "both",
+      "running": {
+        "borrow": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+          "value": null
+        },
+        "none": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "value": null
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+        "value": null
+      }
+    },
+    {
+      "version": "v5",
+      "state": "item",
+      "running": {
+        "borrow": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'note' in 'field list'"
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'note' in 'field list'"
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": false,
+        "sql": null,
+        "error": "NoMethodError　undefined method 'note=' for an instance of Reservation"
+      }
+    },
+    {
+      "version": "v5",
+      "state": "must",
+      "running": {
+        "borrow": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+          "value": null
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "error": "ActiveRecord::NotNullViolation　Column 'loan_item' cannot be null"
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', '双眼鏡', 'binoculars')",
+        "value": null
+      }
+    },
+    {
+      "version": "v6",
+      "state": "note",
+      "running": {
+        "borrow": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', 'binoculars')",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'loan_item' in 'field list'"
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL)",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'loan_item' in 'field list'"
+        },
+        "read": {
+          "ok": false,
+          "sql": "SELECT reservations.id, reservations.event_id, reservations.account_id, reservations.name, reservations.status, reservations.loan_item FROM reservations WHERE reservations.id = 1 LIMIT 1",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'reservations.loan_item' in 'field list'"
+        }
+      },
+      "restarted": {
+        "ok": false,
+        "sql": null,
+        "error": "NoMethodError　undefined method 'loan_item=' for an instance of Reservation"
+      }
+    },
+    {
+      "version": "v6",
+      "state": "both",
+      "running": {
+        "borrow": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', 'binoculars')",
+          "value": null
+        },
+        "none": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL)",
+          "value": null
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.id, reservations.event_id, reservations.account_id, reservations.name, reservations.status, reservations.loan_item FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', 'binoculars')",
+        "value": null
+      }
+    },
+    {
+      "version": "v6",
+      "state": "item",
+      "running": {
+        "borrow": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', 'binoculars')",
+          "value": null
+        },
+        "none": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL)",
+          "value": null
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.id, reservations.event_id, reservations.account_id, reservations.name, reservations.status, reservations.loan_item FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', 'binoculars')",
+        "value": null
+      }
+    },
+    {
+      "version": "v6",
+      "state": "must",
+      "running": {
+        "borrow": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', 'binoculars')",
+          "value": null
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL)",
+          "error": "ActiveRecord::NotNullViolation　Column 'loan_item' cannot be null"
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.id, reservations.event_id, reservations.account_id, reservations.name, reservations.status, reservations.loan_item FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', 'binoculars')",
+        "value": null
+      }
+    },
+    {
+      "version": "v6plain",
+      "state": "note",
+      "running": {
+        "borrow": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, 'binoculars')",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'loan_item' in 'field list'"
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'loan_item' in 'field list'"
+        },
+        "read": {
+          "ok": false,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+          "error": "ActiveModel::MissingAttributeError　missing attribute 'loan_item' for Reservation"
+        }
+      },
+      "restarted": {
+        "ok": false,
+        "sql": null,
+        "error": "NoMethodError　undefined method 'loan_item=' for an instance of Reservation"
+      }
+    },
+    {
+      "version": "v6plain",
+      "state": "both",
+      "running": {
+        "borrow": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, 'binoculars')",
+          "value": null
+        },
+        "none": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "value": null
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, 'binoculars')",
+        "value": null
+      }
+    },
+    {
+      "version": "v6plain",
+      "state": "item",
+      "running": {
+        "borrow": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, 'binoculars')",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'note' in 'field list'"
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "error": "ActiveRecord::StatementInvalid　Unknown column 'note' in 'field list'"
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, loan_item) VALUES (7, 1, '伊藤', 'confirmed', 'binoculars')",
+        "value": null
+      }
+    },
+    {
+      "version": "v6plain",
+      "state": "must",
+      "running": {
+        "borrow": {
+          "ok": true,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, 'binoculars')",
+          "value": null
+        },
+        "none": {
+          "ok": false,
+          "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, NULL)",
+          "error": "ActiveRecord::NotNullViolation　Column 'loan_item' cannot be null"
+        },
+        "read": {
+          "ok": true,
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+        }
+      },
+      "restarted": {
+        "ok": true,
+        "sql": "INSERT INTO reservations (event_id, account_id, name, status, note, loan_item) VALUES (7, 1, '伊藤', 'confirmed', NULL, 'binoculars')",
+        "value": null
+      }
+    }
+  ],
+  "reads": [
+    {
+      "writer": "v3",
+      "shown": {
+        "v3": "双眼鏡をお願いします",
+        "v4": "双眼鏡をお願いします",
+        "v5": null,
+        "v6": null
+      }
+    },
+    {
+      "writer": "v4",
+      "shown": {
+        "v3": "双眼鏡",
+        "v4": "双眼鏡",
+        "v5": "双眼鏡",
+        "v6": "双眼鏡"
+      }
+    },
+    {
+      "writer": "v5",
+      "shown": {
+        "v3": "双眼鏡",
+        "v4": "双眼鏡",
+        "v5": "双眼鏡",
+        "v6": "双眼鏡"
+      }
+    },
+    {
+      "writer": "v6",
+      "shown": {
+        "v3": null,
+        "v4": null,
+        "v5": "双眼鏡",
+        "v6": "双眼鏡"
+      }
+    }
+  ],
+  "console": [
+    {
+      "key": "table",
+      "cmd": "SHOW CREATE TABLE reservations\\G",
+      "output": "*************************** 1. row ***************************\n       Table: reservations\nCreate Table: CREATE TABLE `reservations` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `event_id` bigint NOT NULL,\n  `account_id` bigint NOT NULL,\n  `name` varchar(255) NOT NULL,\n  `status` varchar(255) NOT NULL DEFAULT 'confirmed',\n  `note` varchar(255) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `index_reservations_on_event_id` (`event_id`),\n  KEY `index_reservations_on_account_id` (`account_id`),\n  CONSTRAINT `fk_rails_af7a37539f` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`),\n  CONSTRAINT `fk_rails_e29a3cd569` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`)\n) ENGINE=InnoDB AUTO_INCREMENT=20001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+    },
+    {
+      "key": "note",
+      "cmd": "SELECT COUNT(*) AS bookings, note FROM reservations GROUP BY note ORDER BY bookings DESC;",
+      "output": "+----------+--------------------------------+\n| bookings | note                           |\n+----------+--------------------------------+\n|    11947 | NULL                           |\n|     6200 | 双眼鏡                         |\n|     1800 | 双眼鏡をお願いします           |\n|       41 | 双眼鏡は不要です               |\n|       12 | 車いすを使います               |\n+----------+--------------------------------+"
+    },
+    {
+      "key": "long",
+      "cmd": "SELECT trx_mysql_thread_id AS id, trx_state AS state, trx_query AS query FROM information_schema.innodb_trx;",
+      "output": "+----+---------+-------+\n| id | state   | query |\n+----+---------+-------+\n| 41 | RUNNING | NULL  |\n+----+---------+-------+"
+    },
+    {
+      "key": "wait",
+      "cmd": "SELECT @@lock_wait_timeout, @@innodb_lock_wait_timeout;",
+      "output": "+---------------------+----------------------------+\n| @@lock_wait_timeout | @@innodb_lock_wait_timeout |\n+---------------------+----------------------------+\n|            31536000 |                         50 |\n+---------------------+----------------------------+"
+    }
+  ],
+  "restore": {
+    "rows": [
+      20000,
+      20000
+    ],
+    "same": true
+  },
+  "ddl": [
+    {
+      "key": "add",
+      "change": "ADD COLUMN loan_item VARCHAR(20)",
+      "tries": [
+        {
+          "how": "ALGORITHM=INSTANT",
+          "ok": true
+        },
+        {
+          "how": "ALGORITHM=INPLACE, LOCK=NONE",
+          "ok": true
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　LOCK=NONE is not supported. Reason: COPY algorithm requires a lock. Try LOCK=SHARED."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=SHARED",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "key": "drop",
+      "change": "DROP COLUMN note",
+      "tries": [
+        {
+          "how": "ALGORITHM=INSTANT",
+          "ok": true
+        },
+        {
+          "how": "ALGORITHM=INPLACE, LOCK=NONE",
+          "ok": true
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　LOCK=NONE is not supported. Reason: COPY algorithm requires a lock. Try LOCK=SHARED."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=SHARED",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "key": "index",
+      "change": "ADD INDEX index_reservations_on_status (status)",
+      "tries": [
+        {
+          "how": "ALGORITHM=INSTANT",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　ALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE."
+        },
+        {
+          "how": "ALGORITHM=INPLACE, LOCK=NONE",
+          "ok": true
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　LOCK=NONE is not supported. Reason: COPY algorithm requires a lock. Try LOCK=SHARED."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=SHARED",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "key": "null",
+      "change": "MODIFY name VARCHAR(255) NULL",
+      "tries": [
+        {
+          "how": "ALGORITHM=INSTANT",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　ALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE."
+        },
+        {
+          "how": "ALGORITHM=INPLACE, LOCK=NONE",
+          "ok": true
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　LOCK=NONE is not supported. Reason: COPY algorithm requires a lock. Try LOCK=SHARED."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=SHARED",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "key": "longer",
+      "change": "MODIFY note VARCHAR(500)",
+      "tries": [
+        {
+          "how": "ALGORITHM=INSTANT",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　ALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE."
+        },
+        {
+          "how": "ALGORITHM=INPLACE, LOCK=NONE",
+          "ok": true
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　LOCK=NONE is not supported. Reason: COPY algorithm requires a lock. Try LOCK=SHARED."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=SHARED",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "key": "type",
+      "change": "MODIFY note TEXT",
+      "tries": [
+        {
+          "how": "ALGORITHM=INSTANT",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　ALGORITHM=INSTANT is not supported. Reason: Need to rebuild the table to change column type. Try ALGORITHM=COPY/INPLACE."
+        },
+        {
+          "how": "ALGORITHM=INPLACE, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　ALGORITHM=INPLACE is not supported. Reason: Cannot change column type INPLACE. Try ALGORITHM=COPY."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　LOCK=NONE is not supported. Reason: COPY algorithm requires a lock. Try LOCK=SHARED."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=SHARED",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "key": "check",
+      "change": "ADD CONSTRAINT note_length CHECK (CHAR_LENGTH(note) < 200)",
+      "tries": [
+        {
+          "how": "ALGORITHM=INSTANT",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　ALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY."
+        },
+        {
+          "how": "ALGORITHM=INPLACE, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　LOCK=NONE is not supported. Reason: COPY algorithm requires a lock. Try LOCK=SHARED."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=SHARED",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "key": "foreign",
+      "change": "ADD CONSTRAINT to_event FOREIGN KEY (event_id) REFERENCES events (id)",
+      "tries": [
+        {
+          "how": "ALGORITHM=INSTANT",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　ALGORITHM=INSTANT is not supported. Reason: Adding foreign keys needs foreign_key_checks=OFF. Try ALGORITHM=COPY/INPLACE."
+        },
+        {
+          "how": "ALGORITHM=INPLACE, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　ALGORITHM=INPLACE is not supported. Reason: Adding foreign keys needs foreign_key_checks=OFF. Try ALGORITHM=COPY."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　LOCK=NONE is not supported. Reason: COPY algorithm requires a lock. Try LOCK=SHARED."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=SHARED",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "locks": [
+    {
+      "way": "free",
+      "queued": [],
+      "error": null,
+      "before_end": [
+        "ok",
+        "ok"
+      ],
+      "column": true,
+      "blocker": null,
+      "statements": [
+        "SET @@SESSION.sql_mode = CONCAT(CONCAT(@@sql_mode, ',STRICT_ALL_TABLES'), ',NO_AUTO_VALUE_ON_ZERO'), @@SESSION.wait_timeout = 2147483",
+        "ALTER TABLE reservations ADD COLUMN loan_item VARCHAR(20), ALGORITHM=INSTANT"
+      ]
+    },
+    {
+      "way": "wait",
+      "queued": [
+        "Waiting for table metadata lock",
+        "Waiting for table metadata lock",
+        "Waiting for table metadata lock"
+      ],
+      "error": null,
+      "before_end": [
+        "waiting",
+        "waiting"
+      ],
+      "column": true,
+      "blocker": {
+        "waiting_query": "ALTER TABLE reservations ADD C ... RCHAR(20),   ALGORITHM=INSTANT",
+        "found": 1
+      },
+      "statements": [
+        "SET @@SESSION.sql_mode = CONCAT(CONCAT(@@sql_mode, ',STRICT_ALL_TABLES'), ',NO_AUTO_VALUE_ON_ZERO'), @@SESSION.wait_timeout = 2147483",
+        "ALTER TABLE reservations ADD COLUMN loan_item VARCHAR(20), ALGORITHM=INSTANT"
+      ]
+    },
+    {
+      "way": "limit",
+      "queued": [
+        "Waiting for table metadata lock",
+        "Waiting for table metadata lock",
+        "Waiting for table metadata lock"
+      ],
+      "error": "ActiveRecord::LockWaitTimeout　Lock wait timeout exceeded; try restarting transaction",
+      "before_end": [
+        "ok",
+        "ok"
+      ],
+      "column": false,
+      "blocker": null,
+      "statements": [
+        "SET SESSION lock_wait_timeout = 5",
+        "ALTER TABLE reservations ADD COLUMN loan_item VARCHAR(20), ALGORITHM=INSTANT"
+      ]
+    }
+  ],
+  "backfill": {
+    "rows": 20000,
+    "notes": {
+      "双眼鏡": 6200,
+      "双眼鏡をお願いします": 1800,
+      "双眼鏡は不要です": 41,
+      "車いすを使います": 12
+    },
+    "ways": [
+      {
+        "way": "once",
+        "changed": 8000,
+        "locked": 20100,
+        "waited": true,
+        "sql": "UPDATE reservations SET reservations.loan_item = 'binoculars' WHERE reservations.loan_item IS NULL AND reservations.note IN ('双眼鏡', '双眼鏡をお願いします')"
+      },
+      {
+        "way": "batches",
+        "stopped": [
+          1000,
+          2000,
+          3000
+        ],
+        "steps": [
+          1000,
+          2000,
+          3000,
+          4000,
+          5000,
+          6000,
+          7000,
+          8000
+        ],
+        "quick": true,
+        "left": 0,
+        "others": {
+          "双眼鏡は不要です": 41,
+          "車いすを使います": 12
+        },
+        "sql": "UPDATE reservations SET reservations.loan_item = 'binoculars' WHERE reservations.loan_item IS NULL AND reservations.note IN ('双眼鏡', '双眼鏡をお願いします') AND reservations.id IN (…)",
+        "locked": 1000
+      },
+      {
+        "way": "read",
+        "after": {
+          "note": null,
+          "loan_item": "binoculars"
+        },
+        "by_sql": {
+          "note": null,
+          "loan_item": null
+        }
+      }
+    ]
+  },
+  "half": {
+    "first": "ActiveRecord::StatementInvalid　Key column 'loan_items' doesn't exist in table",
+    "column": true,
+    "again": "ActiveRecord::StatementInvalid　Duplicate column name 'loan_item'"
+  }
+}

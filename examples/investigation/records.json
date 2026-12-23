@@ -1,0 +1,1195 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "rspec": "3.13.6",
+  "cases": [
+    {
+      "version": "before",
+      "role": "host",
+      "number": null,
+      "path": "/events/7/roster",
+      "status": 200,
+      "body": [
+        [
+          2,
+          "伊藤"
+        ],
+        [
+          3,
+          "青木 葵"
+        ]
+      ],
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "nil",
+              "NilClass"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "before",
+      "role": "host",
+      "number": "2",
+      "path": "/events/7/roster?number=2",
+      "status": 500,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "\"2\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "code": "index.fetch(number)",
+          "values": [
+            [
+              "number",
+              "\"2\"",
+              "String"
+            ],
+            [
+              "index.keys",
+              "[2, 3]",
+              "Array"
+            ],
+            [
+              "index.keys.first",
+              "2",
+              "Integer"
+            ]
+          ]
+        }
+      ],
+      "error": "KeyError",
+      "frames": [
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "method": "Hash#fetch"
+        },
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "method": "Roster#find_name"
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 12,
+          "method": "RosterController#show"
+        }
+      ]
+    },
+    {
+      "version": "before",
+      "role": "host",
+      "number": "3",
+      "path": "/events/7/roster?number=3",
+      "status": 500,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "\"3\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "code": "index.fetch(number)",
+          "values": [
+            [
+              "number",
+              "\"3\"",
+              "String"
+            ],
+            [
+              "index.keys",
+              "[2, 3]",
+              "Array"
+            ],
+            [
+              "index.keys.last",
+              "3",
+              "Integer"
+            ]
+          ]
+        }
+      ],
+      "error": "KeyError",
+      "frames": [
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "method": "Hash#fetch"
+        },
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "method": "Roster#find_name"
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 12,
+          "method": "RosterController#show"
+        }
+      ]
+    },
+    {
+      "version": "before",
+      "role": "host",
+      "number": "1",
+      "path": "/events/7/roster?number=1",
+      "status": 500,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "\"1\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "code": "index.fetch(number)",
+          "values": [
+            [
+              "number",
+              "\"1\"",
+              "String"
+            ],
+            [
+              "index.keys",
+              "[2, 3]",
+              "Array"
+            ]
+          ]
+        }
+      ],
+      "error": "KeyError",
+      "frames": [
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "method": "Hash#fetch"
+        },
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "method": "Roster#find_name"
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 12,
+          "method": "RosterController#show"
+        }
+      ]
+    },
+    {
+      "version": "before",
+      "role": "host",
+      "number": "4",
+      "path": "/events/7/roster?number=4",
+      "status": 500,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "\"4\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "code": "index.fetch(number)",
+          "values": [
+            [
+              "number",
+              "\"4\"",
+              "String"
+            ],
+            [
+              "index.keys",
+              "[2, 3]",
+              "Array"
+            ]
+          ]
+        }
+      ],
+      "error": "KeyError",
+      "frames": [
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "method": "Hash#fetch"
+        },
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "method": "Roster#find_name"
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 12,
+          "method": "RosterController#show"
+        }
+      ]
+    },
+    {
+      "version": "before",
+      "role": "host",
+      "number": "2x",
+      "path": "/events/7/roster?number=2x",
+      "status": 500,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "\"2x\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "code": "index.fetch(number)",
+          "values": [
+            [
+              "number",
+              "\"2x\"",
+              "String"
+            ],
+            [
+              "index.keys",
+              "[2, 3]",
+              "Array"
+            ]
+          ]
+        }
+      ],
+      "error": "KeyError",
+      "frames": [
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "method": "Hash#fetch"
+        },
+        {
+          "file": "roster.rb",
+          "line": 4,
+          "method": "Roster#find_name"
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 12,
+          "method": "RosterController#show"
+        }
+      ]
+    },
+    {
+      "version": "before",
+      "role": "other",
+      "number": null,
+      "path": "/events/7/roster",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "before",
+      "role": "other",
+      "number": "2",
+      "path": "/events/7/roster?number=2",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "before",
+      "role": "other",
+      "number": "3",
+      "path": "/events/7/roster?number=3",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "before",
+      "role": "other",
+      "number": "1",
+      "path": "/events/7/roster?number=1",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "before",
+      "role": "other",
+      "number": "4",
+      "path": "/events/7/roster?number=4",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "before",
+      "role": "other",
+      "number": "2x",
+      "path": "/events/7/roster?number=2x",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "host",
+      "number": null,
+      "path": "/events/7/roster",
+      "status": 200,
+      "body": [
+        [
+          2,
+          "伊藤"
+        ],
+        [
+          3,
+          "青木 葵"
+        ]
+      ],
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "nil",
+              "NilClass"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "host",
+      "number": "2",
+      "path": "/events/7/roster?number=2",
+      "status": 200,
+      "body": {
+        "name": "伊藤"
+      },
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "\"2\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster.rb",
+          "line": 11,
+          "code": "index.fetch(number) { nil }",
+          "values": [
+            [
+              "number",
+              "\"2\"",
+              "String"
+            ],
+            [
+              "index.keys",
+              "[\"2\", \"3\"]",
+              "Array"
+            ],
+            [
+              "index.keys.first",
+              "\"2\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 13,
+          "code": "return head :not_found if name.nil?",
+          "values": [
+            [
+              "name",
+              "\"伊藤\"",
+              "String"
+            ]
+          ]
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "host",
+      "number": "3",
+      "path": "/events/7/roster?number=3",
+      "status": 200,
+      "body": {
+        "name": "青木 葵"
+      },
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "\"3\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster.rb",
+          "line": 11,
+          "code": "index.fetch(number) { nil }",
+          "values": [
+            [
+              "number",
+              "\"3\"",
+              "String"
+            ],
+            [
+              "index.keys",
+              "[\"2\", \"3\"]",
+              "Array"
+            ],
+            [
+              "index.keys.last",
+              "\"3\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 13,
+          "code": "return head :not_found if name.nil?",
+          "values": [
+            [
+              "name",
+              "\"青木 葵\"",
+              "String"
+            ]
+          ]
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "host",
+      "number": "1",
+      "path": "/events/7/roster?number=1",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "\"1\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster.rb",
+          "line": 11,
+          "code": "index.fetch(number) { nil }",
+          "values": [
+            [
+              "number",
+              "\"1\"",
+              "String"
+            ],
+            [
+              "index.keys",
+              "[\"2\", \"3\"]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 13,
+          "code": "return head :not_found if name.nil?",
+          "values": [
+            [
+              "name",
+              "nil",
+              "NilClass"
+            ]
+          ]
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "host",
+      "number": "4",
+      "path": "/events/7/roster?number=4",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "\"4\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster.rb",
+          "line": 11,
+          "code": "index.fetch(number) { nil }",
+          "values": [
+            [
+              "number",
+              "\"4\"",
+              "String"
+            ],
+            [
+              "index.keys",
+              "[\"2\", \"3\"]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 13,
+          "code": "return head :not_found if name.nil?",
+          "values": [
+            [
+              "name",
+              "nil",
+              "NilClass"
+            ]
+          ]
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "host",
+      "number": "2x",
+      "path": "/events/7/roster?number=2x",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 9,
+          "code": "rows = event.reservations.confirmed.order(:id).pluck(:id, :name)",
+          "values": [
+            [
+              "number",
+              "\"2x\"",
+              "String"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 10,
+          "code": "return render json: rows if number.nil?",
+          "values": [
+            [
+              "rows",
+              "[[2, \"伊藤\"], [3, \"青木 葵\"]]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster.rb",
+          "line": 11,
+          "code": "index.fetch(number) { nil }",
+          "values": [
+            [
+              "number",
+              "\"2x\"",
+              "String"
+            ],
+            [
+              "index.keys",
+              "[\"2\", \"3\"]",
+              "Array"
+            ]
+          ]
+        },
+        {
+          "file": "roster_controller.rb",
+          "line": 13,
+          "code": "return head :not_found if name.nil?",
+          "values": [
+            [
+              "name",
+              "nil",
+              "NilClass"
+            ]
+          ]
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "other",
+      "number": null,
+      "path": "/events/7/roster",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "other",
+      "number": "2",
+      "path": "/events/7/roster?number=2",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "other",
+      "number": "3",
+      "path": "/events/7/roster?number=3",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "other",
+      "number": "1",
+      "path": "/events/7/roster?number=1",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "other",
+      "number": "4",
+      "path": "/events/7/roster?number=4",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    },
+    {
+      "version": "after",
+      "role": "other",
+      "number": "2x",
+      "path": "/events/7/roster?number=2x",
+      "status": 404,
+      "body": null,
+      "steps": [
+        {
+          "file": "roster_controller.rb",
+          "line": 7,
+          "code": "event = @account.hosted_events.find(params[:event_id])",
+          "values": []
+        }
+      ],
+      "error": null,
+      "frames": []
+    }
+  ],
+  "pluck": [
+    {
+      "mode": "query",
+      "receiver": "ActiveRecord::AssociationRelation",
+      "owner": "ActiveRecord::Calculations",
+      "gem": "activerecord-8.1.2",
+      "file": "active_record/relation/calculations.rb",
+      "line": 295,
+      "code": "def pluck(*column_names)",
+      "rows": [
+        [
+          2,
+          "伊藤"
+        ],
+        [
+          3,
+          "青木 葵"
+        ]
+      ],
+      "calls": [
+        "ActiveRecord::Calculations"
+      ],
+      "branches": [
+        [
+          304,
+          "if loaded? && all_attributes?(column_names)"
+        ],
+        [
+          320,
+          "relation.select_values = columns"
+        ]
+      ],
+      "before": [],
+      "during": [
+        "SELECT reservations.id, reservations.name FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+      ]
+    },
+    {
+      "mode": "array",
+      "receiver": "Array",
+      "owner": "Enumerable",
+      "gem": "activesupport-8.1.2",
+      "file": "active_support/core_ext/enumerable.rb",
+      "line": 145,
+      "code": "def pluck(*keys)",
+      "rows": [
+        [
+          2,
+          "伊藤"
+        ],
+        [
+          3,
+          "青木 葵"
+        ]
+      ],
+      "calls": [
+        "Enumerable"
+      ],
+      "branches": [
+        [
+          146,
+          "if keys.many?"
+        ],
+        [
+          147,
+          "map { |element| keys.map { |key| element[key] } }"
+        ]
+      ],
+      "before": [
+        "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+      ],
+      "during": []
+    },
+    {
+      "mode": "loaded",
+      "receiver": "ActiveRecord::AssociationRelation",
+      "owner": "ActiveRecord::Calculations",
+      "gem": "activerecord-8.1.2",
+      "file": "active_record/relation/calculations.rb",
+      "line": 295,
+      "code": "def pluck(*column_names)",
+      "rows": [
+        [
+          2,
+          "伊藤"
+        ],
+        [
+          3,
+          "青木 葵"
+        ]
+      ],
+      "calls": [
+        "ActiveRecord::Calculations",
+        "Enumerable"
+      ],
+      "branches": [
+        [
+          304,
+          "if loaded? && all_attributes?(column_names)"
+        ],
+        [
+          305,
+          "result = records.pluck(*column_names)"
+        ]
+      ],
+      "before": [
+        "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+      ],
+      "during": []
+    }
+  ],
+  "tests": [
+    "1 example, 1 failure",
+    "1 example, 0 failures"
+  ]
+}

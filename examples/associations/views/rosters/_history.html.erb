@@ -1,0 +1,6 @@
+<li>
+  <%= ticket.name %>
+  <% ticket.changes_log.each do |change| %>
+    <small><%= l change.created_at, format: :short %> <%= change.action %></small>
+  <% end %>
+</li>

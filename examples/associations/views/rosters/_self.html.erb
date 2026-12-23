@@ -1,0 +1,9 @@
+<li>
+  <%= ticket.name %>
+  <% ticket.changes_log.each do |change| %>
+    <small>
+      <%= l change.created_at, format: :short %> <%= change.action %>
+      <%= change.actor_id == ticket.account_id ? "本人" : "主催者" %>
+    </small>
+  <% end %>
+</li>

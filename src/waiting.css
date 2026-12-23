@@ -1,0 +1,205 @@
+/* 第9部　リクエストがどこで待つかを調べる */
+.route-map {
+  display: block;
+  width: 100%;
+  margin: 12px 0 4px;
+  font-family: inherit;
+}
+.route-map rect {
+  fill: #fff;
+  stroke: #b9c4d8;
+}
+.route-host rect {
+  fill: #f5f7fc;
+  stroke: #dbe2ef;
+}
+.route-map text {
+  fill: #3b4a63;
+  font-size: 13px;
+  font-weight: 600;
+}
+.route-map .sub,
+.route-host text {
+  fill: #5b6779;
+  font-size: 11px;
+  font-weight: 400;
+}
+.route-node.seen rect {
+  fill: #edf2ff;
+  stroke: #8ea2ea;
+}
+.route-node.here rect {
+  fill: #dfe7ff;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.wire {
+  fill: none;
+  stroke: #d3dbe9;
+  stroke-width: 1.5;
+}
+.wire.passed {
+  stroke: #8ea2ea;
+  stroke-width: 2.5;
+}
+.wire.now {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+.wire.failed {
+  stroke: #c4503b;
+  stroke-dasharray: 7 6;
+}
+.route-now {
+  display: grid;
+  gap: 2px;
+  min-height: 4.2em;
+  margin: 8px 0 12px;
+}
+.route-now b {
+  font-weight: 600;
+}
+.verdicts td:first-child code {
+  display: block;
+  font-size: 12px;
+}
+.verdicts .unfit td {
+  background: #fdeeea;
+  color: #a23623;
+}
+.verdicts .fit td:nth-child(3) {
+  color: #15594f;
+}
+.verdicts + .code-block,
+.request-lab .code-block + .verdicts {
+  margin-top: 12px;
+}
+.log-key {
+  margin-bottom: 4px;
+}
+.log-block h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 0 5px;
+  font-size: 14px;
+}
+.log-block h3 small {
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.log-block ol {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 7px 0;
+  border-radius: 8px;
+  background: #19243b;
+  list-style: none;
+}
+.log-block li {
+  font-size: 13px;
+  padding: 1px 13px;
+  color: #8e9bb5;
+}
+.log-block li.on {
+  background: #2b3b63;
+  color: #fff;
+}
+.log-block code {
+  font: 12px/1.6 var(--mono);
+  color: inherit;
+  background: none;
+  overflow-wrap: anywhere;
+}
+.verdicts .chosen td {
+  background: #edf8f5;
+  color: #15594f;
+}
+.verdicts td {
+  overflow-wrap: anywhere;
+}
+.location-steps td:first-child code {
+  display: inline;
+}
+.beat-out {
+  display: block;
+  margin-top: 4px;
+  font: 12px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.spans {
+  margin: 12px 0;
+}
+.spans figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.spans figcaption small {
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.spans-row {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr);
+  gap: 3px 12px;
+  align-items: center;
+  margin-bottom: 9px;
+  font-size: 13.5px;
+}
+.spans-track {
+  position: relative;
+  height: 20px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #e9eef7;
+}
+.spans-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-right: 1px solid #fff;
+  border-radius: 4px;
+}
+.spans-row > small {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: 2px 14px;
+  min-height: 1.5em;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+.spans-row small i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+.spans-track b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #19243b;
+}
+.spans-key {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 12px;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.spans-key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.spans-key i:nth-of-type(2) {
+  margin-left: 12px;
+}

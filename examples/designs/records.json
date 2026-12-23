@@ -1,0 +1,1090 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "rspec": "3.13.6",
+  "states": [
+    {
+      "story": "clean",
+      "way": "flags",
+      "steps": [
+        {
+          "job": null,
+          "error": null,
+          "row": {
+            "running": false,
+            "failed": false,
+            "finished": false
+          },
+          "label": "待機中"
+        },
+        {
+          "job": "start!",
+          "error": null,
+          "row": {
+            "running": true,
+            "failed": false,
+            "finished": false
+          },
+          "label": "処理中"
+        },
+        {
+          "job": "finish!",
+          "error": null,
+          "row": {
+            "running": false,
+            "failed": false,
+            "finished": true
+          },
+          "label": "完了"
+        }
+      ]
+    },
+    {
+      "story": "clean",
+      "way": "state",
+      "steps": [
+        {
+          "job": null,
+          "error": null,
+          "row": {
+            "state": "uploaded"
+          },
+          "label": "待機中"
+        },
+        {
+          "job": "start!",
+          "error": null,
+          "row": {
+            "state": "running"
+          },
+          "label": "処理中"
+        },
+        {
+          "job": "finish!",
+          "error": null,
+          "row": {
+            "state": "finished"
+          },
+          "label": "完了"
+        }
+      ]
+    },
+    {
+      "story": "retry",
+      "way": "flags",
+      "steps": [
+        {
+          "job": null,
+          "error": null,
+          "row": {
+            "running": false,
+            "failed": false,
+            "finished": false
+          },
+          "label": "待機中"
+        },
+        {
+          "job": "start!",
+          "error": null,
+          "row": {
+            "running": true,
+            "failed": false,
+            "finished": false
+          },
+          "label": "処理中"
+        },
+        {
+          "job": "fail!",
+          "error": null,
+          "row": {
+            "running": false,
+            "failed": true,
+            "finished": false
+          },
+          "label": "失敗"
+        },
+        {
+          "job": "start!",
+          "error": null,
+          "row": {
+            "running": true,
+            "failed": true,
+            "finished": false
+          },
+          "label": "処理中"
+        },
+        {
+          "job": "finish!",
+          "error": null,
+          "row": {
+            "running": false,
+            "failed": true,
+            "finished": true
+          },
+          "label": "失敗"
+        }
+      ]
+    },
+    {
+      "story": "retry",
+      "way": "state",
+      "steps": [
+        {
+          "job": null,
+          "error": null,
+          "row": {
+            "state": "uploaded"
+          },
+          "label": "待機中"
+        },
+        {
+          "job": "start!",
+          "error": null,
+          "row": {
+            "state": "running"
+          },
+          "label": "処理中"
+        },
+        {
+          "job": "fail!",
+          "error": null,
+          "row": {
+            "state": "failed"
+          },
+          "label": "失敗"
+        },
+        {
+          "job": "start!",
+          "error": null,
+          "row": {
+            "state": "running"
+          },
+          "label": "処理中"
+        },
+        {
+          "job": "finish!",
+          "error": null,
+          "row": {
+            "state": "finished"
+          },
+          "label": "完了"
+        }
+      ]
+    },
+    {
+      "story": "again",
+      "way": "flags",
+      "steps": [
+        {
+          "job": null,
+          "error": null,
+          "row": {
+            "running": false,
+            "failed": false,
+            "finished": false
+          },
+          "label": "待機中"
+        },
+        {
+          "job": "start!",
+          "error": null,
+          "row": {
+            "running": true,
+            "failed": false,
+            "finished": false
+          },
+          "label": "処理中"
+        },
+        {
+          "job": "finish!",
+          "error": null,
+          "row": {
+            "running": false,
+            "failed": false,
+            "finished": true
+          },
+          "label": "完了"
+        },
+        {
+          "job": "start!",
+          "error": null,
+          "row": {
+            "running": true,
+            "failed": false,
+            "finished": true
+          },
+          "label": "処理中"
+        }
+      ]
+    },
+    {
+      "story": "again",
+      "way": "state",
+      "steps": [
+        {
+          "job": null,
+          "error": null,
+          "row": {
+            "state": "uploaded"
+          },
+          "label": "待機中"
+        },
+        {
+          "job": "start!",
+          "error": null,
+          "row": {
+            "state": "running"
+          },
+          "label": "処理中"
+        },
+        {
+          "job": "finish!",
+          "error": null,
+          "row": {
+            "state": "finished"
+          },
+          "label": "完了"
+        },
+        {
+          "job": "start!",
+          "error": "InvalidMove: finished から running には変更できません",
+          "row": {
+            "state": "finished"
+          },
+          "label": "完了"
+        }
+      ]
+    },
+    {
+      "story": "skip",
+      "way": "flags",
+      "steps": [
+        {
+          "job": null,
+          "error": null,
+          "row": {
+            "running": false,
+            "failed": false,
+            "finished": false
+          },
+          "label": "待機中"
+        },
+        {
+          "job": "finish!",
+          "error": null,
+          "row": {
+            "running": false,
+            "failed": false,
+            "finished": true
+          },
+          "label": "完了"
+        }
+      ]
+    },
+    {
+      "story": "skip",
+      "way": "state",
+      "steps": [
+        {
+          "job": null,
+          "error": null,
+          "row": {
+            "state": "uploaded"
+          },
+          "label": "待機中"
+        },
+        {
+          "job": "finish!",
+          "error": "InvalidMove: uploaded から finished には変更できません",
+          "row": {
+            "state": "uploaded"
+          },
+          "label": "待機中"
+        }
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "from": "uploaded",
+      "job": "start!",
+      "to": "running"
+    },
+    {
+      "from": "uploaded",
+      "job": "finish!",
+      "to": null
+    },
+    {
+      "from": "uploaded",
+      "job": "fail!",
+      "to": null
+    },
+    {
+      "from": "running",
+      "job": "start!",
+      "to": null
+    },
+    {
+      "from": "running",
+      "job": "finish!",
+      "to": "finished"
+    },
+    {
+      "from": "running",
+      "job": "fail!",
+      "to": "failed"
+    },
+    {
+      "from": "failed",
+      "job": "start!",
+      "to": "running"
+    },
+    {
+      "from": "failed",
+      "job": "finish!",
+      "to": null
+    },
+    {
+      "from": "failed",
+      "job": "fail!",
+      "to": null
+    },
+    {
+      "from": "finished",
+      "job": "start!",
+      "to": null
+    },
+    {
+      "from": "finished",
+      "job": "finish!",
+      "to": null
+    },
+    {
+      "from": "finished",
+      "job": "fail!",
+      "to": null
+    }
+  ],
+  "typos": [
+    {
+      "way": "plain",
+      "error": null,
+      "saved": "finish"
+    },
+    {
+      "way": "validates",
+      "error": "RecordInvalid: Validation failed: State is not included in the list",
+      "saved": "uploaded"
+    },
+    {
+      "way": "enum",
+      "error": "ArgumentError: 'finish' is not a valid state",
+      "saved": "uploaded"
+    }
+  ],
+  "designs": {
+    "by_case": [
+      "api_reservations_controller.rb",
+      "booking_notice.rb",
+      "host_reservations_controller.rb",
+      "reservation.rb",
+      "reservations_controller.rb",
+      "roster_registration.rb"
+    ],
+    "by_class": [
+      "api_reservations_controller.rb",
+      "booking_notice.rb",
+      "host_notice.rb",
+      "host_reservations_controller.rb",
+      "no_notice.rb",
+      "reservation.rb",
+      "reservations_controller.rb",
+      "roster_notice.rb",
+      "roster_registration.rb",
+      "web_notice.rb"
+    ],
+    "by_caller": [
+      "api_reservations_controller.rb",
+      "host_reservations_controller.rb",
+      "reservation.rb",
+      "reservations_controller.rb",
+      "roster_registration.rb"
+    ]
+  },
+  "trials": [
+    {
+      "design": "by_case",
+      "request": null,
+      "files": [],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVをインポートすると、参加者全員に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "by_case",
+      "request": "kiosk",
+      "files": [
+        {
+          "file": "booking_notice.rb",
+          "added": 2,
+          "removed": 0
+        },
+        {
+          "file": "kiosk_reservations_controller.rb",
+          "added": 13,
+          "removed": 0
+        },
+        {
+          "file": "reservation.rb",
+          "added": 1,
+          "removed": 1
+        }
+      ],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVをインポートすると、参加者全員に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "会場の受付端末から申し込むと、本人に持ち物を通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "by_case",
+      "request": "place",
+      "files": [
+        {
+          "file": "booking_notice.rb",
+          "added": 4,
+          "removed": 3
+        }
+      ],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVをインポートすると、参加者全員に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "参加者への通知に集合場所を含める",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "by_case",
+      "request": "summary",
+      "files": [
+        {
+          "file": "booking_notice.rb",
+          "added": 2,
+          "removed": 4
+        },
+        {
+          "file": "roster_registration.rb",
+          "added": 4,
+          "removed": 1
+        }
+      ],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVのインポートでは、主催者に結果を1通だけ送る",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "by_class",
+      "request": null,
+      "files": [],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVをインポートすると、参加者全員に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "by_class",
+      "request": "kiosk",
+      "files": [
+        {
+          "file": "booking_notice.rb",
+          "added": 2,
+          "removed": 1
+        },
+        {
+          "file": "kiosk_notice.rb",
+          "added": 6,
+          "removed": 0
+        },
+        {
+          "file": "kiosk_reservations_controller.rb",
+          "added": 13,
+          "removed": 0
+        },
+        {
+          "file": "reservation.rb",
+          "added": 1,
+          "removed": 1
+        }
+      ],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVをインポートすると、参加者全員に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "会場の受付端末から申し込むと、本人に持ち物を通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "by_class",
+      "request": "place",
+      "files": [
+        {
+          "file": "host_notice.rb",
+          "added": 2,
+          "removed": 1
+        },
+        {
+          "file": "roster_notice.rb",
+          "added": 2,
+          "removed": 1
+        },
+        {
+          "file": "web_notice.rb",
+          "added": 2,
+          "removed": 1
+        }
+      ],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVをインポートすると、参加者全員に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "参加者への通知に集合場所を含める",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "by_class",
+      "request": "summary",
+      "files": [
+        {
+          "file": "booking_notice.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "roster_notice.rb",
+          "added": 0,
+          "removed": 6
+        },
+        {
+          "file": "roster_registration.rb",
+          "added": 4,
+          "removed": 1
+        }
+      ],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVのインポートでは、主催者に結果を1通だけ送る",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "by_caller",
+      "request": null,
+      "files": [],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVをインポートすると、参加者全員に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "by_caller",
+      "request": "kiosk",
+      "files": [
+        {
+          "file": "kiosk_reservations_controller.rb",
+          "added": 13,
+          "removed": 0
+        },
+        {
+          "file": "reservation.rb",
+          "added": 1,
+          "removed": 1
+        }
+      ],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVをインポートすると、参加者全員に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "会場の受付端末から申し込むと、本人に持ち物を通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "by_caller",
+      "request": "place",
+      "files": [
+        {
+          "file": "host_reservations_controller.rb",
+          "added": 2,
+          "removed": 1
+        },
+        {
+          "file": "reservations_controller.rb",
+          "added": 2,
+          "removed": 1
+        },
+        {
+          "file": "roster_registration.rb",
+          "added": 2,
+          "removed": 1
+        }
+      ],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVをインポートすると、参加者全員に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "参加者への通知に集合場所を含める",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "by_caller",
+      "request": "summary",
+      "files": [
+        {
+          "file": "roster_registration.rb",
+          "added": 4,
+          "removed": 2
+        }
+      ],
+      "examples": [
+        {
+          "name": "本人の画面から申し込むと、本人に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席で予約できなかったときは通知しない",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "CSVのインポートでは、主催者に結果を1通だけ送る",
+          "group": "予約した後の通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    }
+  ],
+  "sending": [
+    {
+      "target": "smtp",
+      "booked": 1,
+      "error": null,
+      "smtp": [
+        "To: mori@example.test\n\n予約を受け付けました"
+      ],
+      "screen": [],
+      "list": []
+    },
+    {
+      "target": "stopped",
+      "booked": 1,
+      "error": "ECONNREFUSED: Connection refused - connect(2) for \"127.0.0.1\"",
+      "smtp": [],
+      "screen": [],
+      "list": []
+    },
+    {
+      "target": "screen",
+      "booked": 1,
+      "error": null,
+      "smtp": [],
+      "screen": [
+        "宛先 mori@example.test　本文 予約を受け付けました"
+      ],
+      "list": []
+    },
+    {
+      "target": "list",
+      "booked": 1,
+      "error": null,
+      "smtp": [],
+      "screen": [],
+      "list": [
+        [
+          "mori@example.test",
+          "予約を受け付けました"
+        ]
+      ]
+    }
+  ],
+  "specs": [
+    {
+      "way": "inside",
+      "change": null,
+      "setup": 4,
+      "passed": true,
+      "message": null
+    },
+    {
+      "way": "inside",
+      "change": "smtp_client",
+      "setup": 4,
+      "passed": false,
+      "message": "Connection refused - connect(2) for \"127.0.0.1\""
+    },
+    {
+      "way": "injected",
+      "change": null,
+      "setup": 1,
+      "passed": true,
+      "message": null
+    },
+    {
+      "way": "injected",
+      "change": "smtp_client",
+      "setup": 1,
+      "passed": true,
+      "message": null
+    }
+  ]
+}

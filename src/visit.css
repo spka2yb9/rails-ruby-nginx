@@ -1,0 +1,358 @@
+/* 第18章の仮想ターミナル。操作中のマシンと作業ディレクトリを、コマンドの結果と並べて表示する。 */
+.visit .panel-head {
+  padding: 18px 25px;
+  flex-wrap: wrap;
+}
+.visit-loading {
+  padding: 35px 24px;
+  color: var(--fg-muted);
+}
+.visit-locations,
+.visit-locations > div,
+.visit-locations > span,
+.visit-locations div > span,
+.visit-caption,
+.visit-guide h3,
+.visit-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.visit-locations {
+  justify-content: center;
+  padding: 18px 24px;
+  gap: 18px;
+  font-size: 13px;
+  background: #fbfcff;
+  border-bottom: 1px solid var(--line);
+}
+.visit-locations > div {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: white;
+  flex: 1;
+  max-width: 280px;
+  color: var(--fg-muted);
+}
+.visit-locations .here {
+  background: var(--pale);
+  color: #304cbf;
+  border-color: #bdc9f7;
+}
+.visit-locations div > span {
+  font-weight: 600;
+}
+.visit-locations code {
+  font-size: 13px;
+  font-weight: 400;
+}
+.visit-locations small {
+  border-radius: 5px;
+  font-size: 11px;
+  margin-left: auto;
+  background: #3954c9;
+  color: white;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+.visit-locations > span {
+  flex-direction: column;
+  gap: 0;
+  font-size: 11px;
+  color: #626f89;
+}
+.visit-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr);
+  padding: 24px 26px;
+  gap: 26px;
+}
+.visit-detail > div {
+  min-width: 0;
+}
+.visit .terminal {
+  display: flex;
+  flex-direction: column;
+}
+.visit-caption {
+  padding: 10px 14px;
+  justify-content: space-between;
+  color: #bbcaeb;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+  background: #24324e;
+}
+.visit-caption span {
+  color: #b3f0dc;
+}
+.visit .console {
+  height: 200px;
+  max-height: none;
+  flex: 1 0 200px;
+  padding: 13px 16px;
+  scrollbar-color: #50617c #172139;
+}
+.visit .console > div > div span {
+  color: #f4f7ff;
+}
+.visit .console pre {
+  font-size: 13px;
+  color: #ceddfd;
+}
+.visit .console pre.stderr {
+  color: #ffbda4;
+}
+.visit .console > div + div {
+  margin-top: 6px;
+}
+.visit .terminal form {
+  padding: 6px 8px 6px 14px;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+.visit .terminal form label {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.visit .terminal form input {
+  flex: 1 1 130px;
+  min-width: 65px;
+  padding: 5px;
+  font-size: 14px;
+}
+.visit .terminal form input::placeholder {
+  color: #9dabc8;
+  font-size: 12px;
+}
+.visit .terminal button {
+  min-height: 34px;
+  padding: 6px 10px;
+  background: #344662;
+  border: 1px solid #475d82;
+  border-radius: 6px;
+  color: #f8faff;
+}
+.visit .terminal button:disabled {
+  opacity: 0.65;
+}
+.visit .visit-caption button {
+  min-height: 28px;
+  font: 500 11px/1.4 sans-serif;
+  padding: 4px 9px;
+  margin-left: auto;
+}
+.visit .visit-pager {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.visit-pager:focus-visible,
+.visit .console:focus-visible {
+  outline-offset: -3px;
+}
+.visit-pager pre {
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #e4ecff;
+}
+.visit-pager .row {
+  gap: 6px;
+}
+.visit-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.visit-guide h3 svg,
+.visit-note svg {
+  color: var(--accent);
+}
+.visit-guide p {
+  font-size: 14px;
+  line-height: 1.8;
+  margin-top: 12px;
+}
+.visit-guide pre {
+  margin: 13px 0 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  width: 100%;
+  background: #f5f7fd;
+  border: 1px solid var(--line);
+  color: #273d73;
+  padding: 11px 12px;
+  border-radius: 8px;
+}
+.visit-guide button {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.visit-note {
+  align-items: flex-start;
+  background: #f6f8ff;
+  border-top: 1px solid var(--line);
+  color: #344566;
+  padding: 15px 24px;
+  font-size: 14px;
+}
+.visit-note svg {
+  margin-top: 3px;
+}
+.visit-pipe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 15px;
+  padding: 0 26px 22px;
+}
+.visit-pipe section {
+  min-width: 0;
+  align-self: stretch;
+  padding: 14px;
+  background: #f8faff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.visit-pipe h3 {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.visit-pipe svg,
+.visit-pipe code {
+  color: var(--accent);
+}
+.visit-pipe code {
+  font-size: 13px;
+}
+.visit-pipe pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+  margin-top: 9px;
+  padding-top: 9px;
+  font-size: 12px;
+  overflow: auto;
+  max-height: 145px;
+}
+@media (max-width: 1050px) {
+  .visit-detail {
+    padding: 20px;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr) minmax(245px, 36%);
+  }
+  .visit .terminal form label {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .visit-pipe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 0 12px 12px;
+  }
+  .visit-pipe svg {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+  .visit-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+  }
+  .visit .panel-head,
+  .visit-note {
+    padding: 15px 16px;
+  }
+  .visit-locations {
+    padding: 11px 15px;
+    gap: 6px;
+  }
+  .visit-locations > div {
+    padding: 7px 9px;
+    gap: 6px;
+    justify-content: center;
+    position: relative;
+  }
+  .visit-locations div > span {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: 12px;
+  }
+  .visit-locations small {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+  .visit-locations code {
+    font-size: 12px;
+  }
+  .visit-guide p {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .visit-guide pre {
+    font-size: 13px;
+    margin: 9px 0 12px;
+  }
+  .visit .console {
+    flex: 0 0 180px;
+  }
+  .visit .terminal form input {
+    font-size: 16px;
+  }
+  .visit .console pre,
+  .visit-pager pre {
+    font-size: 12px;
+  }
+  .visit .visit-pager,
+  .visit .console {
+    padding: 12px;
+  }
+  .visit .terminal form {
+    padding: 8px 10px;
+  }
+  .visit .terminal button {
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 405px) {
+  .visit-detail {
+    padding: 12px;
+  }
+  .visit-locations {
+    padding: 10px 12px;
+  }
+  .visit-locations > div {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .visit-locations svg {
+    width: 15px;
+  }
+  .visit .terminal form label {
+    width: 100%;
+  }
+  .visit .visit-pager {
+    padding: 10px;
+  }
+  .visit .terminal button {
+    font-size: 11px;
+    padding: 7px;
+  }
+  .visit .visit-caption {
+    padding: 8px 10px;
+    gap: 5px 8px;
+  }
+  .visit .panel-title {
+    font-size: 15px;
+  }
+}

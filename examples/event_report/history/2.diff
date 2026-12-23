@@ -1,0 +1,13 @@
+diff --git a/app/models/event_report.rb b/app/models/event_report.rb
+index 85e44f2..e314d50 100644
+--- a/app/models/event_report.rb
++++ b/app/models/event_report.rb
+@@ -13,7 +13,7 @@ class EventReport
+     end
+ 
+     first = "参加予定 #{going}人"
+-    first += "（定員の#{(going * 100.0 / @event.capacity).round}%）"
++    first += "（定員の#{(going * 100.0 / @event.capacity).floor}%）"
+     result = [first]
+     result << "資料 #{copies}部"
+   end

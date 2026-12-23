@@ -1,0 +1,15 @@
+diff --git a/app/models/event_report.rb b/app/models/event_report.rb
+index e314d50..b570f15 100644
+--- a/app/models/event_report.rb
++++ b/app/models/event_report.rb
+@@ -13,7 +13,9 @@ class EventReport
+     end
+ 
+     first = "参加予定 #{going}人"
+-    first += "（定員の#{(going * 100.0 / @event.capacity).floor}%）"
++    if @event.id != 8
++      first += "（定員の#{(going * 100.0 / @event.capacity).floor}%）"
++    end
+     result = [first]
+     result << "資料 #{copies}部"
+   end

@@ -1,0 +1,641 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "deprecations": [
+    {
+      "setup": "log_all",
+      "code": "before",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "log": [
+        "DEPRECATION WARNING: String#mb_chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in LabelsController#index at app/controllers/labels_controller.rb:4)",
+        "DEPRECATION WARNING: ActiveSupport::Multibyte::Chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in LabelsController#index at app/controllers/labels_controller.rb:4)",
+        "DEPRECATION WARNING: String#mb_chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in LabelsController#index at app/controllers/labels_controller.rb:4)",
+        "DEPRECATION WARNING: ActiveSupport::Multibyte::Chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in LabelsController#index at app/controllers/labels_controller.rb:4)",
+        "DEPRECATION WARNING: String#mb_chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in LabelsController#index at app/controllers/labels_controller.rb:4)",
+        "DEPRECATION WARNING: ActiveSupport::Multibyte::Chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in LabelsController#index at app/controllers/labels_controller.rb:4)",
+        "DEPRECATION WARNING: `distinct` is not supported by `update_all` and was never included in the generated query.",
+        "Calling `distinct` with `update_all` will raise an error in Rails 8.2.",
+        "(called from ArchiveEventsJob#perform at app/jobs/archive_events_job.rb:4)"
+      ]
+    },
+    {
+      "setup": "log_all",
+      "code": "labels",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "log": [
+        "DEPRECATION WARNING: `distinct` is not supported by `update_all` and was never included in the generated query.",
+        "Calling `distinct` with `update_all` will raise an error in Rails 8.2.",
+        "(called from ArchiveEventsJob#perform at app/jobs/archive_events_job.rb:4)"
+      ]
+    },
+    {
+      "setup": "log_all",
+      "code": "seat_map",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "座席表の名前を15バイト以内にする",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "log": [
+        "DEPRECATION WARNING: `distinct` is not supported by `update_all` and was never included in the generated query.",
+        "Calling `distinct` with `update_all` will raise an error in Rails 8.2.",
+        "(called from ArchiveEventsJob#perform at app/jobs/archive_events_job.rb:4)",
+        "DEPRECATION WARNING: String#mb_chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in SeatMapsController#show at app/controllers/seat_maps_controller.rb:4)",
+        "DEPRECATION WARNING: ActiveSupport::Multibyte::Chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in SeatMapsController#show at app/controllers/seat_maps_controller.rb:4)",
+        "DEPRECATION WARNING: String#mb_chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in SeatMapsController#show at app/controllers/seat_maps_controller.rb:4)",
+        "DEPRECATION WARNING: ActiveSupport::Multibyte::Chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in SeatMapsController#show at app/controllers/seat_maps_controller.rb:4)",
+        "DEPRECATION WARNING: String#mb_chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in SeatMapsController#show at app/controllers/seat_maps_controller.rb:4)",
+        "DEPRECATION WARNING: ActiveSupport::Multibyte::Chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in SeatMapsController#show at app/controllers/seat_maps_controller.rb:4)"
+      ]
+    },
+    {
+      "setup": "log_all",
+      "code": "done",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "log": []
+    },
+    {
+      "setup": "raise_all",
+      "code": "before",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": false,
+          "message": "DEPRECATION WARNING: String#mb_chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in LabelsController#index at app/controllers/labels_controller.rb:4)"
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": false,
+          "message": "DEPRECATION WARNING: `distinct` is not supported by `update_all` and was never included in the generated query.\nCalling `distinct` with `update_all` will raise an error in Rails 8.2.\n (called from ArchiveEventsJob#perform at app/jobs/archive_events_job.rb:4)"
+        }
+      ],
+      "log": []
+    },
+    {
+      "setup": "raise_all",
+      "code": "labels",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": false,
+          "message": "DEPRECATION WARNING: `distinct` is not supported by `update_all` and was never included in the generated query.\nCalling `distinct` with `update_all` will raise an error in Rails 8.2.\n (called from ArchiveEventsJob#perform at app/jobs/archive_events_job.rb:4)"
+        }
+      ],
+      "log": []
+    },
+    {
+      "setup": "raise_all",
+      "code": "seat_map",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": false,
+          "message": "DEPRECATION WARNING: `distinct` is not supported by `update_all` and was never included in the generated query.\nCalling `distinct` with `update_all` will raise an error in Rails 8.2.\n (called from ArchiveEventsJob#perform at app/jobs/archive_events_job.rb:4)"
+        },
+        {
+          "name": "座席表の名前を15バイト以内にする",
+          "group": "当日の受付",
+          "passed": false,
+          "message": "DEPRECATION WARNING: String#mb_chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in SeatMapsController#show at app/controllers/seat_maps_controller.rb:4)"
+        }
+      ],
+      "log": []
+    },
+    {
+      "setup": "raise_all",
+      "code": "done",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "log": []
+    },
+    {
+      "setup": "raise_fixed",
+      "code": "before",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": false,
+          "message": "DEPRECATION WARNING: String#mb_chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in LabelsController#index at app/controllers/labels_controller.rb:4)"
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "log": [
+        "DEPRECATION WARNING: `distinct` is not supported by `update_all` and was never included in the generated query.",
+        "Calling `distinct` with `update_all` will raise an error in Rails 8.2.",
+        "(called from ArchiveEventsJob#perform at app/jobs/archive_events_job.rb:4)"
+      ]
+    },
+    {
+      "setup": "raise_fixed",
+      "code": "labels",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "log": [
+        "DEPRECATION WARNING: `distinct` is not supported by `update_all` and was never included in the generated query.",
+        "Calling `distinct` with `update_all` will raise an error in Rails 8.2.",
+        "(called from ArchiveEventsJob#perform at app/jobs/archive_events_job.rb:4)"
+      ]
+    },
+    {
+      "setup": "raise_fixed",
+      "code": "seat_map",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "座席表の名前を15バイト以内にする",
+          "group": "当日の受付",
+          "passed": false,
+          "message": "DEPRECATION WARNING: String#mb_chars is deprecated and will be removed in Rails 8.2. Use normal string methods instead. (called from block in SeatMapsController#show at app/controllers/seat_maps_controller.rb:4)"
+        }
+      ],
+      "log": [
+        "DEPRECATION WARNING: `distinct` is not supported by `update_all` and was never included in the generated query.",
+        "Calling `distinct` with `update_all` will raise an error in Rails 8.2.",
+        "(called from ArchiveEventsJob#perform at app/jobs/archive_events_job.rb:4)"
+      ]
+    },
+    {
+      "setup": "raise_fixed",
+      "code": "done",
+      "examples": [
+        {
+          "name": "名簿に参加者の名前を表示する",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "名札の名前を30バイト以内にする",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "開催が終わったイベントを過去の一覧に移す",
+          "group": "当日の受付",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "log": []
+    }
+  ],
+  "defaults": [
+    {
+      "version": "7.0",
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "SELECT accounts.* FROM accounts WHERE accounts.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "主催者への通知",
+        "参加者への受付メール"
+      ],
+      "readonly": "A001",
+      "json": "{\"id\":8,\"title\":\"星空\\u0026写真教室\"}",
+      "regexp": null,
+      "archive": [
+        "UPDATE events INNER JOIN reservations ON reservations.event_id = events.id SET events.archived_at = '2027-08-29 15:00:00' WHERE events.starts_at <= '2027-08-29 15:00:00'",
+        "UPDATE events INNER JOIN reservations ON reservations.event_id = events.id SET events.archived_at = '2027-08-29 15:00:00' WHERE events.starts_at <= '2027-08-29 15:00:00'"
+      ]
+    },
+    {
+      "version": "7.1",
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "参加者への受付メール",
+        "主催者への通知"
+      ],
+      "readonly": "ActiveRecord::ReadonlyAttributeError: entry_code",
+      "json": "{\"id\":8,\"title\":\"星空\\u0026写真教室\"}",
+      "regexp": null,
+      "archive": [
+        "UPDATE events INNER JOIN reservations ON reservations.event_id = events.id SET events.archived_at = '2027-08-29 15:00:00' WHERE events.starts_at <= '2027-08-29 15:00:00'",
+        "UPDATE events INNER JOIN reservations ON reservations.event_id = events.id SET events.archived_at = '2027-08-29 15:00:00' WHERE events.starts_at <= '2027-08-29 15:00:00'"
+      ]
+    },
+    {
+      "version": "8.0",
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "参加者への受付メール",
+        "主催者への通知"
+      ],
+      "readonly": "ActiveRecord::ReadonlyAttributeError: entry_code",
+      "json": "{\"id\":8,\"title\":\"星空\\u0026写真教室\"}",
+      "regexp": 1.0,
+      "archive": [
+        "UPDATE events INNER JOIN reservations ON reservations.event_id = events.id SET events.archived_at = '2027-08-29 15:00:00' WHERE events.starts_at <= '2027-08-29 15:00:00'",
+        "UPDATE events INNER JOIN reservations ON reservations.event_id = events.id SET events.archived_at = '2027-08-29 15:00:00' WHERE events.starts_at <= '2027-08-29 15:00:00'"
+      ]
+    },
+    {
+      "version": "8.1",
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "参加者への受付メール",
+        "主催者への通知"
+      ],
+      "readonly": "ActiveRecord::ReadonlyAttributeError: entry_code",
+      "json": "{\"id\":8,\"title\":\"星空&写真教室\"}",
+      "regexp": 1.0,
+      "archive": [
+        "UPDATE events INNER JOIN reservations ON reservations.event_id = events.id SET events.archived_at = '2027-08-29 15:00:00' WHERE events.starts_at <= '2027-08-29 15:00:00'",
+        "UPDATE events INNER JOIN reservations ON reservations.event_id = events.id SET events.archived_at = '2027-08-29 15:00:00' WHERE events.starts_at <= '2027-08-29 15:00:00'"
+      ]
+    }
+  ],
+  "options": [
+    "Rails.application.config.active_record.belongs_to_required_validates_foreign_key = false",
+    "Rails.application.config.active_record.run_after_transaction_callbacks_in_order_defined = true",
+    "Rails.application.config.active_record.raise_on_assign_to_attr_readonly = true"
+  ],
+  "steps": [
+    {
+      "on": [],
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "SELECT accounts.* FROM accounts WHERE accounts.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "主催者への通知",
+        "参加者への受付メール"
+      ],
+      "readonly": "A001"
+    },
+    {
+      "on": [
+        0
+      ],
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "主催者への通知",
+        "参加者への受付メール"
+      ],
+      "readonly": "A001"
+    },
+    {
+      "on": [
+        1
+      ],
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "SELECT accounts.* FROM accounts WHERE accounts.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "参加者への受付メール",
+        "主催者への通知"
+      ],
+      "readonly": "A001"
+    },
+    {
+      "on": [
+        2
+      ],
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "SELECT accounts.* FROM accounts WHERE accounts.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "主催者への通知",
+        "参加者への受付メール"
+      ],
+      "readonly": "ActiveRecord::ReadonlyAttributeError: entry_code"
+    },
+    {
+      "on": [
+        0,
+        1
+      ],
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "参加者への受付メール",
+        "主催者への通知"
+      ],
+      "readonly": "A001"
+    },
+    {
+      "on": [
+        0,
+        2
+      ],
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "主催者への通知",
+        "参加者への受付メール"
+      ],
+      "readonly": "ActiveRecord::ReadonlyAttributeError: entry_code"
+    },
+    {
+      "on": [
+        1,
+        2
+      ],
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "SELECT accounts.* FROM accounts WHERE accounts.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "参加者への受付メール",
+        "主催者への通知"
+      ],
+      "readonly": "ActiveRecord::ReadonlyAttributeError: entry_code"
+    },
+    {
+      "on": [
+        0,
+        1,
+        2
+      ],
+      "rename": [
+        "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "UPDATE reservations SET reservations.name = '伊藤 春' WHERE reservations.id = 1"
+      ],
+      "callbacks": [
+        "参加者への受付メール",
+        "主催者への通知"
+      ],
+      "readonly": "ActiveRecord::ReadonlyAttributeError: entry_code"
+    }
+  ],
+  "cookies": [
+    {
+      "reader": "old",
+      "old": 200,
+      "old_ready": 200,
+      "new": 401,
+      "new_ready": 401
+    },
+    {
+      "reader": "old_ready",
+      "old": 200,
+      "old_ready": 200,
+      "new": 200,
+      "new_ready": 200
+    },
+    {
+      "reader": "new",
+      "old": 401,
+      "old_ready": 401,
+      "new": 200,
+      "new_ready": 200
+    },
+    {
+      "reader": "new_ready",
+      "old": 200,
+      "old_ready": 200,
+      "new": 200,
+      "new_ready": 200
+    }
+  ],
+  "audit": [
+    {
+      "version": "8.1.2",
+      "output": "Name: actionview\nVersion: 8.1.2\nCVE: CVE-2026-33168\nGHSA: GHSA-v55j-83pf-r9cq\nCriticality: Unknown\nURL: https://rubysec.com/advisories/CVE-2026-33168/\nTitle: Rails has a possible XSS vulnerability in its Action View tag helpers\nSolution: update to '~> 7.2.3, >= 7.2.3.1', '~> 8.0.4, >= 8.0.4.1', '>= 8.1.2.1'\n\nName: activestorage\nVersion: 8.1.2\nCVE: CVE-2026-66066\nGHSA: GHSA-xr9x-r78c-5hrm\nCriticality: Unknown\nURL: https://rubysec.com/advisories/CVE-2026-66066/\nTitle: Possible arbitrary file read and remote code execution in Active Storage variant processing\nSolution: update to '~> 7.2.3, >= 7.2.3.2', '~> 8.0.5, >= 8.0.5.1', '>= 8.1.3.1'\n\nVulnerabilities found!"
+    },
+    {
+      "version": "8.1.2.1",
+      "output": "Name: activestorage\nVersion: 8.1.2.1\nCVE: CVE-2026-66066\nGHSA: GHSA-xr9x-r78c-5hrm\nCriticality: Unknown\nURL: https://rubysec.com/advisories/CVE-2026-66066/\nTitle: Possible arbitrary file read and remote code execution in Active Storage variant processing\nSolution: update to '~> 7.2.3, >= 7.2.3.2', '~> 8.0.5, >= 8.0.5.1', '>= 8.1.3.1'\n\nVulnerabilities found!"
+    },
+    {
+      "version": "8.1.4.1",
+      "output": "No vulnerabilities found"
+    }
+  ],
+  "badges": [
+    {
+      "ruby": "3.3.0",
+      "gemfile": "before",
+      "output": "badges.rb:1: warning: csv was loaded from the standard library, but will no longer be part of the default gems since Ruby 3.4.0. Add csv to your Gemfile or gemspec.\n伊藤,A001\n青木 葵,A002\n{:name=>\"伊藤\", :code=>\"A001\"}",
+      "status": 0
+    },
+    {
+      "ruby": "3.3.0",
+      "gemfile": "after",
+      "output": "伊藤,A001\n青木 葵,A002\n{:name=>\"伊藤\", :code=>\"A001\"}",
+      "status": 0
+    },
+    {
+      "ruby": "3.4.8",
+      "gemfile": "before",
+      "output": "badges.rb:1: warning: csv was loaded from the standard library, but is not part of the default gems starting from Ruby 3.4.0.\nYou can add csv to your Gemfile or gemspec to silence this warning.\nbundled_gems.rb:82:in 'Kernel.require': cannot load such file -- csv (LoadError)\n\tfrom bundled_gems.rb:82:in 'block (2 levels) in Kernel#replace_require'\n\tfrom badges.rb:1:in '<main>'",
+      "status": 1
+    },
+    {
+      "ruby": "3.4.8",
+      "gemfile": "after",
+      "output": "伊藤,A001\n青木 葵,A002\n{name: \"伊藤\", code: \"A001\"}",
+      "status": 0
+    }
+  ],
+  "conflict": {
+    "output": "Writing lockfile to Gemfile.lock\nResolving dependencies...\nCould not find compatible versions\n\nBecause every version of label_printer depends on activesupport >= 7.0, < 8.1\n  and every version of rails depends on activesupport = 8.1.2,\n  every version of label_printer is incompatible with rails >= 0.\nSo, because Gemfile depends on rails = 8.1.2\n  and Gemfile depends on label_printer >= 0,\n  version solving has failed.",
+    "status": 6
+  }
+}

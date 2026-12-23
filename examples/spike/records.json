@@ -1,0 +1,49 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "rspec": "3.13.6",
+  "mysql": "8.4.13",
+  "places": [
+    "app/models/booking_intake.rb:7:      taken = event.reservations.holding_seat",
+    "app/models/event.rb:12:      taken = reservations.holding_seat",
+    "app/models/event.rb:4:    capacity - reservations.holding_seat.count",
+    "app/models/reservation.rb:13:      taken = event.reservations.holding_seat.where.not(id:).count",
+    "app/models/reservation.rb:2:  scope :holding_seat, lambda {"
+  ],
+  "examples": [
+    {
+      "name": "募集ページの残席数に入れない",
+      "group": "青木さんに案内中の席",
+      "passed": false,
+      "message": "expected: 0\n     got: 1\n(compared using ==)"
+    },
+    {
+      "name": "ほかの人の申し込みを受け付けない",
+      "group": "青木さんに案内中の席",
+      "passed": false,
+      "message": "expected Reservation::Conflict with \"full\" but nothing was raised"
+    },
+    {
+      "name": "ほかの人の仮予約を受け付けない",
+      "group": "青木さんに案内中の席",
+      "passed": false,
+      "message": "expected Reservation::Conflict with \"full\" but nothing was raised"
+    },
+    {
+      "name": "期限の後に支払いが終わった仮予約を確定しない",
+      "group": "青木さんに案内中の席",
+      "passed": false,
+      "message": "expected false\n     got true"
+    }
+  ],
+  "steps": [
+    {
+      "name": "森",
+      "result": "confirmed"
+    },
+    {
+      "name": "青木 葵",
+      "result": "Reservation::Conflict: full"
+    }
+  ]
+}

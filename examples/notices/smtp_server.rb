@@ -1,0 +1,66 @@
+# frozen_string_literal: true
+
+require "socket"
+
+# 実行記録を作るための小さなSMTPサーバー。指定したレスポンスを返し、通信の内容と受信したメールを保持する。
+# answers は {"RCPT" => "550 …"} の形で指定する。:silent を指定すると、レスポンスを返さない。
+class SmtpServer
+  Mail_ = Struct.new(:from, :to, :data)
+  attr_reader :port, :talk, :inbox
+  # delay はメールを受け付ける前、hold は受け付けた後に、レスポンスを遅らせる秒数。
+  attr_accessor :answers, :delay, :hold
+
+  def initialize(answers = {}, delay: 0)
+    @answers, @delay, @hold, @talk, @inbox = answers, delay, 0, [], []
+    @server = TCPServer.new("127.0.0.1", 0)
+    @port = @server.addr[1]
+    @thread = Thread.new { loop { Thread.new(@server.accept) { |s| serve(s) } } }
+    @thread.report_on_exception = false
+  end
+
+  def reset(answers = {}) = (@answers, @talk, @inbox = answers, [], [])
+
+  def close
+    @server.close
+    @thread.kill
+  end
+
+  private
+
+  def serve(socket)
+    say(socket, "CONNECT", "220 mail.example.test ESMTP")
+    mail = Mail_.new(nil, [], nil)
+    while (line = socket.gets("\r\n"))
+      line.chomp!
+      @talk << ["app", line]
+      case verb = line[/\A\w+/].upcase
+      when "MAIL" then mail.from = line[/<(.*?)>/, 1]
+      when "RCPT" then mail.to << line[/<(.*?)>/, 1] unless @answers["RCPT"]
+      end
+      say(socket, verb, {"EHLO" => "250 mail.example.test", "DATA" => "354 End data with .", "QUIT" => "221 Bye"}.fetch(verb, "250 OK"))
+      if verb == "DATA"
+        mail.data = +""
+        while (part = socket.gets("\r\n")) && part != ".\r\n"
+          mail.data << part.delete_prefix(".")
+        end
+        @talk << ["app", "（本文）"] << ["app", "."]
+        sleep @delay
+        @inbox << mail
+        sleep @hold
+        say(socket, ".", "250 OK queued as #{@inbox.size}")
+      end
+      break if verb == "QUIT"
+    end
+  rescue Errno::EPIPE, Errno::ECONNRESET, IOError
+    nil
+  ensure
+    socket.close
+  end
+
+  def say(socket, verb, text)
+    text = @answers.fetch(verb, text)
+    return @talk << ["server", nil] if text == :silent
+    @talk << ["server", text]
+    socket.write(text + "\r\n")
+  end
+end

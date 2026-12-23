@@ -1,0 +1,467 @@
+{
+  "before": {
+    "release": "releases/20270628100000"
+  },
+  "deploy": [
+    {
+      "task": "git:wrapper",
+      "steps": [
+        {
+          "number": "01",
+          "command": "mkdir -p /tmp",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        },
+        {
+          "number": "02",
+          "command": "chmod 700 /tmp/git-ssh-events.sh",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        }
+      ]
+    },
+    {
+      "task": "git:check",
+      "steps": [
+        {
+          "number": "01",
+          "command": "git ls-remote git@git.example.com:events.git HEAD",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": [
+            "v3\tHEAD"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "deploy:check:directories",
+      "steps": [
+        {
+          "number": "01",
+          "command": "mkdir -p /srv/events/shared /srv/events/releases",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        }
+      ]
+    },
+    {
+      "task": "deploy:check:linked_dirs",
+      "steps": [
+        {
+          "number": "01",
+          "command": "mkdir -p /srv/events/shared/log /srv/events/shared/tmp/pids /srv/events/shared/public/assets",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        }
+      ]
+    },
+    {
+      "task": "git:clone",
+      "steps": [],
+      "note": [
+        "The repository mirror is at /srv/events/repo",
+        "The repository mirror is at /srv/events/repo",
+        "The repository mirror is at /srv/events/repo"
+      ]
+    },
+    {
+      "task": "git:update",
+      "steps": [
+        {
+          "number": "01",
+          "command": "git remote set-url origin git@git.example.com:events.git",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        },
+        {
+          "number": "02",
+          "command": "git remote update --prune",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        }
+      ]
+    },
+    {
+      "task": "git:create_release",
+      "steps": [
+        {
+          "number": "01",
+          "command": "mkdir -p /srv/events/releases/20270629100000",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        },
+        {
+          "number": "02",
+          "command": "git archive v3 | /usr/bin/env tar -x -f - -C /srv/events/releases/20270629100000",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        }
+      ]
+    },
+    {
+      "task": "deploy:set_current_revision",
+      "steps": [
+        {
+          "number": "01",
+          "command": "echo \"v3\" > REVISION",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        }
+      ]
+    },
+    {
+      "task": "deploy:set_current_revision_time",
+      "steps": [
+        {
+          "number": "01",
+          "command": "echo \"1797724800\" > REVISION_TIME",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        }
+      ]
+    },
+    {
+      "task": "deploy:symlink:linked_dirs",
+      "steps": [
+        {
+          "number": "01",
+          "command": "mkdir -p /srv/events/releases/20270629100000 /srv/events/releases/20270629100000/tmp /srv/events/releases/20270629100000/public",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        },
+        {
+          "number": "02",
+          "command": "ln -s /srv/events/shared/log /srv/events/releases/20270629100000/log",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        },
+        {
+          "number": "03",
+          "command": "ln -s /srv/events/shared/tmp/pids /srv/events/releases/20270629100000/tmp/pids",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        },
+        {
+          "number": "04",
+          "command": "ln -s /srv/events/shared/public/assets /srv/events/releases/20270629100000/public/assets",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        }
+      ]
+    },
+    {
+      "task": "events:prepare",
+      "steps": [
+        {
+          "number": "01",
+          "command": "bundle check",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": [
+            "The Gemfile's dependencies are satisfied"
+          ]
+        },
+        {
+          "number": "02",
+          "command": "bin/rails db:migrate",
+          "hosts": [
+            "deploy@app01"
+          ],
+          "output": []
+        },
+        {
+          "number": "03",
+          "command": "bin/rails assets:precompile",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02"
+          ],
+          "output": []
+        }
+      ]
+    },
+    {
+      "task": "deploy:symlink:release",
+      "steps": [
+        {
+          "number": "01",
+          "command": "ln -s /srv/events/releases/20270629100000 /srv/events/releases/current",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        },
+        {
+          "number": "02",
+          "command": "mv /srv/events/releases/current /srv/events",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        }
+      ]
+    },
+    {
+      "task": "puma:restart",
+      "steps": [
+        {
+          "number": "01",
+          "command": "bundle exec pumactl -S /srv/events/shared/puma.state phased-restart",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02"
+          ],
+          "output": [
+            "Command phased-restart sent success"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "puma:wait",
+      "steps": [],
+      "note": [
+        "app01　新しいリリースで応答しています",
+        "app02　新しいリリースで応答しています"
+      ]
+    },
+    {
+      "task": "sidekiq:restart",
+      "steps": [
+        {
+          "number": "01",
+          "command": "pkill -TERM -f '^sidekiq 7'",
+          "hosts": [
+            "deploy@job01"
+          ],
+          "output": []
+        }
+      ]
+    },
+    {
+      "task": "deploy:log_revision",
+      "steps": [
+        {
+          "number": "01",
+          "command": "echo \"Branch v3 (at v3) deployed as release 20270629100000 by tanto\" >> /srv/events/revisions.log",
+          "hosts": [
+            "deploy@app01",
+            "deploy@app02",
+            "deploy@job01"
+          ],
+          "output": []
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "at": "before",
+      "current": "v2",
+      "answers": [
+        "v2"
+      ],
+      "phase": 0,
+      "booted": 2,
+      "old": 0,
+      "workers": [
+        [
+          0,
+          true
+        ],
+        [
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "first-stopped",
+      "current": "v3",
+      "answers": [
+        "v2"
+      ],
+      "phase": 1,
+      "booted": 1,
+      "old": 1,
+      "workers": [
+        [
+          0,
+          true
+        ],
+        [
+          1,
+          false
+        ]
+      ]
+    },
+    {
+      "at": "second-stopped",
+      "current": "v3",
+      "answers": [
+        "v3"
+      ],
+      "phase": 1,
+      "booted": 1,
+      "old": 0,
+      "workers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          false
+        ]
+      ]
+    },
+    {
+      "at": "done",
+      "current": "v3",
+      "answers": [
+        "v3"
+      ],
+      "phase": 1,
+      "booted": 2,
+      "old": 0,
+      "workers": [
+        [
+          1,
+          true
+        ],
+        [
+          1,
+          true
+        ]
+      ]
+    }
+  ],
+  "puma_log": [
+    "[4100] - Starting phased worker restart, phase: 1",
+    "[4100] + Changing to /srv/events/current",
+    "[4100] - Stopping 4101 for phased upgrade...",
+    "[4102] + Gemfile in context: /srv/events/releases/20270629100000/Gemfile",
+    "[4100] - Worker 0 (PID: 4102) booted, phase: 1",
+    "[4100] - Stopping 4103 for phased upgrade...",
+    "[4104] + Gemfile in context: /srv/events/releases/20270629100000/Gemfile",
+    "[4100] - Worker 1 (PID: 4104) booted, phase: 1"
+  ],
+  "no_wait": {
+    "exit": 0,
+    "last": [
+      "puma:restart",
+      "deploy:log_revision"
+    ],
+    "current": "v2",
+    "answers": [
+      "v3"
+    ],
+    "phase": 2,
+    "booted": 1,
+    "old": 1,
+    "workers": [
+      [
+        1,
+        true
+      ],
+      [
+        2,
+        false
+      ]
+    ]
+  },
+  "timeout": {
+    "exit": 1,
+    "tasks": [
+      "deploy:symlink:release",
+      "puma:restart"
+    ],
+    "message": "app01　Pumaの再起動が完了しません",
+    "app01": {
+      "current": "v3",
+      "answers": [
+        "v2"
+      ],
+      "phase": 3,
+      "booted": 1,
+      "old": 1,
+      "workers": [
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          false
+        ]
+      ]
+    }
+  }
+}

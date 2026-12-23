@@ -1,0 +1,78 @@
+diff --git a/app/models/booking_intake.rb b/app/models/booking_intake.rb
+index a2e8489..c3124bd 100644
+--- a/app/models/booking_intake.rb
++++ b/app/models/booking_intake.rb
+@@ -7,5 +7,5 @@ class BookingIntake
+       taken = event.reservations.holding_seat
+       raise Reservation::Conflict, "already_booked" if taken.exists?(account:)
+-      raise Reservation::Conflict, "full" if taken.count >= event.capacity
++      raise Reservation::Conflict, "full" if event.seats_taken >= event.capacity
+ 
+       ticket = event.reservations.create!(account:, name:, source:)
+diff --git a/app/models/event.rb b/app/models/event.rb
+index 2ea4529..e4a66db 100644
+--- a/app/models/event.rb
++++ b/app/models/event.rb
+@@ -1,6 +1,14 @@
+ class Event < ApplicationRecord
++  has_many :waitlist_entries
++
+   #region seats
++  # 予約、期限内の仮予約、期限内の案内の合計
++  def seats_taken(except: nil)
++    reservations.holding_seat.where.not(id: except).count +
++      waitlist_entries.holding_seat.count
++  end
++
+   def seats_left
+-    capacity - reservations.holding_seat.count
++    capacity - seats_taken
+   end
+   #endregion
+@@ -12,5 +20,5 @@ class Event < ApplicationRecord
+       taken = reservations.holding_seat
+       raise Reservation::Conflict, "already_booked" if taken.exists?(account:)
+-      raise Reservation::Conflict, "full" if taken.count >= capacity
++      raise Reservation::Conflict, "full" if seats_taken >= capacity
+ 
+       reservations.create!(account:, name:, status: "held",
+diff --git a/app/models/reservation.rb b/app/models/reservation.rb
+index de35ac0..afc6b0e 100644
+--- a/app/models/reservation.rb
++++ b/app/models/reservation.rb
+@@ -11,5 +11,5 @@ class Reservation < ApplicationRecord
+       next status == "confirmed" unless status == "held"
+ 
+-      taken = event.reservations.holding_seat.where.not(id:).count
++      taken = event.seats_taken(except: id)
+       seat = held_until.future? || taken < event.capacity
+       update!(status: seat ? "confirmed" : "cancelled", held_until: nil)
+diff --git a/app/models/waitlist_entry.rb b/app/models/waitlist_entry.rb
+new file mode 100644
+index 0000000..67ef484
+--- /dev/null
++++ b/app/models/waitlist_entry.rb
+@@ -0,0 +1,23 @@
++class WaitlistEntry < ApplicationRecord
++  belongs_to :event
++  belongs_to :account
++  scope :holding_seat, -> { where(state: "offered", offered_until: Time.current..) }
++
++  def offer!
++    update!(state: "offered", offered_until: 2.days.from_now)
++  end
++
++  # 予約できたら true を返す。期限を過ぎていれば何もしない。
++  def accept!
++    event.with_lock do
++      reload
++      next false unless state == "offered" && offered_until.future?
++
++      update!(state: "accepted")
++      ticket = event.reservations.create!(account:, name:, source: "waitlist")
++      ticket.changes_log.create!(action: "booked", actor: account)
++      ticket.outbound_messages.create!(kind: "confirmed")
++      true
++    end
++  end
++end

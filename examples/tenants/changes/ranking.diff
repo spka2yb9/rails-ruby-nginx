@@ -1,0 +1,13 @@
+diff --git a/app/controllers/host/rankings_controller.rb b/app/controllers/host/rankings_controller.rb
+index da82883..f6679f2 100644
+--- a/app/controllers/host/rankings_controller.rb
++++ b/app/controllers/host/rankings_controller.rb
+@@ -1,7 +1,7 @@
+ class Host::RankingsController < Host::BaseController
+   #region show
+   def show
+-    counts = Event.joins(:reservations).group(:title).count
++    counts = @organization.events.joins(:reservations).group(:title).count
+     render json: counts.max_by(3) { |_title, number| number }
+   end
+   #endregion

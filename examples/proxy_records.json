@@ -1,0 +1,37 @@
+{
+  "nginx": "nginx/1.30.6",
+  "connection": "curl: (7) Failed to connect to events.test:8443",
+  "certificate": "curl: (60) SSL: no alternative certificate subject name matches target hostname 'other.test'",
+  "event": {
+    "head": "HTTP/1.1 200 OK",
+    "body": "天体観測会",
+    "access": "GET /events/7 200 upstream=127.0.0.1:9292 upstream_status=200"
+  },
+  "absent": {
+    "head": "HTTP/1.1 404 Not Found",
+    "body": "このイベントはありません",
+    "access": "GET /events/8 404 upstream=127.0.0.1:9292 upstream_status=404"
+  },
+  "asset": {
+    "head": "HTTP/1.1 200 OK",
+    "body": "受付は18時からです。",
+    "access": "GET /assets/guide.txt 200 upstream=- upstream_status=-"
+  },
+  "missing": {
+    "head": "HTTP/1.1 404 Not Found",
+    "body": "404 Not Found",
+    "access": "GET /assets/missing.txt 404 upstream=- upstream_status=-"
+  },
+  "missingError": "public/assets/missing.txt\" failed (2: No such file or directory)",
+  "bad7": {
+    "head": "HTTP/1.1 502 Bad Gateway",
+    "body": "502 Bad Gateway",
+    "access": "GET /events/7 502 upstream=127.0.0.1:9293 upstream_status=502"
+  },
+  "bad8": {
+    "head": "HTTP/1.1 502 Bad Gateway",
+    "body": "502 Bad Gateway",
+    "access": "GET /events/8 502 upstream=127.0.0.1:9293 upstream_status=502"
+  },
+  "connectError": "connect() failed (111: Connection refused) while connecting to upstream"
+}

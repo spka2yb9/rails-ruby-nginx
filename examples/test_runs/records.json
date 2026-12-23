@@ -1,0 +1,282 @@
+{
+  "seed": 3,
+  "seeds": [
+    {
+      "seed": 1,
+      "failed": [
+        "notice"
+      ]
+    },
+    {
+      "seed": 2,
+      "failed": []
+    },
+    {
+      "seed": 3,
+      "failed": [
+        "roster",
+        "notice"
+      ]
+    },
+    {
+      "seed": 4,
+      "failed": [
+        "notice"
+      ]
+    },
+    {
+      "seed": 5,
+      "failed": [
+        "roster"
+      ]
+    },
+    {
+      "seed": 6,
+      "failed": [
+        "notice"
+      ]
+    },
+    {
+      "seed": 7,
+      "failed": [
+        "roster",
+        "notice"
+      ]
+    },
+    {
+      "seed": 8,
+      "failed": []
+    }
+  ],
+  "runs": [
+    {
+      "scope": "all",
+      "clock": "morning",
+      "other": false,
+      "target": null,
+      "command": "bundle exec rspec --seed 3",
+      "failed": [
+        "roster",
+        "notice"
+      ],
+      "output": "Randomized with seed 3\n....FF\n\nFailures:\n\n  1) RosterRegistration 名簿の2人を登録する\n     Failure/Error: expect(Reservation.count).to eq(2)\n\n       expected: 2\n            got: 5\n\n       (compared using ==)\n     # ./spec/models/roster_registration_spec.rb:9:in 'block (2 levels) in <top (required)>'\n\n  2) BookingNotice 申し込んだ人に通知する\n     Failure/Error: expect(mailbox.letters.map(&:first)).to eq([\"guest2@example.test\"])\n\n       expected: [\"guest2@example.test\"]\n            got: [\"guest13@example.test\"]\n\n       (compared using ==)\n     # ./spec/models/booking_notice_spec.rb:9:in 'block (2 levels) in <top (required)>'\n\n6 examples, 2 failures\n\nFailed examples:\n\nrspec ./spec/models/roster_registration_spec.rb:3 # RosterRegistration 名簿の2人を登録する\nrspec ./spec/models/booking_notice_spec.rb:3 # BookingNotice 申し込んだ人に通知する\n\nRandomized with seed 3",
+      "rest": null
+    },
+    {
+      "scope": "all",
+      "clock": "morning",
+      "other": true,
+      "target": null,
+      "command": "bundle exec rspec --seed 3",
+      "failed": [
+        "roster",
+        "notice",
+        "intake"
+      ],
+      "output": "Randomized with seed 3\n.F..FF\n\nFailures:\n\n  1) BookingIntake 同時の申し込み 残り1席なら1人だけ受け付ける\n     Failure/Error:\n           event.with_lock do\n             raise Reservation::Closed, \"closed\" unless event.open_for_changes?\n             confirmed = event.reservations.confirmed\n             raise Reservation::Conflict, \"already_booked\" if confirmed.exists?(account:)\n             raise Reservation::Conflict, \"full\" if confirmed.count >= event.capacity\n       \n             ticket = event.reservations.create!(account:, name:, source:)\n             actor = %w[host csv].include?(source) ? event.organizer : account\n             ticket.changes_log.create!(action: \"booked\", actor:)\n             ticket\n\n     ActiveRecord::RecordNotFound:\n       Couldn't find Event with [WHERE `events`.`id` = ?]\n     # ./app/models/booking_intake.rb:4:in 'BookingIntake.call'\n     # ./spec/models/booking_intake_spec.rb:21:in 'block in RSpec::ExampleGroups::BookingIntake#book'\n     # ./spec/models/booking_intake_spec.rb:19:in 'RSpec::ExampleGroups::BookingIntake#book'\n     # ./spec/models/booking_intake_spec.rb:11:in 'block (5 levels) in <top (required)>'\n\n  2) RosterRegistration 名簿の2人を登録する\n     Failure/Error: expect(Reservation.count).to eq(2)\n\n       expected: 2\n            got: 5\n\n       (compared using ==)\n     # ./spec/models/roster_registration_spec.rb:9:in 'block (2 levels) in <top (required)>'\n\n  3) BookingNotice 申し込んだ人に通知する\n     Failure/Error: expect(mailbox.letters.map(&:first)).to eq([\"guest2@example.test\"])\n\n       expected: [\"guest2@example.test\"]\n            got: [\"guest13@example.test\"]\n\n       (compared using ==)\n     # ./spec/models/booking_notice_spec.rb:9:in 'block (2 levels) in <top (required)>'\n\n6 examples, 3 failures\n\nFailed examples:\n\nrspec ./spec/models/booking_intake_spec.rb:7 # BookingIntake 同時の申し込み 残り1席なら1人だけ受け付ける\nrspec ./spec/models/roster_registration_spec.rb:3 # RosterRegistration 名簿の2人を登録する\nrspec ./spec/models/booking_notice_spec.rb:3 # BookingNotice 申し込んだ人に通知する\n\nRandomized with seed 3",
+      "rest": ".\n\n1 example, 0 failures"
+    },
+    {
+      "scope": "all",
+      "clock": "night",
+      "other": false,
+      "target": null,
+      "command": "bundle exec rspec --seed 3",
+      "failed": [
+        "deadline",
+        "roster",
+        "notice"
+      ],
+      "output": "Randomized with seed 3\nF...FF\n\nFailures:\n\n  1) Event 締め切りの前なら変更できる\n     Failure/Error: expect(event).to be_open_for_changes\n       expected `#<Event id: 1, organizer_id: 1, closes_at: \"2027-08-20 18:00:00.000000000 +0900\", capacity: 3, paused: false>.open_for_changes?` to be truthy, got false\n     # ./spec/models/event_spec.rb:6:in 'block (2 levels) in <top (required)>'\n\n  2) RosterRegistration 名簿の2人を登録する\n     Failure/Error: expect(Reservation.count).to eq(2)\n\n       expected: 2\n            got: 5\n\n       (compared using ==)\n     # ./spec/models/roster_registration_spec.rb:9:in 'block (2 levels) in <top (required)>'\n\n  3) BookingNotice 申し込んだ人に通知する\n     Failure/Error: expect(mailbox.letters.map(&:first)).to eq([\"guest2@example.test\"])\n\n       expected: [\"guest2@example.test\"]\n            got: [\"guest13@example.test\"]\n\n       (compared using ==)\n     # ./spec/models/booking_notice_spec.rb:9:in 'block (2 levels) in <top (required)>'\n\n6 examples, 3 failures\n\nFailed examples:\n\nrspec ./spec/models/event_spec.rb:3 # Event 締め切りの前なら変更できる\nrspec ./spec/models/roster_registration_spec.rb:3 # RosterRegistration 名簿の2人を登録する\nrspec ./spec/models/booking_notice_spec.rb:3 # BookingNotice 申し込んだ人に通知する\n\nRandomized with seed 3",
+      "rest": null
+    },
+    {
+      "scope": "all",
+      "clock": "night",
+      "other": true,
+      "target": null,
+      "command": "bundle exec rspec --seed 3",
+      "failed": [
+        "deadline",
+        "roster",
+        "notice",
+        "intake"
+      ],
+      "output": "Randomized with seed 3\nFF..FF\n\nFailures:\n\n  1) Event 締め切りの前なら変更できる\n     Failure/Error: expect(event).to be_open_for_changes\n       expected `#<Event id: 1, organizer_id: 1, closes_at: \"2027-08-20 18:00:00.000000000 +0900\", capacity: 3, paused: false>.open_for_changes?` to be truthy, got false\n     # ./spec/models/event_spec.rb:6:in 'block (2 levels) in <top (required)>'\n\n  2) BookingIntake 同時の申し込み 残り1席なら1人だけ受け付ける\n     Failure/Error:\n           event.with_lock do\n             raise Reservation::Closed, \"closed\" unless event.open_for_changes?\n             confirmed = event.reservations.confirmed\n             raise Reservation::Conflict, \"already_booked\" if confirmed.exists?(account:)\n             raise Reservation::Conflict, \"full\" if confirmed.count >= event.capacity\n       \n             ticket = event.reservations.create!(account:, name:, source:)\n             actor = %w[host csv].include?(source) ? event.organizer : account\n             ticket.changes_log.create!(action: \"booked\", actor:)\n             ticket\n\n     ActiveRecord::RecordNotFound:\n       Couldn't find Event with [WHERE `events`.`id` = ?]\n     # ./app/models/booking_intake.rb:4:in 'BookingIntake.call'\n     # ./spec/models/booking_intake_spec.rb:21:in 'block in RSpec::ExampleGroups::BookingIntake#book'\n     # ./spec/models/booking_intake_spec.rb:19:in 'RSpec::ExampleGroups::BookingIntake#book'\n     # ./spec/models/booking_intake_spec.rb:11:in 'block (5 levels) in <top (required)>'\n\n  3) RosterRegistration 名簿の2人を登録する\n     Failure/Error: expect(Reservation.count).to eq(2)\n\n       expected: 2\n            got: 5\n\n       (compared using ==)\n     # ./spec/models/roster_registration_spec.rb:9:in 'block (2 levels) in <top (required)>'\n\n  4) BookingNotice 申し込んだ人に通知する\n     Failure/Error: expect(mailbox.letters.map(&:first)).to eq([\"guest2@example.test\"])\n\n       expected: [\"guest2@example.test\"]\n            got: [\"guest13@example.test\"]\n\n       (compared using ==)\n     # ./spec/models/booking_notice_spec.rb:9:in 'block (2 levels) in <top (required)>'\n\n6 examples, 4 failures\n\nFailed examples:\n\nrspec ./spec/models/event_spec.rb:3 # Event 締め切りの前なら変更できる\nrspec ./spec/models/booking_intake_spec.rb:7 # BookingIntake 同時の申し込み 残り1席なら1人だけ受け付ける\nrspec ./spec/models/roster_registration_spec.rb:3 # RosterRegistration 名簿の2人を登録する\nrspec ./spec/models/booking_notice_spec.rb:3 # BookingNotice 申し込んだ人に通知する\n\nRandomized with seed 3",
+      "rest": ".\n\n1 example, 0 failures"
+    },
+    {
+      "scope": "alone",
+      "clock": "morning",
+      "other": false,
+      "target": "deadline",
+      "command": "bundle exec rspec spec/models/event_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": null
+    },
+    {
+      "scope": "alone",
+      "clock": "morning",
+      "other": false,
+      "target": "roster",
+      "command": "bundle exec rspec spec/models/roster_registration_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": null
+    },
+    {
+      "scope": "alone",
+      "clock": "morning",
+      "other": false,
+      "target": "notice",
+      "command": "bundle exec rspec spec/models/booking_notice_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": null
+    },
+    {
+      "scope": "alone",
+      "clock": "morning",
+      "other": false,
+      "target": "intake",
+      "command": "bundle exec rspec spec/models/booking_intake_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": null
+    },
+    {
+      "scope": "alone",
+      "clock": "morning",
+      "other": true,
+      "target": "deadline",
+      "command": "bundle exec rspec spec/models/event_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": ".\n\n1 example, 0 failures"
+    },
+    {
+      "scope": "alone",
+      "clock": "morning",
+      "other": true,
+      "target": "roster",
+      "command": "bundle exec rspec spec/models/roster_registration_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": ".\n\n1 example, 0 failures"
+    },
+    {
+      "scope": "alone",
+      "clock": "morning",
+      "other": true,
+      "target": "notice",
+      "command": "bundle exec rspec spec/models/booking_notice_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": ".\n\n1 example, 0 failures"
+    },
+    {
+      "scope": "alone",
+      "clock": "morning",
+      "other": true,
+      "target": "intake",
+      "command": "bundle exec rspec spec/models/booking_intake_spec.rb",
+      "failed": [
+        "intake"
+      ],
+      "output": "F\n\nFailures:\n\n  1) BookingIntake 同時の申し込み 残り1席なら1人だけ受け付ける\n     Failure/Error:\n           event.with_lock do\n             raise Reservation::Closed, \"closed\" unless event.open_for_changes?\n             confirmed = event.reservations.confirmed\n             raise Reservation::Conflict, \"already_booked\" if confirmed.exists?(account:)\n             raise Reservation::Conflict, \"full\" if confirmed.count >= event.capacity\n       \n             ticket = event.reservations.create!(account:, name:, source:)\n             actor = %w[host csv].include?(source) ? event.organizer : account\n             ticket.changes_log.create!(action: \"booked\", actor:)\n             ticket\n\n     ActiveRecord::RecordNotFound:\n       Couldn't find Event with [WHERE `events`.`id` = ?]\n     # ./app/models/booking_intake.rb:4:in 'BookingIntake.call'\n     # ./spec/models/booking_intake_spec.rb:21:in 'block in RSpec::ExampleGroups::BookingIntake#book'\n     # ./spec/models/booking_intake_spec.rb:19:in 'RSpec::ExampleGroups::BookingIntake#book'\n     # ./spec/models/booking_intake_spec.rb:11:in 'block (5 levels) in <top (required)>'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ./spec/models/booking_intake_spec.rb:7 # BookingIntake 同時の申し込み 残り1席なら1人だけ受け付ける",
+      "rest": ".\n\n1 example, 0 failures"
+    },
+    {
+      "scope": "alone",
+      "clock": "night",
+      "other": false,
+      "target": "deadline",
+      "command": "bundle exec rspec spec/models/event_spec.rb",
+      "failed": [
+        "deadline"
+      ],
+      "output": "F\n\nFailures:\n\n  1) Event 締め切りの前なら変更できる\n     Failure/Error: expect(event).to be_open_for_changes\n       expected `#<Event id: 1, organizer_id: 1, closes_at: \"2027-08-20 18:00:00.000000000 +0900\", capacity: 3, paused: false>.open_for_changes?` to be truthy, got false\n     # ./spec/models/event_spec.rb:6:in 'block (2 levels) in <top (required)>'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ./spec/models/event_spec.rb:3 # Event 締め切りの前なら変更できる",
+      "rest": null
+    },
+    {
+      "scope": "alone",
+      "clock": "night",
+      "other": false,
+      "target": "roster",
+      "command": "bundle exec rspec spec/models/roster_registration_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": null
+    },
+    {
+      "scope": "alone",
+      "clock": "night",
+      "other": false,
+      "target": "notice",
+      "command": "bundle exec rspec spec/models/booking_notice_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": null
+    },
+    {
+      "scope": "alone",
+      "clock": "night",
+      "other": false,
+      "target": "intake",
+      "command": "bundle exec rspec spec/models/booking_intake_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": null
+    },
+    {
+      "scope": "alone",
+      "clock": "night",
+      "other": true,
+      "target": "deadline",
+      "command": "bundle exec rspec spec/models/event_spec.rb",
+      "failed": [
+        "deadline"
+      ],
+      "output": "F\n\nFailures:\n\n  1) Event 締め切りの前なら変更できる\n     Failure/Error: expect(event).to be_open_for_changes\n       expected `#<Event id: 2, organizer_id: 2, closes_at: \"2027-08-20 18:00:00.000000000 +0900\", capacity: 3, paused: false>.open_for_changes?` to be truthy, got false\n     # ./spec/models/event_spec.rb:6:in 'block (2 levels) in <top (required)>'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ./spec/models/event_spec.rb:3 # Event 締め切りの前なら変更できる",
+      "rest": ".\n\n1 example, 0 failures"
+    },
+    {
+      "scope": "alone",
+      "clock": "night",
+      "other": true,
+      "target": "roster",
+      "command": "bundle exec rspec spec/models/roster_registration_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": ".\n\n1 example, 0 failures"
+    },
+    {
+      "scope": "alone",
+      "clock": "night",
+      "other": true,
+      "target": "notice",
+      "command": "bundle exec rspec spec/models/booking_notice_spec.rb",
+      "failed": [],
+      "output": ".\n\n1 example, 0 failures",
+      "rest": ".\n\n1 example, 0 failures"
+    },
+    {
+      "scope": "alone",
+      "clock": "night",
+      "other": true,
+      "target": "intake",
+      "command": "bundle exec rspec spec/models/booking_intake_spec.rb",
+      "failed": [
+        "intake"
+      ],
+      "output": "F\n\nFailures:\n\n  1) BookingIntake 同時の申し込み 残り1席なら1人だけ受け付ける\n     Failure/Error:\n           event.with_lock do\n             raise Reservation::Closed, \"closed\" unless event.open_for_changes?\n             confirmed = event.reservations.confirmed\n             raise Reservation::Conflict, \"already_booked\" if confirmed.exists?(account:)\n             raise Reservation::Conflict, \"full\" if confirmed.count >= event.capacity\n       \n             ticket = event.reservations.create!(account:, name:, source:)\n             actor = %w[host csv].include?(source) ? event.organizer : account\n             ticket.changes_log.create!(action: \"booked\", actor:)\n             ticket\n\n     ActiveRecord::RecordNotFound:\n       Couldn't find Event with [WHERE `events`.`id` = ?]\n     # ./app/models/booking_intake.rb:4:in 'BookingIntake.call'\n     # ./spec/models/booking_intake_spec.rb:21:in 'block in RSpec::ExampleGroups::BookingIntake#book'\n     # ./spec/models/booking_intake_spec.rb:19:in 'RSpec::ExampleGroups::BookingIntake#book'\n     # ./spec/models/booking_intake_spec.rb:11:in 'block (5 levels) in <top (required)>'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ./spec/models/booking_intake_spec.rb:7 # BookingIntake 同時の申し込み 残り1席なら1人だけ受け付ける",
+      "rest": ".\n\n1 example, 0 failures"
+    }
+  ],
+  "fixed": {
+    "output": "Randomized with seed 3\n......\n\n6 examples, 0 failures\n\nRandomized with seed 3",
+    "rest": ".\n\n1 example, 0 failures"
+  },
+  "bisect": "Bisect started using options: \"--seed 3\"\nRunning suite to find failures...\nStarting bisect with 2 failing examples and 4 non-failing examples.\nChecking that failure(s) are order-dependent... failure appears to be order-dependent\n\nRound 1: bisecting over non-failing examples 1-4 . ignoring examples 1-2\nRound 2: bisecting over non-failing examples 3-4 . ignoring example 3\nBisect complete! Reduced necessary non-failing examples from 4 to 1.\n\nThe minimal reproduction command is:\n  rspec ./spec/models/booking_notice_spec.rb[1:1] ./spec/models/roster_registration_spec.rb[1:1] ./spec/models/seats_left_spec.rb[1:1] --seed 3\n\n"
+}

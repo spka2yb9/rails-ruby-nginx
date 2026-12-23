@@ -1,0 +1,2160 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "rack": "3.2.4",
+  "mysql": "8.4.13",
+  "rspec": "3.13.6",
+  "stack": [
+    "ActionDispatch::HostAuthorization",
+    "Rack::Sendfile",
+    "ActionDispatch::Static",
+    "ActionDispatch::Executor",
+    "Rack::Runtime",
+    "Rack::MethodOverride",
+    "ActionDispatch::RequestId",
+    "ActionDispatch::RemoteIp",
+    "Rails::Rack::Logger",
+    "ActionDispatch::ShowExceptions",
+    "ActionDispatch::DebugExceptions",
+    "ActionDispatch::Reloader",
+    "ActionDispatch::Callbacks",
+    "ActionDispatch::Cookies",
+    "ActionDispatch::Session::CookieStore",
+    "ActionDispatch::Flash",
+    "ActionDispatch::ContentSecurityPolicy::Middleware",
+    "Rack::Head",
+    "Rack::ConditionalGet",
+    "Rack::ETag",
+    "Rack::TempfileReaper"
+  ],
+  "called": [
+    "ActionDispatch::HostAuthorization",
+    "Rack::Sendfile",
+    "ActionDispatch::Static",
+    "ActionDispatch::Executor",
+    "Rack::Runtime",
+    "Rack::MethodOverride",
+    "ActionDispatch::RequestId",
+    "ActionDispatch::RemoteIp",
+    "Rails::Rack::Logger",
+    "ActionDispatch::ShowExceptions",
+    "ActionDispatch::DebugExceptions",
+    "ActionDispatch::Reloader",
+    "ActionDispatch::Callbacks",
+    "ActionDispatch::Cookies",
+    "ActionDispatch::Session::CookieStore",
+    "ActionDispatch::ContentSecurityPolicy::Middleware",
+    "Rack::Head",
+    "Rack::ConditionalGet",
+    "Rack::ETag",
+    "Rack::TempfileReaper"
+  ],
+  "cases": [
+    {
+      "id": "ok",
+      "as": "host",
+      "host": "events.test",
+      "verb": "GET",
+      "path": "/events/7/roster",
+      "status": 200,
+      "body": "[[2,\"伊藤\"],[3,\"青木 葵\"]]",
+      "requestId": "req-1",
+      "log": [
+        "[req-1] Started GET \"/events/7/roster\" for 127.0.0.1",
+        "[req-1] Processing by RosterController#show as HTML",
+        "[req-1]   Parameters: {\"event_id\" => \"7\"}",
+        "[req-1] 名簿を表示しました event=7 account=3",
+        "[req-1] Completed 200 OK"
+      ],
+      "events": [
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::HostAuthorization",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Sendfile",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Static",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Executor",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Runtime",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::MethodOverride",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RequestId",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RemoteIp",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rails::Rack::Logger",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ShowExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::DebugExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Reloader",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Callbacks",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Cookies",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Head",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ConditionalGet",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ETag",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::TempfileReaper",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "router",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "verify_authenticity_token",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "verify_authenticity_token",
+          "log": 3
+        },
+        {
+          "at": "enter",
+          "layer": "require_account",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "require_account",
+          "log": 3
+        },
+        {
+          "at": "enter",
+          "layer": "show",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "show",
+          "status": 200,
+          "log": 3
+        },
+        {
+          "at": "enter",
+          "layer": "note_view",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "note_view",
+          "status": 200,
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "router",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::TempfileReaper",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ETag",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ConditionalGet",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Head",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Cookies",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Callbacks",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Reloader",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::DebugExceptions",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ShowExceptions",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rails::Rack::Logger",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RemoteIp",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RequestId",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::MethodOverride",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Runtime",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Executor",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Static",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Sendfile",
+          "status": 200,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::HostAuthorization",
+          "status": 200,
+          "log": 5
+        }
+      ]
+    },
+    {
+      "id": "file",
+      "as": null,
+      "host": "events.test",
+      "verb": "GET",
+      "path": "/guide.txt",
+      "status": 200,
+      "body": "受付は18時30分からです。",
+      "requestId": null,
+      "log": [],
+      "events": [
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::HostAuthorization",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Sendfile",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Static",
+          "log": 0
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Static",
+          "status": 200,
+          "log": 0
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Sendfile",
+          "status": 200,
+          "log": 0
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::HostAuthorization",
+          "status": 200,
+          "log": 0
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "as": null,
+      "host": "other.test",
+      "verb": "GET",
+      "path": "/events/7/roster",
+      "status": 403,
+      "body": "",
+      "requestId": null,
+      "log": [
+        "[ActionDispatch::HostAuthorization::DefaultResponseApp] Blocked hosts: other.test"
+      ],
+      "events": [
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::HostAuthorization",
+          "log": 0
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::HostAuthorization",
+          "status": 403,
+          "log": 1
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "as": "host",
+      "host": "events.test",
+      "verb": "GET",
+      "path": "/event/7/roster",
+      "status": 404,
+      "body": "<title>ページが見つかりません</title>",
+      "requestId": "req-4",
+      "log": [
+        "[req-4] Started GET \"/event/7/roster\" for 127.0.0.1",
+        "[req-4] ActionController::RoutingError (No route matches [GET] \"/event/7/roster\"):"
+      ],
+      "events": [
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::HostAuthorization",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Sendfile",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Static",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Executor",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Runtime",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::MethodOverride",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RequestId",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RemoteIp",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rails::Rack::Logger",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ShowExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::DebugExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Reloader",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Callbacks",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Cookies",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Head",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ConditionalGet",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ETag",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::TempfileReaper",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "router",
+          "log": 1
+        },
+        {
+          "at": "leave",
+          "layer": "router",
+          "status": 404,
+          "log": 1
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::TempfileReaper",
+          "status": 404,
+          "log": 1
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ETag",
+          "status": 404,
+          "log": 1
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ConditionalGet",
+          "status": 404,
+          "log": 1
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Head",
+          "status": 404,
+          "log": 1
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "status": 404,
+          "log": 1
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "status": 404,
+          "log": 1
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Cookies",
+          "status": 404,
+          "log": 1
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Callbacks",
+          "status": 404,
+          "log": 1
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Reloader",
+          "status": 404,
+          "log": 1
+        },
+        {
+          "at": "raise",
+          "layer": "ActionDispatch::DebugExceptions",
+          "error": "ActionController::RoutingError",
+          "log": 1
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::DebugExceptions",
+          "error": "ActionController::RoutingError",
+          "log": 2
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::PublicExceptions",
+          "log": 2
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::PublicExceptions",
+          "status": 404,
+          "log": 2
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ShowExceptions",
+          "status": 404,
+          "log": 2
+        },
+        {
+          "at": "leave",
+          "layer": "Rails::Rack::Logger",
+          "status": 404,
+          "log": 2
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RemoteIp",
+          "status": 404,
+          "log": 2
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RequestId",
+          "status": 404,
+          "log": 2
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::MethodOverride",
+          "status": 404,
+          "log": 2
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Runtime",
+          "status": 404,
+          "log": 2
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Executor",
+          "status": 404,
+          "log": 2
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Static",
+          "status": 404,
+          "log": 2
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Sendfile",
+          "status": 404,
+          "log": 2
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::HostAuthorization",
+          "status": 404,
+          "log": 2
+        }
+      ],
+      "detailed": {
+        "status": 404,
+        "heading": "Routing Error",
+        "by": "ActionDispatch::DebugExceptions"
+      }
+    },
+    {
+      "id": "login",
+      "as": null,
+      "host": "events.test",
+      "verb": "GET",
+      "path": "/events/7/roster",
+      "status": 401,
+      "body": "",
+      "requestId": "req-5",
+      "log": [
+        "[req-5] Started GET \"/events/7/roster\" for 127.0.0.1",
+        "[req-5] Processing by RosterController#show as HTML",
+        "[req-5]   Parameters: {\"event_id\" => \"7\"}",
+        "[req-5] Filter chain halted as :require_account rendered or redirected",
+        "[req-5] Completed 401 Unauthorized"
+      ],
+      "events": [
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::HostAuthorization",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Sendfile",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Static",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Executor",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Runtime",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::MethodOverride",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RequestId",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RemoteIp",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rails::Rack::Logger",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ShowExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::DebugExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Reloader",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Callbacks",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Cookies",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Head",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ConditionalGet",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ETag",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::TempfileReaper",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "router",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "verify_authenticity_token",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "verify_authenticity_token",
+          "log": 3
+        },
+        {
+          "at": "enter",
+          "layer": "require_account",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "require_account",
+          "status": 401,
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "router",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::TempfileReaper",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ETag",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ConditionalGet",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Head",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Cookies",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Callbacks",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Reloader",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::DebugExceptions",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ShowExceptions",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rails::Rack::Logger",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RemoteIp",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RequestId",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::MethodOverride",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Runtime",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Executor",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Static",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Sendfile",
+          "status": 401,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::HostAuthorization",
+          "status": 401,
+          "log": 5
+        }
+      ]
+    },
+    {
+      "id": "owner",
+      "as": "other",
+      "host": "events.test",
+      "verb": "GET",
+      "path": "/events/7/roster",
+      "status": 404,
+      "body": "",
+      "requestId": "req-6",
+      "log": [
+        "[req-6] Started GET \"/events/7/roster\" for 127.0.0.1",
+        "[req-6] Processing by RosterController#show as HTML",
+        "[req-6]   Parameters: {\"event_id\" => \"7\"}",
+        "[req-6] rescue_from handled ActiveRecord::RecordNotFound (Couldn't find Event with 'id'=\"7\" [WHERE `events`.`organizer_id` = ?]) - activerecord-8.1.2/lib/active_record/relation/finder_methods.rb:429:in 'ActiveRecord::FinderMethods#raise_record_not_found_exception!'",
+        "[req-6] Completed 404 Not Found"
+      ],
+      "events": [
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::HostAuthorization",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Sendfile",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Static",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Executor",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Runtime",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::MethodOverride",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RequestId",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RemoteIp",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rails::Rack::Logger",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ShowExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::DebugExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Reloader",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Callbacks",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Cookies",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Head",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ConditionalGet",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ETag",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::TempfileReaper",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "router",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "verify_authenticity_token",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "verify_authenticity_token",
+          "log": 3
+        },
+        {
+          "at": "enter",
+          "layer": "require_account",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "require_account",
+          "log": 3
+        },
+        {
+          "at": "enter",
+          "layer": "show",
+          "log": 3
+        },
+        {
+          "at": "raise",
+          "layer": "show",
+          "error": "ActiveRecord::RecordNotFound",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "show",
+          "error": "ActiveRecord::RecordNotFound",
+          "log": 3
+        },
+        {
+          "at": "enter",
+          "layer": "rescue_with_handler",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "rescue_with_handler",
+          "handled": true,
+          "status": 404,
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "router",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::TempfileReaper",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ETag",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ConditionalGet",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Head",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Cookies",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Callbacks",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Reloader",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::DebugExceptions",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ShowExceptions",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rails::Rack::Logger",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RemoteIp",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RequestId",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::MethodOverride",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Runtime",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Executor",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Static",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Sendfile",
+          "status": 404,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::HostAuthorization",
+          "status": 404,
+          "log": 5
+        }
+      ]
+    },
+    {
+      "id": "token",
+      "as": "aoki",
+      "host": "events.test",
+      "verb": "PATCH",
+      "path": "/reservations/3",
+      "status": 422,
+      "body": "",
+      "requestId": "req-7",
+      "log": [
+        "[req-7] Started PATCH \"/reservations/3\" for 127.0.0.1",
+        "[req-7] Processing by ReservationsController#update as HTML",
+        "[req-7]   Parameters: {\"reservation\" => {\"name\" => \"[FILTERED]\"}, \"id\" => \"3\"}",
+        "[req-7] Can't verify CSRF token authenticity.",
+        "[req-7] rescue_from handled ActionController::InvalidAuthenticityToken (Can't verify CSRF token authenticity.) - actionpack-8.1.2/lib/action_controller/metal/request_forgery_protection.rb:321:in 'ActionController::RequestForgeryProtection::ProtectionMethods::Exception#handle_unverified_request'",
+        "[req-7] Completed 422 Unprocessable Content"
+      ],
+      "events": [
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::HostAuthorization",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Sendfile",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Static",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Executor",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Runtime",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::MethodOverride",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RequestId",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RemoteIp",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rails::Rack::Logger",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ShowExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::DebugExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Reloader",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Callbacks",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Cookies",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Head",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ConditionalGet",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ETag",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::TempfileReaper",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "router",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "verify_authenticity_token",
+          "log": 3
+        },
+        {
+          "at": "raise",
+          "layer": "verify_authenticity_token",
+          "error": "ActionController::InvalidAuthenticityToken",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "verify_authenticity_token",
+          "error": "ActionController::InvalidAuthenticityToken",
+          "log": 4
+        },
+        {
+          "at": "enter",
+          "layer": "rescue_with_handler",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "rescue_with_handler",
+          "handled": true,
+          "status": 422,
+          "log": 5
+        },
+        {
+          "at": "leave",
+          "layer": "router",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::TempfileReaper",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ETag",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ConditionalGet",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Head",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Cookies",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Callbacks",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Reloader",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::DebugExceptions",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ShowExceptions",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "Rails::Rack::Logger",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RemoteIp",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RequestId",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::MethodOverride",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Runtime",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Executor",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Static",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Sendfile",
+          "status": 422,
+          "log": 6
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::HostAuthorization",
+          "status": 422,
+          "log": 6
+        }
+      ]
+    },
+    {
+      "id": "error",
+      "as": "host",
+      "host": "events.test",
+      "verb": "GET",
+      "path": "/events/7/roster?number=2",
+      "status": 500,
+      "body": "<title>処理を完了できませんでした</title>",
+      "requestId": "req-8",
+      "log": [
+        "[req-8] Started GET \"/events/7/roster?number=2\" for 127.0.0.1",
+        "[req-8] Processing by RosterController#show as HTML",
+        "[req-8]   Parameters: {\"number\" => \"2\", \"event_id\" => \"7\"}",
+        "[req-8] Completed 500 Internal Server Error",
+        "[req-8] KeyError (key not found: \"2\"):",
+        "[req-8] app/models/roster.rb:4:in 'Hash#fetch'",
+        "[req-8] app/models/roster.rb:4:in 'Roster#find_name'",
+        "[req-8] app/controllers/roster_controller.rb:10:in 'RosterController#show'"
+      ],
+      "events": [
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::HostAuthorization",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Sendfile",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Static",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Executor",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Runtime",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::MethodOverride",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RequestId",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::RemoteIp",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "Rails::Rack::Logger",
+          "log": 0
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ShowExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::DebugExceptions",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Reloader",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Callbacks",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Cookies",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::Head",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ConditionalGet",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::ETag",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "Rack::TempfileReaper",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "router",
+          "log": 1
+        },
+        {
+          "at": "enter",
+          "layer": "verify_authenticity_token",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "verify_authenticity_token",
+          "log": 3
+        },
+        {
+          "at": "enter",
+          "layer": "require_account",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "require_account",
+          "log": 3
+        },
+        {
+          "at": "enter",
+          "layer": "show",
+          "log": 3
+        },
+        {
+          "at": "raise",
+          "layer": "show",
+          "error": "KeyError",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "show",
+          "error": "KeyError",
+          "log": 3
+        },
+        {
+          "at": "enter",
+          "layer": "rescue_with_handler",
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "rescue_with_handler",
+          "handled": false,
+          "log": 3
+        },
+        {
+          "at": "leave",
+          "layer": "router",
+          "error": "KeyError",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::TempfileReaper",
+          "error": "KeyError",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ETag",
+          "error": "KeyError",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::ConditionalGet",
+          "error": "KeyError",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Head",
+          "error": "KeyError",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ContentSecurityPolicy::Middleware",
+          "error": "KeyError",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Session::CookieStore",
+          "error": "KeyError",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Cookies",
+          "error": "KeyError",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Callbacks",
+          "error": "KeyError",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Reloader",
+          "error": "KeyError",
+          "log": 4
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::DebugExceptions",
+          "error": "KeyError",
+          "log": 8
+        },
+        {
+          "at": "enter",
+          "layer": "ActionDispatch::PublicExceptions",
+          "log": 8
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::PublicExceptions",
+          "status": 500,
+          "log": 8
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::ShowExceptions",
+          "status": 500,
+          "log": 8
+        },
+        {
+          "at": "leave",
+          "layer": "Rails::Rack::Logger",
+          "status": 500,
+          "log": 8
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RemoteIp",
+          "status": 500,
+          "log": 8
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::RequestId",
+          "status": 500,
+          "log": 8
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::MethodOverride",
+          "status": 500,
+          "log": 8
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Runtime",
+          "status": 500,
+          "log": 8
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Executor",
+          "status": 500,
+          "log": 8
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::Static",
+          "status": 500,
+          "log": 8
+        },
+        {
+          "at": "leave",
+          "layer": "Rack::Sendfile",
+          "status": 500,
+          "log": 8
+        },
+        {
+          "at": "leave",
+          "layer": "ActionDispatch::HostAuthorization",
+          "status": 500,
+          "log": 8
+        }
+      ],
+      "frames": [
+        "Hash#fetch",
+        "Roster#find_name",
+        "RosterController#show",
+        "ActionDispatch::Journey::Router#serve",
+        "Rack::TempfileReaper#call",
+        "Rack::ETag#call",
+        "Rack::ConditionalGet#call",
+        "Rack::Head#call",
+        "ActionDispatch::ContentSecurityPolicy::Middleware#call",
+        "Rack::Session::Abstract::Persisted#call",
+        "ActionDispatch::Cookies#call",
+        "ActionDispatch::Callbacks#call",
+        "ActionDispatch::Executor#call",
+        "ActionDispatch::DebugExceptions#call",
+        "ActionDispatch::ShowExceptions#call",
+        "Rails::Rack::Logger#call",
+        "ActionDispatch::RemoteIp#call",
+        "ActionDispatch::RequestId#call",
+        "Rack::MethodOverride#call",
+        "Rack::Runtime#call",
+        "ActionDispatch::Executor#call",
+        "ActionDispatch::Static#call",
+        "Rack::Sendfile#call",
+        "ActionDispatch::HostAuthorization#call"
+      ],
+      "detailed": {
+        "status": 500,
+        "heading": "KeyError in RosterController#show",
+        "by": "ActionDispatch::DebugExceptions"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "order": "show_first",
+      "lines": [
+        "get \"/events/:id\", to: \"events#show\"",
+        "get \"/events/past\", to: \"events#past\""
+      ],
+      "results": [
+        {
+          "verb": "GET",
+          "path": "/events/7",
+          "checks": [
+            {
+              "path": true,
+              "verb": true
+            },
+            {
+              "path": false,
+              "verb": true
+            }
+          ],
+          "line": 0,
+          "params": {
+            "controller": "events",
+            "action": "show",
+            "id": "7"
+          }
+        },
+        {
+          "verb": "GET",
+          "path": "/events/past",
+          "checks": [
+            {
+              "path": true,
+              "verb": true
+            },
+            {
+              "path": true,
+              "verb": true
+            }
+          ],
+          "line": 0,
+          "params": {
+            "controller": "events",
+            "action": "show",
+            "id": "past"
+          }
+        },
+        {
+          "verb": "POST",
+          "path": "/events/7",
+          "checks": [
+            {
+              "path": true,
+              "verb": false
+            },
+            {
+              "path": false,
+              "verb": false
+            }
+          ],
+          "line": null,
+          "params": null
+        },
+        {
+          "verb": "GET",
+          "path": "/event/7",
+          "checks": [
+            {
+              "path": false,
+              "verb": true
+            },
+            {
+              "path": false,
+              "verb": true
+            }
+          ],
+          "line": null,
+          "params": null
+        }
+      ]
+    },
+    {
+      "order": "past_first",
+      "lines": [
+        "get \"/events/past\", to: \"events#past\"",
+        "get \"/events/:id\", to: \"events#show\""
+      ],
+      "results": [
+        {
+          "verb": "GET",
+          "path": "/events/7",
+          "checks": [
+            {
+              "path": false,
+              "verb": true
+            },
+            {
+              "path": true,
+              "verb": true
+            }
+          ],
+          "line": 1,
+          "params": {
+            "controller": "events",
+            "action": "show",
+            "id": "7"
+          }
+        },
+        {
+          "verb": "GET",
+          "path": "/events/past",
+          "checks": [
+            {
+              "path": true,
+              "verb": true
+            },
+            {
+              "path": true,
+              "verb": true
+            }
+          ],
+          "line": 0,
+          "params": {
+            "controller": "events",
+            "action": "past"
+          }
+        },
+        {
+          "verb": "POST",
+          "path": "/events/7",
+          "checks": [
+            {
+              "path": false,
+              "verb": false
+            },
+            {
+              "path": true,
+              "verb": false
+            }
+          ],
+          "line": null,
+          "params": null
+        },
+        {
+          "verb": "GET",
+          "path": "/event/7",
+          "checks": [
+            {
+              "path": false,
+              "verb": true
+            },
+            {
+              "path": false,
+              "verb": true
+            }
+          ],
+          "line": null,
+          "params": null
+        }
+      ]
+    },
+    {
+      "order": "number",
+      "lines": [
+        "get \"/events/:id\", to: \"events#show\", constraints: { id: /\\d+/ }",
+        "get \"/events/past\", to: \"events#past\""
+      ],
+      "results": [
+        {
+          "verb": "GET",
+          "path": "/events/7",
+          "checks": [
+            {
+              "path": true,
+              "verb": true
+            },
+            {
+              "path": false,
+              "verb": true
+            }
+          ],
+          "line": 0,
+          "params": {
+            "controller": "events",
+            "action": "show",
+            "id": "7"
+          }
+        },
+        {
+          "verb": "GET",
+          "path": "/events/past",
+          "checks": [
+            {
+              "path": false,
+              "verb": true
+            },
+            {
+              "path": true,
+              "verb": true
+            }
+          ],
+          "line": 1,
+          "params": {
+            "controller": "events",
+            "action": "past"
+          }
+        },
+        {
+          "verb": "POST",
+          "path": "/events/7",
+          "checks": [
+            {
+              "path": true,
+              "verb": false
+            },
+            {
+              "path": false,
+              "verb": false
+            }
+          ],
+          "line": null,
+          "params": null
+        },
+        {
+          "verb": "GET",
+          "path": "/event/7",
+          "checks": [
+            {
+              "path": false,
+              "verb": true
+            },
+            {
+              "path": false,
+              "verb": true
+            }
+          ],
+          "line": null,
+          "params": null
+        }
+      ]
+    }
+  ],
+  "env": {
+    "REQUEST_METHOD": "GET",
+    "HTTP_HOST": "events.test",
+    "PATH_INFO": "/events/7/roster"
+  },
+  "callable": true,
+  "pathParameters": {
+    "controller": "roster",
+    "action": "show",
+    "event_id": "7"
+  },
+  "routesCommand": "Prefix Verb URI Pattern                        Controller#Action\n       GET  /events/:event_id/roster(.:format) roster#show",
+  "callbacks": [
+    [
+      "before",
+      "verify_authenticity_token"
+    ],
+    [
+      "after",
+      "verify_same_origin_request"
+    ],
+    [
+      "before",
+      "require_account"
+    ],
+    [
+      "after",
+      "note_view"
+    ]
+  ],
+  "rescued": [
+    "ActionController::InvalidAuthenticityToken",
+    "ActiveRecord::RecordNotFound",
+    "ActiveRecord::RecordInvalid",
+    "Reservation::Closed",
+    "Reservation::Conflict"
+  ]
+}

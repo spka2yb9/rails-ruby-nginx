@@ -1,0 +1,7 @@
+diff --git a/host_reservations_controller.rb b/host_reservations_controller.rb
+--- a/host_reservations_controller.rb
++++ b/host_reservations_controller.rb
+@@ -10,3 +10,2 @@ class Host::ReservationsController < MemberController
+     ticket = event.with_lock do
+-      raise Reservation::Closed, "closed" unless event.open_for_changes?
+       confirmed = event.reservations.confirmed

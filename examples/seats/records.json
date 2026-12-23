@@ -1,0 +1,969 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "rspec": "3.13.6",
+  "mysql": "8.4.13",
+  "queries": [
+    {
+      "label": "2つのテーブルを結合する",
+      "columns": [
+        "title",
+        "id",
+        "name",
+        "status"
+      ],
+      "rows": [
+        [
+          "夜の天体観測会",
+          1,
+          "青木 葵",
+          "cancelled"
+        ],
+        [
+          "夜の天体観測会",
+          2,
+          "伊藤",
+          "confirmed"
+        ],
+        [
+          "夜の天体観測会",
+          3,
+          "青木 葵",
+          "confirmed"
+        ],
+        [
+          "はじめての写真教室",
+          4,
+          "伊藤",
+          "confirmed"
+        ]
+      ]
+    },
+    {
+      "label": "予約のないイベントも残す",
+      "columns": [
+        "title",
+        "id",
+        "name",
+        "status"
+      ],
+      "rows": [
+        [
+          "夜の天体観測会",
+          1,
+          "青木 葵",
+          "cancelled"
+        ],
+        [
+          "夜の天体観測会",
+          2,
+          "伊藤",
+          "confirmed"
+        ],
+        [
+          "夜の天体観測会",
+          3,
+          "青木 葵",
+          "confirmed"
+        ],
+        [
+          "はじめての写真教室",
+          4,
+          "伊藤",
+          "confirmed"
+        ],
+        [
+          "星図を読む会",
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "label": "イベントごとに行を数える",
+      "columns": [
+        "title",
+        "booked"
+      ],
+      "rows": [
+        [
+          "夜の天体観測会",
+          3
+        ],
+        [
+          "はじめての写真教室",
+          1
+        ],
+        [
+          "星図を読む会",
+          1
+        ]
+      ]
+    },
+    {
+      "label": "予約のIDを数える",
+      "columns": [
+        "title",
+        "booked"
+      ],
+      "rows": [
+        [
+          "夜の天体観測会",
+          3
+        ],
+        [
+          "はじめての写真教室",
+          1
+        ],
+        [
+          "星図を読む会",
+          0
+        ]
+      ]
+    },
+    {
+      "label": "すべての予約を引く",
+      "columns": [
+        "title",
+        "capacity",
+        "remaining"
+      ],
+      "rows": [
+        [
+          "夜の天体観測会",
+          3,
+          0
+        ],
+        [
+          "はじめての写真教室",
+          6,
+          5
+        ],
+        [
+          "星図を読む会",
+          10,
+          10
+        ]
+      ]
+    },
+    {
+      "label": "WHEREで予約中に絞り込む",
+      "columns": [
+        "title",
+        "capacity",
+        "remaining"
+      ],
+      "rows": [
+        [
+          "夜の天体観測会",
+          3,
+          1
+        ],
+        [
+          "はじめての写真教室",
+          6,
+          5
+        ]
+      ]
+    },
+    {
+      "label": "ONで予約中に絞り込む",
+      "columns": [
+        "title",
+        "capacity",
+        "remaining"
+      ],
+      "rows": [
+        [
+          "夜の天体観測会",
+          3,
+          1
+        ],
+        [
+          "はじめての写真教室",
+          6,
+          5
+        ],
+        [
+          "星図を読む会",
+          10,
+          10
+        ]
+      ]
+    },
+    {
+      "label": "変更履歴も結合する",
+      "columns": [
+        "title",
+        "capacity",
+        "remaining"
+      ],
+      "rows": [
+        [
+          "夜の天体観測会",
+          3,
+          0
+        ],
+        [
+          "はじめての写真教室",
+          6,
+          5
+        ],
+        [
+          "星図を読む会",
+          10,
+          10
+        ]
+      ]
+    },
+    {
+      "label": "集計前の行を表示する",
+      "columns": [
+        "id",
+        "name",
+        "action"
+      ],
+      "rows": [
+        [
+          2,
+          "伊藤",
+          "booked"
+        ],
+        [
+          2,
+          "伊藤",
+          "renamed"
+        ],
+        [
+          3,
+          "青木 葵",
+          "booked"
+        ]
+      ]
+    },
+    {
+      "label": "重複を除いて数える",
+      "columns": [
+        "title",
+        "capacity",
+        "remaining"
+      ],
+      "rows": [
+        [
+          "夜の天体観測会",
+          3,
+          1
+        ],
+        [
+          "はじめての写真教室",
+          6,
+          5
+        ],
+        [
+          "星図を読む会",
+          10,
+          10
+        ]
+      ]
+    }
+  ],
+  "counts": [
+    {
+      "name": "each",
+      "events": 3,
+      "code": "Event.order(:id).to_h { |event|\n  booked = event.reservations.confirmed\n  [event.id, booked.count]\n}",
+      "result": [
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          0
+        ]
+      ],
+      "total": 4,
+      "sql": [
+        "SELECT events.* FROM events ORDER BY events.id ASC",
+        "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+        "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 8 AND reservations.status = 'confirmed'",
+        "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 9 AND reservations.status = 'confirmed'"
+      ]
+    },
+    {
+      "name": "group",
+      "events": 3,
+      "code": "counts = Reservation.confirmed\n  .group(:event_id).count\nEvent.order(:id).to_h { |event|\n  [event.id, counts.fetch(event.id, 0)]\n}",
+      "result": [
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          0
+        ]
+      ],
+      "total": 2,
+      "sql": [
+        "SELECT COUNT(*) AS count_all, reservations.event_id AS reservations_event_id FROM reservations WHERE reservations.status = 'confirmed' GROUP BY reservations.event_id",
+        "SELECT events.* FROM events ORDER BY events.id ASC"
+      ]
+    },
+    {
+      "name": "where",
+      "events": 3,
+      "code": "Event.left_joins(:reservations)\n  .merge(Reservation.confirmed)\n  .group(:id).count(\"reservations.id\")",
+      "result": [
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "total": 1,
+      "sql": [
+        "SELECT COUNT(reservations.id) AS count_reservations_id, events.id AS events_id FROM events LEFT OUTER JOIN reservations ON reservations.event_id = events.id WHERE reservations.status = 'confirmed' GROUP BY events.id"
+      ]
+    },
+    {
+      "name": "on",
+      "events": 3,
+      "code": "Event.left_joins(:confirmed_reservations)\n  .group(:id).count(\"reservations.id\")",
+      "result": [
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          0
+        ]
+      ],
+      "total": 1,
+      "sql": [
+        "SELECT COUNT(reservations.id) AS count_reservations_id, events.id AS events_id FROM events LEFT OUTER JOIN reservations ON reservations.status = 'confirmed' AND reservations.event_id = events.id GROUP BY events.id"
+      ]
+    },
+    {
+      "name": "each",
+      "events": 30,
+      "code": "Event.order(:id).to_h { |event|\n  booked = event.reservations.confirmed\n  [event.id, booked.count]\n}",
+      "result": [
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          13,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          17,
+          0
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          19,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          23,
+          0
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          25,
+          0
+        ],
+        [
+          26,
+          0
+        ],
+        [
+          27,
+          0
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          29,
+          0
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          31,
+          0
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          33,
+          0
+        ],
+        [
+          34,
+          0
+        ],
+        [
+          35,
+          0
+        ],
+        [
+          36,
+          0
+        ]
+      ],
+      "total": 31,
+      "sql": [
+        "SELECT events.* FROM events ORDER BY events.id ASC",
+        "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+        "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 8 AND reservations.status = 'confirmed'",
+        "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 9 AND reservations.status = 'confirmed'"
+      ]
+    },
+    {
+      "name": "group",
+      "events": 30,
+      "code": "counts = Reservation.confirmed\n  .group(:event_id).count\nEvent.order(:id).to_h { |event|\n  [event.id, counts.fetch(event.id, 0)]\n}",
+      "result": [
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          13,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          17,
+          0
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          19,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          23,
+          0
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          25,
+          0
+        ],
+        [
+          26,
+          0
+        ],
+        [
+          27,
+          0
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          29,
+          0
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          31,
+          0
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          33,
+          0
+        ],
+        [
+          34,
+          0
+        ],
+        [
+          35,
+          0
+        ],
+        [
+          36,
+          0
+        ]
+      ],
+      "total": 2,
+      "sql": [
+        "SELECT COUNT(*) AS count_all, reservations.event_id AS reservations_event_id FROM reservations WHERE reservations.status = 'confirmed' GROUP BY reservations.event_id",
+        "SELECT events.* FROM events ORDER BY events.id ASC"
+      ]
+    },
+    {
+      "name": "where",
+      "events": 30,
+      "code": "Event.left_joins(:reservations)\n  .merge(Reservation.confirmed)\n  .group(:id).count(\"reservations.id\")",
+      "result": [
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "total": 1,
+      "sql": [
+        "SELECT COUNT(reservations.id) AS count_reservations_id, events.id AS events_id FROM events LEFT OUTER JOIN reservations ON reservations.event_id = events.id WHERE reservations.status = 'confirmed' GROUP BY events.id"
+      ]
+    },
+    {
+      "name": "on",
+      "events": 30,
+      "code": "Event.left_joins(:confirmed_reservations)\n  .group(:id).count(\"reservations.id\")",
+      "result": [
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          13,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          17,
+          0
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          19,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          23,
+          0
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          25,
+          0
+        ],
+        [
+          26,
+          0
+        ],
+        [
+          27,
+          0
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          29,
+          0
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          31,
+          0
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          33,
+          0
+        ],
+        [
+          34,
+          0
+        ],
+        [
+          35,
+          0
+        ],
+        [
+          36,
+          0
+        ]
+      ],
+      "total": 1,
+      "sql": [
+        "SELECT COUNT(reservations.id) AS count_reservations_id, events.id AS events_id FROM events LEFT OUTER JOIN reservations ON reservations.status = 'confirmed' AND reservations.event_id = events.id GROUP BY events.id"
+      ]
+    }
+  ],
+  "counter": [
+    {
+      "label": "3人が予約した",
+      "saved": 3,
+      "confirmed": 3
+    },
+    {
+      "label": "1人の status を cancelled に更新した",
+      "saved": 3,
+      "confirmed": 2
+    },
+    {
+      "label": "別の1人のレコードを destroy で削除した",
+      "saved": 2,
+      "confirmed": 1
+    }
+  ],
+  "judgements": {
+    "==": [
+      {
+        "who": null,
+        "action": "申し込み前",
+        "status": null,
+        "roster": [
+          "伊藤",
+          "青木 葵"
+        ],
+        "capacity": 3,
+        "remaining": 1
+      },
+      {
+        "who": "森",
+        "action": "申し込む",
+        "status": 303,
+        "roster": [
+          "伊藤",
+          "青木 葵",
+          "森"
+        ],
+        "capacity": 3,
+        "remaining": 0
+      },
+      {
+        "who": "高橋",
+        "action": "申し込む",
+        "status": 409,
+        "roster": [
+          "伊藤",
+          "青木 葵",
+          "森"
+        ],
+        "capacity": 3,
+        "remaining": 0
+      },
+      {
+        "who": "伊藤",
+        "action": "キャンセルする",
+        "status": 204,
+        "roster": [
+          "青木 葵",
+          "森"
+        ],
+        "capacity": 3,
+        "remaining": 1
+      },
+      {
+        "who": "高橋",
+        "action": "申し込む",
+        "status": 303,
+        "roster": [
+          "青木 葵",
+          "森",
+          "高橋"
+        ],
+        "capacity": 3,
+        "remaining": 0
+      },
+      {
+        "who": "主催者",
+        "action": "会場を変更し、定員を2人に減らす",
+        "status": null,
+        "roster": [
+          "青木 葵",
+          "森",
+          "高橋"
+        ],
+        "capacity": 2,
+        "remaining": 0
+      },
+      {
+        "who": "佐藤",
+        "action": "申し込む",
+        "status": 303,
+        "roster": [
+          "青木 葵",
+          "森",
+          "高橋",
+          "佐藤"
+        ],
+        "capacity": 2,
+        "remaining": 0
+      }
+    ],
+    ">=": [
+      {
+        "who": null,
+        "action": "申し込み前",
+        "status": null,
+        "roster": [
+          "伊藤",
+          "青木 葵"
+        ],
+        "capacity": 3,
+        "remaining": 1
+      },
+      {
+        "who": "森",
+        "action": "申し込む",
+        "status": 303,
+        "roster": [
+          "伊藤",
+          "青木 葵",
+          "森"
+        ],
+        "capacity": 3,
+        "remaining": 0
+      },
+      {
+        "who": "高橋",
+        "action": "申し込む",
+        "status": 409,
+        "roster": [
+          "伊藤",
+          "青木 葵",
+          "森"
+        ],
+        "capacity": 3,
+        "remaining": 0
+      },
+      {
+        "who": "伊藤",
+        "action": "キャンセルする",
+        "status": 204,
+        "roster": [
+          "青木 葵",
+          "森"
+        ],
+        "capacity": 3,
+        "remaining": 1
+      },
+      {
+        "who": "高橋",
+        "action": "申し込む",
+        "status": 303,
+        "roster": [
+          "青木 葵",
+          "森",
+          "高橋"
+        ],
+        "capacity": 3,
+        "remaining": 0
+      },
+      {
+        "who": "主催者",
+        "action": "会場を変更し、定員を2人に減らす",
+        "status": null,
+        "roster": [
+          "青木 葵",
+          "森",
+          "高橋"
+        ],
+        "capacity": 2,
+        "remaining": 0
+      },
+      {
+        "who": "佐藤",
+        "action": "申し込む",
+        "status": 409,
+        "roster": [
+          "青木 葵",
+          "森",
+          "高橋"
+        ],
+        "capacity": 2,
+        "remaining": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "line": "https 2027-07-10T03:00:00.316000Z app/events/50dc6c495c0c9188 203.0.113.176:45002 10.0.1.12:80 0.001 0.082 0.000 500 500 512 1024 \"GET https://events.example.com:443/reservations/5002 HTTP/1.1\"",
+  "errors": "    147 10.0.1.12:80 500 \"GET https://events.example.com:443/reservations/:id",
+  "people": 104,
+  "unseen": 48
+}

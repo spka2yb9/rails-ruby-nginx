@@ -1,0 +1,7 @@
+<h1>夜の天体観測会に申し込む</h1>
+<p role="alert"><%= @error %></p>
+<%= form_with url: event_reservations_path(@event) do |f| %>
+  <%= f.label :name, "名前" %>
+  <%= f.text_field "reservation[name]" %>
+  <%= f.submit "申し込む" %>
+<% end %>

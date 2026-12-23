@@ -1,0 +1,393 @@
+{
+  "rails": "8.1.2",
+  "ruby": "3.4.8",
+  "zeitwerk": "2.7.4",
+  "cases": [
+    {
+      "change": "model",
+      "file": "app/models/roster_title.rb",
+      "from": "\"名簿\"",
+      "to": "\"当日名簿\"",
+      "development": {
+        "boot": {
+          "log": [
+            "application",
+            "initialize",
+            "development",
+            "initializer",
+            "prepare",
+            "ready"
+          ],
+          "state": "waiting",
+          "eager": false,
+          "reload": true
+        },
+        "first": {
+          "log": [
+            "show",
+            "model"
+          ],
+          "status": 200,
+          "body": "受付 / 名簿",
+          "state": "loaded",
+          "same": null
+        },
+        "next": {
+          "log": [
+            "prepare",
+            "show",
+            "model"
+          ],
+          "status": 200,
+          "body": "受付 / 当日名簿",
+          "state": "loaded",
+          "same": false
+        },
+        "reboot": {
+          "log": [
+            "application",
+            "initialize",
+            "development",
+            "initializer",
+            "prepare",
+            "ready"
+          ],
+          "state": "waiting",
+          "eager": false,
+          "reload": true
+        },
+        "last": {
+          "log": [
+            "show",
+            "model"
+          ],
+          "status": 200,
+          "body": "受付 / 当日名簿",
+          "state": "loaded",
+          "same": null
+        }
+      },
+      "check": "All is good!",
+      "production": {
+        "boot": {
+          "log": [
+            "application",
+            "initialize",
+            "production",
+            "initializer",
+            "prepare",
+            "eager",
+            "model",
+            "ready"
+          ],
+          "state": "loaded",
+          "eager": true,
+          "reload": false
+        },
+        "first": {
+          "log": [
+            "show"
+          ],
+          "status": 200,
+          "body": "受付 / 名簿",
+          "state": "loaded",
+          "same": null
+        },
+        "next": {
+          "log": [
+            "show"
+          ],
+          "status": 200,
+          "body": "受付 / 名簿",
+          "state": "loaded",
+          "same": true
+        },
+        "reboot": {
+          "log": [
+            "application",
+            "initialize",
+            "production",
+            "initializer",
+            "prepare",
+            "eager",
+            "model",
+            "ready"
+          ],
+          "state": "loaded",
+          "eager": true,
+          "reload": false
+        },
+        "last": {
+          "log": [
+            "show"
+          ],
+          "status": 200,
+          "body": "受付 / 当日名簿",
+          "state": "loaded",
+          "same": null
+        }
+      }
+    },
+    {
+      "change": "setting",
+      "file": "config/initializers/roster.rb",
+      "from": "\"受付\"",
+      "to": "\"本部\"",
+      "development": {
+        "boot": {
+          "log": [
+            "application",
+            "initialize",
+            "development",
+            "initializer",
+            "prepare",
+            "ready"
+          ],
+          "state": "waiting",
+          "eager": false,
+          "reload": true
+        },
+        "first": {
+          "log": [
+            "show",
+            "model"
+          ],
+          "status": 200,
+          "body": "受付 / 名簿",
+          "state": "loaded",
+          "same": null
+        },
+        "next": {
+          "log": [
+            "show"
+          ],
+          "status": 200,
+          "body": "受付 / 名簿",
+          "state": "loaded",
+          "same": true
+        },
+        "reboot": {
+          "log": [
+            "application",
+            "initialize",
+            "development",
+            "initializer",
+            "prepare",
+            "ready"
+          ],
+          "state": "waiting",
+          "eager": false,
+          "reload": true
+        },
+        "last": {
+          "log": [
+            "show",
+            "model"
+          ],
+          "status": 200,
+          "body": "本部 / 名簿",
+          "state": "loaded",
+          "same": null
+        }
+      },
+      "check": "All is good!",
+      "production": {
+        "boot": {
+          "log": [
+            "application",
+            "initialize",
+            "production",
+            "initializer",
+            "prepare",
+            "eager",
+            "model",
+            "ready"
+          ],
+          "state": "loaded",
+          "eager": true,
+          "reload": false
+        },
+        "first": {
+          "log": [
+            "show"
+          ],
+          "status": 200,
+          "body": "受付 / 名簿",
+          "state": "loaded",
+          "same": null
+        },
+        "next": {
+          "log": [
+            "show"
+          ],
+          "status": 200,
+          "body": "受付 / 名簿",
+          "state": "loaded",
+          "same": true
+        },
+        "reboot": {
+          "log": [
+            "application",
+            "initialize",
+            "production",
+            "initializer",
+            "prepare",
+            "eager",
+            "model",
+            "ready"
+          ],
+          "state": "loaded",
+          "eager": true,
+          "reload": false
+        },
+        "last": {
+          "log": [
+            "show"
+          ],
+          "status": 200,
+          "body": "本部 / 名簿",
+          "state": "loaded",
+          "same": null
+        }
+      }
+    },
+    {
+      "change": "mismatch",
+      "file": "app/models/roster_title.rb",
+      "from": "class RosterTitle",
+      "to": "class RosterTitles",
+      "development": {
+        "boot": {
+          "log": [
+            "application",
+            "initialize",
+            "development",
+            "initializer",
+            "prepare",
+            "ready"
+          ],
+          "state": "waiting",
+          "eager": false,
+          "reload": true
+        },
+        "first": {
+          "log": [
+            "show",
+            "model"
+          ],
+          "status": 200,
+          "body": "受付 / 名簿",
+          "state": "loaded",
+          "same": null
+        },
+        "next": {
+          "log": [
+            "prepare",
+            "show",
+            "model"
+          ],
+          "error": "Zeitwerk::NameError",
+          "state": "absent"
+        },
+        "reboot": {
+          "log": [
+            "application",
+            "initialize",
+            "development",
+            "initializer",
+            "prepare",
+            "ready"
+          ],
+          "state": "waiting",
+          "eager": false,
+          "reload": true
+        },
+        "last": {
+          "log": [
+            "show",
+            "model"
+          ],
+          "error": "Zeitwerk::NameError",
+          "state": "absent"
+        }
+      },
+      "check": "expected file app/models/roster_title.rb to define constant RosterTitle, but didn't",
+      "production": {
+        "boot": {
+          "log": [
+            "application",
+            "initialize",
+            "production",
+            "initializer",
+            "prepare",
+            "eager",
+            "model",
+            "ready"
+          ],
+          "state": "loaded",
+          "eager": true,
+          "reload": false
+        },
+        "first": {
+          "log": [
+            "show"
+          ],
+          "status": 200,
+          "body": "受付 / 名簿",
+          "state": "loaded",
+          "same": null
+        },
+        "next": {
+          "log": [
+            "show"
+          ],
+          "status": 200,
+          "body": "受付 / 名簿",
+          "state": "loaded",
+          "same": true
+        },
+        "reboot": {
+          "log": [
+            "application",
+            "initialize",
+            "production",
+            "initializer",
+            "prepare",
+            "eager",
+            "model"
+          ],
+          "error": "Zeitwerk::NameError",
+          "state": "absent"
+        },
+        "last": null
+      },
+      "repair": {
+        "check": "All is good!",
+        "boot": {
+          "log": [
+            "application",
+            "initialize",
+            "production",
+            "initializer",
+            "prepare",
+            "eager",
+            "model",
+            "ready"
+          ],
+          "state": "loaded",
+          "eager": true,
+          "reload": false
+        },
+        "first": {
+          "log": [
+            "show"
+          ],
+          "status": 200,
+          "body": "受付 / 名簿",
+          "state": "loaded",
+          "same": null
+        }
+      }
+    }
+  ]
+}

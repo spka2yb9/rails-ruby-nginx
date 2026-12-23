@@ -1,0 +1,1033 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "rspec": "3.13.6",
+  "factory_bot": "6.5.6",
+  "data": [
+    {
+      "way": "build",
+      "cleanup": "none",
+      "persisted": false,
+      "inserts": {},
+      "events": 1,
+      "inside": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      },
+      "outside": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      },
+      "after": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      }
+    },
+    {
+      "way": "build",
+      "cleanup": "rollback",
+      "persisted": false,
+      "inserts": {},
+      "events": 1,
+      "inside": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      },
+      "outside": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      },
+      "after": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      }
+    },
+    {
+      "way": "build_stubbed",
+      "cleanup": "none",
+      "persisted": true,
+      "inserts": {},
+      "events": 1,
+      "inside": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      },
+      "outside": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      },
+      "after": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      }
+    },
+    {
+      "way": "build_stubbed",
+      "cleanup": "rollback",
+      "persisted": true,
+      "inserts": {},
+      "events": 1,
+      "inside": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      },
+      "outside": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      },
+      "after": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      }
+    },
+    {
+      "way": "create",
+      "cleanup": "none",
+      "persisted": true,
+      "inserts": {
+        "accounts": 2,
+        "events": 1,
+        "reservations": 1
+      },
+      "events": 1,
+      "inside": {
+        "accounts": 2,
+        "events": 1,
+        "reservations": 1
+      },
+      "outside": {
+        "accounts": 2,
+        "events": 1,
+        "reservations": 1
+      },
+      "after": {
+        "accounts": 2,
+        "events": 1,
+        "reservations": 1
+      }
+    },
+    {
+      "way": "create",
+      "cleanup": "rollback",
+      "persisted": true,
+      "inserts": {
+        "accounts": 2,
+        "events": 1,
+        "reservations": 1
+      },
+      "events": 1,
+      "inside": {
+        "accounts": 2,
+        "events": 1,
+        "reservations": 1
+      },
+      "outside": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      },
+      "after": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      }
+    },
+    {
+      "way": "list",
+      "cleanup": "none",
+      "persisted": true,
+      "inserts": {
+        "accounts": 6,
+        "events": 3,
+        "reservations": 3
+      },
+      "events": 3,
+      "inside": {
+        "accounts": 6,
+        "events": 3,
+        "reservations": 3
+      },
+      "outside": {
+        "accounts": 6,
+        "events": 3,
+        "reservations": 3
+      },
+      "after": {
+        "accounts": 6,
+        "events": 3,
+        "reservations": 3
+      }
+    },
+    {
+      "way": "list",
+      "cleanup": "rollback",
+      "persisted": true,
+      "inserts": {
+        "accounts": 6,
+        "events": 3,
+        "reservations": 3
+      },
+      "events": 3,
+      "inside": {
+        "accounts": 6,
+        "events": 3,
+        "reservations": 3
+      },
+      "outside": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      },
+      "after": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      }
+    },
+    {
+      "way": "shared",
+      "cleanup": "none",
+      "persisted": true,
+      "inserts": {
+        "accounts": 4,
+        "events": 1,
+        "reservations": 3
+      },
+      "events": 1,
+      "inside": {
+        "accounts": 4,
+        "events": 1,
+        "reservations": 3
+      },
+      "outside": {
+        "accounts": 4,
+        "events": 1,
+        "reservations": 3
+      },
+      "after": {
+        "accounts": 4,
+        "events": 1,
+        "reservations": 3
+      }
+    },
+    {
+      "way": "shared",
+      "cleanup": "rollback",
+      "persisted": true,
+      "inserts": {
+        "accounts": 4,
+        "events": 1,
+        "reservations": 3
+      },
+      "events": 1,
+      "inside": {
+        "accounts": 4,
+        "events": 1,
+        "reservations": 3
+      },
+      "outside": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      },
+      "after": {
+        "accounts": 0,
+        "events": 0,
+        "reservations": 0
+      }
+    }
+  ],
+  "fourth": [
+    {
+      "way": "list",
+      "booked": 2,
+      "error": null
+    },
+    {
+      "way": "shared",
+      "booked": 3,
+      "error": "Conflict: full"
+    }
+  ],
+  "doubles": [
+    {
+      "kind": "double",
+      "change": null,
+      "passed": true,
+      "message": null,
+      "real": {
+        "error": null,
+        "letters": [
+          "To: ito@example.test\n\n予約を受け付けました"
+        ]
+      }
+    },
+    {
+      "kind": "instance_double",
+      "change": null,
+      "passed": true,
+      "message": null,
+      "real": {
+        "error": null,
+        "letters": [
+          "To: ito@example.test\n\n予約を受け付けました"
+        ]
+      }
+    },
+    {
+      "kind": "list",
+      "change": null,
+      "passed": true,
+      "message": null,
+      "real": {
+        "error": null,
+        "letters": [
+          "To: ito@example.test\n\n予約を受け付けました"
+        ]
+      }
+    },
+    {
+      "kind": "smtp",
+      "change": null,
+      "passed": true,
+      "message": null,
+      "real": {
+        "error": null,
+        "letters": [
+          "To: ito@example.test\n\n予約を受け付けました"
+        ]
+      }
+    },
+    {
+      "kind": "double",
+      "change": "renamed",
+      "passed": true,
+      "message": null,
+      "real": {
+        "error": "NoMethodError: undefined method 'deliver' for an instance of SmtpMailbox",
+        "letters": []
+      }
+    },
+    {
+      "kind": "instance_double",
+      "change": "renamed",
+      "passed": false,
+      "message": "the SmtpMailbox class does not implement the instance method: deliver",
+      "real": {
+        "error": "NoMethodError: undefined method 'deliver' for an instance of SmtpMailbox",
+        "letters": []
+      }
+    },
+    {
+      "kind": "list",
+      "change": "renamed",
+      "passed": true,
+      "message": null,
+      "real": {
+        "error": "NoMethodError: undefined method 'deliver' for an instance of SmtpMailbox",
+        "letters": []
+      }
+    },
+    {
+      "kind": "smtp",
+      "change": "renamed",
+      "passed": false,
+      "message": "undefined method 'deliver' for an instance of SmtpMailbox",
+      "real": {
+        "error": "NoMethodError: undefined method 'deliver' for an instance of SmtpMailbox",
+        "letters": []
+      }
+    },
+    {
+      "kind": "double",
+      "change": "argument",
+      "passed": true,
+      "message": null,
+      "real": {
+        "error": "ArgumentError: missing keyword: :subject",
+        "letters": []
+      }
+    },
+    {
+      "kind": "instance_double",
+      "change": "argument",
+      "passed": false,
+      "message": "Missing required keyword arguments: subject",
+      "real": {
+        "error": "ArgumentError: missing keyword: :subject",
+        "letters": []
+      }
+    },
+    {
+      "kind": "list",
+      "change": "argument",
+      "passed": true,
+      "message": null,
+      "real": {
+        "error": "ArgumentError: missing keyword: :subject",
+        "letters": []
+      }
+    },
+    {
+      "kind": "smtp",
+      "change": "argument",
+      "passed": false,
+      "message": "missing keyword: :subject",
+      "real": {
+        "error": "ArgumentError: missing keyword: :subject",
+        "letters": []
+      }
+    },
+    {
+      "kind": "double",
+      "change": "lost",
+      "passed": true,
+      "message": null,
+      "real": {
+        "error": null,
+        "letters": [
+          "To: ito@example.test"
+        ]
+      }
+    },
+    {
+      "kind": "instance_double",
+      "change": "lost",
+      "passed": true,
+      "message": null,
+      "real": {
+        "error": null,
+        "letters": [
+          "To: ito@example.test"
+        ]
+      }
+    },
+    {
+      "kind": "list",
+      "change": "lost",
+      "passed": true,
+      "message": null,
+      "real": {
+        "error": null,
+        "letters": [
+          "To: ito@example.test"
+        ]
+      }
+    },
+    {
+      "kind": "smtp",
+      "change": "lost",
+      "passed": false,
+      "message": "expected: [\"To: ito@example.test\\n\\n予約を受け付けました\"]\n     got: [\"To: ito@example.test\"]\n(compared using ==)\nDiff:\n@@ -1 +1 @@\n-To: ito@example.test\\n\\n予約を受け付けました\n+To: ito@example.test",
+      "real": {
+        "error": null,
+        "letters": [
+          "To: ito@example.test"
+        ]
+      }
+    }
+  ],
+  "layers": [
+    {
+      "bug": null,
+      "layer": "intake",
+      "examples": [
+        {
+          "name": "空席があれば予約を登録する",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "同じ人の2回目の申し込みを受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が登録した予約の履歴に、主催者を残す",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": null,
+      "layer": "request",
+      "examples": [
+        {
+          "name": "本人が申し込むと、予約の画面にリダイレクトする",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者は、担当していないイベントに予約を登録できない",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席のとき、APIは409とfullを返す",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": null,
+      "layer": "notice",
+      "examples": [
+        {
+          "name": "本人が申し込むと、本人だけに通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "capacity",
+      "layer": "intake",
+      "examples": [
+        {
+          "name": "空席があれば予約を登録する",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": false,
+          "message": "expected Reservation::Conflict but nothing was raised"
+        },
+        {
+          "name": "同じ人の2回目の申し込みを受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が登録した予約の履歴に、主催者を残す",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "capacity",
+      "layer": "request",
+      "examples": [
+        {
+          "name": "本人が申し込むと、予約の画面にリダイレクトする",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者は、担当していないイベントに予約を登録できない",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席のとき、APIは409とfullを返す",
+          "group": "画面とAPI",
+          "passed": false,
+          "message": "expected: [409, \"full\"]\n     got: [201, nil]\n(compared using ==)"
+        }
+      ]
+    },
+    {
+      "bug": "capacity",
+      "layer": "notice",
+      "examples": [
+        {
+          "name": "本人が申し込むと、本人だけに通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "deadline",
+      "layer": "intake",
+      "examples": [
+        {
+          "name": "空席があれば予約を登録する",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "同じ人の2回目の申し込みを受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": false,
+          "message": "expected Reservation::Closed but nothing was raised"
+        },
+        {
+          "name": "主催者が登録した予約の履歴に、主催者を残す",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "deadline",
+      "layer": "request",
+      "examples": [
+        {
+          "name": "本人が申し込むと、予約の画面にリダイレクトする",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者は、担当していないイベントに予約を登録できない",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席のとき、APIは409とfullを返す",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "deadline",
+      "layer": "notice",
+      "examples": [
+        {
+          "name": "本人が申し込むと、本人だけに通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "organizer",
+      "layer": "intake",
+      "examples": [
+        {
+          "name": "空席があれば予約を登録する",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "同じ人の2回目の申し込みを受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が登録した予約の履歴に、主催者を残す",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "organizer",
+      "layer": "request",
+      "examples": [
+        {
+          "name": "本人が申し込むと、予約の画面にリダイレクトする",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者は、担当していないイベントに予約を登録できない",
+          "group": "画面とAPI",
+          "passed": false,
+          "message": "expected: 404\n     got: 303\n(compared using ==)"
+        },
+        {
+          "name": "満席のとき、APIは409とfullを返す",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "organizer",
+      "layer": "notice",
+      "examples": [
+        {
+          "name": "本人が申し込むと、本人だけに通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "status",
+      "layer": "intake",
+      "examples": [
+        {
+          "name": "空席があれば予約を登録する",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "同じ人の2回目の申し込みを受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が登録した予約の履歴に、主催者を残す",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "status",
+      "layer": "request",
+      "examples": [
+        {
+          "name": "本人が申し込むと、予約の画面にリダイレクトする",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者は、担当していないイベントに予約を登録できない",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席のとき、APIは409とfullを返す",
+          "group": "画面とAPI",
+          "passed": false,
+          "message": "expected: [409, \"full\"]\n     got: [422, \"full\"]\n(compared using ==)"
+        }
+      ]
+    },
+    {
+      "bug": "status",
+      "layer": "notice",
+      "examples": [
+        {
+          "name": "本人が申し込むと、本人だけに通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "recipient",
+      "layer": "intake",
+      "examples": [
+        {
+          "name": "空席があれば予約を登録する",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "同じ人の2回目の申し込みを受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が登録した予約の履歴に、主催者を残す",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "recipient",
+      "layer": "request",
+      "examples": [
+        {
+          "name": "本人が申し込むと、予約の画面にリダイレクトする",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者は、担当していないイベントに予約を登録できない",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席のとき、APIは409とfullを返す",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "recipient",
+      "layer": "notice",
+      "examples": [
+        {
+          "name": "本人が申し込むと、本人だけに通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "通知",
+          "passed": false,
+          "message": "expected: [\"mori\", \"host\"]\n     got: [\"mori\", \"mori\"]\n(compared using ==)"
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "actor",
+      "layer": "intake",
+      "examples": [
+        {
+          "name": "空席があれば予約を登録する",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席なら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "同じ人の2回目の申し込みを受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら予約を受け付けない",
+          "group": "予約の受付処理",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が登録した予約の履歴に、主催者を残す",
+          "group": "予約の受付処理",
+          "passed": false,
+          "message": "expected: [4]\n     got: [3]\n(compared using ==)"
+        }
+      ]
+    },
+    {
+      "bug": "actor",
+      "layer": "request",
+      "examples": [
+        {
+          "name": "本人が申し込むと、予約の画面にリダイレクトする",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者は、担当していないイベントに予約を登録できない",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "満席のとき、APIは409とfullを返す",
+          "group": "画面とAPI",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "bug": "actor",
+      "layer": "notice",
+      "examples": [
+        {
+          "name": "本人が申し込むと、本人だけに通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "主催者が代理で登録すると、本人と主催者に通知する",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "APIから申し込んだときは通知しない",
+          "group": "通知",
+          "passed": true,
+          "message": null
+        }
+      ]
+    }
+  ]
+}

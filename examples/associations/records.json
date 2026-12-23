@@ -1,0 +1,1485 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "pages": {
+    "name": {
+      "3": {
+        "log": "4 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 3
+          }
+        ]
+      },
+      "30": {
+        "log": "4 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 30
+          }
+        ]
+      },
+      "300": {
+        "log": "4 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          }
+        ]
+      }
+    },
+    "history": {
+      "3": {
+        "log": "7 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 3
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+            "count": 3,
+            "cached": 0,
+            "rows": 5
+          }
+        ]
+      },
+      "30": {
+        "log": "34 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 30
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+            "count": 30,
+            "cached": 0,
+            "rows": 50
+          }
+        ]
+      },
+      "300": {
+        "log": "304 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+            "count": 300,
+            "cached": 0,
+            "rows": 500
+          }
+        ]
+      }
+    },
+    "actor": {
+      "3": {
+        "log": "12 queries, 2 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 4,
+            "cached": 2,
+            "rows": 4
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 3
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+            "count": 3,
+            "cached": 0,
+            "rows": 5
+          }
+        ]
+      },
+      "30": {
+        "log": "84 queries, 20 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 31,
+            "cached": 20,
+            "rows": 31
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 30
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+            "count": 30,
+            "cached": 0,
+            "rows": 50
+          }
+        ]
+      },
+      "300": {
+        "log": "804 queries, 200 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 301,
+            "cached": 200,
+            "rows": 301
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+            "count": 300,
+            "cached": 0,
+            "rows": 500
+          }
+        ]
+      }
+    },
+    "self": {
+      "3": {
+        "log": "7 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 3
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+            "count": 3,
+            "cached": 0,
+            "rows": 5
+          }
+        ]
+      },
+      "30": {
+        "log": "34 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 30
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+            "count": 30,
+            "cached": 0,
+            "rows": 50
+          }
+        ]
+      },
+      "300": {
+        "log": "304 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+            "count": 300,
+            "cached": 0,
+            "rows": 500
+          }
+        ]
+      }
+    }
+  },
+  "fixed": {
+    "history": {
+      "3": {
+        "log": "5 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 3
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (1, 2, 3)",
+            "count": 1,
+            "cached": 0,
+            "rows": 5
+          }
+        ]
+      },
+      "30": {
+        "log": "5 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 30
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (4, 5, …全30件)",
+            "count": 1,
+            "cached": 0,
+            "rows": 50
+          }
+        ]
+      },
+      "300": {
+        "log": "5 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (34, 35, …全300件)",
+            "count": 1,
+            "cached": 0,
+            "rows": 500
+          }
+        ]
+      }
+    },
+    "actor": {
+      "3": {
+        "log": "6 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 3
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (1, 2, 3)",
+            "count": 1,
+            "cached": 0,
+            "rows": 5
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id IN (2, 1, …全4件)",
+            "count": 1,
+            "cached": 0,
+            "rows": 4
+          }
+        ]
+      },
+      "30": {
+        "log": "6 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 30
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (4, 5, …全30件)",
+            "count": 1,
+            "cached": 0,
+            "rows": 50
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id IN (2, 1, …全31件)",
+            "count": 1,
+            "cached": 0,
+            "rows": 31
+          }
+        ]
+      },
+      "300": {
+        "log": "6 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (34, 35, …全300件)",
+            "count": 1,
+            "cached": 0,
+            "rows": 500
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id IN (2, 1, …全301件)",
+            "count": 1,
+            "cached": 0,
+            "rows": 301
+          }
+        ]
+      }
+    },
+    "self": {
+      "3": {
+        "log": "5 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 3
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (1, 2, 3)",
+            "count": 1,
+            "cached": 0,
+            "rows": 5
+          }
+        ]
+      },
+      "30": {
+        "log": "5 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 30
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (4, 5, …全30件)",
+            "count": 1,
+            "cached": 0,
+            "rows": 50
+          }
+        ]
+      },
+      "300": {
+        "log": "5 queries, 0 cached",
+        "queries": [
+          {
+            "sql": "SELECT logins.* FROM logins WHERE logins.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT events.* FROM events WHERE events.organizer_id = ? AND events.id = ? LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          },
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (34, 35, …全300件)",
+            "count": 1,
+            "cached": 0,
+            "rows": 500
+          }
+        ]
+      }
+    }
+  },
+  "ways": {
+    "all": {
+      "each": {
+        "3": {
+          "models": 8,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 3
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+              "count": 3,
+              "cached": 0,
+              "rows": 5
+            }
+          ],
+          "bytes": 2976,
+          "tickets": [
+            [
+              "伊藤",
+              [
+                "booked",
+                "renamed",
+                "renamed"
+              ]
+            ],
+            [
+              "青木 葵",
+              [
+                "booked"
+              ]
+            ],
+            [
+              "森",
+              [
+                "booked"
+              ]
+            ]
+          ]
+        },
+        "300": {
+          "models": 800,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 300
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+              "count": 300,
+              "cached": 0,
+              "rows": 500
+            }
+          ],
+          "bytes": 236346
+        }
+      },
+      "includes": {
+        "3": {
+          "models": 8,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 3
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (1, 2, 3)",
+              "count": 1,
+              "cached": 0,
+              "rows": 5
+            }
+          ],
+          "bytes": 2034,
+          "tickets": [
+            [
+              "伊藤",
+              [
+                "booked",
+                "renamed",
+                "renamed"
+              ]
+            ],
+            [
+              "青木 葵",
+              [
+                "booked"
+              ]
+            ],
+            [
+              "森",
+              [
+                "booked"
+              ]
+            ]
+          ]
+        },
+        "300": {
+          "models": 800,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 300
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (34, 35, …全300件)",
+              "count": 1,
+              "cached": 0,
+              "rows": 500
+            }
+          ],
+          "bytes": 95517
+        }
+      },
+      "preload": {
+        "3": {
+          "models": 8,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 3
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (1, 2, 3)",
+              "count": 1,
+              "cached": 0,
+              "rows": 5
+            }
+          ],
+          "bytes": 2034,
+          "tickets": [
+            [
+              "伊藤",
+              [
+                "booked",
+                "renamed",
+                "renamed"
+              ]
+            ],
+            [
+              "青木 葵",
+              [
+                "booked"
+              ]
+            ],
+            [
+              "森",
+              [
+                "booked"
+              ]
+            ]
+          ]
+        },
+        "300": {
+          "models": 800,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 300
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (34, 35, …全300件)",
+              "count": 1,
+              "cached": 0,
+              "rows": 500
+            }
+          ],
+          "bytes": 95517
+        }
+      },
+      "eager_load": {
+        "3": {
+          "models": 5,
+          "queries": [
+            {
+              "sql": "SELECT reservations.id AS t0_r0, reservations.event_id AS t0_r1, reservations.account_id AS t0_r2, reservations.name AS t0_r3, reservations.source AS t0_r4, reservations.status AS t0_r5, reservations.created_at AS t0_r6, reservations.note AS t0_r7, booking_changes.id AS t1_r0, booking_changes.reservation_id AS t1_r1, booking_changes.actor_id AS t1_r2, booking_changes.action AS t1_r3, booking_changes.created_at AS t1_r4 FROM reservations LEFT OUTER JOIN booking_changes ON booking_changes.reservation_id = reservations.id WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 5
+            }
+          ],
+          "bytes": 2421,
+          "tickets": [
+            [
+              "伊藤",
+              [
+                "booked",
+                "renamed",
+                "renamed"
+              ]
+            ],
+            [
+              "青木 葵",
+              [
+                "booked"
+              ]
+            ],
+            [
+              "森",
+              [
+                "booked"
+              ]
+            ]
+          ]
+        },
+        "300": {
+          "models": 500,
+          "queries": [
+            {
+              "sql": "SELECT reservations.id AS t0_r0, reservations.event_id AS t0_r1, reservations.account_id AS t0_r2, reservations.name AS t0_r3, reservations.source AS t0_r4, reservations.status AS t0_r5, reservations.created_at AS t0_r6, reservations.note AS t0_r7, booking_changes.id AS t1_r0, booking_changes.reservation_id AS t1_r1, booking_changes.actor_id AS t1_r2, booking_changes.action AS t1_r3, booking_changes.created_at AS t1_r4 FROM reservations LEFT OUTER JOIN booking_changes ON booking_changes.reservation_id = reservations.id WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 500
+            }
+          ],
+          "bytes": 140036
+        }
+      },
+      "joins": {
+        "3": {
+          "models": 16,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations INNER JOIN booking_changes ON booking_changes.reservation_id = reservations.id WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 5
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+              "count": 5,
+              "cached": 0,
+              "rows": 11
+            }
+          ],
+          "bytes": 4634,
+          "tickets": [
+            [
+              "伊藤",
+              [
+                "booked",
+                "renamed",
+                "renamed"
+              ]
+            ],
+            [
+              "伊藤",
+              [
+                "booked",
+                "renamed",
+                "renamed"
+              ]
+            ],
+            [
+              "伊藤",
+              [
+                "booked",
+                "renamed",
+                "renamed"
+              ]
+            ],
+            [
+              "青木 葵",
+              [
+                "booked"
+              ]
+            ],
+            [
+              "森",
+              [
+                "booked"
+              ]
+            ]
+          ]
+        },
+        "300": {
+          "models": 1600,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations INNER JOIN booking_changes ON booking_changes.reservation_id = reservations.id WHERE reservations.event_id = ? AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 500
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+              "count": 500,
+              "cached": 0,
+              "rows": 1100
+            }
+          ],
+          "bytes": 406448
+        }
+      }
+    },
+    "renamed": {
+      "includes": {
+        "3": {
+          "models": 2,
+          "queries": [
+            {
+              "sql": "SELECT reservations.id AS t0_r0, reservations.event_id AS t0_r1, reservations.account_id AS t0_r2, reservations.name AS t0_r3, reservations.source AS t0_r4, reservations.status AS t0_r5, reservations.created_at AS t0_r6, reservations.note AS t0_r7, booking_changes.id AS t1_r0, booking_changes.reservation_id AS t1_r1, booking_changes.actor_id AS t1_r2, booking_changes.action AS t1_r3, booking_changes.created_at AS t1_r4 FROM reservations LEFT OUTER JOIN booking_changes ON booking_changes.reservation_id = reservations.id WHERE reservations.event_id = ? AND reservations.status = 'confirmed' AND booking_changes.action = 'renamed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 2
+            }
+          ],
+          "bytes": 1628,
+          "tickets": [
+            [
+              "伊藤",
+              [
+                "renamed",
+                "renamed"
+              ]
+            ]
+          ]
+        },
+        "300": {
+          "models": 200,
+          "queries": [
+            {
+              "sql": "SELECT reservations.id AS t0_r0, reservations.event_id AS t0_r1, reservations.account_id AS t0_r2, reservations.name AS t0_r3, reservations.source AS t0_r4, reservations.status AS t0_r5, reservations.created_at AS t0_r6, reservations.note AS t0_r7, booking_changes.id AS t1_r0, booking_changes.reservation_id AS t1_r1, booking_changes.actor_id AS t1_r2, booking_changes.action AS t1_r3, booking_changes.created_at AS t1_r4 FROM reservations LEFT OUTER JOIN booking_changes ON booking_changes.reservation_id = reservations.id WHERE reservations.event_id = ? AND reservations.status = 'confirmed' AND booking_changes.action = 'renamed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 200
+            }
+          ],
+          "bytes": 56596
+        }
+      },
+      "preload": {
+        "3": {
+          "error": "Mysql2::Error: Unknown column 'booking_changes.action' in 'where clause'",
+          "models": 0,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' AND booking_changes.action = 'renamed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 0
+            }
+          ],
+          "bytes": 81
+        },
+        "300": {
+          "error": "Mysql2::Error: Unknown column 'booking_changes.action' in 'where clause'",
+          "models": 0,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' AND booking_changes.action = 'renamed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 0
+            }
+          ],
+          "bytes": 81
+        }
+      },
+      "eager_load": {
+        "3": {
+          "models": 2,
+          "queries": [
+            {
+              "sql": "SELECT reservations.id AS t0_r0, reservations.event_id AS t0_r1, reservations.account_id AS t0_r2, reservations.name AS t0_r3, reservations.source AS t0_r4, reservations.status AS t0_r5, reservations.created_at AS t0_r6, reservations.note AS t0_r7, booking_changes.id AS t1_r0, booking_changes.reservation_id AS t1_r1, booking_changes.actor_id AS t1_r2, booking_changes.action AS t1_r3, booking_changes.created_at AS t1_r4 FROM reservations LEFT OUTER JOIN booking_changes ON booking_changes.reservation_id = reservations.id WHERE reservations.event_id = ? AND reservations.status = 'confirmed' AND booking_changes.action = 'renamed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 2
+            }
+          ],
+          "bytes": 1628,
+          "tickets": [
+            [
+              "伊藤",
+              [
+                "renamed",
+                "renamed"
+              ]
+            ]
+          ]
+        },
+        "300": {
+          "models": 200,
+          "queries": [
+            {
+              "sql": "SELECT reservations.id AS t0_r0, reservations.event_id AS t0_r1, reservations.account_id AS t0_r2, reservations.name AS t0_r3, reservations.source AS t0_r4, reservations.status AS t0_r5, reservations.created_at AS t0_r6, reservations.note AS t0_r7, booking_changes.id AS t1_r0, booking_changes.reservation_id AS t1_r1, booking_changes.actor_id AS t1_r2, booking_changes.action AS t1_r3, booking_changes.created_at AS t1_r4 FROM reservations LEFT OUTER JOIN booking_changes ON booking_changes.reservation_id = reservations.id WHERE reservations.event_id = ? AND reservations.status = 'confirmed' AND booking_changes.action = 'renamed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 200
+            }
+          ],
+          "bytes": 56596
+        }
+      },
+      "joins": {
+        "3": {
+          "models": 8,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations INNER JOIN booking_changes ON booking_changes.reservation_id = reservations.id WHERE reservations.event_id = ? AND reservations.status = 'confirmed' AND booking_changes.action = 'renamed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 2
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+              "count": 2,
+              "cached": 0,
+              "rows": 6
+            }
+          ],
+          "bytes": 2326,
+          "tickets": [
+            [
+              "伊藤",
+              [
+                "booked",
+                "renamed",
+                "renamed"
+              ]
+            ],
+            [
+              "伊藤",
+              [
+                "booked",
+                "renamed",
+                "renamed"
+              ]
+            ]
+          ]
+        },
+        "300": {
+          "models": 800,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations INNER JOIN booking_changes ON booking_changes.reservation_id = reservations.id WHERE reservations.event_id = ? AND reservations.status = 'confirmed' AND booking_changes.action = 'renamed' ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 200
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+              "count": 200,
+              "cached": 0,
+              "rows": 600
+            }
+          ],
+          "bytes": 170770
+        }
+      },
+      "apart": {
+        "3": {
+          "models": 4,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' AND reservations.id IN (SELECT booking_changes.reservation_id FROM booking_changes WHERE booking_changes.action = 'renamed') ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 1
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id = ?",
+              "count": 1,
+              "cached": 0,
+              "rows": 3
+            }
+          ],
+          "bytes": 1497,
+          "tickets": [
+            [
+              "伊藤",
+              [
+                "booked",
+                "renamed",
+                "renamed"
+              ]
+            ]
+          ]
+        },
+        "300": {
+          "models": 400,
+          "queries": [
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed' AND reservations.id IN (SELECT booking_changes.reservation_id FROM booking_changes WHERE booking_changes.action = 'renamed') ORDER BY reservations.id ASC",
+              "count": 1,
+              "cached": 0,
+              "rows": 100
+            },
+            {
+              "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (34, 37, …全100件)",
+              "count": 1,
+              "cached": 0,
+              "rows": 300
+            }
+          ],
+          "bytes": 39090
+        }
+      }
+    }
+  },
+  "after": [
+    [
+      "ticket.changes_log.size",
+      2
+    ],
+    [
+      "ticket.changes_log.count",
+      32
+    ],
+    [
+      "ticket.changes_log.max_by(&:created_at)",
+      2
+    ],
+    [
+      "ticket.changes_log.order(:created_at).last",
+      32
+    ],
+    [
+      "ticket.changes_log.select { _1.action == \"renamed\" }",
+      2
+    ],
+    [
+      "ticket.changes_log.where(action: \"renamed\").to_a",
+      32
+    ]
+  ],
+  "needs": {
+    "names": {
+      "load": {
+        "models": 300,
+        "bytes": 70506,
+        "queries": [
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed'",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          }
+        ]
+      },
+      "select": {
+        "models": 300,
+        "bytes": 5910,
+        "queries": [
+          {
+            "sql": "SELECT reservations.id, reservations.name FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed'",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          }
+        ]
+      },
+      "pluck": {
+        "models": 0,
+        "bytes": 4703,
+        "queries": [
+          {
+            "sql": "SELECT reservations.name FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed'",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          }
+        ]
+      }
+    },
+    "counts": {
+      "load": {
+        "models": 800,
+        "bytes": 95517,
+        "queries": [
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed'",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          },
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (34, 35, …全300件)",
+            "count": 1,
+            "cached": 0,
+            "rows": 500
+          }
+        ]
+      },
+      "each": {
+        "models": 300,
+        "bytes": 87306,
+        "queries": [
+          {
+            "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed'",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          },
+          {
+            "sql": "SELECT COUNT(*) FROM booking_changes WHERE booking_changes.reservation_id = ?",
+            "count": 300,
+            "cached": 0,
+            "rows": 300
+          }
+        ]
+      },
+      "group": {
+        "models": 0,
+        "bytes": 3104,
+        "queries": [
+          {
+            "sql": "SELECT COUNT(*) AS count_all, booking_changes.reservation_id AS booking_changes_reservation_id FROM booking_changes WHERE booking_changes.reservation_id IN (SELECT reservations.id FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed') GROUP BY booking_changes.reservation_id",
+            "count": 1,
+            "cached": 0,
+            "rows": 300
+          }
+        ]
+      }
+    },
+    "any": {
+      "load": {
+        "models": 200,
+        "bytes": 10209,
+        "queries": [
+          {
+            "sql": "SELECT booking_changes.* FROM booking_changes WHERE booking_changes.reservation_id IN (SELECT reservations.id FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed') AND booking_changes.action = 'renamed'",
+            "count": 1,
+            "cached": 0,
+            "rows": 200
+          }
+        ]
+      },
+      "count": {
+        "models": 0,
+        "bytes": 58,
+        "queries": [
+          {
+            "sql": "SELECT COUNT(*) FROM booking_changes WHERE booking_changes.reservation_id IN (SELECT reservations.id FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed') AND booking_changes.action = 'renamed'",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          }
+        ]
+      },
+      "exists": {
+        "models": 0,
+        "bytes": 51,
+        "queries": [
+          {
+            "sql": "SELECT 1 AS one FROM booking_changes WHERE booking_changes.reservation_id IN (SELECT reservations.id FROM reservations WHERE reservations.event_id = ? AND reservations.status = 'confirmed') AND booking_changes.action = 'renamed' LIMIT 1",
+            "count": 1,
+            "cached": 0,
+            "rows": 1
+          }
+        ]
+      }
+    }
+  },
+  "missing": "ActiveModel::MissingAttributeError: missing attribute 'name' for Reservation",
+  "loaded_pluck": 0,
+  "checks": {
+    "before": {
+      "none": {
+        "status": 200,
+        "log": "5 queries, 0 cached",
+        "error": null
+      },
+      "strict": {
+        "status": 200,
+        "log": "5 queries, 0 cached"
+      },
+      "rspec": [
+        ".",
+        "1 example, 0 failures"
+      ]
+    },
+    "forgot": {
+      "none": {
+        "status": 200,
+        "log": "55 queries, 20 cached",
+        "error": null
+      },
+      "strict": {
+        "status": 500,
+        "log": "5 queries, 0 cached",
+        "error": "ActionView::Template::Error (BookingChange is marked for strict_loading. The Account association named :actor cannot be lazily loaded.)"
+      },
+      "rspec": [
+        "F",
+        "Failures:",
+        "  1) 名簿のSQLの本数 3人でも30人でも同じ本数になる",
+        "     Failure/Error: expect(queries_for(30)).to eq(queries_for(3))",
+        "       expected: 10",
+        "            got: 55",
+        "       (compared using ==)",
+        "1 example, 1 failure"
+      ]
+    },
+    "fixed": {
+      "none": {
+        "status": 200,
+        "log": "6 queries, 0 cached",
+        "error": null
+      },
+      "strict": {
+        "status": 200,
+        "log": "6 queries, 0 cached"
+      },
+      "rspec": [
+        ".",
+        "1 example, 0 failures"
+      ]
+    }
+  },
+  "n_plus_one_only": {
+    "organizer": 1,
+    "tickets": 3,
+    "history": "Reservation is marked for strict_loading. The BookingChange association named :changes_log cannot be lazily loaded."
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "ruby": "3.4.8",
+  "puma": "7.2.0",
+  "nginx": "1.30.6",
+  "levels": {
+    "info": {
+      "bytes": {
+        "/events/12": 393,
+        "/reservations/:id": 409
+      },
+      "sample": [
+        "Started GET \"/reservations/5001\" for 127.0.0.1 at 2027-07-10 12:00:00 +0900",
+        "Processing by ReservationsController#show as */*",
+        "  Parameters: {\"id\" => \"5001\"}",
+        "Completed 200 OK in 1.0ms (Views: 1.0ms | ActiveRecord: 1.0ms (4 queries, 0 cached) | GC: 1.0ms)"
+      ]
+    },
+    "debug": {
+      "bytes": {
+        "/events/12": 927,
+        "/reservations/:id": 1270
+      },
+      "sample": [
+        "Started GET \"/reservations/5002\" for 127.0.0.1 at 2027-07-10 12:00:00 +0900",
+        "Processing by ReservationsController#show as */*",
+        "  Parameters: {\"id\" => \"5002\"}",
+        "  Login Load (1.0ms)  SELECT `logins`.* FROM `logins` WHERE `logins`.`id` = 2 LIMIT 1",
+        "  Account Load (1.0ms)  SELECT `accounts`.* FROM `accounts` WHERE `accounts`.`id` = 3 LIMIT 1",
+        "  Reservation Load (1.0ms)  SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`account_id` = 3 AND `reservations`.`id` = 5002 LIMIT 1",
+        "  Event Load (1.0ms)  SELECT `events`.* FROM `events` WHERE `events`.`id` = 12 LIMIT 1",
+        "  Rendering reservations/show.html.erb",
+        "  Rendered reservations/show.html.erb (Duration: 1.0ms | GC: 1.0ms)",
+        "Completed 200 OK in 1.0ms (Views: 1.0ms | ActiveRecord: 1.0ms (4 queries, 0 cached) | GC: 1.0ms)"
+      ]
+    }
+  },
+  "full": {
+    "before": {
+      "GET /up": 200,
+      "GET /events/12": 200,
+      "POST /events/12/reservations": 303,
+      "GET /reservations/:id": 200
+    },
+    "after": {
+      "GET /up": 200,
+      "GET /events/12": 200,
+      "POST /events/12/reservations": 303,
+      "GET /reservations/:id": 500
+    },
+    "used": "100%",
+    "row": {
+      "id": 5004,
+      "status": "confirmed"
+    },
+    "written": {
+      "rails": 0,
+      "nginx": 4
+    },
+    "journal": {
+      "log writing failed. No space left on device @ rb_sys_fail_on_write - /srv/events/shared/log/production.log": 21
+    }
+  },
+  "actions": {
+    "restart": {
+      "first": {
+        "used": "100%",
+        "up": 200,
+        "page": 500
+      },
+      "second": {
+        "used": "100%",
+        "up": 200,
+        "page": 500
+      },
+      "open_deleted": [],
+      "kept": true
+    },
+    "rm": {
+      "first": {
+        "used": "100%",
+        "up": 200,
+        "page": 500
+      },
+      "second": {
+        "used": "100%",
+        "up": 200,
+        "page": 500
+      },
+      "third": {
+        "used": "1%",
+        "up": 200,
+        "page": 200
+      },
+      "open_deleted": [
+        "/srv/events/shared/log/production.log (deleted)"
+      ],
+      "kept": false
+    },
+    "truncate": {
+      "first": {
+        "used": "100%",
+        "up": 200,
+        "page": 500
+      },
+      "second": {
+        "used": "1%",
+        "up": 200,
+        "page": 200
+      },
+      "open_deleted": [],
+      "kept": false
+    },
+    "copy": {
+      "first": {
+        "used": "100%",
+        "up": 200,
+        "page": 500
+      },
+      "second": {
+        "used": "1%",
+        "up": 200,
+        "page": 200
+      },
+      "open_deleted": [],
+      "kept": true
+    }
+  },
+  "scripts": {
+    "full": {
+      "clear_log": {
+        "before": "100%",
+        "after": "0%",
+        "exit": 0,
+        "kept": true,
+        "cleared": true,
+        "said": "終わりました。"
+      },
+      "save_log": {
+        "before": "100%",
+        "after": "0%",
+        "exit": 0,
+        "kept": true,
+        "cleared": true,
+        "said": "保存して空にしました。使用率は0%です。"
+      }
+    },
+    "low": {
+      "clear_log": {
+        "before": "10%",
+        "after": "0%",
+        "exit": 0,
+        "kept": true,
+        "cleared": true,
+        "said": "終わりました。"
+      },
+      "save_log": {
+        "before": "10%",
+        "after": "10%",
+        "exit": 0,
+        "kept": true,
+        "cleared": false,
+        "said": "使用率は10%です。何もしません。"
+      }
+    },
+    "same": {
+      "clear_log": {
+        "before": "100%",
+        "after": "0%",
+        "exit": 0,
+        "kept": false,
+        "cleared": true,
+        "said": "cp: error copying '/srv/events/shared/log/production.log' to '/srv/backup/production.log': No space left on device\n終わりました。"
+      },
+      "save_log": {
+        "before": "100%",
+        "after": "100%",
+        "exit": 1,
+        "kept": true,
+        "cleared": false,
+        "said": "中止しました　保存先も /srv にあります"
+      }
+    },
+    "small": {
+      "clear_log": {
+        "before": "100%",
+        "after": "0%",
+        "exit": 0,
+        "kept": false,
+        "cleared": true,
+        "said": "cp: error writing '/mnt/logs/production.log': No space left on device\n終わりました。"
+      },
+      "save_log": {
+        "before": "100%",
+        "after": "100%",
+        "exit": 1,
+        "kept": true,
+        "cleared": false,
+        "said": "cp: error writing '/mnt/logs/app02-production.log': No space left on device\n中止しました　ログを保存できません"
+      }
+    },
+    "other": {
+      "clear_log": {
+        "before": "100%",
+        "after": "91%",
+        "exit": 0,
+        "kept": true,
+        "cleared": true,
+        "said": "終わりました。"
+      },
+      "save_log": {
+        "before": "100%",
+        "after": "91%",
+        "exit": 1,
+        "kept": true,
+        "cleared": true,
+        "said": "中止しました　ログを空にしても使用率が91%です"
+      }
+    }
+  }
+}

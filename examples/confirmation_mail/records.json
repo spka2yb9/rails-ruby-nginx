@@ -1,0 +1,593 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "rspec": "3.13.6",
+  "mail": "2.9.0",
+  "mysql": "8.4.13",
+  "views": {
+    "both": {
+      "from": "\"天体観測会の受付\" <booking@events.example.com>",
+      "to": [
+        "ito@example.test"
+      ],
+      "subject": "夜の天体観測会の予約を受け付けました（予約番号1）",
+      "text": "伊藤 様\n\n夜の天体観測会の予約を受け付けました。\n\n予約番号　1\n開催日時　2027年8月21日（土）19:00（日本時間）\n\n予約の確認と変更\nhttps://events.example.com/reservations/1",
+      "html": "<p>伊藤 様</p>\n<p>夜の天体観測会の予約を受け付けました。</p>\n<table>\n  <tr><th>予約番号</th><td>1</td></tr>\n  <tr>\n    <th>開催日時</th>\n    <td>2027年8月21日（土）19:00（日本時間）</td>\n  </tr>\n</table>\n<p><a href=\"https://events.example.com/reservations/1\">予約の確認と変更</a></p>",
+      "source": "Date: Tue, 25 May 2027 21:04:00 +0900\nFrom: =?UTF-8?B?5aSp5L2T6Kaz5ris5Lya44Gu5Y+X5LuY?= <booking@events.example.com>\nTo: ito@example.test\nMessage-ID: <a1b2c3@web01.mail>\nSubject: =?UTF-8?Q?=E5=A4=9C=E3=81=AE=E5=A4=A9=E4=BD=93=E8=A6=B3=E6=B8=AC=E4=BC=9A=E3=81=AE=E4=BA=88=E7=B4=84=E3=82=92=E5=8F=97=E3=81=91=E4=BB=98=E3=81=91=E3=81=BE=E3=81=97=E3=81=9F=EF=BC=88=E4=BA=88=E7=B4=84=E7=95=AA=E5=8F=B71=EF=BC=89?=\nMIME-Version: 1.0\nContent-Type: multipart/alternative;\n boundary=\"--==_mimepart_01\";\n charset=UTF-8\nContent-Transfer-Encoding: 7bit\n\n\n----==_mimepart_01\nContent-Type: text/plain;\n charset=UTF-8\nContent-Transfer-Encoding: base64\n\n5LyK6JekIOanmAoK5aSc44Gu5aSp5L2T6Kaz5ris5Lya44Gu5LqI57SE44KS\n5Y+X44GR5LuY44GR44G+44GX44Gf44CCCgrkuojntITnlarlj7fjgIAxCumW\ni+WCrOaXpeaZguOAgDIwMjflubQ45pyIMjHml6XvvIjlnJ/vvIkxOTowMO+8\niOaXpeacrOaZgumWk++8iQoK5LqI57SE44Gu56K66KqN44Go5aSJ5pu0Cmh0\ndHBzOi8vZXZlbnRzLmV4YW1wbGUuY29tL3Jlc2VydmF0aW9ucy8xCg==\n\n----==_mimepart_01\nContent-Type: text/html;\n charset=UTF-8\nContent-Transfer-Encoding: base64\n\nPHA+5LyK6JekIOanmDwvcD4KPHA+5aSc44Gu5aSp5L2T6Kaz5ris5Lya44Gu\n5LqI57SE44KS5Y+X44GR5LuY44GR44G+44GX44Gf44CCPC9wPgo8dGFibGU+\nCiAgPHRyPjx0aD7kuojntITnlarlj7c8L3RoPjx0ZD4xPC90ZD48L3RyPgog\nIDx0cj4KICAgIDx0aD7plovlgqzml6XmmYI8L3RoPgogICAgPHRkPjIwMjfl\nubQ45pyIMjHml6XvvIjlnJ/vvIkxOTowMO+8iOaXpeacrOaZgumWk++8iTwv\ndGQ+CiAgPC90cj4KPC90YWJsZT4KPHA+PGEgaHJlZj0iaHR0cHM6Ly9ldmVu\ndHMuZXhhbXBsZS5jb20vcmVzZXJ2YXRpb25zLzEiPuS6iOe0hOOBrueiuuiq\njeOBqOWkieabtDwvYT48L3A+Cg==\n\n----==_mimepart_01--\n"
+    },
+    "html": {
+      "from": "\"天体観測会の受付\" <booking@events.example.com>",
+      "to": [
+        "ito@example.test"
+      ],
+      "subject": "夜の天体観測会の予約を受け付けました（予約番号1）",
+      "text": null,
+      "html": "<p>伊藤 様</p>\n<p>夜の天体観測会の予約を受け付けました。</p>\n<table>\n  <tr><th>予約番号</th><td>1</td></tr>\n  <tr>\n    <th>開催日時</th>\n    <td>2027年8月21日（土）19:00（日本時間）</td>\n  </tr>\n</table>\n<p><a href=\"https://events.example.com/reservations/1\">予約の確認と変更</a></p>",
+      "source": "Date: Tue, 25 May 2027 21:04:00 +0900\nFrom: =?UTF-8?B?5aSp5L2T6Kaz5ris5Lya44Gu5Y+X5LuY?= <booking@events.example.com>\nTo: ito@example.test\nMessage-ID: <a1b2c3@web01.mail>\nSubject: =?UTF-8?Q?=E5=A4=9C=E3=81=AE=E5=A4=A9=E4=BD=93=E8=A6=B3=E6=B8=AC=E4=BC=9A=E3=81=AE=E4=BA=88=E7=B4=84=E3=82=92=E5=8F=97=E3=81=91=E4=BB=98=E3=81=91=E3=81=BE=E3=81=97=E3=81=9F=EF=BC=88=E4=BA=88=E7=B4=84=E7=95=AA=E5=8F=B71=EF=BC=89?=\nMIME-Version: 1.0\nContent-Type: text/html;\n charset=UTF-8\nContent-Transfer-Encoding: base64\n\nPHA+5LyK6JekIOanmDwvcD4KPHA+5aSc44Gu5aSp5L2T6Kaz5ris5Lya44Gu\n5LqI57SE44KS5Y+X44GR5LuY44GR44G+44GX44Gf44CCPC9wPgo8dGFibGU+\nCiAgPHRyPjx0aD7kuojntITnlarlj7c8L3RoPjx0ZD4xPC90ZD48L3RyPgog\nIDx0cj4KICAgIDx0aD7plovlgqzml6XmmYI8L3RoPgogICAgPHRkPjIwMjfl\nubQ45pyIMjHml6XvvIjlnJ/vvIkxOTowMO+8iOaXpeacrOaZgumWk++8iTwv\ndGQ+CiAgPC90cj4KPC90YWJsZT4KPHA+PGEgaHJlZj0iaHR0cHM6Ly9ldmVu\ndHMuZXhhbXBsZS5jb20vcmVzZXJ2YXRpb25zLzEiPuS6iOe0hOOBrueiuuiq\njeOBqOWkieabtDwvYT48L3A+Cg==\n"
+    }
+  },
+  "drafts": {
+    "time": {
+      "before": [
+        {
+          "from": "\"天体観測会の受付\" <booking@events.example.com>",
+          "to": [
+            "ito@example.test"
+          ],
+          "subject": "予約を受け付けました",
+          "text": "開催日時　2027-08-21 10:00:00 UTC",
+          "html": null
+        }
+      ],
+      "after": [
+        {
+          "from": "\"天体観測会の受付\" <booking@events.example.com>",
+          "to": [
+            "ito@example.test"
+          ],
+          "subject": "夜の天体観測会の予約を受け付けました（予約番号1）",
+          "text": "伊藤 様\n\n夜の天体観測会の予約を受け付けました。\n\n予約番号　1\n開催日時　2027年8月21日（土）19:00（日本時間）\n\n予約の確認と変更\nhttps://events.example.com/reservations/1",
+          "html": "<p>伊藤 様</p>\n<p>夜の天体観測会の予約を受け付けました。</p>\n<table>\n  <tr><th>予約番号</th><td>1</td></tr>\n  <tr>\n    <th>開催日時</th>\n    <td>2027年8月21日（土）19:00（日本時間）</td>\n  </tr>\n</table>\n<p><a href=\"https://events.example.com/reservations/1\">予約の確認と変更</a></p>"
+        }
+      ]
+    },
+    "tokyo": "開催日時　2027-08-21 19:00:00 +0900",
+    "path": "undefined method 'reservation_path'",
+    "missing": "Missing host to link to! Please provide the :host parameter, set default_url_options[:host], or set :only_path to true",
+    "to": {
+      "before": [
+        {
+          "from": "\"天体観測会の受付\" <booking@events.example.com>",
+          "to": [
+            "ito@example.test",
+            "aoki@example.test",
+            "mori@example.test"
+          ],
+          "subject": "夜の天体観測会を中止します",
+          "text": "夜の天体観測会は、悪天候のため中止します。",
+          "html": null
+        }
+      ],
+      "after": [
+        {
+          "from": "\"天体観測会の受付\" <booking@events.example.com>",
+          "to": [
+            "ito@example.test"
+          ],
+          "subject": "夜の天体観測会を中止します",
+          "text": "夜の天体観測会は、悪天候のため中止します。",
+          "html": null
+        },
+        {
+          "from": "\"天体観測会の受付\" <booking@events.example.com>",
+          "to": [
+            "aoki@example.test"
+          ],
+          "subject": "夜の天体観測会を中止します",
+          "text": "夜の天体観測会は、悪天候のため中止します。",
+          "html": null
+        },
+        {
+          "from": "\"天体観測会の受付\" <booking@events.example.com>",
+          "to": [
+            "mori@example.test"
+          ],
+          "subject": "夜の天体観測会を中止します",
+          "text": "夜の天体観測会は、悪天候のため中止します。",
+          "html": null
+        }
+      ]
+    }
+  },
+  "sends": [
+    {
+      "answer": "accepted",
+      "strict": true,
+      "status": 303,
+      "reservations": 1,
+      "talk": [
+        [
+          "server",
+          "220 mail.example.test ESMTP"
+        ],
+        [
+          "app",
+          "EHLO localhost.localdomain"
+        ],
+        [
+          "server",
+          "250 mail.example.test"
+        ],
+        [
+          "app",
+          "MAIL FROM:<booking@events.example.com>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "RCPT TO:<ito@example.test>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "DATA"
+        ],
+        [
+          "server",
+          "354 End data with ."
+        ],
+        [
+          "app",
+          "（本文）"
+        ],
+        [
+          "app",
+          "."
+        ],
+        [
+          "server",
+          "250 OK queued as 1"
+        ]
+      ],
+      "received": 1,
+      "log": [
+        "Delivered mail a1b2c3@web01.mail (12.3ms)"
+      ]
+    },
+    {
+      "answer": "accepted",
+      "strict": false,
+      "status": 303,
+      "reservations": 1,
+      "talk": [
+        [
+          "server",
+          "220 mail.example.test ESMTP"
+        ],
+        [
+          "app",
+          "EHLO localhost.localdomain"
+        ],
+        [
+          "server",
+          "250 mail.example.test"
+        ],
+        [
+          "app",
+          "MAIL FROM:<booking@events.example.com>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "RCPT TO:<ito@example.test>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "DATA"
+        ],
+        [
+          "server",
+          "354 End data with ."
+        ],
+        [
+          "app",
+          "（本文）"
+        ],
+        [
+          "app",
+          "."
+        ],
+        [
+          "server",
+          "250 OK queued as 1"
+        ]
+      ],
+      "received": 1,
+      "log": [
+        "Delivered mail a1b2c3@web01.mail (12.3ms)"
+      ]
+    },
+    {
+      "answer": "unknown",
+      "strict": true,
+      "status": 500,
+      "reservations": 1,
+      "talk": [
+        [
+          "server",
+          "220 mail.example.test ESMTP"
+        ],
+        [
+          "app",
+          "EHLO localhost.localdomain"
+        ],
+        [
+          "server",
+          "250 mail.example.test"
+        ],
+        [
+          "app",
+          "MAIL FROM:<booking@events.example.com>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "RCPT TO:<ito@example.test>"
+        ],
+        [
+          "server",
+          "550 5.1.1 No such user"
+        ]
+      ],
+      "received": 0,
+      "log": [
+        "Failed delivery of mail a1b2c3@web01.mail error_class=Net::SMTPFatalError error_message=\"550 5.1.1 No such user\\n\""
+      ]
+    },
+    {
+      "answer": "unknown",
+      "strict": false,
+      "status": 303,
+      "reservations": 1,
+      "talk": [
+        [
+          "server",
+          "220 mail.example.test ESMTP"
+        ],
+        [
+          "app",
+          "EHLO localhost.localdomain"
+        ],
+        [
+          "server",
+          "250 mail.example.test"
+        ],
+        [
+          "app",
+          "MAIL FROM:<booking@events.example.com>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "RCPT TO:<ito@example.test>"
+        ],
+        [
+          "server",
+          "550 5.1.1 No such user"
+        ]
+      ],
+      "received": 0,
+      "log": [
+        "Delivered mail a1b2c3@web01.mail (12.3ms)"
+      ]
+    },
+    {
+      "answer": "busy",
+      "strict": true,
+      "status": 500,
+      "reservations": 1,
+      "talk": [
+        [
+          "server",
+          "220 mail.example.test ESMTP"
+        ],
+        [
+          "app",
+          "EHLO localhost.localdomain"
+        ],
+        [
+          "server",
+          "250 mail.example.test"
+        ],
+        [
+          "app",
+          "MAIL FROM:<booking@events.example.com>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "RCPT TO:<ito@example.test>"
+        ],
+        [
+          "server",
+          "451 4.7.1 Try again later"
+        ]
+      ],
+      "received": 0,
+      "log": [
+        "Failed delivery of mail a1b2c3@web01.mail error_class=Net::SMTPServerBusy error_message=\"451 4.7.1 Try again later\\n\""
+      ]
+    },
+    {
+      "answer": "busy",
+      "strict": false,
+      "status": 303,
+      "reservations": 1,
+      "talk": [
+        [
+          "server",
+          "220 mail.example.test ESMTP"
+        ],
+        [
+          "app",
+          "EHLO localhost.localdomain"
+        ],
+        [
+          "server",
+          "250 mail.example.test"
+        ],
+        [
+          "app",
+          "MAIL FROM:<booking@events.example.com>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "RCPT TO:<ito@example.test>"
+        ],
+        [
+          "server",
+          "451 4.7.1 Try again later"
+        ]
+      ],
+      "received": 0,
+      "log": [
+        "Delivered mail a1b2c3@web01.mail (12.3ms)"
+      ]
+    },
+    {
+      "answer": "closed",
+      "strict": true,
+      "status": 500,
+      "reservations": 1,
+      "talk": [],
+      "received": 0,
+      "log": [
+        "Failed delivery of mail a1b2c3@web01.mail error_class=Errno::ECONNREFUSED error_message=\"Connection refused - connect(2) for smtp.example.com:587\""
+      ]
+    },
+    {
+      "answer": "closed",
+      "strict": false,
+      "status": 303,
+      "reservations": 1,
+      "talk": [],
+      "received": 0,
+      "log": [
+        "Delivered mail a1b2c3@web01.mail (12.3ms)"
+      ]
+    },
+    {
+      "answer": "silent",
+      "strict": true,
+      "status": 500,
+      "reservations": 1,
+      "talk": [
+        [
+          "server",
+          "220 mail.example.test ESMTP"
+        ],
+        [
+          "app",
+          "EHLO localhost.localdomain"
+        ],
+        [
+          "server",
+          "250 mail.example.test"
+        ],
+        [
+          "app",
+          "MAIL FROM:<booking@events.example.com>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "RCPT TO:<ito@example.test>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "DATA"
+        ],
+        [
+          "server",
+          "354 End data with ."
+        ],
+        [
+          "app",
+          "（本文）"
+        ],
+        [
+          "app",
+          "."
+        ],
+        [
+          "server",
+          null
+        ]
+      ],
+      "received": 1,
+      "log": [
+        "Failed delivery of mail a1b2c3@web01.mail error_class=Net::ReadTimeout error_message=\"Net::ReadTimeout with #<TCPSocket:(closed)>\""
+      ]
+    },
+    {
+      "answer": "silent",
+      "strict": false,
+      "status": 303,
+      "reservations": 1,
+      "talk": [
+        [
+          "server",
+          "220 mail.example.test ESMTP"
+        ],
+        [
+          "app",
+          "EHLO localhost.localdomain"
+        ],
+        [
+          "server",
+          "250 mail.example.test"
+        ],
+        [
+          "app",
+          "MAIL FROM:<booking@events.example.com>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "RCPT TO:<ito@example.test>"
+        ],
+        [
+          "server",
+          "250 OK"
+        ],
+        [
+          "app",
+          "DATA"
+        ],
+        [
+          "server",
+          "354 End data with ."
+        ],
+        [
+          "app",
+          "（本文）"
+        ],
+        [
+          "app",
+          "."
+        ],
+        [
+          "server",
+          null
+        ]
+      ],
+      "received": 1,
+      "log": [
+        "Delivered mail a1b2c3@web01.mail (12.3ms)"
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "fate": "inbox",
+      "reservations": 1,
+      "received": "250 OK queued as 1",
+      "log": [
+        "Delivered mail a1b2c3@web01.mail (12.3ms)"
+      ],
+      "history": [
+        "delivered"
+      ],
+      "target": 1,
+      "back": []
+    },
+    {
+      "fate": "gone",
+      "reservations": 1,
+      "received": "250 OK queued as 1",
+      "log": [
+        "Delivered mail a1b2c3@web01.mail (12.3ms)"
+      ],
+      "history": [
+        "bounced"
+      ],
+      "target": 0,
+      "back": [
+        {
+          "to": [
+            "booking@events.example.com"
+          ],
+          "body": "<ito@example.test>: 550 5.1.1 User unknown"
+        }
+      ]
+    },
+    {
+      "fate": "later",
+      "reservations": 1,
+      "received": "250 OK queued as 1",
+      "log": [
+        "Delivered mail a1b2c3@web01.mail (12.3ms)"
+      ],
+      "history": [
+        "deferred",
+        "delivered"
+      ],
+      "target": 1,
+      "back": []
+    },
+    {
+      "fate": "junk",
+      "reservations": 1,
+      "received": "250 OK queued as 1",
+      "log": [
+        "Delivered mail a1b2c3@web01.mail (12.3ms)"
+      ],
+      "history": [
+        "delivered"
+      ],
+      "target": 1,
+      "back": []
+    }
+  ],
+  "built": {
+    "before": 0,
+    "after": 1
+  },
+  "quiet": ""
+}

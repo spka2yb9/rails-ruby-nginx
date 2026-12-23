@@ -1,0 +1,1304 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "rspec": "3.13.6",
+  "mysql": "8.4.13",
+  "stops": [
+    {
+      "kind": "loose",
+      "reason": "電話で連絡",
+      "steps": [
+        {
+          "sql": "BEGIN",
+          "inner": {
+            "status": "confirmed",
+            "changes": []
+          },
+          "left": {
+            "status": "confirmed",
+            "changes": []
+          }
+        },
+        {
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "inner": {
+            "status": "cancelled",
+            "changes": []
+          },
+          "left": {
+            "status": "confirmed",
+            "changes": []
+          }
+        },
+        {
+          "sql": "COMMIT",
+          "inner": {
+            "status": "cancelled",
+            "changes": []
+          },
+          "left": {
+            "status": "cancelled",
+            "changes": []
+          }
+        },
+        {
+          "sql": "BEGIN",
+          "inner": {
+            "status": "cancelled",
+            "changes": []
+          },
+          "left": {
+            "status": "cancelled",
+            "changes": []
+          }
+        },
+        {
+          "sql": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '電話で連絡')",
+          "inner": {
+            "status": "cancelled",
+            "changes": [
+              [
+                3,
+                "cancelled",
+                "電話で連絡"
+              ]
+            ]
+          },
+          "left": {
+            "status": "cancelled",
+            "changes": []
+          }
+        },
+        {
+          "sql": "COMMIT",
+          "inner": {
+            "status": "cancelled",
+            "changes": [
+              [
+                3,
+                "cancelled",
+                "電話で連絡"
+              ]
+            ]
+          },
+          "left": {
+            "status": "cancelled",
+            "changes": [
+              [
+                3,
+                "cancelled",
+                "電話で連絡"
+              ]
+            ]
+          }
+        }
+      ],
+      "error": null,
+      "finished": {
+        "status": "cancelled",
+        "changes": [
+          [
+            3,
+            "cancelled",
+            "電話で連絡"
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "loose",
+      "reason": "",
+      "steps": [
+        {
+          "sql": "BEGIN",
+          "inner": {
+            "status": "confirmed",
+            "changes": []
+          },
+          "left": {
+            "status": "confirmed",
+            "changes": []
+          }
+        },
+        {
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "inner": {
+            "status": "cancelled",
+            "changes": []
+          },
+          "left": {
+            "status": "confirmed",
+            "changes": []
+          }
+        },
+        {
+          "sql": "COMMIT",
+          "inner": {
+            "status": "cancelled",
+            "changes": []
+          },
+          "left": {
+            "status": "cancelled",
+            "changes": []
+          }
+        }
+      ],
+      "error": "Validation failed: Reason can't be blank",
+      "finished": {
+        "status": "cancelled",
+        "changes": []
+      }
+    },
+    {
+      "kind": "together",
+      "reason": "電話で連絡",
+      "steps": [
+        {
+          "sql": "BEGIN",
+          "inner": {
+            "status": "confirmed",
+            "changes": []
+          },
+          "left": {
+            "status": "confirmed",
+            "changes": []
+          }
+        },
+        {
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "inner": {
+            "status": "cancelled",
+            "changes": []
+          },
+          "left": {
+            "status": "confirmed",
+            "changes": []
+          }
+        },
+        {
+          "sql": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '電話で連絡')",
+          "inner": {
+            "status": "cancelled",
+            "changes": [
+              [
+                3,
+                "cancelled",
+                "電話で連絡"
+              ]
+            ]
+          },
+          "left": {
+            "status": "confirmed",
+            "changes": []
+          }
+        },
+        {
+          "sql": "COMMIT",
+          "inner": {
+            "status": "cancelled",
+            "changes": [
+              [
+                3,
+                "cancelled",
+                "電話で連絡"
+              ]
+            ]
+          },
+          "left": {
+            "status": "cancelled",
+            "changes": [
+              [
+                3,
+                "cancelled",
+                "電話で連絡"
+              ]
+            ]
+          }
+        }
+      ],
+      "error": null,
+      "finished": {
+        "status": "cancelled",
+        "changes": [
+          [
+            3,
+            "cancelled",
+            "電話で連絡"
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "together",
+      "reason": "",
+      "steps": [
+        {
+          "sql": "BEGIN",
+          "inner": {
+            "status": "confirmed",
+            "changes": []
+          },
+          "left": {
+            "status": "confirmed",
+            "changes": []
+          }
+        },
+        {
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "inner": {
+            "status": "cancelled",
+            "changes": []
+          },
+          "left": {
+            "status": "confirmed",
+            "changes": []
+          }
+        },
+        {
+          "sql": "ROLLBACK",
+          "inner": {
+            "status": "confirmed",
+            "changes": []
+          },
+          "left": {
+            "status": "confirmed",
+            "changes": []
+          }
+        }
+      ],
+      "error": "Validation failed: Reason can't be blank",
+      "finished": {
+        "status": "confirmed",
+        "changes": []
+      }
+    }
+  ],
+  "orders": [
+    {
+      "order": [
+        "update",
+        "blank"
+      ],
+      "results": [
+        true,
+        false
+      ],
+      "status": "cancelled",
+      "changes": 0
+    },
+    {
+      "order": [
+        "begin",
+        "update",
+        "insert",
+        "commit"
+      ],
+      "results": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "status": "cancelled",
+      "changes": 1
+    },
+    {
+      "order": [
+        "begin",
+        "update",
+        "insert",
+        "rollback"
+      ],
+      "results": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "status": "confirmed",
+      "changes": 0
+    },
+    {
+      "order": [
+        "begin",
+        "update",
+        "blank",
+        "commit"
+      ],
+      "results": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "status": "cancelled",
+      "changes": 0
+    },
+    {
+      "order": [
+        "begin",
+        "update",
+        "blank",
+        "rollback"
+      ],
+      "results": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "status": "confirmed",
+      "changes": 0
+    },
+    {
+      "order": [
+        "begin",
+        "update",
+        "blank",
+        "insert",
+        "commit"
+      ],
+      "results": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "status": "cancelled",
+      "changes": 1
+    },
+    {
+      "order": [
+        "begin",
+        "update"
+      ],
+      "results": [
+        true,
+        true
+      ],
+      "status": "confirmed",
+      "changes": 0
+    },
+    {
+      "order": [
+        "begin",
+        "update",
+        "commit",
+        "rollback"
+      ],
+      "results": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "status": "cancelled",
+      "changes": 0
+    },
+    {
+      "order": [
+        "begin",
+        "update",
+        "begin",
+        "rollback"
+      ],
+      "results": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "status": "cancelled",
+      "changes": 0
+    }
+  ],
+  "ways": [
+    {
+      "way": "outside",
+      "code": "begin\n  ticket.transaction do\n    ticket.update!(status: \"cancelled\")\n    ticket.changes_log.create!(change)\n  end\nrescue ActiveRecord::RecordInvalid\n  :invalid\nend\n",
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+        "ROLLBACK"
+      ],
+      "ruby": "cancelled",
+      "row": "confirmed",
+      "changes": 0
+    },
+    {
+      "way": "inside",
+      "code": "ticket.transaction do\n  ticket.update!(status: \"cancelled\")\n  ticket.changes_log.create!(change)\nrescue ActiveRecord::RecordInvalid\n  :invalid\nend\n",
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+        "COMMIT"
+      ],
+      "ruby": "cancelled",
+      "row": "cancelled",
+      "changes": 0
+    },
+    {
+      "way": "quiet",
+      "code": "ticket.transaction do\n  ticket.update!(status: \"cancelled\")\n  ticket.changes_log.create(change)\nend\n",
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+        "COMMIT"
+      ],
+      "ruby": "cancelled",
+      "row": "cancelled",
+      "changes": 0
+    },
+    {
+      "way": "rollback",
+      "code": "ticket.transaction do\n  ticket.update!(status: \"cancelled\")\n  saved = ticket.changes_log.create(change)\n  raise ActiveRecord::Rollback if saved.new_record?\nend\n",
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+        "ROLLBACK"
+      ],
+      "ruby": "cancelled",
+      "row": "confirmed",
+      "changes": 0
+    }
+  ],
+  "nested": [
+    {
+      "requires_new": false,
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+        "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+        "COMMIT"
+      ],
+      "rows": [
+        [
+          1,
+          "cancelled"
+        ],
+        [
+          2,
+          "confirmed"
+        ],
+        [
+          3,
+          "cancelled"
+        ]
+      ]
+    },
+    {
+      "requires_new": true,
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+        "SAVEPOINT active_record_1",
+        "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+        "ROLLBACK TO SAVEPOINT active_record_1",
+        "COMMIT"
+      ],
+      "rows": [
+        [
+          1,
+          "cancelled"
+        ],
+        [
+          2,
+          "confirmed"
+        ],
+        [
+          3,
+          "confirmed"
+        ]
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "scope": "each",
+      "blank": null,
+      "first": {
+        "error": null,
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "COMMIT",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (1, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (2, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT"
+        ],
+        "called_off": true,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 2,
+            "name": "青木 葵",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 3,
+            "name": "森",
+            "status": "cancelled",
+            "changes": 1
+          }
+        ]
+      },
+      "again": null
+    },
+    {
+      "scope": "each",
+      "blank": 1,
+      "first": {
+        "error": "Validation failed: Name can't be blank",
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "COMMIT",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ],
+        "called_off": true,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "",
+            "status": "confirmed",
+            "changes": 0
+          },
+          {
+            "id": 2,
+            "name": "青木 葵",
+            "status": "confirmed",
+            "changes": 0
+          },
+          {
+            "id": 3,
+            "name": "森",
+            "status": "confirmed",
+            "changes": 0
+          }
+        ]
+      },
+      "again": {
+        "error": null,
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "COMMIT",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (1, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (2, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT"
+        ],
+        "called_off": true,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "電話受付の参加者",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 2,
+            "name": "青木 葵",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 3,
+            "name": "森",
+            "status": "cancelled",
+            "changes": 1
+          }
+        ]
+      }
+    },
+    {
+      "scope": "each",
+      "blank": 2,
+      "first": {
+        "error": "Validation failed: Name can't be blank",
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "COMMIT",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (1, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT"
+        ],
+        "called_off": true,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 2,
+            "name": "",
+            "status": "confirmed",
+            "changes": 0
+          },
+          {
+            "id": 3,
+            "name": "森",
+            "status": "confirmed",
+            "changes": 0
+          }
+        ]
+      },
+      "again": {
+        "error": null,
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "COMMIT",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (2, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT"
+        ],
+        "called_off": true,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 2,
+            "name": "電話受付の参加者",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 3,
+            "name": "森",
+            "status": "cancelled",
+            "changes": 1
+          }
+        ]
+      }
+    },
+    {
+      "scope": "each",
+      "blank": 3,
+      "first": {
+        "error": "Validation failed: Name can't be blank",
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "COMMIT",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (1, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (2, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT"
+        ],
+        "called_off": true,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 2,
+            "name": "青木 葵",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 3,
+            "name": "",
+            "status": "confirmed",
+            "changes": 0
+          }
+        ]
+      },
+      "again": {
+        "error": null,
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "COMMIT",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "BEGIN",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT"
+        ],
+        "called_off": true,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 2,
+            "name": "青木 葵",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 3,
+            "name": "電話受付の参加者",
+            "status": "cancelled",
+            "changes": 1
+          }
+        ]
+      }
+    },
+    {
+      "scope": "whole",
+      "blank": null,
+      "first": {
+        "error": null,
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (1, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (2, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT"
+        ],
+        "called_off": true,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 2,
+            "name": "青木 葵",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 3,
+            "name": "森",
+            "status": "cancelled",
+            "changes": 1
+          }
+        ]
+      },
+      "again": null
+    },
+    {
+      "scope": "whole",
+      "blank": 1,
+      "first": {
+        "error": "Validation failed: Name can't be blank",
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "ROLLBACK"
+        ],
+        "called_off": false,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "",
+            "status": "confirmed",
+            "changes": 0
+          },
+          {
+            "id": 2,
+            "name": "青木 葵",
+            "status": "confirmed",
+            "changes": 0
+          },
+          {
+            "id": 3,
+            "name": "森",
+            "status": "confirmed",
+            "changes": 0
+          }
+        ]
+      },
+      "again": {
+        "error": null,
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (1, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (2, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT"
+        ],
+        "called_off": true,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "電話受付の参加者",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 2,
+            "name": "青木 葵",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 3,
+            "name": "森",
+            "status": "cancelled",
+            "changes": 1
+          }
+        ]
+      }
+    },
+    {
+      "scope": "whole",
+      "blank": 2,
+      "first": {
+        "error": "Validation failed: Name can't be blank",
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (1, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "ROLLBACK"
+        ],
+        "called_off": false,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "confirmed",
+            "changes": 0
+          },
+          {
+            "id": 2,
+            "name": "",
+            "status": "confirmed",
+            "changes": 0
+          },
+          {
+            "id": 3,
+            "name": "森",
+            "status": "confirmed",
+            "changes": 0
+          }
+        ]
+      },
+      "again": {
+        "error": null,
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (1, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (2, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT"
+        ],
+        "called_off": true,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 2,
+            "name": "電話受付の参加者",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 3,
+            "name": "森",
+            "status": "cancelled",
+            "changes": 1
+          }
+        ]
+      }
+    },
+    {
+      "scope": "whole",
+      "blank": 3,
+      "first": {
+        "error": "Validation failed: Name can't be blank",
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (1, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (2, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "ROLLBACK"
+        ],
+        "called_off": false,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "confirmed",
+            "changes": 0
+          },
+          {
+            "id": 2,
+            "name": "青木 葵",
+            "status": "confirmed",
+            "changes": 0
+          },
+          {
+            "id": 3,
+            "name": "",
+            "status": "confirmed",
+            "changes": 0
+          }
+        ]
+      },
+      "again": {
+        "error": null,
+        "sql": [
+          "BEGIN",
+          "UPDATE events SET events.called_off_at = '2027-08-01 09:00:00' WHERE events.id = 7",
+          "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (1, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (2, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3",
+          "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')",
+          "COMMIT"
+        ],
+        "called_off": true,
+        "tickets": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 2,
+            "name": "青木 葵",
+            "status": "cancelled",
+            "changes": 1
+          },
+          {
+            "id": 3,
+            "name": "電話受付の参加者",
+            "status": "cancelled",
+            "changes": 1
+          }
+        ]
+      }
+    }
+  ],
+  "notices": [
+    {
+      "timing": "saving",
+      "result": "ok",
+      "log": [
+        {
+          "kind": "sql",
+          "sql": "BEGIN"
+        },
+        {
+          "kind": "sql",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3"
+        },
+        {
+          "kind": "notice",
+          "name": "森",
+          "sent": true
+        },
+        {
+          "kind": "sql",
+          "sql": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '電話で連絡')"
+        },
+        {
+          "kind": "sql",
+          "sql": "COMMIT"
+        }
+      ],
+      "error": null,
+      "sent": [
+        "森"
+      ],
+      "status": "cancelled",
+      "changes": [
+        [
+          3,
+          "cancelled",
+          "電話で連絡"
+        ]
+      ]
+    },
+    {
+      "timing": "saving",
+      "result": "blank",
+      "log": [
+        {
+          "kind": "sql",
+          "sql": "BEGIN"
+        },
+        {
+          "kind": "sql",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3"
+        },
+        {
+          "kind": "notice",
+          "name": "森",
+          "sent": true
+        },
+        {
+          "kind": "sql",
+          "sql": "ROLLBACK"
+        }
+      ],
+      "error": "Validation failed: Reason can't be blank",
+      "sent": [
+        "森"
+      ],
+      "status": "confirmed",
+      "changes": []
+    },
+    {
+      "timing": "saving",
+      "result": "down",
+      "log": [
+        {
+          "kind": "sql",
+          "sql": "BEGIN"
+        },
+        {
+          "kind": "sql",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3"
+        },
+        {
+          "kind": "notice",
+          "name": "森",
+          "sent": false
+        },
+        {
+          "kind": "sql",
+          "sql": "ROLLBACK"
+        }
+      ],
+      "error": "メールサーバーに接続できません",
+      "sent": [],
+      "status": "confirmed",
+      "changes": []
+    },
+    {
+      "timing": "saving",
+      "result": "outer",
+      "log": [
+        {
+          "kind": "sql",
+          "sql": "BEGIN"
+        },
+        {
+          "kind": "sql",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3"
+        },
+        {
+          "kind": "notice",
+          "name": "森",
+          "sent": true
+        },
+        {
+          "kind": "sql",
+          "sql": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')"
+        },
+        {
+          "kind": "sql",
+          "sql": "ROLLBACK"
+        }
+      ],
+      "error": "2人目のキャンセルに失敗",
+      "sent": [
+        "森"
+      ],
+      "status": "confirmed",
+      "changes": []
+    },
+    {
+      "timing": "committed",
+      "result": "ok",
+      "log": [
+        {
+          "kind": "sql",
+          "sql": "BEGIN"
+        },
+        {
+          "kind": "sql",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3"
+        },
+        {
+          "kind": "sql",
+          "sql": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '電話で連絡')"
+        },
+        {
+          "kind": "sql",
+          "sql": "COMMIT"
+        },
+        {
+          "kind": "notice",
+          "name": "森",
+          "sent": true
+        }
+      ],
+      "error": null,
+      "sent": [
+        "森"
+      ],
+      "status": "cancelled",
+      "changes": [
+        [
+          3,
+          "cancelled",
+          "電話で連絡"
+        ]
+      ]
+    },
+    {
+      "timing": "committed",
+      "result": "blank",
+      "log": [
+        {
+          "kind": "sql",
+          "sql": "BEGIN"
+        },
+        {
+          "kind": "sql",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3"
+        },
+        {
+          "kind": "sql",
+          "sql": "ROLLBACK"
+        }
+      ],
+      "error": "Validation failed: Reason can't be blank",
+      "sent": [],
+      "status": "confirmed",
+      "changes": []
+    },
+    {
+      "timing": "committed",
+      "result": "down",
+      "log": [
+        {
+          "kind": "sql",
+          "sql": "BEGIN"
+        },
+        {
+          "kind": "sql",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3"
+        },
+        {
+          "kind": "sql",
+          "sql": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '電話で連絡')"
+        },
+        {
+          "kind": "sql",
+          "sql": "COMMIT"
+        },
+        {
+          "kind": "notice",
+          "name": "森",
+          "sent": false
+        }
+      ],
+      "error": "メールサーバーに接続できません",
+      "sent": [],
+      "status": "cancelled",
+      "changes": [
+        [
+          3,
+          "cancelled",
+          "電話で連絡"
+        ]
+      ]
+    },
+    {
+      "timing": "committed",
+      "result": "outer",
+      "log": [
+        {
+          "kind": "sql",
+          "sql": "BEGIN"
+        },
+        {
+          "kind": "sql",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 3"
+        },
+        {
+          "kind": "sql",
+          "sql": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at, reason) VALUES (3, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00', '悪天候のため')"
+        },
+        {
+          "kind": "sql",
+          "sql": "ROLLBACK"
+        }
+      ],
+      "error": "2人目のキャンセルに失敗",
+      "sent": [],
+      "status": "confirmed",
+      "changes": []
+    }
+  ]
+}

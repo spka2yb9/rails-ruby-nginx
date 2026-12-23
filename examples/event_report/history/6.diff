@@ -1,0 +1,13 @@
+diff --git a/app/models/event_report.rb b/app/models/event_report.rb
+index 6406494..379d4d3 100644
+--- a/app/models/event_report.rb
++++ b/app/models/event_report.rb
+@@ -12,7 +12,7 @@ class EventReport
+         end
+       else
+         going += 1
+-        copies += 1
++        copies += 1 unless r.status == "held"
+       end
+     end
+     today = @event.reservations.where("DATE(created_at) = ?", Date.current).count

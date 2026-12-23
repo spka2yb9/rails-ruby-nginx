@@ -1,0 +1,37 @@
+{
+  "ways": [
+    {
+      "name": "plain",
+      "output": "Query OK, 300 rows affected\nRows matched: 321  Changed: 300  Warnings: 0\nERROR 1064",
+      "confirmed": 0,
+      "cancelled": 321
+    },
+    {
+      "name": "safe",
+      "output": "Query OK, 300 rows affected\nRows matched: 321  Changed: 300  Warnings: 0\nERROR 1064",
+      "confirmed": 0,
+      "cancelled": 321
+    },
+    {
+      "name": "transaction",
+      "output": "Query OK, 0 rows affected\nQuery OK, 300 rows affected\nRows matched: 321  Changed: 300  Warnings: 0\nERROR 1064\nQuery OK, 0 rows affected",
+      "confirmed": 300,
+      "cancelled": 21
+    },
+    {
+      "name": "no_where",
+      "output": "ERROR 1175",
+      "confirmed": 300,
+      "cancelled": 21
+    }
+  ],
+  "key": "index_reservations_on_event_id",
+  "page": {
+    "before": "完了画面\n  地図を保存できなくても、予約番号を表示する (FAILED - 1)\n  地図サービスが応答しなくても、予約番号を表示する (FAILED - 2)\n\nFailures:\n\n  1) 完了画面 地図を保存できなくても、予約番号を表示する\n     Failure/Error: expect(response).to have_http_status(:ok)\n       expected the response to have status code :ok (200) but it was :internal_server_error (500)\n     # ./prevention/completion_page_spec.rb:32:in 'block (2 levels) in <top (required)>'\n\n  2) 完了画面 地図サービスが応答しなくても、予約番号を表示する\n     Failure/Error: expect(response).to have_http_status(:ok)\n       expected the response to have status code :ok (200) but it was :internal_server_error (500)\n     # ./prevention/completion_page_spec.rb:42:in 'block (2 levels) in <top (required)>'\n\n2 examples, 2 failures\n\nFailed examples:\n\nrspec ./prevention/completion_page_spec.rb:26 # 完了画面 地図を保存できなくても、予約番号を表示する\nrspec ./prevention/completion_page_spec.rb:37 # 完了画面 地図サービスが応答しなくても、予約番号を表示する",
+    "after": "完了画面\n  地図を保存できなくても、予約番号を表示する\n  地図サービスが応答しなくても、予約番号を表示する\n\n2 examples, 0 failures"
+  },
+  "job": {
+    "before": "InquirePaymentsJob\n  1件の決済で例外が発生しても、残りの決済を処理する (FAILED - 1)\n\nFailures:\n\n  1) InquirePaymentsJob 1件の決済で例外が発生しても、残りの決済を処理する\n     Failure/Error: described_class.perform_now\n\n     ActiveRecord::RecordNotUnique:\n       Mysql2::Error: Duplicate entry '7-1' for key 'reservations.index_reservations_on_event_id_and_confirmed_account_id'\n     # ./payment/checkout.rb:36:in 'block in Reservation#confirm'\n     # ./payment/checkout.rb:30:in 'Reservation#confirm'\n     # ./payment/payment.rb:30:in 'block in Payment#apply'\n     # ./payment/payment.rb:23:in 'Payment#apply'\n     # ./payment/payment.rb:47:in 'Payment#inquire'\n     # ./repair_records/inquire_payments_job.rb:7:in 'InquirePaymentsJob#perform'\n     # ./prevention/inquire_payments_job_spec.rb:33:in 'block (2 levels) in <top (required)>'\n     # ------------------\n     # --- Caused by: ---\n     # Mysql2::Error:\n     #   Duplicate entry '7-1' for key 'reservations.index_reservations_on_event_id_and_confirmed_account_id'\n     #   ./payment/checkout.rb:36:in 'block in Reservation#confirm'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ./prevention/inquire_payments_job_spec.rb:26 # InquirePaymentsJob 1件の決済で例外が発生しても、残りの決済を処理する",
+    "after": "InquirePaymentsJob\n  1件の決済で例外が発生しても、残りの決済を処理する\n\n1 example, 0 failures"
+  }
+}

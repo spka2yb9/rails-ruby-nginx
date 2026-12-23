@@ -1,0 +1,82 @@
+diff --git a/billing/app/controllers/refunds_controller.rb b/billing/app/controllers/refunds_controller.rb
+index 416ce2d..2a69dd1 100644
+--- a/billing/app/controllers/refunds_controller.rb
++++ b/billing/app/controllers/refunds_controller.rb
+@@ -1,7 +1,10 @@
+ class RefundsController < ActionController::API
+   def create
+     paid = Payment.where(reservation_id: params[:reservation_ids], state: "paid")
+-    paid.update_all(state: "refund_pending")
++    paid.find_each do |payment|
++      payment.update!(state: "refund_requested")
++      Refund.create!(payment:, amount: payment.amount)
++    end
+     head :created
+   end
+ end
+diff --git a/billing/app/controllers/summaries_controller.rb b/billing/app/controllers/summaries_controller.rb
+index 41ee08a..52b1e16 100644
+--- a/billing/app/controllers/summaries_controller.rb
++++ b/billing/app/controllers/summaries_controller.rb
+@@ -1,7 +1,7 @@
+ class SummariesController < ActionController::API
+   def create
+     payments = Payment.where(reservation_id: params[:reservation_ids])
+-    refunds = payments.where(state: %w[refund_pending refunded])
++    refunds = Refund.where(payment: payments)
+     render json: {received: payments.sum(:amount),
+                   refund: refunds.sum(:amount)}
+   end
+diff --git a/billing/app/jobs/refund_payments_job.rb b/billing/app/jobs/refund_payments_job.rb
+index 4f91607..b1a7bc2 100644
+--- a/billing/app/jobs/refund_payments_job.rb
++++ b/billing/app/jobs/refund_payments_job.rb
+@@ -1,9 +1,9 @@
+ class RefundPaymentsJob < ApplicationJob
+   def perform
+-    Payment.where(state: "refund_pending").find_each do |payment|
+-      key = "refund-#{payment.id}"
+-      Minato.refund(payment.provider_id, key:)
+-      payment.update!(state: "refunded")
++    Refund.where(state: "pending").find_each do |refund|
++      key = "refund-#{refund.payment_id}"
++      Minato.refund(refund.payment.provider_id, key:)
++      refund.update!(state: "refunded")
+     end
+   end
+ end
+diff --git a/billing/app/models/refund.rb b/billing/app/models/refund.rb
+new file mode 100644
+index 0000000..0bef951
+--- /dev/null
++++ b/billing/app/models/refund.rb
+@@ -0,0 +1,3 @@
++class Refund < BillingDb
++  belongs_to :payment
++end
+diff --git a/billing/db/migrate/20270720100000_create_refunds.rb b/billing/db/migrate/20270720100000_create_refunds.rb
+new file mode 100644
+index 0000000..f86c5b7
+--- /dev/null
++++ b/billing/db/migrate/20270720100000_create_refunds.rb
+@@ -0,0 +1,20 @@
++class CreateRefunds < ActiveRecord::Migration[8.1]
++  def up
++    create_table :refunds do |t|
++      t.references :payment, null: false, foreign_key: true, index: {unique: true}
++      t.integer :amount, null: false
++      t.string :state, null: false, default: "pending"
++    end
++    execute "INSERT INTO refunds (payment_id, amount, state)
++             SELECT id, amount, IF(state = 'refunded', 'refunded', 'pending')
++             FROM payments WHERE state <> 'paid'"
++    execute "UPDATE payments SET state = 'refund_requested' WHERE state <> 'paid'"
++  end
++
++  def down
++    execute "UPDATE payments JOIN refunds ON refunds.payment_id = payments.id
++             SET payments.state =
++               IF(refunds.state = 'refunded', 'refunded', 'refund_pending')"
++    drop_table :refunds
++  end
++end

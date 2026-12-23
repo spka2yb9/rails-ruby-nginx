@@ -1,0 +1,455 @@
+/* 第27章　クラスメソッドと、宣言で定義されたメソッド */
+.method-ruby,
+.declaration-lab,
+.load-lab {
+  --pad: clamp(15px, 1.65vw, 26px);
+  font-size: 14px;
+}
+.method-ruby .experiment > div {
+  padding: var(--pad);
+}
+.method-ruby .row button {
+  font: 13px/1.6 var(--mono);
+  padding: 7px 12px;
+}
+.method-program,
+.declarations,
+.probe-output pre,
+.load-walk pre {
+  color: #f2f5ff;
+  font: 13px/1.65 var(--mono);
+  background: #19243b;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.method-program > div {
+  display: flex;
+  align-items: center;
+  min-height: 23px;
+}
+.method-program > div > span {
+  color: #9eaece;
+  width: 3ch;
+  text-align: right;
+  margin-right: 1.5ch;
+  flex: none;
+}
+.method-program label {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+.method-program input {
+  flex: 1;
+  color: #143681;
+  font: inherit;
+  padding: 2px 7px;
+  border: 1px solid #9cb1ff;
+  border-radius: 6px;
+  background: #f1f5ff;
+  width: 0;
+  margin: 1px 0;
+}
+.receiver-values > div,
+.closure-values > div,
+.method-questions > div {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 10px 0;
+  padding: 13px 15px;
+}
+.method-questions > div,
+.closure-values > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.receiver-values .bar > span,
+.method-questions span {
+  color: var(--fg-muted);
+}
+.receiver-values .found,
+.closure-values > div {
+  background: #edf9f5;
+  border-color: #c7e5dd;
+}
+.receiver-values .found .bar > span,
+.closure-values span {
+  color: #125d51;
+  font-weight: 600;
+}
+.receiver-values > div p {
+  margin: 4px 0 0;
+  color: var(--fg-muted);
+  font: 13px/1.7 var(--mono);
+  overflow-wrap: anywhere;
+}
+.method-observe .method-error {
+  color: #a43420;
+}
+.declaration-lab .panel-head,
+.load-lab .panel-head {
+  padding: 15px var(--pad);
+}
+.declaration-lab .badge,
+.load-lab .badge {
+  background: #f1edfc;
+  color: #6742a5;
+}
+.declare-grid,
+.probe-output,
+.load-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.declare-grid > div,
+.probe-output > div,
+.load-column {
+  min-width: 0;
+  padding: 16px var(--pad);
+}
+.declare-grid > div + div,
+.probe-output > div + div,
+.load-column + .load-column {
+  border-left: 1px solid var(--line);
+}
+.declare-grid > div + div {
+  background: #fbfcff;
+}
+.declaration-lab h3,
+.load-lab h3 {
+  font-size: 15px;
+}
+.declarations {
+  font-size: 12.5px;
+  padding: 13px 14px;
+  margin: 10px 0;
+  line-height: 1.7;
+}
+.declarations > code {
+  display: block;
+}
+.declarations > code:nth-child(4) {
+  margin-top: 9px;
+}
+.declarations .scope-line {
+  color: #95e6d8;
+  padding-left: 2ch;
+}
+.declarations label {
+  background: #2c4065;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 33px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  margin: 4px 0;
+  cursor: pointer;
+  color: #fff;
+  font: inherit;
+}
+.declarations input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #4664e6;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+}
+.declarations label:has(input:not(:checked)) code {
+  color: #bdc8e0;
+  text-decoration: line-through;
+}
+.declaration-lab .seg label,
+.load-options .seg label {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.declare-grid p {
+  font-size: 13px;
+  color: var(--fg-muted);
+  margin: 5px 0 13px;
+}
+.probe-choices {
+  display: grid;
+  gap: 7px;
+}
+.probe-choices button {
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 43px;
+  padding: 7px 10px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+.probe-choices button span {
+  font-size: 12px;
+  margin-left: auto;
+  color: #156250;
+  background: #e2f6ef;
+  padding: 3px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.probe-choices button .missing {
+  color: #943421;
+  background: #fff0e9;
+}
+.probe-choices code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.probe-output {
+  border-block: 1px solid var(--line);
+}
+.probe-output pre,
+.load-walk pre {
+  margin: 8px 0;
+  font-size: 12.5px;
+}
+.probe-output .sql-excerpt {
+  color: #1a5549;
+  background: #edf8f5;
+  line-height: 1.8;
+}
+.probe-value,
+.probe-failure {
+  font: 600 14px/1.6 var(--mono);
+  color: #14604c;
+  overflow-wrap: anywhere;
+}
+.probe-failure {
+  color: #a23623;
+}
+.probe-output p,
+.load-walk p {
+  margin: 6px 0 0;
+}
+.probe-definition {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+}
+.probe-definition h4 {
+  font-size: 13px;
+  margin: 0 0 4px;
+}
+.probe-definition code {
+  display: block;
+  font-size: 12px;
+  color: #354a79;
+  overflow-wrap: anywhere;
+}
+.probe-foot {
+  padding: 8px var(--pad);
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.probe-foot .plain {
+  margin: 0;
+}
+/* 第28章　開発環境と本番環境の実行記録を並べて比べる */
+.load-options,
+.load-nav,
+.load-config,
+.change-file > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.load-options,
+.load-nav {
+  justify-content: space-between;
+  padding: 12px var(--pad);
+}
+.change-file {
+  font: 13px/1.7 var(--mono);
+  overflow-wrap: anywhere;
+}
+.change-file > code {
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+.change-file > div code:last-child {
+  color: #176558;
+  background: #e3f6ee;
+  padding: 1px 7px;
+  border-radius: 5px;
+}
+.load-timeline {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 var(--pad);
+}
+.load-timeline button {
+  gap: 5px;
+  padding: 5px;
+  min-height: 42px;
+  font-size: 13px;
+}
+.load-timeline button span,
+.load-steps button span:first-child {
+  background: #eef2f8;
+  color: #425379;
+  font: 600 12px/22px var(--mono);
+  min-width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  text-align: center;
+}
+.load-timeline button[aria-pressed='true'] span {
+  color: white;
+  background: var(--accent);
+}
+.load-nav button {
+  min-height: 34px;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+.load-nav > span {
+  margin-right: auto;
+  font: 13px/1.6 var(--mono);
+  color: #415483;
+}
+.load-columns {
+  border-block: 1px solid var(--line);
+}
+.load-column h3 {
+  color: #1d6254;
+}
+.load-column.production h3 {
+  color: #5a4187;
+}
+.load-column h3 code {
+  font-size: 13px;
+  font-weight: 400;
+}
+.load-config code {
+  font-size: 12px;
+  color: #4a5d7e;
+}
+.load-config {
+  margin: 4px 0 10px;
+  gap: 5px 16px;
+}
+.load-outcome {
+  border-radius: 9px;
+  padding: 10px 13px;
+  background: #f1f5fc;
+  color: #344f84;
+  font-size: 13px;
+}
+.load-outcome > div {
+  font-size: 16px;
+  font-weight: 600;
+}
+.load-outcome.shown {
+  background: #edf8f5;
+  color: #15594f;
+}
+.load-outcome.failed {
+  color: #933829;
+  background: #ffefe8;
+}
+.load-outcome.skipped {
+  color: #566479;
+  background: #f2f4f9;
+}
+.load-column h4 {
+  font-size: 13px;
+  margin: 12px 0 6px;
+}
+.load-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+.load-steps button {
+  width: 100%;
+  min-height: 29px;
+  gap: 8px;
+  font: 12.5px/1.5 var(--mono);
+  text-align: left;
+  justify-content: flex-start;
+  padding: 3px 7px;
+  border-color: transparent;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.load-steps button.marked {
+  color: #2645a4;
+  background: #edf2ff;
+}
+.load-steps button span:first-child {
+  height: 19px;
+  min-width: 19px;
+  line-height: 19px;
+  font-size: 11px;
+}
+.load-steps button.marked span:first-child {
+  color: #fff;
+  background: #4861ca;
+}
+.load-steps button span:last-child {
+  margin-left: auto;
+  color: #52679b;
+}
+.load-steps p {
+  font-size: 13px;
+  margin: 3px 11px 9px 34px;
+  color: #495a74;
+}
+.load-walk {
+  padding: 14px var(--pad);
+  background: #fbfcff;
+}
+.load-walk p {
+  margin: 0;
+}
+.load-walk details {
+  margin-top: 8px;
+}
+.load-walk summary {
+  color: var(--accent);
+  font-size: 13px;
+  cursor: pointer;
+}
+@media (max-width: 1240px) {
+  .load-timeline button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .load-timeline button span {
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+  }
+  .declaration-lab .seg label,
+  .load-options .seg label {
+    padding: 6px 8px;
+  }
+  .probe-choices code {
+    font-size: 12px;
+  }
+  .probe-choices button {
+    padding: 7px 6px;
+  }
+  .load-steps button {
+    font-size: 12px;
+  }
+}

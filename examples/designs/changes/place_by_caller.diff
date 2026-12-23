@@ -1,0 +1,27 @@
+diff --git a/host_reservations_controller.rb b/host_reservations_controller.rb
+--- a/host_reservations_controller.rb
++++ b/host_reservations_controller.rb
+@@ -11,3 +11,4 @@ class Host::ReservationsController < MemberController
+                                 source: "host")
+-    Mailbox.deliver(to: guest.email, text: "主催者が予約を登録しました")
++    place = "集合場所は#{ticket.event.place}です"
++    Mailbox.deliver(to: guest.email, text: "主催者が予約を登録しました。#{place}")
+     Mailbox.deliver(to: @account.email, text: "#{ticket.name}さんを登録しました")
+diff --git a/reservations_controller.rb b/reservations_controller.rb
+--- a/reservations_controller.rb
++++ b/reservations_controller.rb
+@@ -9,3 +9,4 @@ class ReservationsController < MemberController
+                                 source: "web")
+-    Mailbox.deliver(to: @account.email, text: "予約を受け付けました")
++    place = "集合場所は#{ticket.event.place}です"
++    Mailbox.deliver(to: @account.email, text: "予約を受け付けました。#{place}")
+     redirect_to reservation_path(ticket), status: :see_other
+diff --git a/roster_registration.rb b/roster_registration.rb
+--- a/roster_registration.rb
++++ b/roster_registration.rb
+@@ -7,3 +7,4 @@ class RosterRegistration
+                                   source: "csv")
+-      Mailbox.deliver(to: email, text: "主催者の名簿から予約を登録しました")
++      place = "集合場所は#{ticket.event.place}です"
++      Mailbox.deliver(to: email, text: "主催者の名簿から予約を登録しました。#{place}")
+       ticket

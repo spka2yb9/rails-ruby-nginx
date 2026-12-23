@@ -1,0 +1,15 @@
+diff --git b/visits_controller.rb b/visits_controller.rb
+new file mode 100644
+--- /dev/null
++++ b/visits_controller.rb
+@@ -0,0 +1,10 @@
++class VisitsController < MemberController
++  before_action :require_account
++
++  def create
++    event = Event.find(params[:event_id])
++    input = params.expect(visit: [:name])
++    Visit.create!(event_id: event.id, account_id: @account.id, name: input[:name])
++    head :see_other
++  end
++end

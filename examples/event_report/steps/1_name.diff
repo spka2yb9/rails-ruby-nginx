@@ -1,0 +1,26 @@
+diff --git a/app/models/event_report.rb b/app/models/event_report.rb
+index 379d4d3..b5c5c1e 100644
+--- a/app/models/event_report.rb
++++ b/app/models/event_report.rb
+@@ -5,8 +5,7 @@ class EventReport
+     going = late = copies = 0
+     @event.reservations.each do |r|
+       if r.status == "cancelled"
+-        gone = r.changes_log.where(action: "cancelled").last
+-        if gone && gone.created_at >= @event.closes_at
++        if late_cancel?(r)
+           late += 1
+           copies += 1
+         end
+@@ -26,4 +25,11 @@ class EventReport
+     result << "資料 #{copies}部"
+     result << "今日の申し込み #{today}件"
+   end
++
++  private
++
++  def late_cancel?(reservation)
++    gone = reservation.changes_log.where(action: "cancelled").last
++    gone && gone.created_at >= @event.closes_at
++  end
+ end

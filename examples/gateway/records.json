@@ -1,0 +1,296 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "puma": "7.2.0",
+  "nginx": "1.30.6",
+  "buffers": [
+    {
+      "mode": "on",
+      "start": 0,
+      "asked": 530,
+      "served": 575,
+      "received": 2525,
+      "download": 7,
+      "written": 142,
+      "page": 558
+    },
+    {
+      "mode": "off",
+      "start": 0,
+      "asked": 504,
+      "served": 1341,
+      "received": 2525,
+      "download": 11,
+      "written": 1313,
+      "page": 1321
+    }
+  ],
+  "sizes": [
+    {
+      "limit": "default",
+      "size": 200000,
+      "status": 201,
+      "reached": true,
+      "error": ""
+    },
+    {
+      "limit": "default",
+      "size": 2000000,
+      "status": 413,
+      "reached": false,
+      "error": "[error] client intended to send too large body: 2000000 bytes"
+    },
+    {
+      "limit": "default",
+      "size": 12000000,
+      "status": 413,
+      "reached": false,
+      "error": "[error] client intended to send too large body: 12000000 bytes"
+    },
+    {
+      "limit": "large",
+      "size": 200000,
+      "status": 201,
+      "reached": true,
+      "error": ""
+    },
+    {
+      "limit": "large",
+      "size": 2000000,
+      "status": 201,
+      "reached": true,
+      "error": ""
+    },
+    {
+      "limit": "large",
+      "size": 12000000,
+      "status": 413,
+      "reached": false,
+      "error": "[error] client intended to send too large body: 12000000 bytes"
+    }
+  ],
+  "cases": [
+    {
+      "name": "ok",
+      "status": 201,
+      "saved": 1,
+      "marks": [
+        {
+          "name": "sent",
+          "ms": 0
+        },
+        {
+          "name": "start",
+          "ms": 67
+        },
+        {
+          "name": "saved",
+          "ms": 243
+        },
+        {
+          "name": "log",
+          "ms": 256
+        },
+        {
+          "name": "got",
+          "ms": 260
+        }
+      ],
+      "access": "6be2f04d POST /events/12/reservations 201 upstream=127.0.0.1:9292 upstream_status=201 rt=0.236 urt=0.235",
+      "error": [],
+      "rails": [
+        "[6be2f04d] Started POST \"/events/12/reservations\"",
+        "[6be2f04d] Processing by ReservationsController#create as */*",
+        "[6be2f04d] Completed 201 Created in 189ms"
+      ],
+      "puma": []
+    },
+    {
+      "name": "read",
+      "status": 504,
+      "saved": 1,
+      "marks": [
+        {
+          "name": "sent",
+          "ms": 0
+        },
+        {
+          "name": "start",
+          "ms": 51
+        },
+        {
+          "name": "log",
+          "ms": 1007
+        },
+        {
+          "name": "got",
+          "ms": 1019
+        },
+        {
+          "name": "saved",
+          "ms": 2208
+        }
+      ],
+      "access": "6be2f04d POST /events/12/reservations 504 upstream=127.0.0.1:9292 upstream_status=504 rt=1.001 urt=1.001",
+      "error": [
+        "[error] upstream timed out (110: Connection timed out) while reading response header from upstream"
+      ],
+      "rails": [
+        "[6be2f04d] Started POST \"/events/12/reservations?wait=2\"",
+        "[6be2f04d] Processing by ReservationsController#create as */*",
+        "[6be2f04d] Completed 201 Created in 2161ms"
+      ],
+      "puma": []
+    },
+    {
+      "name": "closed",
+      "status": 502,
+      "saved": 0,
+      "marks": [
+        {
+          "name": "sent",
+          "ms": 0
+        },
+        {
+          "name": "start",
+          "ms": 13
+        },
+        {
+          "name": "log",
+          "ms": 16
+        },
+        {
+          "name": "got",
+          "ms": 32
+        }
+      ],
+      "access": "6be2f04d POST /events/12/reservations 502 upstream=127.0.0.1:9292 upstream_status=502 rt=0.007 urt=0.007",
+      "error": [
+        "[error] upstream prematurely closed connection while reading response header from upstream"
+      ],
+      "rails": [
+        "[6be2f04d] Started POST \"/events/12/reservations?die=1\"",
+        "[6be2f04d] Processing by ReservationsController#create as */*"
+      ],
+      "puma": [
+        "- Worker 1 (PID: 4321) booted in 0.0s, phase: 0"
+      ]
+    },
+    {
+      "name": "app",
+      "status": 502,
+      "saved": 0,
+      "marks": [
+        {
+          "name": "sent",
+          "ms": 0
+        },
+        {
+          "name": "start",
+          "ms": 13
+        },
+        {
+          "name": "log",
+          "ms": 16
+        },
+        {
+          "name": "got",
+          "ms": 20
+        }
+      ],
+      "access": "6be2f04d POST /events/12/reservations 502 upstream=127.0.0.1:9292 upstream_status=502 rt=0.010 urt=0.010",
+      "error": [],
+      "rails": [
+        "[6be2f04d] Started POST \"/events/12/reservations?pay=1\"",
+        "[6be2f04d] Processing by ReservationsController#create as */*",
+        "[6be2f04d] Completed 502 Bad Gateway in 1ms"
+      ],
+      "puma": []
+    },
+    {
+      "name": "client",
+      "status": 0,
+      "saved": 1,
+      "marks": [
+        {
+          "name": "sent",
+          "ms": 0
+        },
+        {
+          "name": "start",
+          "ms": 35
+        },
+        {
+          "name": "log",
+          "ms": 429
+        },
+        {
+          "name": "got",
+          "ms": 446
+        },
+        {
+          "name": "saved",
+          "ms": 1050
+        }
+      ],
+      "access": "6be2f04d POST /events/12/reservations 499 upstream=127.0.0.1:9292 upstream_status=- rt=0.397 urt=0.397",
+      "error": [],
+      "rails": [
+        "[6be2f04d] Started POST \"/events/12/reservations?wait=0.8\"",
+        "[6be2f04d] Processing by ReservationsController#create as */*",
+        "[6be2f04d] Completed 201 Created in 1017ms"
+      ],
+      "puma": []
+    },
+    {
+      "name": "refused",
+      "status": 502,
+      "saved": 0,
+      "marks": [
+        {
+          "name": "sent",
+          "ms": 0
+        },
+        {
+          "name": "log",
+          "ms": 29
+        },
+        {
+          "name": "got",
+          "ms": 60
+        }
+      ],
+      "access": "6be2f04d POST /events/12/reservations 502 upstream=127.0.0.1:9292 upstream_status=502 rt=0.000 urt=0.000",
+      "error": [
+        "[error] connect() failed (111: Connection refused) while connecting to upstream"
+      ],
+      "rails": [],
+      "puma": []
+    },
+    {
+      "name": "connect",
+      "status": 504,
+      "saved": 0,
+      "marks": [
+        {
+          "name": "sent",
+          "ms": 0
+        },
+        {
+          "name": "log",
+          "ms": 1008
+        },
+        {
+          "name": "got",
+          "ms": 1017
+        }
+      ],
+      "access": "6be2f04d POST /events/12/reservations 504 upstream=127.0.0.1:9294 upstream_status=504 rt=1.001 urt=1.001",
+      "error": [
+        "[error] upstream timed out (110: Connection timed out) while connecting to upstream"
+      ],
+      "rails": [],
+      "puma": []
+    }
+  ]
+}

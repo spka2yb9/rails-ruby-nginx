@@ -1,0 +1,383 @@
+{
+  "point": "done",
+  "before": {
+    "servers": {
+      "app01": {
+        "current": "v7",
+        "running": [
+          "v7",
+          "v7"
+        ],
+        "answers": [
+          "v7"
+        ]
+      },
+      "app02": {
+        "current": "v7",
+        "running": [
+          "v7",
+          "v7"
+        ],
+        "answers": [
+          "v7"
+        ]
+      },
+      "app03": {
+        "current": "v7",
+        "running": [
+          "v7",
+          "v7"
+        ],
+        "answers": [
+          "v7"
+        ]
+      },
+      "job01": {
+        "current": "v7",
+        "running": [
+          "v7"
+        ]
+      }
+    },
+    "releases": [
+      "v6",
+      "v7"
+    ],
+    "css": "v7",
+    "columns": {
+      "entry_code": false,
+      "place": false
+    },
+    "rows": [
+      {
+        "name": "伊藤",
+        "entry_code": null
+      }
+    ],
+    "jobs": [],
+    "queued": 0,
+    "sent": []
+  },
+  "failed": {
+    "exit": 0,
+    "tasks": [
+      "git:wrapper",
+      "git:check",
+      "deploy:check:directories",
+      "deploy:check:linked_dirs",
+      "git:clone",
+      "git:update",
+      "git:create_release",
+      "deploy:set_current_revision",
+      "deploy:set_current_revision_time",
+      "deploy:symlink:linked_dirs",
+      "events:prepare",
+      "deploy:symlink:release",
+      "sidekiq:restart",
+      "puma:roll",
+      "deploy:log_revision"
+    ],
+    "error": null,
+    "servers": {
+      "app01": {
+        "current": "v8",
+        "running": [
+          "v8",
+          "v8"
+        ],
+        "answers": [
+          "v8"
+        ]
+      },
+      "app02": {
+        "current": "v8",
+        "running": [
+          "v8",
+          "v8"
+        ],
+        "answers": [
+          "v8"
+        ]
+      },
+      "app03": {
+        "current": "v8",
+        "running": [
+          "v8",
+          "v8"
+        ],
+        "answers": [
+          "v8"
+        ]
+      },
+      "job01": {
+        "current": "v8",
+        "running": [
+          "v8"
+        ]
+      }
+    },
+    "releases": [
+      "v6",
+      "v7",
+      "v8"
+    ],
+    "css": "v8",
+    "columns": {
+      "entry_code": true,
+      "place": true
+    },
+    "rows": [
+      {
+        "name": "伊藤",
+        "entry_code": null
+      },
+      {
+        "name": "青木",
+        "entry_code": "A002"
+      },
+      {
+        "name": "森",
+        "entry_code": "A003"
+      }
+    ],
+    "jobs": [
+      {
+        "name": "EntryCodeJob",
+        "error": "Announcement::Unavailable",
+        "message": "配信サービスが応答しません"
+      }
+    ],
+    "queued": 0,
+    "sent": [
+      "青木　受付番号A002　変更は8月21日18時まで"
+    ]
+  },
+  "rollback": {
+    "exit": 0,
+    "tasks": [
+      "git:wrapper",
+      "git:check",
+      "deploy:check:directories",
+      "deploy:check:linked_dirs",
+      "deploy:symlink:release",
+      "sidekiq:restart",
+      "puma:roll",
+      "deploy:cleanup_rollback",
+      "deploy:log_revision"
+    ],
+    "servers": {
+      "app01": {
+        "current": "v7",
+        "running": [
+          "v7",
+          "v7"
+        ],
+        "answers": [
+          "v7"
+        ]
+      },
+      "app02": {
+        "current": "v7",
+        "running": [
+          "v7",
+          "v7"
+        ],
+        "answers": [
+          "v7"
+        ]
+      },
+      "app03": {
+        "current": "v7",
+        "running": [
+          "v7",
+          "v7"
+        ],
+        "answers": [
+          "v7"
+        ]
+      },
+      "job01": {
+        "current": "v7",
+        "running": [
+          "v7"
+        ]
+      }
+    },
+    "releases": [
+      "v6",
+      "v7"
+    ],
+    "css": "v8",
+    "columns": {
+      "entry_code": true,
+      "place": true
+    },
+    "rows": [
+      {
+        "name": "伊藤",
+        "entry_code": null
+      },
+      {
+        "name": "青木",
+        "entry_code": "A002"
+      },
+      {
+        "name": "森",
+        "entry_code": "A003"
+      },
+      {
+        "name": "確認用",
+        "entry_code": null
+      }
+    ],
+    "jobs": [
+      {
+        "name": "EntryCodeJob",
+        "error": "ActiveJob::UnknownJobClassError",
+        "message": "Failed to instantiate job, class `EntryCodeJob` doesn't exist"
+      }
+    ],
+    "queued": 0,
+    "sent": [
+      "青木　受付番号A002　変更は8月21日18時まで"
+    ]
+  },
+  "twice": {
+    "exit": 0,
+    "servers": {
+      "app01": {
+        "current": "v6",
+        "running": [
+          "v6",
+          "v6"
+        ],
+        "answers": [
+          "v6"
+        ]
+      },
+      "app02": {
+        "current": "v6",
+        "running": [
+          "v6",
+          "v6"
+        ],
+        "answers": [
+          "v6"
+        ]
+      },
+      "app03": {
+        "current": "v6",
+        "running": [
+          "v6",
+          "v6"
+        ],
+        "answers": [
+          "v6"
+        ]
+      },
+      "job01": {
+        "current": "v6",
+        "running": [
+          "v6"
+        ]
+      }
+    },
+    "releases": [
+      "v6"
+    ]
+  },
+  "again": {
+    "exit": 0,
+    "tasks": [
+      "git:wrapper",
+      "git:check",
+      "deploy:check:directories",
+      "deploy:check:linked_dirs",
+      "git:clone",
+      "git:update",
+      "git:create_release",
+      "deploy:set_current_revision",
+      "deploy:set_current_revision_time",
+      "deploy:symlink:linked_dirs",
+      "events:prepare",
+      "deploy:symlink:release",
+      "sidekiq:restart",
+      "puma:roll",
+      "deploy:log_revision"
+    ],
+    "servers": {
+      "app01": {
+        "current": "v9",
+        "running": [
+          "v9",
+          "v9"
+        ],
+        "answers": [
+          "v9"
+        ]
+      },
+      "app02": {
+        "current": "v9",
+        "running": [
+          "v9",
+          "v9"
+        ],
+        "answers": [
+          "v9"
+        ]
+      },
+      "app03": {
+        "current": "v9",
+        "running": [
+          "v9",
+          "v9"
+        ],
+        "answers": [
+          "v9"
+        ]
+      },
+      "job01": {
+        "current": "v9",
+        "running": [
+          "v9"
+        ]
+      }
+    },
+    "releases": [
+      "v6",
+      "v7",
+      "v8",
+      "v9"
+    ],
+    "css": "v8",
+    "columns": {
+      "entry_code": true,
+      "place": true
+    },
+    "rows": [
+      {
+        "name": "伊藤",
+        "entry_code": null
+      },
+      {
+        "name": "青木",
+        "entry_code": "A002"
+      },
+      {
+        "name": "森",
+        "entry_code": "A003"
+      },
+      {
+        "name": "確認用",
+        "entry_code": "A004"
+      }
+    ],
+    "jobs": [],
+    "queued": 0,
+    "sent": [
+      "青木　受付番号A002　変更は8月21日18時まで",
+      "確認用　受付番号A004　変更は8月20日18時まで",
+      "森　受付番号A003　変更は8月20日18時まで"
+    ]
+  }
+}

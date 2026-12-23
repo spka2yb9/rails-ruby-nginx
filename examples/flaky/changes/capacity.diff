@@ -1,0 +1,8 @@
+diff --git a/booking_intake.rb b/booking_intake.rb
+--- a/booking_intake.rb
++++ b/booking_intake.rb
+@@ -7,3 +7,3 @@ class BookingIntake
+       raise Reservation::Conflict, "already_booked" if confirmed.exists?(account:)
+-      raise Reservation::Conflict, "full" if confirmed.count >= event.capacity
++      raise Reservation::Conflict, "full" if confirmed.count > event.capacity
+ 

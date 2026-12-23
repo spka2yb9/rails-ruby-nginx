@@ -1,0 +1,34 @@
+diff --git a/booking_notice.rb b/booking_notice.rb
+--- a/booking_notice.rb
++++ b/booking_notice.rb
+@@ -13,2 +13,4 @@ class BookingNotice
+       Mailbox.deliver(to: guest, text: "主催者の名簿から予約を登録しました")
++    when "kiosk"
++      Mailbox.deliver(to: guest, text: "会場で受け付けました。上着をお持ちください")
+     when "api"
+diff --git b/kiosk_reservations_controller.rb b/kiosk_reservations_controller.rb
+new file mode 100644
+--- /dev/null
++++ b/kiosk_reservations_controller.rb
+@@ -0,0 +1,13 @@
++class Host::KioskReservationsController < MemberController
++  before_action :require_account
++
++  def create
++    event = @account.hosted_events.find(params[:event_id])
++    input = params.expect(reservation: [:email, :name])
++    guest = Account.find_by!(email: input[:email])
++    ticket = BookingIntake.call(event:, account: guest, name: input[:name],
++                                source: "kiosk")
++    BookingNotice.deliver(ticket)
++    redirect_to reservation_path(ticket), status: :see_other
++  end
++end
+diff --git a/reservation.rb b/reservation.rb
+--- a/reservation.rb
++++ b/reservation.rb
+@@ -2,3 +2,3 @@ class Reservation < ActiveRecord::Base
+   #region source
+-  validates :source, inclusion: {in: %w[web host csv api]}
++  validates :source, inclusion: {in: %w[web host csv api kiosk]}
+   #endregion

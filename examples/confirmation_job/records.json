@@ -1,0 +1,380 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "sidekiq": "7.3.10",
+  "redis": "8.10.3",
+  "mysql": "8.4.13",
+  "answers": [
+    {
+      "where": "now",
+      "smtp": "fast",
+      "status": 303,
+      "seconds": 0,
+      "reservations": 1,
+      "at_response": null,
+      "received": 1,
+      "retries": []
+    },
+    {
+      "where": "later",
+      "smtp": "fast",
+      "status": 303,
+      "seconds": 0,
+      "reservations": 1,
+      "at_response": null,
+      "received": 1,
+      "retries": []
+    },
+    {
+      "where": "now",
+      "smtp": "slow",
+      "status": 303,
+      "seconds": 3,
+      "reservations": 1,
+      "at_response": 1,
+      "received": 1,
+      "retries": []
+    },
+    {
+      "where": "later",
+      "smtp": "slow",
+      "status": 303,
+      "seconds": 0,
+      "reservations": 1,
+      "at_response": 0,
+      "received": 1,
+      "retries": []
+    },
+    {
+      "where": "now",
+      "smtp": "closed",
+      "status": 500,
+      "seconds": 0,
+      "reservations": 1,
+      "at_response": null,
+      "received": 0,
+      "retries": []
+    },
+    {
+      "where": "later",
+      "smtp": "closed",
+      "status": 303,
+      "seconds": 0,
+      "reservations": 1,
+      "at_response": null,
+      "received": 0,
+      "retries": [
+        {
+          "error": "Errno::ECONNREFUSED",
+          "count": 0
+        }
+      ]
+    }
+  ],
+  "counts": [
+    {
+      "step": "stopped",
+      "reservations": 0,
+      "queued": 0,
+      "received": 0
+    },
+    {
+      "step": "伊藤",
+      "reservations": 1,
+      "queued": 1,
+      "received": 0
+    },
+    {
+      "step": "青木 葵",
+      "reservations": 2,
+      "queued": 2,
+      "received": 0
+    },
+    {
+      "step": "森",
+      "reservations": 3,
+      "queued": 3,
+      "received": 0
+    },
+    {
+      "step": "default",
+      "reservations": 3,
+      "queued": 3,
+      "received": 0
+    },
+    {
+      "step": "started",
+      "reservations": 3,
+      "queued": 0,
+      "received": 3
+    }
+  ],
+  "changes": [
+    {
+      "kind": "copied",
+      "change": "none",
+      "mails": [
+        "伊藤 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "copied",
+      "change": "renamed",
+      "mails": [
+        "伊藤 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "copied",
+      "change": "cancelled",
+      "mails": [
+        "伊藤 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "copied",
+      "change": "deleted",
+      "mails": [
+        "伊藤 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "unchecked",
+      "change": "none",
+      "mails": [
+        "伊藤 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "unchecked",
+      "change": "renamed",
+      "mails": [
+        "伊藤 光 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "unchecked",
+      "change": "cancelled",
+      "mails": [
+        "伊藤 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "unchecked",
+      "change": "deleted",
+      "mails": [],
+      "error": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "kind": "checked",
+      "change": "none",
+      "mails": [
+        "伊藤 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "checked",
+      "change": "renamed",
+      "mails": [
+        "伊藤 光 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "checked",
+      "change": "cancelled",
+      "mails": [],
+      "error": null
+    },
+    {
+      "kind": "checked",
+      "change": "deleted",
+      "mails": [],
+      "error": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "kind": "object",
+      "change": "none",
+      "mails": [
+        "伊藤 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "object",
+      "change": "renamed",
+      "mails": [
+        "伊藤 光 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "object",
+      "change": "cancelled",
+      "mails": [
+        "伊藤 様"
+      ],
+      "error": null
+    },
+    {
+      "kind": "object",
+      "change": "deleted",
+      "mails": [],
+      "error": "ActiveJob::DeserializationError"
+    }
+  ],
+  "specs": [
+    {
+      "broken": "none",
+      "results": [
+        [
+          "申し込むと、予約番号を渡したジョブを1件エンキューする",
+          "passed"
+        ],
+        [
+          "ジョブを実行すると、本人に確認メールを送信する",
+          "passed"
+        ],
+        [
+          "ジョブの実行前にキャンセルした予約には、メールを送信しない",
+          "passed"
+        ],
+        [
+          "満席で予約できないときは、ジョブをエンキューしない",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "broken": "forgotten",
+      "results": [
+        [
+          "申し込むと、予約番号を渡したジョブを1件エンキューする",
+          "failed"
+        ],
+        [
+          "ジョブを実行すると、本人に確認メールを送信する",
+          "failed"
+        ],
+        [
+          "ジョブの実行前にキャンセルした予約には、メールを送信しない",
+          "passed"
+        ],
+        [
+          "満席で予約できないときは、ジョブをエンキューしない",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "broken": "named",
+      "results": [
+        [
+          "申し込むと、予約番号を渡したジョブを1件エンキューする",
+          "failed"
+        ],
+        [
+          "ジョブを実行すると、本人に確認メールを送信する",
+          "failed"
+        ],
+        [
+          "ジョブの実行前にキャンセルした予約には、メールを送信しない",
+          "failed"
+        ],
+        [
+          "満席で予約できないときは、ジョブをエンキューしない",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "broken": "unchecked",
+      "results": [
+        [
+          "申し込むと、予約番号を渡したジョブを1件エンキューする",
+          "passed"
+        ],
+        [
+          "ジョブを実行すると、本人に確認メールを送信する",
+          "passed"
+        ],
+        [
+          "ジョブの実行前にキャンセルした予約には、メールを送信しない",
+          "failed"
+        ],
+        [
+          "満席で予約できないときは、ジョブをエンキューしない",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "broken": "refused",
+      "results": [
+        [
+          "申し込むと、予約番号を渡したジョブを1件エンキューする",
+          "passed"
+        ],
+        [
+          "ジョブを実行すると、本人に確認メールを送信する",
+          "passed"
+        ],
+        [
+          "ジョブの実行前にキャンセルした予約には、メールを送信しない",
+          "passed"
+        ],
+        [
+          "満席で予約できないときは、ジョブをエンキューしない",
+          "failed"
+        ]
+      ]
+    }
+  ],
+  "payload": {
+    "queue": "mailers",
+    "wrapped": "ConfirmationJob",
+    "retry": true,
+    "args": [
+      {
+        "job_class": "ConfirmationJob",
+        "queue_name": "mailers",
+        "arguments": [
+          1
+        ],
+        "executions": 0
+      }
+    ]
+  },
+  "length": "(integer) 3",
+  "log": [
+    "2027-05-25T12:04:05.000Z pid=5120 tid=a1b2 class=ConfirmationJob jid=8f3c1e INFO: start",
+    "2027-05-25T12:04:05.000Z pid=5120 tid=a1b2 class=ConfirmationJob jid=8f3c1e elapsed=0.052 INFO: done"
+  ],
+  "arguments": {
+    "copied": [
+      "ito@example.test",
+      "伊藤",
+      1
+    ],
+    "unchecked": [
+      1
+    ],
+    "checked": [
+      1
+    ],
+    "object": [
+      {
+        "_aj_globalid": "gid://member-app/Reservation/1"
+      }
+    ]
+  },
+  "serialization": "Unsupported argument type: "
+}

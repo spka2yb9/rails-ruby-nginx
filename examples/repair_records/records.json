@@ -1,0 +1,669 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "puma": "7.2.0",
+  "mysql": "8.4.13",
+  "audits": {
+    "messages": [
+      {
+        "state": "sent",
+        "total": 361
+      },
+      {
+        "state": "pending",
+        "total": 8
+      },
+      {
+        "state": "unknown",
+        "total": 4
+      },
+      {
+        "state": "failed",
+        "total": 2
+      }
+    ],
+    "payments": [
+      {
+        "state": "paid",
+        "total": 345
+      },
+      {
+        "state": "refunded",
+        "total": 22
+      },
+      {
+        "state": "refund_pending",
+        "total": 8
+      },
+      {
+        "state": "unknown",
+        "total": 3
+      }
+    ],
+    "pairs": [
+      {
+        "status": "held",
+        "state": "unknown",
+        "total": 3
+      },
+      {
+        "status": "confirmed",
+        "state": "paid",
+        "total": 344
+      },
+      {
+        "status": "confirmed",
+        "state": "refund_pending",
+        "total": 5
+      },
+      {
+        "status": "confirmed",
+        "state": "refunded",
+        "total": 2
+      },
+      {
+        "status": "cancelled",
+        "state": "refunded",
+        "total": 20
+      },
+      {
+        "status": "cancelled",
+        "state": "refund_pending",
+        "total": 3
+      },
+      {
+        "status": "cancelled",
+        "state": "paid",
+        "total": 1
+      }
+    ],
+    "twice": [
+      {
+        "account_id": 374,
+        "reservation_ids": "5374,5378",
+        "states": "unknown,paid"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": 5364,
+      "name": "参加者364",
+      "member": 364,
+      "status": "confirmed",
+      "message": {
+        "state": "unknown",
+        "attempts": 1,
+        "provider_id": null
+      },
+      "mail": "msg_362",
+      "payment": {
+        "state": "paid",
+        "provider_id": "pay_364",
+        "changed": "14:26"
+      },
+      "charge": {
+        "id": "pay_364",
+        "status": "paid"
+      },
+      "events": []
+    },
+    {
+      "id": 5367,
+      "name": "参加者367",
+      "member": 367,
+      "status": "confirmed",
+      "message": {
+        "state": "unknown",
+        "attempts": 1,
+        "provider_id": null
+      },
+      "mail": null,
+      "payment": {
+        "state": "paid",
+        "provider_id": "pay_367",
+        "changed": "14:26"
+      },
+      "charge": {
+        "id": "pay_367",
+        "status": "paid"
+      },
+      "events": []
+    },
+    {
+      "id": 5373,
+      "name": "参加者373",
+      "member": 373,
+      "status": "held",
+      "message": null,
+      "mail": null,
+      "payment": {
+        "state": "unknown",
+        "provider_id": null,
+        "changed": "15:51"
+      },
+      "charge": {
+        "id": "pay_373",
+        "status": "paid"
+      },
+      "events": []
+    },
+    {
+      "id": 5374,
+      "name": "参加者374",
+      "member": 374,
+      "status": "held",
+      "message": null,
+      "mail": null,
+      "payment": {
+        "state": "unknown",
+        "provider_id": null,
+        "changed": "15:51"
+      },
+      "charge": {
+        "id": "pay_374",
+        "status": "paid"
+      },
+      "events": []
+    },
+    {
+      "id": 5376,
+      "name": "参加者376",
+      "member": 376,
+      "status": "held",
+      "message": null,
+      "mail": null,
+      "payment": {
+        "state": "unknown",
+        "provider_id": null,
+        "changed": "15:54"
+      },
+      "charge": null,
+      "events": []
+    },
+    {
+      "id": 5002,
+      "name": "伊藤",
+      "member": 2,
+      "status": "confirmed",
+      "message": {
+        "state": "sent",
+        "attempts": 1,
+        "provider_id": "msg_2"
+      },
+      "mail": "msg_2",
+      "payment": {
+        "state": "refund_pending",
+        "provider_id": "pay_2",
+        "changed": "14:26"
+      },
+      "charge": {
+        "id": "pay_2",
+        "status": "paid"
+      },
+      "events": [
+        [
+          "payment.paid",
+          "14:26"
+        ]
+      ]
+    },
+    {
+      "id": 5187,
+      "name": "参加者187",
+      "member": 187,
+      "status": "cancelled",
+      "message": {
+        "state": "sent",
+        "attempts": 1,
+        "provider_id": "msg_187"
+      },
+      "mail": "msg_187",
+      "payment": {
+        "state": "refund_pending",
+        "provider_id": "pay_187",
+        "changed": "12:00"
+      },
+      "charge": {
+        "id": "pay_187",
+        "status": "paid"
+      },
+      "events": []
+    },
+    {
+      "id": 5034,
+      "name": "青木 葵",
+      "member": 34,
+      "status": "confirmed",
+      "message": {
+        "state": "sent",
+        "attempts": 1,
+        "provider_id": "msg_34"
+      },
+      "mail": "msg_34",
+      "payment": {
+        "state": "refunded",
+        "provider_id": "pay_34",
+        "changed": "14:25"
+      },
+      "charge": {
+        "id": "pay_34",
+        "status": "refunded"
+      },
+      "events": [
+        [
+          "payment.paid",
+          "14:22"
+        ]
+      ]
+    },
+    {
+      "id": 5167,
+      "name": "参加者167",
+      "member": 167,
+      "status": "cancelled",
+      "message": {
+        "state": "sent",
+        "attempts": 1,
+        "provider_id": "msg_167"
+      },
+      "mail": "msg_167",
+      "payment": {
+        "state": "paid",
+        "provider_id": "pay_167",
+        "changed": "12:00"
+      },
+      "charge": {
+        "id": "pay_167",
+        "status": "paid"
+      },
+      "events": []
+    }
+  ],
+  "delivered": 364,
+  "kinds": [
+    "confirmed"
+  ],
+  "reconciled": [
+    [
+      5002,
+      "refund_pending",
+      "paid"
+    ],
+    [
+      5047,
+      "refund_pending",
+      "paid"
+    ],
+    [
+      5093,
+      "refund_pending",
+      "paid"
+    ],
+    [
+      5187,
+      "refund_pending",
+      "paid"
+    ],
+    [
+      5203,
+      "refund_pending",
+      "paid"
+    ],
+    [
+      5210,
+      "refund_pending",
+      "paid"
+    ],
+    [
+      5266,
+      "refund_pending",
+      "paid"
+    ],
+    [
+      5338,
+      "refund_pending",
+      "paid"
+    ],
+    [
+      5373,
+      "unknown",
+      "paid"
+    ],
+    [
+      5374,
+      "unknown",
+      "paid"
+    ],
+    [
+      5376,
+      "unknown",
+      null
+    ]
+  ],
+  "resends": [
+    {
+      "way": "new",
+      "time": 10,
+      "posted": 373,
+      "twice": 364,
+      "missing": 0,
+      "failed": 2
+    },
+    {
+      "way": "new",
+      "time": 12,
+      "posted": 373,
+      "twice": 364,
+      "missing": 0,
+      "failed": 2
+    },
+    {
+      "way": "same",
+      "time": 10,
+      "posted": 9,
+      "twice": 0,
+      "missing": 0,
+      "failed": 2
+    },
+    {
+      "way": "same",
+      "time": 12,
+      "posted": 373,
+      "twice": 364,
+      "missing": 0,
+      "failed": 2
+    },
+    {
+      "way": "unfinished",
+      "time": 10,
+      "posted": 9,
+      "twice": 0,
+      "missing": 0,
+      "failed": 2
+    },
+    {
+      "way": "unfinished",
+      "time": 12,
+      "posted": 12,
+      "twice": 3,
+      "missing": 0,
+      "failed": 2
+    },
+    {
+      "way": "history",
+      "time": 10,
+      "posted": 9,
+      "twice": 0,
+      "missing": 0,
+      "failed": 2
+    },
+    {
+      "way": "history",
+      "time": 12,
+      "posted": 9,
+      "twice": 0,
+      "missing": 0,
+      "failed": 2
+    }
+  ],
+  "expired": "404",
+  "unknowns": [
+    {
+      "id": 5373,
+      "before": 1,
+      "again": {
+        "charges": 2,
+        "confirmed": 1,
+        "refused": null
+      },
+      "inquire": {
+        "charges": 1,
+        "confirmed": 1,
+        "refused": null
+      }
+    },
+    {
+      "id": 5374,
+      "before": 2,
+      "again": {
+        "charges": 2,
+        "confirmed": 1,
+        "refused": "Reservation::Conflict"
+      },
+      "inquire": {
+        "charges": 2,
+        "confirmed": 1,
+        "refused": "ActiveRecord::RecordNotUnique"
+      }
+    },
+    {
+      "id": 5376,
+      "before": 0,
+      "again": {
+        "charges": 1,
+        "confirmed": 1,
+        "refused": null
+      },
+      "inquire": {
+        "charges": 0,
+        "confirmed": 0,
+        "refused": null
+      }
+    }
+  ],
+  "restarts": [
+    {
+      "way": "asis",
+      "stopped": false,
+      "errors": [
+        "ActiveRecord::RecordNotUnique",
+        "ActiveRecord::RecordNotUnique"
+      ],
+      "refunded": [
+        5002,
+        5047,
+        5093,
+        5210,
+        5266
+      ],
+      "cancelled": [
+        5002,
+        5047,
+        5093,
+        5210,
+        5266
+      ],
+      "owed": [
+        5167,
+        5374
+      ],
+      "unknown": [
+        5374,
+        5376
+      ],
+      "confirmed": 344
+    },
+    {
+      "way": "paid",
+      "stopped": false,
+      "errors": [
+        "ActiveRecord::RecordNotUnique",
+        "ActiveRecord::RecordNotUnique"
+      ],
+      "refunded": [],
+      "cancelled": [],
+      "owed": [
+        5167,
+        5187,
+        5203,
+        5338,
+        5374
+      ],
+      "unknown": [
+        5374,
+        5376
+      ],
+      "confirmed": 349
+    },
+    {
+      "way": "inquire",
+      "stopped": true,
+      "errors": [
+        "ActiveRecord::RecordNotUnique",
+        "ActiveRecord::RecordNotUnique"
+      ],
+      "refunded": [],
+      "cancelled": [],
+      "owed": [
+        5167,
+        5374
+      ],
+      "unknown": [
+        5374,
+        5376
+      ],
+      "confirmed": 349
+    },
+    {
+      "way": "matched",
+      "stopped": false,
+      "errors": [
+        null,
+        null
+      ],
+      "refunded": [],
+      "cancelled": [],
+      "owed": [],
+      "unknown": [],
+      "confirmed": 349
+    }
+  ],
+  "again": "Reservation 5374 は cancelled です",
+  "corrections": [
+    [
+      "Reservation",
+      5374,
+      "status",
+      "held",
+      "cancelled",
+      "同じ会員の予約5378が確定している",
+      "予約5378は confirmed、決済は paid"
+    ],
+    [
+      "Payment",
+      2,
+      "state",
+      "refund_pending",
+      "paid",
+      "誤ったSQLで生じた返金待ちを取り消す",
+      "ミナト決済の pay_2 は paid"
+    ],
+    [
+      "Payment",
+      47,
+      "state",
+      "refund_pending",
+      "paid",
+      "誤ったSQLで生じた返金待ちを取り消す",
+      "ミナト決済の pay_47 は paid"
+    ],
+    [
+      "Payment",
+      93,
+      "state",
+      "refund_pending",
+      "paid",
+      "誤ったSQLで生じた返金待ちを取り消す",
+      "ミナト決済の pay_93 は paid"
+    ],
+    [
+      "Payment",
+      210,
+      "state",
+      "refund_pending",
+      "paid",
+      "誤ったSQLで生じた返金待ちを取り消す",
+      "ミナト決済の pay_210 は paid"
+    ],
+    [
+      "Payment",
+      266,
+      "state",
+      "refund_pending",
+      "paid",
+      "誤ったSQLで生じた返金待ちを取り消す",
+      "ミナト決済の pay_266 は paid"
+    ],
+    [
+      "Payment",
+      167,
+      "state",
+      "paid",
+      "refund_pending",
+      "13時20分に電話で依頼されたキャンセルの返金",
+      "ミナト決済の pay_167 は paid"
+    ]
+  ],
+  "same_person": false,
+  "after": {
+    "audits": {
+      "messages": [
+        {
+          "state": "sent",
+          "total": 374
+        },
+        {
+          "state": "failed",
+          "total": 2
+        }
+      ],
+      "payments": [
+        {
+          "state": "paid",
+          "total": 350
+        },
+        {
+          "state": "refunded",
+          "total": 27
+        },
+        {
+          "state": "failed",
+          "total": 1
+        }
+      ],
+      "pairs": [
+        {
+          "status": "held",
+          "state": "failed",
+          "total": 1
+        },
+        {
+          "status": "confirmed",
+          "state": "paid",
+          "total": 350
+        },
+        {
+          "status": "confirmed",
+          "state": "refunded",
+          "total": 2
+        },
+        {
+          "status": "cancelled",
+          "state": "refunded",
+          "total": 25
+        }
+      ],
+      "twice": []
+    },
+    "reconciled": 0,
+    "outcome": {
+      "refunded": [],
+      "cancelled": [],
+      "owed": [],
+      "unknown": [],
+      "confirmed": 349
+    },
+    "twice": 0
+  }
+}

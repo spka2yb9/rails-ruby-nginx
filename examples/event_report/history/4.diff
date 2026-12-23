@@ -1,0 +1,19 @@
+diff --git a/app/models/event_report.rb b/app/models/event_report.rb
+index b570f15..0e0fbf8 100644
+--- a/app/models/event_report.rb
++++ b/app/models/event_report.rb
+@@ -11,6 +11,7 @@ class EventReport
+         copies += 1
+       end
+     end
++    today = @event.reservations.where("DATE(created_at) = ?", Date.current).count
+ 
+     first = "参加予定 #{going}人"
+     if @event.id != 8
+@@ -18,5 +19,6 @@ class EventReport
+     end
+     result = [first]
+     result << "資料 #{copies}部"
++    result << "今日の申し込み #{today}件"
+   end
+ end

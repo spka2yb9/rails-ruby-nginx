@@ -1,0 +1,18 @@
+diff --git a/booking_notice.rb b/booking_notice.rb
+--- a/booking_notice.rb
++++ b/booking_notice.rb
+@@ -5,10 +5,11 @@ class BookingNotice
+     host = ticket.event.organizer.email
++    place = "集合場所は#{ticket.event.place}です"
+     case ticket.source
+     when "web"
+-      Mailbox.deliver(to: guest, text: "予約を受け付けました")
++      Mailbox.deliver(to: guest, text: "予約を受け付けました。#{place}")
+     when "host"
+-      Mailbox.deliver(to: guest, text: "主催者が予約を登録しました")
++      Mailbox.deliver(to: guest, text: "主催者が予約を登録しました。#{place}")
+       Mailbox.deliver(to: host, text: "#{ticket.name}さんを登録しました")
+     when "csv"
+-      Mailbox.deliver(to: guest, text: "主催者の名簿から予約を登録しました")
++      Mailbox.deliver(to: guest, text: "主催者の名簿から予約を登録しました。#{place}")
+     when "api"

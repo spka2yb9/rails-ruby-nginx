@@ -1,0 +1,8 @@
+diff --git a/booking_notice.rb b/booking_notice.rb
+--- a/booking_notice.rb
++++ b/booking_notice.rb
+@@ -10,3 +10,3 @@ class BookingNotice
+       Mailbox.deliver(to: guest, text: "主催者が予約を登録しました")
+-      Mailbox.deliver(to: host, text: "#{ticket.name}さんを登録しました")
++      Mailbox.deliver(to: guest, text: "#{ticket.name}さんを登録しました")
+     when "csv"

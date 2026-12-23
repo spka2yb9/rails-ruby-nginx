@@ -1,0 +1,406 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "isolation": "REPEATABLE-READ",
+  "rspec": "3.13.6",
+  "date": "2026-12-22",
+  "save_definitions": [
+    {
+      "owner": "ActiveRecord::Suppressor",
+      "file": "suppressor.rb",
+      "line": 51
+    },
+    {
+      "owner": "ActiveRecord::Transactions",
+      "file": "transactions.rb",
+      "line": 380
+    },
+    {
+      "owner": "ActiveRecord::Validations",
+      "file": "validations.rb",
+      "line": 47
+    },
+    {
+      "owner": "ActiveRecord::Persistence",
+      "file": "persistence.rb",
+      "line": 390
+    }
+  ],
+  "blank": {
+    "post": 422,
+    "body": "名前を入力してください",
+    "sql": [
+      {
+        "connection": null,
+        "sql": "SELECT COUNT(*) FROM reservations",
+        "ms": 1.74
+      },
+      {
+        "connection": null,
+        "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "ms": 1.09
+      },
+      {
+        "connection": null,
+        "sql": "SELECT COUNT(*) FROM reservations",
+        "ms": 0.95
+      }
+    ],
+    "rows": [],
+    "trace": {
+      "calls": [
+        "ActiveRecord::Suppressor",
+        "ActiveRecord::Transactions",
+        "ActiveRecord::Validations"
+      ],
+      "returns": [
+        {
+          "owner": "ActiveRecord::Validations",
+          "value": false
+        },
+        {
+          "owner": "ActiveRecord::Transactions",
+          "value": false
+        },
+        {
+          "owner": "ActiveRecord::Suppressor",
+          "value": false
+        }
+      ]
+    }
+  },
+  "success": {
+    "post": 303,
+    "location": "/reservations/1",
+    "get": 200,
+    "body": "予約番号 1　青木 葵",
+    "sql": [
+      {
+        "connection": null,
+        "sql": "SELECT COUNT(*) FROM reservations",
+        "ms": 1.04
+      },
+      {
+        "connection": null,
+        "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "ms": 1.0
+      },
+      {
+        "connection": null,
+        "sql": "BEGIN",
+        "ms": 0.91
+      },
+      {
+        "connection": null,
+        "sql": "INSERT INTO reservations (event_id, name) VALUES (7, '青木 葵')",
+        "ms": 1.57
+      },
+      {
+        "connection": null,
+        "sql": "COMMIT",
+        "ms": 0.42
+      },
+      {
+        "connection": null,
+        "sql": "SELECT COUNT(*) FROM reservations",
+        "ms": 0.47
+      },
+      {
+        "connection": null,
+        "sql": "SELECT COUNT(*) FROM reservations",
+        "ms": 0.39
+      },
+      {
+        "connection": null,
+        "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "ms": 0.45
+      },
+      {
+        "connection": null,
+        "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1",
+        "ms": 1.28
+      },
+      {
+        "connection": null,
+        "sql": "SELECT COUNT(*) FROM reservations",
+        "ms": 0.96
+      }
+    ],
+    "trace": {
+      "calls": [
+        "ActiveRecord::Suppressor",
+        "ActiveRecord::Transactions",
+        "ActiveRecord::Validations",
+        "ActiveRecord::Persistence"
+      ],
+      "returns": [
+        {
+          "owner": "ActiveRecord::Persistence",
+          "value": true
+        },
+        {
+          "owner": "ActiveRecord::Validations",
+          "value": true
+        },
+        {
+          "owner": "ActiveRecord::Transactions",
+          "value": true
+        },
+        {
+          "owner": "ActiveRecord::Suppressor",
+          "value": true
+        }
+      ]
+    },
+    "rows": [
+      [
+        1,
+        7,
+        "青木 葵"
+      ]
+    ]
+  },
+  "unsafe": {
+    "sql": [
+      {
+        "connection": "伊藤",
+        "sql": "BEGIN",
+        "ms": 0.43
+      },
+      {
+        "connection": "伊藤",
+        "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "ms": 46.32
+      },
+      {
+        "connection": "伊藤",
+        "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7",
+        "ms": 0.97
+      },
+      {
+        "connection": "森",
+        "sql": "BEGIN",
+        "ms": 0.56
+      },
+      {
+        "connection": "森",
+        "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "ms": 34.5
+      },
+      {
+        "connection": "森",
+        "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7",
+        "ms": 0.72
+      },
+      {
+        "connection": "伊藤",
+        "sql": "INSERT INTO reservations (event_id, name) VALUES (7, '伊藤')",
+        "ms": 0.92
+      },
+      {
+        "connection": "伊藤",
+        "sql": "COMMIT",
+        "ms": 0.61
+      },
+      {
+        "connection": "森",
+        "sql": "INSERT INTO reservations (event_id, name) VALUES (7, '森')",
+        "ms": 0.49
+      },
+      {
+        "connection": "森",
+        "sql": "COMMIT",
+        "ms": 0.38
+      }
+    ],
+    "rows": [
+      [
+        1,
+        7,
+        "青木 葵"
+      ],
+      [
+        2,
+        7,
+        "伊藤"
+      ],
+      [
+        3,
+        7,
+        "森"
+      ]
+    ]
+  },
+  "locked": {
+    "sql": [
+      {
+        "connection": "伊藤",
+        "sql": "BEGIN",
+        "ms": 0.61
+      },
+      {
+        "connection": "伊藤",
+        "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+        "ms": 1.36
+      },
+      {
+        "connection": "伊藤",
+        "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7",
+        "ms": 1.31
+      },
+      {
+        "connection": "森",
+        "sql": "BEGIN",
+        "ms": 0.55
+      },
+      {
+        "connection": "伊藤",
+        "sql": "INSERT INTO reservations (event_id, name) VALUES (7, '伊藤')",
+        "ms": 1.23
+      },
+      {
+        "connection": "森",
+        "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+        "ms": 157.21
+      },
+      {
+        "connection": "伊藤",
+        "sql": "COMMIT",
+        "ms": 1.23
+      },
+      {
+        "connection": "森",
+        "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7",
+        "ms": 0.57
+      },
+      {
+        "connection": "森",
+        "sql": "COMMIT",
+        "ms": 0.39
+      }
+    ],
+    "rows": [
+      [
+        1,
+        7,
+        "青木 葵"
+      ],
+      [
+        4,
+        7,
+        "伊藤"
+      ]
+    ]
+  },
+  "routes": [
+    {
+      "path": "/events/7",
+      "status": 200,
+      "body": "夜の天体観測会"
+    },
+    {
+      "path": "/event/7",
+      "status": 404,
+      "body": "Not Found"
+    }
+  ],
+  "escape": {
+    "path": "/events/7",
+    "status": 200,
+    "body": "<h1>月と星 &lt;入門&gt; &amp; 観望会</h1>"
+  },
+  "specs": [
+    {
+      "path": "/events/7",
+      "status": 200,
+      "body": "夜の天体観測会",
+      "failure": "expected \"夜の天体観測会\" to include \"8月21日 19:00〜21:00\""
+    },
+    {
+      "path": "/event/7",
+      "status": 404,
+      "body": "Not Found",
+      "failure": "expected: 200\n     got: 404\n\n(compared using ==)"
+    },
+    {
+      "path": "/events/7",
+      "status": 200,
+      "body": "<h1>夜の天体観測会</h1><p>8月21日 19:00〜21:00</p>",
+      "failure": null
+    }
+  ],
+  "events": [
+    {
+      "id": 7,
+      "title": "夜の天体観測会",
+      "schedule": "8月21日 19:00〜21:00",
+      "capacity": 2
+    },
+    {
+      "id": 8,
+      "title": "星空写真教室",
+      "schedule": "8月28日 18:00〜20:00",
+      "capacity": 6
+    }
+  ],
+  "lookup": [
+    {
+      "path": "/events/7",
+      "status": 200,
+      "body": "<h1>夜の天体観測会</h1><p>8月21日 19:00〜21:00</p>",
+      "id": 7,
+      "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+    },
+    {
+      "path": "/events/8",
+      "status": 200,
+      "body": "<h1>星空写真教室</h1><p>8月28日 18:00〜20:00</p>",
+      "id": 8,
+      "sql": "SELECT events.* FROM events WHERE events.id = 8 LIMIT 1"
+    },
+    {
+      "path": "/events/99",
+      "status": 404,
+      "body": "イベントが見つかりません",
+      "id": 99,
+      "sql": "SELECT events.* FROM events WHERE events.id = 99 LIMIT 1"
+    }
+  ],
+  "correction": [
+    {
+      "status": 422,
+      "body": "<form action=\"/events/7/reservations\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"utf8\" value=\"&#x2713;\" autocomplete=\"off\" />\n  <div class=\"field_with_errors\"><label for=\"guest\">参加者の名前</label></div>\n    <p id=\"name-error\">参加者の名前を入力してください。</p>\n  <div class=\"field_with_errors\"><input id=\"guest\" value=\"\" aria-describedby=\"name-error\" aria-invalid=\"true\" type=\"text\" name=\"reservation[name]\" /></div>\n  <label for=\"note\">メモ</label>\n  <input id=\"note\" value=\"双眼鏡を借りたい\" type=\"text\" name=\"reservation[note]\" />\n  <input type=\"submit\" name=\"commit\" value=\"予約する\" data-disable-with=\"予約する\" />\n</form>",
+      "count": 0
+    },
+    {
+      "status": 303,
+      "count": 1,
+      "event_id": 7
+    }
+  ],
+  "roster": {
+    "rows": [
+      [
+        5,
+        7,
+        "青木 葵"
+      ],
+      [
+        6,
+        8,
+        "森"
+      ],
+      [
+        7,
+        7,
+        "伊藤"
+      ]
+    ],
+    "body": "<h1>参加者の名簿</h1>\n<ol>\n  <li>予約番号 5　青木 葵</li>\n<li>予約番号 7　伊藤</li>\n\n</ol>\n",
+    "sql": [
+      "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+      "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 ORDER BY reservations.id ASC"
+    ]
+  }
+}

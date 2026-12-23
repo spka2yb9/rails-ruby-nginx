@@ -1,0 +1,82 @@
+// 起動中のサーバーに対し、指定した章の選択肢をすべて切り替え、はみ出しと例外を調べる。
+// LAB_URL=http://127.0.0.1:5187/ node tests/browser/sweep.mjs 36 37
+import { launch } from './helpers.mjs'
+
+const base = process.env.LAB_URL ?? 'http://127.0.0.1:5187/'
+const widths = (process.env.WIDTHS ?? '1440,1280,1100,1024').split(',').map(Number)
+const started = Date.now()
+const browser = await launch()
+let scenes = 0
+const problems = new Set()
+
+/** 部品ごとに、中身が枠からはみ出していないかを調べる。意図して横に動かす枠は除く。 */
+const inspect = (view) =>
+  view.evaluate(() => {
+    const scrolls = (el) => /auto|scroll/.test(getComputedStyle(el).overflowX)
+    const bad = [...document.querySelectorAll('.server-panel, .server-panel *, article:not([hidden]) *')]
+      .filter((el) => {
+        if (!el.clientWidth || ['INPUT', 'SELECT', 'TEXTAREA', 'CODE', 'PRE', 'svg'].includes(el.tagName)) return false
+        if (scrolls(el) || el.closest('pre, .scroll, svg, .visually-hidden, .lane-name')) return false
+        return el.scrollWidth > el.clientWidth + 1
+      })
+      .map((el) => (el.className || el.tagName) + ' ' + el.scrollWidth + '>' + el.clientWidth)
+    const page = document.documentElement.scrollWidth - document.documentElement.clientWidth
+    return [...(page > 0 ? ['page +' + page] : []), ...bad.slice(0, 4)]
+  })
+
+async function sweep(chapter, width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
+  page.setDefaultTimeout(10000)
+  page.on('pageerror', (e) => problems.add(`${chapter} 例外 ${e.message}`))
+  page.on('console', (m) => m.type() === 'error' && problems.add(`${chapter} ${m.text().slice(0, 200)}`))
+  const look = async (tag) => {
+    scenes++
+    for (const p of await inspect(page)) problems.add(`${chapter} ${tag} 幅${width} ${p}`)
+  }
+  await page.goto(base + '#/' + chapter)
+  await page.locator('#reading nav a').first().waitFor()
+  const tabs = await page.locator('#reading nav a').count()
+  for (let tab = 0; tab < tabs; tab++) {
+    await page.goto(base + '#/' + chapter + '/' + tab)
+    await page.locator(`#reading [aria-current][href="#/${chapter}/${tab}"]`).waitFor()
+    await look(tab)
+    const groups = page.locator('.server-panel fieldset, article:visible fieldset')
+    // 選択肢の組み合わせ。多すぎるときは一つずつ切り替える。
+    const counts = await groups.evaluateAll((els) => els.map((el) => el.querySelectorAll('input[type=radio]').length))
+    const total = counts.reduce((n, c) => n * Math.max(1, c), 1)
+    let combos = [[]]
+    if (total <= 48) for (const c of counts) combos = combos.flatMap((x) => Array.from({ length: Math.max(1, c) }, (_, i) => [...x, i]))
+    else combos = counts.flatMap((c, g) => Array.from({ length: c }, (_, i) => counts.map((_, k) => (k === g ? i : 0))))
+    for (const combo of combos) {
+      for (const [g, i] of combo.entries()) {
+        const input = groups.nth(g).locator('input[type=radio]').nth(i)
+        if ((await input.count()) && (await input.isEnabled())) await input.check()
+      }
+      await look(tab + ' ' + combo.join('-'))
+      if (width !== widths[1]) continue
+      for (const nav of await page.locator('.journey-nav:visible').all()) {
+        const b = (name) => nav.getByRole('button', { name, exact: true })
+        if (await b('最初から').isEnabled()) await b('最初から').click()
+        while (await b('次へ').isEnabled()) {
+          await look(tab + ' ' + combo.join('-') + ' 途中')
+          await b('次へ').click()
+        }
+      }
+    }
+    for (const button of await page.locator('article:visible > button, article:visible > .row > button, .decision:visible button').all()) {
+      await button.click()
+      await look(tab + ' ' + (await button.innerText()).slice(0, 14))
+    }
+    for (const button of await page.locator('.replay-console:visible .primary').all())
+      while (await button.isEnabled()) {
+        await button.click()
+        await look(tab + ' 端末')
+      }
+  }
+  await page.close()
+}
+for (const chapter of process.argv.slice(2)) await Promise.all(widths.map((w) => sweep(chapter, w)))
+await browser.close()
+for (const p of problems) console.log(p)
+console.log(`${process.argv.slice(2).join(',')}章　${scenes}場面　問題${problems.size}件　${Math.round((Date.now() - started) / 1000)}秒`)
+process.exitCode = problems.size ? 1 : 0

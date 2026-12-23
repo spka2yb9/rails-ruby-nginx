@@ -1,0 +1,410 @@
+{
+  "current": {
+    "none": {
+      "current": "20270707100000",
+      "workers": [
+        "20270707100000",
+        "20270707100000"
+      ],
+      "puma": {
+        "release": "20270707100000",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270707100000",
+        "cache": "MISS",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "phased": {
+      "current": "20270707100000",
+      "workers": [
+        "20270707100000",
+        "20270707100000"
+      ],
+      "puma": {
+        "release": "20270707100000",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270707100000",
+        "cache": "MISS",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "restart": {
+      "current": "20270707100000",
+      "workers": [
+        "20270707100000",
+        "20270707100000"
+      ],
+      "puma": {
+        "release": "20270707100000",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270707100000",
+        "cache": "MISS",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "clear": {
+      "current": "20270707100000",
+      "workers": [
+        "20270707100000",
+        "20270707100000"
+      ],
+      "puma": {
+        "release": "20270707100000",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270707100000",
+        "cache": "MISS",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "deploy": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270709100000",
+        "cache": "MISS",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    }
+  },
+  "worker": {
+    "none": {
+      "current": "20270709100000",
+      "workers": [
+        "20270707100000",
+        "20270707100000"
+      ],
+      "puma": {
+        "release": "20270707100000",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270707100000",
+        "cache": "MISS",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "phased": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270709100000",
+        "cache": "MISS",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "restart": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270709100000",
+        "cache": "MISS",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "clear": {
+      "current": "20270709100000",
+      "workers": [
+        "20270707100000",
+        "20270707100000"
+      ],
+      "puma": {
+        "release": "20270707100000",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270707100000",
+        "cache": "MISS",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "deploy": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270709100000",
+        "cache": "MISS",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    }
+  },
+  "cache": {
+    "none": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270707100000",
+        "cache": "HIT",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "phased": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270707100000",
+        "cache": "HIT",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "restart": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270707100000",
+        "cache": "HIT",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "clear": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270709100000",
+        "cache": "MISS",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "deploy": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270707100000",
+        "cache": "HIT",
+        "closes": "8月12日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    }
+  },
+  "env": {
+    "none": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://map-old.example.net"
+      },
+      "nginx": {
+        "release": "20270709100000",
+        "cache": "MISS",
+        "closes": "8月11日18時",
+        "map": "https://map-old.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://map-old.example.net"
+    },
+    "phased": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://map-old.example.net"
+      },
+      "nginx": {
+        "release": "20270709100000",
+        "cache": "MISS",
+        "closes": "8月11日18時",
+        "map": "https://map-old.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://map-old.example.net"
+    },
+    "restart": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "nginx": {
+        "release": "20270709100000",
+        "cache": "MISS",
+        "closes": "8月11日18時",
+        "map": "https://maps.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://maps.example.net"
+    },
+    "clear": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://map-old.example.net"
+      },
+      "nginx": {
+        "release": "20270709100000",
+        "cache": "MISS",
+        "closes": "8月11日18時",
+        "map": "https://map-old.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://map-old.example.net"
+    },
+    "deploy": {
+      "current": "20270709100000",
+      "workers": [
+        "20270709100000",
+        "20270709100000"
+      ],
+      "puma": {
+        "release": "20270709100000",
+        "closes": "8月11日18時",
+        "map": "https://map-old.example.net"
+      },
+      "nginx": {
+        "release": "20270709100000",
+        "cache": "MISS",
+        "closes": "8月11日18時",
+        "map": "https://map-old.example.net"
+      },
+      "file": "MAP_SERVICE_URL=https://maps.example.net",
+      "process": "MAP_SERVICE_URL=https://map-old.example.net"
+    }
+  }
+}

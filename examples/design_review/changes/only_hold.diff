@@ -1,0 +1,11 @@
+diff --git a/app/models/event.rb b/app/models/event.rb
+index d67d73c..e4a66db 100644
+--- a/app/models/event.rb
++++ b/app/models/event.rb
+@@ -20,5 +20,5 @@ class Event < ApplicationRecord
+       taken = reservations.holding_seat
+       raise Reservation::Conflict, "already_booked" if taken.exists?(account:)
+-      raise Reservation::Conflict, "full" if taken.count >= capacity
++      raise Reservation::Conflict, "full" if seats_taken >= capacity
+ 
+       reservations.create!(account:, name:, status: "held",

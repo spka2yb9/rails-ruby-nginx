@@ -1,0 +1,225 @@
+{
+  "jobs": [
+    {
+      "way": "term",
+      "notes": [
+        {
+          "at": "first",
+          "sent": [
+            "青木　v2"
+          ],
+          "queued": 0
+        },
+        {
+          "at": "stopped",
+          "sent": [
+            "青木　v2"
+          ],
+          "queued": 0,
+          "busy": true,
+          "log": [
+            "Shutting down",
+            "Terminating quiet threads for default capsule",
+            "Scheduler exiting...",
+            "Pausing to allow jobs to finish...",
+            "Terminating 1 busy threads",
+            "Pushed 1 jobs back to Redis",
+            "Error performing AnnounceJob from Sidekiq(mailers): Sidekiq::Shutdown (Sidekiq::Shutdown):",
+            "fail",
+            "Bye!"
+          ]
+        },
+        {
+          "at": "after",
+          "sent": [
+            "青木　v2",
+            "青木　v3",
+            "伊藤　v3",
+            "森　v3"
+          ],
+          "queued": 0
+        }
+      ]
+    },
+    {
+      "way": "enough",
+      "notes": [
+        {
+          "at": "first",
+          "sent": [
+            "青木　v2"
+          ],
+          "queued": 0
+        },
+        {
+          "at": "stopped",
+          "sent": [
+            "青木　v2",
+            "伊藤　v2",
+            "森　v2"
+          ],
+          "queued": 0,
+          "busy": false,
+          "log": [
+            "Shutting down",
+            "Terminating quiet threads for default capsule",
+            "Scheduler exiting...",
+            "Pausing to allow jobs to finish...",
+            "Performed AnnounceJob from Sidekiq(mailers)",
+            "done",
+            "Bye!"
+          ]
+        },
+        {
+          "at": "after",
+          "sent": [
+            "青木　v2",
+            "伊藤　v2",
+            "森　v2"
+          ],
+          "queued": 0
+        }
+      ]
+    },
+    {
+      "way": "tstp",
+      "notes": [
+        {
+          "at": "first",
+          "sent": [
+            "青木　v2"
+          ],
+          "queued": 0
+        },
+        {
+          "at": "quiet",
+          "sent": [
+            "青木　v2"
+          ],
+          "queued": 1,
+          "log": [
+            "Received TSTP, no longer accepting new work",
+            "Terminating quiet threads for default capsule",
+            "Scheduler exiting..."
+          ]
+        },
+        {
+          "at": "finished",
+          "sent": [
+            "青木　v2",
+            "伊藤　v2",
+            "森　v2"
+          ],
+          "queued": 1,
+          "log": [
+            "Performed AnnounceJob from Sidekiq(mailers)",
+            "done"
+          ]
+        },
+        {
+          "at": "stopped",
+          "sent": [
+            "青木　v2",
+            "伊藤　v2",
+            "森　v2"
+          ],
+          "queued": 0,
+          "busy": true,
+          "log": [
+            "Shutting down",
+            "Bye!"
+          ]
+        },
+        {
+          "at": "after",
+          "sent": [
+            "青木　v2",
+            "伊藤　v2",
+            "森　v2",
+            "青木　v3"
+          ],
+          "queued": 0
+        }
+      ]
+    },
+    {
+      "way": "kill",
+      "notes": [
+        {
+          "at": "first",
+          "sent": [
+            "青木　v2"
+          ],
+          "queued": 0
+        },
+        {
+          "at": "stopped",
+          "sent": [
+            "青木　v2"
+          ],
+          "queued": 0,
+          "busy": false,
+          "log": []
+        },
+        {
+          "at": "after",
+          "sent": [
+            "青木　v2"
+          ],
+          "queued": 0
+        }
+      ]
+    },
+    {
+      "way": "split",
+      "notes": [
+        {
+          "at": "first",
+          "sent": [
+            "青木　v2"
+          ],
+          "queued": 1
+        },
+        {
+          "at": "stopped",
+          "sent": [
+            "青木　v2"
+          ],
+          "queued": 1,
+          "busy": true,
+          "log": [
+            "Shutting down",
+            "Terminating quiet threads for default capsule",
+            "Scheduler exiting...",
+            "Pausing to allow jobs to finish...",
+            "Terminating 1 busy threads",
+            "Pushed 1 jobs back to Redis",
+            "Error performing AnnounceOneJob from Sidekiq(mailers): Sidekiq::Shutdown (Sidekiq::Shutdown):",
+            "fail",
+            "Bye!"
+          ]
+        },
+        {
+          "at": "after",
+          "sent": [
+            "青木　v2",
+            "伊藤　v3",
+            "森　v3"
+          ],
+          "queued": 0
+        }
+      ]
+    }
+  ],
+  "stranger": {
+    "error": "ActiveJob::UnknownJobClassError　Failed to instantiate job, class `SeatReportJob` doesn't exist",
+    "retries": 1,
+    "sent": [],
+    "after": {
+      "retries": 0,
+      "sent": [
+        "主催者　予約3件"
+      ]
+    }
+  }
+}

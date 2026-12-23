@@ -1,0 +1,28 @@
+diff --git a/host_notice.rb b/host_notice.rb
+--- a/host_notice.rb
++++ b/host_notice.rb
+@@ -3,3 +3,4 @@ class HostNotice
+   def self.deliver(ticket)
+-    Mailbox.deliver(to: ticket.account.email, text: "主催者が予約を登録しました")
++    place = "集合場所は#{ticket.event.place}です"
++    Mailbox.deliver(to: ticket.account.email, text: "主催者が予約を登録しました。#{place}")
+     Mailbox.deliver(to: ticket.event.organizer.email,
+diff --git a/roster_notice.rb b/roster_notice.rb
+--- a/roster_notice.rb
++++ b/roster_notice.rb
+@@ -2,4 +2,5 @@ class RosterNotice
+   def self.deliver(ticket)
++    place = "集合場所は#{ticket.event.place}です"
+     Mailbox.deliver(to: ticket.account.email,
+-                    text: "主催者の名簿から予約を登録しました")
++                    text: "主催者の名簿から予約を登録しました。#{place}")
+   end
+diff --git a/web_notice.rb b/web_notice.rb
+--- a/web_notice.rb
++++ b/web_notice.rb
+@@ -3,3 +3,4 @@ class WebNotice
+   def self.deliver(ticket)
+-    Mailbox.deliver(to: ticket.account.email, text: "予約を受け付けました")
++    place = "集合場所は#{ticket.event.place}です"
++    Mailbox.deliver(to: ticket.account.email, text: "予約を受け付けました。#{place}")
+   end

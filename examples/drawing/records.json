@@ -1,0 +1,1052 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "rspec": "3.13.6",
+  "mysql": "8.4.13",
+  "pages": [
+    {
+      "count": "none",
+      "place": "before",
+      "early": false,
+      "view": "<h1>参加者の名簿</h1>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id)"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 3,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n"
+    },
+    {
+      "count": "size",
+      "place": "before",
+      "early": false,
+      "view": "<h1>参加者の名簿</h1>\n<p>予約は<%= @reservations.size %>人です。</p>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id)"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 2,
+          "code": "<p>予約は<%= @reservations.size %>人です。</p>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "rows": 1
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 4,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<p>予約は2人です。</p>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n"
+    },
+    {
+      "count": "size",
+      "place": "after",
+      "early": false,
+      "view": "<h1>参加者の名簿</h1>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n<p>予約は<%= @reservations.size %>人です。</p>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id)"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 3,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 5,
+          "code": "<p>予約は<%= @reservations.size %>人です。</p>"
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n<p>予約は2人です。</p>\n"
+    },
+    {
+      "count": "count",
+      "place": "before",
+      "early": false,
+      "view": "<h1>参加者の名簿</h1>\n<p>予約は<%= @reservations.count %>人です。</p>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id)"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 2,
+          "code": "<p>予約は<%= @reservations.count %>人です。</p>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "rows": 1
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 4,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<p>予約は2人です。</p>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n"
+    },
+    {
+      "count": "count",
+      "place": "after",
+      "early": false,
+      "view": "<h1>参加者の名簿</h1>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n<p>予約は<%= @reservations.count %>人です。</p>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id)"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 3,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 5,
+          "code": "<p>予約は<%= @reservations.count %>人です。</p>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "rows": 1
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n<p>予約は2人です。</p>\n"
+    },
+    {
+      "count": "length",
+      "place": "before",
+      "early": false,
+      "view": "<h1>参加者の名簿</h1>\n<p>予約は<%= @reservations.length %>人です。</p>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id)"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 2,
+          "code": "<p>予約は<%= @reservations.length %>人です。</p>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 4,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<p>予約は2人です。</p>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n"
+    },
+    {
+      "count": "length",
+      "place": "after",
+      "early": false,
+      "view": "<h1>参加者の名簿</h1>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n<p>予約は<%= @reservations.length %>人です。</p>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id)"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 3,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 5,
+          "code": "<p>予約は<%= @reservations.length %>人です。</p>"
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n<p>予約は2人です。</p>\n"
+    },
+    {
+      "count": "none",
+      "place": "before",
+      "early": true,
+      "view": "<h1>参加者の名簿</h1>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id).load"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 3,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n"
+    },
+    {
+      "count": "size",
+      "place": "before",
+      "early": true,
+      "view": "<h1>参加者の名簿</h1>\n<p>予約は<%= @reservations.size %>人です。</p>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id).load"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 2,
+          "code": "<p>予約は<%= @reservations.size %>人です。</p>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 4,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<p>予約は2人です。</p>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n"
+    },
+    {
+      "count": "size",
+      "place": "after",
+      "early": true,
+      "view": "<h1>参加者の名簿</h1>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n<p>予約は<%= @reservations.size %>人です。</p>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id).load"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 3,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 5,
+          "code": "<p>予約は<%= @reservations.size %>人です。</p>"
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n<p>予約は2人です。</p>\n"
+    },
+    {
+      "count": "count",
+      "place": "before",
+      "early": true,
+      "view": "<h1>参加者の名簿</h1>\n<p>予約は<%= @reservations.count %>人です。</p>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id).load"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 2,
+          "code": "<p>予約は<%= @reservations.count %>人です。</p>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "rows": 1
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 4,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<p>予約は2人です。</p>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n"
+    },
+    {
+      "count": "count",
+      "place": "after",
+      "early": true,
+      "view": "<h1>参加者の名簿</h1>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n<p>予約は<%= @reservations.count %>人です。</p>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id).load"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 3,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 5,
+          "code": "<p>予約は<%= @reservations.count %>人です。</p>"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "rows": 1
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n<p>予約は2人です。</p>\n"
+    },
+    {
+      "count": "length",
+      "place": "before",
+      "early": true,
+      "view": "<h1>参加者の名簿</h1>\n<p>予約は<%= @reservations.length %>人です。</p>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id).load"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 2,
+          "code": "<p>予約は<%= @reservations.length %>人です。</p>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 4,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<p>予約は2人です。</p>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n"
+    },
+    {
+      "count": "length",
+      "place": "after",
+      "early": true,
+      "view": "<h1>参加者の名簿</h1>\n<ol>\n  <%= render partial: \"reservation\", collection: @reservations %>\n</ol>\n<p>予約は<%= @reservations.length %>人です。</p>\n",
+      "events": [
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 5,
+          "code": "@event = @account.hosted_events.find(params[:event_id])"
+        },
+        {
+          "at": "line",
+          "file": "controller",
+          "line": 6,
+          "code": "@reservations = @event.reservations.confirmed.order(:id).load"
+        },
+        {
+          "at": "sql",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 1,
+          "code": "<h1>参加者の名簿</h1>"
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 3,
+          "code": "<%= render partial: \"reservation\", collection: @reservations %>"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "伊藤"
+        },
+        {
+          "at": "line",
+          "file": "partial",
+          "line": 1,
+          "code": "<li>予約番号 <%= reservation.id %>　<%= reservation.name %></li>",
+          "name": "青木 葵"
+        },
+        {
+          "at": "rendered",
+          "count": 2
+        },
+        {
+          "at": "line",
+          "file": "view",
+          "line": 5,
+          "code": "<p>予約は<%= @reservations.length %>人です。</p>"
+        }
+      ],
+      "body": "<h1>参加者の名簿</h1>\n<ol>\n  <li>予約番号 2　伊藤</li>\n<li>予約番号 3　青木 葵</li>\n\n</ol>\n<p>予約は2人です。</p>\n"
+    }
+  ],
+  "casts": [
+    {
+      "input": "\"7\"",
+      "klass": "String",
+      "sql": "SELECT events.* FROM events WHERE events.id = 7",
+      "found": [
+        7
+      ]
+    },
+    {
+      "input": "\"007\"",
+      "klass": "String",
+      "sql": "SELECT events.* FROM events WHERE events.id = 7",
+      "found": [
+        7
+      ]
+    },
+    {
+      "input": "\"7x\"",
+      "klass": "String",
+      "sql": "SELECT events.* FROM events WHERE events.id = 7",
+      "found": [
+        7
+      ]
+    },
+    {
+      "input": "\"past\"",
+      "klass": "String",
+      "sql": "SELECT events.* FROM events WHERE events.id = NULL",
+      "found": []
+    },
+    {
+      "input": "\"\"",
+      "klass": "String",
+      "sql": "SELECT events.* FROM events WHERE events.id = NULL",
+      "found": []
+    },
+    {
+      "input": "nil",
+      "klass": "NilClass",
+      "sql": "SELECT events.* FROM events WHERE events.id IS NULL",
+      "found": []
+    },
+    {
+      "input": "7",
+      "klass": "Integer",
+      "sql": "SELECT events.* FROM events WHERE events.id = 7",
+      "found": [
+        7
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "own": true,
+      "parent": true,
+      "format": "html",
+      "status": 200,
+      "chosen": "roster/show.html.erb",
+      "error": null,
+      "message": null
+    },
+    {
+      "own": true,
+      "parent": true,
+      "format": "json",
+      "status": 406,
+      "chosen": null,
+      "error": "ActionController::UnknownFormat",
+      "message": "RosterController#show is missing a template for this request format and variant."
+    },
+    {
+      "own": true,
+      "parent": false,
+      "format": "html",
+      "status": 200,
+      "chosen": "roster/show.html.erb",
+      "error": null,
+      "message": null
+    },
+    {
+      "own": true,
+      "parent": false,
+      "format": "json",
+      "status": 406,
+      "chosen": null,
+      "error": "ActionController::UnknownFormat",
+      "message": "RosterController#show is missing a template for this request format and variant."
+    },
+    {
+      "own": false,
+      "parent": true,
+      "format": "html",
+      "status": 200,
+      "chosen": "member/show.html.erb",
+      "error": null,
+      "message": null
+    },
+    {
+      "own": false,
+      "parent": true,
+      "format": "json",
+      "status": 406,
+      "chosen": null,
+      "error": "ActionController::UnknownFormat",
+      "message": "RosterController#show is missing a template for this request format and variant."
+    },
+    {
+      "own": false,
+      "parent": false,
+      "format": "html",
+      "status": 406,
+      "chosen": null,
+      "error": "ActionController::MissingExactTemplate",
+      "message": "RosterController#show is missing a template for request formats: text/html"
+    },
+    {
+      "own": false,
+      "parent": false,
+      "format": "json",
+      "status": 204,
+      "chosen": null,
+      "error": null,
+      "message": null
+    }
+  ],
+  "columns": [
+    {
+      "name": "id",
+      "sql_type": "bigint",
+      "stored": "7",
+      "value": "7",
+      "klass": "Integer",
+      "type": "ActiveModel::Type::Integer"
+    },
+    {
+      "name": "closes_at",
+      "sql_type": "datetime(6)",
+      "stored": "2027-08-20 09:00:00.000000",
+      "value": "2027-08-20 18:00:00 +0900",
+      "klass": "ActiveSupport::TimeWithZone",
+      "type": "ActiveRecord::AttributeMethods::TimeZoneConversion::TimeZoneConverter"
+    }
+  ],
+  "unknown": "SELECT events.* FROM events WHERE events.closes_at = NULL",
+  "prefixes": [
+    "roster",
+    "member"
+  ],
+  "source": [
+    "Reservation Load  SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+    "↳ app/views/roster/show.html.erb:3"
+  ],
+  "inspect": [
+    "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' /* loading for inspect */ ORDER BY reservations.id ASC LIMIT 11"
+  ],
+  "limited": {
+    "size": 1,
+    "count": 2,
+    "sql": [
+      "SELECT COUNT(*) FROM (SELECT 1 AS one FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' LIMIT 1) subquery_for_count"
+    ]
+  }
+}

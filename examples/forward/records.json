@@ -1,0 +1,676 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "puma": "7.2.0",
+  "nginx": "1.30.6",
+  "locations": [
+    {
+      "keep": "no",
+      "host": "events.example.com",
+      "path": "/events/12",
+      "status": "200",
+      "location": "/"
+    },
+    {
+      "keep": "no",
+      "host": "events.example.com",
+      "path": "/events/12/photo.png",
+      "status": "404",
+      "location": "~* png|css|js"
+    },
+    {
+      "keep": "no",
+      "host": "events.example.com",
+      "path": "/assets/app.css",
+      "status": "200",
+      "location": "~* png|css|js"
+    },
+    {
+      "keep": "no",
+      "host": "events.example.com",
+      "path": "/up",
+      "status": "200",
+      "location": "= /up"
+    },
+    {
+      "keep": "no",
+      "host": "old.example.com",
+      "path": "/events/12",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "no",
+      "host": "old.example.com",
+      "path": "/events/12/photo.png",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "no",
+      "host": "old.example.com",
+      "path": "/assets/app.css",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "no",
+      "host": "old.example.com",
+      "path": "/up",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "yes",
+      "host": "events.example.com",
+      "path": "/events/12",
+      "status": "200",
+      "location": "^~ /events/"
+    },
+    {
+      "keep": "yes",
+      "host": "events.example.com",
+      "path": "/events/12/photo.png",
+      "status": "200",
+      "location": "^~ /events/"
+    },
+    {
+      "keep": "yes",
+      "host": "events.example.com",
+      "path": "/assets/app.css",
+      "status": "200",
+      "location": "~* png|css|js"
+    },
+    {
+      "keep": "yes",
+      "host": "events.example.com",
+      "path": "/up",
+      "status": "200",
+      "location": "= /up"
+    },
+    {
+      "keep": "yes",
+      "host": "old.example.com",
+      "path": "/events/12",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "yes",
+      "host": "old.example.com",
+      "path": "/events/12/photo.png",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "yes",
+      "host": "old.example.com",
+      "path": "/assets/app.css",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "yes",
+      "host": "old.example.com",
+      "path": "/up",
+      "status": "404",
+      "location": ""
+    }
+  ],
+  "rewrites": [
+    {
+      "location": "/api/",
+      "target": "http://puma",
+      "status": "200",
+      "path": "/api/v1/events/12?page=2"
+    },
+    {
+      "location": "/api/",
+      "target": "http://puma/",
+      "status": "404",
+      "path": "/v1/events/12?page=2"
+    },
+    {
+      "location": "/api/",
+      "target": "http://puma/api/",
+      "status": "200",
+      "path": "/api/v1/events/12?page=2"
+    },
+    {
+      "location": "/api",
+      "target": "http://puma/",
+      "status": "404",
+      "path": "//v1/events/12?page=2"
+    }
+  ],
+  "turns": {
+    "both": [
+      {
+        "to": "10.0.1.11:9292",
+        "upstream": "200",
+        "status": "200"
+      },
+      {
+        "to": "10.0.1.12:9292",
+        "upstream": "200",
+        "status": "200"
+      },
+      {
+        "to": "10.0.1.11:9292",
+        "upstream": "200",
+        "status": "200"
+      },
+      {
+        "to": "10.0.1.12:9292",
+        "upstream": "200",
+        "status": "200"
+      },
+      {
+        "to": "10.0.1.11:9292",
+        "upstream": "200",
+        "status": "200"
+      },
+      {
+        "to": "10.0.1.12:9292",
+        "upstream": "200",
+        "status": "200"
+      }
+    ],
+    "one": [
+      {
+        "to": "10.0.1.11:9292",
+        "upstream": "200",
+        "status": "200"
+      },
+      {
+        "to": "10.0.1.12:9292, 10.0.1.11:9292",
+        "upstream": "502, 200",
+        "status": "200"
+      },
+      {
+        "to": "10.0.1.11:9292",
+        "upstream": "200",
+        "status": "200"
+      },
+      {
+        "to": "10.0.1.11:9292",
+        "upstream": "200",
+        "status": "200"
+      },
+      {
+        "to": "10.0.1.11:9292",
+        "upstream": "200",
+        "status": "200"
+      },
+      {
+        "to": "10.0.1.11:9292",
+        "upstream": "200",
+        "status": "200"
+      }
+    ]
+  },
+  "headers": [
+    {
+      "setting": "none",
+      "way": "usual",
+      "to": "https://puma/reservations/5",
+      "nginx": "10.0.0.20",
+      "rails": {
+        "host": "puma",
+        "https": true,
+        "ip": "203.0.113.10",
+        "forwarded": "203.0.113.10"
+      }
+    },
+    {
+      "setting": "none",
+      "way": "fake",
+      "to": "https://puma/reservations/5",
+      "nginx": "10.0.0.20",
+      "rails": {
+        "host": "puma",
+        "https": true,
+        "ip": "203.0.113.10",
+        "forwarded": "198.51.100.7, 203.0.113.10"
+      }
+    },
+    {
+      "setting": "none",
+      "way": "direct",
+      "to": "http://events.example.com/reservations/5",
+      "nginx": "203.0.113.10",
+      "rails": {
+        "host": "puma",
+        "https": false,
+        "ip": "198.51.100.7",
+        "forwarded": "198.51.100.7"
+      }
+    },
+    {
+      "setting": "same",
+      "way": "usual",
+      "to": "http://events.example.com/reservations/5",
+      "nginx": "10.0.0.20",
+      "rails": {
+        "host": "events.example.com",
+        "https": false,
+        "ip": "203.0.113.10",
+        "forwarded": "203.0.113.10"
+      }
+    },
+    {
+      "setting": "same",
+      "way": "fake",
+      "to": "http://events.example.com/reservations/5",
+      "nginx": "10.0.0.20",
+      "rails": {
+        "host": "events.example.com",
+        "https": false,
+        "ip": "203.0.113.10",
+        "forwarded": "198.51.100.7, 203.0.113.10"
+      }
+    },
+    {
+      "setting": "same",
+      "way": "direct",
+      "to": "http://events.example.com/reservations/5",
+      "nginx": "203.0.113.10",
+      "rails": {
+        "host": "events.example.com",
+        "https": false,
+        "ip": "198.51.100.7",
+        "forwarded": "198.51.100.7"
+      }
+    },
+    {
+      "setting": "trust",
+      "way": "usual",
+      "to": "https://events.example.com/reservations/5",
+      "nginx": "203.0.113.10",
+      "rails": {
+        "host": "events.example.com",
+        "https": true,
+        "ip": "203.0.113.10",
+        "forwarded": "203.0.113.10, 203.0.113.10"
+      }
+    },
+    {
+      "setting": "trust",
+      "way": "fake",
+      "to": "https://events.example.com/reservations/5",
+      "nginx": "203.0.113.10",
+      "rails": {
+        "host": "events.example.com",
+        "https": true,
+        "ip": "203.0.113.10",
+        "forwarded": "198.51.100.7, 203.0.113.10, 203.0.113.10"
+      }
+    },
+    {
+      "setting": "trust",
+      "way": "direct",
+      "to": "http://events.example.com/reservations/5",
+      "nginx": "203.0.113.10",
+      "rails": {
+        "host": "events.example.com",
+        "https": false,
+        "ip": "203.0.113.10",
+        "forwarded": "198.51.100.7, 203.0.113.10"
+      }
+    },
+    {
+      "setting": "anyone",
+      "way": "usual",
+      "to": "https://events.example.com/reservations/5",
+      "nginx": "203.0.113.10",
+      "rails": {
+        "host": "events.example.com",
+        "https": true,
+        "ip": "203.0.113.10",
+        "forwarded": "203.0.113.10, 203.0.113.10"
+      }
+    },
+    {
+      "setting": "anyone",
+      "way": "fake",
+      "to": "https://events.example.com/reservations/5",
+      "nginx": "203.0.113.10",
+      "rails": {
+        "host": "events.example.com",
+        "https": true,
+        "ip": "203.0.113.10",
+        "forwarded": "198.51.100.7, 203.0.113.10, 203.0.113.10"
+      }
+    },
+    {
+      "setting": "anyone",
+      "way": "direct",
+      "to": "http://events.example.com/reservations/5",
+      "nginx": "198.51.100.7",
+      "rails": {
+        "host": "events.example.com",
+        "https": false,
+        "ip": "198.51.100.7",
+        "forwarded": "198.51.100.7, 198.51.100.7"
+      }
+    }
+  ],
+  "reloads": [
+    {
+      "case": "right",
+      "steps": [
+        {
+          "cmd": "file",
+          "code": 0,
+          "out": [
+            "server 127.0.0.1:9293;"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "200 v1"
+          ]
+        },
+        {
+          "cmd": "nginx -t",
+          "code": 0,
+          "out": [
+            "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok",
+            "nginx: configuration file /etc/nginx/nginx.conf test is successful"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "200 v1"
+          ]
+        },
+        {
+          "cmd": "ps",
+          "code": 0,
+          "out": [
+            "2101 nginx: worker process"
+          ]
+        },
+        {
+          "cmd": "nginx -s reload",
+          "code": 0,
+          "out": []
+        },
+        {
+          "cmd": "ps",
+          "code": 0,
+          "out": [
+            "2101 nginx: worker process is shutting down",
+            "2102 nginx: worker process"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "200 v2"
+          ]
+        },
+        {
+          "cmd": "slow",
+          "code": 0,
+          "out": [
+            "v1"
+          ]
+        },
+        {
+          "cmd": "ps",
+          "code": 0,
+          "out": [
+            "2102 nginx: worker process"
+          ]
+        },
+        {
+          "cmd": "nginx -T",
+          "code": 0,
+          "out": [
+            "1:# configuration file /etc/nginx/nginx.conf:",
+            "20:# configuration file /etc/nginx/conf.d/events.conf:",
+            "22:    server 127.0.0.1:9293;"
+          ]
+        },
+        {
+          "cmd": "error",
+          "code": 0,
+          "out": [
+            "[notice] signal process started"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "port",
+      "steps": [
+        {
+          "cmd": "file",
+          "code": 0,
+          "out": [
+            "server 127.0.0.1:9294;"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "200 v1"
+          ]
+        },
+        {
+          "cmd": "nginx -t",
+          "code": 0,
+          "out": [
+            "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok",
+            "nginx: configuration file /etc/nginx/nginx.conf test is successful"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "200 v1"
+          ]
+        },
+        {
+          "cmd": "ps",
+          "code": 0,
+          "out": [
+            "2101 nginx: worker process"
+          ]
+        },
+        {
+          "cmd": "nginx -s reload",
+          "code": 0,
+          "out": []
+        },
+        {
+          "cmd": "ps",
+          "code": 0,
+          "out": [
+            "2102 nginx: worker process"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "502"
+          ]
+        },
+        {
+          "cmd": "nginx -T",
+          "code": 0,
+          "out": [
+            "1:# configuration file /etc/nginx/nginx.conf:",
+            "20:# configuration file /etc/nginx/conf.d/events.conf:",
+            "22:    server 127.0.0.1:9294;"
+          ]
+        },
+        {
+          "cmd": "error",
+          "code": 0,
+          "out": [
+            "[notice] signal process started",
+            "[error] connect() failed (111: Connection refused) while connecting to upstream, client: 10.0.1.11, server: events.example.com, request: \"GET /events/12 HTTP/1.1\", upstream: \"http://127.0.0.1:9294/events/12\", host: \"events.example.com\""
+          ]
+        }
+      ]
+    },
+    {
+      "case": "colon",
+      "steps": [
+        {
+          "cmd": "file",
+          "code": 0,
+          "out": [
+            "server 127.0.0.1:9293"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "200 v1"
+          ]
+        },
+        {
+          "cmd": "nginx -t",
+          "code": 1,
+          "out": [
+            "nginx: [emerg] unexpected \"}\" in /etc/nginx/conf.d/events.conf:3",
+            "nginx: configuration file /etc/nginx/nginx.conf test failed"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "200 v1"
+          ]
+        },
+        {
+          "cmd": "ps",
+          "code": 0,
+          "out": [
+            "2101 nginx: worker process"
+          ]
+        },
+        {
+          "cmd": "nginx -s reload",
+          "code": 1,
+          "out": [
+            "nginx: [emerg] unexpected \"}\" in /etc/nginx/conf.d/events.conf:3"
+          ]
+        },
+        {
+          "cmd": "ps",
+          "code": 0,
+          "out": [
+            "2101 nginx: worker process"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "200 v1"
+          ]
+        },
+        {
+          "cmd": "nginx -T",
+          "code": 1,
+          "out": []
+        },
+        {
+          "cmd": "error",
+          "code": 0,
+          "out": [
+            "[emerg] unexpected \"}\" in /etc/nginx/conf.d/events.conf:3"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "name",
+      "steps": [
+        {
+          "cmd": "file",
+          "code": 0,
+          "out": [
+            "server 127.0.0.1:9293;"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "200 v1"
+          ]
+        },
+        {
+          "cmd": "nginx -t",
+          "code": 1,
+          "out": [
+            "nginx: [emerg] host not found in upstream \"pume\" in /etc/nginx/conf.d/events.conf:8",
+            "nginx: configuration file /etc/nginx/nginx.conf test failed"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "200 v1"
+          ]
+        },
+        {
+          "cmd": "ps",
+          "code": 0,
+          "out": [
+            "2101 nginx: worker process"
+          ]
+        },
+        {
+          "cmd": "nginx -s reload",
+          "code": 1,
+          "out": [
+            "nginx: [emerg] host not found in upstream \"pume\" in /etc/nginx/conf.d/events.conf:8"
+          ]
+        },
+        {
+          "cmd": "ps",
+          "code": 0,
+          "out": [
+            "2101 nginx: worker process"
+          ]
+        },
+        {
+          "cmd": "visit",
+          "code": 0,
+          "out": [
+            "200 v1"
+          ]
+        },
+        {
+          "cmd": "nginx -T",
+          "code": 1,
+          "out": []
+        },
+        {
+          "cmd": "error",
+          "code": 0,
+          "out": [
+            "[emerg] host not found in upstream \"pume\" in /etc/nginx/conf.d/events.conf:8"
+          ]
+        }
+      ]
+    }
+  ]
+}

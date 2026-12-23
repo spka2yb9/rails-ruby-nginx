@@ -1,0 +1,1402 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "puma": "7.2.0",
+  "rspec": "3.13.6",
+  "mysql": "8.4.13",
+  "changes": [
+    {
+      "design": "scattered",
+      "change": "none",
+      "files": [],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "module",
+      "change": "none",
+      "files": [],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "service",
+      "change": "none",
+      "files": [],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "scattered",
+      "change": "amount",
+      "files": [
+        {
+          "file": "app/jobs/refund_payments_job.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "app/models/event.rb",
+          "added": 4,
+          "removed": 1
+        },
+        {
+          "file": "app/models/payment_summary.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "app/models/reservation.rb",
+          "added": 3,
+          "removed": 1
+        },
+        {
+          "file": "db/migrate/20270720090000_add_refund_amount_to_payments.rb",
+          "added": 8,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前のキャンセルは250円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前のキャンセルの後の画面に、返金の合計250円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "scattered",
+      "change": "missed",
+      "files": [
+        {
+          "file": "app/jobs/refund_payments_job.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "app/models/event.rb",
+          "added": 3,
+          "removed": 0
+        },
+        {
+          "file": "app/models/payment_summary.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "app/models/reservation.rb",
+          "added": 3,
+          "removed": 1
+        },
+        {
+          "file": "db/migrate/20270720090000_add_refund_amount_to_payments.rb",
+          "added": 8,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前のキャンセルは250円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": false,
+          "message": "expected: {received: 1000, refund: 1000}\n     got: {received: 1000, refund: 0}\n(compared using ==)\nDiff:\n@@ -1,2 +1,2 @@\n :received => 1000,\n-:refund => 1000,\n+:refund => 0,"
+        },
+        {
+          "name": "6日前のキャンセルの後の画面に、返金の合計250円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "module",
+      "change": "amount",
+      "files": [
+        {
+          "file": "app/jobs/billing/refund_payments_job.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "app/models/billing.rb",
+          "added": 5,
+          "removed": 3
+        },
+        {
+          "file": "app/models/event.rb",
+          "added": 3,
+          "removed": 0
+        },
+        {
+          "file": "app/models/reservation.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "db/migrate/20270720090000_add_refund_amount_to_payments.rb",
+          "added": 8,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前のキャンセルは250円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前のキャンセルの後の画面に、返金の合計250円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "service",
+      "change": "amount",
+      "files": [
+        {
+          "file": "events/app/models/billing.rb",
+          "added": 2,
+          "removed": 2
+        },
+        {
+          "file": "events/app/models/event.rb",
+          "added": 3,
+          "removed": 0
+        },
+        {
+          "file": "events/app/models/reservation.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "billing/app/controllers/refunds_controller.rb",
+          "added": 4,
+          "removed": 1
+        },
+        {
+          "file": "billing/app/controllers/summaries_controller.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "billing/app/jobs/refund_payments_job.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "billing/db/migrate/20270720090000_add_refund_amount_to_payments.rb",
+          "added": 8,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前のキャンセルは250円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前のキャンセルの後の画面に、返金の合計250円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "service",
+      "change": "events",
+      "files": [
+        {
+          "file": "events/app/models/billing.rb",
+          "added": 2,
+          "removed": 2
+        },
+        {
+          "file": "events/app/models/event.rb",
+          "added": 3,
+          "removed": 0
+        },
+        {
+          "file": "events/app/models/reservation.rb",
+          "added": 1,
+          "removed": 1
+        }
+      ],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前のキャンセルは250円を返金する",
+          "group": "キャンセルと返金",
+          "passed": false,
+          "message": "expected: [250]\n     got: [500]\n(compared using ==)"
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前のキャンセルの後の画面に、返金の合計250円を表示する",
+          "group": "キャンセルと返金",
+          "passed": false,
+          "message": "expected: {received: 1000, refund: 250}\n     got: {received: 1000, refund: 500}\n(compared using ==)\nDiff:\n@@ -1,2 +1,2 @@\n :received => 1000,\n-:refund => 250,\n+:refund => 500,"
+        }
+      ]
+    },
+    {
+      "design": "service",
+      "change": "billing",
+      "files": [
+        {
+          "file": "billing/app/controllers/refunds_controller.rb",
+          "added": 4,
+          "removed": 1
+        },
+        {
+          "file": "billing/app/controllers/summaries_controller.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "billing/app/jobs/refund_payments_job.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "billing/db/migrate/20270720090000_add_refund_amount_to_payments.rb",
+          "added": 8,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前のキャンセルは250円を返金する",
+          "group": "キャンセルと返金",
+          "passed": false,
+          "message": "expected: [250]\n     got: [500]\n(compared using ==)"
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前のキャンセルの後の画面に、返金の合計250円を表示する",
+          "group": "キャンセルと返金",
+          "passed": false,
+          "message": "expected: {received: 1000, refund: 250}\n     got: {received: 1000, refund: 500}\n(compared using ==)\nDiff:\n@@ -1,2 +1,2 @@\n :received => 1000,\n-:refund => 250,\n+:refund => 500,"
+        }
+      ]
+    },
+    {
+      "design": "scattered",
+      "change": "log",
+      "files": [
+        {
+          "file": "app/jobs/refund_payments_job.rb",
+          "added": 4,
+          "removed": 4
+        },
+        {
+          "file": "app/models/event.rb",
+          "added": 4,
+          "removed": 1
+        },
+        {
+          "file": "app/models/payment_summary.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "app/models/refund.rb",
+          "added": 3,
+          "removed": 0
+        },
+        {
+          "file": "app/models/reservation.rb",
+          "added": 4,
+          "removed": 1
+        },
+        {
+          "file": "db/migrate/20270720100000_create_refunds.rb",
+          "added": 20,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "返金を1件ずつrefundsに記録する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "module",
+      "change": "log",
+      "files": [
+        {
+          "file": "app/jobs/billing/refund_payments_job.rb",
+          "added": 4,
+          "removed": 4
+        },
+        {
+          "file": "app/models/billing/refund.rb",
+          "added": 4,
+          "removed": 0
+        },
+        {
+          "file": "app/models/billing.rb",
+          "added": 6,
+          "removed": 3
+        },
+        {
+          "file": "db/migrate/20270720100000_create_refunds.rb",
+          "added": 20,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "返金を1件ずつrefundsに記録する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        }
+      ]
+    },
+    {
+      "design": "service",
+      "change": "log",
+      "files": [
+        {
+          "file": "billing/app/controllers/refunds_controller.rb",
+          "added": 4,
+          "removed": 1
+        },
+        {
+          "file": "billing/app/controllers/summaries_controller.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "billing/app/jobs/refund_payments_job.rb",
+          "added": 4,
+          "removed": 4
+        },
+        {
+          "file": "billing/app/models/refund.rb",
+          "added": 3,
+          "removed": 0
+        },
+        {
+          "file": "billing/db/migrate/20270720100000_create_refunds.rb",
+          "added": 20,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "8日前のキャンセルは500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "6日前にイベントを中止したら、全員に500円を返金する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "中止した後の画面に、返金の合計1,000円を表示する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "返金を1件ずつrefundsに記録する",
+          "group": "キャンセルと返金",
+          "passed": true,
+          "message": null
+        }
+      ]
+    }
+  ],
+  "fence": {
+    "tries": [
+      {
+        "name": "constant",
+        "code": "Billing::Payment.where(state: \"paid\").count",
+        "result": "NameError: private constant Billing::Payment referenced"
+      },
+      {
+        "name": "association",
+        "code": "Reservation.has_many(:payments, class_name: \"Billing::Payment\"); Reservation.find(1).payments.count",
+        "result": "1"
+      },
+      {
+        "name": "sql",
+        "code": "Reservation.joins(\"JOIN payments ON payments.reservation_id = reservations.id\").count",
+        "result": "2"
+      }
+    ],
+    "spec": {
+      "scattered": {
+        "name": "paymentsテーブルを、Billingの外から参照しない",
+        "group": "モジュールの境界",
+        "passed": false,
+        "message": "expected: []\n     got: [\"app/jobs/refund_payments_job.rb:3: Payment.where(state: \\\"refund_pending\\\").find_each do |payment|\", \"app/models/event.rb:5: paid = Payment.where(reservation: reservations, state: \\\"paid\\\")\", \"app/models/payment.rb:1: class Payment < ApplicationRecord\", \"app/models/payment_summary.rb:4: payments = Payment.where(reservation: event.reservations)\", \"app/models/payment_summary.rb:5: refunds = payments.where(state: %w[refund_pending refunded])\", \"app/models/payment_summary.rb:6: {received: payments.sum(:amount), refund: refunds.sum(:amount)}\", \"app/models/reservation.rb:2: has_many :payments\", \"app/models/reservation.rb:6: payments.where(state: \\\"paid\\\").update_all(state: \\\"refund_pending\\\")\"]\n(compared using ==)"
+      },
+      "module": {
+        "name": "paymentsテーブルを、Billingの外から参照しない",
+        "group": "モジュールの境界",
+        "passed": true,
+        "message": null
+      }
+    }
+  },
+  "links": [
+    {
+      "link": "one",
+      "trouble": "none",
+      "first": {
+        "result": "ok",
+        "beats": [
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (1, 1, 'cancelled', '2027-07-20 09:00:00', '2027-07-20 09:00:00')"
+          ],
+          [
+            "booking_db",
+            "UPDATE payments SET payments.state = 'refund_pending' WHERE payments.reservation_id = 1 AND payments.state = 'paid'"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "refund_pending"
+        }
+      },
+      "later": {
+        "beats": [
+          [
+            "app",
+            "RefundPaymentsJob"
+          ],
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE payments SET payments.state = 'refunded' WHERE payments.id = 1"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "refunded"
+        },
+        "refunded": [
+          500
+        ]
+      },
+      "again": "Reservation::Conflict"
+    },
+    {
+      "link": "one",
+      "trouble": "killed",
+      "first": {
+        "result": null,
+        "beats": [
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (1, 1, 'cancelled', '2027-07-20 09:00:00', '2027-07-20 09:00:00')"
+          ],
+          [
+            "booking_db",
+            "UPDATE payments SET payments.state = 'refund_pending' WHERE payments.reservation_id = 1 AND payments.state = 'paid'"
+          ],
+          [
+            "app",
+            "SIGKILL"
+          ]
+        ],
+        "state": {
+          "reservation": "confirmed",
+          "payment": "paid"
+        }
+      },
+      "later": {
+        "beats": [
+          [
+            "app",
+            "RefundPaymentsJob"
+          ]
+        ],
+        "state": {
+          "reservation": "confirmed",
+          "payment": "paid"
+        },
+        "refunded": []
+      },
+      "again": null
+    },
+    {
+      "link": "two",
+      "trouble": "none",
+      "first": {
+        "result": "ok",
+        "beats": [
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (1, 1, 'cancelled', '2027-07-20 09:00:00', '2027-07-20 09:00:00')"
+          ],
+          [
+            "billing_db",
+            "BEGIN"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refund_pending' WHERE payments.reservation_id = 1 AND payments.state = 'paid'"
+          ],
+          [
+            "billing_db",
+            "COMMIT"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "refund_pending"
+        }
+      },
+      "later": {
+        "beats": [
+          [
+            "app",
+            "RefundPaymentsJob"
+          ],
+          [
+            "billing_db",
+            "BEGIN"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refunded' WHERE payments.id = 1"
+          ],
+          [
+            "billing_db",
+            "COMMIT"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "refunded"
+        },
+        "refunded": [
+          500
+        ]
+      },
+      "again": "Reservation::Conflict"
+    },
+    {
+      "link": "two",
+      "trouble": "killed",
+      "first": {
+        "result": null,
+        "beats": [
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (1, 1, 'cancelled', '2027-07-20 09:00:00', '2027-07-20 09:00:00')"
+          ],
+          [
+            "billing_db",
+            "BEGIN"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refund_pending' WHERE payments.reservation_id = 1 AND payments.state = 'paid'"
+          ],
+          [
+            "billing_db",
+            "COMMIT"
+          ],
+          [
+            "app",
+            "SIGKILL"
+          ]
+        ],
+        "state": {
+          "reservation": "confirmed",
+          "payment": "refund_pending"
+        }
+      },
+      "later": {
+        "beats": [
+          [
+            "app",
+            "RefundPaymentsJob"
+          ],
+          [
+            "billing_db",
+            "BEGIN"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refunded' WHERE payments.id = 1"
+          ],
+          [
+            "billing_db",
+            "COMMIT"
+          ]
+        ],
+        "state": {
+          "reservation": "confirmed",
+          "payment": "refunded"
+        },
+        "refunded": [
+          500
+        ]
+      },
+      "again": null
+    },
+    {
+      "link": "two",
+      "trouble": "down",
+      "first": {
+        "result": "ActiveRecord::DatabaseConnectionError",
+        "beats": [
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (1, 1, 'cancelled', '2027-07-20 09:00:00', '2027-07-20 09:00:00')"
+          ],
+          [
+            "booking_db",
+            "ROLLBACK"
+          ],
+          [
+            "app",
+            "ActiveRecord::DatabaseConnectionError"
+          ]
+        ],
+        "state": {
+          "reservation": "confirmed",
+          "payment": "paid"
+        }
+      },
+      "later": {
+        "beats": [
+          [
+            "app",
+            "RefundPaymentsJob"
+          ]
+        ],
+        "state": {
+          "reservation": "confirmed",
+          "payment": "paid"
+        },
+        "refunded": []
+      },
+      "again": null
+    },
+    {
+      "link": "http",
+      "trouble": "none",
+      "first": {
+        "result": "ok",
+        "beats": [
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (1, 1, 'cancelled', '2027-07-20 09:00:00', '2027-07-20 09:00:00')"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ],
+          [
+            "billing",
+            "POST /refunds"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refund_pending' WHERE payments.reservation_id = 1 AND payments.state = 'paid'"
+          ],
+          [
+            "billing",
+            "201"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "refund_pending"
+        }
+      },
+      "later": {
+        "beats": [
+          [
+            "app",
+            "RefundPaymentsJob"
+          ],
+          [
+            "billing_db",
+            "BEGIN"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refunded' WHERE payments.id = 1"
+          ],
+          [
+            "billing_db",
+            "COMMIT"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "refunded"
+        },
+        "refunded": [
+          500
+        ]
+      },
+      "again": "Reservation::Conflict"
+    },
+    {
+      "link": "http",
+      "trouble": "killed",
+      "first": {
+        "result": null,
+        "beats": [
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (1, 1, 'cancelled', '2027-07-20 09:00:00', '2027-07-20 09:00:00')"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ],
+          [
+            "app",
+            "SIGKILL"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "paid"
+        }
+      },
+      "later": {
+        "beats": [
+          [
+            "app",
+            "RefundPaymentsJob"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "paid"
+        },
+        "refunded": []
+      },
+      "again": "Reservation::Conflict"
+    },
+    {
+      "link": "http",
+      "trouble": "down",
+      "first": {
+        "result": "Errno::ECONNREFUSED",
+        "beats": [
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (1, 1, 'cancelled', '2027-07-20 09:00:00', '2027-07-20 09:00:00')"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ],
+          [
+            "app",
+            "Errno::ECONNREFUSED"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "paid"
+        }
+      },
+      "later": {
+        "beats": [
+          [
+            "app",
+            "RefundPaymentsJob"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "paid"
+        },
+        "refunded": []
+      },
+      "again": "Reservation::Conflict"
+    },
+    {
+      "link": "outbox",
+      "trouble": "none",
+      "first": {
+        "result": "ok",
+        "beats": [
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (1, 1, 'cancelled', '2027-07-20 09:00:00', '2027-07-20 09:00:00')"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO refund_requests (reservation_id) VALUES (1)"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "paid"
+        }
+      },
+      "later": {
+        "beats": [
+          [
+            "app",
+            "SendRefundRequestsJob"
+          ],
+          [
+            "billing",
+            "POST /refunds"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refund_pending' WHERE payments.reservation_id = 1 AND payments.state = 'paid'"
+          ],
+          [
+            "billing",
+            "201"
+          ],
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE refund_requests SET refund_requests.sent_at = '2027-07-20 09:00:00' WHERE refund_requests.id = 1"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ],
+          [
+            "app",
+            "RefundPaymentsJob"
+          ],
+          [
+            "billing_db",
+            "BEGIN"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refunded' WHERE payments.id = 1"
+          ],
+          [
+            "billing_db",
+            "COMMIT"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "refunded"
+        },
+        "refunded": [
+          500
+        ]
+      },
+      "again": "Reservation::Conflict"
+    },
+    {
+      "link": "outbox",
+      "trouble": "killed",
+      "first": {
+        "result": null,
+        "beats": [
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (1, 1, 'cancelled', '2027-07-20 09:00:00', '2027-07-20 09:00:00')"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO refund_requests (reservation_id) VALUES (1)"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ],
+          [
+            "app",
+            "SIGKILL"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "paid"
+        }
+      },
+      "later": {
+        "beats": [
+          [
+            "app",
+            "SendRefundRequestsJob"
+          ],
+          [
+            "billing",
+            "POST /refunds"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refund_pending' WHERE payments.reservation_id = 1 AND payments.state = 'paid'"
+          ],
+          [
+            "billing",
+            "201"
+          ],
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE refund_requests SET refund_requests.sent_at = '2027-07-20 09:00:00' WHERE refund_requests.id = 2"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ],
+          [
+            "app",
+            "RefundPaymentsJob"
+          ],
+          [
+            "billing_db",
+            "BEGIN"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refunded' WHERE payments.id = 1"
+          ],
+          [
+            "billing_db",
+            "COMMIT"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "refunded"
+        },
+        "refunded": [
+          500
+        ]
+      },
+      "again": "Reservation::Conflict"
+    },
+    {
+      "link": "outbox",
+      "trouble": "down",
+      "first": {
+        "result": "ok",
+        "beats": [
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (1, 1, 'cancelled', '2027-07-20 09:00:00', '2027-07-20 09:00:00')"
+          ],
+          [
+            "booking_db",
+            "INSERT INTO refund_requests (reservation_id) VALUES (1)"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "paid"
+        }
+      },
+      "later": {
+        "beats": [
+          [
+            "app",
+            "SendRefundRequestsJob"
+          ],
+          [
+            "billing",
+            "POST /refunds"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refund_pending' WHERE payments.reservation_id = 1 AND payments.state = 'paid'"
+          ],
+          [
+            "billing",
+            "201"
+          ],
+          [
+            "booking_db",
+            "BEGIN"
+          ],
+          [
+            "booking_db",
+            "UPDATE refund_requests SET refund_requests.sent_at = '2027-07-20 09:00:00' WHERE refund_requests.id = 3"
+          ],
+          [
+            "booking_db",
+            "COMMIT"
+          ],
+          [
+            "app",
+            "RefundPaymentsJob"
+          ],
+          [
+            "billing_db",
+            "BEGIN"
+          ],
+          [
+            "billing_db",
+            "UPDATE payments SET payments.state = 'refunded' WHERE payments.id = 1"
+          ],
+          [
+            "billing_db",
+            "COMMIT"
+          ]
+        ],
+        "state": {
+          "reservation": "cancelled",
+          "payment": "refunded"
+        },
+        "refunded": [
+          500
+        ]
+      },
+      "again": "Reservation::Conflict"
+    }
+  ],
+  "joins": {
+    "joined": "Mysql2::Error: Table 'rails_lab_recording.payments' doesn't exist",
+    "qualified": 2,
+    "sql": [
+      "SELECT reservations.id FROM reservations WHERE reservations.event_id = 7",
+      "SELECT payments.state FROM payments WHERE payments.reservation_id IN (1, 2)"
+    ],
+    "states": [
+      "refunded",
+      "paid"
+    ]
+  }
+}

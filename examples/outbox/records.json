@@ -1,0 +1,424 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "sidekiq": "7.3.10",
+  "redis": "8.10.3",
+  "mysql": "8.4.13",
+  "default": false,
+  "timings": [
+    {
+      "version": "inside",
+      "event": "late",
+      "log": [
+        "begin",
+        "reservation",
+        "enqueue",
+        "commit"
+      ],
+      "queued": 1,
+      "error": null,
+      "retried": null,
+      "reservations": 1,
+      "mails": 1
+    },
+    {
+      "version": "inside",
+      "event": "race",
+      "log": [
+        "begin",
+        "reservation",
+        "enqueue",
+        "worker",
+        "commit"
+      ],
+      "queued": 1,
+      "error": "ActiveRecord::RecordNotFound",
+      "retried": 1,
+      "reservations": 1,
+      "mails": 1
+    },
+    {
+      "version": "inside",
+      "event": "rollback",
+      "log": [
+        "begin",
+        "reservation",
+        "enqueue",
+        "rollback"
+      ],
+      "queued": 1,
+      "error": "ActiveRecord::RecordNotFound",
+      "retried": null,
+      "reservations": 0,
+      "mails": 0
+    },
+    {
+      "version": "after",
+      "event": "late",
+      "log": [
+        "begin",
+        "reservation",
+        "commit",
+        "enqueue"
+      ],
+      "queued": 1,
+      "error": null,
+      "retried": null,
+      "reservations": 1,
+      "mails": 1
+    },
+    {
+      "version": "after",
+      "event": "race",
+      "log": [
+        "begin",
+        "reservation",
+        "commit",
+        "enqueue"
+      ],
+      "queued": 1,
+      "error": null,
+      "retried": null,
+      "reservations": 1,
+      "mails": 1
+    },
+    {
+      "version": "after",
+      "event": "rollback",
+      "log": [
+        "begin",
+        "reservation",
+        "enqueue",
+        "rollback"
+      ],
+      "queued": 1,
+      "error": "ActiveRecord::RecordNotFound",
+      "retried": null,
+      "reservations": 0,
+      "mails": 0
+    },
+    {
+      "version": "deferred",
+      "event": "late",
+      "log": [
+        "begin",
+        "reservation",
+        "commit",
+        "enqueue"
+      ],
+      "queued": 1,
+      "error": null,
+      "retried": null,
+      "reservations": 1,
+      "mails": 1
+    },
+    {
+      "version": "deferred",
+      "event": "race",
+      "log": [
+        "begin",
+        "reservation",
+        "commit",
+        "enqueue"
+      ],
+      "queued": 1,
+      "error": null,
+      "retried": null,
+      "reservations": 1,
+      "mails": 1
+    },
+    {
+      "version": "deferred",
+      "event": "rollback",
+      "log": [
+        "begin",
+        "reservation",
+        "rollback"
+      ],
+      "queued": 0,
+      "error": null,
+      "retried": null,
+      "reservations": 0,
+      "mails": 0
+    }
+  ],
+  "stops": [
+    {
+      "version": "inside",
+      "stop": "before_commit",
+      "reservations": 0,
+      "queued": 1,
+      "left": 1,
+      "mails": 0
+    },
+    {
+      "version": "inside",
+      "stop": "after_commit",
+      "reservations": 1,
+      "queued": 1,
+      "left": 1,
+      "mails": 1
+    },
+    {
+      "version": "inside",
+      "stop": "fetched",
+      "reservations": 1,
+      "queued": 1,
+      "left": 0,
+      "mails": 0
+    },
+    {
+      "version": "inside",
+      "stop": "replied",
+      "reservations": 1,
+      "queued": 1,
+      "left": 1,
+      "mails": 2
+    },
+    {
+      "version": "deferred",
+      "stop": "before_commit",
+      "reservations": 0,
+      "queued": 0,
+      "left": 0,
+      "mails": 0
+    },
+    {
+      "version": "deferred",
+      "stop": "after_commit",
+      "reservations": 1,
+      "queued": 0,
+      "left": 0,
+      "mails": 0
+    },
+    {
+      "version": "deferred",
+      "stop": "fetched",
+      "reservations": 1,
+      "queued": 1,
+      "left": 0,
+      "mails": 0
+    },
+    {
+      "version": "deferred",
+      "stop": "replied",
+      "reservations": 1,
+      "queued": 1,
+      "left": 1,
+      "mails": 2
+    }
+  ],
+  "outbox": [
+    {
+      "way": "send_first",
+      "stop": "before_commit",
+      "reservations": 0,
+      "stopped": {
+        "messages": [],
+        "mails": 0
+      },
+      "finished": {
+        "messages": [],
+        "mails": 0
+      }
+    },
+    {
+      "way": "send_first",
+      "stop": "after_commit",
+      "reservations": 1,
+      "stopped": {
+        "messages": [
+          [
+            "pending",
+            0
+          ]
+        ],
+        "mails": 0
+      },
+      "finished": {
+        "messages": [
+          [
+            "sent",
+            1
+          ]
+        ],
+        "mails": 1
+      }
+    },
+    {
+      "way": "send_first",
+      "stop": "before_deliver",
+      "reservations": 1,
+      "stopped": {
+        "messages": [
+          [
+            "pending",
+            0
+          ]
+        ],
+        "mails": 0
+      },
+      "finished": {
+        "messages": [
+          [
+            "sent",
+            1
+          ]
+        ],
+        "mails": 1
+      }
+    },
+    {
+      "way": "send_first",
+      "stop": "after_deliver",
+      "reservations": 1,
+      "stopped": {
+        "messages": [
+          [
+            "pending",
+            0
+          ]
+        ],
+        "mails": 1
+      },
+      "finished": {
+        "messages": [
+          [
+            "sent",
+            1
+          ]
+        ],
+        "mails": 2
+      }
+    },
+    {
+      "way": "send_first",
+      "stop": "together",
+      "reservations": 1,
+      "stopped": {
+        "messages": [
+          [
+            "sent",
+            1
+          ]
+        ],
+        "mails": 2
+      },
+      "finished": {
+        "messages": [
+          [
+            "sent",
+            1
+          ]
+        ],
+        "mails": 2
+      }
+    },
+    {
+      "way": "claim_first",
+      "stop": "before_commit",
+      "reservations": 0,
+      "stopped": {
+        "messages": [],
+        "mails": 0
+      },
+      "finished": {
+        "messages": [],
+        "mails": 0
+      }
+    },
+    {
+      "way": "claim_first",
+      "stop": "after_commit",
+      "reservations": 1,
+      "stopped": {
+        "messages": [
+          [
+            "pending",
+            0
+          ]
+        ],
+        "mails": 0
+      },
+      "finished": {
+        "messages": [
+          [
+            "sent",
+            1
+          ]
+        ],
+        "mails": 1
+      }
+    },
+    {
+      "way": "claim_first",
+      "stop": "before_deliver",
+      "reservations": 1,
+      "stopped": {
+        "messages": [
+          [
+            "unknown",
+            1
+          ]
+        ],
+        "mails": 0
+      },
+      "finished": {
+        "messages": [
+          [
+            "unknown",
+            1
+          ]
+        ],
+        "mails": 0
+      }
+    },
+    {
+      "way": "claim_first",
+      "stop": "after_deliver",
+      "reservations": 1,
+      "stopped": {
+        "messages": [
+          [
+            "unknown",
+            1
+          ]
+        ],
+        "mails": 1
+      },
+      "finished": {
+        "messages": [
+          [
+            "unknown",
+            1
+          ]
+        ],
+        "mails": 1
+      }
+    },
+    {
+      "way": "claim_first",
+      "stop": "together",
+      "reservations": 1,
+      "stopped": {
+        "messages": [
+          [
+            "sent",
+            1
+          ]
+        ],
+        "mails": 1
+      },
+      "finished": {
+        "messages": [
+          [
+            "sent",
+            1
+          ]
+        ],
+        "mails": 1
+      }
+    }
+  ],
+  "missing": "SELECT reservations.* FROM reservations LEFT OUTER JOIN outbound_messages ON outbound_messages.reservation_id = reservations.id WHERE reservations.status = 'confirmed' AND outbound_messages.id IS NULL"
+}

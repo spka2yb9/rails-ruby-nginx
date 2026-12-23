@@ -1,0 +1,2394 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "rspec": "3.13.6",
+  "mysql": "8.4.13",
+  "stock": [
+    {
+      "way": "like_booking",
+      "scene": "last",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id) VALUES (1)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id) VALUES (2)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 1, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "out_of_stock"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 1,
+          "allocated": 1
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 5,
+          "allocated": 0
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "星座早見盤",
+              1,
+              "allocated"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "way": "like_booking",
+      "scene": "cross",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id) VALUES (1)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id) VALUES (2)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 1, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (2, 2, 2, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "refused",
+          "error": "Mysql2::Error: Deadlock found when trying to get lock; try restarting transaction"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 2, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ActiveRecord::Deadlocked"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 5,
+          "allocated": 1
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 5,
+          "allocated": 1
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "星座早見盤",
+              1,
+              "allocated"
+            ],
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "way": "like_booking",
+      "scene": "again",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id) VALUES (1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 2, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id) VALUES (1)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 2 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (2, 2, 1, 1)",
+          "state": "refused",
+          "error": "Mysql2::Error: Duplicate entry '2-1' for key 'allocations.index_allocations_on_product_id_and_account_id'"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ActiveRecord::RecordNotUnique"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 5,
+          "allocated": 0
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 5,
+          "allocated": 1
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "way": "like_booking",
+      "scene": "twice",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id) VALUES (1)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id) VALUES (1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 2, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 2 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (2, 2, 1, 1)",
+          "state": "refused",
+          "error": "Mysql2::Error: Duplicate entry '2-1' for key 'allocations.index_allocations_on_product_id_and_account_id'"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ActiveRecord::RecordNotUnique"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 5,
+          "allocated": 0
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 5,
+          "allocated": 1
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "way": "like_booking",
+      "scene": "other",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id) VALUES (1)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id) VALUES (2)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 2, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 2 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (2, 2, 2, 1)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ok"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 5,
+          "allocated": 0
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 5,
+          "allocated": 2
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "account": 2,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "way": "like_booking",
+      "scene": "count",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "below_allocated"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 5,
+          "allocated": 0
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 3,
+          "allocated": 3
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "account": 2,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "account": 3,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "way": "adapted",
+      "scene": "last",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (1, 'k1')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (2, 'k2')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 1, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "out_of_stock"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 1,
+          "allocated": 1
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 5,
+          "allocated": 0
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "星座早見盤",
+              1,
+              "allocated"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "way": "adapted",
+      "scene": "cross",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (1, 'k1')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (2, 'k2')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 1, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 2, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 2 WHERE products.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (2, 1, 2, 1)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 2 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (2, 2, 2, 1)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ok"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 5,
+          "allocated": 2
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 5,
+          "allocated": 2
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "星座早見盤",
+              1,
+              "allocated"
+            ],
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "account": 2,
+          "items": [
+            [
+              "星座早見盤",
+              1,
+              "allocated"
+            ],
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "way": "adapted",
+      "scene": "again",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (1, 'k1')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 2, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (1, 'k2')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 2 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (2, 2, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ok"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 5,
+          "allocated": 0
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 5,
+          "allocated": 2
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "account": 1,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "way": "adapted",
+      "scene": "twice",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (1, 'k1')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (1, 'k1')",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 2, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (1, 'k1')",
+          "state": "refused",
+          "error": "Mysql2::Error: Duplicate entry '1-k1' for key 'orders.index_orders_on_account_id_and_request_key'"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT orders.* FROM orders WHERE orders.account_id = 1 AND orders.request_key = 'k1' LIMIT 1",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ok"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 5,
+          "allocated": 0
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 5,
+          "allocated": 1
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "way": "adapted",
+      "scene": "other",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (1, 'k1')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (2, 'k1')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (1, 2, 1, 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 2 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO allocations (order_id, product_id, account_id, quantity) VALUES (2, 2, 2, 1)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ok"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 5,
+          "allocated": 0
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 5,
+          "allocated": 2
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "account": 2,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "way": "adapted",
+      "scene": "count",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.on_hand = 2 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT allocations.* FROM allocations WHERE allocations.product_id = 2 AND allocations.state = 'allocated' ORDER BY allocations.id DESC",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE allocations SET allocations.state = 'backordered' WHERE allocations.id = 3",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 2 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok"
+      ],
+      "products": [
+        {
+          "name": "星座早見盤",
+          "on_hand": 5,
+          "allocated": 0
+        },
+        {
+          "name": "ヘッドライト",
+          "on_hand": 2,
+          "allocated": 2
+        }
+      ],
+      "orders": [
+        {
+          "id": 1,
+          "account": 1,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "account": 2,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "allocated"
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "account": 3,
+          "items": [
+            [
+              "ヘッドライト",
+              1,
+              "backordered"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "approval": [
+    {
+      "way": "like_booking",
+      "scene": "race",
+      "steps": [
+        {
+          "at": "2027-09-06 09:00",
+          "who": "applicant",
+          "act": "submit",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:00",
+          "who": "manager",
+          "act": "open",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:10",
+          "who": "manager",
+          "act": "review",
+          "said": "ok",
+          "state": "reviewed",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:10",
+          "who": "deputy",
+          "act": "return",
+          "said": "reviewed",
+          "state": "reviewed",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 15:00",
+          "who": "accounting",
+          "act": "pay",
+          "said": "ok",
+          "state": "paid",
+          "amount": 12000,
+          "version": 0
+        }
+      ],
+      "seen": 12000,
+      "approvals": [
+        {
+          "approver": 2,
+          "action": "reviewed",
+          "amount": 12000
+        }
+      ],
+      "reminders": []
+    },
+    {
+      "way": "like_booking",
+      "scene": "edited",
+      "steps": [
+        {
+          "at": "2027-09-06 09:00",
+          "who": "applicant",
+          "act": "submit",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:00",
+          "who": "manager",
+          "act": "open",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:05",
+          "who": "applicant",
+          "act": "change",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 48000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:10",
+          "who": "manager",
+          "act": "review",
+          "said": "ok",
+          "state": "reviewed",
+          "amount": 48000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 15:00",
+          "who": "accounting",
+          "act": "pay",
+          "said": "ok",
+          "state": "paid",
+          "amount": 48000,
+          "version": 0
+        }
+      ],
+      "seen": 12000,
+      "approvals": [
+        {
+          "approver": 2,
+          "action": "reviewed",
+          "amount": 48000
+        }
+      ],
+      "reminders": []
+    },
+    {
+      "way": "like_booking",
+      "scene": "later",
+      "steps": [
+        {
+          "at": "2027-09-06 09:00",
+          "who": "applicant",
+          "act": "submit",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:00",
+          "who": "manager",
+          "act": "open",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:10",
+          "who": "manager",
+          "act": "review",
+          "said": "ok",
+          "state": "reviewed",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 11:00",
+          "who": "applicant",
+          "act": "change",
+          "said": "ok",
+          "state": "reviewed",
+          "amount": 48000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 15:00",
+          "who": "accounting",
+          "act": "pay",
+          "said": "ok",
+          "state": "paid",
+          "amount": 48000,
+          "version": 0
+        }
+      ],
+      "seen": 12000,
+      "approvals": [
+        {
+          "approver": 2,
+          "action": "reviewed",
+          "amount": 12000
+        }
+      ],
+      "reminders": []
+    },
+    {
+      "way": "like_booking",
+      "scene": "overdue",
+      "steps": [
+        {
+          "at": "2027-09-06 09:00",
+          "who": "applicant",
+          "act": "submit",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-09 18:01",
+          "who": "job",
+          "act": "overdue",
+          "said": "ok",
+          "state": "reviewed",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-10 15:00",
+          "who": "accounting",
+          "act": "pay",
+          "said": "ok",
+          "state": "paid",
+          "amount": 12000,
+          "version": 0
+        }
+      ],
+      "seen": null,
+      "approvals": [],
+      "reminders": []
+    },
+    {
+      "way": "adapted",
+      "scene": "race",
+      "steps": [
+        {
+          "at": "2027-09-06 09:00",
+          "who": "applicant",
+          "act": "submit",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:00",
+          "who": "manager",
+          "act": "open",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:10",
+          "who": "manager",
+          "act": "review",
+          "said": "ok",
+          "state": "reviewed",
+          "amount": 12000,
+          "version": 1
+        },
+        {
+          "at": "2027-09-06 10:10",
+          "who": "deputy",
+          "act": "return",
+          "said": "ActiveRecord::StaleObjectError",
+          "state": "reviewed",
+          "amount": 12000,
+          "version": 1
+        },
+        {
+          "at": "2027-09-06 15:00",
+          "who": "accounting",
+          "act": "pay",
+          "said": "ok",
+          "state": "paid",
+          "amount": 12000,
+          "version": 2
+        }
+      ],
+      "seen": 12000,
+      "approvals": [
+        {
+          "approver": 2,
+          "action": "reviewed",
+          "amount": 12000
+        }
+      ],
+      "reminders": []
+    },
+    {
+      "way": "adapted",
+      "scene": "edited",
+      "steps": [
+        {
+          "at": "2027-09-06 09:00",
+          "who": "applicant",
+          "act": "submit",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:00",
+          "who": "manager",
+          "act": "open",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:05",
+          "who": "applicant",
+          "act": "change",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 48000,
+          "version": 1
+        },
+        {
+          "at": "2027-09-06 10:10",
+          "who": "manager",
+          "act": "review",
+          "said": "ActiveRecord::StaleObjectError",
+          "state": "submitted",
+          "amount": 48000,
+          "version": 1
+        },
+        {
+          "at": "2027-09-06 15:00",
+          "who": "accounting",
+          "act": "pay",
+          "said": "submitted",
+          "state": "submitted",
+          "amount": 48000,
+          "version": 1
+        }
+      ],
+      "seen": 12000,
+      "approvals": [],
+      "reminders": []
+    },
+    {
+      "way": "adapted",
+      "scene": "later",
+      "steps": [
+        {
+          "at": "2027-09-06 09:00",
+          "who": "applicant",
+          "act": "submit",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:00",
+          "who": "manager",
+          "act": "open",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-06 10:10",
+          "who": "manager",
+          "act": "review",
+          "said": "ok",
+          "state": "reviewed",
+          "amount": 12000,
+          "version": 1
+        },
+        {
+          "at": "2027-09-06 11:00",
+          "who": "applicant",
+          "act": "change",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 48000,
+          "version": 2
+        },
+        {
+          "at": "2027-09-06 15:00",
+          "who": "accounting",
+          "act": "pay",
+          "said": "submitted",
+          "state": "submitted",
+          "amount": 48000,
+          "version": 2
+        }
+      ],
+      "seen": 12000,
+      "approvals": [
+        {
+          "approver": 2,
+          "action": "reviewed",
+          "amount": 12000
+        }
+      ],
+      "reminders": []
+    },
+    {
+      "way": "adapted",
+      "scene": "overdue",
+      "steps": [
+        {
+          "at": "2027-09-06 09:00",
+          "who": "applicant",
+          "act": "submit",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-09 18:01",
+          "who": "job",
+          "act": "overdue",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-10 09:00",
+          "who": "deputy",
+          "act": "open",
+          "said": "ok",
+          "state": "submitted",
+          "amount": 12000,
+          "version": 0
+        },
+        {
+          "at": "2027-09-10 09:05",
+          "who": "deputy",
+          "act": "review",
+          "said": "ok",
+          "state": "reviewed",
+          "amount": 12000,
+          "version": 1
+        },
+        {
+          "at": "2027-09-10 15:00",
+          "who": "accounting",
+          "act": "pay",
+          "said": "ok",
+          "state": "paid",
+          "amount": 12000,
+          "version": 2
+        }
+      ],
+      "seen": 12000,
+      "approvals": [
+        {
+          "approver": 3,
+          "action": "reviewed",
+          "amount": 12000
+        }
+      ],
+      "reminders": [
+        3
+      ]
+    }
+  ],
+  "guards": [
+    {
+      "domain": "booking",
+      "way": "none",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '参加者3')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 5, '参加者5')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ok"
+      ],
+      "left": {
+        "capacity": 3,
+        "booked": 4
+      }
+    },
+    {
+      "domain": "booking",
+      "way": "lock",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '参加者3')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "full"
+      ],
+      "left": {
+        "capacity": 3,
+        "booked": 3
+      }
+    },
+    {
+      "domain": "booking",
+      "way": "version",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE events SET lock_version = lock_version + 1 WHERE events.id = 7 AND events.lock_version = 0",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE events SET lock_version = lock_version + 1 WHERE events.id = 7 AND events.lock_version = 0",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '参加者3')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE events SET lock_version = lock_version + 1 WHERE events.id = 7 AND events.lock_version = 0",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "changed"
+      ],
+      "left": {
+        "capacity": 3,
+        "booked": 3
+      }
+    },
+    {
+      "domain": "stock",
+      "way": "none",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (1, 'k1')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (2, 'k2')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ok"
+      ],
+      "left": {
+        "on_hand": 5,
+        "allocated": 1,
+        "orders": 2
+      }
+    },
+    {
+      "domain": "stock",
+      "way": "lock",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (1, 'k1')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 2 WHERE products.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (2, 'k2')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ok"
+      ],
+      "left": {
+        "on_hand": 5,
+        "allocated": 2,
+        "orders": 2
+      }
+    },
+    {
+      "domain": "stock",
+      "way": "version",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT products.* FROM products WHERE products.id = 2 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE products SET products.allocated = 1, products.lock_version = 1 WHERE products.id = 2 AND products.lock_version = 0",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 1, products.lock_version = 1 WHERE products.id = 2 AND products.lock_version = 0",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO orders (account_id, request_key) VALUES (1, 'k1')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE products SET products.allocated = 1, products.lock_version = 1 WHERE products.id = 2 AND products.lock_version = 0",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ActiveRecord::StaleObjectError"
+      ],
+      "left": {
+        "on_hand": 5,
+        "allocated": 1,
+        "orders": 1
+      }
+    },
+    {
+      "domain": "approval",
+      "way": "none",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "SELECT expense_requests.* FROM expense_requests WHERE expense_requests.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT expense_requests.* FROM expense_requests WHERE expense_requests.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE expense_requests SET expense_requests.amount = 48000 WHERE expense_requests.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT expense_requests.* FROM expense_requests WHERE expense_requests.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE expense_requests SET expense_requests.state = 'reviewed' WHERE expense_requests.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO approvals (expense_request_id, approver_id, action, amount) VALUES (1, 2, 'reviewed', 48000)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "left": {
+        "seen": 12000,
+        "amount": 48000,
+        "approved": 48000
+      }
+    },
+    {
+      "domain": "approval",
+      "way": "lock",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "SELECT expense_requests.* FROM expense_requests WHERE expense_requests.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT expense_requests.* FROM expense_requests WHERE expense_requests.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE expense_requests SET expense_requests.amount = 48000 WHERE expense_requests.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT expense_requests.* FROM expense_requests WHERE expense_requests.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT expense_requests.* FROM expense_requests WHERE expense_requests.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE expense_requests SET expense_requests.state = 'reviewed' WHERE expense_requests.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO approvals (expense_request_id, approver_id, action, amount) VALUES (1, 2, 'reviewed', 48000)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "left": {
+        "seen": 12000,
+        "amount": 48000,
+        "approved": 48000
+      }
+    },
+    {
+      "domain": "approval",
+      "way": "version",
+      "beats": [
+        {
+          "who": "A",
+          "sql": "SELECT expense_requests.* FROM expense_requests WHERE expense_requests.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT expense_requests.* FROM expense_requests WHERE expense_requests.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE expense_requests SET expense_requests.amount = 48000, expense_requests.lock_version = 1 WHERE expense_requests.id = 1 AND expense_requests.lock_version = 0",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT expense_requests.* FROM expense_requests WHERE expense_requests.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE expense_requests SET expense_requests.state = 'reviewed', expense_requests.lock_version = 1 WHERE expense_requests.id = 1 AND expense_requests.lock_version = 0",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "said": [
+        "ok",
+        "ok",
+        "ActiveRecord::StaleObjectError"
+      ],
+      "left": {
+        "seen": 12000,
+        "amount": 48000,
+        "approved": null
+      }
+    }
+  ],
+  "patches": {
+    "order": "--- a/app/models/order.rb\n+++ b/app/models/order.rb\n@@ -1,20 +1,22 @@\n class Order < ApplicationRecord\n   class Conflict < StandardError; end\n   belongs_to :account\n   has_many :allocations\n \n-  # items は {商品ID => 個数}\n-  def self.place!(account:, items:)\n+  # items は {商品ID => 個数}、key は注文の画面を開いたときの冪等キー\n+  def self.place!(account:, items:, key:)\n     transaction do\n-      order = create!(account:)\n-      items.each do |product_id, quantity|\n+      order = create!(account:, request_key: key)\n+      items.sort.each do |product_id, quantity|\n         product = Product.lock.find(product_id)\n         raise Conflict, \"out_of_stock\" if product.sellable < quantity\n \n         product.update!(allocated: product.allocated + quantity)\n         order.allocations.create!(product:, account:, quantity:)\n       end\n       order\n     end\n+  rescue ActiveRecord::RecordNotUnique\n+    find_by(account:, request_key: key) || raise\n   end\n end\n",
+    "product": "--- a/app/models/product.rb\n+++ b/app/models/product.rb\n@@ -1,15 +1,19 @@\n class Product < ApplicationRecord\n   has_many :allocations\n \n   # 販売できる個数\n   def sellable = on_hand - allocated\n \n-  # 棚卸しで数えた個数を保存する。引き当て済みの個数より少なければエラーにする。\n+  # 棚卸しで数えた個数を保存する。足りない分は、後から注文した人を入荷待ちにする。\n   def count!(counted)\n     with_lock do\n-      raise Order::Conflict, \"below_allocated\" if counted < allocated\n-\n       update!(on_hand: counted)\n+      allocations.where(state: \"allocated\").order(id: :desc).each do |last|\n+        break if sellable >= 0\n+\n+        last.update!(state: \"backordered\")\n+        update!(allocated: allocated - last.quantity)\n+      end\n     end\n   end\n end\n",
+    "expense_request": "--- a/app/models/expense_request.rb\n+++ b/app/models/expense_request.rb\n@@ -1,30 +1,29 @@\n class ExpenseRequest < ApplicationRecord\n   class Conflict < StandardError; end\n   has_many :approvals\n+  has_many :reminders\n \n-  # 課長の判断を保存する。action は reviewed（承認）か returned（差し戻し）\n-  def decide!(approver:, action:)\n-    with_lock do\n-      raise Conflict, state unless state == \"submitted\"\n+  # 課長の判断を保存する。seen は、課長が開いた画面の lock_version\n+  def decide!(approver:, action:, seen:)\n+    raise Conflict, state unless state == \"submitted\"\n \n-      update!(state: action)\n+    transaction do\n+      update!(state: action, lock_version: seen)\n       approvals.create!(approver:, action:, amount:)\n     end\n   end\n \n-  # 申請者は、支払いが終わるまで金額を変更できる。\n-  def change_amount!(amount)\n-    with_lock do\n-      raise Conflict, state if state == \"paid\"\n+  # 金額を変更した申請は、課長の承認からやり直す。\n+  def change_amount!(amount, seen:)\n+    raise Conflict, state if state == \"paid\"\n \n-      update!(amount:)\n-    end\n+    update!(amount:, state: \"submitted\", lock_version: seen)\n   end\n \n-  # 期限を過ぎた申請を、次の経理担当に進める。\n+  # 期限を過ぎても状態は変えず、代理承認者に送る連絡を1件だけ登録する。\n   def self.handle_overdue!\n     where(state: \"submitted\", due_at: ..Time.current).find_each do |request|\n-      request.update!(state: \"reviewed\")\n+      request.reminders.find_or_create_by!(account_id: request.deputy_id)\n     end\n   end\n end\n"
+  },
+  "checks": {
+    "limit": {
+      "sql": "SELECT e.id, e.capacity, COUNT(*) AS booked\n  FROM events e\n  JOIN reservations r ON r.event_id = e.id\n WHERE r.status = 'confirmed'\n GROUP BY e.id, e.capacity\nHAVING COUNT(*) > e.capacity;",
+      "columns": [
+        "id",
+        "capacity",
+        "booked"
+      ],
+      "rows": [
+        [
+          "7",
+          "3",
+          "4"
+        ]
+      ]
+    },
+    "outside": {
+      "sql": "SELECT state, COUNT(*) AS messages, MIN(created_at) AS oldest\n  FROM outbound_messages\n WHERE state <> 'sent'\n GROUP BY state;",
+      "columns": [
+        "state",
+        "messages",
+        "oldest"
+      ],
+      "rows": [
+        [
+          "pending",
+          "1",
+          "2027-08-16 09:00:00"
+        ]
+      ]
+    },
+    "deadline": {
+      "sql": "SELECT COUNT(*) AS overdue, MIN(held_until) AS oldest\n  FROM reservations\n WHERE status = 'held' AND held_until < UTC_TIMESTAMP();",
+      "columns": [
+        "overdue",
+        "oldest"
+      ],
+      "rows": [
+        [
+          "1",
+          "2027-08-17 03:15:00"
+        ]
+      ]
+    },
+    "stock": {
+      "sql": "SELECT p.id, p.on_hand, p.allocated,\n       COALESCE(SUM(a.quantity), 0) AS ordered\n  FROM products p\n  LEFT JOIN allocations a\n    ON a.product_id = p.id AND a.state = 'allocated'\n GROUP BY p.id, p.on_hand, p.allocated\nHAVING p.allocated <> ordered OR p.allocated > p.on_hand;",
+      "columns": [
+        "id",
+        "on_hand",
+        "allocated",
+        "ordered"
+      ],
+      "rows": [
+        [
+          "2",
+          "5",
+          "1",
+          "2"
+        ],
+        [
+          "3",
+          "2",
+          "3",
+          "3"
+        ]
+      ]
+    },
+    "approval": {
+      "sql": "SELECT r.id, r.amount\n  FROM expense_requests r\n WHERE r.state = 'paid'\n   AND NOT EXISTS (\n         SELECT 1\n           FROM approvals a\n          WHERE a.expense_request_id = r.id\n            AND a.action = 'reviewed'\n            AND a.amount = r.amount\n       );",
+      "columns": [
+        "id",
+        "amount"
+      ],
+      "rows": [
+        [
+          "2",
+          "48000"
+        ],
+        [
+          "3",
+          "12000"
+        ]
+      ]
+    },
+    "race": {
+      "command": "grep -rnE 'with_lock|reservations\\.create|update!\\(' app",
+      "output": [
+        "app/models/booking_intake.rb:4:    event.with_lock do",
+        "app/models/booking_intake.rb:11:      ticket = event.reservations.create!(account:, name:, source:)",
+        "app/models/event.rb:10:    with_lock do",
+        "app/models/event.rb:16:      reservations.create!(account:, name:, status: \"held\",",
+        "app/models/reservation.rb:9:    event.with_lock do",
+        "app/models/reservation.rb:15:      update!(status: seat ? \"confirmed\" : \"cancelled\", held_until: nil)"
+      ]
+    }
+  },
+  "overlap": {
+    "said": [
+      "ok",
+      "ok"
+    ],
+    "reminders": [
+      3
+    ]
+  }
+}

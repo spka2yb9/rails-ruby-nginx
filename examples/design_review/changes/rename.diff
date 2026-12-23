@@ -1,0 +1,47 @@
+diff --git a/app/models/booking_intake.rb b/app/models/booking_intake.rb
+index c3124bd..e4e4805 100644
+--- a/app/models/booking_intake.rb
++++ b/app/models/booking_intake.rb
+@@ -7,5 +7,5 @@ class BookingIntake
+       taken = event.reservations.holding_seat
+       raise Reservation::Conflict, "already_booked" if taken.exists?(account:)
+-      raise Reservation::Conflict, "full" if event.seats_taken >= event.capacity
++      raise Reservation::Conflict, "full" if event.occupied_seats >= event.capacity
+ 
+       ticket = event.reservations.create!(account:, name:, source:)
+diff --git a/app/models/event.rb b/app/models/event.rb
+index e4a66db..3e81a0c 100644
+--- a/app/models/event.rb
++++ b/app/models/event.rb
+@@ -4,5 +4,5 @@ class Event < ApplicationRecord
+   #region seats
+   # 予約、期限内の仮予約、期限内の案内の合計
+-  def seats_taken(except: nil)
++  def occupied_seats(except: nil)
+     reservations.holding_seat.where.not(id: except).count +
+       waitlist_entries.holding_seat.count
+@@ -10,5 +10,5 @@ class Event < ApplicationRecord
+ 
+   def seats_left
+-    capacity - seats_taken
++    capacity - occupied_seats
+   end
+   #endregion
+@@ -20,5 +20,5 @@ class Event < ApplicationRecord
+       taken = reservations.holding_seat
+       raise Reservation::Conflict, "already_booked" if taken.exists?(account:)
+-      raise Reservation::Conflict, "full" if seats_taken >= capacity
++      raise Reservation::Conflict, "full" if occupied_seats >= capacity
+ 
+       reservations.create!(account:, name:, status: "held",
+diff --git a/app/models/reservation.rb b/app/models/reservation.rb
+index afc6b0e..ba35f7a 100644
+--- a/app/models/reservation.rb
++++ b/app/models/reservation.rb
+@@ -11,5 +11,5 @@ class Reservation < ApplicationRecord
+       next status == "confirmed" unless status == "held"
+ 
+-      taken = event.seats_taken(except: id)
++      taken = event.occupied_seats(except: id)
+       seat = held_until.future? || taken < event.capacity
+       update!(status: seat ? "confirmed" : "cancelled", held_until: nil)

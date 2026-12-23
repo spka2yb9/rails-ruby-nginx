@@ -1,0 +1,17 @@
+diff --git a/roster_registration.rb b/roster_registration.rb
+--- a/roster_registration.rb
++++ b/roster_registration.rb
+@@ -4,6 +4,5 @@ class RosterRegistration
+   def self.call(event, rows)
+-    rows.filter_map do |email, name|
++    tickets = rows.filter_map do |email, name|
+       ticket = BookingIntake.call(event:, account: Account.find_by!(email:), name:,
+                                   source: "csv")
+-      Mailbox.deliver(to: email, text: "主催者の名簿から予約を登録しました")
+       ticket
+@@ -12,2 +11,5 @@ class RosterRegistration
+     end
++    Mailbox.deliver(to: event.organizer.email,
++                    text: "名簿から#{tickets.size}人を登録しました")
++    tickets
+   end

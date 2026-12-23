@@ -1,0 +1,1228 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "puma": "7.2.0",
+  "rspec": "3.13.6",
+  "mysql": "8.4.13",
+  "orders": [
+    {
+      "way": "charge",
+      "scene": "paid",
+      "seat": "confirmed",
+      "money": "paid",
+      "mori": null,
+      "left": 0
+    },
+    {
+      "way": "charge",
+      "scene": "declined",
+      "seat": null,
+      "money": "failed",
+      "mori": null,
+      "left": 1
+    },
+    {
+      "way": "charge",
+      "scene": "race",
+      "seat": null,
+      "money": "paid",
+      "mori": "予約できた",
+      "left": 0
+    },
+    {
+      "way": "seat",
+      "scene": "paid",
+      "seat": "confirmed",
+      "money": "paid",
+      "mori": null,
+      "left": 0
+    },
+    {
+      "way": "seat",
+      "scene": "declined",
+      "seat": "confirmed",
+      "money": "failed",
+      "mori": null,
+      "left": 0
+    },
+    {
+      "way": "seat",
+      "scene": "race",
+      "seat": "confirmed",
+      "money": "paid",
+      "mori": "満席のエラー",
+      "left": 0
+    },
+    {
+      "way": "hold",
+      "scene": "paid",
+      "seat": "confirmed",
+      "money": "paid",
+      "mori": null,
+      "left": 0
+    },
+    {
+      "way": "hold",
+      "scene": "declined",
+      "seat": "held",
+      "money": "failed",
+      "mori": null,
+      "left": 1
+    },
+    {
+      "way": "hold",
+      "scene": "race",
+      "seat": "confirmed",
+      "money": "paid",
+      "mori": "満席のエラー",
+      "left": 0
+    }
+  ],
+  "lost": [
+    {
+      "scene": "after",
+      "action": "new",
+      "first": "unknown",
+      "found": "pay_2",
+      "state": "paid",
+      "seat": "confirmed",
+      "charges": [
+        [
+          "pay_1",
+          500
+        ],
+        [
+          "pay_2",
+          500
+        ]
+      ]
+    },
+    {
+      "scene": "after",
+      "action": "same",
+      "first": "unknown",
+      "found": "pay_1",
+      "state": "paid",
+      "seat": "confirmed",
+      "charges": [
+        [
+          "pay_1",
+          500
+        ]
+      ]
+    },
+    {
+      "scene": "after",
+      "action": "ask",
+      "first": "unknown",
+      "found": "pay_1",
+      "state": "paid",
+      "seat": "confirmed",
+      "charges": [
+        [
+          "pay_1",
+          500
+        ]
+      ]
+    },
+    {
+      "scene": "before",
+      "action": "new",
+      "first": "unknown",
+      "found": "pay_1",
+      "state": "paid",
+      "seat": "confirmed",
+      "charges": [
+        [
+          "pay_1",
+          500
+        ]
+      ]
+    },
+    {
+      "scene": "before",
+      "action": "same",
+      "first": "unknown",
+      "found": "pay_1",
+      "state": "paid",
+      "seat": "confirmed",
+      "charges": [
+        [
+          "pay_1",
+          500
+        ]
+      ]
+    },
+    {
+      "scene": "before",
+      "action": "ask",
+      "first": "unknown",
+      "found": null,
+      "state": "failed",
+      "seat": "held",
+      "charges": []
+    },
+    {
+      "scene": "slow",
+      "action": "new",
+      "first": "unknown",
+      "found": "pay_1",
+      "state": "paid",
+      "seat": "confirmed",
+      "charges": [
+        [
+          "pay_1",
+          500
+        ],
+        [
+          "pay_2",
+          500
+        ]
+      ]
+    },
+    {
+      "scene": "slow",
+      "action": "same",
+      "first": "unknown",
+      "found": "pay_1",
+      "state": "paid",
+      "seat": "confirmed",
+      "charges": [
+        [
+          "pay_1",
+          500
+        ]
+      ]
+    },
+    {
+      "scene": "slow",
+      "action": "ask",
+      "first": "unknown",
+      "found": null,
+      "state": "failed",
+      "seat": "held",
+      "charges": [
+        [
+          "pay_1",
+          500
+        ]
+      ]
+    }
+  ],
+  "signatures": [
+    {
+      "checks": "none",
+      "scene": "genuine",
+      "before": [
+        "processing",
+        "held"
+      ],
+      "answer": "HTTP 200",
+      "after": [
+        "paid",
+        "confirmed"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": true,
+      "age": 0
+    },
+    {
+      "checks": "none",
+      "scene": "forged",
+      "before": [
+        "failed",
+        "held"
+      ],
+      "answer": "HTTP 200",
+      "after": [
+        "paid",
+        "confirmed"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": false,
+      "age": null
+    },
+    {
+      "checks": "none",
+      "scene": "altered",
+      "before": [
+        "failed",
+        "held"
+      ],
+      "answer": "HTTP 200",
+      "after": [
+        "paid",
+        "confirmed"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": true,
+      "age": 0
+    },
+    {
+      "checks": "none",
+      "scene": "old",
+      "before": [
+        "refunded",
+        "cancelled"
+      ],
+      "answer": "HTTP 200",
+      "after": [
+        "paid",
+        "confirmed"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": true,
+      "age": 60
+    },
+    {
+      "checks": "signature",
+      "scene": "genuine",
+      "before": [
+        "processing",
+        "held"
+      ],
+      "answer": "HTTP 200",
+      "after": [
+        "paid",
+        "confirmed"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": true,
+      "age": 0
+    },
+    {
+      "checks": "signature",
+      "scene": "forged",
+      "before": [
+        "failed",
+        "held"
+      ],
+      "answer": "HTTP 401",
+      "after": [
+        "failed",
+        "held"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": false,
+      "age": null
+    },
+    {
+      "checks": "signature",
+      "scene": "altered",
+      "before": [
+        "failed",
+        "held"
+      ],
+      "answer": "HTTP 401",
+      "after": [
+        "failed",
+        "held"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": true,
+      "age": 0
+    },
+    {
+      "checks": "signature",
+      "scene": "old",
+      "before": [
+        "refunded",
+        "cancelled"
+      ],
+      "answer": "HTTP 200",
+      "after": [
+        "paid",
+        "confirmed"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": true,
+      "age": 60
+    },
+    {
+      "checks": "both",
+      "scene": "genuine",
+      "before": [
+        "processing",
+        "held"
+      ],
+      "answer": "HTTP 200",
+      "after": [
+        "paid",
+        "confirmed"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": true,
+      "age": 0
+    },
+    {
+      "checks": "both",
+      "scene": "forged",
+      "before": [
+        "failed",
+        "held"
+      ],
+      "answer": "HTTP 401",
+      "after": [
+        "failed",
+        "held"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": false,
+      "age": null
+    },
+    {
+      "checks": "both",
+      "scene": "altered",
+      "before": [
+        "failed",
+        "held"
+      ],
+      "answer": "HTTP 401",
+      "after": [
+        "failed",
+        "held"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": true,
+      "age": 0
+    },
+    {
+      "checks": "both",
+      "scene": "old",
+      "before": [
+        "refunded",
+        "cancelled"
+      ],
+      "answer": "HTTP 401",
+      "after": [
+        "refunded",
+        "cancelled"
+      ],
+      "body": {
+        "type": "payment.paid",
+        "data": {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        }
+      },
+      "signed": true,
+      "age": 60
+    }
+  ],
+  "arrivals": [
+    {
+      "scene": "order",
+      "way": "draft",
+      "steps": [
+        {
+          "minute": 0,
+          "payment": "processing",
+          "seat": "held",
+          "mails": 0,
+          "seats": 0
+        },
+        {
+          "minute": 2,
+          "occurred": 2,
+          "id": "evt_1",
+          "kind": "payment.paid",
+          "answer": "HTTP 200",
+          "payment": "paid",
+          "seat": "confirmed",
+          "mails": 1,
+          "seats": 1
+        },
+        {
+          "minute": 8,
+          "occurred": 8,
+          "id": "evt_2",
+          "kind": "payment.refunded",
+          "answer": "HTTP 200",
+          "payment": "refunded",
+          "seat": "cancelled",
+          "mails": 1,
+          "seats": 0
+        }
+      ],
+      "events": []
+    },
+    {
+      "scene": "order",
+      "way": "webhooks",
+      "steps": [
+        {
+          "minute": 0,
+          "payment": "processing",
+          "seat": "held",
+          "mails": 0,
+          "seats": 0
+        },
+        {
+          "minute": 2,
+          "occurred": 2,
+          "id": "evt_1",
+          "kind": "payment.paid",
+          "answer": "HTTP 200",
+          "payment": "paid",
+          "seat": "confirmed",
+          "mails": 1,
+          "seats": 1
+        },
+        {
+          "minute": 8,
+          "occurred": 8,
+          "id": "evt_2",
+          "kind": "payment.refunded",
+          "answer": "HTTP 200",
+          "payment": "refunded",
+          "seat": "cancelled",
+          "mails": 1,
+          "seats": 0
+        }
+      ],
+      "events": [
+        [
+          "evt_1",
+          "payment.paid"
+        ],
+        [
+          "evt_2",
+          "payment.refunded"
+        ]
+      ]
+    },
+    {
+      "scene": "twice",
+      "way": "draft",
+      "steps": [
+        {
+          "minute": 0,
+          "payment": "processing",
+          "seat": "held",
+          "mails": 0,
+          "seats": 0
+        },
+        {
+          "minute": 2,
+          "occurred": 2,
+          "id": "evt_1",
+          "kind": "payment.paid",
+          "answer": "HTTP 200",
+          "payment": "paid",
+          "seat": "confirmed",
+          "mails": 1,
+          "seats": 1
+        },
+        {
+          "minute": 7,
+          "occurred": 2,
+          "id": "evt_1",
+          "kind": "payment.paid",
+          "answer": "HTTP 200",
+          "payment": "paid",
+          "seat": "confirmed",
+          "mails": 2,
+          "seats": 1
+        }
+      ],
+      "events": []
+    },
+    {
+      "scene": "twice",
+      "way": "webhooks",
+      "steps": [
+        {
+          "minute": 0,
+          "payment": "processing",
+          "seat": "held",
+          "mails": 0,
+          "seats": 0
+        },
+        {
+          "minute": 2,
+          "occurred": 2,
+          "id": "evt_1",
+          "kind": "payment.paid",
+          "answer": "HTTP 200",
+          "payment": "paid",
+          "seat": "confirmed",
+          "mails": 1,
+          "seats": 1
+        },
+        {
+          "minute": 7,
+          "occurred": 2,
+          "id": "evt_1",
+          "kind": "payment.paid",
+          "answer": "HTTP 200",
+          "payment": "paid",
+          "seat": "confirmed",
+          "mails": 1,
+          "seats": 1
+        }
+      ],
+      "events": [
+        [
+          "evt_1",
+          "payment.paid"
+        ]
+      ]
+    },
+    {
+      "scene": "reversed",
+      "way": "draft",
+      "steps": [
+        {
+          "minute": 0,
+          "payment": "processing",
+          "seat": "held",
+          "mails": 0,
+          "seats": 0
+        },
+        {
+          "minute": 8,
+          "occurred": 8,
+          "id": "evt_2",
+          "kind": "payment.refunded",
+          "answer": "HTTP 200",
+          "payment": "refunded",
+          "seat": "cancelled",
+          "mails": 0,
+          "seats": 0
+        },
+        {
+          "minute": 12,
+          "occurred": 2,
+          "id": "evt_1",
+          "kind": "payment.paid",
+          "answer": "HTTP 200",
+          "payment": "paid",
+          "seat": "confirmed",
+          "mails": 1,
+          "seats": 1
+        }
+      ],
+      "events": []
+    },
+    {
+      "scene": "reversed",
+      "way": "webhooks",
+      "steps": [
+        {
+          "minute": 0,
+          "payment": "processing",
+          "seat": "held",
+          "mails": 0,
+          "seats": 0
+        },
+        {
+          "minute": 8,
+          "occurred": 8,
+          "id": "evt_2",
+          "kind": "payment.refunded",
+          "answer": "HTTP 200",
+          "payment": "refunded",
+          "seat": "cancelled",
+          "mails": 0,
+          "seats": 0
+        },
+        {
+          "minute": 12,
+          "occurred": 2,
+          "id": "evt_1",
+          "kind": "payment.paid",
+          "answer": "HTTP 200",
+          "payment": "refunded",
+          "seat": "cancelled",
+          "mails": 0,
+          "seats": 0
+        }
+      ],
+      "events": [
+        [
+          "evt_2",
+          "payment.refunded"
+        ],
+        [
+          "evt_1",
+          "payment.paid"
+        ]
+      ]
+    },
+    {
+      "scene": "late",
+      "way": "draft",
+      "steps": [
+        {
+          "minute": 0,
+          "payment": "processing",
+          "seat": "held",
+          "mails": 0,
+          "seats": 0
+        },
+        {
+          "minute": 16,
+          "payment": "processing",
+          "seat": "held",
+          "mails": 0,
+          "seats": 1
+        },
+        {
+          "minute": 20,
+          "occurred": 20,
+          "id": "evt_1",
+          "kind": "payment.paid",
+          "answer": "HTTP 200",
+          "payment": "paid",
+          "seat": "confirmed",
+          "mails": 1,
+          "seats": 2
+        }
+      ],
+      "events": []
+    },
+    {
+      "scene": "late",
+      "way": "webhooks",
+      "steps": [
+        {
+          "minute": 0,
+          "payment": "processing",
+          "seat": "held",
+          "mails": 0,
+          "seats": 0
+        },
+        {
+          "minute": 16,
+          "payment": "processing",
+          "seat": "held",
+          "mails": 0,
+          "seats": 1
+        },
+        {
+          "minute": 20,
+          "occurred": 20,
+          "id": "evt_1",
+          "kind": "payment.paid",
+          "answer": "HTTP 200",
+          "payment": "refund_pending",
+          "seat": "cancelled",
+          "mails": 0,
+          "seats": 1
+        }
+      ],
+      "events": [
+        [
+          "evt_1",
+          "payment.paid"
+        ]
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "scene": "lost",
+      "ours": [
+        {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "processing",
+          "seat": "held"
+        },
+        {
+          "reference": "payment-2",
+          "name": "青木 葵",
+          "state": "paid",
+          "seat": "confirmed"
+        },
+        {
+          "reference": "payment-3",
+          "name": "森",
+          "state": "failed",
+          "seat": "held"
+        }
+      ],
+      "theirs": [
+        {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        },
+        {
+          "id": "pay_2",
+          "reference": "payment-2",
+          "amount": 500,
+          "status": "paid"
+        },
+        {
+          "id": "pay_3",
+          "reference": "payment-3",
+          "amount": 500,
+          "status": "failed"
+        }
+      ],
+      "differences": [
+        "payment-1"
+      ],
+      "after": {
+        "ours": {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "paid",
+          "seat": "confirmed"
+        },
+        "theirs": "paid",
+        "left": 0
+      },
+      "tests": {
+        "stub": [
+          {
+            "name": "Checkout 支払いに成功したら、予約を確定する",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Checkout カードが拒否されたら、仮予約のまま残す",
+            "passed": true,
+            "error": null
+          }
+        ],
+        "contract": [
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": true,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "scene": "refund",
+      "ours": [
+        {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "refund_pending",
+          "seat": "cancelled"
+        },
+        {
+          "reference": "payment-2",
+          "name": "青木 葵",
+          "state": "paid",
+          "seat": "confirmed"
+        },
+        {
+          "reference": "payment-3",
+          "name": "森",
+          "state": "failed",
+          "seat": "held"
+        }
+      ],
+      "theirs": [
+        {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        },
+        {
+          "id": "pay_2",
+          "reference": "payment-2",
+          "amount": 500,
+          "status": "paid"
+        },
+        {
+          "id": "pay_3",
+          "reference": "payment-3",
+          "amount": 500,
+          "status": "failed"
+        }
+      ],
+      "differences": [
+        "payment-1"
+      ],
+      "after": {
+        "ours": {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "refunded",
+          "seat": "cancelled"
+        },
+        "theirs": "refunded",
+        "left": 0
+      },
+      "tests": {
+        "stub": [
+          {
+            "name": "Checkout 支払いに成功したら、予約を確定する",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Checkout カードが拒否されたら、仮予約のまま残す",
+            "passed": true,
+            "error": null
+          }
+        ],
+        "contract": [
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": true,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "scene": "renamed",
+      "ours": [
+        {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "unknown",
+          "seat": "held"
+        },
+        {
+          "reference": "payment-2",
+          "name": "青木 葵",
+          "state": "unknown",
+          "seat": "held"
+        },
+        {
+          "reference": "payment-3",
+          "name": "森",
+          "state": "failed",
+          "seat": "held"
+        }
+      ],
+      "theirs": [
+        {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "succeeded"
+        },
+        {
+          "id": "pay_2",
+          "reference": "payment-2",
+          "amount": 500,
+          "status": "succeeded"
+        },
+        {
+          "id": "pay_3",
+          "reference": "payment-3",
+          "amount": 500,
+          "status": "failed"
+        }
+      ],
+      "differences": [
+        "payment-1",
+        "payment-2"
+      ],
+      "after": {
+        "ours": {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "unknown",
+          "seat": "held"
+        },
+        "theirs": "succeeded",
+        "left": 2
+      },
+      "tests": {
+        "stub": [
+          {
+            "name": "Checkout 支払いに成功したら、予約を確定する",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Checkout カードが拒否されたら、仮予約のまま残す",
+            "passed": true,
+            "error": null
+          }
+        ],
+        "contract": [
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": false,
+            "error": "expected {\"amount\" => 500, \"id\" => \"pay_1\", \"reference\" => \"contract-…\", \"status\" => \"succeeded\"} to include {\"status\" => \"paid\"}"
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": true,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "scene": "added",
+      "ours": [
+        {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "paid",
+          "seat": "confirmed"
+        },
+        {
+          "reference": "payment-2",
+          "name": "青木 葵",
+          "state": "paid",
+          "seat": "confirmed"
+        },
+        {
+          "reference": "payment-3",
+          "name": "森",
+          "state": "failed",
+          "seat": "held"
+        }
+      ],
+      "theirs": [
+        {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid",
+          "fee": 18
+        },
+        {
+          "id": "pay_2",
+          "reference": "payment-2",
+          "amount": 500,
+          "status": "paid",
+          "fee": 18
+        },
+        {
+          "id": "pay_3",
+          "reference": "payment-3",
+          "amount": 500,
+          "status": "failed",
+          "fee": 18
+        }
+      ],
+      "differences": [],
+      "after": {
+        "ours": {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "paid",
+          "seat": "confirmed"
+        },
+        "theirs": "paid",
+        "left": 0
+      },
+      "tests": {
+        "stub": [
+          {
+            "name": "Checkout 支払いに成功したら、予約を確定する",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Checkout カードが拒否されたら、仮予約のまま残す",
+            "passed": true,
+            "error": null
+          }
+        ],
+        "contract": [
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": true,
+            "error": null
+          }
+        ]
+      }
+    }
+  ],
+  "rebuilt": {
+    "body": "{\"type\": \"payment.paid\", \"data\": {\"id\": \"pay_1\"}}",
+    "rebuilt": "{\"type\":\"payment.paid\",\"data\":{\"id\":\"pay_1\"}}"
+  }
+}

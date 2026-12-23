@@ -1,0 +1,27 @@
+diff --git a/app/models/event_report.rb b/app/models/event_report.rb
+index b5c5c1e..24ba074 100644
+--- a/app/models/event_report.rb
++++ b/app/models/event_report.rb
+@@ -2,18 +2,10 @@ class EventReport
+   def initialize(event) = @event = event
+ 
+   def lines
+-    going = late = copies = 0
+-    @event.reservations.each do |r|
+-      if r.status == "cancelled"
+-        if late_cancel?(r)
+-          late += 1
+-          copies += 1
+-        end
+-      else
+-        going += 1
+-        copies += 1 unless r.status == "held"
+-      end
+-    end
++    rows = @event.reservations.to_a
++    going = rows.count { |r| r.status != "cancelled" }
++    late = rows.count { |r| r.status == "cancelled" && late_cancel?(r) }
++    copies = going + late
+     today = @event.reservations.where("DATE(created_at) = ?", Date.current).count
+ 
+     first = "参加予定 #{going}人"

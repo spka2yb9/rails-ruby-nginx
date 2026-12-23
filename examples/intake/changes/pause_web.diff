@@ -1,0 +1,7 @@
+diff --git a/event.rb b/event.rb
+--- a/event.rb
++++ b/event.rb
+@@ -4,2 +4,3 @@ class Event < ActiveRecord::Base
+     with_lock do
++      raise Reservation::Closed, "paused" if paused?
+       raise Reservation::Closed, "closed" unless open_for_changes?

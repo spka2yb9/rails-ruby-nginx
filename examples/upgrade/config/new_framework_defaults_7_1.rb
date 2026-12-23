@@ -1,0 +1,3 @@
+Rails.application.config.active_record.belongs_to_required_validates_foreign_key = false
+Rails.application.config.active_record.run_after_transaction_callbacks_in_order_defined = true
+Rails.application.config.active_record.raise_on_assign_to_attr_readonly = true

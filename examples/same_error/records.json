@@ -1,0 +1,224 @@
+{
+  "disk": {
+    "status": 500,
+    "error": "log writing failed. No space left on device @ rb_sys_fail_on_write - /srv/events/shared/log/production.log",
+    "checks": {
+      "disk": {
+        "command": "df -h --output=size,used,avail,pcent,target /srv",
+        "output": "Size  Used Avail Use% Mounted on\n  16M   16M     0 100% /srv",
+        "exit": 0
+      },
+      "permission": {
+        "command": "ls -ld /srv/events/shared/tmp/maps",
+        "output": "drwxr-xr-x 3 deploy deploy 80 Jul 10 12:31 /srv/events/shared/tmp/maps",
+        "exit": 0
+      },
+      "files": {
+        "command": "ls /proc/2431/fd | wc -l; grep 'open files' /proc/2431/limits",
+        "output": "19\nMax open files            1024                 1024                 files",
+        "exit": 0
+      },
+      "name": {
+        "command": "getent hosts maps.example.net",
+        "output": "127.0.20.1      maps.example.net",
+        "exit": 0
+      },
+      "refused": {
+        "command": "curl -sS -o /dev/null -w '%{http_code}\\n' https://maps.example.net/",
+        "output": "200",
+        "exit": 0
+      },
+      "certificate": {
+        "command": "openssl s_client -connect maps.example.net:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate 2>&1",
+        "output": "notAfter=Sep 30 15:00:00 2027 GMT",
+        "exit": 0
+      }
+    },
+    "restarted": 500
+  },
+  "permission": {
+    "status": 500,
+    "error": "Errno::EACCES (Permission denied @ dir_s_mkdir - /srv/events/shared/tmp/maps/23F)",
+    "checks": {
+      "disk": {
+        "command": "df -h --output=size,used,avail,pcent,target /srv",
+        "output": "Size  Used Avail Use% Mounted on\n  16M   16K   16M   1% /srv",
+        "exit": 0
+      },
+      "permission": {
+        "command": "ls -ld /srv/events/shared/tmp/maps",
+        "output": "dr-xr-xr-x 2 deploy deploy 40 Jul 10 12:31 /srv/events/shared/tmp/maps",
+        "exit": 0
+      },
+      "files": {
+        "command": "ls /proc/2431/fd | wc -l; grep 'open files' /proc/2431/limits",
+        "output": "19\nMax open files            1024                 1024                 files",
+        "exit": 0
+      },
+      "name": {
+        "command": "getent hosts maps.example.net",
+        "output": "127.0.20.1      maps.example.net",
+        "exit": 0
+      },
+      "refused": {
+        "command": "curl -sS -o /dev/null -w '%{http_code}\\n' https://maps.example.net/",
+        "output": "200",
+        "exit": 0
+      },
+      "certificate": {
+        "command": "openssl s_client -connect maps.example.net:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate 2>&1",
+        "output": "notAfter=Sep 30 15:00:00 2027 GMT",
+        "exit": 0
+      }
+    },
+    "restarted": 500
+  },
+  "files": {
+    "status": 500,
+    "error": "Errno::EMFILE (Failed to open TCP connection to maps.example.net:443 (Too many open files - pipe(2)))",
+    "checks": {
+      "disk": {
+        "command": "df -h --output=size,used,avail,pcent,target /srv",
+        "output": "Size  Used Avail Use% Mounted on\n  16M   28K   16M   1% /srv",
+        "exit": 0
+      },
+      "permission": {
+        "command": "ls -ld /srv/events/shared/tmp/maps",
+        "output": "drwxr-xr-x 2 deploy deploy 40 Jul 10 12:31 /srv/events/shared/tmp/maps",
+        "exit": 0
+      },
+      "files": {
+        "command": "ls /proc/2431/fd | wc -l; grep 'open files' /proc/2431/limits",
+        "output": "1021\nMax open files            1024                 1024                 files",
+        "exit": 0
+      },
+      "name": {
+        "command": "getent hosts maps.example.net",
+        "output": "127.0.20.1      maps.example.net",
+        "exit": 0
+      },
+      "refused": {
+        "command": "curl -sS -o /dev/null -w '%{http_code}\\n' https://maps.example.net/",
+        "output": "200",
+        "exit": 0
+      },
+      "certificate": {
+        "command": "openssl s_client -connect maps.example.net:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate 2>&1",
+        "output": "notAfter=Sep 30 15:00:00 2027 GMT",
+        "exit": 0
+      }
+    },
+    "restarted": 200
+  },
+  "name": {
+    "status": 500,
+    "error": "Socket::ResolutionError (Failed to open TCP connection to map.example.net:443 (getaddrinfo(3): Name or service not known))",
+    "checks": {
+      "disk": {
+        "command": "df -h --output=size,used,avail,pcent,target /srv",
+        "output": "Size  Used Avail Use% Mounted on\n  16M   28K   16M   1% /srv",
+        "exit": 0
+      },
+      "permission": {
+        "command": "ls -ld /srv/events/shared/tmp/maps",
+        "output": "drwxr-xr-x 2 deploy deploy 40 Jul 10 12:31 /srv/events/shared/tmp/maps",
+        "exit": 0
+      },
+      "files": {
+        "command": "ls /proc/2431/fd | wc -l; grep 'open files' /proc/2431/limits",
+        "output": "19\nMax open files            1024                 1024                 files",
+        "exit": 0
+      },
+      "name": {
+        "command": "getent hosts map.example.net",
+        "output": "",
+        "exit": 2
+      },
+      "refused": {
+        "command": "curl -sS -o /dev/null -w '%{http_code}\\n' https://map.example.net/",
+        "output": "curl: (6) Could not resolve host: map.example.net\n000",
+        "exit": 6
+      },
+      "certificate": {
+        "command": "openssl s_client -connect map.example.net:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate 2>&1",
+        "output": "Could not find or decode certificate from <stdin>",
+        "exit": 1
+      }
+    },
+    "restarted": 500
+  },
+  "refused": {
+    "status": 500,
+    "error": "Errno::ECONNREFUSED (Failed to open TCP connection to maps.example.net:443 (Connection refused - connect(2) for \"maps.example.net\" port 443))",
+    "checks": {
+      "disk": {
+        "command": "df -h --output=size,used,avail,pcent,target /srv",
+        "output": "Size  Used Avail Use% Mounted on\n  16M   28K   16M   1% /srv",
+        "exit": 0
+      },
+      "permission": {
+        "command": "ls -ld /srv/events/shared/tmp/maps",
+        "output": "drwxr-xr-x 2 deploy deploy 40 Jul 10 12:31 /srv/events/shared/tmp/maps",
+        "exit": 0
+      },
+      "files": {
+        "command": "ls /proc/2431/fd | wc -l; grep 'open files' /proc/2431/limits",
+        "output": "19\nMax open files            1024                 1024                 files",
+        "exit": 0
+      },
+      "name": {
+        "command": "getent hosts maps.example.net",
+        "output": "127.0.20.1      maps.example.net",
+        "exit": 0
+      },
+      "refused": {
+        "command": "curl -sS -o /dev/null -w '%{http_code}\\n' https://maps.example.net/",
+        "output": "curl: (7) Failed to connect to maps.example.net:443 after 1 ms: Could not connect to server\n000",
+        "exit": 7
+      },
+      "certificate": {
+        "command": "openssl s_client -connect maps.example.net:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate 2>&1",
+        "output": "Could not find or decode certificate from <stdin>",
+        "exit": 1
+      }
+    },
+    "restarted": 500
+  },
+  "certificate": {
+    "status": 500,
+    "error": "OpenSSL::SSL::SSLError (SSL_connect returned=1 errno=0 peeraddr=127.0.20.1:443 state=error: certificate verify failed (certificate has expired))",
+    "checks": {
+      "disk": {
+        "command": "df -h --output=size,used,avail,pcent,target /srv",
+        "output": "Size  Used Avail Use% Mounted on\n  16M   16K   16M   1% /srv",
+        "exit": 0
+      },
+      "permission": {
+        "command": "ls -ld /srv/events/shared/tmp/maps",
+        "output": "drwxr-xr-x 2 deploy deploy 40 Jul 10 12:31 /srv/events/shared/tmp/maps",
+        "exit": 0
+      },
+      "files": {
+        "command": "ls /proc/2431/fd | wc -l; grep 'open files' /proc/2431/limits",
+        "output": "19\nMax open files            1024                 1024                 files",
+        "exit": 0
+      },
+      "name": {
+        "command": "getent hosts maps.example.net",
+        "output": "127.0.20.1      maps.example.net",
+        "exit": 0
+      },
+      "refused": {
+        "command": "curl -sS -o /dev/null -w '%{http_code}\\n' https://maps.example.net/",
+        "output": "curl: (60) SSL certificate OpenSSL verify result: certificate has expired (10)\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the webpage mentioned above.\n000",
+        "exit": 60
+      },
+      "certificate": {
+        "command": "openssl s_client -connect maps.example.net:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate 2>&1",
+        "output": "notAfter=Jul  9 15:00:00 2027 GMT",
+        "exit": 0
+      }
+    },
+    "restarted": 500
+  }
+}

@@ -1,0 +1,26 @@
+diff --git a/app/models/event_report.rb b/app/models/event_report.rb
+new file mode 100644
+index 0000000..85e44f2
+--- /dev/null
++++ b/app/models/event_report.rb
+@@ -0,0 +1,20 @@
++class EventReport
++  def initialize(event) = @event = event
++
++  def lines
++    going = copies = 0
++    @event.reservations.each do |r|
++      if r.status == "cancelled"
++        next
++      else
++        going += 1
++        copies += 1
++      end
++    end
++
++    first = "参加予定 #{going}人"
++    first += "（定員の#{(going * 100.0 / @event.capacity).round}%）"
++    result = [first]
++    result << "資料 #{copies}部"
++  end
++end

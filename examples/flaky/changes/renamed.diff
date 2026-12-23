@@ -1,0 +1,8 @@
+diff --git a/mailboxes.rb b/mailboxes.rb
+--- a/mailboxes.rb
++++ b/mailboxes.rb
+@@ -4,3 +4,3 @@ require "net/smtp"
+ class SmtpMailbox
+-  def deliver(to:, text:)
++  def post(to:, text:)
+     letter = "To: #{to}\r\n\r\n#{text}\r\n"

@@ -1,0 +1,1204 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "rspec": "3.13.6",
+  "mysql": "8.4.13",
+  "isolation": "REPEATABLE-READ",
+  "cancels": [
+    {
+      "way": "read",
+      "results": [
+        "ok",
+        "ok"
+      ],
+      "changes": [
+        [
+          2,
+          "cancelled"
+        ],
+        [
+          4,
+          "cancelled"
+        ]
+      ],
+      "log": [
+        {
+          "who": "A",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 2 LIMIT 1",
+          "start": 1,
+          "finish": 2,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 2 LIMIT 1",
+          "start": 3,
+          "finish": 4,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "start": 5,
+          "finish": 8,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "start": 6,
+          "finish": 7,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "start": 9,
+          "waited": true,
+          "finish": 16,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "start": 10,
+          "finish": 11,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (2, 2, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00')",
+          "start": 12,
+          "finish": 13,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "start": 14,
+          "finish": 15,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (2, 4, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00')",
+          "start": 17,
+          "finish": 18,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "start": 19,
+          "finish": 20,
+          "error": null,
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "way": "condition",
+      "results": [
+        "ok",
+        "Reservation::Conflict"
+      ],
+      "changes": [
+        [
+          2,
+          "cancelled"
+        ]
+      ],
+      "log": [
+        {
+          "who": "A",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 2 LIMIT 1",
+          "start": 1,
+          "finish": 2,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 2 LIMIT 1",
+          "start": 3,
+          "finish": 4,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2 AND reservations.status = 'confirmed'",
+          "start": 5,
+          "finish": 8,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "start": 6,
+          "finish": 7,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2 AND reservations.status = 'confirmed'",
+          "start": 9,
+          "waited": true,
+          "finish": 16,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "start": 10,
+          "finish": 11,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (2, 2, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00')",
+          "start": 12,
+          "finish": 13,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "start": 14,
+          "finish": 15,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "start": 17,
+          "finish": 18,
+          "error": null,
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "way": "lock",
+      "results": [
+        "ok",
+        "Reservation::Conflict"
+      ],
+      "changes": [
+        [
+          2,
+          "cancelled"
+        ]
+      ],
+      "log": [
+        {
+          "who": "A",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 2 LIMIT 1",
+          "start": 1,
+          "finish": 2,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 2 LIMIT 1",
+          "start": 3,
+          "finish": 4,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 2 LIMIT 1 FOR UPDATE",
+          "start": 5,
+          "finish": 8,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "start": 6,
+          "finish": 7,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 2 LIMIT 1 FOR UPDATE",
+          "start": 9,
+          "waited": true,
+          "finish": 18,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "start": 10,
+          "finish": 11,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "start": 12,
+          "finish": 13,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at, updated_at) VALUES (2, 2, 'cancelled', '2027-08-01 09:00:00', '2027-08-01 09:00:00')",
+          "start": 14,
+          "finish": 15,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "start": 16,
+          "finish": 17,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "start": 19,
+          "finish": 20,
+          "error": null,
+          "rows": 0
+        }
+      ]
+    }
+  ],
+  "edits": [
+    {
+      "sends_version": false,
+      "opened": {
+        "meeting_place": "正門前",
+        "belongings": "懐中電灯",
+        "lock_version": 0
+      },
+      "steps": [
+        {
+          "form": {
+            "meeting_place": "正門前",
+            "belongings": "懐中電灯と上着"
+          },
+          "status": 303,
+          "sql": [
+            "UPDATE events SET events.belongings = '懐中電灯と上着', events.lock_version = 1 WHERE events.id = 7 AND events.lock_version = 0"
+          ],
+          "row": {
+            "meeting_place": "正門前",
+            "belongings": "懐中電灯と上着",
+            "lock_version": 1
+          }
+        },
+        {
+          "form": {
+            "meeting_place": "東門",
+            "belongings": "懐中電灯"
+          },
+          "status": 303,
+          "sql": [
+            "UPDATE events SET events.meeting_place = '東門', events.belongings = '懐中電灯', events.lock_version = 2 WHERE events.id = 7 AND events.lock_version = 1"
+          ],
+          "row": {
+            "meeting_place": "東門",
+            "belongings": "懐中電灯",
+            "lock_version": 2
+          }
+        }
+      ]
+    },
+    {
+      "sends_version": true,
+      "opened": {
+        "meeting_place": "正門前",
+        "belongings": "懐中電灯",
+        "lock_version": 0
+      },
+      "steps": [
+        {
+          "form": {
+            "meeting_place": "正門前",
+            "belongings": "懐中電灯と上着",
+            "lock_version": 0
+          },
+          "status": 303,
+          "sql": [
+            "UPDATE events SET events.belongings = '懐中電灯と上着', events.lock_version = 1 WHERE events.id = 7 AND events.lock_version = 0"
+          ],
+          "row": {
+            "meeting_place": "正門前",
+            "belongings": "懐中電灯と上着",
+            "lock_version": 1
+          }
+        },
+        {
+          "form": {
+            "meeting_place": "東門",
+            "belongings": "懐中電灯",
+            "lock_version": 0
+          },
+          "status": 409,
+          "sql": [
+            "UPDATE events SET events.meeting_place = '東門', events.belongings = '懐中電灯', events.lock_version = 1 WHERE events.id = 7 AND events.lock_version = 0"
+          ],
+          "row": {
+            "meeting_place": "正門前",
+            "belongings": "懐中電灯と上着",
+            "lock_version": 1
+          }
+        }
+      ]
+    }
+  ],
+  "reads": [
+    {
+      "level": "READ UNCOMMITTED",
+      "early": true,
+      "steps": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 2
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '森')",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed' FOR UPDATE",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "level": "READ UNCOMMITTED",
+      "early": false,
+      "steps": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '森')",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed' FOR UPDATE",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "level": "READ COMMITTED",
+      "early": true,
+      "steps": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 2
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '森')",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 2
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed' FOR UPDATE",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "level": "READ COMMITTED",
+      "early": false,
+      "steps": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '森')",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed' FOR UPDATE",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "level": "REPEATABLE READ",
+      "early": true,
+      "steps": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 2
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '森')",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 2
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 2
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed' FOR UPDATE",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 2
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "level": "REPEATABLE READ",
+      "early": false,
+      "steps": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '森')",
+          "value": null
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed' FOR UPDATE",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "value": null
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE event_id = 7 AND status = 'confirmed'",
+          "value": 3
+        }
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "order": "early",
+      "results": [
+        "ok",
+        "ok"
+      ],
+      "booked": 4,
+      "log": [
+        {
+          "who": "A",
+          "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = 1 LIMIT 1",
+          "start": 1,
+          "finish": 4,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "start": 2,
+          "finish": 3,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "start": 5,
+          "finish": 6,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "start": 7,
+          "finish": 8,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = 3 LIMIT 1",
+          "start": 9,
+          "finish": 12,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "start": 10,
+          "finish": 11,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "start": 13,
+          "waited": true,
+          "finish": 18,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 1, '高橋')",
+          "start": 14,
+          "finish": 15,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "start": 16,
+          "finish": 17,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "start": 19,
+          "finish": 20,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '森')",
+          "start": 21,
+          "finish": 22,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "start": 23,
+          "finish": 24,
+          "error": null,
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "order": "first",
+      "results": [
+        "ok",
+        "Reservation::Conflict"
+      ],
+      "booked": 3,
+      "log": [
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "start": 1,
+          "finish": 4,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "start": 2,
+          "finish": 3,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "A",
+          "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = 1 LIMIT 1",
+          "start": 5,
+          "finish": 6,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "start": 7,
+          "finish": 8,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "start": 9,
+          "waited": true,
+          "finish": 16,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "start": 10,
+          "finish": 11,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 1, '高橋')",
+          "start": 12,
+          "finish": 13,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "start": 14,
+          "finish": 15,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "SELECT accounts.* FROM accounts WHERE accounts.id = 3 LIMIT 1",
+          "start": 17,
+          "finish": 18,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "start": 19,
+          "finish": 20,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "start": 21,
+          "finish": 22,
+          "error": null,
+          "rows": 0
+        }
+      ]
+    }
+  ],
+  "versions": [
+    {
+      "committed": true,
+      "at": 0,
+      "lock": false,
+      "row": [
+        "青木",
+        "confirmed"
+      ],
+      "waited": false
+    },
+    {
+      "committed": true,
+      "at": 0,
+      "lock": true,
+      "row": [
+        "青木 葵",
+        "cancelled"
+      ],
+      "waited": false
+    },
+    {
+      "committed": true,
+      "at": 1,
+      "lock": false,
+      "row": [
+        "青木 葵",
+        "confirmed"
+      ],
+      "waited": false
+    },
+    {
+      "committed": true,
+      "at": 1,
+      "lock": true,
+      "row": [
+        "青木 葵",
+        "cancelled"
+      ],
+      "waited": false
+    },
+    {
+      "committed": true,
+      "at": 2,
+      "lock": false,
+      "row": [
+        "青木 葵",
+        "cancelled"
+      ],
+      "waited": false
+    },
+    {
+      "committed": true,
+      "at": 2,
+      "lock": true,
+      "row": [
+        "青木 葵",
+        "cancelled"
+      ],
+      "waited": false
+    },
+    {
+      "committed": false,
+      "at": 0,
+      "lock": false,
+      "row": [
+        "青木",
+        "confirmed"
+      ],
+      "waited": false
+    },
+    {
+      "committed": false,
+      "at": 0,
+      "lock": true,
+      "row": [
+        "青木 葵",
+        "cancelled"
+      ],
+      "waited": true
+    },
+    {
+      "committed": false,
+      "at": 1,
+      "lock": false,
+      "row": [
+        "青木 葵",
+        "confirmed"
+      ],
+      "waited": false
+    },
+    {
+      "committed": false,
+      "at": 1,
+      "lock": true,
+      "row": [
+        "青木 葵",
+        "cancelled"
+      ],
+      "waited": true
+    },
+    {
+      "committed": false,
+      "at": 2,
+      "lock": false,
+      "row": [
+        "青木 葵",
+        "confirmed"
+      ],
+      "waited": false
+    },
+    {
+      "committed": false,
+      "at": 2,
+      "lock": true,
+      "row": [
+        "青木 葵",
+        "cancelled"
+      ],
+      "waited": true
+    }
+  ],
+  "seats": [
+    {
+      "way": "condition",
+      "results": [
+        "ok",
+        "Reservation::Conflict"
+      ],
+      "booked": 3,
+      "log": [
+        {
+          "who": "A",
+          "sql": "UPDATE events SET booked_count = booked_count + 1 WHERE events.id = 7 AND (booked_count < capacity)",
+          "start": 1,
+          "finish": 4,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "start": 2,
+          "finish": 3,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE events SET booked_count = booked_count + 1 WHERE events.id = 7 AND (booked_count < capacity)",
+          "start": 5,
+          "waited": true,
+          "finish": 12,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "start": 6,
+          "finish": 7,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 1, '高橋')",
+          "start": 8,
+          "finish": 9,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "start": 10,
+          "finish": 11,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "start": 13,
+          "finish": 14,
+          "error": null,
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "way": "version",
+      "results": [
+        "ok",
+        "ActiveRecord::StaleObjectError"
+      ],
+      "booked": 3,
+      "log": [
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "start": 1,
+          "finish": 4,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "start": 2,
+          "finish": 3,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "start": 5,
+          "finish": 8,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "start": 6,
+          "finish": 7,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE events SET events.booked_count = 3, events.lock_version = 1 WHERE events.id = 7 AND events.lock_version = 0",
+          "start": 9,
+          "finish": 10,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE events SET events.booked_count = 3, events.lock_version = 1 WHERE events.id = 7 AND events.lock_version = 0",
+          "start": 11,
+          "waited": true,
+          "finish": 16,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 1, '高橋')",
+          "start": 12,
+          "finish": 13,
+          "error": null,
+          "rows": 1
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "start": 14,
+          "finish": 15,
+          "error": null,
+          "rows": 0
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "start": 17,
+          "finish": 18,
+          "error": null,
+          "rows": 0
+        }
+      ]
+    }
+  ],
+  "same": {
+    "0": 409,
+    "1": 303
+  },
+  "serializable": {
+    "waited": true
+  }
+}

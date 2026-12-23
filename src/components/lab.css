@@ -1,0 +1,173 @@
+/* 第36章から共通で使う実習の部品 */
+.race-steps li.lane-1 {
+  background: #edf8f5;
+  color: #15594f;
+}
+.race-steps li.lane-2 {
+  background: #f4effc;
+  color: #5b3a95;
+}
+.race-steps li.lane-3 {
+  background: #f1f5fb;
+  color: #3b4a63;
+}
+.race-steps li.waiting {
+  background: #fff6dc;
+  color: #6d4d00;
+}
+.race-steps li.refused {
+  background: #fdeeea;
+  color: #a23623;
+}
+.race-steps li.quiet {
+  background: #f4f6fa;
+  color: #5b6779;
+}
+.race-steps li[aria-current] {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.lane-name,
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.race-steps li,
+.bars-row {
+  position: relative;
+}
+.race-body > * + .scroll,
+.race-body > * + .bars,
+.race-body > * + .held-pair,
+.race-body > * + h3 {
+  margin-top: 14px;
+}
+.replay-console .screen {
+  height: 300px;
+  overflow: auto;
+  padding: 13px 16px;
+  border-radius: 9px;
+  background: #19243b;
+  color: #d8e0f0;
+  font: 12.5px/1.7 var(--mono);
+  overflow-wrap: anywhere;
+}
+.replay-console .screen b {
+  color: #8fd0bd;
+  font-weight: 500;
+}
+.replay-console pre {
+  margin: 0 0 8px;
+  font: inherit;
+  white-space: pre-wrap;
+}
+.replay-console form {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.replay-console input {
+  min-width: 0;
+  padding: 7px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  font: 13px/1.6 var(--mono);
+}
+.replay-console > p {
+  min-height: 3.4em;
+  margin: 10px 0;
+}
+.replay-console details {
+  margin-top: 12px;
+}
+.replay-console summary {
+  cursor: pointer;
+}
+.replay-console ul {
+  display: grid;
+  gap: 5px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.replay-console li button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+.replay-console li code {
+  overflow-wrap: anywhere;
+}
+.bars {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+.bars figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 18px;
+  font-weight: 600;
+}
+.bars figcaption span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-weight: 400;
+}
+.bars figcaption i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border-radius: 3px;
+}
+.bars-row {
+  display: grid;
+  grid-template-columns: minmax(0, 11em) minmax(0, 1fr) minmax(5.5em, auto);
+  gap: 2px 12px;
+  align-items: center;
+}
+.bars-row > span:first-child {
+  word-break: auto-phrase;
+}
+.bars-row > span:last-of-type {
+  text-align: right;
+  font: 13px/1.6 var(--mono);
+}
+.bars-row > small {
+  grid-column: 2 / 4;
+  color: var(--fg-muted);
+}
+.bars-track {
+  display: flex;
+  height: 16px;
+  border-radius: 4px;
+  background: #e9edf6;
+  overflow: hidden;
+}
+.bars-track i {
+  min-width: 2px;
+}
+.tone-0 {
+  background: #3954c9;
+}
+.tone-1 {
+  background: #1f8a72;
+}
+.tone-2 {
+  background: #c98a12;
+}
+.tone-3 {
+  background: #7a53bd;
+}
+.tone-4 {
+  background: #c4503b;
+}

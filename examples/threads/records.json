@@ -1,0 +1,1731 @@
+{
+  "ruby": "3.4.8",
+  "puma": "7.2.0",
+  "workers": {
+    "before": [
+      [
+        "2101",
+        "",
+        "puma 7.2.0 (tcp://127.0.0.1:9292) [events]"
+      ],
+      [
+        "2102",
+        "2101",
+        "puma: cluster worker 0: 2101 [events]"
+      ],
+      [
+        "2103",
+        "2101",
+        "puma: cluster worker 1: 2101 [events]"
+      ]
+    ],
+    "during": [
+      "2103",
+      "2103",
+      "2103"
+    ],
+    "after": [
+      [
+        "2101",
+        "",
+        "puma 7.2.0 (tcp://127.0.0.1:9292) [events]"
+      ],
+      [
+        "2103",
+        "2101",
+        "puma: cluster worker 1: 2101 [events]"
+      ],
+      [
+        "2104",
+        "2101",
+        "puma: cluster worker 0: 2101 [events]"
+      ]
+    ],
+    "later": [
+      "2103",
+      "2103",
+      "2104"
+    ],
+    "log": [
+      "- Worker 0 (PID: 2104) booted in 0.0s, phase: 0"
+    ]
+  },
+  "queues": [
+    {
+      "shape": "1x1",
+      "n": 12,
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 2,
+          "start": 3,
+          "end": 303,
+          "got": 303
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 303,
+          "end": 604,
+          "got": 604
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 1,
+          "sent": 2,
+          "start": 604,
+          "end": 904,
+          "got": 906
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 2,
+          "start": 904,
+          "end": 1205,
+          "got": 1205
+        },
+        {
+          "id": 5,
+          "worker": 0,
+          "thread": 1,
+          "sent": 2,
+          "start": 1205,
+          "end": 1505,
+          "got": 1505
+        },
+        {
+          "id": 6,
+          "worker": 0,
+          "thread": 1,
+          "sent": 2,
+          "start": 1505,
+          "end": 1806,
+          "got": 1806
+        },
+        {
+          "id": 7,
+          "worker": 0,
+          "thread": 1,
+          "sent": 2,
+          "start": 1806,
+          "end": 2106,
+          "got": 2106
+        },
+        {
+          "id": 8,
+          "worker": 0,
+          "thread": 1,
+          "sent": 1,
+          "start": 2106,
+          "end": 2406,
+          "got": 2407
+        },
+        {
+          "id": 9,
+          "worker": 0,
+          "thread": 1,
+          "sent": 2,
+          "start": 2407,
+          "end": 2707,
+          "got": 2707
+        },
+        {
+          "id": 10,
+          "worker": 0,
+          "thread": 1,
+          "sent": 2,
+          "start": 2707,
+          "end": 3007,
+          "got": 3008
+        },
+        {
+          "id": 11,
+          "worker": 0,
+          "thread": 1,
+          "sent": 2,
+          "start": 3008,
+          "end": 3308,
+          "got": 3308
+        },
+        {
+          "id": 12,
+          "worker": 0,
+          "thread": 1,
+          "sent": 2,
+          "start": 3308,
+          "end": 3608,
+          "got": 3608
+        }
+      ]
+    },
+    {
+      "shape": "1x1",
+      "n": 24,
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 24,
+          "end": 324,
+          "got": 324
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 1,
+          "sent": 5,
+          "start": 324,
+          "end": 624,
+          "got": 625
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 1,
+          "sent": 12,
+          "start": 625,
+          "end": 925,
+          "got": 925
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 13,
+          "start": 925,
+          "end": 1225,
+          "got": 1226
+        },
+        {
+          "id": 5,
+          "worker": 0,
+          "thread": 1,
+          "sent": 13,
+          "start": 1226,
+          "end": 1526,
+          "got": 1526
+        },
+        {
+          "id": 6,
+          "worker": 0,
+          "thread": 1,
+          "sent": 13,
+          "start": 1526,
+          "end": 1826,
+          "got": 1827
+        },
+        {
+          "id": 7,
+          "worker": 0,
+          "thread": 1,
+          "sent": 13,
+          "start": 1827,
+          "end": 2127,
+          "got": 2127
+        },
+        {
+          "id": 8,
+          "worker": 0,
+          "thread": 1,
+          "sent": 13,
+          "start": 2127,
+          "end": 2427,
+          "got": 2428
+        },
+        {
+          "id": 9,
+          "worker": 0,
+          "thread": 1,
+          "sent": 12,
+          "start": 2428,
+          "end": 2728,
+          "got": 2728
+        },
+        {
+          "id": 10,
+          "worker": 0,
+          "thread": 1,
+          "sent": 13,
+          "start": 2728,
+          "end": 3028,
+          "got": 3029
+        },
+        {
+          "id": 11,
+          "worker": 0,
+          "thread": 1,
+          "sent": 13,
+          "start": 3029,
+          "end": 3329,
+          "got": 3330
+        },
+        {
+          "id": 12,
+          "worker": 0,
+          "thread": 1,
+          "sent": 13,
+          "start": 3330,
+          "end": 3630,
+          "got": 3630
+        },
+        {
+          "id": 13,
+          "worker": 0,
+          "thread": 1,
+          "sent": 12,
+          "start": 3630,
+          "end": 3930,
+          "got": 3931
+        },
+        {
+          "id": 14,
+          "worker": 0,
+          "thread": 1,
+          "sent": 12,
+          "start": 3931,
+          "end": 4231,
+          "got": 4231
+        },
+        {
+          "id": 15,
+          "worker": 0,
+          "thread": 1,
+          "sent": 18,
+          "start": 4231,
+          "end": 4531,
+          "got": 4532
+        },
+        {
+          "id": 16,
+          "worker": 0,
+          "thread": 1,
+          "sent": 17,
+          "start": 4532,
+          "end": 4832,
+          "got": 4832
+        },
+        {
+          "id": 17,
+          "worker": 0,
+          "thread": 1,
+          "sent": 17,
+          "start": 4832,
+          "end": 5132,
+          "got": 5133
+        },
+        {
+          "id": 18,
+          "worker": 0,
+          "thread": 1,
+          "sent": 17,
+          "start": 5133,
+          "end": 5433,
+          "got": 5433
+        },
+        {
+          "id": 19,
+          "worker": 0,
+          "thread": 1,
+          "sent": 18,
+          "start": 5433,
+          "end": 5733,
+          "got": 5734
+        },
+        {
+          "id": 20,
+          "worker": 0,
+          "thread": 1,
+          "sent": 18,
+          "start": 5734,
+          "end": 6034,
+          "got": 6034
+        },
+        {
+          "id": 21,
+          "worker": 0,
+          "thread": 1,
+          "sent": 18,
+          "start": 6034,
+          "end": 6334,
+          "got": 6335
+        },
+        {
+          "id": 22,
+          "worker": 0,
+          "thread": 1,
+          "sent": 18,
+          "start": 6335,
+          "end": 6635,
+          "got": 6635
+        },
+        {
+          "id": 23,
+          "worker": 0,
+          "thread": 1,
+          "sent": 18,
+          "start": 6635,
+          "end": 6935,
+          "got": 6936
+        },
+        {
+          "id": 24,
+          "worker": 0,
+          "thread": 1,
+          "sent": 13,
+          "start": 6936,
+          "end": 7236,
+          "got": 7236
+        }
+      ]
+    },
+    {
+      "shape": "1x1",
+      "n": 4,
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 5,
+          "end": 305,
+          "got": 305
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 1,
+          "sent": 3,
+          "start": 305,
+          "end": 605,
+          "got": 606
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 1,
+          "sent": 4,
+          "start": 606,
+          "end": 906,
+          "got": 906
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 4,
+          "start": 906,
+          "end": 1206,
+          "got": 1207
+        }
+      ]
+    },
+    {
+      "shape": "1x5",
+      "n": 12,
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 3,
+          "sent": 13,
+          "start": 15,
+          "end": 315,
+          "got": 315
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 5,
+          "sent": 2,
+          "start": 15,
+          "end": 315,
+          "got": 315
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 4,
+          "sent": 0,
+          "start": 15,
+          "end": 315,
+          "got": 315
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 13,
+          "start": 15,
+          "end": 315,
+          "got": 316
+        },
+        {
+          "id": 5,
+          "worker": 0,
+          "thread": 2,
+          "sent": 13,
+          "start": 15,
+          "end": 316,
+          "got": 316
+        },
+        {
+          "id": 6,
+          "worker": 0,
+          "thread": 3,
+          "sent": 13,
+          "start": 315,
+          "end": 615,
+          "got": 616
+        },
+        {
+          "id": 7,
+          "worker": 0,
+          "thread": 5,
+          "sent": 13,
+          "start": 315,
+          "end": 616,
+          "got": 616
+        },
+        {
+          "id": 8,
+          "worker": 0,
+          "thread": 4,
+          "sent": 13,
+          "start": 315,
+          "end": 616,
+          "got": 616
+        },
+        {
+          "id": 9,
+          "worker": 0,
+          "thread": 1,
+          "sent": 14,
+          "start": 316,
+          "end": 616,
+          "got": 616
+        },
+        {
+          "id": 10,
+          "worker": 0,
+          "thread": 2,
+          "sent": 14,
+          "start": 316,
+          "end": 616,
+          "got": 616
+        },
+        {
+          "id": 11,
+          "worker": 0,
+          "thread": 3,
+          "sent": 14,
+          "start": 616,
+          "end": 916,
+          "got": 916
+        },
+        {
+          "id": 12,
+          "worker": 0,
+          "thread": 5,
+          "sent": 13,
+          "start": 616,
+          "end": 916,
+          "got": 916
+        }
+      ]
+    },
+    {
+      "shape": "1x5",
+      "n": 24,
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 8,
+          "end": 309,
+          "got": 309
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 3,
+          "sent": 0,
+          "start": 9,
+          "end": 309,
+          "got": 309
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 4,
+          "sent": 0,
+          "start": 9,
+          "end": 309,
+          "got": 313
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 5,
+          "sent": 1,
+          "start": 9,
+          "end": 309,
+          "got": 313
+        },
+        {
+          "id": 5,
+          "worker": 0,
+          "thread": 2,
+          "sent": 1,
+          "start": 9,
+          "end": 309,
+          "got": 313
+        },
+        {
+          "id": 6,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 309,
+          "end": 609,
+          "got": 610
+        },
+        {
+          "id": 7,
+          "worker": 0,
+          "thread": 3,
+          "sent": 1,
+          "start": 309,
+          "end": 610,
+          "got": 610
+        },
+        {
+          "id": 8,
+          "worker": 0,
+          "thread": 4,
+          "sent": 1,
+          "start": 313,
+          "end": 613,
+          "got": 614
+        },
+        {
+          "id": 9,
+          "worker": 0,
+          "thread": 5,
+          "sent": 4,
+          "start": 313,
+          "end": 614,
+          "got": 614
+        },
+        {
+          "id": 10,
+          "worker": 0,
+          "thread": 2,
+          "sent": 1,
+          "start": 314,
+          "end": 614,
+          "got": 614
+        },
+        {
+          "id": 11,
+          "worker": 0,
+          "thread": 1,
+          "sent": 1,
+          "start": 610,
+          "end": 910,
+          "got": 910
+        },
+        {
+          "id": 12,
+          "worker": 0,
+          "thread": 3,
+          "sent": 3,
+          "start": 610,
+          "end": 910,
+          "got": 910
+        },
+        {
+          "id": 13,
+          "worker": 0,
+          "thread": 4,
+          "sent": 3,
+          "start": 614,
+          "end": 914,
+          "got": 914
+        },
+        {
+          "id": 14,
+          "worker": 0,
+          "thread": 5,
+          "sent": 4,
+          "start": 614,
+          "end": 914,
+          "got": 914
+        },
+        {
+          "id": 15,
+          "worker": 0,
+          "thread": 2,
+          "sent": 0,
+          "start": 614,
+          "end": 914,
+          "got": 914
+        },
+        {
+          "id": 16,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 910,
+          "end": 1210,
+          "got": 1211
+        },
+        {
+          "id": 17,
+          "worker": 0,
+          "thread": 3,
+          "sent": 4,
+          "start": 910,
+          "end": 1211,
+          "got": 1211
+        },
+        {
+          "id": 18,
+          "worker": 0,
+          "thread": 4,
+          "sent": 4,
+          "start": 914,
+          "end": 1214,
+          "got": 1215
+        },
+        {
+          "id": 19,
+          "worker": 0,
+          "thread": 5,
+          "sent": 1,
+          "start": 914,
+          "end": 1214,
+          "got": 1215
+        },
+        {
+          "id": 20,
+          "worker": 0,
+          "thread": 2,
+          "sent": 4,
+          "start": 914,
+          "end": 1215,
+          "got": 1215
+        },
+        {
+          "id": 21,
+          "worker": 0,
+          "thread": 1,
+          "sent": 4,
+          "start": 1211,
+          "end": 1511,
+          "got": 1511
+        },
+        {
+          "id": 22,
+          "worker": 0,
+          "thread": 3,
+          "sent": 4,
+          "start": 1211,
+          "end": 1511,
+          "got": 1511
+        },
+        {
+          "id": 23,
+          "worker": 0,
+          "thread": 4,
+          "sent": 4,
+          "start": 1214,
+          "end": 1515,
+          "got": 1515
+        },
+        {
+          "id": 24,
+          "worker": 0,
+          "thread": 5,
+          "sent": 4,
+          "start": 1215,
+          "end": 1515,
+          "got": 1515
+        }
+      ]
+    },
+    {
+      "shape": "1x5",
+      "n": 4,
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 5,
+          "end": 306,
+          "got": 306
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 3,
+          "sent": 0,
+          "start": 6,
+          "end": 306,
+          "got": 306
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 2,
+          "sent": 0,
+          "start": 6,
+          "end": 306,
+          "got": 306
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 4,
+          "sent": 5,
+          "start": 7,
+          "end": 307,
+          "got": 308
+        }
+      ]
+    },
+    {
+      "shape": "2x5",
+      "n": 12,
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 2,
+          "sent": 0,
+          "start": 13,
+          "end": 313,
+          "got": 313
+        },
+        {
+          "id": 2,
+          "worker": 1,
+          "thread": 1,
+          "sent": 6,
+          "start": 13,
+          "end": 313,
+          "got": 314
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 3,
+          "sent": 6,
+          "start": 13,
+          "end": 314,
+          "got": 314
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 4,
+          "sent": 4,
+          "start": 13,
+          "end": 314,
+          "got": 314
+        },
+        {
+          "id": 5,
+          "worker": 0,
+          "thread": 5,
+          "sent": 0,
+          "start": 13,
+          "end": 314,
+          "got": 314
+        },
+        {
+          "id": 6,
+          "worker": 1,
+          "thread": 2,
+          "sent": 7,
+          "start": 13,
+          "end": 314,
+          "got": 314
+        },
+        {
+          "id": 7,
+          "worker": 1,
+          "thread": 3,
+          "sent": 7,
+          "start": 13,
+          "end": 314,
+          "got": 314
+        },
+        {
+          "id": 8,
+          "worker": 0,
+          "thread": 1,
+          "sent": 4,
+          "start": 13,
+          "end": 314,
+          "got": 315
+        },
+        {
+          "id": 9,
+          "worker": 1,
+          "thread": 4,
+          "sent": 6,
+          "start": 14,
+          "end": 314,
+          "got": 315
+        },
+        {
+          "id": 10,
+          "worker": 0,
+          "thread": 2,
+          "sent": 4,
+          "start": 313,
+          "end": 613,
+          "got": 614
+        },
+        {
+          "id": 11,
+          "worker": 0,
+          "thread": 3,
+          "sent": 7,
+          "start": 314,
+          "end": 614,
+          "got": 614
+        },
+        {
+          "id": 12,
+          "worker": 0,
+          "thread": 4,
+          "sent": 7,
+          "start": 314,
+          "end": 614,
+          "got": 614
+        }
+      ]
+    },
+    {
+      "shape": "2x5",
+      "n": 24,
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 3,
+          "sent": 2,
+          "start": 8,
+          "end": 308,
+          "got": 309
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 4,
+          "sent": 3,
+          "start": 8,
+          "end": 308,
+          "got": 309
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 5,
+          "sent": 0,
+          "start": 8,
+          "end": 308,
+          "got": 309
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 1,
+          "start": 8,
+          "end": 309,
+          "got": 309
+        },
+        {
+          "id": 5,
+          "worker": 0,
+          "thread": 2,
+          "sent": 3,
+          "start": 8,
+          "end": 309,
+          "got": 309
+        },
+        {
+          "id": 6,
+          "worker": 1,
+          "thread": 1,
+          "sent": 1,
+          "start": 8,
+          "end": 308,
+          "got": 309
+        },
+        {
+          "id": 7,
+          "worker": 1,
+          "thread": 2,
+          "sent": 2,
+          "start": 8,
+          "end": 308,
+          "got": 309
+        },
+        {
+          "id": 8,
+          "worker": 1,
+          "thread": 3,
+          "sent": 3,
+          "start": 8,
+          "end": 309,
+          "got": 309
+        },
+        {
+          "id": 9,
+          "worker": 1,
+          "thread": 4,
+          "sent": 3,
+          "start": 8,
+          "end": 309,
+          "got": 310
+        },
+        {
+          "id": 10,
+          "worker": 1,
+          "thread": 5,
+          "sent": 2,
+          "start": 8,
+          "end": 309,
+          "got": 310
+        },
+        {
+          "id": 11,
+          "worker": 0,
+          "thread": 3,
+          "sent": 3,
+          "start": 308,
+          "end": 608,
+          "got": 609
+        },
+        {
+          "id": 12,
+          "worker": 0,
+          "thread": 4,
+          "sent": 3,
+          "start": 308,
+          "end": 609,
+          "got": 609
+        },
+        {
+          "id": 13,
+          "worker": 1,
+          "thread": 1,
+          "sent": 3,
+          "start": 308,
+          "end": 609,
+          "got": 609
+        },
+        {
+          "id": 14,
+          "worker": 0,
+          "thread": 5,
+          "sent": 3,
+          "start": 309,
+          "end": 609,
+          "got": 609
+        },
+        {
+          "id": 15,
+          "worker": 1,
+          "thread": 2,
+          "sent": 3,
+          "start": 309,
+          "end": 609,
+          "got": 609
+        },
+        {
+          "id": 16,
+          "worker": 1,
+          "thread": 3,
+          "sent": 3,
+          "start": 309,
+          "end": 609,
+          "got": 610
+        },
+        {
+          "id": 17,
+          "worker": 1,
+          "thread": 4,
+          "sent": 3,
+          "start": 309,
+          "end": 609,
+          "got": 610
+        },
+        {
+          "id": 18,
+          "worker": 1,
+          "thread": 5,
+          "sent": 3,
+          "start": 309,
+          "end": 610,
+          "got": 610
+        },
+        {
+          "id": 19,
+          "worker": 1,
+          "thread": 1,
+          "sent": 3,
+          "start": 609,
+          "end": 909,
+          "got": 911
+        },
+        {
+          "id": 20,
+          "worker": 1,
+          "thread": 2,
+          "sent": 2,
+          "start": 609,
+          "end": 909,
+          "got": 911
+        },
+        {
+          "id": 21,
+          "worker": 1,
+          "thread": 3,
+          "sent": 2,
+          "start": 610,
+          "end": 910,
+          "got": 911
+        },
+        {
+          "id": 22,
+          "worker": 1,
+          "thread": 4,
+          "sent": 1,
+          "start": 610,
+          "end": 911,
+          "got": 911
+        },
+        {
+          "id": 23,
+          "worker": 1,
+          "thread": 5,
+          "sent": 1,
+          "start": 610,
+          "end": 911,
+          "got": 911
+        },
+        {
+          "id": 24,
+          "worker": 1,
+          "thread": 1,
+          "sent": 0,
+          "start": 909,
+          "end": 1210,
+          "got": 1210
+        }
+      ]
+    },
+    {
+      "shape": "2x5",
+      "n": 4,
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 5,
+          "sent": 0,
+          "start": 7,
+          "end": 307,
+          "got": 308
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 1,
+          "sent": 4,
+          "start": 8,
+          "end": 308,
+          "got": 308
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 2,
+          "sent": 4,
+          "start": 8,
+          "end": 308,
+          "got": 308
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 3,
+          "sent": 5,
+          "start": 8,
+          "end": 308,
+          "got": 309
+        }
+      ]
+    }
+  ],
+  "kinds": [
+    {
+      "shape": "1x1",
+      "kind": "both",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 5,
+          "end": 336,
+          "got": 337
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 1,
+          "sent": 1,
+          "start": 337,
+          "end": 646,
+          "got": 646
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 1,
+          "sent": 1,
+          "start": 646,
+          "end": 1009,
+          "got": 1009
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 1,
+          "start": 1010,
+          "end": 1370,
+          "got": 1371
+        }
+      ]
+    },
+    {
+      "shape": "1x1",
+      "kind": "calc",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 1,
+          "end": 309,
+          "got": 309
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 309,
+          "end": 612,
+          "got": 613
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 613,
+          "end": 923,
+          "got": 923
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 1,
+          "start": 923,
+          "end": 1243,
+          "got": 1243
+        }
+      ]
+    },
+    {
+      "shape": "1x1",
+      "kind": "wait",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 1,
+          "end": 302,
+          "got": 302
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 302,
+          "end": 602,
+          "got": 602
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 602,
+          "end": 902,
+          "got": 903
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 903,
+          "end": 1203,
+          "got": 1203
+        }
+      ]
+    },
+    {
+      "shape": "1x4",
+      "kind": "both",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 9,
+          "start": 10,
+          "end": 632,
+          "got": 828
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 2,
+          "sent": 9,
+          "start": 10,
+          "end": 703,
+          "got": 828
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 4,
+          "sent": 0,
+          "start": 10,
+          "end": 756,
+          "got": 828
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 3,
+          "sent": 9,
+          "start": 10,
+          "end": 826,
+          "got": 828
+        }
+      ]
+    },
+    {
+      "shape": "1x4",
+      "kind": "calc",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 4,
+          "sent": 6,
+          "start": 10,
+          "end": 1138,
+          "got": 1342
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 2,
+          "sent": 6,
+          "start": 107,
+          "end": 1185,
+          "got": 1342
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 3,
+          "sent": 0,
+          "start": 210,
+          "end": 1190,
+          "got": 1342
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 7,
+          "start": 611,
+          "end": 1341,
+          "got": 1346
+        }
+      ]
+    },
+    {
+      "shape": "1x4",
+      "kind": "wait",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 2,
+          "sent": 1,
+          "start": 3,
+          "end": 303,
+          "got": 304
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 4,
+          "sent": 0,
+          "start": 3,
+          "end": 304,
+          "got": 304
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 3,
+          "sent": 1,
+          "start": 3,
+          "end": 304,
+          "got": 304
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 2,
+          "start": 4,
+          "end": 304,
+          "got": 304
+        }
+      ]
+    },
+    {
+      "shape": "2x2",
+      "kind": "both",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 1,
+          "start": 2,
+          "end": 419,
+          "got": 482
+        },
+        {
+          "id": 2,
+          "worker": 0,
+          "thread": 2,
+          "sent": 0,
+          "start": 2,
+          "end": 482,
+          "got": 483
+        },
+        {
+          "id": 3,
+          "worker": 1,
+          "thread": 2,
+          "sent": 1,
+          "start": 2,
+          "end": 419,
+          "got": 476
+        },
+        {
+          "id": 4,
+          "worker": 1,
+          "thread": 1,
+          "sent": 1,
+          "start": 3,
+          "end": 476,
+          "got": 476
+        }
+      ]
+    },
+    {
+      "shape": "2x2",
+      "kind": "calc",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 2,
+          "sent": 0,
+          "start": 1,
+          "end": 530,
+          "got": 640
+        },
+        {
+          "id": 2,
+          "worker": 1,
+          "thread": 2,
+          "sent": 0,
+          "start": 1,
+          "end": 363,
+          "got": 680
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 1,
+          "sent": 1,
+          "start": 213,
+          "end": 639,
+          "got": 640
+        },
+        {
+          "id": 4,
+          "worker": 1,
+          "thread": 1,
+          "sent": 1,
+          "start": 364,
+          "end": 838,
+          "got": 839
+        }
+      ]
+    },
+    {
+      "shape": "2x2",
+      "kind": "wait",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 2,
+          "end": 302,
+          "got": 302
+        },
+        {
+          "id": 2,
+          "worker": 1,
+          "thread": 2,
+          "sent": 1,
+          "start": 2,
+          "end": 302,
+          "got": 302
+        },
+        {
+          "id": 3,
+          "worker": 0,
+          "thread": 2,
+          "sent": 1,
+          "start": 4,
+          "end": 304,
+          "got": 304
+        },
+        {
+          "id": 4,
+          "worker": 1,
+          "thread": 1,
+          "sent": 0,
+          "start": 4,
+          "end": 304,
+          "got": 304
+        }
+      ]
+    },
+    {
+      "shape": "4x1",
+      "kind": "both",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 1,
+          "end": 365,
+          "got": 367
+        },
+        {
+          "id": 2,
+          "worker": 1,
+          "thread": 1,
+          "sent": 0,
+          "start": 1,
+          "end": 375,
+          "got": 375
+        },
+        {
+          "id": 3,
+          "worker": 2,
+          "thread": 1,
+          "sent": 1,
+          "start": 1,
+          "end": 368,
+          "got": 369
+        },
+        {
+          "id": 4,
+          "worker": 3,
+          "thread": 1,
+          "sent": 0,
+          "start": 1,
+          "end": 367,
+          "got": 368
+        }
+      ]
+    },
+    {
+      "shape": "4x1",
+      "kind": "calc",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 5,
+          "start": 7,
+          "end": 361,
+          "got": 361
+        },
+        {
+          "id": 2,
+          "worker": 1,
+          "thread": 1,
+          "sent": 5,
+          "start": 7,
+          "end": 320,
+          "got": 321
+        },
+        {
+          "id": 3,
+          "worker": 2,
+          "thread": 1,
+          "sent": 5,
+          "start": 13,
+          "end": 359,
+          "got": 360
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 361,
+          "end": 668,
+          "got": 668
+        }
+      ]
+    },
+    {
+      "shape": "4x1",
+      "kind": "wait",
+      "rows": [
+        {
+          "id": 1,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 1,
+          "end": 301,
+          "got": 301
+        },
+        {
+          "id": 2,
+          "worker": 1,
+          "thread": 1,
+          "sent": 0,
+          "start": 1,
+          "end": 302,
+          "got": 302
+        },
+        {
+          "id": 3,
+          "worker": 2,
+          "thread": 1,
+          "sent": 0,
+          "start": 1,
+          "end": 302,
+          "got": 302
+        },
+        {
+          "id": 4,
+          "worker": 0,
+          "thread": 1,
+          "sent": 0,
+          "start": 301,
+          "end": 602,
+          "got": 602
+        }
+      ]
+    }
+  ],
+  "slow": [
+    {
+      "queue": true,
+      "rows": [
+        {
+          "sent": 0,
+          "whole": 1506,
+          "start": 1506,
+          "got": 1506
+        },
+        {
+          "sent": 302,
+          "whole": 303,
+          "start": 303,
+          "got": 303
+        }
+      ]
+    },
+    {
+      "queue": false,
+      "rows": [
+        {
+          "sent": 0,
+          "whole": 1501,
+          "start": 1501,
+          "got": 1502
+        },
+        {
+          "sent": 301,
+          "whole": 301,
+          "start": 1502,
+          "got": 1502
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+diff --git a/events/app/models/billing.rb b/events/app/models/billing.rb
+index 897f1c1..b6e7ce8 100644
+--- a/events/app/models/billing.rb
++++ b/events/app/models/billing.rb
+@@ -1,7 +1,7 @@
+ # 決済サービスのAPIにリクエストを送る。
+ module Billing
+-  def self.refund(reservation_ids)
+-    post("/refunds", {reservation_ids:})
++  def self.refund(reservation_ids, rate: 1)
++    post("/refunds", {reservation_ids:, rate:})
+   end
+ 
+   def self.summary(reservation_ids)
+diff --git a/events/app/models/event.rb b/events/app/models/event.rb
+index 792442a..e416c01 100644
+--- a/events/app/models/event.rb
++++ b/events/app/models/event.rb
+@@ -1,4 +1,7 @@
+ class Event
++  # 開始時刻の7日前までのキャンセルは全額、その後は半額を返金する。
++  def refund_rate(now = Time.current) = now < starts_at - 7.days ? 1 : 0.5
++
+   # イベントを中止し、全員に返金する。
+   def call_off!(actor:)
+     ids = reservations.confirmed.ids
+diff --git a/events/app/models/reservation.rb b/events/app/models/reservation.rb
+index 83060d3..c0e6c96 100644
+--- a/events/app/models/reservation.rb
++++ b/events/app/models/reservation.rb
+@@ -1,6 +1,6 @@
+ class Reservation
+   def cancel_and_refund!(actor:)
+     change!(actor:, action: "cancelled")
+-    Billing.refund([id])
++    Billing.refund([id], rate: event.refund_rate)
+   end
+ end

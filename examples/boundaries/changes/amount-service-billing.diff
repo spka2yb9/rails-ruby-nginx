@@ -1,0 +1,55 @@
+diff --git a/billing/app/controllers/refunds_controller.rb b/billing/app/controllers/refunds_controller.rb
+index 416ce2d..61662bf 100644
+--- a/billing/app/controllers/refunds_controller.rb
++++ b/billing/app/controllers/refunds_controller.rb
+@@ -1,7 +1,10 @@
+ class RefundsController < ActionController::API
+   def create
++    rate = params.fetch(:rate, 1).to_f
+     paid = Payment.where(reservation_id: params[:reservation_ids], state: "paid")
+-    paid.update_all(state: "refund_pending")
++    paid.update_all(
++      ["state = 'refund_pending', refund_amount = amount * ?", rate]
++    )
+     head :created
+   end
+ end
+diff --git a/billing/app/controllers/summaries_controller.rb b/billing/app/controllers/summaries_controller.rb
+index 41ee08a..5dfc167 100644
+--- a/billing/app/controllers/summaries_controller.rb
++++ b/billing/app/controllers/summaries_controller.rb
+@@ -3,6 +3,6 @@ class SummariesController < ActionController::API
+     payments = Payment.where(reservation_id: params[:reservation_ids])
+     refunds = payments.where(state: %w[refund_pending refunded])
+     render json: {received: payments.sum(:amount),
+-                  refund: refunds.sum(:amount)}
++                  refund: refunds.sum(:refund_amount)}
+   end
+ end
+diff --git a/billing/app/jobs/refund_payments_job.rb b/billing/app/jobs/refund_payments_job.rb
+index 4f91607..5f618ee 100644
+--- a/billing/app/jobs/refund_payments_job.rb
++++ b/billing/app/jobs/refund_payments_job.rb
+@@ -2,7 +2,7 @@ class RefundPaymentsJob < ApplicationJob
+   def perform
+     Payment.where(state: "refund_pending").find_each do |payment|
+       key = "refund-#{payment.id}"
+-      Minato.refund(payment.provider_id, key:)
++      Minato.refund(payment.provider_id, key:, amount: payment.refund_amount)
+       payment.update!(state: "refunded")
+     end
+   end
+diff --git a/billing/db/migrate/20270720090000_add_refund_amount_to_payments.rb b/billing/db/migrate/20270720090000_add_refund_amount_to_payments.rb
+new file mode 100644
+index 0000000..5009ffe
+--- /dev/null
++++ b/billing/db/migrate/20270720090000_add_refund_amount_to_payments.rb
+@@ -0,0 +1,8 @@
++class AddRefundAmountToPayments < ActiveRecord::Migration[8.1]
++  def up
++    add_column :payments, :refund_amount, :integer
++    execute "UPDATE payments SET refund_amount = amount WHERE state <> 'paid'"
++  end
++
++  def down = remove_column(:payments, :refund_amount)
++end

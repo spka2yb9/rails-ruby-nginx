@@ -1,0 +1,8 @@
+diff --git a/base_controller.rb b/base_controller.rb
+--- a/base_controller.rb
++++ b/base_controller.rb
+@@ -32,3 +32,3 @@ class Api::V1::BaseController < ActionController::API
+   rescue_from(ActiveRecord::RecordInvalid) { refuse(422, "blank_name") }
+-  rescue_from(Reservation::Closed, Reservation::Conflict) { |e| refuse(409, e.message) }
++  rescue_from(Reservation::Closed, Reservation::Conflict) { |e| refuse(422, e.message) }
+ 

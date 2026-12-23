@@ -1,0 +1,265 @@
+/* メール通知と決済を組み込む */
+.mail-view {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.mail-view + .mail-view {
+  margin-top: 9px;
+}
+.mail-view dl {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  gap: 3px 12px;
+  margin: 0;
+  padding: 10px 15px;
+  border-bottom: 1px solid var(--line);
+  background: #f4f6fa;
+  font-size: 13.5px;
+}
+.mail-view dt {
+  color: var(--fg-muted);
+}
+.mail-view dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mail-view .mail-html,
+.mail-view .mail-text,
+.mail-view pre {
+  margin: 0;
+  padding: 13px 15px;
+}
+.mail-view .mail-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mail-view pre {
+  max-height: 330px;
+  overflow: auto;
+  font: 12px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mail-html p + *,
+.mail-html table + p {
+  margin-top: 9px;
+}
+.mail-html table {
+  width: auto;
+}
+.mail-html th,
+.mail-html td {
+  padding: 4px 18px 4px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.mail-html u {
+  color: var(--accent);
+}
+.trail {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trail li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: 9px 12px;
+  border: 1px solid #c9d5f7;
+  border-radius: 9px;
+  background: #f3f6ff;
+  font-size: 13.5px;
+}
+.trail li + li::before {
+  content: '→';
+  position: absolute;
+  top: 8px;
+  left: -18px;
+  color: var(--fg-muted);
+}
+.trail b {
+  font-weight: 600;
+}
+.trail span {
+  overflow-wrap: anywhere;
+}
+.trail li.good {
+  border-color: #b9ddd3;
+  background: #edf8f5;
+}
+.trail li.bad {
+  border-color: #f0c6bc;
+  background: #fdeeea;
+}
+.trail li.wait {
+  border-color: #ecd9a0;
+  background: #fff6dc;
+}
+.trail li.unseen {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: none;
+  color: var(--fg-muted);
+}
+.race-body > * + .trail,
+.race-body > .trail + *,
+.race-body > .mail-view + *,
+.race-body > * + .facts {
+  margin-top: 14px;
+}
+.cut-steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.cut-steps li {
+  position: relative;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #edf8f5;
+  color: #15594f;
+  font-size: 13.5px;
+}
+.cut-steps li.later {
+  background: #f4f6fa;
+  color: #5b6779;
+}
+.cut-steps li.cut::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: -9px;
+  border-left: 3px solid #c2452d;
+}
+.cut-steps small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+}
+.search-table .scroll {
+  max-height: none;
+}
+.search-table :is(th, td) {
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+.pace-plot {
+  margin: 0 0 14px;
+}
+.pace-plot figcaption {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 9px;
+  font-size: 13px;
+}
+.pace-plot figcaption span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pace-plot i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.pace-plot .ok {
+  background: #1f7a6c;
+}
+.pace-plot .ng {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #c2452d;
+}
+.pace-plot .stopped {
+  width: 18px;
+  height: 11px;
+  border-radius: 3px;
+  background: #fbe3dc;
+}
+.pace-field {
+  position: relative;
+  height: 230px;
+  margin: 0 18px 0 6px;
+  border: 1px solid var(--line-strong);
+  border-width: 0 0 1px 1px;
+  background: #f7f9fd;
+}
+.pace-stop {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #fbe3dc;
+}
+.pace-field i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.pace-scale {
+  position: relative;
+  height: 24px;
+  margin: 4px 18px 0 6px;
+  color: var(--fg-muted);
+  font-size: 12.5px;
+}
+.pace-scale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.crossing {
+  position: relative;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+}
+.crossing-names,
+.crossing li {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 90px repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.crossing-names {
+  margin-bottom: 6px;
+  color: var(--fg-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.crossing ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crossing li {
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.crossing li .got {
+  grid-column: 4;
+}
+.crossing li small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.crossing svg {
+  position: absolute;
+  bottom: 0;
+  left: calc(46px + 20px + (100% - 46px - 90px - 50px) / 4);
+  width: 90px;
+}
+.crossing svg line {
+  stroke: #3f5fc4;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.crossing svg circle {
+  fill: #3f5fc4;
+}

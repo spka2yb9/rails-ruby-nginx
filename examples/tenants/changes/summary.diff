@@ -1,0 +1,13 @@
+diff --git a/app/controllers/host/summaries_controller.rb b/app/controllers/host/summaries_controller.rb
+index ed96954..47ec6e9 100644
+--- a/app/controllers/host/summaries_controller.rb
++++ b/app/controllers/host/summaries_controller.rb
+@@ -1,7 +1,7 @@
+ class Host::SummariesController < Host::BaseController
+   #region show
+   def show
+-    key = "reservation_counts"
++    key = [@organization, "reservation_counts"]
+     counts = Rails.cache.fetch(key, expires_in: 5.minutes) do
+       @organization.reservations.confirmed.group("events.title").count
+     end

@@ -1,0 +1,317 @@
+{
+  "mysql": "8.4.13",
+  "source": "CHANGE REPLICATION SOURCE TO SOURCE_LOG_FILE='binlog.000001', SOURCE_LOG_POS=73201;",
+  "replica": {
+    "before": {
+      "db01": {
+        "confirmed": 300,
+        "cancelled": 21,
+        "others": 40,
+        "last_id": 5321
+      },
+      "db02": {
+        "confirmed": 300,
+        "cancelled": 21,
+        "others": 40,
+        "last_id": 5321
+      }
+    },
+    "after": {
+      "db01": {
+        "confirmed": 0,
+        "cancelled": 321,
+        "others": 40,
+        "last_id": 5321
+      },
+      "db02": {
+        "confirmed": 0,
+        "cancelled": 321,
+        "others": 40,
+        "last_id": 5321
+      }
+    }
+  },
+  "wrong": [
+    "--------------",
+    "UPDATE reservations SET status = 'cancelled' WHERE event_id = 12",
+    "--------------",
+    "",
+    "Query OK, 300 rows affected (0.01 sec)",
+    "Rows matched: 321  Changed: 300  Warnings: 0",
+    "",
+    "--------------",
+    " AND id IN (5187, 5203)",
+    "--------------",
+    "",
+    "Bye",
+    "ERROR 1064 (42000) at line 2: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'AND id IN (5187, 5203)' at line 1"
+  ],
+  "events": [
+    [
+      384449,
+      "Anonymous_Gtid",
+      384528,
+      null
+    ],
+    [
+      384528,
+      "Query",
+      384627,
+      null
+    ],
+    [
+      384627,
+      "Rows_query",
+      384715,
+      "UPDATE reservations SET status = 'cancelled' WHERE event_id = 12"
+    ],
+    [
+      384715,
+      "Table_map",
+      384804,
+      null
+    ],
+    [
+      384804,
+      "Update_rows",
+      392922,
+      null
+    ],
+    [
+      392922,
+      "Update_rows",
+      401022,
+      null
+    ],
+    [
+      401022,
+      "Update_rows",
+      409122,
+      null
+    ],
+    [
+      409122,
+      "Update_rows",
+      417222,
+      null
+    ],
+    [
+      417222,
+      "Update_rows",
+      422676,
+      null
+    ],
+    [
+      422676,
+      "Xid",
+      422707,
+      null
+    ]
+  ],
+  "near": [
+    {
+      "from": 382629,
+      "to": 383537,
+      "sql": [
+        "UPDATE `reservations` SET `reservations`.`status` = 'cancelled' WHERE `reservations`.`id` = 5271",
+        "INSERT INTO `booking_changes` (`reservation_id`, `actor_id`, `action`, `created_at`) VALUES (5271, 312, 'cancelled', '2027-07-10 05:00:00')"
+      ]
+    },
+    {
+      "from": 383537,
+      "to": 384449,
+      "sql": [
+        "INSERT INTO `reservations` (`event_id`, `account_id`, `name`, `source`, `status`, `created_at`) VALUES (12, 362, '参加者362', 'web', 'confirmed', '2027-07-10 05:00:00')",
+        "INSERT INTO `booking_changes` (`reservation_id`, `actor_id`, `action`, `created_at`) VALUES (5321, 362, 'booked', '2027-07-10 05:00:00')"
+      ]
+    },
+    {
+      "from": 384449,
+      "to": 422707,
+      "sql": [
+        "UPDATE reservations SET status = 'cancelled' WHERE event_id = 12"
+      ]
+    },
+    {
+      "from": 422707,
+      "to": 423619,
+      "sql": [
+        "INSERT INTO `reservations` (`event_id`, `account_id`, `name`, `source`, `status`, `created_at`) VALUES (12, 363, '参加者363', 'web', 'confirmed', '2027-07-10 05:20:00')",
+        "INSERT INTO `booking_changes` (`reservation_id`, `actor_id`, `action`, `created_at`) VALUES (5322, 363, 'booked', '2027-07-10 05:20:00')"
+      ]
+    },
+    {
+      "from": 423619,
+      "to": 424531,
+      "sql": [
+        "INSERT INTO `reservations` (`event_id`, `account_id`, `name`, `source`, `status`, `created_at`) VALUES (12, 364, '参加者364', 'web', 'confirmed', '2027-07-10 05:20:00')",
+        "INSERT INTO `booking_changes` (`reservation_id`, `actor_id`, `action`, `created_at`) VALUES (5323, 364, 'booked', '2027-07-10 05:20:00')"
+      ]
+    }
+  ],
+  "restore": {
+    "dump": {
+      "position": 73201,
+      "count": {
+        "confirmed": 0,
+        "cancelled": 0,
+        "others": 40,
+        "last_id": 5000
+      }
+    },
+    "after": {
+      "position": 422707,
+      "count": {
+        "confirmed": 0,
+        "cancelled": 321,
+        "others": 40,
+        "last_id": 5321
+      }
+    },
+    "latest": {
+      "position": 470117,
+      "count": {
+        "confirmed": 46,
+        "cancelled": 322,
+        "others": 42,
+        "last_id": 5371
+      }
+    },
+    "before": {
+      "position": 384449,
+      "count": {
+        "confirmed": 300,
+        "cancelled": 21,
+        "others": 40,
+        "last_id": 5321
+      }
+    }
+  },
+  "status": [
+    "Replica_SQL_Running: No",
+    "Exec_Source_Log_Pos: 384449",
+    "Last_SQL_Errno: 0"
+  ],
+  "compare": [
+    {
+      "restored": "confirmed",
+      "current_status": "cancelled",
+      "actions": null,
+      "event_id": 12,
+      "total": 300
+    },
+    {
+      "restored": null,
+      "current_status": "confirmed",
+      "actions": "booked",
+      "event_id": 12,
+      "total": 46
+    },
+    {
+      "restored": null,
+      "current_status": "confirmed",
+      "actions": "booked",
+      "event_id": 8,
+      "total": 2
+    },
+    {
+      "restored": "confirmed",
+      "current_status": "cancelled",
+      "actions": "cancelled",
+      "event_id": 7,
+      "total": 1
+    },
+    {
+      "restored": null,
+      "current_status": "confirmed",
+      "actions": "booked",
+      "event_id": 7,
+      "total": 1
+    },
+    {
+      "restored": null,
+      "current_status": "cancelled",
+      "actions": "booked,cancelled",
+      "event_id": 12,
+      "total": 1
+    }
+  ],
+  "deleted": 0,
+  "targets": {
+    "total": 300,
+    "first": 5001,
+    "last": 5321
+  },
+  "ways": {
+    "switch": {
+      "back": 300,
+      "lost": 50,
+      "revived": 1,
+      "confirmed": 300
+    },
+    "all": {
+      "back": 300,
+      "lost": 0,
+      "revived": 22,
+      "confirmed": 368
+    },
+    "history": {
+      "back": 300,
+      "lost": 0,
+      "revived": 1,
+      "confirmed": 347
+    },
+    "different": {
+      "back": 300,
+      "lost": 0,
+      "revived": 1,
+      "confirmed": 346
+    },
+    "targets": {
+      "back": 300,
+      "lost": 0,
+      "revived": 0,
+      "confirmed": 346
+    }
+  },
+  "repair": [
+    "300件を予約中に戻しました",
+    "300件のはずが、0件でした"
+  ],
+  "repaired": {
+    "db01": {
+      "confirmed": 346,
+      "cancelled": 22,
+      "others": 42,
+      "last_id": 5371
+    },
+    "history": 300
+  },
+  "final": {
+    "db01": {
+      "confirmed": 344,
+      "cancelled": 24,
+      "others": 42,
+      "last_id": 5371
+    },
+    "db02": {
+      "confirmed": 344,
+      "cancelled": 24,
+      "others": 42,
+      "last_id": 5371
+    },
+    "capacity": 350,
+    "twice": 0
+  },
+  "switch": {
+    "db02": {
+      "id": 5372,
+      "name": "参加者413"
+    },
+    "refused": "Mysql2::Error: The MySQL server is running with the --read-only option so it cannot execute this statement",
+    "db01": {
+      "id": 5372,
+      "name": "参加者415"
+    }
+  }
+}

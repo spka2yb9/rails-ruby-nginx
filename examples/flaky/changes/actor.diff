@@ -1,0 +1,8 @@
+diff --git a/booking_intake.rb b/booking_intake.rb
+--- a/booking_intake.rb
++++ b/booking_intake.rb
+@@ -10,3 +10,3 @@ class BookingIntake
+       ticket = event.reservations.create!(account:, name:, source:)
+-      actor = %w[host csv].include?(source) ? event.organizer : account
++      actor = %w[csv].include?(source) ? event.organizer : account
+       ticket.changes_log.create!(action: "booked", actor:)

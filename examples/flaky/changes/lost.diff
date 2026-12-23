@@ -1,0 +1,8 @@
+diff --git a/mailboxes.rb b/mailboxes.rb
+--- a/mailboxes.rb
++++ b/mailboxes.rb
+@@ -5,3 +5,3 @@ class SmtpMailbox
+   def deliver(to:, text:)
+-    letter = "To: #{to}\r\n\r\n#{text}\r\n"
++    letter = "To: #{to}\r\n\r\n"
+     Net::SMTP.start("127.0.0.1", ENV.fetch("SMTP_PORT")) do |smtp|

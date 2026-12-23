@@ -1,0 +1,13 @@
+<%= form_with scope: :reservation, url: "/events/#{@event.id}/reservations",
+              local: true do |form| %>
+  <%= form.label :name, "参加者の名前", for: "guest" %>
+  <% if @reservation.errors[:name].any? %>
+    <p id="name-error">参加者の名前を入力してください。</p>
+  <% end %>
+  <%= form.text_field :name, id: "guest", value: @reservation.name,
+        aria: { describedby: "name-error",
+                invalid: @reservation.errors[:name].any? } %>
+  <%= form.label :note, "メモ", for: "note" %>
+  <%= form.text_field :note, id: "note", value: @reservation.note %>
+  <%= form.submit "予約する" %>
+<% end %>

@@ -1,0 +1,12 @@
+diff --git a/app/jobs/archive_events_job.rb b/app/jobs/archive_events_job.rb
+index fec3c52..9c25ea6 100644
+--- a/app/jobs/archive_events_job.rb
++++ b/app/jobs/archive_events_job.rb
+@@ -1,6 +1,6 @@
+ class ArchiveEventsJob < ApplicationJob
+   def perform(now = Time.current)
+-    Event.joins(:reservations).distinct.where(starts_at: ..now)
++    Event.joins(:reservations).where(starts_at: ..now)
+          .update_all(archived_at: now)
+   end
+ end

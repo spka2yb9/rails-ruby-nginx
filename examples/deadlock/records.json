@@ -1,0 +1,432 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "rspec": "3.13.6",
+  "mysql": "8.4.13",
+  "wait": 50,
+  "moves": [
+    {
+      "way": "given",
+      "results": [
+        "ok",
+        "ActiveRecord::Deadlocked"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 8 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 8 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "refused",
+          "error": "Mysql2::Error: Deadlock found when trying to get lock; try restarting transaction"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 8 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 8 AND reservations.status = 'confirmed'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE reservations SET reservations.event_id = 8 WHERE reservations.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          8,
+          "伊藤"
+        ],
+        [
+          3,
+          8,
+          "森"
+        ]
+      ]
+    },
+    {
+      "way": "sorted",
+      "results": [
+        "ok",
+        "ok"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id IN (7, 8) ORDER BY events.id ASC FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id IN (8, 7) ORDER BY events.id ASC FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 8 AND reservations.status = 'confirmed'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE reservations SET reservations.event_id = 8 WHERE reservations.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id IN (8, 7) ORDER BY events.id ASC FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE reservations SET reservations.event_id = 7 WHERE reservations.id = 3",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          8,
+          "伊藤"
+        ],
+        [
+          3,
+          7,
+          "森"
+        ]
+      ]
+    }
+  ],
+  "counts": [
+    {
+      "way": "after",
+      "results": [
+        "ok",
+        "ActiveRecord::Deadlocked"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 2, '青木 葵')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '森')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE events SET events.booked_count = COALESCE(events.booked_count, 0) + 1 WHERE events.id = 7",
+          "state": "waiting"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE events SET events.booked_count = COALESCE(events.booked_count, 0) + 1 WHERE events.id = 7",
+          "state": "refused",
+          "error": "Mysql2::Error: Deadlock found when trying to get lock; try restarting transaction"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE events SET events.booked_count = COALESCE(events.booked_count, 0) + 1 WHERE events.id = 7",
+          "state": "resumed"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "rows": [
+        "伊藤",
+        "青木 葵"
+      ]
+    },
+    {
+      "way": "first",
+      "results": [
+        "ok",
+        "ok"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 2, '青木 葵')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE events SET events.booked_count = COALESCE(events.booked_count, 0) + 1 WHERE events.id = 7",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 3, '森')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE events SET events.booked_count = COALESCE(events.booked_count, 0) + 1 WHERE events.id = 7",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "rows": [
+        "伊藤",
+        "青木 葵",
+        "森"
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "kind": "timeout",
+      "error": [
+        "ActiveRecord::LockWaitTimeout",
+        "Mysql2::Error::TimeoutError: Lock wait timeout exceeded; try restarting transaction"
+      ],
+      "name": "森 光"
+    },
+    {
+      "kind": "deadlock",
+      "error": [
+        "ActiveRecord::Deadlocked",
+        "Mysql2::Error: Deadlock found when trying to get lock; try restarting transaction"
+      ],
+      "name": "森"
+    }
+  ],
+  "shared": {
+    "shared": {
+      "same_connection": true,
+      "waited": false
+    },
+    "separate": {
+      "same_connection": false,
+      "waited": true
+    }
+  },
+  "retries": [
+    {
+      "place": "inside",
+      "result": "ok",
+      "log": [
+        "cancel",
+        "book",
+        "deadlock",
+        "book",
+        "count",
+        "mail"
+      ],
+      "rows": [
+        "confirmed",
+        "confirmed"
+      ],
+      "booked_count": 2
+    },
+    {
+      "place": "outside",
+      "result": "ok",
+      "log": [
+        "cancel",
+        "book",
+        "deadlock",
+        "cancel",
+        "book",
+        "count",
+        "mail"
+      ],
+      "rows": [
+        "cancelled",
+        "confirmed"
+      ],
+      "booked_count": 2
+    },
+    {
+      "place": "mail",
+      "result": "ok",
+      "log": [
+        "mail",
+        "cancel",
+        "book",
+        "deadlock",
+        "mail",
+        "cancel",
+        "book",
+        "count"
+      ],
+      "rows": [
+        "cancelled",
+        "confirmed"
+      ],
+      "booked_count": 2
+    },
+    {
+      "place": "limit",
+      "result": "ActiveRecord::Deadlocked",
+      "log": [
+        "cancel",
+        "book",
+        "deadlock",
+        "cancel",
+        "book",
+        "deadlock",
+        "cancel",
+        "book",
+        "deadlock"
+      ],
+      "rows": [
+        "confirmed"
+      ],
+      "booked_count": 1
+    }
+  ],
+  "waits": {
+    "row": {
+      "locked_table_name": "events",
+      "locked_index": "PRIMARY",
+      "waiting_pid": 58,
+      "waiting_query": "UPDATE events SET booked_count = 2 WHERE id = 7",
+      "blocking_pid": 41,
+      "blocking_query": null
+    },
+    "processes": [
+      {
+        "id": 41,
+        "command": "Sleep",
+        "info": null
+      },
+      {
+        "id": 58,
+        "command": "Query",
+        "info": "UPDATE events SET booked_count = 2 WHERE id = 7"
+      }
+    ]
+  },
+  "status": [
+    "*** (1) TRANSACTION:",
+    "UPDATE reservations SET note = '三脚' WHERE id = 3",
+    "*** (1) HOLDS THE LOCK(S):",
+    "RECORD LOCKS index PRIMARY of table events lock_mode X locks rec but not gap",
+    "*** (1) WAITING FOR THIS LOCK TO BE GRANTED:",
+    "RECORD LOCKS index PRIMARY of table reservations lock_mode X locks rec but not gap waiting",
+    "*** (2) TRANSACTION:",
+    "UPDATE events SET booked_count = 2 WHERE id = 7",
+    "*** (2) HOLDS THE LOCK(S):",
+    "RECORD LOCKS index PRIMARY of table reservations lock_mode X locks rec but not gap",
+    "*** (2) WAITING FOR THIS LOCK TO BE GRANTED:",
+    "RECORD LOCKS index PRIMARY of table events lock_mode X locks rec but not gap waiting",
+    "*** WE ROLL BACK TRANSACTION (2)"
+  ]
+}

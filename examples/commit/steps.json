@@ -1,0 +1,22 @@
+{
+  "table": "CREATE TABLE reservations (\n  id INTEGER PRIMARY KEY,\n  name VARCHAR(40) NOT NULL,\n  status VARCHAR(20) NOT NULL DEFAULT 'confirmed'\n);\nCREATE TABLE booking_changes (\n  id INTEGER PRIMARY KEY,\n  reservation_id INTEGER NOT NULL,\n  action VARCHAR(20) NOT NULL,\n  reason VARCHAR(100) NOT NULL\n);\nINSERT INTO reservations (id, name) VALUES\n  (1, '伊藤'), (2, '青木 葵'), (3, '森');",
+  "sql": {
+    "begin": "BEGIN;",
+    "update": "UPDATE reservations\nSET status = 'cancelled'\nWHERE id = 3;",
+    "blank": "INSERT INTO booking_changes\n  (id, reservation_id, action, reason)\nVALUES\n  (1, 3, 'cancelled', NULL);",
+    "insert": "INSERT INTO booking_changes\n  (id, reservation_id, action, reason)\nVALUES\n  (1, 3, 'cancelled', '電話で連絡');",
+    "commit": "COMMIT;",
+    "rollback": "ROLLBACK;"
+  },
+  "orders": [
+    ["update", "blank"],
+    ["begin", "update", "insert", "commit"],
+    ["begin", "update", "insert", "rollback"],
+    ["begin", "update", "blank", "commit"],
+    ["begin", "update", "blank", "rollback"],
+    ["begin", "update", "blank", "insert", "commit"],
+    ["begin", "update"],
+    ["begin", "update", "commit", "rollback"],
+    ["begin", "update", "begin", "rollback"]
+  ]
+}

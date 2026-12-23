@@ -1,0 +1,527 @@
+/* 第29章　リクエストを処理するミドルウェアとコールバック */
+.request-lab {
+  --pad: clamp(15px, 1.65vw, 26px);
+  font-size: 14px;
+}
+.request-lab .panel-head {
+  padding: 15px var(--pad);
+}
+.request-lab .badge {
+  background: #f1edfc;
+  color: #6742a5;
+}
+.request-lab h3,
+.rack-lab .method-observe h3 {
+  font-size: 14px;
+  margin: 0 0 7px;
+}
+.rack-lab .row {
+  margin: 10px 0;
+}
+.rack-lab .method-program {
+  font-size: 12.5px;
+}
+.rack-lab .method-program > div {
+  min-height: 20px;
+}
+.rack-response {
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+.rack-response > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 12px;
+}
+.rack-response > div + div {
+  border-top: 1px solid var(--line);
+}
+.request-lab dt,
+.rack-response dt {
+  color: var(--fg-muted);
+  font-size: 12.5px;
+}
+.request-lab dd,
+.rack-response dd {
+  margin: 0;
+  font: 13px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.rack-response .ok {
+  color: #14604c;
+  font-weight: 600;
+}
+.stopped {
+  color: #a23623;
+  font-weight: 600;
+}
+.rack-calls {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.rack-calls li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: #edf2ff;
+  color: #2645a4;
+  font-size: 13px;
+}
+.rack-calls li.leave {
+  background: #edf8f5;
+  color: #15594f;
+}
+.rack-calls span {
+  margin-left: auto;
+}
+.request-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  padding: 14px var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+.request-choices button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 6px;
+  padding: 7px 10px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.request-choices small {
+  grid-row: 2;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+.request-choices b {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: center;
+  font: 600 13px/1 var(--mono);
+  color: #a23623;
+}
+.request-choices b.ok {
+  color: #14604c;
+}
+.request-choices button[aria-pressed='true'] small,
+.request-choices button[aria-pressed='true'] b {
+  color: inherit;
+}
+.journey {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+}
+.journey > div {
+  padding: 14px var(--pad);
+  min-width: 0;
+}
+.journey-result {
+  border-left: 1px solid var(--line);
+  background: #fbfcff;
+}
+.journey-request {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.journey-request small {
+  color: var(--fg-muted);
+  font: 12px/1.6 var(--mono);
+}
+.journey-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.journey-nav button {
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.journey-now {
+  min-height: 46px;
+  padding: 6px 11px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: #eff3ff;
+  color: #2b4390;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.journey-layers {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+  display: grid;
+  gap: 2px;
+}
+.journey-layers button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
+  min-height: 34px;
+  padding: 3px 8px;
+  text-align: left;
+  border-color: transparent;
+  border-radius: 6px;
+}
+.journey-layers button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.journey-layers .minor button {
+  min-height: 26px;
+}
+.journey-layers .reached button {
+  background: #edf8f5;
+  color: #15594f;
+}
+.journey-layers .unreached button {
+  background: #f4f6fa;
+  color: #5b6779;
+}
+.journey-layers .here button {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.layer-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  align-items: baseline;
+  min-width: 0;
+}
+.layer-name code {
+  font: 12.5px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.layer-name small {
+  font-size: 12px;
+}
+.journey-layers .back {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font: 12.5px/1 var(--mono);
+}
+.journey-layers .raised {
+  color: #a23623;
+  font-weight: 600;
+}
+.journey-layers li > p {
+  margin: 4px 10px 9px 31px;
+  font-size: 13px;
+  color: #495a74;
+}
+.journey-log {
+  color: #f2f5ff;
+  background: #19243b;
+  font: 12px/1.65 var(--mono);
+  padding: 11px 13px;
+  border-radius: 9px;
+  margin: 0 0 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.journey-finding {
+  padding: 11px 13px;
+  border: 1px solid #d5dcf6;
+  background: #f3f6ff;
+  border-radius: 9px;
+}
+.journey-finding dl {
+  margin: 0;
+}
+.journey-finding dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+}
+.journey-finding p {
+  margin: 7px 0 0;
+}
+.journey-result > p {
+  margin-bottom: 14px;
+  color: var(--fg-muted);
+}
+.route-options {
+  padding: 14px var(--pad);
+  display: grid;
+  gap: 12px;
+}
+.route-targets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.route-targets button {
+  font: 13px/1.5 var(--mono);
+  padding: 8px;
+}
+.route-lines {
+  list-style: none;
+  margin: 0;
+  padding: 14px var(--pad);
+  background: #19243b;
+  display: grid;
+  gap: 7px;
+}
+.route-lines li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: #d5dced;
+  padding: 7px 11px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.route-lines li.matched {
+  background: #1f5a50;
+  color: #fff;
+}
+.route-lines code {
+  font: 13px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.route-lines span {
+  flex: none;
+}
+.route-outcome {
+  padding: 13px var(--pad);
+}
+.route-outcome dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 34px;
+  margin: 0 0 7px;
+}
+.route-outcome dl > div {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+/* 第30章　SQLの発行とビュー */
+.search-options,
+.draw-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 24px;
+}
+.draw-options {
+  padding: 13px var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+.search-lab .search-options {
+  margin-bottom: 12px;
+}
+.search-lab .method-program {
+  font-size: 12.5px;
+}
+.search-lab .method-program > div {
+  min-height: 20px;
+}
+.sent-sql {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.sent-sql li {
+  background: #edf8f5;
+  color: #1a5549;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.sent-sql small {
+  display: block;
+  color: #3f6a60;
+  font-size: 12px;
+}
+.sent-sql code {
+  font: 12.5px/1.65 var(--mono);
+  overflow-wrap: anywhere;
+}
+.no-sql {
+  font-weight: 600;
+  color: #344f84;
+}
+.draw-file {
+  margin-bottom: 11px;
+}
+.request-lab .draw-file h3 {
+  font: 12px/1.6 var(--mono);
+  color: var(--fg-muted);
+  margin-bottom: 4px;
+}
+.draw-file ol {
+  counter-reset: line;
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+  background: #19243b;
+  border-radius: 9px;
+}
+.draw-file li {
+  counter-increment: line;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 0 10px;
+  color: #aab6cf;
+  font: 12px/1.75 var(--mono);
+}
+.draw-file li::before {
+  content: counter(line);
+  width: 2ch;
+  flex: none;
+  text-align: right;
+  color: #8493b3;
+}
+.draw-file li code {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.draw-file li.used {
+  color: #fff;
+}
+.draw-file li.here {
+  background: #35509c;
+}
+.draw-file li span {
+  margin-left: auto;
+  flex: none;
+  color: #0f3f35;
+  background: #95e6d8;
+  border-radius: 5px;
+  padding: 0 7px;
+  font-size: 11.5px;
+}
+.draw-totals {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.draw-totals li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+.draw-totals li[aria-current] {
+  border-color: #9cb1ff;
+  background: #eff3ff;
+}
+.cast-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 14px var(--pad);
+}
+.cast-inputs button {
+  font: 13px/1.5 var(--mono);
+  padding: 7px 13px;
+}
+.cast-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1.3fr) 20px minmax(0, 0.6fr);
+  gap: 8px;
+  align-items: center;
+  padding: 15px var(--pad);
+  background: #fbfcff;
+  border-block: 1px solid var(--line);
+}
+.cast-flow code {
+  display: block;
+  font: 13px/1.65 var(--mono);
+  overflow-wrap: anywhere;
+}
+.cast-flow p {
+  color: var(--fg-muted);
+  font-size: 12.5px;
+}
+.cast-meaning {
+  padding: 13px var(--pad);
+}
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.template-grid > div {
+  padding: 15px var(--pad);
+  min-width: 0;
+}
+.template-grid > div + div {
+  border-left: 1px solid var(--line);
+  background: #fbfcff;
+}
+.template-grid .seg label {
+  padding: 6px 10px;
+  font: 12.5px/1.6 var(--mono);
+}
+.template-grid h3 {
+  margin-top: 13px;
+}
+.template-grid > div + div h3 {
+  margin-top: 0;
+}
+.template-files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.template-files li {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.template-files li.chosen {
+  background: #edf8f5;
+  border-color: #b8ddd3;
+}
+.template-files small {
+  display: block;
+  color: var(--fg-muted);
+  margin-left: 26px;
+}
+.template-files .ctl-check {
+  font: 13px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+article h3 + button {
+  margin-top: 10px;
+}
+.search-lab .experiment {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+article > section > .scroll,
+article > .scroll {
+  margin-block: 12px 14px;
+}

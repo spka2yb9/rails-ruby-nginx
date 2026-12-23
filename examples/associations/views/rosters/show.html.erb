@@ -1,0 +1,2 @@
+<h1><%= @event.title %>の名簿</h1>
+<ul><%= render partial: "rosters/#{params[:show]}", collection: @tickets, as: :ticket %></ul>

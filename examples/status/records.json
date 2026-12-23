@@ -1,0 +1,318 @@
+{
+  "ruby": "3.4.8",
+  "puma": "7.2.0",
+  "permission": {
+    "default": {
+      "after": {
+        "cmd": "ps -eo user,pid,ppid,args | grep '[p]uma'",
+        "output": ""
+      },
+      "cat": {
+        "cmd": "cat /srv/events/shared/puma.state",
+        "output": "---\npid: 2101\ncontrol_url: unix:///srv/events/shared/control.sock\ncontrol_auth_token: （非表示）\nrunning_from: \"/srv/events/releases/20270701090000\""
+      },
+      "ls": {
+        "cmd": "ls -l /srv/events/shared/puma.state",
+        "output": "-rw-r--r-- 1 deploy deploy 169 Jul  1 09:00 /srv/events/shared/puma.state"
+      },
+      "other.cat": {
+        "cmd": "cat /srv/events/shared/puma.state",
+        "output": "---\npid: 2101\ncontrol_url: unix:///srv/events/shared/control.sock\ncontrol_auth_token: （非表示）\nrunning_from: \"/srv/events/releases/20270701090000\""
+      },
+      "ps": {
+        "cmd": "ps -eo user,pid,ppid,args | grep '[p]uma'",
+        "output": "deploy   2101     1 puma 7.2.0 (tcp://127.0.0.1:9292) [events]\ndeploy   2102  2101 puma: cluster worker 0: 2101 [events]\ndeploy   2103  2101 puma: cluster worker 1: 2101 [events]"
+      },
+      "stop": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state stop",
+        "output": "Command stop sent success"
+      }
+    },
+    "narrow": {
+      "after": {
+        "cmd": "ps -eo user,pid,ppid,args | grep '[p]uma'",
+        "output": ""
+      },
+      "cat": {
+        "cmd": "cat /srv/events/shared/puma.state",
+        "output": "---\npid: 2101\ncontrol_url: unix:///srv/events/shared/control.sock\ncontrol_auth_token: （非表示）\nrunning_from: \"/srv/events/releases/20270701090000\""
+      },
+      "ls": {
+        "cmd": "ls -l /srv/events/shared/puma.state",
+        "output": "-rw------- 1 deploy deploy 170 Jul  1 09:00 /srv/events/shared/puma.state"
+      },
+      "other.cat": {
+        "cmd": "cat /srv/events/shared/puma.state",
+        "output": "cat: /srv/events/shared/puma.state: Permission denied"
+      },
+      "other.stop": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state stop",
+        "output": "Permission denied @ rb_sysopen - /srv/events/shared/puma.state"
+      },
+      "ps": {
+        "cmd": "ps -eo user,pid,ppid,args | grep '[p]uma'",
+        "output": "deploy   2101     1 puma 7.2.0 (tcp://127.0.0.1:9292) [events]\ndeploy   2102  2101 puma: cluster worker 0: 2101 [events]\ndeploy   2103  2101 puma: cluster worker 1: 2101 [events]"
+      },
+      "stop": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state stop",
+        "output": "Command stop sent success"
+      }
+    },
+    "old": {
+      "ls": {
+        "cmd": "ls -l /srv/events/shared/puma.state",
+        "output": "-rw-r--r-- 1 deploy deploy 170 Jul  1 09:00 /srv/events/shared/puma.state"
+      }
+    }
+  },
+  "control": {
+    "both": {
+      "jq": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state stats | tail -n 1 | jq '{workers, booted_workers, old_workers}'",
+        "output": "{\n  \"workers\": 2,\n  \"booted_workers\": 2,\n  \"old_workers\": 0\n}"
+      },
+      "ps": {
+        "cmd": "ps -eo user,pid,ppid,args | grep '[p]uma'",
+        "output": "deploy   2101     1 puma 7.2.0 (tcp://127.0.0.1:9292) [events]\ndeploy   2102  2101 puma: cluster worker 0: 2101 [events]\ndeploy   2103  2101 puma: cluster worker 1: 2101 [events]"
+      },
+      "stats": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state stats",
+        "output": "Command stats sent success\n{\"started_at\":\"2027-07-01T00:08:54Z\",\"workers\":2,\"phase\":0,\"booted_workers\":2,\"old_workers\":0,\"worker_status\":[{\"started_at\":\"2027-07-01T00:08:54Z\",\"pid\":2102,\"index\":0,\"phase\":0,\"booted\":true,\"last_checkin\":\"2027-07-01T00:08:59Z\",\"last_status\":{\"backlog\":0,\"running\":5,\"pool_capacity\":5,\"busy_threads\":0,\"backlog_max\":0,\"max_threads\":5,\"requests_count\":0,\"reactor_max\":0}},{\"started_at\":\"2027-07-01T00:08:54Z\",\"pid\":2103,\"index\":1,\"phase\":0,\"booted\":true,\"last_checkin\":\"2027-07-01T00:08:59Z\",\"last_status\":{\"backlog\":0,\"running\":5,\"pool_capacity\":5,\"busy_threads\":0,\"backlog_max\":1,\"max_threads\":5,\"requests_count\":1,\"reactor_max\":1}}],\"versions\":{\"puma\":\"7.2.0\",\"ruby\":{\"engine\":\"ruby\",\"version\":\"3.4.8\",\"patchlevel\":72}}}"
+      },
+      "status": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state status",
+        "output": "Puma is started"
+      }
+    },
+    "none": {
+      "stats": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state stats",
+        "output": "'stats' not available via pid only"
+      },
+      "status": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state status",
+        "output": "Puma is started"
+      }
+    },
+    "url": {
+      "stats": {
+        "cmd": "bundle exec pumactl -F config/puma.rb stats",
+        "output": "Unauthorized access to server (wrong auth token)"
+      },
+      "status": {
+        "cmd": "bundle exec pumactl -F config/puma.rb status",
+        "output": "Puma is started"
+      }
+    }
+  },
+  "loads": {
+    "4": {
+      "soon": [
+        {
+          "busy_threads": 0,
+          "backlog": 0,
+          "pool_capacity": 5,
+          "running": 5,
+          "max_threads": 5
+        },
+        {
+          "busy_threads": 0,
+          "backlog": 0,
+          "pool_capacity": 5,
+          "running": 5,
+          "max_threads": 5
+        }
+      ],
+      "later": [
+        {
+          "busy_threads": 2,
+          "backlog": 0,
+          "pool_capacity": 3,
+          "running": 5,
+          "max_threads": 5
+        },
+        {
+          "busy_threads": 2,
+          "backlog": 0,
+          "pool_capacity": 3,
+          "running": 5,
+          "max_threads": 5
+        }
+      ]
+    },
+    "10": {
+      "soon": [
+        {
+          "busy_threads": 0,
+          "backlog": 0,
+          "pool_capacity": 5,
+          "running": 5,
+          "max_threads": 5
+        },
+        {
+          "busy_threads": 0,
+          "backlog": 0,
+          "pool_capacity": 5,
+          "running": 5,
+          "max_threads": 5
+        }
+      ],
+      "later": [
+        {
+          "busy_threads": 6,
+          "backlog": 1,
+          "pool_capacity": 0,
+          "running": 5,
+          "max_threads": 5
+        },
+        {
+          "busy_threads": 4,
+          "backlog": 0,
+          "pool_capacity": 1,
+          "running": 5,
+          "max_threads": 5
+        }
+      ]
+    },
+    "14": {
+      "soon": [
+        {
+          "busy_threads": 0,
+          "backlog": 0,
+          "pool_capacity": 5,
+          "running": 5,
+          "max_threads": 5
+        },
+        {
+          "busy_threads": 0,
+          "backlog": 0,
+          "pool_capacity": 5,
+          "running": 5,
+          "max_threads": 5
+        }
+      ],
+      "later": [
+        {
+          "busy_threads": 6,
+          "backlog": 1,
+          "pool_capacity": 0,
+          "running": 5,
+          "max_threads": 5
+        },
+        {
+          "busy_threads": 8,
+          "backlog": 3,
+          "pool_capacity": 0,
+          "running": 5,
+          "max_threads": 5
+        }
+      ]
+    }
+  },
+  "cases": {
+    "boot": {
+      "curl": {
+        "cmd": "curl -sS --max-time 2 -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:9292/events/12",
+        "output": "curl: (28) Operation timed out after 2001 milliseconds with 0 bytes received\n000"
+      },
+      "log": {
+        "cmd": "grep '^\\[' /srv/events/shared/log/puma.log | tail -n 4",
+        "output": "[2104] ! Unable to start worker\n[2104] key not found: \"MEMBER_SERVICE_URL\"\n[2104] config.ru:3:in 'fetch'\n[2104] Early termination of worker"
+      },
+      "ps": {
+        "cmd": "ps -eo user,pid,ppid,args | grep '[p]uma'",
+        "output": "deploy   2101     1 puma 7.2.0 (tcp://127.0.0.1:9292) [events]\ndeploy   2102  2101 puma: cluster worker 0: 2101 [events]\ndeploy   2103  2101 puma: cluster worker 1: 2101 [events]"
+      },
+      "ss": {
+        "cmd": "ss -ltn | grep -E 'Recv-Q|:929'",
+        "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 3      1024       127.0.0.1:9292      0.0.0.0:*          "
+      },
+      "stats": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state stats | tail -n 1 | jq -c '.worker_status[] | {index, booted} + (.last_status | {busy_threads, backlog, pool_capacity})'",
+        "output": "{\"index\":0,\"booted\":false,\"busy_threads\":null,\"backlog\":null,\"pool_capacity\":null}\n{\"index\":1,\"booted\":false,\"busy_threads\":null,\"backlog\":null,\"pool_capacity\":null}"
+      },
+      "status": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state status",
+        "output": "Puma is started"
+      }
+    },
+    "busy": {
+      "curl": {
+        "cmd": "curl -sS --max-time 2 -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:9292/events/12",
+        "output": "curl: (28) Operation timed out after 2001 milliseconds with 0 bytes received\n000"
+      },
+      "log": {
+        "cmd": "grep '^\\[' /srv/events/shared/log/puma.log | tail -n 4",
+        "output": "[2101] * Starting control server on unix:///srv/events/shared/control.sock\n[2101] - Worker 0 (PID: 2102) booted in 0.0s, phase: 0\n[2101] - Worker 1 (PID: 2103) booted in 0.0s, phase: 0"
+      },
+      "ps": {
+        "cmd": "ps -eo user,pid,ppid,args | grep '[p]uma'",
+        "output": "deploy   2101     1 puma 7.2.0 (tcp://127.0.0.1:9292) [events]\ndeploy   2102  2101 puma: cluster worker 0: 2101 [events]\ndeploy   2103  2101 puma: cluster worker 1: 2101 [events]"
+      },
+      "ss": {
+        "cmd": "ss -ltn | grep -E 'Recv-Q|:929'",
+        "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      1024       127.0.0.1:9292      0.0.0.0:*          "
+      },
+      "stats": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state stats | tail -n 1 | jq -c '.worker_status[] | {index, booted} + (.last_status | {busy_threads, backlog, pool_capacity})'",
+        "output": "{\"index\":0,\"booted\":true,\"busy_threads\":8,\"backlog\":3,\"pool_capacity\":0}\n{\"index\":1,\"booted\":true,\"busy_threads\":6,\"backlog\":1,\"pool_capacity\":0}"
+      },
+      "status": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state status",
+        "output": "Puma is started"
+      }
+    },
+    "down": {
+      "curl": {
+        "cmd": "curl -sS --max-time 2 -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:9292/events/12",
+        "output": "curl: (7) Failed to connect to 127.0.0.1:9292 after 0 ms: Could not connect to server\n000"
+      },
+      "log": {
+        "cmd": "grep '^\\[' /srv/events/shared/log/puma.log | tail -n 4",
+        "output": "[2101] * Starting control server on unix:///srv/events/shared/control.sock\n[2101] - Worker 0 (PID: 2102) booted in 0.0s, phase: 0\n[2101] - Worker 1 (PID: 2103) booted in 0.0s, phase: 0"
+      },
+      "ps": {
+        "cmd": "ps -eo user,pid,ppid,args | grep '[p]uma'",
+        "output": ""
+      },
+      "ss": {
+        "cmd": "ss -ltn | grep -E 'Recv-Q|:929'",
+        "output": "State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess"
+      },
+      "stats": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state stats | tail -n 1 | jq -c '.worker_status[] | {index, booted} + (.last_status | {busy_threads, backlog, pool_capacity})'",
+        "output": "jq: parse error: Invalid numeric literal at line 1, column 11"
+      },
+      "status": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state status",
+        "output": "Connection refused - connect(2) for /srv/events/shared/control.sock"
+      }
+    },
+    "port": {
+      "curl": {
+        "cmd": "curl -sS --max-time 2 -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:9292/events/12",
+        "output": "curl: (7) Failed to connect to 127.0.0.1:9292 after 0 ms: Could not connect to server\n000"
+      },
+      "log": {
+        "cmd": "grep '^\\[' /srv/events/shared/log/puma.log | tail -n 4",
+        "output": "[2101] * Starting control server on unix:///srv/events/shared/control.sock\n[2101] - Worker 0 (PID: 2102) booted in 0.0s, phase: 0\n[2101] - Worker 1 (PID: 2103) booted in 0.0s, phase: 0"
+      },
+      "ps": {
+        "cmd": "ps -eo user,pid,ppid,args | grep '[p]uma'",
+        "output": "deploy   2101     1 puma 7.2.0 (tcp://127.0.0.1:9293) [events]\ndeploy   2102  2101 puma: cluster worker 0: 2101 [events]\ndeploy   2103  2101 puma: cluster worker 1: 2101 [events]"
+      },
+      "ss": {
+        "cmd": "ss -ltn | grep -E 'Recv-Q|:929'",
+        "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      1024       127.0.0.1:9293      0.0.0.0:*          "
+      },
+      "stats": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state stats | tail -n 1 | jq -c '.worker_status[] | {index, booted} + (.last_status | {busy_threads, backlog, pool_capacity})'",
+        "output": "{\"index\":0,\"booted\":true,\"busy_threads\":0,\"backlog\":0,\"pool_capacity\":5}\n{\"index\":1,\"booted\":true,\"busy_threads\":0,\"backlog\":0,\"pool_capacity\":5}"
+      },
+      "status": {
+        "cmd": "bundle exec pumactl -S /srv/events/shared/puma.state status",
+        "output": "Puma is started"
+      }
+    }
+  }
+}

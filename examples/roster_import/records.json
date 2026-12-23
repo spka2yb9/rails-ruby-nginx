@@ -1,0 +1,1477 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "rspec": "3.13.6",
+  "csv": "3.3.5",
+  "readings": [
+    {
+      "file": "plain",
+      "way": "split",
+      "error": null,
+      "rows": [
+        [
+          "ito@example.test",
+          "伊藤"
+        ],
+        [
+          "aoki@example.test",
+          "青木 葵"
+        ]
+      ]
+    },
+    {
+      "file": "plain",
+      "way": "csv",
+      "error": null,
+      "rows": [
+        [
+          "ito@example.test",
+          "伊藤"
+        ],
+        [
+          "aoki@example.test",
+          "青木 葵"
+        ]
+      ]
+    },
+    {
+      "file": "plain",
+      "way": "text",
+      "error": null,
+      "rows": [
+        [
+          "ito@example.test",
+          "伊藤"
+        ],
+        [
+          "aoki@example.test",
+          "青木 葵"
+        ]
+      ]
+    },
+    {
+      "file": "quoted",
+      "way": "split",
+      "error": null,
+      "rows": [
+        [
+          "ito@example.test",
+          "\"伊藤",
+          " 星の会\""
+        ],
+        [
+          "aoki@example.test",
+          "青木 葵"
+        ]
+      ]
+    },
+    {
+      "file": "quoted",
+      "way": "csv",
+      "error": null,
+      "rows": [
+        [
+          "ito@example.test",
+          "伊藤, 星の会"
+        ],
+        [
+          "aoki@example.test",
+          "青木 葵"
+        ]
+      ]
+    },
+    {
+      "file": "quoted",
+      "way": "text",
+      "error": null,
+      "rows": [
+        [
+          "ito@example.test",
+          "伊藤, 星の会"
+        ],
+        [
+          "aoki@example.test",
+          "青木 葵"
+        ]
+      ]
+    },
+    {
+      "file": "bom",
+      "way": "split",
+      "error": null,
+      "rows": [
+        [
+          "ito@example.test",
+          "伊藤"
+        ],
+        [
+          "aoki@example.test",
+          "青木 葵"
+        ]
+      ]
+    },
+    {
+      "file": "bom",
+      "way": "csv",
+      "error": null,
+      "rows": [
+        [
+          null,
+          "伊藤"
+        ],
+        [
+          null,
+          "青木 葵"
+        ]
+      ]
+    },
+    {
+      "file": "bom",
+      "way": "text",
+      "error": null,
+      "rows": [
+        [
+          "ito@example.test",
+          "伊藤"
+        ],
+        [
+          "aoki@example.test",
+          "青木 葵"
+        ]
+      ]
+    },
+    {
+      "file": "cp932",
+      "way": "split",
+      "error": "ArgumentError: invalid byte sequence in UTF-8",
+      "rows": null
+    },
+    {
+      "file": "cp932",
+      "way": "csv",
+      "error": "CSV::InvalidEncodingError: Invalid byte sequence in UTF-8 in line 2.",
+      "rows": null
+    },
+    {
+      "file": "cp932",
+      "way": "text",
+      "error": null,
+      "rows": [
+        [
+          "ito@example.test",
+          "伊藤"
+        ],
+        [
+          "aoki@example.test",
+          "青木 葵"
+        ]
+      ]
+    }
+  ],
+  "saved": {
+    "location": "https://www.example.com/host/events/8/roster_imports/1",
+    "import": {
+      "id": 1,
+      "event_id": 8,
+      "uploaded_by_id": 5,
+      "state": "uploaded"
+    },
+    "attachment": {
+      "name": "file",
+      "record_type": "RosterImport",
+      "record_id": 1,
+      "blob_id": 1
+    },
+    "blob": {
+      "id": 1,
+      "filename": "roster.csv",
+      "content_type": "text/csv",
+      "byte_size": 140,
+      "service_name": "local"
+    },
+    "key_length": 28,
+    "path_fits": true,
+    "same_bytes": true,
+    "rows": [
+      [
+        2,
+        "ito@example.test",
+        "伊藤",
+        "pending"
+      ],
+      [
+        3,
+        "aoki@example.test",
+        "青木 葵",
+        "pending"
+      ],
+      [
+        4,
+        "mroi@example.test",
+        "森",
+        "pending"
+      ],
+      [
+        5,
+        "takahashi@example.test",
+        "",
+        "pending"
+      ],
+      [
+        6,
+        "kobayashi@example.test",
+        "小林",
+        "pending"
+      ]
+    ]
+  },
+  "downloads": [
+    {
+      "who": "host",
+      "url": "own",
+      "draw": true,
+      "status": 200,
+      "read": true
+    },
+    {
+      "who": "host",
+      "url": "standard",
+      "draw": true,
+      "status": 200,
+      "read": true
+    },
+    {
+      "who": "other",
+      "url": "own",
+      "draw": true,
+      "status": 404,
+      "read": false
+    },
+    {
+      "who": "other",
+      "url": "standard",
+      "draw": true,
+      "status": 200,
+      "read": true
+    },
+    {
+      "who": "guest",
+      "url": "own",
+      "draw": true,
+      "status": 404,
+      "read": false
+    },
+    {
+      "who": "guest",
+      "url": "standard",
+      "draw": true,
+      "status": 200,
+      "read": true
+    },
+    {
+      "who": "nobody",
+      "url": "own",
+      "draw": true,
+      "status": 401,
+      "read": false
+    },
+    {
+      "who": "nobody",
+      "url": "standard",
+      "draw": true,
+      "status": 200,
+      "read": true
+    },
+    {
+      "who": "host",
+      "url": "standard",
+      "draw": false,
+      "status": 404,
+      "read": false
+    },
+    {
+      "who": "other",
+      "url": "standard",
+      "draw": false,
+      "status": 404,
+      "read": false
+    },
+    {
+      "who": "guest",
+      "url": "standard",
+      "draw": false,
+      "status": 404,
+      "read": false
+    },
+    {
+      "who": "nobody",
+      "url": "standard",
+      "draw": false,
+      "status": 404,
+      "read": false
+    }
+  ],
+  "checks": [
+    {
+      "file": "good",
+      "declared": "text/csv",
+      "found": "text/csv",
+      "bytes": 140,
+      "status": 303,
+      "message": null,
+      "imports": 1,
+      "blobs": 1,
+      "files": 1,
+      "rows": 5
+    },
+    {
+      "file": "excel_type",
+      "declared": "application/vnd.ms-excel",
+      "found": "application/vnd.ms-excel",
+      "bytes": 140,
+      "status": 303,
+      "message": null,
+      "imports": 1,
+      "blobs": 1,
+      "files": 1,
+      "rows": 5
+    },
+    {
+      "file": "big",
+      "declared": "text/csv",
+      "found": "text/csv",
+      "bytes": 1440011,
+      "status": 422,
+      "message": "1MBまでのファイルを選んでください",
+      "imports": 0,
+      "blobs": 0,
+      "files": 0,
+      "rows": 0
+    },
+    {
+      "file": "image",
+      "declared": "text/csv",
+      "found": "image/png",
+      "bytes": 72,
+      "status": 422,
+      "message": "CSVファイルを選んでください",
+      "imports": 0,
+      "blobs": 0,
+      "files": 0,
+      "rows": 0
+    },
+    {
+      "file": "book",
+      "declared": "text/csv",
+      "found": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "bytes": 135,
+      "status": 422,
+      "message": "CSVファイルを選んでください",
+      "imports": 0,
+      "blobs": 0,
+      "files": 0,
+      "rows": 0
+    },
+    {
+      "file": "header",
+      "declared": "text/csv",
+      "found": "text/csv",
+      "bytes": 146,
+      "status": 422,
+      "message": "email と name の列が必要です",
+      "imports": 0,
+      "blobs": 0,
+      "files": 0,
+      "rows": 0
+    }
+  ],
+  "imports": [
+    {
+      "way": "each",
+      "scene": "wrong",
+      "state": "finished",
+      "rows": [
+        {
+          "line": 2,
+          "email": "ito@example.test",
+          "name": "伊藤",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 3,
+          "email": "aoki@example.test",
+          "name": "青木 葵",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 4,
+          "email": "mroi@example.test",
+          "name": "森",
+          "state": "refused",
+          "reason": "no_account"
+        },
+        {
+          "line": 5,
+          "email": "takahashi@example.test",
+          "name": "",
+          "state": "refused",
+          "reason": "blank_name"
+        },
+        {
+          "line": 6,
+          "email": "kobayashi@example.test",
+          "name": "小林",
+          "state": "booked",
+          "reason": null
+        }
+      ],
+      "booked": [
+        "伊藤",
+        "青木 葵",
+        "小林"
+      ]
+    },
+    {
+      "way": "each",
+      "scene": "short",
+      "state": "finished",
+      "rows": [
+        {
+          "line": 2,
+          "email": "ito@example.test",
+          "name": "伊藤",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 3,
+          "email": "aoki@example.test",
+          "name": "青木 葵",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 4,
+          "email": "mori@example.test",
+          "name": "森",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 5,
+          "email": "takahashi@example.test",
+          "name": "高橋",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 6,
+          "email": "kobayashi@example.test",
+          "name": "小林",
+          "state": "refused",
+          "reason": "full"
+        }
+      ],
+      "booked": [
+        "伊藤",
+        "青木 葵",
+        "森",
+        "高橋"
+      ]
+    },
+    {
+      "way": "each",
+      "scene": "taken",
+      "state": "finished",
+      "rows": [
+        {
+          "line": 2,
+          "email": "ito@example.test",
+          "name": "伊藤",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 3,
+          "email": "aoki@example.test",
+          "name": "青木 葵",
+          "state": "refused",
+          "reason": "already_booked"
+        },
+        {
+          "line": 4,
+          "email": "mori@example.test",
+          "name": "森",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 5,
+          "email": "takahashi@example.test",
+          "name": "高橋",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 6,
+          "email": "kobayashi@example.test",
+          "name": "小林",
+          "state": "booked",
+          "reason": null
+        }
+      ],
+      "booked": [
+        "青木 葵",
+        "伊藤",
+        "森",
+        "高橋",
+        "小林"
+      ]
+    },
+    {
+      "way": "each",
+      "scene": "clean",
+      "state": "finished",
+      "rows": [
+        {
+          "line": 2,
+          "email": "ito@example.test",
+          "name": "伊藤",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 3,
+          "email": "aoki@example.test",
+          "name": "青木 葵",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 4,
+          "email": "mori@example.test",
+          "name": "森",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 5,
+          "email": "takahashi@example.test",
+          "name": "高橋",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 6,
+          "email": "kobayashi@example.test",
+          "name": "小林",
+          "state": "booked",
+          "reason": null
+        }
+      ],
+      "booked": [
+        "伊藤",
+        "青木 葵",
+        "森",
+        "高橋",
+        "小林"
+      ]
+    },
+    {
+      "way": "all",
+      "scene": "wrong",
+      "state": "failed",
+      "rows": [
+        {
+          "line": 2,
+          "email": "ito@example.test",
+          "name": "伊藤",
+          "state": "pending",
+          "reason": null
+        },
+        {
+          "line": 3,
+          "email": "aoki@example.test",
+          "name": "青木 葵",
+          "state": "pending",
+          "reason": null
+        },
+        {
+          "line": 4,
+          "email": "mroi@example.test",
+          "name": "森",
+          "state": "refused",
+          "reason": "no_account"
+        },
+        {
+          "line": 5,
+          "email": "takahashi@example.test",
+          "name": "",
+          "state": "refused",
+          "reason": "blank_name"
+        },
+        {
+          "line": 6,
+          "email": "kobayashi@example.test",
+          "name": "小林",
+          "state": "pending",
+          "reason": null
+        }
+      ],
+      "booked": []
+    },
+    {
+      "way": "all",
+      "scene": "short",
+      "state": "failed",
+      "rows": [
+        {
+          "line": 2,
+          "email": "ito@example.test",
+          "name": "伊藤",
+          "state": "pending",
+          "reason": null
+        },
+        {
+          "line": 3,
+          "email": "aoki@example.test",
+          "name": "青木 葵",
+          "state": "pending",
+          "reason": null
+        },
+        {
+          "line": 4,
+          "email": "mori@example.test",
+          "name": "森",
+          "state": "pending",
+          "reason": null
+        },
+        {
+          "line": 5,
+          "email": "takahashi@example.test",
+          "name": "高橋",
+          "state": "pending",
+          "reason": null
+        },
+        {
+          "line": 6,
+          "email": "kobayashi@example.test",
+          "name": "小林",
+          "state": "refused",
+          "reason": "full"
+        }
+      ],
+      "booked": []
+    },
+    {
+      "way": "all",
+      "scene": "taken",
+      "state": "failed",
+      "rows": [
+        {
+          "line": 2,
+          "email": "ito@example.test",
+          "name": "伊藤",
+          "state": "pending",
+          "reason": null
+        },
+        {
+          "line": 3,
+          "email": "aoki@example.test",
+          "name": "青木 葵",
+          "state": "refused",
+          "reason": "already_booked"
+        },
+        {
+          "line": 4,
+          "email": "mori@example.test",
+          "name": "森",
+          "state": "pending",
+          "reason": null
+        },
+        {
+          "line": 5,
+          "email": "takahashi@example.test",
+          "name": "高橋",
+          "state": "pending",
+          "reason": null
+        },
+        {
+          "line": 6,
+          "email": "kobayashi@example.test",
+          "name": "小林",
+          "state": "pending",
+          "reason": null
+        }
+      ],
+      "booked": [
+        "青木 葵"
+      ]
+    },
+    {
+      "way": "all",
+      "scene": "clean",
+      "state": "finished",
+      "rows": [
+        {
+          "line": 2,
+          "email": "ito@example.test",
+          "name": "伊藤",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 3,
+          "email": "aoki@example.test",
+          "name": "青木 葵",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 4,
+          "email": "mori@example.test",
+          "name": "森",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 5,
+          "email": "takahashi@example.test",
+          "name": "高橋",
+          "state": "booked",
+          "reason": null
+        },
+        {
+          "line": 6,
+          "email": "kobayashi@example.test",
+          "name": "小林",
+          "state": "booked",
+          "reason": null
+        }
+      ],
+      "booked": [
+        "伊藤",
+        "青木 葵",
+        "森",
+        "高橋",
+        "小林"
+      ]
+    }
+  ],
+  "again": [
+    {
+      "way": "each",
+      "file": "roster",
+      "first": {
+        "state": "finished",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mroi@example.test",
+            "name": "森",
+            "state": "refused",
+            "reason": "no_account"
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "",
+            "state": "refused",
+            "reason": "blank_name"
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "booked",
+            "reason": null
+          }
+        ],
+        "booked": [
+          "伊藤",
+          "青木 葵",
+          "小林"
+        ]
+      },
+      "second": {
+        "state": "finished",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "refused",
+            "reason": "already_booked"
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "refused",
+            "reason": "already_booked"
+          },
+          {
+            "line": 4,
+            "email": "mroi@example.test",
+            "name": "森",
+            "state": "refused",
+            "reason": "no_account"
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "",
+            "state": "refused",
+            "reason": "blank_name"
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "refused",
+            "reason": "already_booked"
+          }
+        ],
+        "booked": [
+          "伊藤",
+          "青木 葵",
+          "小林"
+        ]
+      }
+    },
+    {
+      "way": "each",
+      "file": "fixed",
+      "first": {
+        "state": "finished",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mroi@example.test",
+            "name": "森",
+            "state": "refused",
+            "reason": "no_account"
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "",
+            "state": "refused",
+            "reason": "blank_name"
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "booked",
+            "reason": null
+          }
+        ],
+        "booked": [
+          "伊藤",
+          "青木 葵",
+          "小林"
+        ]
+      },
+      "second": {
+        "state": "finished",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "refused",
+            "reason": "already_booked"
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "refused",
+            "reason": "already_booked"
+          },
+          {
+            "line": 4,
+            "email": "mori@example.test",
+            "name": "森",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "高橋",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "refused",
+            "reason": "already_booked"
+          }
+        ],
+        "booked": [
+          "伊藤",
+          "青木 葵",
+          "小林",
+          "森",
+          "高橋"
+        ]
+      }
+    },
+    {
+      "way": "each",
+      "file": "rest",
+      "first": {
+        "state": "finished",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mroi@example.test",
+            "name": "森",
+            "state": "refused",
+            "reason": "no_account"
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "",
+            "state": "refused",
+            "reason": "blank_name"
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "booked",
+            "reason": null
+          }
+        ],
+        "booked": [
+          "伊藤",
+          "青木 葵",
+          "小林"
+        ]
+      },
+      "second": {
+        "state": "finished",
+        "rows": [
+          {
+            "line": 2,
+            "email": "mori@example.test",
+            "name": "森",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "takahashi@example.test",
+            "name": "高橋",
+            "state": "booked",
+            "reason": null
+          }
+        ],
+        "booked": [
+          "伊藤",
+          "青木 葵",
+          "小林",
+          "森",
+          "高橋"
+        ]
+      }
+    },
+    {
+      "way": "all",
+      "file": "roster",
+      "first": {
+        "state": "failed",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mroi@example.test",
+            "name": "森",
+            "state": "refused",
+            "reason": "no_account"
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "",
+            "state": "refused",
+            "reason": "blank_name"
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "pending",
+            "reason": null
+          }
+        ],
+        "booked": []
+      },
+      "second": {
+        "state": "failed",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mroi@example.test",
+            "name": "森",
+            "state": "refused",
+            "reason": "no_account"
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "",
+            "state": "refused",
+            "reason": "blank_name"
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "pending",
+            "reason": null
+          }
+        ],
+        "booked": []
+      }
+    },
+    {
+      "way": "all",
+      "file": "fixed",
+      "first": {
+        "state": "failed",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mroi@example.test",
+            "name": "森",
+            "state": "refused",
+            "reason": "no_account"
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "",
+            "state": "refused",
+            "reason": "blank_name"
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "pending",
+            "reason": null
+          }
+        ],
+        "booked": []
+      },
+      "second": {
+        "state": "finished",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mori@example.test",
+            "name": "森",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "高橋",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "booked",
+            "reason": null
+          }
+        ],
+        "booked": [
+          "伊藤",
+          "青木 葵",
+          "森",
+          "高橋",
+          "小林"
+        ]
+      }
+    },
+    {
+      "way": "all",
+      "file": "rest",
+      "first": {
+        "state": "failed",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mroi@example.test",
+            "name": "森",
+            "state": "refused",
+            "reason": "no_account"
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "",
+            "state": "refused",
+            "reason": "blank_name"
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "pending",
+            "reason": null
+          }
+        ],
+        "booked": []
+      },
+      "second": {
+        "state": "finished",
+        "rows": [
+          {
+            "line": 2,
+            "email": "mori@example.test",
+            "name": "森",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "takahashi@example.test",
+            "name": "高橋",
+            "state": "booked",
+            "reason": null
+          }
+        ],
+        "booked": [
+          "森",
+          "高橋"
+        ]
+      }
+    },
+    {
+      "way": "each",
+      "file": "resume",
+      "first": {
+        "state": "uploaded",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mori@example.test",
+            "name": "森",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "高橋",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "pending",
+            "reason": null
+          }
+        ],
+        "booked": [
+          "伊藤",
+          "青木 葵"
+        ]
+      },
+      "second": {
+        "state": "finished",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mori@example.test",
+            "name": "森",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "高橋",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "booked",
+            "reason": null
+          }
+        ],
+        "booked": [
+          "伊藤",
+          "青木 葵",
+          "森",
+          "高橋",
+          "小林"
+        ]
+      }
+    },
+    {
+      "way": "all",
+      "file": "resume",
+      "first": {
+        "state": "uploaded",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mori@example.test",
+            "name": "森",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "高橋",
+            "state": "pending",
+            "reason": null
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "pending",
+            "reason": null
+          }
+        ],
+        "booked": []
+      },
+      "second": {
+        "state": "finished",
+        "rows": [
+          {
+            "line": 2,
+            "email": "ito@example.test",
+            "name": "伊藤",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 3,
+            "email": "aoki@example.test",
+            "name": "青木 葵",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 4,
+            "email": "mori@example.test",
+            "name": "森",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 5,
+            "email": "takahashi@example.test",
+            "name": "高橋",
+            "state": "booked",
+            "reason": null
+          },
+          {
+            "line": 6,
+            "email": "kobayashi@example.test",
+            "name": "小林",
+            "state": "booked",
+            "reason": null
+          }
+        ],
+        "booked": [
+          "伊藤",
+          "青木 葵",
+          "森",
+          "高橋",
+          "小林"
+        ]
+      }
+    }
+  ],
+  "purge": {
+    "before": {
+      "blobs": 1,
+      "files": 1,
+      "rows": 5
+    },
+    "after": {
+      "blobs": 0,
+      "files": 0,
+      "rows": 5
+    },
+    "attached": false
+  }
+}

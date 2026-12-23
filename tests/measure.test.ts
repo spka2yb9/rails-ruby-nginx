@@ -1,0 +1,428 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import initSqlJs, { type SqlJsStatic } from 'sql.js'
+import goalRecords from '../examples/goals/records.json'
+import {
+  average,
+  byServer,
+  countLines,
+  describeWatch,
+  errorBudget,
+  monthly,
+  percentile,
+  receptions,
+  spend,
+  waitsOf,
+  watch,
+  type Goal,
+} from '../src/labs/measure/goals'
+import {
+  asks,
+  breakdown,
+  costs,
+  describeRounds,
+  labelOf,
+  lockSpan,
+  median,
+  metrics,
+  pickAsk,
+  pickRounds,
+  rosterAsk,
+  sampledLines,
+  slowBooking,
+  spanData,
+  spanOf,
+  tookOf,
+} from '../src/labs/measure/spans'
+import {
+  arriving,
+  CONNECTION_LIMIT,
+  connections,
+  detects,
+  loadData,
+  lockLimit,
+  met,
+  model,
+  needed,
+  outcomeOf,
+  plans,
+  PRICE,
+  priceOf,
+  runOf,
+  rushes,
+  simulate,
+  stopOf,
+  type Scene,
+} from '../src/labs/measure/load'
+import { judge, needWays, outcome, readOf, relationData, sent, sum, waysOf } from '../src/labs/measure/associations'
+import { runSteps } from '../src/labs/sqlSteps'
+import {
+  countReads,
+  describeMoving,
+  eraseOf,
+  exportOf,
+  indexData,
+  layout,
+  orders,
+  pageNumbers,
+  pageOf,
+  planKeys,
+  planOf,
+  planSetup,
+  searches,
+  searchSql,
+  usable,
+  writeSets,
+} from '../src/labs/measure/indexes'
+import {
+  describeMoments,
+  describeRace,
+  describeRush,
+  describeShared,
+  describeVisits,
+  judgeRows,
+  jobRows,
+  keyWays,
+  limitRows,
+  memoryRows,
+  momentRows,
+  outages,
+  pageWays,
+  raceBeats,
+  raceWays,
+  rushOf,
+  sharedPages,
+  staleData,
+  stateAt,
+  visitsOf,
+} from '../src/labs/measure/stale'
+
+let SQL: SqlJsStatic
+beforeAll(async () => {
+  SQL = await initSqlJs()
+})
+
+describe('第59章のSLOとアラート', () => {
+  it('画面の計算が、教材に載せたRubyのコードの結果と同じになる', () => {
+    for (const { value } of receptions)
+      expect(goalRecords.percents.map((p) => percentile(waitsOf(value), p))).toEqual(goalRecords.waits[value])
+    for (const place of ['balancer', 'rails'] as const)
+      for (const [good, key] of [['answered', 'any'], ['soon', 'soon']] as const)
+        expect(countLines(place, 'booking', good).rate).toBeCloseTo(goalRecords.rates[place][key], 3)
+    for (const [total, goal, count] of goalRecords.budgets) expect(errorBudget(total, String(goal) as Goal)).toBe(count)
+  })
+
+  it('平均は同じでも、長く待った人が違う', () => {
+    const [stars, photo] = [waitsOf('stars'), waitsOf('photo')]
+    expect([average(stars), average(photo)]).toEqual([1100, 1100])
+    expect(photo.filter((ms) => ms < 500)).toHaveLength(17)
+    expect([percentile(photo, 95), percentile(stars, 95)]).toEqual([4500, 1220])
+    const each = byServer(photo).map((ms) => percentile(ms, 90))
+    expect(average(each)).not.toBe(percentile(photo, 90))
+  })
+
+  it('集計の条件と停止した時間帯で変わる件数が、本文と同じになる', () => {
+    const rates = [countLines('balancer', 'booking', 'done').rate, countLines('rails', 'all', 'answered').rate]
+    expect(rates).toEqual([0.5, 15 / 16])
+    expect(countLines('balancer', 'booking', 'answered').rows.filter((r) => r.verdict === 'bad').map((r) => r.status)).toEqual([500, 502, 504])
+    expect(spend(10000, '995', 'noon', 1)).toEqual({ allowed: 50, failed: 120, left: -80 })
+    expect(spend(10000, '995', 'night', 30)).toMatchObject({ failed: 6, left: 34 })
+    expect(spend(10000, '999', 'night', 30)).toMatchObject({ allowed: 10, left: -6 })
+    expect(errorBudget(20000, '995')).toBe(100)
+  })
+
+  it('アラートが出る時刻と止まる時刻が、本文と同じになる', () => {
+    expect(monthly).toBe(4032)
+    const at = (...args: Parameters<typeof watch>) => {
+      const { from, to } = watch(...args)
+      return [from, to]
+    }
+    expect(at('short', 'minute')).toEqual([121, 122])
+    expect(at('short', 'hour')).toEqual([null, null])
+    expect(at('sudden', 'hour')).toEqual([142, 218])
+    expect(at('sudden', 'both')).toEqual([142, 183])
+    expect(at('slow', 'both')).toEqual([null, null])
+    expect(describeWatch('slow', 'pair')).toContain('4時間28分後の15:28にアラートが出て、21:00になっても続いています')
+    expect(watch('slow', 'both').usedAll).toBeCloseTo(0.12, 2)
+    expect((0.04 * 20 * 60 * 10) / monthly).toBeCloseTo(0.12, 2)
+    // エラー率7.2%が60分続くと約2%、4%なら3日半で使い切る。
+    expect((14.4 * 60) / (28 * 24 * 60)).toBeCloseTo(0.02, 2)
+    expect((28 * 0.005) / 0.04).toBeCloseTo(3.5)
+  })
+})
+
+describe('第60章のトレースと計測', () => {
+  it('子のスパンが親の中に収まり、SQLの本数がログと一致する', () => {
+    for (const { spans, lines } of asks) {
+      for (const s of spans.slice(1)) {
+        expect(labelOf(s)).toBeTruthy()
+        expect(s.from).toBeGreaterThanOrEqual(spans[s.parent!].from)
+        expect(s.to).toBeLessThanOrEqual(spans[s.parent!].to)
+      }
+      // BEGINとCOMMITは、ログの本数に入らない。
+      const sql = spans.filter((s) => s.name.startsWith('sql') && !/^(BEGIN|COMMIT)/.test(s.detail!))
+      expect(lines.at(-1)).toContain(`(${sql.length} queries, 0 cached)`)
+      expect(lines.join()).not.toMatch(/127\.0|password|session/i)
+    }
+  })
+
+  it('遅い申し込みは行ロック、名簿はRubyの処理に時間がかかった', () => {
+    expect(tookOf(slowBooking)).toBeGreaterThan(300)
+    expect(spanOf(slowBooking, lockSpan) / tookOf(slowBooking)).toBeGreaterThan(0.8)
+    expect(Number.parseFloat(metrics[0][2])).toBeLessThan(100)
+    expect(Number.parseFloat(metrics[0][3])).toBe(Math.round(tookOf(slowBooking)))
+    expect(pickAsk(rosterAsk).spans.filter((s) => s.name.startsWith('sql')).every((s) => s.to - s.from < 10)).toBe(true)
+    const [views, sql] = [/Views: ([\d.]+)/, /ActiveRecord: ([\d.]+)/].map((re) => Number(pickAsk(rosterAsk).lines.at(-1)!.match(re)![1]))
+    expect((tookOf(rosterAsk) - views - sql) / 1000).toBeCloseTo(0.45, 2)
+    expect(breakdown('rails').unknown / breakdown('whole').unknown).toBeGreaterThan(0.9)
+    expect(breakdown('own').unknown).toBeLessThan(30)
+  })
+
+  it('調べる内容ごとの説明が記録と合う', () => {
+    expect(costs.lock.cpu / costs.lock.wall).toBeLessThan(0.01)
+    expect(costs.pairwise.cpu / costs.pairwise.wall).toBeGreaterThan(0.9)
+    for (const job of [costs.lock, costs.pairwise]) expect(job.wall / 1000).toBeCloseTo(0.4, 1)
+    expect(costs.pairwise.kept).toBeLessThan(20)
+    const { total, lines } = sampledLines()
+    const top = lines.reduce((a, b) => (b.count > a.count ? b : a))
+    expect(top.text).toContain('unicode_normalize')
+    expect(top.count / total).toBeGreaterThan(0.6)
+    expect(spanData.yjit).toBe(true)
+  })
+
+  it('計測回数と人数を変えた結果が本文と合う', () => {
+    const [a, b] = pickRounds('same', '300', 30).map(median)
+    expect(a).not.toBe(b)
+    expect(Math.max(a, b) / Math.min(a, b)).toBeLessThan(1.2)
+    const [before, after] = pickRounds('change', '300', 30)
+    expect(Math.min(...before)).toBeGreaterThan(Math.max(...after))
+    const small = median(pickRounds('change', '30', 30)[0])
+    expect(small).toBeLessThan(3.5)
+    expect(median(before) / small).toBeGreaterThan(80)
+    for (const [n, words] of [[1, 'Aが2%'], [5, 'Aが10%'], [9, 'Bが2%'], [30, 'Aが2%']] as const)
+      expect(describeRounds('same', '300', n)).toContain(words)
+    expect(spanData.first[0] / spanData.first[1]).toBeGreaterThan(10)
+  })
+})
+
+describe('第61章のN+1クエリ', () => {
+  it('人数と表示する内容を変えたときのSQLの本数が、本文と同じになる', () => {
+    expect([3, 30, 300].map((n) => sent('history', 'each', n as 3))).toEqual([7, 34, 304])
+    expect([3, 30, 300].map((n) => sent('actor', 'each', n as 3))).toEqual([10, 64, 604])
+    expect([3, 30, 300].map((n) => sent('actor', 'early', n as 3))).toEqual([6, 6, 6])
+    expect(relationData.pages.actor['300'].log).toBe('804 queries, 200 cached')
+    expect(sum(relationData.pages.history['300'].queries, 'rows')).toBe(3 + 300 + 500)
+    expect(sum(relationData.fixed.self['300'].queries, 'count')).toBe(5)
+  })
+
+  it('書き方ごとの名簿と行数が、本文と同じになる', () => {
+    expect(waysOf('renamed').map(({ value }) => judge('renamed', value).ok)).toEqual([false, false, false, false, true])
+    expect(waysOf('all').map(({ value }) => judge('all', value).ok)).toEqual([true, true, true, false])
+    expect(judge('renamed', 'includes').text).toContain('「予約」が抜けています')
+    expect(judge('renamed', 'joins').text).toContain('2回表示されました')
+    expect(readOf('renamed', 'preload', 3).error).toContain('Unknown column')
+    expect(sum(readOf('all', 'eager_load', 300).queries, 'rows')).toBe(500)
+    expect(relationData.after.map(([, n]) => n)).toEqual([2, 32, 2, 32, 2, 32])
+  })
+
+  it('必要な値の取得方法と、N+1クエリを検知した結果が、本文と同じになる', () => {
+    const pick = (need: 'names' | 'counts' | 'any', key: 'models' | 'rows' | 'sent') => needWays(need).map((w) => w.value[key])
+    expect(pick('names', 'models')).toEqual([300, 300, 0])
+    expect(pick('counts', 'sent')).toEqual([2, 301, 1])
+    expect(pick('counts', 'models')).toEqual([800, 300, 0])
+    expect(pick('any', 'rows')).toEqual([200, 1, 1])
+    expect(needWays('any')[2].code).toContain('exists?')
+    expect(outcome('forgot', 'none').output).toContain('55 queries, 20 cached')
+    expect(outcome('forgot', 'strict').failed).toBe(true)
+    expect(outcome('forgot', 'rspec').output).toMatch(/expected: 10\n\s+got: 55/)
+    expect(outcome('fixed', 'rspec').failed || outcome('fixed', 'strict').failed).toBe(false)
+    expect(relationData.n_plus_one_only).toMatchObject({ organizer: 1, tickets: 3 })
+    expect(relationData.n_plus_one_only.history).toContain('changes_log cannot be lazily loaded')
+  })
+})
+
+describe('第62章のインデックス', () => {
+  it('図で範囲の絞り込みに使ったカラムが、SQLiteの実行計画と同じになる', () => {
+    for (const { value: order } of orders)
+      for (const { value: search } of searches) {
+        const [{ tables, error }] = runSteps(SQL, planSetup(order), ['EXPLAIN QUERY PLAN ' + searchSql(search)])
+        expect(error).toBeUndefined()
+        const plan = String(tables[0].values[0][3])
+        const columns = usable(order, search)
+        expect(plan, `${order} ${search}`).toMatch(columns.length ? /^SEARCH/ : /^SCAN/)
+        if (columns.length)
+          expect(plan).toContain(`(${columns.map((c) => c + (c === 'source' ? '=?' : '>?')).join(' AND ')})`)
+      }
+  })
+
+  it('どのインデックスでも条件に合う予約は同じで、余分に読む件数だけが違う', () => {
+    for (const { value: search } of searches) {
+      const hits = orders.map(({ value }) => layout(value, search).filter((r) => r.hit).map((r) => r.id).sort())
+      for (const h of hits) expect(h).toEqual(hits[0])
+      for (const { value } of orders) expect(layout(value, search).every((r) => r.read || !r.hit)).toBe(true)
+    }
+    const extra = (o: 'source' | 'time_first' | 'source_first') => layout(o, 'both').filter((r) => r.read && !r.hit).length
+    expect(extra('source_first')).toBe(0)
+    expect(Math.min(extra('source'), extra('time_first'))).toBeGreaterThan(0)
+  })
+
+  it('MySQLで読んだ件数が、本文の表と同じになる', () => {
+    expect(planKeys.map(({ value }) => countReads(value))).toEqual([
+      { index: 0, table: 100000 },
+      { index: 10000, table: 10000 },
+      { index: 3450, table: 3450 },
+      { index: 3450, table: 300 },
+      { index: 300, table: 300 },
+      { index: 300, table: 0 },
+    ])
+    expect(planOf('source').explain.rows).toBe(18142)
+    expect(planKeys.filter(({ value }) => !planOf(value).explain.Extra.includes('filesort')).map((p) => p.value)).toEqual(['created_at', 'time_first', 'source_first'])
+    expect(indexData.redundant.map((r) => r[0])).toEqual(['index_reservations_on_event_id'])
+  })
+
+  it('ページネーションの結果が、本文と同じになる', () => {
+    expect(pageNumbers.map((n) => pageOf('offset', n).read)).toEqual([20, 200, 2000, 10000])
+    expect(pageNumbers.slice(1).map((n) => pageOf('cursor', n).read)).toEqual([100, 100, 100])
+    expect(pageNumbers.map((n) => pageOf('time_only', n).right)).toEqual([true, false, false, false])
+    expect(describeMoving('added', 'offset').text).toContain('参加者6が、1ページ目と2ページ目の両方')
+    expect(describeMoving('cancelled', 'offset').text).toContain('参加者5が、どちらのページにも')
+    expect([describeMoving('added', 'cursor').ok, describeMoving('cancelled', 'cursor').ok]).toEqual([true, true])
+  })
+
+  it('書き込み量、残った備考、作成したモデルの数が、本文と同じになる', () => {
+    expect(writeSets.map((s) => [s.insert, s.rename, s.cancel])).toEqual([[310, 310, 110], [820, 310, 110], [1040, 530, 110], [2280, 630, 230]])
+    expect([eraseOf('offset').left, eraseOf('batches').left]).toEqual([2000, 0])
+    expect((['each', 'find_each', 'pluck'] as const).map((e) => [exportOf(e).queries, exportOf(e).held])).toEqual([[1, 20000], [21, 1000], [41, 0]])
+  })
+})
+
+describe('第63章のキャッシュ', () => {
+  it('開き直したときのステータスコード、SQL、描画が、本文と同じになる', () => {
+    const second = (way: Parameters<typeof visitsOf>[0], happening: Parameters<typeof visitsOf>[1]) => visitsOf(way, happening)[1]
+    expect(second('plain', 'same')).toMatchObject({ status: 304, bytes: 0, queries: 2, rendered: true })
+    expect(visitsOf('plain', 'same')[0]).toMatchObject({ status: 200, bytes: 344, queries: 2 })
+    expect(visitsOf('by_event', 'booked')[2]).toMatchObject({ status: 304, shown: '残り1席', actual: '満員です' })
+    expect(second('by_seats', 'booked')).toMatchObject({ status: 200, shown: '満員です' })
+    expect(second('by_seats', 'same')).toMatchObject({ status: 304, rendered: false })
+    expect(second('for_minute', 'booked')).toMatchObject({ sent: false, shown: '残り1席' })
+    expect(visitsOf('for_minute', 'booked')[2].shown).toBe('満員です')
+    expect(pageWays.map((w) => describeVisits(w.value, 'booked').ok)).toEqual([true, false, true, false])
+  })
+  it('共有キャッシュから他人の予約が返るのは、Set-Cookieを無視した場合だけになる', () => {
+    expect(sharedPages.map((p) => describeShared(p.value).ok)).toEqual([true, true, true, false])
+    expect(staleData.shared.find((r) => r.key === 'private')!.control).toBe('max-age=0, private, must-revalidate')
+  })
+  it('有効期限だけを指定した場合に古い残席数を表示する時刻が、本文と同じになる', () => {
+    expect(describeMoments('timed').text).toBe('30秒後は満員なのに、「残り1席」と表示しました。90秒後は残り1席なのに、「満員です」と表示しました。')
+    expect(keyWays.map((w) => describeMoments(w.value).ok)).toEqual([false, true, true])
+    expect(momentRows('versioned')[1][2]).toBe('バージョンが変わる')
+    expect(momentRows('deleted')[1][2]).toBe('削除')
+    expect(staleData.fragments).toEqual({ whole: ['伊藤', '伊藤'], split: ['伊藤', '青木 葵'] })
+  })
+  it('古い値が書き込まれる順序と、受付の判定が、本文と同じになる', () => {
+    expect(raceWays.map((w) => describeRace(w.value).ok)).toEqual([false, false, true])
+    const beats = raceBeats('after')
+    expect(beats.at(-1)).toMatchObject({ lane: 0, state: 'refused', code: 'SET events/12/seats = 1' })
+    expect(stateAt('after', beats.length)).toEqual({ saved: '残り1席', left: '満員' })
+    expect(stateAt('after', 0)).toEqual({ saved: 'なし', left: '残り1席' })
+    expect(judgeRows.map((r) => [r[2], r[4]])).toEqual([
+      ['テーブル', '300件'],
+      ['キャッシュ', '301件'],
+      ['テーブル', '300件'],
+      ['キャッシュ', '299件'],
+    ])
+  })
+  it('20件のリクエストのうち、計算した件数と表示した残席数が、本文と同じになる', () => {
+    expect(describeRush('timed')).toBe('20件のリクエストが予約を数えました。20件すべてに「残り95席」を返しました。')
+    expect(describeRush('raced')).toBe('1件のリクエストが予約を数えました。残りの19件には、古い値の「残り180席」を返しました。')
+    expect(describeRush('warmed')).toBe('予約を数えたリクエストはありません。20件すべてに「残り95席」を返しました。')
+    expect(rushOf('raced')[0]).toEqual({ shown: 95, calculated: true })
+  })
+  it('Redisの状態ごとの結果が、本文と同じになる', () => {
+    expect(Object.fromEntries(outages.map((o) => [o.key, [o.status, o.shown, o.seconds, o.errors.length]]))).toEqual({
+      running: [200, '残り1席', 0, 0],
+      stopped: [200, '残り1席', 0, 2],
+      silent: [200, '残り1席', 4, 2],
+      short: [200, '残り1席', 0.8, 2],
+    })
+    expect(limitRows).toEqual([
+      ['動作中', '5件', '3件'],
+      ['停止', '8件', '0件'],
+    ])
+    expect(jobRows[1][1]).toContain('RedisClient::CannotConnectError')
+    expect(memoryRows).toEqual([
+      ['allkeys-lru', '0件', 'すべて成功', '成功'],
+      ['noeviction', '10件', '途中から失敗', '途中からエラー'],
+    ])
+  })
+})
+
+describe('第64章　負荷試験と台数の見積もり', () => {
+  const at = (people: number, servers: number, rest = {}) => simulate({ people, rush: 'seconds', servers, ...rest })
+  it('1秒に40件までは2秒以内に終わり、50件では待ち時間が延び続ける', () => {
+    for (const level of ['20', '30']) expect(runOf('open', level).max).toBeLessThan(0.6)
+    const edge = runOf('open', '40')
+    expect(edge.p95).toBeGreaterThan(runOf('open', '30').p95)
+    expect(edge.good).toBe(edge.sent)
+    const over = runOf('open', '50')
+    expect(Math.round(over.throughput / 10)).toBe(4)
+    expect(over.good).toBeLessThan(over.sent)
+    expect(over.line.every(([, v], i, all) => i === 0 || v > all[i - 1][1])).toBe(true)
+    const waiting = runOf('closed', '40')
+    expect(waiting.good).toBe(waiting.sent)
+    expect(Math.abs(waiting.throughput - over.throughput)).toBeLessThanOrEqual(2)
+    expect(loadData.open[40].cpu).toBeLessThan(0.5)
+    // 2,400人が申し込む場合の、1秒に120件より多い。
+    expect(lockLimit).toBeGreaterThan(120)
+  })
+  it('届く人数の合計は、届き方を変えても同じ', () => {
+    for (const { value } of rushes) {
+      const total = Array.from({ length: model.length }, (_, t) => arriving(1200, value, t)).reduce((n, v) => n + v, 0)
+      expect(total).toBeCloseTo(1200, 6)
+    }
+  })
+  it('本文に書いた台数と一致する', () => {
+    expect(needed(1200, 'even')).toBe(1)
+    expect(needed(1200, 'minute')).toBe(1)
+    expect(needed(1200, 'seconds')).toBe(3)
+    expect(needed(1300, 'seconds')).toBeGreaterThan(3)
+    expect(needed(2400, 'seconds')).toBe(6)
+    expect(connections(5)).toBeLessThanOrEqual(CONNECTION_LIMIT)
+    expect(connections(6)).toBeGreaterThan(CONNECTION_LIMIT)
+    const work = arriving(1200, 'seconds', 0) * (model.booking + model.pages * model.page)
+    expect(work).toBeCloseTo(33, 6)
+    expect(at(1200, 3).worst).toBeCloseTo(1 + model.booking, 6)
+  })
+  it('1台停止したときの結果は、停止する時刻で変わる', () => {
+    expect(met(stopOf('before', '60', 3))).toBe(false)
+    expect(met(stopOf('before', '60', 4))).toBe(true)
+    for (const { value } of detects) expect(met(stopOf('start', value, 6))).toBe(false)
+    expect(met(stopOf('later', '60', 3))).toBe(false)
+    expect(met(stopOf('later', '20', 3))).toBe(true)
+    const o = stopOf('start', '20', 3)
+    expect(o.good + o.slow + o.failed).toBeCloseTo(1200, 6)
+  })
+  it('レート制限を使うと、受け付けた申し込みは2秒以内に終わる', () => {
+    const { plain, limited } = loadData.limit
+    expect(plain.refused).toBe(0)
+    expect(limited.good + limited.refused).toBe(limited.sent)
+    expect(limited.good).toBeGreaterThan(plain.good)
+    expect(limited.max).toBeLessThan(2)
+    expect(loadData.together).toEqual({ strict: { passed: 1, refused: 9 }, limited: { passed: 10, refused: 0 } })
+    expect(loadData.refusal).toEqual({ status: 429, retry_after: '30', title: 'ただいま混み合っています' })
+    // 拒否された人も、申し込み直して最後には結果を受け取る。
+    const o = at(2400, 3, { cached: true, limit: 30 })
+    expect(o.good + o.slow).toBeCloseTo(2400, 6)
+  })
+  it('対策の比較は、本文の説明と一致する', () => {
+    const names = (scene: Scene, limit = 30) => plans.filter((p) => met(outcomeOf(scene, p, limit))).map((p) => p.name)
+    expect(names('usual')).toHaveLength(plans.length)
+    expect(names('stopped')).toEqual(plans.slice(1).map((p) => p.name))
+    expect(names('double')).toEqual(['3台＋キャッシュ', '4台＋キャッシュ＋制限'])
+    expect(names('double', 40)).toContain('3台＋キャッシュ＋制限')
+    expect(names('both')).toEqual([])
+    expect(outcomeOf('both', plans[3], 30).rate).toBeGreaterThan(outcomeOf('both', plans[2], 30).rate)
+    expect(met(at(1200, 2, { cached: true }))).toBe(true)
+    expect(priceOf(4)).toBe(480)
+    expect(730 * PRICE).toBe(87600)
+  })
+})

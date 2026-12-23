@@ -1,0 +1,30 @@
+diff --git a/app/models/event_report.rb b/app/models/event_report.rb
+index 33fa7c9..6d18371 100644
+--- a/app/models/event_report.rb
++++ b/app/models/event_report.rb
+@@ -6,7 +6,7 @@ class EventReport
+     going = rows.count { |r| r.status == "confirmed" }
+     late = rows.count { |r| r.status == "cancelled" && late_cancel?(r) }
+     copies = going + late
+-    today = @event.reservations.where("DATE(created_at) = ?", Date.current).count
++    today = @event.reservations.where(created_at: Date.current.all_day).count
+ 
+     first = "参加予定 #{going}人"
+     if @event.id != 8
+diff --git a/spec/models/event_report_spec.rb b/spec/models/event_report_spec.rb
+index 4aa6213..4702728 100644
+--- a/spec/models/event_report_spec.rb
++++ b/spec/models/event_report_spec.rb
+@@ -75,10 +75,10 @@ RSpec.describe EventReport do
+   end
+ 
+   #region morning
+-  it "今日の朝8時に届いた申し込みが1件", :edges do
++  it "今日の朝8時の申し込みを、今日の件数に含める", :edges do
+     event7 = event
+     book(event7, created_at: Time.zone.local(2027, 8, 21, 8))
+-    expect(report(event7)).to eq(["参加予定 1人（定員の33%）", "資料 1部", "今日の申し込み 0件"])
++    expect(report(event7)).to eq(["参加予定 1人（定員の33%）", "資料 1部", "今日の申し込み 1件"])
+   end
+   #endregion
+ end

@@ -1,0 +1,323 @@
+/* 計測してパフォーマンスとコストを見直す */
+.request-lab .assumption {
+  margin-top: 10px;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+/* 第59章　レスポンスタイムの分布 */
+.columns {
+  margin: 0;
+}
+.columns figcaption,
+.trend figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-weight: 600;
+}
+.columns ol {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 5px;
+  align-items: end;
+  height: 205px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.columns li {
+  display: grid;
+  gap: 3px;
+  color: var(--fg-muted);
+  font: 12px/1.5 var(--mono);
+}
+.columns i {
+  border-radius: 4px 4px 0 0;
+  background: #aebcf0;
+}
+.columns .over i {
+  background: #dc9b8d;
+}
+.columns .here i {
+  background: var(--accent);
+}
+.columns .here {
+  color: var(--accent);
+  font-weight: 700;
+}
+.columns small {
+  font-size: 12px;
+}
+.count-lines td {
+  padding-block: 5px;
+}
+.count-lines .line-good td:last-child {
+  color: #14604c;
+}
+.count-lines .line-bad td {
+  background: #fdeeea;
+  color: #a23623;
+}
+.count-lines .line-out td {
+  color: #66738a;
+}
+/* 時間による変化の折れ線 */
+.trend {
+  margin: 0;
+}
+.trend figcaption span {
+  display: flex;
+  gap: 14px;
+  font-weight: 400;
+}
+.trend figcaption i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border-radius: 3px;
+}
+.trend i.ring {
+  background: #f3c9bf;
+}
+.trend svg {
+  display: block;
+  width: 100%;
+  margin: 6px 0 12px;
+}
+.trend text {
+  fill: #5b6779;
+  font-size: 12px;
+}
+.trend line {
+  stroke: #dfe4ee;
+}
+.trend polyline {
+  fill: none;
+  stroke: #3954c9;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.trend rect.ring {
+  fill: #f8dcd5;
+}
+/* 第60章　リクエストのスパン */
+.request-lab .race-body > .scroll + h3,
+.request-lab .race-body > .ask-lines + h3 {
+  margin-top: 16px;
+}
+.ask-lines {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ask-lines button {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  min-height: 0;
+  padding: 5px 11px;
+  text-align: left;
+}
+.ask-lines b {
+  font: 600 12.5px/1.6 var(--mono);
+}
+.ask-lines code {
+  font: 12px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.waterfall {
+  margin: 0;
+}
+.waterfall figcaption,
+.strip figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.waterfall figcaption small,
+.strip figcaption small {
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.waterfall ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.waterfall li {
+  display: grid;
+  grid-template-columns: 16em minmax(0, 1fr) 3.6em;
+  gap: 12px;
+  align-items: center;
+  padding: 2px 0;
+  font-size: 13px;
+}
+.waterfall li > div {
+  position: relative;
+  height: 15px;
+  border-radius: 4px;
+  background: #eef1f8;
+}
+.waterfall li i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+}
+.waterfall li small {
+  text-align: right;
+  font: 12px/1.6 var(--mono);
+}
+.sampled {
+  margin: 0;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  list-style: none;
+}
+.sampled li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr) 4.5em;
+  gap: 12px;
+  padding: 1px 13px;
+  font: 12.5px/1.75 var(--mono);
+}
+.sampled span,
+.sampled b {
+  color: var(--fg-muted);
+  text-align: right;
+}
+.sampled b {
+  color: #8a3a28;
+}
+.sampled code {
+  position: relative;
+  z-index: 1;
+  font: inherit;
+  white-space: pre-wrap;
+  background: none;
+}
+.sampled i {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: 0;
+  background: #f8dcd5;
+}
+.sampled span,
+.sampled b {
+  position: relative;
+  z-index: 1;
+}
+.strip {
+  margin: 0;
+}
+.strip svg {
+  display: block;
+  width: 100%;
+}
+.strip text {
+  fill: #3b4a63;
+  font-size: 13px;
+}
+.strip line {
+  stroke: #dfe4ee;
+  stroke-width: 2;
+}
+.strip circle {
+  fill: #3954c9;
+  fill-opacity: 0.32;
+}
+.strip .strip-1 circle {
+  fill: #1f8a72;
+}
+.strip rect {
+  fill: #19243b;
+}
+/* 第61章　書き方ごとのコード */
+.request-lab table[aria-label='300人のイベントで実行されたSQL'] td:not(:first-child) {
+  white-space: nowrap;
+}
+.need-codes {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.need-codes li {
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+.need-codes code {
+  padding: 7px 11px;
+  font: 12.5px/1.6 var(--mono);
+  white-space: pre-wrap;
+}
+/* 第62章　インデックスの並び順 */
+.ordered {
+  margin: 0;
+}
+.ordered figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.ordered figcaption span {
+  display: flex;
+  gap: 8px;
+}
+.ordered small {
+  padding: 0 8px;
+  border-radius: 5px;
+  font-weight: 400;
+}
+.ordered ol {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ordered li {
+  display: grid;
+  padding: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--fg-muted);
+  text-align: center;
+  font: 12px/1.5 var(--mono);
+}
+.ordered .read {
+  border-color: #aebcf0;
+  background: #e9eefd;
+  color: #19243b;
+}
+.ordered .read.hit {
+  border-color: #3954c9;
+  background: #3954c9;
+  color: #fff;
+}
+.ordered .hit:not(.read) {
+  border-style: dashed;
+  border-color: #3954c9;
+}
+/* 第64章　送った時刻ごとのレスポンスタイム */
+.trend .faint {
+  stroke: #c9d2ee;
+}
+.trend .goal {
+  stroke: #c98a7c;
+  stroke-dasharray: 5 4;
+}

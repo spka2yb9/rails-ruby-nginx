@@ -1,0 +1,26 @@
+diff --git a/booking_notice.rb b/booking_notice.rb
+--- a/booking_notice.rb
++++ b/booking_notice.rb
+@@ -11,6 +11,4 @@ class BookingNotice
+       Mailbox.deliver(to: host, text: "#{ticket.name}さんを登録しました")
+-    when "csv"
+-      Mailbox.deliver(to: guest, text: "主催者の名簿から予約を登録しました")
+-    when "api"
+-      nil # 案内サイトが通知する。
++    when "csv", "api"
++      nil # 名簿は結果を1通で通知する。APIは案内サイトが通知する。
+     end
+diff --git a/roster_registration.rb b/roster_registration.rb
+--- a/roster_registration.rb
++++ b/roster_registration.rb
+@@ -4,3 +4,3 @@ class RosterRegistration
+   def self.call(event, rows)
+-    rows.filter_map do |email, name|
++    tickets = rows.filter_map do |email, name|
+       ticket = BookingIntake.call(event:, account: Account.find_by!(email:), name:,
+@@ -12,2 +12,5 @@ class RosterRegistration
+     end
++    Mailbox.deliver(to: event.organizer.email,
++                    text: "名簿から#{tickets.size}人を登録しました")
++    tickets
+   end

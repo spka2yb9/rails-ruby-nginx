@@ -1,0 +1,865 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "samples": [
+    {
+      "many": false,
+      "one": false,
+      "scope": "concern",
+      "reflection": null,
+      "access": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "ids": {
+        "value": null,
+        "missing": "reservation_ids",
+        "method": null,
+        "sql": []
+      },
+      "parent": {
+        "value": null,
+        "missing": "event",
+        "method": null,
+        "sql": []
+      },
+      "all": {
+        "value": [
+          2,
+          3,
+          4
+        ],
+        "missing": null,
+        "method": {
+          "owner": "#<Class:Reservation(id: integer, event_id: integer, status: string)>",
+          "file": "active_record/scoping/named.rb",
+          "line": 174,
+          "source": "singleton_class.define_method(name) do |*args|"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "roster": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "included": true,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    },
+    {
+      "many": false,
+      "one": false,
+      "scope": "direct",
+      "reflection": null,
+      "access": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "ids": {
+        "value": null,
+        "missing": "reservation_ids",
+        "method": null,
+        "sql": []
+      },
+      "parent": {
+        "value": null,
+        "missing": "event",
+        "method": null,
+        "sql": []
+      },
+      "all": {
+        "value": [
+          2,
+          3,
+          4
+        ],
+        "missing": null,
+        "method": {
+          "owner": "#<Class:Reservation(id: integer, event_id: integer, status: string)>",
+          "file": "active_record/scoping/named.rb",
+          "line": 174,
+          "source": "singleton_class.define_method(name) do |*args|"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "roster": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "included": false,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    },
+    {
+      "many": false,
+      "one": false,
+      "scope": "none",
+      "reflection": null,
+      "access": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "ids": {
+        "value": null,
+        "missing": "reservation_ids",
+        "method": null,
+        "sql": []
+      },
+      "parent": {
+        "value": null,
+        "missing": "event",
+        "method": null,
+        "sql": []
+      },
+      "all": {
+        "value": null,
+        "missing": "confirmed",
+        "method": null,
+        "sql": []
+      },
+      "roster": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "included": false,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    },
+    {
+      "many": false,
+      "one": true,
+      "scope": "concern",
+      "reflection": null,
+      "access": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "ids": {
+        "value": null,
+        "missing": "reservation_ids",
+        "method": null,
+        "sql": []
+      },
+      "parent": {
+        "value": 7,
+        "missing": null,
+        "method": {
+          "owner": "Reservation::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+        ]
+      },
+      "all": {
+        "value": [
+          2,
+          3,
+          4
+        ],
+        "missing": null,
+        "method": {
+          "owner": "#<Class:Reservation(id: integer, event_id: integer, status: string)>",
+          "file": "active_record/scoping/named.rb",
+          "line": 174,
+          "source": "singleton_class.define_method(name) do |*args|"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "roster": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "included": true,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    },
+    {
+      "many": false,
+      "one": true,
+      "scope": "direct",
+      "reflection": null,
+      "access": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "ids": {
+        "value": null,
+        "missing": "reservation_ids",
+        "method": null,
+        "sql": []
+      },
+      "parent": {
+        "value": 7,
+        "missing": null,
+        "method": {
+          "owner": "Reservation::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+        ]
+      },
+      "all": {
+        "value": [
+          2,
+          3,
+          4
+        ],
+        "missing": null,
+        "method": {
+          "owner": "#<Class:Reservation(id: integer, event_id: integer, status: string)>",
+          "file": "active_record/scoping/named.rb",
+          "line": 174,
+          "source": "singleton_class.define_method(name) do |*args|"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "roster": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "included": false,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    },
+    {
+      "many": false,
+      "one": true,
+      "scope": "none",
+      "reflection": null,
+      "access": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "ids": {
+        "value": null,
+        "missing": "reservation_ids",
+        "method": null,
+        "sql": []
+      },
+      "parent": {
+        "value": 7,
+        "missing": null,
+        "method": {
+          "owner": "Reservation::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+        ]
+      },
+      "all": {
+        "value": null,
+        "missing": "confirmed",
+        "method": null,
+        "sql": []
+      },
+      "roster": {
+        "value": null,
+        "missing": "reservations",
+        "method": null,
+        "sql": []
+      },
+      "included": false,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    },
+    {
+      "many": true,
+      "one": false,
+      "scope": "concern",
+      "reflection": {
+        "macro": "has_many",
+        "name": "Reservation",
+        "key": "event_id"
+      },
+      "access": {
+        "value": "ActiveRecord::Associations::CollectionProxy",
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": []
+      },
+      "ids": {
+        "value": [
+          1,
+          2,
+          3
+        ],
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/collection_association.rb",
+          "line": 62,
+          "source": "def #{name.to_s.singularize}_ids"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.event_id = 7"
+        ]
+      },
+      "parent": {
+        "value": null,
+        "missing": "event",
+        "method": null,
+        "sql": []
+      },
+      "all": {
+        "value": [
+          2,
+          3,
+          4
+        ],
+        "missing": null,
+        "method": {
+          "owner": "#<Class:Reservation(id: integer, event_id: integer, status: string)>",
+          "file": "active_record/scoping/named.rb",
+          "line": 174,
+          "source": "singleton_class.define_method(name) do |*args|"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "roster": {
+        "value": [
+          2,
+          3
+        ],
+        "missing": null,
+        "method": null,
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "included": true,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    },
+    {
+      "many": true,
+      "one": false,
+      "scope": "direct",
+      "reflection": {
+        "macro": "has_many",
+        "name": "Reservation",
+        "key": "event_id"
+      },
+      "access": {
+        "value": "ActiveRecord::Associations::CollectionProxy",
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": []
+      },
+      "ids": {
+        "value": [
+          1,
+          2,
+          3
+        ],
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/collection_association.rb",
+          "line": 62,
+          "source": "def #{name.to_s.singularize}_ids"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.event_id = 7"
+        ]
+      },
+      "parent": {
+        "value": null,
+        "missing": "event",
+        "method": null,
+        "sql": []
+      },
+      "all": {
+        "value": [
+          2,
+          3,
+          4
+        ],
+        "missing": null,
+        "method": {
+          "owner": "#<Class:Reservation(id: integer, event_id: integer, status: string)>",
+          "file": "active_record/scoping/named.rb",
+          "line": 174,
+          "source": "singleton_class.define_method(name) do |*args|"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "roster": {
+        "value": [
+          2,
+          3
+        ],
+        "missing": null,
+        "method": null,
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "included": false,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    },
+    {
+      "many": true,
+      "one": false,
+      "scope": "none",
+      "reflection": {
+        "macro": "has_many",
+        "name": "Reservation",
+        "key": "event_id"
+      },
+      "access": {
+        "value": "ActiveRecord::Associations::CollectionProxy",
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": []
+      },
+      "ids": {
+        "value": [
+          1,
+          2,
+          3
+        ],
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/collection_association.rb",
+          "line": 62,
+          "source": "def #{name.to_s.singularize}_ids"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.event_id = 7"
+        ]
+      },
+      "parent": {
+        "value": null,
+        "missing": "event",
+        "method": null,
+        "sql": []
+      },
+      "all": {
+        "value": null,
+        "missing": "confirmed",
+        "method": null,
+        "sql": []
+      },
+      "roster": {
+        "value": null,
+        "missing": "confirmed",
+        "method": null,
+        "sql": []
+      },
+      "included": false,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    },
+    {
+      "many": true,
+      "one": true,
+      "scope": "concern",
+      "reflection": {
+        "macro": "has_many",
+        "name": "Reservation",
+        "key": "event_id"
+      },
+      "access": {
+        "value": "ActiveRecord::Associations::CollectionProxy",
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": []
+      },
+      "ids": {
+        "value": [
+          1,
+          2,
+          3
+        ],
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/collection_association.rb",
+          "line": 62,
+          "source": "def #{name.to_s.singularize}_ids"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.event_id = 7"
+        ]
+      },
+      "parent": {
+        "value": 7,
+        "missing": null,
+        "method": {
+          "owner": "Reservation::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+        ]
+      },
+      "all": {
+        "value": [
+          2,
+          3,
+          4
+        ],
+        "missing": null,
+        "method": {
+          "owner": "#<Class:Reservation(id: integer, event_id: integer, status: string)>",
+          "file": "active_record/scoping/named.rb",
+          "line": 174,
+          "source": "singleton_class.define_method(name) do |*args|"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "roster": {
+        "value": [
+          2,
+          3
+        ],
+        "missing": null,
+        "method": null,
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "included": true,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    },
+    {
+      "many": true,
+      "one": true,
+      "scope": "direct",
+      "reflection": {
+        "macro": "has_many",
+        "name": "Reservation",
+        "key": "event_id"
+      },
+      "access": {
+        "value": "ActiveRecord::Associations::CollectionProxy",
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": []
+      },
+      "ids": {
+        "value": [
+          1,
+          2,
+          3
+        ],
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/collection_association.rb",
+          "line": 62,
+          "source": "def #{name.to_s.singularize}_ids"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.event_id = 7"
+        ]
+      },
+      "parent": {
+        "value": 7,
+        "missing": null,
+        "method": {
+          "owner": "Reservation::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+        ]
+      },
+      "all": {
+        "value": [
+          2,
+          3,
+          4
+        ],
+        "missing": null,
+        "method": {
+          "owner": "#<Class:Reservation(id: integer, event_id: integer, status: string)>",
+          "file": "active_record/scoping/named.rb",
+          "line": 174,
+          "source": "singleton_class.define_method(name) do |*args|"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "roster": {
+        "value": [
+          2,
+          3
+        ],
+        "missing": null,
+        "method": null,
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC"
+        ]
+      },
+      "included": false,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    },
+    {
+      "many": true,
+      "one": true,
+      "scope": "none",
+      "reflection": {
+        "macro": "has_many",
+        "name": "Reservation",
+        "key": "event_id"
+      },
+      "access": {
+        "value": "ActiveRecord::Associations::CollectionProxy",
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": []
+      },
+      "ids": {
+        "value": [
+          1,
+          2,
+          3
+        ],
+        "missing": null,
+        "method": {
+          "owner": "Event::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/collection_association.rb",
+          "line": 62,
+          "source": "def #{name.to_s.singularize}_ids"
+        },
+        "sql": [
+          "SELECT reservations.id FROM reservations WHERE reservations.event_id = 7"
+        ]
+      },
+      "parent": {
+        "value": 7,
+        "missing": null,
+        "method": {
+          "owner": "Reservation::GeneratedAssociationMethods",
+          "file": "active_record/associations/builder/association.rb",
+          "line": 104,
+          "source": "def #{name}"
+        },
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+        ]
+      },
+      "all": {
+        "value": null,
+        "missing": "confirmed",
+        "method": null,
+        "sql": []
+      },
+      "roster": {
+        "value": null,
+        "missing": "confirmed",
+        "method": null,
+        "sql": []
+      },
+      "included": false,
+      "has_many": {
+        "owner": "ActiveRecord::Associations::ClassMethods",
+        "file": "active_record/associations.rb",
+        "line": 1427,
+        "source": "def has_many(name, scope = nil, **options, &extension)"
+      },
+      "scope_method": {
+        "owner": "ActiveRecord::Scoping::Named::ClassMethods",
+        "file": "active_record/scoping/named.rb",
+        "line": 154,
+        "source": "def scope(name, body, &block)"
+      }
+    }
+  ]
+}

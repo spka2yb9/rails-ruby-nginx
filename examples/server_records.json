@@ -1,0 +1,29 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "bundler": "2.6.9",
+  "puma": "7.2.0",
+  "gems": "The Gemfile's dependencies are satisfied",
+  "absent": "false",
+  "present": "true",
+  "local": "development\nevents_dev",
+  "source": "ActiveRecord::ConnectionHandling\nconnection_handling.rb:337\ndef connection_db_config\n  connection_pool.db_config\nend",
+  "missing": "key not found: \"DB_PASSWORD\"",
+  "other": "staging\nevents_demo",
+  "target": "staging\nevents_staging",
+  "noTable": "Table 'events_staging.events' doesn't exist",
+  "prepared": "CreateEvents: migrated",
+  "count": "1",
+  "listen": "Listening on http://127.0.0.1:9292",
+  "process": "puma 7.2.0 (tcp://127.0.0.1:9292) [events]",
+  "socket": "ruby",
+  "ok": [
+    "HTTP/1.1 200 OK",
+    "天体観測会"
+  ],
+  "notFound": [
+    "HTTP/1.1 404 Not Found",
+    "このイベントはありません"
+  ],
+  "stop": "Gracefully stopping, waiting for requests to finish"
+}

@@ -1,0 +1,29 @@
+diff --git a/app/models/event_report.rb b/app/models/event_report.rb
+index 0e0fbf8..6406494 100644
+--- a/app/models/event_report.rb
++++ b/app/models/event_report.rb
+@@ -2,10 +2,14 @@ class EventReport
+   def initialize(event) = @event = event
+ 
+   def lines
+-    going = copies = 0
++    going = late = copies = 0
+     @event.reservations.each do |r|
+       if r.status == "cancelled"
+-        next
++        gone = r.changes_log.where(action: "cancelled").last
++        if gone && gone.created_at >= @event.closes_at
++          late += 1
++          copies += 1
++        end
+       else
+         going += 1
+         copies += 1
+@@ -18,6 +22,7 @@ class EventReport
+       first += "（定員の#{(going * 100.0 / @event.capacity).floor}%）"
+     end
+     result = [first]
++    result << "締め切り後のキャンセル #{late}人" if late > 0
+     result << "資料 #{copies}部"
+     result << "今日の申し込み #{today}件"
+   end

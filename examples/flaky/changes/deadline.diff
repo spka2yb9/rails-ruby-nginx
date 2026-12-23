@@ -1,0 +1,7 @@
+diff --git a/booking_intake.rb b/booking_intake.rb
+--- a/booking_intake.rb
++++ b/booking_intake.rb
+@@ -4,3 +4,2 @@ class BookingIntake
+     event.with_lock do
+-      raise Reservation::Closed, "closed" unless event.open_for_changes?
+       confirmed = event.reservations.confirmed

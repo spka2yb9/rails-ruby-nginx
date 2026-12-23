@@ -1,0 +1,52 @@
+[
+  {
+    "tab": 0,
+    "label": "2つのテーブルを結合する",
+    "sql": "SELECT events.title, reservations.id,\n  reservations.name, reservations.status\nFROM events\nJOIN reservations\n  ON reservations.event_id = events.id\nORDER BY reservations.id;"
+  },
+  {
+    "tab": 0,
+    "label": "予約のないイベントも残す",
+    "sql": "SELECT events.title, reservations.id,\n  reservations.name, reservations.status\nFROM events\nLEFT JOIN reservations\n  ON reservations.event_id = events.id\nORDER BY events.id, reservations.id;"
+  },
+  {
+    "tab": 0,
+    "label": "イベントごとに行を数える",
+    "sql": "SELECT events.title, COUNT(*) AS booked\nFROM events\nLEFT JOIN reservations\n  ON reservations.event_id = events.id\nGROUP BY events.id\nORDER BY events.id;"
+  },
+  {
+    "tab": 0,
+    "label": "予約のIDを数える",
+    "sql": "SELECT events.title, COUNT(reservations.id) AS booked\nFROM events\nLEFT JOIN reservations\n  ON reservations.event_id = events.id\nGROUP BY events.id\nORDER BY events.id;"
+  },
+  {
+    "tab": 1,
+    "label": "すべての予約を引く",
+    "sql": "SELECT events.title, events.capacity,\n  events.capacity\n    - COUNT(reservations.id) AS remaining\nFROM events\nLEFT JOIN reservations\n  ON reservations.event_id = events.id\nGROUP BY events.id\nORDER BY events.id;"
+  },
+  {
+    "tab": 1,
+    "label": "WHEREで予約中に絞り込む",
+    "sql": "SELECT events.title, events.capacity,\n  events.capacity\n    - COUNT(reservations.id) AS remaining\nFROM events\nLEFT JOIN reservations\n  ON reservations.event_id = events.id\nWHERE reservations.status = 'confirmed'\nGROUP BY events.id\nORDER BY events.id;"
+  },
+  {
+    "tab": 1,
+    "label": "ONで予約中に絞り込む",
+    "sql": "SELECT events.title, events.capacity,\n  events.capacity\n    - COUNT(reservations.id) AS remaining\nFROM events\nLEFT JOIN reservations\n  ON reservations.event_id = events.id\n  AND reservations.status = 'confirmed'\nGROUP BY events.id\nORDER BY events.id;"
+  },
+  {
+    "tab": 2,
+    "label": "変更履歴も結合する",
+    "sql": "SELECT events.title, events.capacity,\n  events.capacity\n    - COUNT(reservations.id) AS remaining\nFROM events\nLEFT JOIN reservations\n  ON reservations.event_id = events.id\n  AND reservations.status = 'confirmed'\nLEFT JOIN booking_changes\n  ON booking_changes.reservation_id\n    = reservations.id\nGROUP BY events.id\nORDER BY events.id;"
+  },
+  {
+    "tab": 2,
+    "label": "集計前の行を表示する",
+    "sql": "SELECT reservations.id, reservations.name,\n  booking_changes.action\nFROM reservations\nJOIN booking_changes\n  ON booking_changes.reservation_id\n    = reservations.id\nWHERE reservations.event_id = 7\n  AND reservations.status = 'confirmed'\nORDER BY booking_changes.id;"
+  },
+  {
+    "tab": 2,
+    "label": "重複を除いて数える",
+    "sql": "SELECT events.title, events.capacity,\n  events.capacity\n    - COUNT(DISTINCT reservations.id)\n    AS remaining\nFROM events\nLEFT JOIN reservations\n  ON reservations.event_id = events.id\n  AND reservations.status = 'confirmed'\nLEFT JOIN booking_changes\n  ON booking_changes.reservation_id\n    = reservations.id\nGROUP BY events.id\nORDER BY events.id;"
+  }
+]

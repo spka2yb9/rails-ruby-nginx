@@ -1,0 +1,15 @@
+[Unit]
+Description=Events Puma
+
+[Service]
+Type=exec
+User=deploy
+WorkingDirectory=/srv/events
+EnvironmentFile=/etc/events/staging.env
+ExecStart=/usr/bin/env bundle exec puma -C config/puma.rb
+KillSignal=SIGTERM
+Restart=no
+RestartSec=3s
+
+[Install]
+WantedBy=multi-user.target

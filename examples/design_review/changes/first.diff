@@ -1,0 +1,31 @@
+diff --git a/app/models/booking_intake.rb b/app/models/booking_intake.rb
+index a2e8489..c3124bd 100644
+--- a/app/models/booking_intake.rb
++++ b/app/models/booking_intake.rb
+@@ -7,5 +7,5 @@ class BookingIntake
+       taken = event.reservations.holding_seat
+       raise Reservation::Conflict, "already_booked" if taken.exists?(account:)
+-      raise Reservation::Conflict, "full" if taken.count >= event.capacity
++      raise Reservation::Conflict, "full" if event.seats_taken >= event.capacity
+ 
+       ticket = event.reservations.create!(account:, name:, source:)
+diff --git a/app/models/event.rb b/app/models/event.rb
+index 2ea4529..d67d73c 100644
+--- a/app/models/event.rb
++++ b/app/models/event.rb
+@@ -1,6 +1,14 @@
+ class Event < ApplicationRecord
++  has_many :waitlist_entries
++
+   #region seats
++  # 予約、期限内の仮予約、期限内の案内の合計
++  def seats_taken(except: nil)
++    reservations.holding_seat.where.not(id: except).count +
++      waitlist_entries.holding_seat.count
++  end
++
+   def seats_left
+-    capacity - reservations.holding_seat.count
++    capacity - seats_taken
+   end
+   #endregion

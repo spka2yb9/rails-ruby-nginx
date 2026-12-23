@@ -1,0 +1,142 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "puma": "7.2.0",
+  "nginx": "1.30.6",
+  "curl": "8.23.0",
+  "body": "流星群の観測会　残り300席",
+  "modes": [
+    {
+      "mode": "pass",
+      "heads": {
+        "show": "5f3a91c2",
+        "asset": "",
+        "missing": "c27790ae",
+        "create": "1d64ef03"
+      },
+      "nginx": [
+        "8be04d17 GET /assets/guide.txt 200 upstream=- upstream_status=- rt=0.000 urt=-",
+        "c27790ae GET /events/99 404 upstream=127.0.0.1:9292 upstream_status=404 rt=0.026 urt=0.026",
+        "1d64ef03 POST /events/12/reservations 303 upstream=127.0.0.1:9292 upstream_status=303 rt=0.101 urt=0.102",
+        "5f3a91c2 GET /events/12 200 upstream=127.0.0.1:9292 upstream_status=200 rt=0.320 urt=0.320"
+      ],
+      "rails": [
+        "[5f3a91c2] Started GET \"/events/12\"",
+        "[5f3a91c2] Processing by EventsController#show as */*",
+        "[c27790ae] Started GET \"/events/99\"",
+        "[c27790ae] Processing by EventsController#show as */*",
+        "[c27790ae] rescue_from handled ActiveRecord::RecordNotFound (Couldn't find Event with 'id'=\"99\")",
+        "[c27790ae] Completed 404 Not Found in 7ms",
+        "[1d64ef03] Started POST \"/events/12/reservations\"",
+        "[1d64ef03] Processing by ReservationsController#create as */*",
+        "[1d64ef03] Redirected to https://events.example.com/reservations/1",
+        "[1d64ef03] Completed 303 See Other in 57ms",
+        "[5f3a91c2] Completed 200 OK in 313ms"
+      ],
+      "mysql": [
+        "SELECT `events`.* FROM `events` WHERE `events`.`id` = 12 LIMIT 1 /*action='show',controller='events',request_id='5f3a91c2'*/",
+        "SELECT COUNT(*) FROM `reservations` WHERE `reservations`.`event_id` = 12 /*action='show',controller='events',request_id='5f3a91c2'*/",
+        "SELECT `events`.* FROM `events` WHERE `events`.`id` = 99 LIMIT 1 /*action='show',controller='events',request_id='c27790ae'*/",
+        "SELECT `events`.* FROM `events` WHERE `events`.`id` = 12 LIMIT 1 /*action='create',controller='reservations',request_id='1d64ef03'*/",
+        "INSERT INTO `reservations` (`event_id`, `name`) VALUES (12, '見本') /*action='create',controller='reservations',request_id='1d64ef03'*/"
+      ]
+    },
+    {
+      "mode": "none",
+      "heads": {
+        "show": "e07b25d4",
+        "asset": "",
+        "missing": "41d8a6f9",
+        "create": "b3925c70"
+      },
+      "nginx": [
+        "8be04d17 GET /assets/guide.txt 200 upstream=- upstream_status=- rt=0.000 urt=-",
+        "c27790ae GET /events/99 404 upstream=127.0.0.1:9292 upstream_status=404 rt=0.009 urt=0.009",
+        "1d64ef03 POST /events/12/reservations 303 upstream=127.0.0.1:9292 upstream_status=303 rt=0.078 urt=0.078",
+        "5f3a91c2 GET /events/12 200 upstream=127.0.0.1:9292 upstream_status=200 rt=0.347 urt=0.346"
+      ],
+      "rails": [
+        "[e07b25d4] Started GET \"/events/12\"",
+        "[e07b25d4] Processing by EventsController#show as */*",
+        "[41d8a6f9] Started GET \"/events/99\"",
+        "[41d8a6f9] Processing by EventsController#show as */*",
+        "[41d8a6f9] rescue_from handled ActiveRecord::RecordNotFound (Couldn't find Event with 'id'=\"99\")",
+        "[41d8a6f9] Completed 404 Not Found in 5ms",
+        "[b3925c70] Started POST \"/events/12/reservations\"",
+        "[b3925c70] Processing by ReservationsController#create as */*",
+        "[b3925c70] Redirected to https://events.example.com/reservations/2",
+        "[b3925c70] Completed 303 See Other in 63ms",
+        "[e07b25d4] Completed 200 OK in 311ms"
+      ],
+      "mysql": [
+        "SELECT `events`.* FROM `events` WHERE `events`.`id` = 12 LIMIT 1 /*action='show',controller='events',request_id='e07b25d4'*/",
+        "SELECT COUNT(*) FROM `reservations` WHERE `reservations`.`event_id` = 12 /*action='show',controller='events',request_id='e07b25d4'*/",
+        "SELECT `events`.* FROM `events` WHERE `events`.`id` = 99 LIMIT 1 /*action='show',controller='events',request_id='41d8a6f9'*/",
+        "SELECT `events`.* FROM `events` WHERE `events`.`id` = 12 LIMIT 1 /*action='create',controller='reservations',request_id='b3925c70'*/",
+        "INSERT INTO `reservations` (`event_id`, `name`) VALUES (12, '見本') /*action='create',controller='reservations',request_id='b3925c70'*/"
+      ]
+    }
+  ],
+  "times": [
+    {
+      "name": "puma",
+      "dns": 0.0,
+      "connect": 0.3,
+      "tls": 0.0,
+      "first": 8.0,
+      "total": 8.1,
+      "status": 200,
+      "size": 36
+    },
+    {
+      "name": "nginx",
+      "dns": 0.1,
+      "connect": 0.2,
+      "tls": 4.2,
+      "first": 10.8,
+      "total": 10.8,
+      "status": 200,
+      "size": 36
+    },
+    {
+      "name": "far",
+      "dns": 0.0,
+      "connect": 0.3,
+      "tls": 47.3,
+      "first": 100.3,
+      "total": 100.4,
+      "status": 200,
+      "size": 36
+    },
+    {
+      "name": "again",
+      "dns": 0.0,
+      "connect": 0.0,
+      "tls": 0.0,
+      "first": 45.2,
+      "total": 45.3,
+      "status": 200,
+      "size": 36
+    },
+    {
+      "name": "slow",
+      "dns": 0.0,
+      "connect": 0.3,
+      "tls": 44.5,
+      "first": 691.1,
+      "total": 691.2,
+      "status": 200,
+      "size": 152
+    },
+    {
+      "name": "large",
+      "dns": 0.0,
+      "connect": 0.1,
+      "tls": 44.3,
+      "first": 132.1,
+      "total": 1135.7,
+      "status": 200,
+      "size": 1237808
+    }
+  ]
+}

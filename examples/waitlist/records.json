@@ -1,0 +1,3674 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "rspec": "3.13.6",
+  "mysql": "8.4.13",
+  "rules": [
+    {
+      "rule": "merged",
+      "scene": "expired",
+      "steps": [
+        {
+          "at": "2027-08-16 18:00",
+          "who": "伊藤",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": [
+            "青木 葵"
+          ]
+        },
+        {
+          "at": "2027-08-18 18:05",
+          "who": "other",
+          "act": "book",
+          "seats": 1,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-18 18:20",
+          "who": "staff",
+          "act": "next",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-20 10:00",
+          "who": "森",
+          "act": "accept",
+          "seats": 0,
+          "result": false,
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "expired",
+          "until": "2027-08-18 18:00"
+        },
+        {
+          "name": "森",
+          "state": "waiting",
+          "until": null
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "rule": "merged",
+      "scene": "held",
+      "steps": [
+        {
+          "at": "2027-08-17 12:00",
+          "who": "holder",
+          "act": "hold",
+          "seats": 1,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-17 12:05",
+          "who": "青木",
+          "act": "join",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-17 12:20",
+          "who": "other",
+          "act": "book",
+          "seats": 1,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-17 18:20",
+          "who": "staff",
+          "act": "next",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-18 09:00",
+          "who": "青木",
+          "act": "accept",
+          "seats": 0,
+          "result": false,
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "参加者6",
+          "status": "held"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "waiting",
+          "until": null
+        }
+      ],
+      "history": [
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "rule": "merged",
+      "scene": "alone",
+      "steps": [
+        {
+          "at": "2027-08-16 18:00",
+          "who": "伊藤",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": [
+            "青木 葵"
+          ]
+        },
+        {
+          "at": "2027-08-18 18:05",
+          "who": "other",
+          "act": "book",
+          "seats": 1,
+          "result": "ok",
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "offered",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "rule": "until_moved",
+      "scene": "expired",
+      "steps": [
+        {
+          "at": "2027-08-16 18:00",
+          "who": "伊藤",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": [
+            "青木 葵"
+          ]
+        },
+        {
+          "at": "2027-08-18 18:05",
+          "who": "other",
+          "act": "book",
+          "seats": 0,
+          "result": "full",
+          "offered": []
+        },
+        {
+          "at": "2027-08-18 18:20",
+          "who": "staff",
+          "act": "next",
+          "seats": 0,
+          "result": "ok",
+          "offered": [
+            "森"
+          ]
+        },
+        {
+          "at": "2027-08-20 10:00",
+          "who": "森",
+          "act": "accept",
+          "seats": 0,
+          "result": true,
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "森",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "expired",
+          "until": "2027-08-18 18:00"
+        },
+        {
+          "name": "森",
+          "state": "accepted",
+          "until": "2027-08-20 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 3
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "seat_offered",
+          "to": "森",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "森",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "rule": "until_moved",
+      "scene": "held",
+      "steps": [
+        {
+          "at": "2027-08-17 12:00",
+          "who": "holder",
+          "act": "hold",
+          "seats": 1,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-17 12:05",
+          "who": "青木",
+          "act": "join",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-17 12:20",
+          "who": "other",
+          "act": "book",
+          "seats": 1,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-17 18:20",
+          "who": "staff",
+          "act": "next",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-18 09:00",
+          "who": "青木",
+          "act": "accept",
+          "seats": 0,
+          "result": false,
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "参加者6",
+          "status": "held"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "waiting",
+          "until": null
+        }
+      ],
+      "history": [
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "rule": "until_moved",
+      "scene": "alone",
+      "steps": [
+        {
+          "at": "2027-08-16 18:00",
+          "who": "伊藤",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": [
+            "青木 葵"
+          ]
+        },
+        {
+          "at": "2027-08-18 18:05",
+          "who": "other",
+          "act": "book",
+          "seats": 0,
+          "result": "full",
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "offered",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "rule": "waiting",
+      "scene": "expired",
+      "steps": [
+        {
+          "at": "2027-08-16 18:00",
+          "who": "伊藤",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": [
+            "青木 葵"
+          ]
+        },
+        {
+          "at": "2027-08-18 18:05",
+          "who": "other",
+          "act": "book",
+          "seats": 0,
+          "result": "waiting",
+          "offered": []
+        },
+        {
+          "at": "2027-08-18 18:20",
+          "who": "staff",
+          "act": "next",
+          "seats": 0,
+          "result": "ok",
+          "offered": [
+            "森"
+          ]
+        },
+        {
+          "at": "2027-08-20 10:00",
+          "who": "森",
+          "act": "accept",
+          "seats": 0,
+          "result": true,
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "森",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "expired",
+          "until": "2027-08-18 18:00"
+        },
+        {
+          "name": "森",
+          "state": "accepted",
+          "until": "2027-08-20 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 3
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "seat_offered",
+          "to": "森",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "森",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "rule": "waiting",
+      "scene": "held",
+      "steps": [
+        {
+          "at": "2027-08-17 12:00",
+          "who": "holder",
+          "act": "hold",
+          "seats": 1,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-17 12:05",
+          "who": "青木",
+          "act": "join",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-17 12:20",
+          "who": "other",
+          "act": "book",
+          "seats": 0,
+          "result": "waiting",
+          "offered": []
+        },
+        {
+          "at": "2027-08-17 18:20",
+          "who": "staff",
+          "act": "next",
+          "seats": 0,
+          "result": "ok",
+          "offered": [
+            "青木 葵"
+          ]
+        },
+        {
+          "at": "2027-08-18 09:00",
+          "who": "青木",
+          "act": "accept",
+          "seats": 0,
+          "result": true,
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "参加者6",
+          "status": "held"
+        },
+        {
+          "id": 2,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "accepted",
+          "until": "2027-08-19 18:20"
+        }
+      ],
+      "history": [
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "rule": "waiting",
+      "scene": "alone",
+      "steps": [
+        {
+          "at": "2027-08-16 18:00",
+          "who": "伊藤",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": [
+            "青木 葵"
+          ]
+        },
+        {
+          "at": "2027-08-18 18:05",
+          "who": "other",
+          "act": "book",
+          "seats": 1,
+          "result": "ok",
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "offered",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    }
+  ],
+  "own": [
+    {
+      "code": "merged",
+      "scene": "page",
+      "steps": [
+        {
+          "at": "2027-08-16 18:00",
+          "who": "伊藤",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": [
+            "青木 葵"
+          ]
+        },
+        {
+          "at": "2027-08-16 18:10",
+          "who": "other",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 18:30",
+          "who": "青木",
+          "act": "join",
+          "seats": 1,
+          "result": "ActiveRecord::RecordNotUnique",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 19:00",
+          "who": "青木",
+          "act": "book",
+          "seats": 1,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 20:00",
+          "who": "青木",
+          "act": "accept",
+          "seats": 0,
+          "result": "ActiveRecord::RecordNotUnique",
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "cancelled"
+        },
+        {
+          "id": 3,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "offered",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "cancelled",
+          "actor": 5
+        },
+        {
+          "id": 3,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "code": "merged",
+      "scene": "paid",
+      "steps": [
+        {
+          "at": "2027-08-16 17:30",
+          "who": "青木",
+          "act": "hold",
+          "seats": 1,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 17:50",
+          "who": "青木",
+          "act": "join",
+          "seats": 1,
+          "result": "ok",
+          "offered": [
+            "青木 葵"
+          ]
+        },
+        {
+          "at": "2027-08-16 18:00",
+          "who": "伊藤",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 18:05",
+          "who": "青木",
+          "act": "pay",
+          "seats": 1,
+          "result": true,
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 19:00",
+          "who": "森",
+          "act": "join",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 20:00",
+          "who": "青木",
+          "act": "accept",
+          "seats": 0,
+          "result": "ActiveRecord::RecordNotUnique",
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        },
+        {
+          "id": 3,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "offered",
+          "until": "2027-08-18 17:50"
+        },
+        {
+          "name": "森",
+          "state": "waiting",
+          "until": null
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 3,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "code": "fixed",
+      "scene": "page",
+      "steps": [
+        {
+          "at": "2027-08-16 18:00",
+          "who": "伊藤",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": [
+            "青木 葵"
+          ]
+        },
+        {
+          "at": "2027-08-16 18:10",
+          "who": "other",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 18:30",
+          "who": "青木",
+          "act": "join",
+          "seats": 1,
+          "result": "ActiveRecord::RecordNotUnique",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 19:00",
+          "who": "青木",
+          "act": "book",
+          "seats": 1,
+          "result": "offered",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 20:00",
+          "who": "青木",
+          "act": "accept",
+          "seats": 1,
+          "result": true,
+          "offered": []
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "cancelled"
+        },
+        {
+          "id": 3,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "accepted",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "cancelled",
+          "actor": 5
+        },
+        {
+          "id": 3,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "code": "fixed",
+      "scene": "paid",
+      "steps": [
+        {
+          "at": "2027-08-16 17:30",
+          "who": "青木",
+          "act": "hold",
+          "seats": 1,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 17:50",
+          "who": "青木",
+          "act": "join",
+          "seats": 1,
+          "result": "ok",
+          "offered": [
+            "青木 葵"
+          ]
+        },
+        {
+          "at": "2027-08-16 18:00",
+          "who": "伊藤",
+          "act": "cancel",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 18:05",
+          "who": "青木",
+          "act": "pay",
+          "seats": 1,
+          "result": true,
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 19:00",
+          "who": "森",
+          "act": "join",
+          "seats": 0,
+          "result": "ok",
+          "offered": []
+        },
+        {
+          "at": "2027-08-16 20:00",
+          "who": "青木",
+          "act": "accept",
+          "seats": 0,
+          "result": false,
+          "offered": [
+            "森"
+          ]
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        },
+        {
+          "id": 3,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "expired",
+          "until": "2027-08-18 17:50"
+        },
+        {
+          "name": "森",
+          "state": "offered",
+          "until": "2027-08-18 20:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 3,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "seat_offered",
+          "to": "森",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    }
+  ],
+  "overlaps": [
+    {
+      "lock": "none",
+      "overlap": "next",
+      "results": [
+        "ok",
+        "ok"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'expired' WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-18 09:00:01'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-18 09:00:01') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-18 09:00:01'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' ORDER BY waitlist_entries.id ASC LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'accepted', waitlist_entries.updated_at = '2027-08-18 08:59:59' WHERE waitlist_entries.id = 1",
+          "state": "waiting"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'offered', waitlist_entries.offered_until = '2027-08-20 09:00:00', waitlist_entries.updated_at = '2027-08-18 09:00:01' WHERE waitlist_entries.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO outbound_messages (kind, created_at, updated_at, waitlist_entry_id) VALUES ('seat_offered', '2027-08-18 09:00:01', '2027-08-18 09:00:01', 2)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'accepted', waitlist_entries.updated_at = '2027-08-18 08:59:59' WHERE waitlist_entries.id = 1",
+          "state": "resumed"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name, source) VALUES (7, 2, '青木 葵', 'waitlist')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO outbound_messages (reservation_id, kind, created_at, updated_at) VALUES (2, 'confirmed', '2027-08-18 08:59:59', '2027-08-18 08:59:59')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "accepted",
+          "until": "2027-08-18 18:00"
+        },
+        {
+          "name": "森",
+          "state": "offered",
+          "until": "2027-08-20 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "seat_offered",
+          "to": "森",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "lock": "none",
+      "overlap": "booking",
+      "results": [
+        "ok",
+        "ok"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT 1 AS one FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-18 09:00:01') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'accepted', waitlist_entries.updated_at = '2027-08-18 08:59:59' WHERE waitlist_entries.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-18 09:00:01'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name, source) VALUES (7, 2, '青木 葵', 'waitlist')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 5, '参加者5')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO outbound_messages (reservation_id, kind, created_at, updated_at) VALUES (2, 'confirmed', '2027-08-18 08:59:59', '2027-08-18 08:59:59')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO outbound_messages (reservation_id, kind, created_at, updated_at) VALUES (3, 'confirmed', '2027-08-18 09:00:01', '2027-08-18 09:00:01')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "青木 葵",
+          "status": "confirmed"
+        },
+        {
+          "id": 3,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "accepted",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 2
+        },
+        {
+          "id": 3,
+          "action": "booked",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "lock": "none",
+      "overlap": "cancels",
+      "results": [
+        "ok",
+        "ActiveRecord::RecordNotUnique"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'expired' WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-16 09:00:00'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'expired' WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-16 09:00:00'",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-16 09:00:00') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-16 09:00:00'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' ORDER BY waitlist_entries.id ASC LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'offered', waitlist_entries.offered_until = '2027-08-18 09:00:00', waitlist_entries.updated_at = '2027-08-16 09:00:00' WHERE waitlist_entries.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO outbound_messages (kind, created_at, updated_at, waitlist_entry_id) VALUES ('seat_offered', '2027-08-16 09:00:00', '2027-08-16 09:00:00', 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'expired' WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-16 09:00:00'",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-16 09:00:00') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-16 09:00:00'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' ORDER BY waitlist_entries.id ASC LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'offered', waitlist_entries.offered_until = '2027-08-18 09:00:00', waitlist_entries.updated_at = '2027-08-16 09:00:00' WHERE waitlist_entries.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO outbound_messages (kind, created_at, updated_at, waitlist_entry_id) VALUES ('seat_offered', '2027-08-16 09:00:00', '2027-08-16 09:00:00', 1)",
+          "state": "refused",
+          "error": "Mysql2::Error: Duplicate entry '1-seat_offered' for key 'outbound_messages.index_outbound_messages_on_waitlist_entry_id_and_kind'"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "offered",
+          "until": "2027-08-18 18:00"
+        },
+        {
+          "name": "森",
+          "state": "waiting",
+          "until": null
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "lock": "entry",
+      "overlap": "next",
+      "results": [
+        "ActiveRecord::Deadlocked",
+        "ok"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-18 09:00:01' FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'accepted', waitlist_entries.updated_at = '2027-08-18 08:59:59' WHERE waitlist_entries.id = 1",
+          "state": "refused",
+          "error": "Mysql2::Error: Deadlock found when trying to get lock; try restarting transaction"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-18 09:00:01' FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "A",
+          "sql": "ROLLBACK",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'expired', waitlist_entries.updated_at = '2027-08-18 09:00:01' WHERE waitlist_entries.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-18 09:00:01') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-18 09:00:01'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' ORDER BY waitlist_entries.id ASC LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'offered', waitlist_entries.offered_until = '2027-08-20 09:00:00', waitlist_entries.updated_at = '2027-08-18 09:00:01' WHERE waitlist_entries.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO outbound_messages (kind, created_at, updated_at, waitlist_entry_id) VALUES ('seat_offered', '2027-08-18 09:00:01', '2027-08-18 09:00:01', 2)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "expired",
+          "until": "2027-08-18 18:00"
+        },
+        {
+          "name": "森",
+          "state": "offered",
+          "until": "2027-08-20 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "seat_offered",
+          "to": "森",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "lock": "entry",
+      "overlap": "booking",
+      "results": [
+        "ok",
+        "ok"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'accepted', waitlist_entries.updated_at = '2027-08-18 08:59:59' WHERE waitlist_entries.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT 1 AS one FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name, source) VALUES (7, 2, '青木 葵', 'waitlist')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-18 09:00:01') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-18 09:00:01'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO outbound_messages (reservation_id, kind, created_at, updated_at) VALUES (2, 'confirmed', '2027-08-18 08:59:59', '2027-08-18 08:59:59')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO reservations (event_id, account_id, name) VALUES (7, 5, '参加者5')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO outbound_messages (reservation_id, kind, created_at, updated_at) VALUES (3, 'confirmed', '2027-08-18 09:00:01', '2027-08-18 09:00:01')",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "青木 葵",
+          "status": "confirmed"
+        },
+        {
+          "id": 3,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "accepted",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 2
+        },
+        {
+          "id": 3,
+          "action": "booked",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "lock": "entry",
+      "overlap": "cancels",
+      "results": [
+        "ok",
+        "ok"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-16 09:00:00' FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-16 09:00:00' FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-16 09:00:00') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-16 09:00:00'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' ORDER BY waitlist_entries.id ASC LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'offered', waitlist_entries.offered_until = '2027-08-18 09:00:00', waitlist_entries.updated_at = '2027-08-16 09:00:00' WHERE waitlist_entries.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO outbound_messages (kind, created_at, updated_at, waitlist_entry_id) VALUES ('seat_offered', '2027-08-16 09:00:00', '2027-08-16 09:00:00', 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-16 09:00:00' FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-16 09:00:00') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-16 09:00:00'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' ORDER BY waitlist_entries.id ASC LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'offered', waitlist_entries.offered_until = '2027-08-18 09:00:00', waitlist_entries.updated_at = '2027-08-16 09:00:00' WHERE waitlist_entries.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO outbound_messages (kind, created_at, updated_at, waitlist_entry_id) VALUES ('seat_offered', '2027-08-16 09:00:00', '2027-08-16 09:00:00', 2)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "cancelled"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "offered",
+          "until": "2027-08-18 18:00"
+        },
+        {
+          "name": "森",
+          "state": "offered",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "cancelled",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "seat_offered",
+          "to": "森",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "lock": "event",
+      "overlap": "next",
+      "results": [
+        "ok",
+        "ok"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'accepted', waitlist_entries.updated_at = '2027-08-18 08:59:59' WHERE waitlist_entries.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name, source) VALUES (7, 2, '青木 葵', 'waitlist')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO outbound_messages (reservation_id, kind, created_at, updated_at) VALUES (2, 'confirmed', '2027-08-18 08:59:59', '2027-08-18 08:59:59')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'expired' WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-18 09:00:01'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-18 09:00:01') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-18 09:00:01'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' ORDER BY waitlist_entries.id ASC LIMIT 0",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "accepted",
+          "until": "2027-08-18 18:00"
+        },
+        {
+          "name": "森",
+          "state": "waiting",
+          "until": null
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "lock": "event",
+      "overlap": "booking",
+      "results": [
+        "ok",
+        "Reservation::Conflict"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'accepted', waitlist_entries.updated_at = '2027-08-18 08:59:59' WHERE waitlist_entries.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO reservations (event_id, account_id, name, source) VALUES (7, 2, '青木 葵', 'waitlist')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO outbound_messages (reservation_id, kind, created_at, updated_at) VALUES (2, 'confirmed', '2027-08-18 08:59:59', '2027-08-18 08:59:59')",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT 1 AS one FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-18 09:00:01') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-18 09:00:01'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "ROLLBACK",
+          "state": "done"
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "accepted",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "lock": "event",
+      "overlap": "cancels",
+      "results": [
+        "ok",
+        "ok"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'expired' WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-16 09:00:00'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-16 09:00:00') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-16 09:00:00'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' ORDER BY waitlist_entries.id ASC LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'offered', waitlist_entries.offered_until = '2027-08-18 09:00:00', waitlist_entries.updated_at = '2027-08-16 09:00:00' WHERE waitlist_entries.id = 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO outbound_messages (kind, created_at, updated_at, waitlist_entry_id) VALUES ('seat_offered', '2027-08-16 09:00:00', '2027-08-16 09:00:00', 1)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT reservations.* FROM reservations WHERE reservations.id = 2 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE reservations SET reservations.status = 'cancelled' WHERE reservations.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'expired' WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-16 09:00:00'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-16 09:00:00') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-16 09:00:00'",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' ORDER BY waitlist_entries.id ASC LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'offered', waitlist_entries.offered_until = '2027-08-18 09:00:00', waitlist_entries.updated_at = '2027-08-16 09:00:00' WHERE waitlist_entries.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "INSERT INTO outbound_messages (kind, created_at, updated_at, waitlist_entry_id) VALUES ('seat_offered', '2027-08-16 09:00:00', '2027-08-16 09:00:00', 2)",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "cancelled"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "offered",
+          "until": "2027-08-18 18:00"
+        },
+        {
+          "name": "森",
+          "state": "offered",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "cancelled",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "seat_offered",
+          "to": "森",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "lock": "event",
+      "overlap": "waited",
+      "results": [
+        "ok",
+        "ok"
+      ],
+      "beats": [
+        {
+          "who": "A",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "BEGIN",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "waiting"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'expired' WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until < '2027-08-18 09:00:01'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-08-18 09:00:01') AND reservations.id IS NOT NULL",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT COUNT(*) FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'offered' AND waitlist_entries.offered_until >= '2027-08-18 09:00:01'",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.event_id = 7 AND waitlist_entries.state = 'waiting' ORDER BY waitlist_entries.id ASC LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "UPDATE waitlist_entries SET waitlist_entries.state = 'offered', waitlist_entries.offered_until = '2027-08-20 09:00:00', waitlist_entries.updated_at = '2027-08-18 09:00:01' WHERE waitlist_entries.id = 2",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "INSERT INTO outbound_messages (kind, created_at, updated_at, waitlist_entry_id) VALUES ('seat_offered', '2027-08-18 09:00:01', '2027-08-18 09:00:01', 2)",
+          "state": "done"
+        },
+        {
+          "who": "A",
+          "sql": "COMMIT",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1 FOR UPDATE",
+          "state": "resumed"
+        },
+        {
+          "who": "B",
+          "sql": "SELECT waitlist_entries.* FROM waitlist_entries WHERE waitlist_entries.id = 1 LIMIT 1",
+          "state": "done"
+        },
+        {
+          "who": "B",
+          "sql": "COMMIT",
+          "state": "done"
+        }
+      ],
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "expired",
+          "until": "2027-08-18 18:00"
+        },
+        {
+          "name": "森",
+          "state": "offered",
+          "until": "2027-08-20 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "seat_offered",
+          "to": "森",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    }
+  ],
+  "rollout": [
+    {
+      "enabled": false,
+      "web": "old",
+      "job": "old",
+      "booked": "ok",
+      "accepted": null,
+      "sent": "ok",
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "sent",
+          "attempts": 1
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "web": "old",
+      "job": "new",
+      "booked": "ok",
+      "accepted": null,
+      "sent": "ok",
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "sent",
+          "attempts": 1
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "web": "new",
+      "job": "old",
+      "booked": "ok",
+      "accepted": null,
+      "sent": "ok",
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "sent",
+          "attempts": 1
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "web": "new",
+      "job": "new",
+      "booked": "ok",
+      "accepted": null,
+      "sent": "ok",
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        }
+      ],
+      "messages": [
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "sent",
+          "attempts": 1
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "web": "old",
+      "job": "old",
+      "booked": "ok",
+      "accepted": true,
+      "sent": "NoMethodError: undefined method 'event' for nil",
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        },
+        {
+          "id": 3,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "accepted",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        },
+        {
+          "id": 3,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "web": "old",
+      "job": "new",
+      "booked": "ok",
+      "accepted": true,
+      "sent": "ok",
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "参加者5",
+          "status": "confirmed"
+        },
+        {
+          "id": 3,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "accepted",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 5
+        },
+        {
+          "id": 3,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "sent",
+          "attempts": 1
+        },
+        {
+          "kind": "confirmed",
+          "to": "参加者5",
+          "state": "sent",
+          "attempts": 1
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "sent",
+          "attempts": 1
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "web": "new",
+      "job": "old",
+      "booked": "full",
+      "accepted": true,
+      "sent": "NoMethodError: undefined method 'event' for nil",
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "accepted",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "pending",
+          "attempts": 0
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "web": "new",
+      "job": "new",
+      "booked": "full",
+      "accepted": true,
+      "sent": "ok",
+      "reservations": [
+        {
+          "id": 1,
+          "name": "伊藤",
+          "status": "cancelled"
+        },
+        {
+          "id": 2,
+          "name": "青木 葵",
+          "status": "confirmed"
+        }
+      ],
+      "entries": [
+        {
+          "name": "青木 葵",
+          "state": "accepted",
+          "until": "2027-08-18 18:00"
+        }
+      ],
+      "history": [
+        {
+          "id": 1,
+          "action": "booked",
+          "actor": 1
+        },
+        {
+          "id": 1,
+          "action": "cancelled",
+          "actor": 1
+        },
+        {
+          "id": 2,
+          "action": "booked",
+          "actor": 2
+        }
+      ],
+      "messages": [
+        {
+          "kind": "seat_offered",
+          "to": "青木 葵",
+          "state": "sent",
+          "attempts": 1
+        },
+        {
+          "kind": "confirmed",
+          "to": "青木 葵",
+          "state": "sent",
+          "attempts": 1
+        }
+      ]
+    }
+  ],
+  "stops": [
+    {
+      "way": "two_commits",
+      "kill": "finish",
+      "stopped": {
+        "reservations": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled"
+          }
+        ],
+        "entries": [
+          {
+            "name": "青木 葵",
+            "state": "waiting",
+            "until": null
+          },
+          {
+            "name": "森",
+            "state": "waiting",
+            "until": null
+          }
+        ],
+        "history": [
+          {
+            "id": 1,
+            "action": "booked",
+            "actor": 1
+          },
+          {
+            "id": 1,
+            "action": "cancelled",
+            "actor": 1
+          }
+        ],
+        "messages": []
+      },
+      "resumed": {
+        "reservations": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled"
+          }
+        ],
+        "entries": [
+          {
+            "name": "青木 葵",
+            "state": "offered",
+            "until": "2027-08-18 18:10"
+          },
+          {
+            "name": "森",
+            "state": "waiting",
+            "until": null
+          }
+        ],
+        "history": [
+          {
+            "id": 1,
+            "action": "booked",
+            "actor": 1
+          },
+          {
+            "id": 1,
+            "action": "cancelled",
+            "actor": 1
+          }
+        ],
+        "messages": [
+          {
+            "kind": "seat_offered",
+            "to": "青木 葵",
+            "state": "sent",
+            "attempts": 1
+          }
+        ]
+      }
+    },
+    {
+      "way": "one_commit",
+      "kill": "start",
+      "stopped": {
+        "reservations": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "confirmed"
+          }
+        ],
+        "entries": [
+          {
+            "name": "青木 葵",
+            "state": "waiting",
+            "until": null
+          },
+          {
+            "name": "森",
+            "state": "waiting",
+            "until": null
+          }
+        ],
+        "history": [
+          {
+            "id": 1,
+            "action": "booked",
+            "actor": 1
+          }
+        ],
+        "messages": []
+      },
+      "resumed": {
+        "reservations": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "confirmed"
+          }
+        ],
+        "entries": [
+          {
+            "name": "青木 葵",
+            "state": "waiting",
+            "until": null
+          },
+          {
+            "name": "森",
+            "state": "waiting",
+            "until": null
+          }
+        ],
+        "history": [
+          {
+            "id": 1,
+            "action": "booked",
+            "actor": 1
+          }
+        ],
+        "messages": []
+      }
+    },
+    {
+      "way": "one_commit",
+      "kill": "finish",
+      "stopped": {
+        "reservations": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled"
+          }
+        ],
+        "entries": [
+          {
+            "name": "青木 葵",
+            "state": "offered",
+            "until": "2027-08-18 18:00"
+          },
+          {
+            "name": "森",
+            "state": "waiting",
+            "until": null
+          }
+        ],
+        "history": [
+          {
+            "id": 1,
+            "action": "booked",
+            "actor": 1
+          },
+          {
+            "id": 1,
+            "action": "cancelled",
+            "actor": 1
+          }
+        ],
+        "messages": [
+          {
+            "kind": "seat_offered",
+            "to": "青木 葵",
+            "state": "pending",
+            "attempts": 0
+          }
+        ]
+      },
+      "resumed": {
+        "reservations": [
+          {
+            "id": 1,
+            "name": "伊藤",
+            "status": "cancelled"
+          }
+        ],
+        "entries": [
+          {
+            "name": "青木 葵",
+            "state": "offered",
+            "until": "2027-08-18 18:00"
+          },
+          {
+            "name": "森",
+            "state": "waiting",
+            "until": null
+          }
+        ],
+        "history": [
+          {
+            "id": 1,
+            "action": "booked",
+            "actor": 1
+          },
+          {
+            "id": 1,
+            "action": "cancelled",
+            "actor": 1
+          }
+        ],
+        "messages": [
+          {
+            "kind": "seat_offered",
+            "to": "青木 葵",
+            "state": "sent",
+            "attempts": 1
+          }
+        ]
+      }
+    }
+  ],
+  "outage": {
+    "tries": [
+      "2027-08-16 18:00",
+      "2027-08-16 18:01",
+      "2027-08-16 18:06",
+      "2027-08-16 18:36",
+      "2027-08-16 20:36"
+    ],
+    "left": [
+      {
+        "kind": "seat_offered",
+        "to": "青木 葵",
+        "state": "pending",
+        "attempts": 5
+      },
+      {
+        "kind": "confirmed",
+        "to": "参加者5",
+        "state": "sent",
+        "attempts": 1
+      }
+    ],
+    "mails": {
+      "keep": {
+        "mail": {
+          "to": "guest2@example.test",
+          "subject": "夜の天体観測会に空席ができました",
+          "text": "青木 葵 様\n\nキャンセル待ちに登録された「夜の天体観測会」に空席ができました。\n2027年8月18日（水）18:00までに承諾すると、予約が確定します。\n\n承諾する　https://events.example.com/waitlist_entries/1\n\n資料代500円は、当日の受付でお支払いください。\n期限を過ぎると、次に待っている方にご案内します。\n"
+        },
+        "state": "sent",
+        "until": "2027-08-18 18:00"
+      },
+      "after": {
+        "mail": {
+          "to": "guest2@example.test",
+          "subject": "夜の天体観測会に空席ができました",
+          "text": "青木 葵 様\n\nキャンセル待ちに登録された「夜の天体観測会」に空席ができました。\n2027年8月18日（水）18:00までに承諾すると、予約が確定します。\n\n承諾する　https://events.example.com/waitlist_entries/1\n\n資料代500円は、当日の受付でお支払いください。\n期限を過ぎると、次に待っている方にご案内します。\n"
+        },
+        "state": "sent",
+        "until": "2027-08-19 09:00"
+      },
+      "before": {
+        "mail": {
+          "to": "guest2@example.test",
+          "subject": "夜の天体観測会に空席ができました",
+          "text": "青木 葵 様\n\nキャンセル待ちに登録された「夜の天体観測会」に空席ができました。\n2027年8月19日（木）9:00までに承諾すると、予約が確定します。\n\n承諾する　https://events.example.com/waitlist_entries/1\n\n資料代500円は、当日の受付でお支払いください。\n期限を過ぎると、次に待っている方にご案内します。\n"
+        },
+        "state": "sent",
+        "until": "2027-08-19 09:00"
+      }
+    }
+  },
+  "effect": [
+    {
+      "days": 2,
+      "auto": false,
+      "presses": 1,
+      "booked": 2,
+      "seats": [
+        {
+          "freed": "2027-08-16 18:00",
+          "offers": [
+            {
+              "who": 1,
+              "from": "2027-08-16 18:00",
+              "to": "2027-08-18 18:00",
+              "got": false
+            },
+            {
+              "who": 2,
+              "from": "2027-08-18 18:20",
+              "to": "2027-08-20 10:00",
+              "got": true
+            }
+          ]
+        },
+        {
+          "freed": "2027-08-18 20:00",
+          "offers": [
+            {
+              "who": 3,
+              "from": "2027-08-18 20:00",
+              "to": "2027-08-18 22:00",
+              "got": true
+            }
+          ]
+        },
+        {
+          "freed": "2027-08-19 08:00",
+          "offers": [
+            {
+              "who": 4,
+              "from": "2027-08-19 08:00",
+              "to": "2027-08-20 18:00",
+              "got": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "days": 2,
+      "auto": true,
+      "presses": 0,
+      "booked": 2,
+      "seats": [
+        {
+          "freed": "2027-08-16 18:00",
+          "offers": [
+            {
+              "who": 1,
+              "from": "2027-08-16 18:00",
+              "to": "2027-08-18 18:00",
+              "got": false
+            },
+            {
+              "who": 2,
+              "from": "2027-08-18 18:10",
+              "to": "2027-08-20 09:50",
+              "got": true
+            }
+          ]
+        },
+        {
+          "freed": "2027-08-18 20:00",
+          "offers": [
+            {
+              "who": 3,
+              "from": "2027-08-18 20:00",
+              "to": "2027-08-18 22:00",
+              "got": true
+            }
+          ]
+        },
+        {
+          "freed": "2027-08-19 08:00",
+          "offers": [
+            {
+              "who": 4,
+              "from": "2027-08-19 08:00",
+              "to": "2027-08-20 18:00",
+              "got": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "days": 1,
+      "auto": false,
+      "presses": 1,
+      "booked": 1,
+      "seats": [
+        {
+          "freed": "2027-08-16 18:00",
+          "offers": [
+            {
+              "who": 1,
+              "from": "2027-08-16 18:00",
+              "to": "2027-08-17 18:00",
+              "got": false
+            },
+            {
+              "who": 2,
+              "from": "2027-08-17 18:20",
+              "to": "2027-08-18 18:20",
+              "got": false,
+              "late": 2380
+            },
+            {
+              "who": 3,
+              "from": "2027-08-18 20:00",
+              "to": "2027-08-18 22:00",
+              "got": true
+            }
+          ]
+        },
+        {
+          "freed": "2027-08-18 20:00",
+          "offers": [
+            {
+              "who": 4,
+              "from": "2027-08-18 20:00",
+              "to": "2027-08-19 20:00",
+              "got": false
+            }
+          ]
+        },
+        {
+          "freed": "2027-08-19 08:00",
+          "offers": [
+            {
+              "who": 5,
+              "from": "2027-08-19 08:00",
+              "to": "2027-08-20 08:00",
+              "got": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "days": 1,
+      "auto": true,
+      "presses": 0,
+      "booked": 3,
+      "seats": [
+        {
+          "freed": "2027-08-16 18:00",
+          "offers": [
+            {
+              "who": 1,
+              "from": "2027-08-16 18:00",
+              "to": "2027-08-17 18:00",
+              "got": false
+            },
+            {
+              "who": 2,
+              "from": "2027-08-17 18:10",
+              "to": "2027-08-18 18:10",
+              "got": false,
+              "late": 2380
+            },
+            {
+              "who": 3,
+              "from": "2027-08-18 18:20",
+              "to": "2027-08-18 20:20",
+              "got": true
+            }
+          ]
+        },
+        {
+          "freed": "2027-08-18 20:00",
+          "offers": [
+            {
+              "who": 4,
+              "from": "2027-08-18 20:00",
+              "to": "2027-08-19 20:00",
+              "got": false
+            },
+            {
+              "who": 6,
+              "from": "2027-08-19 20:10",
+              "to": "2027-08-20 10:10",
+              "got": true
+            }
+          ]
+        },
+        {
+          "freed": "2027-08-19 08:00",
+          "offers": [
+            {
+              "who": 5,
+              "from": "2027-08-19 08:00",
+              "to": "2027-08-20 08:00",
+              "got": false
+            },
+            {
+              "who": 7,
+              "from": "2027-08-20 08:10",
+              "to": "2027-08-20 11:10",
+              "got": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

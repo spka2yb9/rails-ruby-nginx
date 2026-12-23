@@ -1,0 +1,294 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "parameters": "Parameters: {\"reservation\" => {\"email\" => \"[FILTERED]\", \"name\" => \"[FILTERED]\"}, \"event_id\" => \"12\"}",
+  "views": [
+    {
+      "time": "12 22:41:20",
+      "people": 346
+    },
+    {
+      "time": "12 22:43:31",
+      "people": 346
+    },
+    {
+      "time": "13 09:38:29",
+      "people": 344
+    }
+  ],
+  "digest": {
+    "characters": 64,
+    "name": "市民講座の案内サイト"
+  },
+  "orders": [
+    {
+      "way": "late",
+      "steps": [
+        {
+          "at": "10:34",
+          "key": "apply",
+          "status": 409
+        },
+        {
+          "at": "10:52",
+          "key": "roster",
+          "status": 200,
+          "rows": 2
+        },
+        {
+          "at": "11:40",
+          "key": "save"
+        },
+        {
+          "at": "11:41",
+          "key": "token"
+        },
+        {
+          "at": "11:42",
+          "key": "account"
+        }
+      ],
+      "logins": 11,
+      "digest": true
+    },
+    {
+      "way": "stop",
+      "steps": [
+        {
+          "at": "10:23",
+          "key": "token"
+        },
+        {
+          "at": "10:24",
+          "key": "account"
+        },
+        {
+          "at": "10:34",
+          "key": "apply",
+          "status": 401
+        },
+        {
+          "at": "10:52",
+          "key": "roster",
+          "status": 401
+        },
+        {
+          "at": "11:40",
+          "key": "save"
+        }
+      ],
+      "logins": 0,
+      "digest": false
+    },
+    {
+      "way": "save",
+      "steps": [
+        {
+          "at": "10:23",
+          "key": "save"
+        },
+        {
+          "at": "10:24",
+          "key": "token"
+        },
+        {
+          "at": "10:25",
+          "key": "account"
+        },
+        {
+          "at": "10:34",
+          "key": "apply",
+          "status": 401
+        },
+        {
+          "at": "10:52",
+          "key": "roster",
+          "status": 401
+        }
+      ],
+      "logins": 11,
+      "digest": true
+    }
+  ],
+  "rotation": [
+    {
+      "step": "none",
+      "token": 201,
+      "password": 204,
+      "cookie": 200,
+      "member": 200,
+      "fresh": null
+    },
+    {
+      "step": "token",
+      "token": 401,
+      "password": 204,
+      "cookie": 200,
+      "member": 200,
+      "fresh": 201
+    },
+    {
+      "step": "password",
+      "token": 401,
+      "password": 401,
+      "cookie": 200,
+      "member": 200,
+      "fresh": 201
+    },
+    {
+      "step": "logins",
+      "token": 401,
+      "password": 401,
+      "cookie": 401,
+      "member": 200,
+      "fresh": 201
+    },
+    {
+      "step": "secret",
+      "token": 401,
+      "password": 401,
+      "cookie": 401,
+      "member": 401,
+      "fresh": 201
+    }
+  ],
+  "scope": {
+    "token": {
+      "meteor": 201,
+      "night": 201,
+      "photo": 404,
+      "roster": 401
+    },
+    "host": {
+      "meteor": 200,
+      "night": 200,
+      "photo": 404,
+      "ticket": 404,
+      "proxy": 303
+    }
+  },
+  "logins": [
+    {
+      "id": 1,
+      "account": 4,
+      "time": "09 07:00:02",
+      "address": "203.0.113.10"
+    },
+    {
+      "id": 2,
+      "account": 4,
+      "time": "09 21:40:12",
+      "address": "192.0.2.44"
+    },
+    {
+      "id": 3,
+      "account": 4,
+      "time": "10 07:00:02",
+      "address": "203.0.113.10"
+    },
+    {
+      "id": 4,
+      "account": 4,
+      "time": "10 14:24:40",
+      "address": "192.0.2.15"
+    },
+    {
+      "id": 5,
+      "account": 4,
+      "time": "11 07:00:02",
+      "address": "203.0.113.10"
+    },
+    {
+      "id": 6,
+      "account": 4,
+      "time": "11 10:02:27",
+      "address": "192.0.2.15"
+    },
+    {
+      "id": 7,
+      "account": 4,
+      "time": "12 07:00:02",
+      "address": "203.0.113.10"
+    },
+    {
+      "id": 8,
+      "account": 4,
+      "time": "12 20:15:33",
+      "address": "192.0.2.15"
+    },
+    {
+      "id": 9,
+      "account": 4,
+      "time": "12 22:41:07",
+      "address": "198.51.100.23"
+    },
+    {
+      "id": 10,
+      "account": 4,
+      "time": "13 07:00:02",
+      "address": "203.0.113.10"
+    },
+    {
+      "id": 11,
+      "account": 4,
+      "time": "13 09:38:15",
+      "address": "198.51.100.23"
+    }
+  ],
+  "people": {
+    "now": 343,
+    "last": 344,
+    "views": 346,
+    "scope": 348
+  },
+  "night": [
+    4990,
+    5331
+  ],
+  "gone": [
+    {
+      "id": 5085,
+      "at": "13 08:05"
+    },
+    {
+      "id": 5228,
+      "at": "13 09:12"
+    },
+    {
+      "id": 5342,
+      "at": "13 10:47"
+    }
+  ],
+  "restart": [
+    {
+      "way": "token",
+      "guide": 201,
+      "old": 401,
+      "again": 201,
+      "added": 201,
+      "cookie": 401
+    },
+    {
+      "way": "address",
+      "guide": 201,
+      "old": 401,
+      "again": 403,
+      "added": 403,
+      "cookie": 401
+    }
+  ],
+  "unregistered": 403,
+  "audit": [
+    {
+      "time": "14 14:20:31",
+      "event": 12,
+      "account": 4,
+      "address": "192.0.2.15",
+      "people": 343
+    }
+  ],
+  "requests": "      4 192.0.2.15 200 GET /events/12/roster\n      1 192.0.2.15 200 GET /events/7/roster\n      1 192.0.2.44 200 GET /events/7/roster\n      3 198.51.100.23 200 GET /events/12/roster\n      1 198.51.100.23 401 GET /events/7/roster\n      1 198.51.100.23 401 POST /api/v1/events/12/reservations\n      1 198.51.100.23 404 GET /events/8/roster\n      1 198.51.100.23 409 POST /api/v1/events/12/reservations\n      8 198.51.100.23 422 POST /api/v1/events/12/reservations\n      5 203.0.113.10 200 GET /events/12/roster\n      5 203.0.113.10 200 GET /events/7/roster\n      1 203.0.113.10 201 POST /api/v1/events/7/reservations\n      6 203.0.113.10 409 POST /api/v1/events/12/reservations\n      1 203.0.113.10 422 POST /api/v1/events/7/reservations\n      1 203.0.113.11 401 POST /api/v1/events/7/reservations",
+  "check": "alb-0708.log.gz: OK\nalb-0709.log.gz: OK\nalb-0710.log.gz: OK\nalb-0711.log.gz: OK\nalb-0712.log.gz: OK\nalb-0713.log.gz: OK",
+  "changed": "alb-0708.log.gz: OK\nalb-0709.log.gz: OK\nalb-0710.log.gz: OK\nalb-0711.log.gz: FAILED\nalb-0712.log.gz: OK\nalb-0713.log.gz: OK\nsha256sum: WARNING: 1 computed checksum did NOT match"
+}

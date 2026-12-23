@@ -1,0 +1,7 @@
+<h1>予約を受け付けました</h1>
+<p>予約番号 <%= @reservation.id %></p>
+<% if @map %>
+  <%= image_tag @map, alt: "会場の地図" %>
+<% else %>
+  <p>地図を表示できません。会場は<%= @reservation.event.place %>です。</p>
+<% end %>

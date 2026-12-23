@@ -1,0 +1,505 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "puma": "7.2.0",
+  "mysql": "8.4.13",
+  "cuts": [
+    {
+      "cut": "none",
+      "answer": [
+        "HTTP 201",
+        [
+          1,
+          "伊藤",
+          "confirmed"
+        ]
+      ],
+      "reservations": 1
+    },
+    {
+      "cut": "full",
+      "answer": [
+        "HTTP 409",
+        "full"
+      ],
+      "reservations": 0
+    },
+    {
+      "cut": "closed",
+      "answer": [
+        "Errno::ECONNREFUSED"
+      ],
+      "reservations": 0
+    },
+    {
+      "cut": "before",
+      "answer": [
+        "EOFError"
+      ],
+      "reservations": 0
+    },
+    {
+      "cut": "after",
+      "answer": [
+        "EOFError"
+      ],
+      "reservations": 1
+    },
+    {
+      "cut": "slow",
+      "answer": [
+        "Net::ReadTimeout"
+      ],
+      "reservations": 1
+    }
+  ],
+  "resends": [
+    {
+      "key": false,
+      "scene": "lost",
+      "answers": [
+        [
+          "EOFError"
+        ],
+        [
+          "HTTP 409",
+          "already_booked"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "伊藤",
+          "confirmed"
+        ]
+      ],
+      "keys": 0
+    },
+    {
+      "key": false,
+      "scene": "cancelled",
+      "answers": [
+        [
+          "HTTP 201",
+          [
+            1,
+            "伊藤",
+            "confirmed"
+          ]
+        ],
+        [
+          "HTTP 201",
+          [
+            2,
+            "伊藤",
+            "confirmed"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "伊藤",
+          "cancelled"
+        ],
+        [
+          2,
+          "伊藤",
+          "confirmed"
+        ]
+      ],
+      "keys": 0
+    },
+    {
+      "key": false,
+      "scene": "changed",
+      "answers": [
+        [
+          "HTTP 201",
+          [
+            1,
+            "伊藤",
+            "confirmed"
+          ]
+        ],
+        [
+          "HTTP 201",
+          [
+            2,
+            "青木 葵",
+            "confirmed"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "伊藤",
+          "confirmed"
+        ],
+        [
+          2,
+          "青木 葵",
+          "confirmed"
+        ]
+      ],
+      "keys": 0
+    },
+    {
+      "key": false,
+      "scene": "full",
+      "answers": [
+        [
+          "HTTP 409",
+          "full"
+        ],
+        [
+          "HTTP 201",
+          [
+            2,
+            "伊藤",
+            "confirmed"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "伊藤",
+          "confirmed"
+        ]
+      ],
+      "keys": 0
+    },
+    {
+      "key": false,
+      "scene": "twice",
+      "answers": [
+        [
+          "HTTP 201",
+          [
+            1,
+            "伊藤",
+            "confirmed"
+          ]
+        ],
+        [
+          "HTTP 409",
+          "already_booked"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "伊藤",
+          "confirmed"
+        ]
+      ],
+      "keys": 0
+    },
+    {
+      "key": true,
+      "scene": "lost",
+      "answers": [
+        [
+          "EOFError"
+        ],
+        [
+          "HTTP 201",
+          [
+            1,
+            "伊藤",
+            "confirmed"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "伊藤",
+          "confirmed"
+        ]
+      ],
+      "keys": 1
+    },
+    {
+      "key": true,
+      "scene": "cancelled",
+      "answers": [
+        [
+          "HTTP 201",
+          [
+            1,
+            "伊藤",
+            "confirmed"
+          ]
+        ],
+        [
+          "HTTP 201",
+          [
+            1,
+            "伊藤",
+            "cancelled"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "伊藤",
+          "cancelled"
+        ]
+      ],
+      "keys": 1
+    },
+    {
+      "key": true,
+      "scene": "changed",
+      "answers": [
+        [
+          "HTTP 201",
+          [
+            1,
+            "伊藤",
+            "confirmed"
+          ]
+        ],
+        [
+          "HTTP 422",
+          "key_reused"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "伊藤",
+          "confirmed"
+        ]
+      ],
+      "keys": 1
+    },
+    {
+      "key": true,
+      "scene": "full",
+      "answers": [
+        [
+          "HTTP 409",
+          "full"
+        ],
+        [
+          "HTTP 201",
+          [
+            2,
+            "伊藤",
+            "confirmed"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "伊藤",
+          "confirmed"
+        ]
+      ],
+      "keys": 1
+    },
+    {
+      "key": true,
+      "scene": "twice",
+      "answers": [
+        [
+          "HTTP 201",
+          [
+            1,
+            "伊藤",
+            "confirmed"
+          ]
+        ],
+        [
+          "HTTP 201",
+          [
+            1,
+            "伊藤",
+            "confirmed"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "伊藤",
+          "confirmed"
+        ]
+      ],
+      "keys": 1
+    }
+  ],
+  "deliveries": [
+    {
+      "scene": "closed",
+      "action": "blind",
+      "first": "pending",
+      "answer": [
+        "HTTP 201",
+        "msg_1"
+      ],
+      "state": "sent",
+      "provider": "msg_1",
+      "sent": 1
+    },
+    {
+      "scene": "closed",
+      "action": "keyed",
+      "first": "pending",
+      "answer": [
+        "HTTP 201",
+        "msg_1"
+      ],
+      "state": "sent",
+      "provider": "msg_1",
+      "sent": 1
+    },
+    {
+      "scene": "closed",
+      "action": "ask",
+      "first": "pending",
+      "answer": [
+        "HTTP 404",
+        "not_found"
+      ],
+      "state": "pending",
+      "provider": null,
+      "sent": 0
+    },
+    {
+      "scene": "after",
+      "action": "blind",
+      "first": "unknown",
+      "answer": [
+        "HTTP 201",
+        "msg_2"
+      ],
+      "state": "sent",
+      "provider": "msg_2",
+      "sent": 2
+    },
+    {
+      "scene": "after",
+      "action": "keyed",
+      "first": "unknown",
+      "answer": [
+        "HTTP 201",
+        "msg_1"
+      ],
+      "state": "sent",
+      "provider": "msg_1",
+      "sent": 1
+    },
+    {
+      "scene": "after",
+      "action": "ask",
+      "first": "unknown",
+      "answer": [
+        "HTTP 200",
+        "msg_1"
+      ],
+      "state": "sent",
+      "provider": "msg_1",
+      "sent": 1
+    },
+    {
+      "scene": "before",
+      "action": "blind",
+      "first": "unknown",
+      "answer": [
+        "HTTP 201",
+        "msg_1"
+      ],
+      "state": "sent",
+      "provider": "msg_1",
+      "sent": 1
+    },
+    {
+      "scene": "before",
+      "action": "keyed",
+      "first": "unknown",
+      "answer": [
+        "HTTP 201",
+        "msg_1"
+      ],
+      "state": "sent",
+      "provider": "msg_1",
+      "sent": 1
+    },
+    {
+      "scene": "before",
+      "action": "ask",
+      "first": "unknown",
+      "answer": [
+        "HTTP 404",
+        "not_found"
+      ],
+      "state": "pending",
+      "provider": null,
+      "sent": 0
+    },
+    {
+      "scene": "refused",
+      "action": "blind",
+      "first": "failed",
+      "answer": [
+        "HTTP 422",
+        "unknown_recipient"
+      ],
+      "state": "failed",
+      "provider": null,
+      "sent": 0
+    },
+    {
+      "scene": "refused",
+      "action": "keyed",
+      "first": "failed",
+      "answer": [
+        "HTTP 422",
+        "unknown_recipient"
+      ],
+      "state": "failed",
+      "provider": null,
+      "sent": 0
+    },
+    {
+      "scene": "refused",
+      "action": "ask",
+      "first": "failed",
+      "answer": [
+        "HTTP 404",
+        "not_found"
+      ],
+      "state": "pending",
+      "provider": null,
+      "sent": 0
+    }
+  ],
+  "retry": {
+    "waits": [
+      3,
+      18,
+      83,
+      258
+    ],
+    "log": "予約番号1の確認メールを送信できません Errno::ECONNREFUSED"
+  },
+  "dispatch": {
+    "tried": [
+      0,
+      1,
+      6,
+      36,
+      156
+    ],
+    "state": "pending",
+    "attempts": 5
+  },
+  "jitter": 0.15
+}

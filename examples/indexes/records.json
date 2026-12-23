@@ -1,0 +1,715 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "total": 100000,
+  "sql": {
+    "list": "SELECT reservations.id, reservations.created_at, reservations.name FROM reservations WHERE reservations.source = 'csv' AND reservations.created_at >= '2027-06-25 15:00:00' ORDER BY reservations.created_at DESC, reservations.id DESC",
+    "count": "SELECT COUNT(*) FROM reservations WHERE reservations.source = 'csv' AND reservations.created_at >= '2027-06-25 15:00:00'"
+  },
+  "plans": {
+    "none": {
+      "list": {
+        "explain": {
+          "type": "ALL",
+          "rows": 100000,
+          "filtered": 3.33,
+          "Extra": "Using where; Using filesort"
+        },
+        "analyze": "-> Sort: reservations.created_at DESC, reservations.id DESC  (rows=100000) (actual rows=300)\n    -> Filter: ((reservations.source = 'csv') and (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00'))  (rows=100000) (actual rows=300)\n        -> Table scan on reservations  (rows=100000) (actual rows=100000)",
+        "returned": 300,
+        "reads": {
+          "first": 1,
+          "key": 1,
+          "rnd_next": 100001
+        },
+        "icp": 0
+      },
+      "count": {
+        "explain": {
+          "type": "ALL",
+          "rows": 100000,
+          "filtered": 3.33,
+          "Extra": "Using where"
+        },
+        "analyze": "-> Aggregate: count(0)  (rows=1) (actual rows=1)\n    -> Filter: ((reservations.source = 'csv') and (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00'))  (rows=3333) (actual rows=300)\n        -> Table scan on reservations  (rows=100000) (actual rows=100000)",
+        "returned": 1,
+        "reads": {
+          "first": 1,
+          "key": 1,
+          "rnd_next": 100001
+        },
+        "icp": 0,
+        "value": 300
+      }
+    },
+    "source": {
+      "list": {
+        "explain": {
+          "type": "ref",
+          "key": "by_source",
+          "key_len": "1022",
+          "rows": 18142,
+          "filtered": 33.33,
+          "Extra": "Using where; Using filesort"
+        },
+        "analyze": "-> Sort: reservations.created_at DESC, reservations.id DESC  (rows=18142) (actual rows=300)\n    -> Filter: (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00')  (rows=18142) (actual rows=300)\n        -> Index lookup on reservations using by_source (source='csv')  (rows=18142) (actual rows=10000)",
+        "returned": 300,
+        "reads": {
+          "key": 1,
+          "next": 10000
+        },
+        "icp": 0
+      },
+      "count": {
+        "explain": {
+          "type": "ref",
+          "key": "by_source",
+          "key_len": "1022",
+          "rows": 18142,
+          "filtered": 33.33,
+          "Extra": "Using where"
+        },
+        "analyze": "-> Aggregate: count(0)  (rows=1) (actual rows=1)\n    -> Filter: (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00')  (rows=6047) (actual rows=300)\n        -> Index lookup on reservations using by_source (source='csv')  (rows=18142) (actual rows=10000)",
+        "returned": 1,
+        "reads": {
+          "key": 1,
+          "next": 10000
+        },
+        "icp": 0,
+        "value": 300
+      }
+    },
+    "created_at": {
+      "list": {
+        "explain": {
+          "type": "range",
+          "key": "by_created_at",
+          "key_len": "8",
+          "rows": 3450,
+          "filtered": 10.0,
+          "Extra": "Using index condition; Using where; Backward index scan"
+        },
+        "analyze": "-> Filter: (reservations.source = 'csv')  (rows=345) (actual rows=300)\n    -> Index range scan on reservations using by_created_at over ('2027-06-25 15:00:00.000000' <= created_at) (reverse), with index condition: (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00')  (rows=3450) (actual rows=3450)",
+        "returned": 300,
+        "reads": {
+          "key": 1,
+          "last": 1,
+          "prev": 3450
+        },
+        "icp": 3451
+      },
+      "count": {
+        "explain": {
+          "type": "range",
+          "key": "by_created_at",
+          "key_len": "8",
+          "rows": 3450,
+          "filtered": 10.0,
+          "Extra": "Using index condition; Using where"
+        },
+        "analyze": "-> Aggregate: count(0)  (rows=1) (actual rows=1)\n    -> Filter: (reservations.source = 'csv')  (rows=345) (actual rows=300)\n        -> Index range scan on reservations using by_created_at over ('2027-06-25 15:00:00.000000' <= created_at), with index condition: (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00')  (rows=3450) (actual rows=3450)",
+        "returned": 1,
+        "reads": {
+          "key": 1,
+          "next": 3450
+        },
+        "icp": 3450,
+        "value": 300
+      }
+    },
+    "time_first": {
+      "list": {
+        "explain": {
+          "type": "range",
+          "key": "by_created_at_source",
+          "key_len": "1030",
+          "rows": 3450,
+          "filtered": 10.0,
+          "Extra": "Using index condition; Backward index scan"
+        },
+        "analyze": "-> Index range scan on reservations using by_created_at_source over ('2027-06-25 15:00:00.000000' <= created_at AND 'csv' <= source) (reverse), with index condition: ((reservations.source = 'csv') and (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00'))  (rows=3450) (actual rows=300)",
+        "returned": 300,
+        "reads": {
+          "key": 1,
+          "last": 1,
+          "prev": 300
+        },
+        "icp": 3451
+      },
+      "count": {
+        "explain": {
+          "type": "range",
+          "key": "by_created_at_source",
+          "key_len": "1030",
+          "rows": 3450,
+          "filtered": 10.0,
+          "Extra": "Using where; Using index"
+        },
+        "analyze": "-> Aggregate: count(0)  (rows=1) (actual rows=1)\n    -> Filter: ((reservations.source = 'csv') and (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00'))  (rows=345) (actual rows=300)\n        -> Covering index range scan on reservations using by_created_at_source over ('2027-06-25 15:00:00.000000' <= created_at AND 'csv' <= source)  (rows=3450) (actual rows=3450)",
+        "returned": 1,
+        "reads": {
+          "key": 1,
+          "next": 3450
+        },
+        "icp": 0,
+        "value": 300
+      }
+    },
+    "source_first": {
+      "list": {
+        "explain": {
+          "type": "range",
+          "key": "by_source_created_at",
+          "key_len": "1030",
+          "rows": 300,
+          "filtered": 100.0,
+          "Extra": "Using index condition; Backward index scan"
+        },
+        "analyze": "-> Index range scan on reservations using by_source_created_at over (source = 'csv' AND '2027-06-25 15:00:00.000000' <= created_at) (reverse), with index condition: ((reservations.source = 'csv') and (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00'))  (rows=300) (actual rows=300)",
+        "returned": 300,
+        "reads": {
+          "key": 1,
+          "prev": 300
+        },
+        "icp": 301
+      },
+      "count": {
+        "explain": {
+          "type": "range",
+          "key": "by_source_created_at",
+          "key_len": "1030",
+          "rows": 300,
+          "filtered": 100.0,
+          "Extra": "Using where; Using index"
+        },
+        "analyze": "-> Aggregate: count(0)  (rows=1) (actual rows=1)\n    -> Filter: ((reservations.source = 'csv') and (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00'))  (rows=300) (actual rows=300)\n        -> Covering index range scan on reservations using by_source_created_at over (source = 'csv' AND '2027-06-25 15:00:00.000000' <= created_at)  (rows=300) (actual rows=300)",
+        "returned": 1,
+        "reads": {
+          "key": 1,
+          "next": 300
+        },
+        "icp": 0,
+        "value": 300
+      }
+    },
+    "covering": {
+      "list": {
+        "explain": {
+          "type": "range",
+          "key": "by_source_created_at_name",
+          "key_len": "1030",
+          "rows": 300,
+          "filtered": 100.0,
+          "Extra": "Using where; Using index; Using filesort"
+        },
+        "analyze": "-> Sort: reservations.created_at DESC, reservations.id DESC  (rows=300) (actual rows=300)\n    -> Filter: ((reservations.source = 'csv') and (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00'))  (rows=300) (actual rows=300)\n        -> Covering index range scan on reservations using by_source_created_at_name over (source = 'csv' AND '2027-06-25 15:00:00.000000' <= created_at)  (rows=300) (actual rows=300)",
+        "returned": 300,
+        "reads": {
+          "key": 1,
+          "next": 300
+        },
+        "icp": 0
+      },
+      "count": {
+        "explain": {
+          "type": "range",
+          "key": "by_source_created_at_name",
+          "key_len": "1030",
+          "rows": 300,
+          "filtered": 100.0,
+          "Extra": "Using where; Using index"
+        },
+        "analyze": "-> Aggregate: count(0)  (rows=1) (actual rows=1)\n    -> Filter: ((reservations.source = 'csv') and (reservations.created_at >= TIMESTAMP'2027-06-25 15:00:00'))  (rows=300) (actual rows=300)\n        -> Covering index range scan on reservations using by_source_created_at_name over (source = 'csv' AND '2027-06-25 15:00:00.000000' <= created_at)  (rows=300) (actual rows=300)",
+        "returned": 1,
+        "reads": {
+          "key": 1,
+          "next": 300
+        },
+        "icp": 0,
+        "value": 300
+      }
+    }
+  },
+  "csv": 10000,
+  "pages": {
+    "offset": {
+      "1": {
+        "ids": [
+          99991,
+          99801
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 19
+        },
+        "icp": 0
+      },
+      "10": {
+        "ids": [
+          98191,
+          98001
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 199
+        },
+        "icp": 0
+      },
+      "100": {
+        "ids": [
+          80191,
+          80001
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 1999
+        },
+        "icp": 0
+      },
+      "500": {
+        "ids": [
+          191,
+          1
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 9999
+        },
+        "icp": 0
+      }
+    },
+    "cursor": {
+      "1": {
+        "ids": [
+          99991,
+          99801
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 19
+        },
+        "icp": 0
+      },
+      "10": {
+        "ids": [
+          98191,
+          98001
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 19
+        },
+        "icp": 100
+      },
+      "100": {
+        "ids": [
+          80191,
+          80001
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 19
+        },
+        "icp": 100
+      },
+      "500": {
+        "ids": [
+          191,
+          1
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 19
+        },
+        "icp": 100
+      }
+    },
+    "time_only": {
+      "1": {
+        "ids": [
+          99991,
+          99801
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 19
+        },
+        "icp": 0
+      },
+      "10": {
+        "ids": [
+          97991,
+          97801
+        ],
+        "right": false,
+        "reads": {
+          "key": 1,
+          "prev": 19
+        },
+        "icp": 20
+      },
+      "100": {
+        "ids": [
+          79991,
+          79801
+        ],
+        "right": false,
+        "reads": {
+          "key": 1,
+          "prev": 19
+        },
+        "icp": 20
+      },
+      "500": {
+        "ids": [
+          null,
+          null
+        ],
+        "right": false,
+        "reads": {
+          "key": 1
+        },
+        "icp": 1
+      }
+    },
+    "pair": {
+      "1": {
+        "ids": [
+          99991,
+          99801
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 19
+        },
+        "icp": 0
+      },
+      "10": {
+        "ids": [
+          98191,
+          98001
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 199
+        },
+        "icp": 0
+      },
+      "100": {
+        "ids": [
+          80191,
+          80001
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 1999
+        },
+        "icp": 0
+      },
+      "500": {
+        "ids": [
+          191,
+          1
+        ],
+        "right": true,
+        "reads": {
+          "key": 1,
+          "prev": 9999
+        },
+        "icp": 0
+      }
+    }
+  },
+  "page_sql": {
+    "offset": "SELECT reservations.* FROM reservations WHERE reservations.source = 'csv' ORDER BY reservations.created_at DESC, reservations.id DESC LIMIT 20 OFFSET 9980",
+    "cursor": "SELECT reservations.* FROM reservations WHERE reservations.source = 'csv' AND reservations.created_at <= '2026-12-14 15:00:00' AND (created_at < '2026-12-14 15:00:00' OR id < '201') ORDER BY reservations.created_at DESC, reservations.id DESC LIMIT 20",
+    "time_only": "SELECT reservations.* FROM reservations WHERE reservations.source = 'csv' AND reservations.created_at < '2026-12-14 15:00:00' ORDER BY reservations.created_at DESC, reservations.id DESC LIMIT 20",
+    "pair": "SELECT reservations.* FROM reservations WHERE reservations.source = 'csv' AND ((created_at, id) < ('2026-12-14 15:00:00', '201')) ORDER BY reservations.created_at DESC, reservations.id DESC LIMIT 20"
+  },
+  "page_plan": {
+    "pair": {
+      "type": "ref",
+      "key": "by_source_created_at",
+      "key_len": "1022",
+      "rows": 18530,
+      "filtered": 100.0,
+      "Extra": "Using where; Backward index scan"
+    },
+    "cursor": {
+      "type": "range",
+      "key": "by_source_created_at",
+      "key_len": "1030",
+      "rows": 100,
+      "filtered": 100.0,
+      "Extra": "Using index condition; Backward index scan"
+    }
+  },
+  "moving": {
+    "added": {
+      "offset": [
+        [
+          8,
+          7,
+          6
+        ],
+        [
+          6,
+          5,
+          4
+        ]
+      ],
+      "cursor": [
+        [
+          8,
+          7,
+          6
+        ],
+        [
+          5,
+          4,
+          3
+        ]
+      ]
+    },
+    "cancelled": {
+      "offset": [
+        [
+          8,
+          7,
+          6
+        ],
+        [
+          4,
+          3,
+          2
+        ]
+      ],
+      "cursor": [
+        [
+          8,
+          7,
+          6
+        ],
+        [
+          5,
+          4,
+          3
+        ]
+      ]
+    }
+  },
+  "writes": {
+    "base": {
+      "indexes": [],
+      "pages": {
+        "PRIMARY": 1315,
+        "index_reservations_on_account_id": 225,
+        "index_reservations_on_event_id": 161
+      },
+      "insert": 310,
+      "rename": 310,
+      "cancel": 110
+    },
+    "one": {
+      "indexes": [
+        "source, created_at"
+      ],
+      "pages": {
+        "PRIMARY": 1315,
+        "by_source_created_at": 225,
+        "index_reservations_on_account_id": 225,
+        "index_reservations_on_event_id": 258
+      },
+      "insert": 820,
+      "rename": 310,
+      "cancel": 110
+    },
+    "cover": {
+      "indexes": [
+        "source, created_at, name"
+      ],
+      "pages": {
+        "PRIMARY": 1315,
+        "by_source_created_at_name": 353,
+        "index_reservations_on_account_id": 225,
+        "index_reservations_on_event_id": 258
+      },
+      "insert": 1040,
+      "rename": 530,
+      "cancel": 110
+    },
+    "four": {
+      "indexes": [
+        "source, created_at",
+        "source, created_at, name",
+        "status, created_at",
+        "name"
+      ],
+      "pages": {
+        "PRIMARY": 1315,
+        "by_name": 225,
+        "by_source_created_at": 225,
+        "by_source_created_at_name": 353,
+        "by_status_created_at": 225,
+        "index_reservations_on_account_id": 225,
+        "index_reservations_on_event_id": 322
+      },
+      "insert": 2280,
+      "rename": 630,
+      "cancel": 230
+    }
+  },
+  "redundant": [
+    [
+      "index_reservations_on_event_id",
+      "event_id",
+      "by_event_id_created_at",
+      "event_id,created_at"
+    ]
+  ],
+  "hidden": {
+    "before": "index_reservations_on_event_id",
+    "after": "by_event_id_created_at",
+    "rows": 200
+  },
+  "replaced": [
+    "accounts",
+    "events"
+  ],
+  "needed": "Mysql2::Error: Cannot drop index 'index_reservations_on_event_id': needed in a foreign key constraint",
+  "added": true,
+  "target": 4000,
+  "erase": {
+    "offset": {
+      "steps": [
+        [
+          "SELECT",
+          1000,
+          1000
+        ],
+        [
+          "UPDATE",
+          0,
+          1000
+        ],
+        [
+          "SELECT",
+          1000,
+          1000
+        ],
+        [
+          "UPDATE",
+          0,
+          1000
+        ],
+        [
+          "SELECT",
+          0,
+          0
+        ]
+      ],
+      "left": 2000,
+      "blocks": [
+        0,
+        1000,
+        0,
+        1000
+      ]
+    },
+    "batches": {
+      "steps": [
+        [
+          "SELECT",
+          1000,
+          1000
+        ],
+        [
+          "UPDATE",
+          0,
+          1000
+        ],
+        [
+          "SELECT",
+          1000,
+          1000
+        ],
+        [
+          "UPDATE",
+          0,
+          1000
+        ],
+        [
+          "SELECT",
+          1000,
+          1000
+        ],
+        [
+          "UPDATE",
+          0,
+          1000
+        ],
+        [
+          "SELECT",
+          1000,
+          1000
+        ],
+        [
+          "UPDATE",
+          0,
+          1000
+        ],
+        [
+          "SELECT",
+          0,
+          0
+        ]
+      ],
+      "left": 0,
+      "blocks": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "exported": 20000,
+  "exports": {
+    "each": {
+      "queries": 1,
+      "most": 20000,
+      "models": 20000,
+      "held": 20000
+    },
+    "find_each": {
+      "queries": 21,
+      "most": 1000,
+      "models": 20000,
+      "held": 1000
+    },
+    "pluck": {
+      "queries": 41,
+      "most": 1000,
+      "models": 0,
+      "held": 0
+    }
+  },
+  "order": {
+    "message": "Scoped order is ignored, use :cursor with :order to configure custom order.",
+    "first": 1
+  },
+  "sorted": 20000
+}

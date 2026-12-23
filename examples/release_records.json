@@ -1,0 +1,117 @@
+{
+  "capistrano": "3.20.0",
+  "steps": [
+    "deploy:check - - -",
+    "deploy:check - - -",
+    "deploy:updating v1 shared/log -",
+    "events:prepare v1 shared/log -",
+    "deploy:publishing v1 shared/log v1",
+    "deploy:finished v1 shared/log v1",
+    "deploy:check v1 shared/log v1",
+    "deploy:updating v2 shared/log v1",
+    "events:prepare v2 shared/log v1",
+    "deploy:publishing v2 shared/log v2",
+    "deploy:finished v2 shared/log v2",
+    "deploy:check v2 shared/log v2",
+    "deploy:reverting v1 shared/log v2",
+    "deploy:publishing v1 shared/log v1",
+    "deploy:finished v1 shared/log v1"
+  ],
+  "firstDir": "20261221141827",
+  "secondDir": "20261221141844",
+  "wrongCwd": "Could not locate Gemfile or .bundle/ directory",
+  "passed": "2 examples, 0 failures",
+  "rejected": "2 examples, 1 failure",
+  "asset": "GET /assets/events-d1ce5a76.css 200 upstream=- upstream_status=-",
+  "before": {
+    "status": "HTTP/1.1 502 Bad Gateway"
+  },
+  "first": {
+    "status": "HTTP/1.1 200 OK",
+    "version": "v1",
+    "body": "天体観測会"
+  },
+  "stale": {
+    "status": "HTTP/1.1 200 OK",
+    "version": "v1",
+    "body": "天体観測会"
+  },
+  "second": {
+    "status": "HTTP/1.1 200 OK",
+    "version": "v2",
+    "body": "天体観測会"
+  },
+  "save": {
+    "status": "HTTP/1.1 303 See Other",
+    "version": "v2",
+    "location": "/reservations/2",
+    "log": "[save] Completed 303 See Other in 25ms",
+    "ms": 33.9
+  },
+  "receipt": {
+    "status": "HTTP/1.1 200 OK",
+    "version": "v2",
+    "body": "受付番号 2",
+    "log": "[receipt] Completed 200 OK in 6ms",
+    "ms": 14.7
+  },
+  "missing": {
+    "status": "HTTP/1.1 200 OK",
+    "version": "v2",
+    "body": "天体観測会"
+  },
+  "failed": {
+    "status": "HTTP/1.1 500 Internal Server Error",
+    "log": "[failed] Completed 500 Internal Server Error in 16ms",
+    "ms": 23.0
+  },
+  "detail": "key not found: \"RECEIPT_LABEL\"",
+  "pending": {
+    "status": "HTTP/1.1 502 Bad Gateway"
+  },
+  "back": {
+    "status": "HTTP/1.1 200 OK",
+    "version": "v1",
+    "body": "天体観測会"
+  },
+  "recovered": {
+    "status": "HTTP/1.1 200 OK",
+    "version": "v1",
+    "body": "予約番号 2",
+    "log": "[recovered] Completed 200 OK in 15ms",
+    "ms": 21.6
+  },
+  "restoredEvent": "天体観測会",
+  "original": [
+    [
+      1,
+      7
+    ]
+  ],
+  "restored": [
+    [
+      1,
+      7
+    ]
+  ],
+  "saved": [
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      7
+    ]
+  ],
+  "recoveredRows": [
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      7
+    ]
+  ]
+}

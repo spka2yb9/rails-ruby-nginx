@@ -1,0 +1,14 @@
+diff --git a/app/jobs/weekly_digest_job.rb b/app/jobs/weekly_digest_job.rb
+index 76001d9..a259a17 100644
+--- a/app/jobs/weekly_digest_job.rb
++++ b/app/jobs/weekly_digest_job.rb
+@@ -2,7 +2,8 @@ class WeeklyDigestJob < ActiveJob::Base
+   #region perform
+   def perform(account_id, organization_id)
+     account = Account.find(account_id)
+-    rows = Reservation.where(created_at: 1.week.ago..).includes(:event)
++    organization = account.organizations.find_by(id: organization_id) or return
++    rows = organization.reservations.where(created_at: 1.week.ago..).includes(:event)
+     DigestMailer.weekly(account, rows.to_a).deliver_now
+   end
+   #endregion

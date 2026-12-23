@@ -1,0 +1,306 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "puma": "7.2.0",
+  "loads": [
+    {
+      "preload": true,
+      "eager": true,
+      "boot": [
+        [
+          "parent",
+          "config.ru"
+        ],
+        [
+          "parent",
+          "event.rb"
+        ]
+      ],
+      "request": []
+    },
+    {
+      "preload": true,
+      "eager": false,
+      "boot": [
+        [
+          "parent",
+          "config.ru"
+        ]
+      ],
+      "request": [
+        [
+          "worker0",
+          "event.rb"
+        ],
+        [
+          "worker1",
+          "event.rb"
+        ]
+      ]
+    },
+    {
+      "preload": false,
+      "eager": true,
+      "boot": [
+        [
+          "worker0",
+          "config.ru"
+        ],
+        [
+          "worker0",
+          "event.rb"
+        ],
+        [
+          "worker1",
+          "config.ru"
+        ],
+        [
+          "worker1",
+          "event.rb"
+        ]
+      ],
+      "request": []
+    },
+    {
+      "preload": false,
+      "eager": false,
+      "boot": [
+        [
+          "worker0",
+          "config.ru"
+        ],
+        [
+          "worker1",
+          "config.ru"
+        ]
+      ],
+      "request": [
+        [
+          "worker0",
+          "event.rb"
+        ],
+        [
+          "worker1",
+          "event.rb"
+        ]
+      ]
+    }
+  ],
+  "memory": [
+    {
+      "preload": true,
+      "steps": [
+        {
+          "step": "boot",
+          "processes": [
+            {
+              "rss": 114,
+              "pss": 48
+            },
+            {
+              "rss": 108,
+              "pss": 45
+            },
+            {
+              "rss": 108,
+              "pss": 44
+            }
+          ]
+        },
+        {
+          "step": "read",
+          "processes": [
+            {
+              "rss": 114,
+              "pss": 49
+            },
+            {
+              "rss": 108,
+              "pss": 45
+            },
+            {
+              "rss": 108,
+              "pss": 45
+            }
+          ]
+        },
+        {
+          "step": "gc",
+          "processes": [
+            {
+              "rss": 114,
+              "pss": 69
+            },
+            {
+              "rss": 109,
+              "pss": 66
+            },
+            {
+              "rss": 109,
+              "pss": 66
+            }
+          ]
+        },
+        {
+          "step": "write",
+          "processes": [
+            {
+              "rss": 114,
+              "pss": 79
+            },
+            {
+              "rss": 109,
+              "pss": 77
+            },
+            {
+              "rss": 109,
+              "pss": 77
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "preload": false,
+      "steps": [
+        {
+          "step": "boot",
+          "processes": [
+            {
+              "rss": 30,
+              "pss": 18
+            },
+            {
+              "rss": 113,
+              "pss": 99
+            },
+            {
+              "rss": 113,
+              "pss": 100
+            }
+          ]
+        },
+        {
+          "step": "read",
+          "processes": [
+            {
+              "rss": 30,
+              "pss": 18
+            },
+            {
+              "rss": 113,
+              "pss": 99
+            },
+            {
+              "rss": 113,
+              "pss": 100
+            }
+          ]
+        },
+        {
+          "step": "gc",
+          "processes": [
+            {
+              "rss": 30,
+              "pss": 18
+            },
+            {
+              "rss": 113,
+              "pss": 100
+            },
+            {
+              "rss": 114,
+              "pss": 101
+            }
+          ]
+        },
+        {
+          "step": "write",
+          "processes": [
+            {
+              "rss": 30,
+              "pss": 18
+            },
+            {
+              "rss": 114,
+              "pss": 101
+            },
+            {
+              "rss": 114,
+              "pss": 101
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "starts": [
+    {
+      "place": "parent",
+      "asked": 40,
+      "wrong": 14,
+      "lost": 0,
+      "alive": [
+        false
+      ],
+      "moved": [
+        false
+      ],
+      "warning": [
+        "! WARNING: Detected 1 Thread(s) started in app boot:",
+        "! #<Thread:0x0001 app/models/vacancy.rb:11 sleep> - app/models/vacancy.rb:12:in 'Kernel#sleep'"
+      ]
+    },
+    {
+      "place": "worker",
+      "asked": 40,
+      "wrong": 0,
+      "lost": 0,
+      "alive": [
+        true
+      ],
+      "moved": [
+        true
+      ],
+      "warning": []
+    }
+  ],
+  "viewer": [
+    {
+      "scene": "overlap",
+      "store": "shared",
+      "first": "aoki",
+      "second": "aoki"
+    },
+    {
+      "scene": "overlap",
+      "store": "thread",
+      "first": "ito",
+      "second": "aoki"
+    },
+    {
+      "scene": "overlap",
+      "store": "current",
+      "first": "ito",
+      "second": "aoki"
+    },
+    {
+      "scene": "after",
+      "store": "shared",
+      "first": "ito",
+      "second": "ito"
+    },
+    {
+      "scene": "after",
+      "store": "thread",
+      "first": "ito",
+      "second": "ito"
+    },
+    {
+      "scene": "after",
+      "store": "current",
+      "first": "ito",
+      "second": ""
+    }
+  ]
+}

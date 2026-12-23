@@ -1,0 +1,225 @@
+{
+  "assets": {
+    "separate": [
+      {
+        "moment": "before",
+        "current": "v2",
+        "page": "v2",
+        "css": "/assets/events-a1c94a35.css",
+        "status": 200,
+        "old_css": "/assets/events-a1c94a35.css",
+        "old_status": 200
+      },
+      {
+        "moment": "linked",
+        "current": "v3",
+        "page": "v2",
+        "css": "/assets/events-a1c94a35.css",
+        "status": 404,
+        "old_css": "/assets/events-a1c94a35.css",
+        "old_status": 404
+      },
+      {
+        "moment": "done",
+        "current": "v3",
+        "page": "v3",
+        "css": "/assets/events-a659ede0.css",
+        "status": 200,
+        "old_css": "/assets/events-a1c94a35.css",
+        "old_status": 404
+      }
+    ],
+    "shared": [
+      {
+        "moment": "before",
+        "current": "v2",
+        "page": "v2",
+        "css": "/assets/events-a1c94a35.css",
+        "status": 200,
+        "old_css": "/assets/events-a1c94a35.css",
+        "old_status": 200
+      },
+      {
+        "moment": "linked",
+        "current": "v3",
+        "page": "v2",
+        "css": "/assets/events-a1c94a35.css",
+        "status": 200,
+        "old_css": "/assets/events-a1c94a35.css",
+        "old_status": 200
+      },
+      {
+        "moment": "done",
+        "current": "v3",
+        "page": "v3",
+        "css": "/assets/events-a659ede0.css",
+        "status": 200,
+        "old_css": "/assets/events-a1c94a35.css",
+        "old_status": 200
+      }
+    ]
+  },
+  "places": [
+    {
+      "place": "deploy:updated",
+      "current": "new",
+      "workers": "old"
+    },
+    {
+      "place": "deploy:published",
+      "current": "new",
+      "workers": "new"
+    }
+  ],
+  "cleanup": [
+    {
+      "keep": 4,
+      "left": [
+        "releases/20270628100000",
+        "releases/20270629100000",
+        "releases/20270630100000",
+        "releases/20270701100000"
+      ],
+      "log": [
+        {
+          "task": "deploy:cleanup",
+          "steps": [],
+          "note": [
+            "Keeping 4 of 4 deployed releases on app01",
+            "Keeping 4 of 4 deployed releases on app02",
+            "Keeping 4 of 4 deployed releases on job01",
+            "No old releases (keeping newest 4) on app01",
+            "No old releases (keeping newest 4) on app02",
+            "No old releases (keeping newest 4) on job01"
+          ]
+        }
+      ],
+      "app01": "releases/20270701100000",
+      "app02": "releases/20270630100000",
+      "job01": "releases/20270629100000"
+    },
+    {
+      "keep": 3,
+      "left": [
+        "releases/20270629100000",
+        "releases/20270630100000",
+        "releases/20270701100000"
+      ],
+      "log": [
+        {
+          "task": "deploy:cleanup",
+          "steps": [
+            {
+              "number": "01",
+              "command": "rm -rf /srv/events/releases/20270628100000",
+              "hosts": [
+                "deploy@app01",
+                "deploy@app02",
+                "deploy@job01"
+              ],
+              "output": []
+            }
+          ],
+          "note": [
+            "Keeping 3 of 4 deployed releases on app01",
+            "Keeping 3 of 4 deployed releases on app02",
+            "Keeping 3 of 4 deployed releases on job01"
+          ]
+        }
+      ],
+      "app01": "releases/20270701100000",
+      "app02": "releases/20270630100000",
+      "job01": "releases/20270629100000"
+    },
+    {
+      "keep": 2,
+      "left": [
+        "releases/20270630100000",
+        "releases/20270701100000"
+      ],
+      "log": [
+        {
+          "task": "deploy:cleanup",
+          "steps": [
+            {
+              "number": "01",
+              "command": "rm -rf /srv/events/releases/20270629100000",
+              "hosts": [
+                "deploy@app01",
+                "deploy@app02",
+                "deploy@job01"
+              ],
+              "output": []
+            }
+          ],
+          "note": [
+            "Keeping 2 of 3 deployed releases on app01",
+            "Keeping 2 of 3 deployed releases on app02",
+            "Keeping 2 of 3 deployed releases on job01"
+          ]
+        }
+      ],
+      "app01": "releases/20270701100000",
+      "app02": "releases/20270630100000",
+      "job01": "releases/20270629100000 (deleted)"
+    },
+    {
+      "keep": 1,
+      "left": [
+        "releases/20270701100000"
+      ],
+      "log": [
+        {
+          "task": "deploy:cleanup",
+          "steps": [
+            {
+              "number": "01",
+              "command": "rm -rf /srv/events/releases/20270630100000",
+              "hosts": [
+                "deploy@app01",
+                "deploy@app02",
+                "deploy@job01"
+              ],
+              "output": []
+            }
+          ],
+          "note": [
+            "Keeping 1 of 2 deployed releases on app01",
+            "Keeping 1 of 2 deployed releases on app02",
+            "Keeping 1 of 2 deployed releases on job01"
+          ]
+        }
+      ],
+      "app01": "releases/20270701100000",
+      "app02": "releases/20270630100000 (deleted)",
+      "job01": "releases/20270629100000 (deleted)"
+    }
+  ],
+  "releases": [
+    "releases/20270628100000",
+    "releases/20270629100000",
+    "releases/20270630100000",
+    "releases/20270701100000"
+  ],
+  "after": [
+    {
+      "path": "/events/7",
+      "app02": [
+        200
+      ],
+      "app01": [
+        200
+      ]
+    },
+    {
+      "path": "/events/7/guide",
+      "app02": [
+        406
+      ],
+      "app01": [
+        200
+      ]
+    }
+  ],
+  "error": "ActionController::MissingExactTemplate"
+}

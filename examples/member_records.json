@@ -1,0 +1,303 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "rspec": "3.13.6",
+  "date": "2026-12-21",
+  "devices": [
+    {
+      "a": 401,
+      "b": 401,
+      "active": 0
+    },
+    {
+      "a": 200,
+      "b": 401,
+      "active": 1
+    },
+    {
+      "a": 200,
+      "b": 200,
+      "active": 2
+    },
+    {
+      "a": 401,
+      "b": 200,
+      "active": 1
+    },
+    {
+      "a": 401,
+      "b": 401,
+      "active": 0
+    }
+  ],
+  "logout_sources": [
+    [
+      "ActiveRecord::Associations::CollectionProxy",
+      "collection_proxy.rb",
+      474
+    ],
+    [
+      "ActiveRecord::Relation",
+      "relation.rb",
+      1033
+    ]
+  ],
+  "logout_sql": [
+    "UPDATE logins SET logins.account_id = NULL WHERE logins.account_id = 101",
+    "DELETE FROM logins WHERE logins.account_id = 101"
+  ],
+  "csrf": 422,
+  "access": [
+    {
+      "role": "owner",
+      "status": [
+        200,
+        404,
+        204
+      ],
+      "writes": 1
+    },
+    {
+      "role": "visitor",
+      "status": [
+        404,
+        404,
+        404
+      ],
+      "writes": 0
+    },
+    {
+      "role": "host",
+      "status": [
+        404,
+        200,
+        404
+      ],
+      "writes": 0
+    },
+    {
+      "role": "other",
+      "status": [
+        404,
+        404,
+        404
+      ],
+      "writes": 0
+    },
+    {
+      "role": "guest",
+      "status": [
+        401,
+        401,
+        401
+      ],
+      "writes": 0
+    }
+  ],
+  "clock": [
+    {
+      "seconds": -1,
+      "local": "17:59:59",
+      "utc": "08:59:59",
+      "status": 204,
+      "open": true,
+      "writes": 1
+    },
+    {
+      "seconds": 0,
+      "local": "18:00:00",
+      "utc": "09:00:00",
+      "status": 409,
+      "open": false,
+      "writes": 0
+    },
+    {
+      "seconds": 1,
+      "local": "18:00:01",
+      "utc": "09:00:01",
+      "status": 409,
+      "open": false,
+      "writes": 0
+    }
+  ],
+  "timeline": [
+    {
+      "active": [
+        1,
+        2
+      ],
+      "capacity": 2,
+      "rows": [
+        [
+          1,
+          "confirmed"
+        ],
+        [
+          2,
+          "confirmed"
+        ]
+      ],
+      "log": []
+    },
+    {
+      "active": [
+        1,
+        2
+      ],
+      "capacity": 2,
+      "rows": [
+        [
+          1,
+          "confirmed"
+        ],
+        [
+          2,
+          "confirmed"
+        ]
+      ],
+      "log": [
+        [
+          1,
+          "renamed",
+          101
+        ]
+      ]
+    },
+    {
+      "active": [
+        2
+      ],
+      "capacity": 2,
+      "rows": [
+        [
+          1,
+          "cancelled"
+        ],
+        [
+          2,
+          "confirmed"
+        ]
+      ],
+      "log": [
+        [
+          1,
+          "renamed",
+          101
+        ],
+        [
+          1,
+          "cancelled",
+          101
+        ]
+      ]
+    },
+    {
+      "active": [
+        2,
+        3
+      ],
+      "capacity": 2,
+      "rows": [
+        [
+          1,
+          "cancelled"
+        ],
+        [
+          2,
+          "confirmed"
+        ],
+        [
+          3,
+          "confirmed"
+        ]
+      ],
+      "log": [
+        [
+          1,
+          "renamed",
+          101
+        ],
+        [
+          1,
+          "cancelled",
+          101
+        ],
+        [
+          3,
+          "booked",
+          101
+        ]
+      ]
+    }
+  ],
+  "privacy": {
+    "masked": {
+      "reservation": {
+        "name": "[FILTERED]",
+        "note": "[FILTERED]"
+      },
+      "event_id": 7
+    },
+    "limits": [
+      200,
+      200,
+      429,
+      200
+    ]
+  },
+  "review": [
+    {
+      "variant": "inclusive",
+      "deadline": {
+        "actual": true,
+        "expected": false,
+        "failure": "expected: false\n     got: true\n\n(compared using ==)\n\nDiff:\n@@ -1 +1 @@\n-false\n+true"
+      },
+      "roster": {
+        "actual": [
+          2
+        ],
+        "expected": [
+          2
+        ],
+        "failure": null
+      }
+    },
+    {
+      "variant": "unfiltered",
+      "deadline": {
+        "actual": false,
+        "expected": false,
+        "failure": null
+      },
+      "roster": {
+        "actual": [
+          1,
+          2
+        ],
+        "expected": [
+          2
+        ],
+        "failure": "expected: [2]\n     got: [1, 2]\n\n(compared using ==)"
+      }
+    },
+    {
+      "variant": "fixed",
+      "deadline": {
+        "actual": false,
+        "expected": false,
+        "failure": null
+      },
+      "roster": {
+        "actual": [
+          2
+        ],
+        "expected": [
+          2
+        ],
+        "failure": null
+      }
+    }
+  ]
+}

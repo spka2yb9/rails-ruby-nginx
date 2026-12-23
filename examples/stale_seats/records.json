@@ -1,0 +1,1087 @@
+{
+  "pages": {
+    "plain": {
+      "same": [
+        {
+          "sent": true,
+          "asked": null,
+          "status": 200,
+          "etag": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 344,
+          "at": 0,
+          "queries": 2,
+          "rendered": true,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "status": 304,
+          "etag": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 0,
+          "at": 20,
+          "queries": 2,
+          "rendered": true,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "status": 304,
+          "etag": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 0,
+          "at": 70,
+          "queries": 2,
+          "rendered": true,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        }
+      ],
+      "booked": [
+        {
+          "sent": true,
+          "asked": null,
+          "status": 200,
+          "etag": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 344,
+          "at": 0,
+          "queries": 2,
+          "rendered": true,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "status": 200,
+          "etag": "W/\"ecea0fae3b65b25042e8a984661c6b0d\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 346,
+          "at": 20,
+          "queries": 2,
+          "rendered": true,
+          "shown": "満員です",
+          "actual": "満員です"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"ecea0fae3b65b25042e8a984661c6b0d\"",
+          "status": 304,
+          "etag": "W/\"ecea0fae3b65b25042e8a984661c6b0d\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 0,
+          "at": 70,
+          "queries": 2,
+          "rendered": true,
+          "shown": "満員です",
+          "actual": "満員です"
+        }
+      ]
+    },
+    "by_event": {
+      "same": [
+        {
+          "sent": true,
+          "asked": null,
+          "status": 200,
+          "etag": "W/\"a44789a25730c3bcec1bdba365acd6c4\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 344,
+          "at": 0,
+          "queries": 2,
+          "rendered": true,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"a44789a25730c3bcec1bdba365acd6c4\"",
+          "status": 304,
+          "etag": "W/\"a44789a25730c3bcec1bdba365acd6c4\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 0,
+          "at": 20,
+          "queries": 1,
+          "rendered": false,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"a44789a25730c3bcec1bdba365acd6c4\"",
+          "status": 304,
+          "etag": "W/\"a44789a25730c3bcec1bdba365acd6c4\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 0,
+          "at": 70,
+          "queries": 1,
+          "rendered": false,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        }
+      ],
+      "booked": [
+        {
+          "sent": true,
+          "asked": null,
+          "status": 200,
+          "etag": "W/\"a44789a25730c3bcec1bdba365acd6c4\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 344,
+          "at": 0,
+          "queries": 2,
+          "rendered": true,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"a44789a25730c3bcec1bdba365acd6c4\"",
+          "status": 304,
+          "etag": "W/\"a44789a25730c3bcec1bdba365acd6c4\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 0,
+          "at": 20,
+          "queries": 1,
+          "rendered": false,
+          "shown": "残り1席",
+          "actual": "満員です"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"a44789a25730c3bcec1bdba365acd6c4\"",
+          "status": 304,
+          "etag": "W/\"a44789a25730c3bcec1bdba365acd6c4\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 0,
+          "at": 70,
+          "queries": 1,
+          "rendered": false,
+          "shown": "残り1席",
+          "actual": "満員です"
+        }
+      ]
+    },
+    "by_seats": {
+      "same": [
+        {
+          "sent": true,
+          "asked": null,
+          "status": 200,
+          "etag": "W/\"4f4dc69613ce5679b617d3bf3977f7f0\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 344,
+          "at": 0,
+          "queries": 2,
+          "rendered": true,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"4f4dc69613ce5679b617d3bf3977f7f0\"",
+          "status": 304,
+          "etag": "W/\"4f4dc69613ce5679b617d3bf3977f7f0\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 0,
+          "at": 20,
+          "queries": 2,
+          "rendered": false,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"4f4dc69613ce5679b617d3bf3977f7f0\"",
+          "status": 304,
+          "etag": "W/\"4f4dc69613ce5679b617d3bf3977f7f0\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 0,
+          "at": 70,
+          "queries": 2,
+          "rendered": false,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        }
+      ],
+      "booked": [
+        {
+          "sent": true,
+          "asked": null,
+          "status": 200,
+          "etag": "W/\"4f4dc69613ce5679b617d3bf3977f7f0\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 344,
+          "at": 0,
+          "queries": 2,
+          "rendered": true,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"4f4dc69613ce5679b617d3bf3977f7f0\"",
+          "status": 200,
+          "etag": "W/\"651029c900b5c26756fd32bcfc3bab6c\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 346,
+          "at": 20,
+          "queries": 2,
+          "rendered": true,
+          "shown": "満員です",
+          "actual": "満員です"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"651029c900b5c26756fd32bcfc3bab6c\"",
+          "status": 304,
+          "etag": "W/\"651029c900b5c26756fd32bcfc3bab6c\"",
+          "control": "max-age=0, private, must-revalidate",
+          "bytes": 0,
+          "at": 70,
+          "queries": 2,
+          "rendered": false,
+          "shown": "満員です",
+          "actual": "満員です"
+        }
+      ]
+    },
+    "for_minute": {
+      "same": [
+        {
+          "sent": true,
+          "asked": null,
+          "status": 200,
+          "etag": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "control": "max-age=60, private",
+          "bytes": 344,
+          "at": 0,
+          "queries": 2,
+          "rendered": true,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": false,
+          "at": 20,
+          "queries": 0,
+          "rendered": false,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "status": 304,
+          "etag": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "control": "max-age=60, private",
+          "bytes": 0,
+          "at": 70,
+          "queries": 2,
+          "rendered": true,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        }
+      ],
+      "booked": [
+        {
+          "sent": true,
+          "asked": null,
+          "status": 200,
+          "etag": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "control": "max-age=60, private",
+          "bytes": 344,
+          "at": 0,
+          "queries": 2,
+          "rendered": true,
+          "shown": "残り1席",
+          "actual": "残り1席"
+        },
+        {
+          "sent": false,
+          "at": 20,
+          "queries": 0,
+          "rendered": false,
+          "shown": "残り1席",
+          "actual": "満員です"
+        },
+        {
+          "sent": true,
+          "asked": "W/\"ddb6e0320903c77defbbb99701e79e5e\"",
+          "status": 200,
+          "etag": "W/\"ecea0fae3b65b25042e8a984661c6b0d\"",
+          "control": "max-age=60, private",
+          "bytes": 346,
+          "at": 70,
+          "queries": 2,
+          "rendered": true,
+          "shown": "満員です",
+          "actual": "満員です"
+        }
+      ]
+    }
+  },
+  "shared": [
+    {
+      "key": "open",
+      "control": "max-age=60, public",
+      "cookie": false,
+      "saved": [
+        "MISS",
+        "HIT"
+      ],
+      "names": [
+        null,
+        null
+      ]
+    },
+    {
+      "key": "private",
+      "control": "max-age=0, private, must-revalidate",
+      "cookie": true,
+      "saved": [
+        "MISS",
+        "MISS"
+      ],
+      "names": [
+        "伊藤",
+        "青木 葵"
+      ]
+    },
+    {
+      "key": "cookie",
+      "control": "max-age=60, public",
+      "cookie": true,
+      "saved": [
+        "MISS",
+        "MISS"
+      ],
+      "names": [
+        "伊藤",
+        "青木 葵"
+      ]
+    },
+    {
+      "key": "ignored",
+      "control": "max-age=60, public",
+      "cookie": true,
+      "saved": [
+        "MISS",
+        "HIT"
+      ],
+      "names": [
+        "伊藤",
+        "伊藤"
+      ]
+    }
+  ],
+  "keys": {
+    "timed": [
+      {
+        "at": 0,
+        "did": null,
+        "shown": 1,
+        "counted": true,
+        "touched": false,
+        "saved": 1,
+        "version": null,
+        "left": 1
+      },
+      {
+        "at": 20,
+        "did": "book",
+        "shown": null,
+        "counted": false,
+        "touched": false,
+        "saved": 1,
+        "version": null,
+        "left": 0
+      },
+      {
+        "at": 30,
+        "did": null,
+        "shown": 1,
+        "counted": false,
+        "touched": false,
+        "saved": 1,
+        "version": null,
+        "left": 0
+      },
+      {
+        "at": 70,
+        "did": null,
+        "shown": 0,
+        "counted": true,
+        "touched": false,
+        "saved": 0,
+        "version": null,
+        "left": 0
+      },
+      {
+        "at": 80,
+        "did": "cancel",
+        "shown": null,
+        "counted": false,
+        "touched": false,
+        "saved": 0,
+        "version": null,
+        "left": 1
+      },
+      {
+        "at": 90,
+        "did": null,
+        "shown": 0,
+        "counted": false,
+        "touched": false,
+        "saved": 0,
+        "version": null,
+        "left": 1
+      }
+    ],
+    "versioned": [
+      {
+        "at": 0,
+        "did": null,
+        "shown": 1,
+        "counted": true,
+        "touched": false,
+        "saved": 1,
+        "version": "20270701030000000000",
+        "left": 1
+      },
+      {
+        "at": 20,
+        "did": "book",
+        "shown": null,
+        "counted": false,
+        "touched": true,
+        "saved": 1,
+        "version": "20270701030000000000",
+        "left": 0
+      },
+      {
+        "at": 30,
+        "did": null,
+        "shown": 0,
+        "counted": true,
+        "touched": false,
+        "saved": 0,
+        "version": "20270710030020000000",
+        "left": 0
+      },
+      {
+        "at": 70,
+        "did": null,
+        "shown": 0,
+        "counted": false,
+        "touched": false,
+        "saved": 0,
+        "version": "20270710030020000000",
+        "left": 0
+      },
+      {
+        "at": 80,
+        "did": "cancel",
+        "shown": null,
+        "counted": false,
+        "touched": true,
+        "saved": 0,
+        "version": "20270710030020000000",
+        "left": 1
+      },
+      {
+        "at": 90,
+        "did": null,
+        "shown": 1,
+        "counted": true,
+        "touched": false,
+        "saved": 1,
+        "version": "20270710030120000000",
+        "left": 1
+      }
+    ],
+    "deleted": [
+      {
+        "at": 0,
+        "did": null,
+        "shown": 1,
+        "counted": true,
+        "touched": false,
+        "saved": 1,
+        "version": null,
+        "left": 1
+      },
+      {
+        "at": 20,
+        "did": "book",
+        "shown": null,
+        "counted": false,
+        "touched": false,
+        "saved": null,
+        "version": null,
+        "left": 0
+      },
+      {
+        "at": 30,
+        "did": null,
+        "shown": 0,
+        "counted": true,
+        "touched": false,
+        "saved": 0,
+        "version": null,
+        "left": 0
+      },
+      {
+        "at": 70,
+        "did": null,
+        "shown": 0,
+        "counted": false,
+        "touched": false,
+        "saved": 0,
+        "version": null,
+        "left": 0
+      },
+      {
+        "at": 80,
+        "did": "cancel",
+        "shown": null,
+        "counted": false,
+        "touched": false,
+        "saved": null,
+        "version": null,
+        "left": 1
+      },
+      {
+        "at": 90,
+        "did": null,
+        "shown": 1,
+        "counted": true,
+        "touched": false,
+        "saved": 1,
+        "version": null,
+        "left": 1
+      }
+    ]
+  },
+  "fragments": {
+    "whole": [
+      "伊藤",
+      "伊藤"
+    ],
+    "split": [
+      "伊藤",
+      "青木 葵"
+    ]
+  },
+  "races": {
+    "after": {
+      "beats": [
+        {
+          "who": "page",
+          "did": "read",
+          "hit": false,
+          "left": 1
+        },
+        {
+          "who": "page",
+          "did": "count",
+          "left": 1
+        },
+        {
+          "who": "booking",
+          "did": "insert",
+          "left": 1
+        },
+        {
+          "who": "booking",
+          "did": "commit",
+          "left": 0
+        },
+        {
+          "who": "booking",
+          "did": "delete",
+          "left": 0
+        },
+        {
+          "who": "page",
+          "did": "write",
+          "saved": 1,
+          "left": 0
+        }
+      ],
+      "later": [
+        {
+          "at": 15,
+          "shown": 1,
+          "left": 0
+        },
+        {
+          "at": 70,
+          "shown": 0,
+          "left": 0
+        }
+      ]
+    },
+    "before": {
+      "beats": [
+        {
+          "who": "booking",
+          "did": "insert",
+          "left": 1
+        },
+        {
+          "who": "booking",
+          "did": "delete",
+          "left": 1
+        },
+        {
+          "who": "page",
+          "did": "read",
+          "hit": false,
+          "left": 1
+        },
+        {
+          "who": "page",
+          "did": "count",
+          "left": 1
+        },
+        {
+          "who": "page",
+          "did": "write",
+          "saved": 1,
+          "left": 1
+        },
+        {
+          "who": "booking",
+          "did": "commit",
+          "saved": 1,
+          "left": 0
+        }
+      ],
+      "later": [
+        {
+          "at": 15,
+          "shown": 1,
+          "left": 0
+        },
+        {
+          "at": 70,
+          "shown": 0,
+          "left": 0
+        }
+      ]
+    },
+    "versioned": {
+      "beats": [
+        {
+          "who": "page",
+          "did": "read",
+          "hit": false,
+          "left": 1
+        },
+        {
+          "who": "page",
+          "did": "count",
+          "left": 1
+        },
+        {
+          "who": "booking",
+          "did": "insert",
+          "left": 1
+        },
+        {
+          "who": "booking",
+          "did": "touch",
+          "left": 1
+        },
+        {
+          "who": "booking",
+          "did": "commit",
+          "left": 0
+        },
+        {
+          "who": "page",
+          "did": "write",
+          "saved": 1,
+          "left": 0
+        }
+      ],
+      "later": [
+        {
+          "at": 15,
+          "shown": 0,
+          "left": 0
+        },
+        {
+          "at": 70,
+          "shown": 0,
+          "left": 0
+        }
+      ]
+    }
+  },
+  "judges": [
+    {
+      "key": "over",
+      "judge": "table",
+      "saved": 1,
+      "left": 0,
+      "result": "full",
+      "confirmed": 300
+    },
+    {
+      "key": "over",
+      "judge": "cache",
+      "saved": 1,
+      "left": 0,
+      "result": "booked",
+      "confirmed": 301
+    },
+    {
+      "key": "refused",
+      "judge": "table",
+      "saved": 0,
+      "left": 1,
+      "result": "booked",
+      "confirmed": 300
+    },
+    {
+      "key": "refused",
+      "judge": "cache",
+      "saved": 0,
+      "left": 1,
+      "result": "full",
+      "confirmed": 299
+    }
+  ],
+  "rush": {
+    "timed": {
+      "rows": [
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 95,
+          "calculated": true
+        }
+      ],
+      "after": 95,
+      "left": 95
+    },
+    "raced": {
+      "rows": [
+        {
+          "shown": 95,
+          "calculated": true
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        },
+        {
+          "shown": 180,
+          "calculated": false
+        }
+      ],
+      "after": 95,
+      "left": 95
+    },
+    "warmed": {
+      "rows": [
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        },
+        {
+          "shown": 95,
+          "calculated": false
+        }
+      ],
+      "after": 95,
+      "left": 95
+    }
+  },
+  "evictions": {
+    "allkeys-lru": {
+      "jobs": 0,
+      "kept": true,
+      "refused": null
+    },
+    "noeviction": {
+      "jobs": 10,
+      "kept": false,
+      "refused": "OOM command not allowed when used memory > 'maxmemory'."
+    }
+  },
+  "outages": {
+    "running": {
+      "status": 200,
+      "shown": "残り1席",
+      "seconds": 0.0,
+      "queries": 1,
+      "errors": []
+    },
+    "silent": {
+      "status": 200,
+      "shown": "残り1席",
+      "seconds": 4.0,
+      "queries": 2,
+      "errors": [
+        "cache_error Redis::TimeoutError",
+        "cache_error Redis::TimeoutError"
+      ]
+    },
+    "short": {
+      "status": 200,
+      "shown": "残り1席",
+      "seconds": 0.8,
+      "queries": 2,
+      "errors": [
+        "cache_error Redis::TimeoutError",
+        "cache_error Redis::TimeoutError"
+      ]
+    },
+    "stopped": {
+      "status": 200,
+      "shown": "残り1席",
+      "seconds": 0.0,
+      "queries": 2,
+      "errors": [
+        "cache_error Redis::CannotConnectError",
+        "cache_error Redis::CannotConnectError"
+      ]
+    }
+  },
+  "enqueue": {
+    "running": "enqueued",
+    "stopped": "RedisClient::CannotConnectError"
+  },
+  "limits": {
+    "running": {
+      "201": 5,
+      "429": 3
+    },
+    "stopped": {
+      "201": 8
+    }
+  }
+}

@@ -1,0 +1,12 @@
+diff --git a/app/controllers/labels_controller.rb b/app/controllers/labels_controller.rb
+index a3ff697..a87b53a 100644
+--- a/app/controllers/labels_controller.rb
++++ b/app/controllers/labels_controller.rb
+@@ -1,6 +1,6 @@
+ class LabelsController < ApplicationController
+   def index
+     names = Event.find(params[:event_id]).reservations.order(:id).pluck(:name)
+-    render json: names.map { |name| name.mb_chars.limit(30).to_s }
++    render json: names.map { |name| name.truncate_bytes(30, omission: nil) }
+   end
+ end

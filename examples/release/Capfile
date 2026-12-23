@@ -1,0 +1,30 @@
+# 教材の実行記録に使う設定。GitやSSHを使わず、一時ディレクトリの中だけでCapistranoの標準のタスクを実行する。
+require "capistrano/setup"
+require "capistrano/deploy"
+require "capistrano/scm/plugin"
+
+abort "record_release.sh が作る一時ディレクトリの中で実行してください" unless File.realpath(ENV.fetch("LAB_ROOT")) == File.dirname(Dir.pwd) &&
+  File.file?("../.events-lab") && File.basename(Dir.pwd) == "source"
+
+class RecordingSource < Capistrano::SCM::Plugin
+  def define_tasks
+    namespace :recording do
+      task :copy do
+        set :current_revision, ENV.fetch("LAB_VERSION")
+        # Railsが実行時に作るファイル、デプロイの設定、認証情報はコピーしない。
+        FileUtils.mkdir_p(release_path)
+        FileUtils.cp_r(%w[app bin db lib public Gemfile Gemfile.lock Rakefile config.ru], release_path)
+        FileUtils.mkdir_p(release_path.join("config"))
+        FileUtils.cp_r(%w[config/application.rb config/boot.rb config/database.yml config/environment.rb
+                           config/environments config/initializers config/locales config/puma.rb config/routes.rb],
+                       release_path.join("config"))
+        FileUtils.mkdir_p(release_path.join("tmp/pids"))
+      end
+    end
+  end
+
+  def register_hooks
+    before "deploy:set_current_revision", "recording:copy"
+  end
+end
+install_plugin RecordingSource

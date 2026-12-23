@@ -1,0 +1,962 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "yjit": true,
+  "asks": [
+    {
+      "id": "5f3a91c2",
+      "status": 303,
+      "lines": [
+        "[5f3a91c2] Started POST \"/events/12/reservations\"",
+        "[5f3a91c2] Processing by ReservationsController#create as HTML",
+        "[5f3a91c2]   Parameters: {\"name\" => \"[FILTERED]\", \"event_id\" => \"12\"}",
+        "[5f3a91c2] Redirected to http://events.example.com/reservations/295",
+        "[5f3a91c2] Completed 303 See Other in 36ms (ActiveRecord: 8.4ms (8 queries, 0 cached) | GC: 0.0ms)"
+      ],
+      "spans": [
+        {
+          "name": "process_action.action_controller",
+          "from": 0.0,
+          "to": 36.3
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 0.8,
+          "to": 1.8,
+          "detail": "SELECT logins.* FROM logins WHERE logins.id = 2 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 3.5,
+          "to": 4.0,
+          "detail": "SELECT accounts.* FROM accounts WHERE accounts.id = 295 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 4.5,
+          "to": 5.0,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 10.0,
+          "to": 11.2,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1 FOR UPDATE",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 4,
+          "from": 10.0,
+          "to": 10.6,
+          "detail": "BEGIN",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 20.4,
+          "to": 21.3,
+          "detail": "SELECT 1 AS one FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed' AND reservations.account_id = 295 LIMIT 1",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 21.6,
+          "to": 22.4,
+          "detail": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 28.7,
+          "to": 29.8,
+          "detail": "INSERT INTO reservations (event_id, account_id, name, source, status, created_at) VALUES (12, 295, '伊藤 葵', 'web', 'confirmed', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 33.2,
+          "to": 34.2,
+          "detail": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at) VALUES (295, 295, 'booked', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 34.4,
+          "to": 35.3,
+          "detail": "COMMIT",
+          "rows": 0
+        },
+        {
+          "name": "redirect_to.action_controller",
+          "parent": 0,
+          "from": 35.6,
+          "to": 36.0
+        }
+      ]
+    },
+    {
+      "id": "8be04d17",
+      "status": 303,
+      "lines": [
+        "[8be04d17] Started POST \"/events/12/reservations\"",
+        "[8be04d17] Processing by ReservationsController#create as HTML",
+        "[8be04d17]   Parameters: {\"name\" => \"[FILTERED]\", \"event_id\" => \"12\"}",
+        "[8be04d17] Redirected to http://events.example.com/reservations/296",
+        "[8be04d17] Completed 303 See Other in 55ms (ActiveRecord: 8.9ms (8 queries, 0 cached) | GC: 0.0ms)"
+      ],
+      "spans": [
+        {
+          "name": "process_action.action_controller",
+          "from": 0.0,
+          "to": 55.4
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 0.6,
+          "to": 1.6,
+          "detail": "SELECT logins.* FROM logins WHERE logins.id = 3 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 6.5,
+          "to": 7.4,
+          "detail": "SELECT accounts.* FROM accounts WHERE accounts.id = 296 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 11.2,
+          "to": 12.0,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 16.1,
+          "to": 17.1,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1 FOR UPDATE",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 4,
+          "from": 16.1,
+          "to": 16.6,
+          "detail": "BEGIN",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 29.5,
+          "to": 30.3,
+          "detail": "SELECT 1 AS one FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed' AND reservations.account_id = 296 LIMIT 1",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 31.5,
+          "to": 32.3,
+          "detail": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 43.6,
+          "to": 44.5,
+          "detail": "INSERT INTO reservations (event_id, account_id, name, source, status, created_at) VALUES (12, 296, '青木 葵', 'web', 'confirmed', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 51.5,
+          "to": 52.5,
+          "detail": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at) VALUES (296, 296, 'booked', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 53.2,
+          "to": 54.4,
+          "detail": "COMMIT",
+          "rows": 0
+        },
+        {
+          "name": "redirect_to.action_controller",
+          "parent": 0,
+          "from": 54.6,
+          "to": 55.3
+        }
+      ]
+    },
+    {
+      "id": "c27790ae",
+      "status": 303,
+      "lines": [
+        "[c27790ae] Started POST \"/events/12/reservations\"",
+        "[c27790ae] Processing by ReservationsController#create as HTML",
+        "[c27790ae]   Parameters: {\"name\" => \"[FILTERED]\", \"event_id\" => \"12\"}",
+        "[c27790ae] Redirected to http://events.example.com/reservations/297",
+        "[c27790ae] Completed 303 See Other in 26ms (ActiveRecord: 8.9ms (8 queries, 0 cached) | GC: 0.0ms)"
+      ],
+      "spans": [
+        {
+          "name": "process_action.action_controller",
+          "from": 0.0,
+          "to": 26.4
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 1.7,
+          "to": 2.7,
+          "detail": "SELECT logins.* FROM logins WHERE logins.id = 4 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 5.8,
+          "to": 6.6,
+          "detail": "SELECT accounts.* FROM accounts WHERE accounts.id = 297 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 7.7,
+          "to": 8.4,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 10.5,
+          "to": 12.8,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1 FOR UPDATE",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 4,
+          "from": 10.9,
+          "to": 11.4,
+          "detail": "BEGIN",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 14.2,
+          "to": 15.4,
+          "detail": "SELECT 1 AS one FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed' AND reservations.account_id = 297 LIMIT 1",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 16.1,
+          "to": 16.8,
+          "detail": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 19.5,
+          "to": 20.2,
+          "detail": "INSERT INTO reservations (event_id, account_id, name, source, status, created_at) VALUES (12, 297, '森 葵', 'web', 'confirmed', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 24.6,
+          "to": 25.2,
+          "detail": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at) VALUES (297, 297, 'booked', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 25.3,
+          "to": 25.7,
+          "detail": "COMMIT",
+          "rows": 0
+        },
+        {
+          "name": "redirect_to.action_controller",
+          "parent": 0,
+          "from": 25.8,
+          "to": 26.0
+        }
+      ]
+    },
+    {
+      "id": "1d64ef03",
+      "status": 303,
+      "lines": [
+        "[1d64ef03] Started POST \"/events/12/reservations\"",
+        "[1d64ef03] Processing by ReservationsController#create as HTML",
+        "[1d64ef03]   Parameters: {\"name\" => \"[FILTERED]\", \"event_id\" => \"12\"}",
+        "[1d64ef03] Redirected to http://events.example.com/reservations/298",
+        "[1d64ef03] Completed 303 See Other in 27ms (ActiveRecord: 6.3ms (8 queries, 0 cached) | GC: 0.0ms)"
+      ],
+      "spans": [
+        {
+          "name": "process_action.action_controller",
+          "from": 0.0,
+          "to": 27.1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 3.2,
+          "to": 4.0,
+          "detail": "SELECT logins.* FROM logins WHERE logins.id = 5 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 6.0,
+          "to": 6.6,
+          "detail": "SELECT accounts.* FROM accounts WHERE accounts.id = 298 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 7.2,
+          "to": 7.6,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 9.2,
+          "to": 9.9,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1 FOR UPDATE",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 4,
+          "from": 9.2,
+          "to": 9.5,
+          "detail": "BEGIN",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 10.9,
+          "to": 11.6,
+          "detail": "SELECT 1 AS one FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed' AND reservations.account_id = 298 LIMIT 1",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 16.8,
+          "to": 17.8,
+          "detail": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 19.3,
+          "to": 19.9,
+          "detail": "INSERT INTO reservations (event_id, account_id, name, source, status, created_at) VALUES (12, 298, '佐藤 葵', 'web', 'confirmed', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 25.5,
+          "to": 26.2,
+          "detail": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at) VALUES (298, 298, 'booked', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 26.3,
+          "to": 26.7,
+          "detail": "COMMIT",
+          "rows": 0
+        },
+        {
+          "name": "redirect_to.action_controller",
+          "parent": 0,
+          "from": 26.9,
+          "to": 27.1
+        }
+      ]
+    },
+    {
+      "id": "e07b25d4",
+      "status": 303,
+      "lines": [
+        "[e07b25d4] Started POST \"/events/12/reservations\"",
+        "[e07b25d4] Processing by ReservationsController#create as HTML",
+        "[e07b25d4]   Parameters: {\"name\" => \"[FILTERED]\", \"event_id\" => \"12\"}",
+        "[e07b25d4] Redirected to http://events.example.com/reservations/299",
+        "[e07b25d4] Completed 303 See Other in 383ms (ActiveRecord: 374.2ms (8 queries, 0 cached) | GC: 0.0ms)"
+      ],
+      "spans": [
+        {
+          "name": "process_action.action_controller",
+          "from": 0.0,
+          "to": 382.6
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 0.7,
+          "to": 1.6,
+          "detail": "SELECT logins.* FROM logins WHERE logins.id = 6 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 2.4,
+          "to": 3.0,
+          "detail": "SELECT accounts.* FROM accounts WHERE accounts.id = 299 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 3.2,
+          "to": 3.7,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 4.1,
+          "to": 371.4,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1 FOR UPDATE",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 4,
+          "from": 4.1,
+          "to": 4.4,
+          "detail": "BEGIN",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 372.4,
+          "to": 373.2,
+          "detail": "SELECT 1 AS one FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed' AND reservations.account_id = 299 LIMIT 1",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 373.5,
+          "to": 374.2,
+          "detail": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 376.8,
+          "to": 377.9,
+          "detail": "INSERT INTO reservations (event_id, account_id, name, source, status, created_at) VALUES (12, 299, '鈴木 葵', 'web', 'confirmed', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 379.9,
+          "to": 381.1,
+          "detail": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at) VALUES (299, 299, 'booked', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 381.4,
+          "to": 382.3,
+          "detail": "COMMIT",
+          "rows": 0
+        },
+        {
+          "name": "redirect_to.action_controller",
+          "parent": 0,
+          "from": 382.4,
+          "to": 382.5
+        }
+      ]
+    },
+    {
+      "id": "41d8a6f9",
+      "status": 303,
+      "lines": [
+        "[41d8a6f9] Started POST \"/events/12/reservations\"",
+        "[41d8a6f9] Processing by ReservationsController#create as HTML",
+        "[41d8a6f9]   Parameters: {\"name\" => \"[FILTERED]\", \"event_id\" => \"12\"}",
+        "[41d8a6f9] Redirected to http://events.example.com/reservations/300",
+        "[41d8a6f9] Completed 303 See Other in 26ms (ActiveRecord: 9.9ms (8 queries, 0 cached) | GC: 0.0ms)"
+      ],
+      "spans": [
+        {
+          "name": "process_action.action_controller",
+          "from": 0.0,
+          "to": 25.8
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 1.0,
+          "to": 2.2,
+          "detail": "SELECT logins.* FROM logins WHERE logins.id = 7 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 3.6,
+          "to": 4.6,
+          "detail": "SELECT accounts.* FROM accounts WHERE accounts.id = 300 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 4.9,
+          "to": 6.1,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 10.8,
+          "to": 12.4,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1 FOR UPDATE",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 4,
+          "from": 10.8,
+          "to": 11.6,
+          "detail": "BEGIN",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 15.0,
+          "to": 15.9,
+          "detail": "SELECT 1 AS one FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed' AND reservations.account_id = 300 LIMIT 1",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 16.2,
+          "to": 17.0,
+          "detail": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 18.9,
+          "to": 19.9,
+          "detail": "INSERT INTO reservations (event_id, account_id, name, source, status, created_at) VALUES (12, 300, '高橋 葵', 'web', 'confirmed', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 23.7,
+          "to": 24.6,
+          "detail": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at) VALUES (300, 300, 'booked', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 24.8,
+          "to": 25.4,
+          "detail": "COMMIT",
+          "rows": 0
+        },
+        {
+          "name": "redirect_to.action_controller",
+          "parent": 0,
+          "from": 25.6,
+          "to": 25.7
+        }
+      ]
+    },
+    {
+      "id": "b3925c70",
+      "status": 303,
+      "lines": [
+        "[b3925c70] Started POST \"/events/12/reservations\"",
+        "[b3925c70] Processing by ReservationsController#create as HTML",
+        "[b3925c70]   Parameters: {\"name\" => \"[FILTERED]\", \"event_id\" => \"12\"}",
+        "[b3925c70] Redirected to http://events.example.com/reservations/301",
+        "[b3925c70] Completed 303 See Other in 15ms (ActiveRecord: 7.3ms (8 queries, 0 cached) | GC: 0.0ms)"
+      ],
+      "spans": [
+        {
+          "name": "process_action.action_controller",
+          "from": 0.0,
+          "to": 14.7
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 2.6,
+          "to": 3.8,
+          "detail": "SELECT logins.* FROM logins WHERE logins.id = 8 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 4.1,
+          "to": 4.9,
+          "detail": "SELECT accounts.* FROM accounts WHERE accounts.id = 301 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 5.1,
+          "to": 5.7,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 6.9,
+          "to": 8.1,
+          "detail": "SELECT events.* FROM events WHERE events.id = 12 LIMIT 1 FOR UPDATE",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 4,
+          "from": 6.9,
+          "to": 7.5,
+          "detail": "BEGIN",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 8.6,
+          "to": 9.2,
+          "detail": "SELECT 1 AS one FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed' AND reservations.account_id = 301 LIMIT 1",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 9.5,
+          "to": 10.0,
+          "detail": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 11.1,
+          "to": 11.8,
+          "detail": "INSERT INTO reservations (event_id, account_id, name, source, status, created_at) VALUES (12, 301, '田中 葵', 'web', 'confirmed', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 13.2,
+          "to": 13.7,
+          "detail": "INSERT INTO booking_changes (reservation_id, actor_id, action, created_at) VALUES (301, 301, 'booked', '2027-07-03 01:15:00')",
+          "rows": 0
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 13.9,
+          "to": 14.4,
+          "detail": "COMMIT",
+          "rows": 0
+        },
+        {
+          "name": "redirect_to.action_controller",
+          "parent": 0,
+          "from": 14.5,
+          "to": 14.7
+        }
+      ]
+    },
+    {
+      "id": "9a4e61f8",
+      "status": 200,
+      "lines": [
+        "[9a4e61f8] Started GET \"/events/12/roster\"",
+        "[9a4e61f8] Processing by RostersController#show as HTML",
+        "[9a4e61f8]   Parameters: {\"event_id\" => \"12\"}",
+        "[9a4e61f8] Completed 200 OK in 479ms (Views: 26.5ms | ActiveRecord: 5.2ms (4 queries, 0 cached) | GC: 30.5ms)"
+      ],
+      "spans": [
+        {
+          "name": "process_action.action_controller",
+          "from": 0.0,
+          "to": 479.4
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 0.5,
+          "to": 1.6,
+          "detail": "SELECT logins.* FROM logins WHERE logins.id = 1 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 3.5,
+          "to": 4.2,
+          "detail": "SELECT accounts.* FROM accounts WHERE accounts.id = 1 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 11.3,
+          "to": 12.2,
+          "detail": "SELECT events.* FROM events WHERE events.organizer_id = 1 AND events.id = 12 LIMIT 1",
+          "rows": 1
+        },
+        {
+          "name": "sql.active_record",
+          "parent": 0,
+          "from": 15.0,
+          "to": 17.6,
+          "detail": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed' ORDER BY reservations.id ASC",
+          "rows": 300
+        },
+        {
+          "name": "mark_names.roster",
+          "parent": 0,
+          "from": 20.1,
+          "to": 452.4
+        },
+        {
+          "name": "render_template.action_view",
+          "parent": 0,
+          "from": 455.4,
+          "to": 478.4,
+          "detail": "show.html.erb"
+        },
+        {
+          "name": "render_collection.action_view",
+          "parent": 6,
+          "from": 457.2,
+          "to": 476.4,
+          "detail": "_ticket.html.erb"
+        }
+      ]
+    }
+  ],
+  "marked": 4,
+  "costs": {
+    "lock": {
+      "wall": 360.2,
+      "cpu": 1.6,
+      "objects": 185,
+      "gc": 0,
+      "kept": -251
+    },
+    "pairwise": {
+      "wall": 431.4,
+      "cpu": 404.6,
+      "objects": 721578,
+      "gc": 5,
+      "kept": 4
+    },
+    "tallied": {
+      "wall": 1.4,
+      "cpu": 1.4,
+      "objects": 1515,
+      "gc": 0,
+      "kept": 5
+    }
+  },
+  "samples": {
+    "pairwise": {
+      "rounds": 5,
+      "total": 178,
+      "top": [
+        [
+          "UnicodeNormalize.normalize",
+          83
+        ],
+        [
+          "String#gsub",
+          47
+        ],
+        [
+          "PairwiseRoster#tidy",
+          22
+        ],
+        [
+          "Hash#fetch",
+          15
+        ],
+        [
+          "String#encoding",
+          5
+        ],
+        [
+          "Array#each",
+          3
+        ]
+      ],
+      "mine": [
+        [22, 136],
+        [23, 22],
+        [16, 17],
+        [15, 3]
+      ]
+    },
+    "tallied": {
+      "rounds": 500,
+      "total": 35,
+      "top": [
+        [
+          "UnicodeNormalize.normalize",
+          17
+        ],
+        [
+          "String#gsub",
+          8
+        ],
+        [
+          "Array#each",
+          3
+        ],
+        [
+          "Hash#fetch",
+          2
+        ],
+        [
+          "String#encoding",
+          2
+        ],
+        [
+          "block in TalliedRoster#marks",
+          2
+        ]
+      ],
+      "mine": [
+        [22, 27],
+        [30, 6],
+        [31, 2]
+      ]
+    }
+  },
+  "source": [
+    "# frozen_string_literal: true",
+    "",
+    "# 当日の受付で使う名簿。同じ名前の人がいる行に印を付ける。",
+    "class PairwiseRoster",
+    "  #region pairwise",
+    "  def initialize(tickets)",
+    "    @tickets = tickets",
+    "  end",
+    "",
+    "  def marks",
+    "    @tickets.to_h { |ticket| [ticket.id, same_name?(ticket)] }",
+    "  end",
+    "",
+    "  def same_name?(ticket)",
+    "    @tickets.any? do |other|",
+    "      other != ticket && tidy(other.name) == tidy(ticket.name)",
+    "    end",
+    "  end",
+    "",
+    "  # 全角と半角、空白の有無をそろえる",
+    "  def tidy(name)",
+    "    name.unicode_normalize(:nfkc).delete(\" \")",
+    "  end",
+    "  #endregion",
+    "end",
+    "",
+    "class TalliedRoster < PairwiseRoster",
+    "  #region tallied",
+    "  def marks",
+    "    names = @tickets.to_h { |ticket| [ticket.id, tidy(ticket.name)] }",
+    "    counts = names.values.tally",
+    "    names.transform_values { |name| counts[name] > 1 }",
+    "  end",
+    "  #endregion",
+    "end"
+  ],
+  "rounds": {
+    "30": {
+      "change": [
+        [2.731, 2.666, 2.612, 2.548, 2.715, 2.379, 2.361, 2.908, 2.406, 2.426, 2.486, 2.441, 2.366, 2.541, 2.543, 2.645, 2.568, 2.48, 2.629, 2.366, 2.452, 2.84, 4.858, 3.405, 2.994, 2.747, 2.603, 2.49, 2.491, 2.357],
+        [0.099, 0.105, 0.186, 0.101, 0.095, 0.103, 0.078, 0.106, 0.094, 0.122, 0.116, 0.104, 0.087, 0.092, 0.309, 0.11, 0.108, 0.093, 0.091, 0.116, 0.114, 0.267, 0.175, 0.123, 0.096, 0.133, 0.104, 0.103, 0.093, 0.11]
+      ],
+      "same": [
+        [0.09, 0.11, 0.11, 0.084, 0.093, 0.091, 0.093, 0.108, 0.086, 0.103, 0.094, 0.098, 0.092, 0.076, 0.079, 0.086, 0.087, 0.098, 0.099, 0.095, 0.12, 0.105, 0.124, 0.124, 0.106, 0.108, 0.106, 0.106, 0.103, 0.112],
+        [0.082, 0.151, 0.099, 0.087, 0.095, 0.075, 0.096, 0.098, 0.152, 0.099, 0.087, 0.09, 0.097, 0.09, 0.091, 0.092, 0.13, 0.094, 0.098, 0.095, 0.115, 0.157, 0.12, 0.109, 0.1, 0.1, 0.101, 0.103, 0.102, 0.158]
+      ]
+    },
+    "300": {
+      "change": [
+        [405.736, 385.008, 362.429, 340.259, 373.055, 439.232, 320.235, 322.981, 347.117, 367.765, 433.692, 337.75, 407.973, 318.146, 317.876, 314.978, 315.18, 601.001, 370.868, 326.351, 327.144, 435.602, 425.162, 372.201, 497.624, 403.265, 357.484, 341.943, 308.294, 314.157],
+        [0.752, 0.699, 0.895, 0.643, 1.146, 1.223, 0.667, 0.617, 0.708, 0.723, 0.655, 0.751, 0.673, 1.103, 0.697, 0.615, 0.925, 0.926, 0.667, 0.706, 0.598, 0.907, 1.446, 0.735, 0.762, 0.817, 0.657, 0.658, 0.642, 0.577]
+      ],
+      "same": [
+        [0.551, 0.551, 0.579, 0.635, 0.697, 0.676, 0.672, 0.714, 0.697, 0.621, 0.646, 0.607, 0.603, 0.641, 0.614, 0.672, 0.734, 0.922, 0.901, 0.81, 0.779, 0.838, 0.897, 0.882, 0.818, 1.02, 0.806, 0.738, 1.254, 0.765],
+        [0.564, 0.572, 0.646, 0.658, 0.664, 0.693, 0.653, 0.711, 0.686, 0.643, 0.684, 0.616, 0.636, 0.662, 0.632, 1.059, 0.888, 0.921, 0.827, 0.897, 0.801, 1.397, 0.835, 0.806, 0.851, 0.828, 0.809, 0.849, 0.812, 1.047]
+      ]
+    }
+  },
+  "first": [14.1, 0.74, 0.72, 0.7, 0.71]
+}

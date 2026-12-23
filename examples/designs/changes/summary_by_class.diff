@@ -1,0 +1,33 @@
+diff --git a/booking_notice.rb b/booking_notice.rb
+--- a/booking_notice.rb
++++ b/booking_notice.rb
+@@ -3,3 +3,3 @@ class BookingNotice
+   KINDS = {"web" => "WebNotice", "host" => "HostNotice",
+-           "csv" => "RosterNotice", "api" => "NoNotice"}.freeze
++           "csv" => "NoNotice", "api" => "NoNotice"}.freeze
+ 
+diff --git a/roster_notice.rb a/roster_notice.rb
+deleted file mode 100644
+--- a/roster_notice.rb
++++ /dev/null
+@@ -1,6 +0,0 @@
+-class RosterNotice
+-  def self.deliver(ticket)
+-    Mailbox.deliver(to: ticket.account.email,
+-                    text: "主催者の名簿から予約を登録しました")
+-  end
+-end
+diff --git a/roster_registration.rb b/roster_registration.rb
+--- a/roster_registration.rb
++++ b/roster_registration.rb
+@@ -4,3 +4,3 @@ class RosterRegistration
+   def self.call(event, rows)
+-    rows.filter_map do |email, name|
++    tickets = rows.filter_map do |email, name|
+       ticket = BookingIntake.call(event:, account: Account.find_by!(email:), name:,
+@@ -12,2 +12,5 @@ class RosterRegistration
+     end
++    Mailbox.deliver(to: event.organizer.email,
++                    text: "名簿から#{tickets.size}人を登録しました")
++    tickets
+   end

@@ -1,0 +1,436 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "rspec": "3.13.6",
+  "answers": [
+    {
+      "scene": "open",
+      "from": "web",
+      "status": 303,
+      "reason": "See Other",
+      "headers": [
+        [
+          "content-type",
+          "text/html; charset=utf-8"
+        ],
+        [
+          "location",
+          "https://www.example.com/reservations/2"
+        ]
+      ],
+      "cookie": true,
+      "body": "",
+      "saved": [
+        {
+          "id": 2,
+          "name": "森",
+          "source": "web"
+        }
+      ]
+    },
+    {
+      "scene": "open",
+      "from": "api",
+      "status": 201,
+      "reason": "Created",
+      "headers": [
+        [
+          "content-type",
+          "application/json; charset=utf-8"
+        ]
+      ],
+      "cookie": false,
+      "body": "{\n  \"reservation\": {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}",
+      "saved": [
+        {
+          "id": 2,
+          "name": "森",
+          "source": "api"
+        }
+      ]
+    },
+    {
+      "scene": "full",
+      "from": "web",
+      "status": 409,
+      "reason": "Conflict",
+      "headers": [
+        [
+          "content-type",
+          "text/html; charset=utf-8"
+        ]
+      ],
+      "cookie": true,
+      "body": "<h1>夜の天体観測会に申し込む</h1>\n<p role=\"alert\">満席です</p>\n<form action=\"/events/7/reservations\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"authenticity_token\" value=\"（CSRFトークン）\">\n  <label for=\"name\">名前</label>\n  <input type=\"text\" name=\"reservation[name]\" id=\"reservation[name]\" />\n  <input type=\"submit\" name=\"commit\" value=\"申し込む\" data-disable-with=\"申し込む\" />\n</form>",
+      "saved": []
+    },
+    {
+      "scene": "full",
+      "from": "api",
+      "status": 409,
+      "reason": "Conflict",
+      "headers": [
+        [
+          "content-type",
+          "application/json; charset=utf-8"
+        ]
+      ],
+      "cookie": false,
+      "body": "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}",
+      "saved": []
+    },
+    {
+      "scene": "blank",
+      "from": "web",
+      "status": 422,
+      "reason": "Unprocessable Content",
+      "headers": [
+        [
+          "content-type",
+          "text/html; charset=utf-8"
+        ]
+      ],
+      "cookie": true,
+      "body": "<h1>夜の天体観測会に申し込む</h1>\n<p role=\"alert\">名前を入力してください</p>\n<form action=\"/events/7/reservations\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"authenticity_token\" value=\"（CSRFトークン）\">\n  <label for=\"name\">名前</label>\n  <input type=\"text\" name=\"reservation[name]\" id=\"reservation[name]\" />\n  <input type=\"submit\" name=\"commit\" value=\"申し込む\" data-disable-with=\"申し込む\" />\n</form>",
+      "saved": []
+    },
+    {
+      "scene": "blank",
+      "from": "api",
+      "status": 422,
+      "reason": "Unprocessable Content",
+      "headers": [
+        [
+          "content-type",
+          "application/json; charset=utf-8"
+        ]
+      ],
+      "cookie": false,
+      "body": "{\n  \"error\": {\n    \"code\": \"blank_name\",\n    \"message\": \"名前を入力してください\"\n  }\n}",
+      "saved": []
+    },
+    {
+      "scene": "again",
+      "from": "web",
+      "status": 409,
+      "reason": "Conflict",
+      "headers": [
+        [
+          "content-type",
+          "text/html; charset=utf-8"
+        ]
+      ],
+      "cookie": true,
+      "body": "<h1>夜の天体観測会に申し込む</h1>\n<p role=\"alert\">すでに予約しています</p>\n<form action=\"/events/7/reservations\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"authenticity_token\" value=\"（CSRFトークン）\">\n  <label for=\"name\">名前</label>\n  <input type=\"text\" name=\"reservation[name]\" id=\"reservation[name]\" />\n  <input type=\"submit\" name=\"commit\" value=\"申し込む\" data-disable-with=\"申し込む\" />\n</form>",
+      "saved": [
+        {
+          "id": 2,
+          "name": "森",
+          "source": "web"
+        }
+      ]
+    },
+    {
+      "scene": "again",
+      "from": "api",
+      "status": 409,
+      "reason": "Conflict",
+      "headers": [
+        [
+          "content-type",
+          "application/json; charset=utf-8"
+        ]
+      ],
+      "cookie": false,
+      "body": "{\n  \"error\": {\n    \"code\": \"already_booked\",\n    \"message\": \"この会員はすでに予約しています\"\n  }\n}",
+      "saved": [
+        {
+          "id": 2,
+          "name": "森",
+          "source": "api"
+        }
+      ]
+    }
+  ],
+  "access": [
+    {
+      "kind": "fresh",
+      "event": 7,
+      "status": 201,
+      "code": null,
+      "added": 1
+    },
+    {
+      "kind": "fresh",
+      "event": 8,
+      "status": 404,
+      "code": "not_found",
+      "added": 0
+    },
+    {
+      "kind": "none",
+      "event": 7,
+      "status": 401,
+      "code": "unauthorized",
+      "added": 0
+    },
+    {
+      "kind": "none",
+      "event": 8,
+      "status": 401,
+      "code": "unauthorized",
+      "added": 0
+    },
+    {
+      "kind": "wrong",
+      "event": 7,
+      "status": 401,
+      "code": "unauthorized",
+      "added": 0
+    },
+    {
+      "kind": "wrong",
+      "event": 8,
+      "status": 401,
+      "code": "unauthorized",
+      "added": 0
+    },
+    {
+      "kind": "old",
+      "event": 7,
+      "status": 401,
+      "code": "unauthorized",
+      "added": 0
+    },
+    {
+      "kind": "old",
+      "event": 8,
+      "status": 401,
+      "code": "unauthorized",
+      "added": 0
+    }
+  ],
+  "limits": [
+    {
+      "by": "address",
+      "calls": [
+        {
+          "who": "A",
+          "address": "203.0.113.10",
+          "status": 201,
+          "wait": null,
+          "code": null
+        },
+        {
+          "who": "A",
+          "address": "203.0.113.10",
+          "status": 201,
+          "wait": null,
+          "code": null
+        },
+        {
+          "who": "B",
+          "address": "203.0.113.10",
+          "status": 429,
+          "wait": "60",
+          "code": "too_many_requests"
+        },
+        {
+          "who": "A",
+          "address": "203.0.113.11",
+          "status": 201,
+          "wait": null,
+          "code": null
+        }
+      ]
+    },
+    {
+      "by": "client",
+      "calls": [
+        {
+          "who": "A",
+          "address": "203.0.113.10",
+          "status": 201,
+          "wait": null,
+          "code": null
+        },
+        {
+          "who": "A",
+          "address": "203.0.113.10",
+          "status": 201,
+          "wait": null,
+          "code": null
+        },
+        {
+          "who": "B",
+          "address": "203.0.113.10",
+          "status": 201,
+          "wait": null,
+          "code": null
+        },
+        {
+          "who": "A",
+          "address": "203.0.113.11",
+          "status": 429,
+          "wait": "60",
+          "code": "too_many_requests"
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "change": "none",
+      "bodies": [
+        "{\n  \"reservation\": {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}",
+        "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+      ],
+      "by_code": [
+        {
+          "text": "予約番号 2"
+        },
+        {
+          "text": "満席でした。ほかの日をお選びください"
+        }
+      ],
+      "by_text": [
+        {
+          "text": "予約番号 2"
+        },
+        {
+          "text": "満席でした。ほかの日をお選びください"
+        }
+      ]
+    },
+    {
+      "change": "add",
+      "bodies": [
+        "{\n  \"reservation\": {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\",\n    \"source\": \"api\"\n  }\n}",
+        "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+      ],
+      "by_code": [
+        {
+          "text": "予約番号 2"
+        },
+        {
+          "text": "満席でした。ほかの日をお選びください"
+        }
+      ],
+      "by_text": [
+        {
+          "error": "NoMatchingPatternError"
+        },
+        {
+          "text": "満席でした。ほかの日をお選びください"
+        }
+      ]
+    },
+    {
+      "change": "rename",
+      "bodies": [
+        "{\n  \"reservation\": {\n    \"reservation_id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}",
+        "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+      ],
+      "by_code": [
+        {
+          "text": "予約番号 "
+        },
+        {
+          "text": "満席でした。ほかの日をお選びください"
+        }
+      ],
+      "by_text": [
+        {
+          "error": "NoMatchingPatternError"
+        },
+        {
+          "text": "満席でした。ほかの日をお選びください"
+        }
+      ]
+    },
+    {
+      "change": "type",
+      "bodies": [
+        "{\n  \"reservation\": {\n    \"id\": \"2\",\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}",
+        "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+      ],
+      "by_code": [
+        {
+          "text": "予約番号 2"
+        },
+        {
+          "text": "満席でした。ほかの日をお選びください"
+        }
+      ],
+      "by_text": [
+        {
+          "error": "NoMatchingPatternError"
+        },
+        {
+          "text": "満席でした。ほかの日をお選びください"
+        }
+      ]
+    },
+    {
+      "change": "wording",
+      "bodies": [
+        "{\n  \"reservation\": {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}",
+        "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"定員に達しました\"\n  }\n}"
+      ],
+      "by_code": [
+        {
+          "text": "予約番号 2"
+        },
+        {
+          "text": "満席でした。ほかの日をお選びください"
+        }
+      ],
+      "by_text": [
+        {
+          "text": "予約番号 2"
+        },
+        {
+          "error": "NoMatchingPatternError"
+        }
+      ]
+    },
+    {
+      "change": "newcode",
+      "bodies": [
+        "{\n  \"reservation\": {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}",
+        "{\n  \"error\": {\n    \"code\": \"paused\",\n    \"message\": \"受付を停止しています\"\n  }\n}"
+      ],
+      "by_code": [
+        {
+          "text": "予約番号 2"
+        },
+        {
+          "text": "申し込めませんでした"
+        }
+      ],
+      "by_text": [
+        {
+          "text": "予約番号 2"
+        },
+        {
+          "error": "NoMatchingPatternError"
+        }
+      ]
+    }
+  ],
+  "log": [
+    "127.0.0.1 - - [時刻] \"POST /api/v1/events/7/reservations HTTP/1.1\" 201 0 \"-\" \"guide-site\"",
+    "127.0.0.1 - - [時刻] \"POST /api/v1/events/7/reservations?token=SAMPLE-TOKEN HTTP/1.1\" 201 0 \"-\" \"guide-site\""
+  ],
+  "stored": {
+    "digest": 64,
+    "same": false,
+    "columns": [
+      "id",
+      "name",
+      "token_digest",
+      "organizer_id"
+    ]
+  }
+}

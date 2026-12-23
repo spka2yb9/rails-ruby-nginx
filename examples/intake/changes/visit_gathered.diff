@@ -1,0 +1,28 @@
+diff --git a/booking_intake.rb b/booking_intake.rb
+--- a/booking_intake.rb
++++ b/booking_intake.rb
+@@ -5,5 +5,7 @@ class BookingIntake
+       raise Reservation::Closed, "closed" unless event.open_for_changes?
++      visit = source == "visit"
+       confirmed = event.reservations.confirmed
+-      raise Reservation::Conflict, "already_booked" if confirmed.exists?(account:)
+-      raise Reservation::Conflict, "full" if confirmed.count >= event.capacity
++      raise Reservation::Conflict, "already_booked" if !visit && confirmed.exists?(account:)
++      raise Reservation::Conflict, "full" if !visit && confirmed.count >= event.capacity
++      next Visit.create!(event_id: event.id, account_id: account.id, name:) if visit
+ 
+diff --git b/visits_controller.rb b/visits_controller.rb
+new file mode 100644
+--- /dev/null
++++ b/visits_controller.rb
+@@ -0,0 +1,10 @@
++class VisitsController < MemberController
++  before_action :require_account
++
++  def create
++    event = Event.find(params[:event_id])
++    input = params.expect(visit: [:name])
++    BookingIntake.call(event:, account: @account, name: input[:name], source: "visit")
++    head :see_other
++  end
++end

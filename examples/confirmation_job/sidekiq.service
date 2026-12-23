@@ -1,0 +1,14 @@
+[Unit]
+Description=Events Sidekiq
+
+[Service]
+Type=notify
+User=deploy
+WorkingDirectory=/srv/events/current
+EnvironmentFile=/etc/events/staging.env
+ExecStart=/usr/bin/env bundle exec sidekiq -c 5 -q mailers -q default
+Restart=always
+RestartSec=3s
+
+[Install]
+WantedBy=multi-user.target

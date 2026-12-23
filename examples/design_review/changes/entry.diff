@@ -1,0 +1,29 @@
+diff --git a/app/models/waitlist_entry.rb b/app/models/waitlist_entry.rb
+new file mode 100644
+index 0000000..67ef484
+--- /dev/null
++++ b/app/models/waitlist_entry.rb
+@@ -0,0 +1,23 @@
++class WaitlistEntry < ApplicationRecord
++  belongs_to :event
++  belongs_to :account
++  scope :holding_seat, -> { where(state: "offered", offered_until: Time.current..) }
++
++  def offer!
++    update!(state: "offered", offered_until: 2.days.from_now)
++  end
++
++  # 予約できたら true を返す。期限を過ぎていれば何もしない。
++  def accept!
++    event.with_lock do
++      reload
++      next false unless state == "offered" && offered_until.future?
++
++      update!(state: "accepted")
++      ticket = event.reservations.create!(account:, name:, source: "waitlist")
++      ticket.changes_log.create!(action: "booked", actor: account)
++      ticket.outbound_messages.create!(kind: "confirmed")
++      true
++    end
++  end
++end

@@ -1,0 +1,23 @@
+diff --git a/app/models/waitlist_entry.rb b/app/models/waitlist_entry.rb
+new file mode 100644
+index 0000000..35e881a
+--- /dev/null
++++ b/app/models/waitlist_entry.rb
+@@ -0,0 +1,17 @@
++class WaitlistEntry < ApplicationRecord
++  belongs_to :event
++  belongs_to :account
++
++  def offer!
++    limit = 2.days.from_now
++    event.with_lock do
++      update!(state: "offered", offered_until: limit)
++      event.reservations.create!(account:, name:, status: "held", held_until: limit)
++    end
++  end
++
++  def accept!
++    held = event.reservations.find_by!(account:, status: "held")
++    update!(state: held.confirm ? "accepted" : "expired")
++  end
++end

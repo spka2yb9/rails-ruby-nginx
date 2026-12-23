@@ -1,0 +1,991 @@
+{
+  "rails": "8.1.2",
+  "mysql": "8.4",
+  "puma": "7.2.0",
+  "styles": {
+    "each": {
+      "total": 690,
+      "loans": [
+        {
+          "ask": 50,
+          "lent": 52,
+          "back": 63
+        },
+        {
+          "ask": 668,
+          "lent": 668,
+          "back": 668
+        },
+        {
+          "ask": 669,
+          "lent": 669,
+          "back": 683
+        }
+      ],
+      "sqls": [
+        {
+          "from": 59,
+          "to": 60,
+          "sql": "SELECT `events`.* FROM `events` WHERE `events`.`id` = 12 LIMIT 1"
+        },
+        {
+          "from": 673,
+          "to": 676,
+          "sql": "INSERT INTO `reservations` (`event_id`, `name`) VALUES (12, '見本')"
+        },
+        {
+          "from": 674,
+          "to": 675,
+          "sql": "BEGIN"
+        },
+        {
+          "from": 680,
+          "to": 681,
+          "sql": "COMMIT"
+        }
+      ]
+    },
+    "within": {
+      "total": 615,
+      "loans": [
+        {
+          "ask": 4,
+          "lent": 4,
+          "back": 615
+        }
+      ],
+      "sqls": [
+        {
+          "from": 5,
+          "to": 8,
+          "sql": "SELECT `events`.* FROM `events` WHERE `events`.`id` = 12 LIMIT 1"
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "sql": "BEGIN"
+        },
+        {
+          "from": 609,
+          "to": 611,
+          "sql": "INSERT INTO `reservations` (`event_id`, `name`) VALUES (12, '見本')"
+        },
+        {
+          "from": 611,
+          "to": 614,
+          "sql": "COMMIT"
+        }
+      ]
+    },
+    "connection": {
+      "total": 624,
+      "loans": [
+        {
+          "ask": 10,
+          "lent": 10,
+          "back": 624
+        }
+      ],
+      "sqls": [
+        {
+          "from": 10,
+          "to": 14,
+          "sql": "SELECT MAX(id) FROM reservations"
+        },
+        {
+          "from": 617,
+          "to": 621,
+          "sql": "INSERT INTO `reservations` (`event_id`, `name`) VALUES (12, '見本17')"
+        },
+        {
+          "from": 617,
+          "to": 619,
+          "sql": "BEGIN"
+        },
+        {
+          "from": 622,
+          "to": 623,
+          "sql": "COMMIT"
+        }
+      ]
+    },
+    "block": {
+      "total": 607,
+      "loans": [
+        {
+          "ask": 1,
+          "lent": 1,
+          "back": 3
+        },
+        {
+          "ask": 603,
+          "lent": 603,
+          "back": 606
+        }
+      ],
+      "sqls": [
+        {
+          "from": 1,
+          "to": 2,
+          "sql": "SELECT MAX(id) FROM reservations"
+        },
+        {
+          "from": 604,
+          "to": 605,
+          "sql": "INSERT INTO `reservations` (`event_id`, `name`) VALUES (12, '見本23')"
+        },
+        {
+          "from": 604,
+          "to": 604,
+          "sql": "BEGIN"
+        },
+        {
+          "from": 605,
+          "to": 606,
+          "sql": "COMMIT"
+        }
+      ]
+    }
+  },
+  "many": [
+    {
+      "pool": 2,
+      "limit": 1,
+      "style": "each",
+      "rows": [
+        {
+          "id": 1,
+          "sent": 0,
+          "got": 674,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 8,
+              "lent": 9,
+              "back": 10
+            },
+            {
+              "ask": 612,
+              "lent": 612,
+              "back": 612
+            },
+            {
+              "ask": 613,
+              "lent": 613,
+              "back": 655
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "sent": 30,
+          "got": 677,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 36,
+              "lent": 36,
+              "back": 38
+            },
+            {
+              "ask": 645,
+              "lent": 645,
+              "back": 645
+            },
+            {
+              "ask": 648,
+              "lent": 648,
+              "back": 675
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "sent": 60,
+          "got": 679,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 64,
+              "lent": 64,
+              "back": 66
+            },
+            {
+              "ask": 667,
+              "lent": 667,
+              "back": 667
+            },
+            {
+              "ask": 668,
+              "lent": 670,
+              "back": 679
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "sent": 90,
+          "got": 707,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 94,
+              "lent": 94,
+              "back": 96
+            },
+            {
+              "ask": 697,
+              "lent": 697,
+              "back": 697
+            },
+            {
+              "ask": 697,
+              "lent": 698,
+              "back": 706
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "sent": 120,
+          "got": 734,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 125,
+              "lent": 125,
+              "back": 127
+            },
+            {
+              "ask": 727,
+              "lent": 727,
+              "back": 728
+            },
+            {
+              "ask": 728,
+              "lent": 728,
+              "back": 732
+            }
+          ]
+        }
+      ],
+      "stat": {
+        "size": 2,
+        "connections": 2,
+        "busy": 0,
+        "dead": 0,
+        "idle": 2,
+        "waiting": 0,
+        "checkout_timeout": 1.0
+      },
+      "errors": []
+    },
+    {
+      "pool": 2,
+      "limit": 1,
+      "style": "within",
+      "rows": [
+        {
+          "id": 1,
+          "sent": 0,
+          "got": 655,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 9,
+              "lent": 9,
+              "back": 646
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "sent": 30,
+          "got": 662,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 38,
+              "lent": 38,
+              "back": 660
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "sent": 60,
+          "got": 1316,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 70,
+              "lent": 646,
+              "back": 1295
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "sent": 90,
+          "got": 1311,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 100,
+              "lent": 660,
+              "back": 1290
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "sent": 121,
+          "got": 1143,
+          "status": 500,
+          "loans": [
+            {
+              "ask": 136
+            }
+          ]
+        }
+      ],
+      "stat": {
+        "size": 2,
+        "connections": 2,
+        "busy": 2,
+        "dead": 0,
+        "idle": 0,
+        "waiting": 3,
+        "checkout_timeout": 1.0
+      },
+      "errors": [
+        "ActiveRecord::ConnectionTimeoutError (could not obtain a connection from the pool within 1.000 seconds (waited 1.000 seconds); all pooled connections were in use):"
+      ]
+    },
+    {
+      "pool": 2,
+      "limit": 5,
+      "style": "each",
+      "rows": [
+        {
+          "id": 1,
+          "sent": 0,
+          "got": 694,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 34,
+              "lent": 42,
+              "back": 48
+            },
+            {
+              "ask": 650,
+              "lent": 650,
+              "back": 650
+            },
+            {
+              "ask": 652,
+              "lent": 661,
+              "back": 684
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "sent": 30,
+          "got": 688,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 42,
+              "lent": 42,
+              "back": 49
+            },
+            {
+              "ask": 653,
+              "lent": 653,
+              "back": 653
+            },
+            {
+              "ask": 653,
+              "lent": 653,
+              "back": 684
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "sent": 60,
+          "got": 698,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 66,
+              "lent": 67,
+              "back": 68
+            },
+            {
+              "ask": 679,
+              "lent": 684,
+              "back": 684
+            },
+            {
+              "ask": 685,
+              "lent": 687,
+              "back": 697
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "sent": 90,
+          "got": 705,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 95,
+              "lent": 95,
+              "back": 99
+            },
+            {
+              "ask": 700,
+              "lent": 700,
+              "back": 700
+            },
+            {
+              "ask": 701,
+              "lent": 701,
+              "back": 704
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "sent": 120,
+          "got": 742,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 125,
+              "lent": 125,
+              "back": 126
+            },
+            {
+              "ask": 727,
+              "lent": 727,
+              "back": 727
+            },
+            {
+              "ask": 728,
+              "lent": 728,
+              "back": 737
+            }
+          ]
+        }
+      ],
+      "stat": {
+        "size": 2,
+        "connections": 2,
+        "busy": 0,
+        "dead": 0,
+        "idle": 2,
+        "waiting": 0,
+        "checkout_timeout": 5.0
+      },
+      "errors": []
+    },
+    {
+      "pool": 2,
+      "limit": 5,
+      "style": "within",
+      "rows": [
+        {
+          "id": 1,
+          "sent": 0,
+          "got": 732,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 25,
+              "lent": 27,
+              "back": 724
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "sent": 30,
+          "got": 1399,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 102,
+              "lent": 725,
+              "back": 1396
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "sent": 60,
+          "got": 1402,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 109,
+              "lent": 768,
+              "back": 1400
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "sent": 96,
+          "got": 777,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 114,
+              "lent": 114,
+              "back": 768
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "sent": 120,
+          "got": 2021,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 155,
+              "lent": 1397,
+              "back": 2014
+            }
+          ]
+        }
+      ],
+      "stat": {
+        "size": 2,
+        "connections": 2,
+        "busy": 2,
+        "dead": 0,
+        "idle": 0,
+        "waiting": 3,
+        "checkout_timeout": 5.0
+      },
+      "errors": []
+    },
+    {
+      "pool": 5,
+      "limit": 5,
+      "style": "each",
+      "rows": [
+        {
+          "id": 1,
+          "sent": 0,
+          "got": 673,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 24,
+              "lent": 24,
+              "back": 33
+            },
+            {
+              "ask": 634,
+              "lent": 634,
+              "back": 638
+            },
+            {
+              "ask": 638,
+              "lent": 638,
+              "back": 653
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "sent": 20,
+          "got": 675,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 29,
+              "lent": 29,
+              "back": 32
+            },
+            {
+              "ask": 633,
+              "lent": 633,
+              "back": 634
+            },
+            {
+              "ask": 637,
+              "lent": 644,
+              "back": 653
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "sent": 50,
+          "got": 689,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 54,
+              "lent": 54,
+              "back": 55
+            },
+            {
+              "ask": 661,
+              "lent": 673,
+              "back": 677
+            },
+            {
+              "ask": 677,
+              "lent": 677,
+              "back": 687
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "sent": 90,
+          "got": 703,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 93,
+              "lent": 93,
+              "back": 95
+            },
+            {
+              "ask": 695,
+              "lent": 695,
+              "back": 696
+            },
+            {
+              "ask": 696,
+              "lent": 696,
+              "back": 702
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "sent": 121,
+          "got": 743,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 126,
+              "lent": 126,
+              "back": 131
+            },
+            {
+              "ask": 732,
+              "lent": 732,
+              "back": 732
+            },
+            {
+              "ask": 734,
+              "lent": 734,
+              "back": 740
+            }
+          ]
+        }
+      ],
+      "stat": {
+        "size": 5,
+        "connections": 5,
+        "busy": 0,
+        "dead": 0,
+        "idle": 5,
+        "waiting": 0,
+        "checkout_timeout": 5.0
+      },
+      "errors": []
+    },
+    {
+      "pool": 5,
+      "limit": 5,
+      "style": "within",
+      "rows": [
+        {
+          "id": 1,
+          "sent": 0,
+          "got": 708,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 12,
+              "lent": 13,
+              "back": 689
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "sent": 25,
+          "got": 711,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 37,
+              "lent": 38,
+              "back": 689
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "sent": 60,
+          "got": 782,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 71,
+              "lent": 71,
+              "back": 775
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "sent": 90,
+          "got": 781,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 101,
+              "lent": 102,
+              "back": 778
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "sent": 120,
+          "got": 832,
+          "status": 201,
+          "loans": [
+            {
+              "ask": 151,
+              "lent": 152,
+              "back": 829
+            }
+          ]
+        }
+      ],
+      "stat": {
+        "size": 5,
+        "connections": 5,
+        "busy": 5,
+        "dead": 0,
+        "idle": 0,
+        "waiting": 0,
+        "checkout_timeout": 5.0
+      },
+      "errors": []
+    }
+  ],
+  "stats": {
+    "idle": {
+      "size": 5,
+      "connections": 5,
+      "busy": 0,
+      "dead": 0,
+      "idle": 5,
+      "waiting": 0,
+      "checkout_timeout": 5.0
+    },
+    "leak": {
+      "size": 5,
+      "connections": 5,
+      "busy": 2,
+      "dead": 0,
+      "idle": 3,
+      "waiting": 0,
+      "checkout_timeout": 5.0
+    }
+  },
+  "causes": {
+    "thread": {
+      "user": 1341,
+      "start": 1182,
+      "end": 1339,
+      "loans": [
+        {
+          "ask": 1221,
+          "lent": 1222,
+          "back": 1333
+        }
+      ],
+      "completed": "Completed 201 Created in 114ms (ActiveRecord: 33.9ms (2 queries, 0 cached))",
+      "took": 114,
+      "db": 34,
+      "stat": {
+        "size": 5,
+        "connections": 2,
+        "busy": 0,
+        "dead": 0,
+        "idle": 2,
+        "waiting": 0,
+        "checkout_timeout": 5.0
+      },
+      "list": [
+        {
+          "Command": "Sleep",
+          "State": "",
+          "Info": null
+        },
+        {
+          "Command": "Sleep",
+          "State": "",
+          "Info": null
+        }
+      ],
+      "locks": []
+    },
+    "pool": {
+      "user": 1335,
+      "start": 3,
+      "end": 1319,
+      "loans": [
+        {
+          "ask": 19,
+          "lent": 1251,
+          "back": 1312
+        }
+      ],
+      "completed": "Completed 201 Created in 1301ms (ActiveRecord: 45.4ms (2 queries, 0 cached))",
+      "took": 1301,
+      "db": 45,
+      "stat": {
+        "size": 2,
+        "connections": 2,
+        "busy": 2,
+        "dead": 0,
+        "idle": 0,
+        "waiting": 1,
+        "checkout_timeout": 5.0
+      },
+      "list": [
+        {
+          "Command": "Sleep",
+          "State": "",
+          "Info": null
+        },
+        {
+          "Command": "Sleep",
+          "State": "",
+          "Info": null
+        }
+      ],
+      "locks": []
+    },
+    "sql": {
+      "user": 1375,
+      "start": 9,
+      "end": 1369,
+      "loans": [
+        {
+          "ask": 20,
+          "lent": 20,
+          "back": 1284
+        },
+        {
+          "ask": 1291,
+          "lent": 1292,
+          "back": 1367
+        }
+      ],
+      "completed": "Completed 201 Created in 1350ms (ActiveRecord: 1222.2ms (3 queries, 0 cached))",
+      "took": 1350,
+      "db": 1222,
+      "stat": {
+        "size": 5,
+        "connections": 2,
+        "busy": 1,
+        "dead": 0,
+        "idle": 1,
+        "waiting": 0,
+        "checkout_timeout": 5.0
+      },
+      "list": [
+        {
+          "Command": "Query",
+          "State": "User sleep",
+          "Info": "SELECT COUNT(*) + SLEEP(1.2) FROM `reservations` WHERE `reservations`.`event_id` = 12 LIMIT 1"
+        },
+        {
+          "Command": "Sleep",
+          "State": "",
+          "Info": null
+        }
+      ],
+      "locks": []
+    },
+    "lock": {
+      "user": 1122,
+      "start": 5,
+      "end": 1117,
+      "loans": [
+        {
+          "ask": 28,
+          "lent": 29,
+          "back": 1116
+        }
+      ],
+      "completed": "Completed 201 Created in 1090ms (ActiveRecord: 977.6ms (2 queries, 0 cached))",
+      "took": 1090,
+      "db": 978,
+      "stat": {
+        "size": 5,
+        "connections": 2,
+        "busy": 1,
+        "dead": 0,
+        "idle": 1,
+        "waiting": 0,
+        "checkout_timeout": 5.0
+      },
+      "list": [
+        {
+          "Command": "Sleep",
+          "State": "",
+          "Info": null
+        },
+        {
+          "Command": "Query",
+          "State": "statistics",
+          "Info": "SELECT `events`.* FROM `events` WHERE `events`.`id` = 12 LIMIT 1 FOR UPDATE"
+        },
+        {
+          "Command": "Sleep",
+          "State": "",
+          "Info": null
+        }
+      ],
+      "locks": [
+        {
+          "trx_state": "LOCK WAIT",
+          "trx_query": "SELECT `events`.* FROM `events` WHERE `events`.`id` = 12 LIMIT 1 FOR UPDATE"
+        }
+      ]
+    }
+  },
+  "total": {
+    "before": 0,
+    "after": 10
+  },
+  "refused": {
+    "made": 10,
+    "failed": 10,
+    "errors": [
+      "ActiveRecord::ConnectionNotEstablished (Too many connections)",
+      "Information for: ActiveRecord::ConnectionNotEstablished (Too many connections):"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+diff --git a/config/database.yml b/config/database.yml
+--- a/config/database.yml
++++ b/config/database.yml
+@@ -6,2 +6,2 @@ test:
+   password: <%= ENV["LAB_PASSWORD"] %>
+-  database: rails_lab_recording
++  database: rails_lab_recording<%= ENV["TEST_ENV_NUMBER"] %>
+diff --git a/spec/models/booking_notice_spec.rb b/spec/models/booking_notice_spec.rb
+--- a/spec/models/booking_notice_spec.rb
++++ b/spec/models/booking_notice_spec.rb
+@@ -8,3 +8,3 @@ RSpec.describe BookingNotice, type: :model do
+ 
+-    expect(mailbox.letters.map(&:first)).to eq(["guest2@example.test"])
++    expect(mailbox.letters.map(&:first)).to eq([ticket.account.email])
+   end
+diff --git a/spec/models/event_spec.rb b/spec/models/event_spec.rb
+--- a/spec/models/event_spec.rb
++++ b/spec/models/event_spec.rb
+@@ -3,5 +3,6 @@ RSpec.describe Event, type: :model do
+   it "締め切りの前なら変更できる" do
+-    event = create(:event, closes_at: Time.current.change(hour: 18))
++    event = create(:event, closes_at: Time.zone.local(2027, 8, 20, 18))
+ 
+-    expect(event).to be_open_for_changes
++    travel_to(event.closes_at - 1.second) { expect(event).to be_open_for_changes }
++    travel_to(event.closes_at) { expect(event).not_to be_open_for_changes }
+   end
+diff --git a/spec/models/roster_registration_spec.rb b/spec/models/roster_registration_spec.rb
+--- a/spec/models/roster_registration_spec.rb
++++ b/spec/models/roster_registration_spec.rb
+@@ -8,3 +8,3 @@ RSpec.describe RosterRegistration, type: :model do
+ 
+-    expect(Reservation.count).to eq(2)
++    expect(event.reservations.count).to eq(2)
+   end
+diff --git a/spec/models/seats_left_spec.rb b/spec/models/seats_left_spec.rb
+--- a/spec/models/seats_left_spec.rb
++++ b/spec/models/seats_left_spec.rb
+@@ -2,3 +2,3 @@
+ RSpec.describe "残席数", type: :model do
+-  before(:context) do
++  before do
+     @event = create(:event, capacity: 5)

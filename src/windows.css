@@ -1,0 +1,178 @@
+/* 予約の受付方法を増やす */
+.patches {
+  display: grid;
+  gap: 10px;
+}
+.patches figure {
+  margin: 0;
+  min-width: 0;
+}
+.patches figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.patches .proposal {
+  margin: 5px 0 0;
+  padding: 8px 0;
+  border-radius: 9px;
+  background: #19233c;
+  color: #eef2ff;
+  overflow-x: auto;
+}
+.patches .proposal span {
+  padding: 2px 12px;
+  white-space: pre;
+  font-size: 12.5px;
+}
+.spec-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.spec-board h3 {
+  margin-bottom: 7px;
+  font-size: 14px;
+}
+.spec-board ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.spec-board li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.spec-board b {
+  font-weight: 550;
+}
+.spec-board .passed {
+  color: #10634f;
+  background: #e7f6f0;
+}
+.spec-board .failed {
+  color: #9c3128;
+  background: #ffede9;
+}
+.race-body > * + .patches,
+.race-body > * + pre {
+  margin-top: 14px;
+}
+/* 第38章　名簿のインポート */
+.file-text {
+  margin: 8px 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--code-bg);
+  font: 13px/1.7 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.again-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.again-pair h3 {
+  margin-bottom: 7px;
+  font-size: 14px;
+}
+.again-pair th,
+.again-pair td {
+  padding-inline: 9px;
+}
+/* 第39章　APIのレスポンス */
+.http-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.http-pair h3 {
+  font-size: 15px;
+}
+.http-pair h4 {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.site-screen {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.site-screen.broken {
+  border-color: #ad3434;
+}
+/* 第40章　ファイルの役割と変更した場所 */
+.file-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.file-map h3 {
+  font-size: 14px;
+}
+.file-map > section > small {
+  color: var(--fg-muted);
+}
+.file-map ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.file-map li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.file-map li code {
+  grid-row: 2;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.file-map li b {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: center;
+  font: 600 12.5px/1.4 var(--mono);
+}
+.file-map .changed {
+  border-color: var(--accent);
+  background: var(--pale);
+}
+.file-map .none {
+  grid-template-columns: minmax(0, 1fr);
+  border-style: dashed;
+  color: var(--fg-muted);
+}
+/* 第41章　RSpecの出力 */
+.run-output {
+  max-height: 340px;
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 9px;
+  background: #19233c;
+  color: #eef2ff;
+  font: 12.5px/1.6 var(--mono);
+}
+.race-body > h3 {
+  margin-top: 16px;
+  font-size: 14px;
+}

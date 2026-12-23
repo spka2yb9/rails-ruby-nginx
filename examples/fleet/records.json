@@ -1,0 +1,885 @@
+{
+  "rolling": {
+    "straight": [
+      {
+        "at": "before",
+        "server": null,
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v6"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v6"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app02",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "at": "stopped",
+        "server": "app01",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": null
+          },
+          "app02": {
+            "pool": true,
+            "version": "v6"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": null,
+            "code": 502,
+            "count": 4
+          },
+          {
+            "server": "app02",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "at": "started",
+        "server": "app01",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v6"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app02",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "at": "stopped",
+        "server": "app02",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": null
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app02",
+            "version": null,
+            "code": 502,
+            "count": 4
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "at": "started",
+        "server": "app02",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app02",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "at": "stopped",
+        "server": "app03",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app03": {
+            "pool": true,
+            "version": null
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app02",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app03",
+            "version": null,
+            "code": 502,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "at": "started",
+        "server": "app03",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v7"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app02",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app03",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "drained": [
+      {
+        "at": "before",
+        "server": null,
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v6"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v6"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app02",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "at": "out",
+        "server": "app01",
+        "servers": {
+          "app01": {
+            "pool": false,
+            "version": "v6"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v6"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app02",
+            "version": "v6",
+            "code": 200,
+            "count": 6
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "at": "stopped",
+        "server": "app01",
+        "servers": {
+          "app01": {
+            "pool": false,
+            "version": null
+          },
+          "app02": {
+            "pool": true,
+            "version": "v6"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app02",
+            "version": "v6",
+            "code": 200,
+            "count": 6
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "at": "started",
+        "server": "app01",
+        "servers": {
+          "app01": {
+            "pool": false,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v6"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app02",
+            "version": "v6",
+            "code": 200,
+            "count": 6
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "at": "in",
+        "server": "app01",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v6"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app02",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "at": "out",
+        "server": "app02",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": false,
+            "version": "v6"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 6
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "at": "stopped",
+        "server": "app02",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": false,
+            "version": null
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 6
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "at": "started",
+        "server": "app02",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": false,
+            "version": "v7"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 6
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "at": "in",
+        "server": "app02",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app02",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app03",
+            "version": "v6",
+            "code": 200,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "at": "out",
+        "server": "app03",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app03": {
+            "pool": false,
+            "version": "v6"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 6
+          },
+          {
+            "server": "app02",
+            "version": "v7",
+            "code": 200,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "at": "stopped",
+        "server": "app03",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app03": {
+            "pool": false,
+            "version": null
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 6
+          },
+          {
+            "server": "app02",
+            "version": "v7",
+            "code": 200,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "at": "started",
+        "server": "app03",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app03": {
+            "pool": false,
+            "version": "v7"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 6
+          },
+          {
+            "server": "app02",
+            "version": "v7",
+            "code": 200,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "at": "in",
+        "server": "app03",
+        "servers": {
+          "app01": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app02": {
+            "pool": true,
+            "version": "v7"
+          },
+          "app03": {
+            "pool": true,
+            "version": "v7"
+          }
+        },
+        "answers": [
+          {
+            "server": "app01",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app02",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          },
+          {
+            "server": "app03",
+            "version": "v7",
+            "code": 200,
+            "count": 4
+          }
+        ]
+      }
+    ]
+  },
+  "css": {
+    "each": [
+      200,
+      404,
+      404
+    ],
+    "ahead": [
+      200,
+      200,
+      200
+    ]
+  },
+  "health": [
+    {
+      "state": "ok",
+      "servers": {
+        "app01": {
+          "/up": 200,
+          "/ready": 200,
+          "/events/7": 200
+        },
+        "app02": {
+          "/up": 200,
+          "/ready": 200,
+          "/events/7": 200
+        },
+        "app03": {
+          "/up": 200,
+          "/ready": 200,
+          "/events/7": 200
+        }
+      }
+    },
+    {
+      "state": "stopped",
+      "servers": {
+        "app01": {
+          "/up": 502,
+          "/ready": 502,
+          "/events/7": 502
+        },
+        "app02": {
+          "/up": 200,
+          "/ready": 200,
+          "/events/7": 200
+        },
+        "app03": {
+          "/up": 200,
+          "/ready": 200,
+          "/events/7": 200
+        }
+      }
+    },
+    {
+      "state": "booting",
+      "servers": {
+        "app01": {
+          "/up": null,
+          "/ready": null,
+          "/events/7": null
+        },
+        "app02": {
+          "/up": 200,
+          "/ready": 200,
+          "/events/7": 200
+        },
+        "app03": {
+          "/up": 200,
+          "/ready": 200,
+          "/events/7": 200
+        }
+      }
+    },
+    {
+      "state": "db",
+      "servers": {
+        "app01": {
+          "/up": 200,
+          "/ready": 503,
+          "/events/7": 500
+        },
+        "app02": {
+          "/up": 200,
+          "/ready": 503,
+          "/events/7": 500
+        },
+        "app03": {
+          "/up": 200,
+          "/ready": 503,
+          "/events/7": 500
+        }
+      }
+    }
+  ],
+  "stop": [
+    {
+      "way": "drain",
+      "saved": 1,
+      "waiting": true,
+      "during": [
+        {
+          "server": "app02",
+          "version": "v7",
+          "code": 200,
+          "count": 3
+        },
+        {
+          "server": "app03",
+          "version": "v7",
+          "code": 200,
+          "count": 3
+        }
+      ],
+      "code": 303,
+      "rows": 1
+    },
+    {
+      "way": "term",
+      "saved": 1,
+      "waiting": true,
+      "during": [
+        {
+          "server": "app01",
+          "version": null,
+          "code": 502,
+          "count": 2
+        },
+        {
+          "server": "app02",
+          "version": "v7",
+          "code": 200,
+          "count": 2
+        },
+        {
+          "server": "app03",
+          "version": "v7",
+          "code": 200,
+          "count": 2
+        }
+      ],
+      "code": 303,
+      "rows": 1
+    },
+    {
+      "way": "kill",
+      "saved": 1,
+      "waiting": false,
+      "during": [
+        {
+          "server": "app01",
+          "version": null,
+          "code": 502,
+          "count": 2
+        },
+        {
+          "server": "app02",
+          "version": "v7",
+          "code": 200,
+          "count": 2
+        },
+        {
+          "server": "app03",
+          "version": "v7",
+          "code": 200,
+          "count": 2
+        }
+      ],
+      "code": 502,
+      "rows": 1
+    }
+  ]
+}

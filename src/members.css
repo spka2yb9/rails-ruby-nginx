@@ -1,0 +1,585 @@
+/* 同じユーザーの端末ごとのログイン、操作ごとの権限 */
+.signin .panel-head {
+  padding: 19px 28px;
+}
+.devices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.device {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+.device + .device {
+  border-left: 1px solid var(--line);
+}
+.device > div {
+  width: 100%;
+}
+.signin h3,
+.experiment h3:has(> svg),
+.device-path div,
+.identity div,
+.shared-status,
+.access-links,
+.access-links span,
+.clock-status,
+.clock-controls,
+.ledger li,
+.destinations li,
+.destinations li span:first-child,
+.review-observation li,
+.review-note,
+.field-paths button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.signin h3 svg,
+.review-note svg {
+  color: var(--accent);
+}
+.signin small,
+.signin p,
+.tag,
+.outcome,
+.access-links {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.signin .bar,
+.ticket .bar,
+.ledger .bar {
+  flex-wrap: wrap;
+}
+.signin .tag,
+.workshop .tag {
+  display: inline-block;
+  border-radius: 99px;
+  padding: 3px 10px;
+  background: #edf0f7;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+.device.active .tag,
+.ledger .tag,
+.access-links span,
+.clock-status.good {
+  background: #e5f6ee;
+  color: #11644e;
+}
+.device.revoked .tag,
+.clock-status.closed {
+  background: #fff2df;
+  color: #885114;
+}
+.device-path div,
+.identity div {
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.device-path svg {
+  color: #7886a0;
+}
+.device-path code,
+.identity code {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.device .identity {
+  padding: 12px 15px;
+  border-radius: 10px;
+  background: #f4f6fb;
+  overflow-wrap: anywhere;
+}
+.device.active .identity {
+  background: #eef8f5;
+}
+.device.active .identity code {
+  color: #11644e;
+}
+.device > button {
+  margin-top: auto;
+}
+.shared-status,
+.review-note {
+  background: #f7f9ff;
+  border-top: 1px solid var(--line);
+  padding: 18px 28px;
+  gap: 18px;
+  justify-content: space-between;
+}
+.shared-status button {
+  flex: none;
+}
+.shared-status p,
+.review-note p {
+  margin: 5px 0 0;
+  line-height: 1.8;
+}
+.shared-status h3,
+.review-note h3 {
+  font-size: 14px;
+}
+.experiment .matrix-intro {
+  margin: 0;
+}
+.experiment .access-grid {
+  max-height: none;
+}
+.access-grid tr > :not(:first-child) {
+  text-align: center;
+}
+.access-grid thead th {
+  padding: 8px;
+}
+.access-grid tbody th {
+  font-weight: 500;
+  background: transparent;
+  border-top: 1px solid var(--line);
+  white-space: normal;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.access-grid tbody td {
+  padding: 4px 3px;
+  width: 17%;
+}
+.access-grid td:last-child {
+  padding-right: 6px;
+}
+.access-grid button {
+  width: 100%;
+  padding: 4px;
+  min-height: 37px;
+  font: 600 14px var(--mono);
+  color: #4f5c71;
+  background: #eef1f6;
+  border: 2px solid transparent;
+}
+.access-grid button.allow {
+  background: #e5f6ef;
+  color: #126651;
+}
+.access-grid button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px white;
+}
+.access-grid button:hover:not(:disabled) {
+  border-color: #899ee9;
+}
+.access-links {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 19px;
+  min-height: 32px;
+}
+.access-links span {
+  padding: 4px 9px;
+  border-radius: 6px;
+  gap: 5px;
+}
+.decision .dark {
+  margin: 7px 0 17px;
+}
+.http-result {
+  font-size: 20px;
+  font-weight: 600;
+}
+.outcome {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+/* 変更の締め切りと予約履歴 */
+.clock-face {
+  background: linear-gradient(120deg, #19233c, #2d3d6c);
+  color: white;
+  border-radius: 13px;
+  text-align: center;
+  padding: 23px 12px 20px;
+}
+.experiment .clock-face small,
+.clock-face span {
+  color: #d9e3ff;
+  font-size: 13px;
+}
+.clock-controls {
+  margin: 14px auto;
+  justify-content: space-evenly;
+  gap: 5px;
+}
+.clock-controls time {
+  font: 500 clamp(24px, 3vw, 41px)/1.25 var(--mono);
+  letter-spacing: -0.035em;
+}
+.clock-controls button {
+  background: #ffffff13;
+  border-color: #ffffff4f;
+  color: white;
+  padding: 8px;
+  width: 39px;
+}
+.moments,
+.review-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 13px 0;
+}
+.moments button {
+  flex: 1;
+  padding: 7px 4px;
+}
+.clock-observation p:first-of-type {
+  margin-top: 4px;
+}
+.clock-status {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 14px 0;
+  padding: 10px 13px;
+  border-radius: 9px;
+}
+.clock-observation .dark {
+  margin: 14px 0;
+  font-size: 14px;
+}
+.compare-clock,
+.limits {
+  padding: 18px 20px;
+  background: #f8faff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 20px 0;
+}
+.compare-clock .inline-code {
+  font-family: var(--mono);
+}
+.compare-clock .row {
+  margin: 10px 0 16px;
+}
+.compare-clock .scroll {
+  margin: 16px 0 10px;
+}
+.compare-clock p,
+.limits p {
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 10px 0;
+}
+.ticket {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 20px;
+}
+.ticket .bar,
+.ledger .bar {
+  margin-bottom: 15px;
+}
+.ticket .bar h3,
+.ledger .bar h3,
+.review-note h3 {
+  margin: 0;
+}
+.ticket .row {
+  margin: 16px 0 4px;
+}
+.ticket .row button {
+  padding-inline: 11px;
+}
+.ticket .field input {
+  width: 100%;
+}
+.ledger ul,
+.ledger ol,
+.destinations ol,
+.review-observation ul,
+.limits ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ledger li {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ledger .member-list {
+  margin: 0 0 23px;
+}
+.member-list li {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin: 7px 0;
+  padding: 9px 14px;
+}
+.ledger li code {
+  color: var(--accent);
+  background: var(--pale);
+  border-radius: 5px;
+  padding: 1px 6px;
+  flex: none;
+}
+.ledger .audit-list {
+  max-height: 200px;
+  overflow: auto;
+  margin-bottom: 13px;
+}
+.audit-list li {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  gap: 7px;
+}
+.audit-list small {
+  margin-left: auto;
+}
+
+/* 予約情報の保存先、レート制限、変更の差分 */
+.field-paths {
+  display: grid;
+  gap: 9px;
+}
+.field-paths button {
+  padding: 10px 16px;
+  justify-content: space-between;
+  text-align: left;
+}
+.field-paths small {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 400;
+}
+.field-paths button[aria-pressed='true'] small {
+  color: inherit;
+}
+.destinations ol {
+  margin: 14px 0 16px;
+}
+.destinations li {
+  font-size: 13px;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  color: var(--fg-muted);
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.destinations li span:first-child {
+  color: var(--fg);
+  gap: 7px;
+}
+.destinations li span + span {
+  margin-left: auto;
+}
+.destinations .kept {
+  color: #11644e;
+  font-weight: 550;
+}
+.destinations li svg {
+  color: #76869f;
+}
+.destinations .kept svg {
+  color: #168060;
+}
+.destinations button {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.limits ol {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin: 16px 0 12px;
+}
+.limits li {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 9px;
+  padding: 10px 0;
+  text-align: center;
+  color: var(--fg-muted);
+}
+.limits li code {
+  display: block;
+  font-size: 18px;
+  margin: 5px 0 0;
+}
+.limits li.accepted,
+.review-observation .passed {
+  color: #10634f;
+  background: #e7f6f0;
+}
+.limits li.refused,
+.review-observation .failed {
+  color: #9c3128;
+  background: #ffede9;
+}
+.limits .row {
+  margin-top: 14px;
+}
+.review-choices button {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.experiment .proposal {
+  padding: 12px 0;
+  margin: 17px 0 10px;
+}
+.proposal span {
+  display: block;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.proposal .removed {
+  color: #ffd6cf;
+  background: #712a413f;
+}
+.proposal .added {
+  color: #b3f7d1;
+  background: #19796444;
+}
+.review-observation li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.review-observation li b {
+  font-weight: 550;
+  margin-left: auto;
+  flex: none;
+}
+.review-observation pre.failure {
+  margin: 14px 0 0;
+  line-height: 1.45;
+  font-size: 13px;
+}
+.review-note {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.review-note p {
+  font-size: 14px;
+}
+@media (max-width: 1100px) {
+  .device {
+    padding: 20px;
+  }
+  .review-choices button {
+    padding: 7px 8px;
+  }
+}
+@media (max-width: 760px) {
+  .devices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .device {
+    padding: 18px;
+    gap: 10px;
+  }
+  .device + .device {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .device .identity {
+    padding: 9px 12px;
+  }
+  .shared-status {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .signin .panel-head,
+  .shared-status,
+  .review-note {
+    padding: 16px 18px;
+  }
+  .clock-controls time {
+    font-size: clamp(25px, 8vw, 39px);
+  }
+  .clock-controls button {
+    width: 36px;
+  }
+  .compare-clock,
+  .limits {
+    padding: 13px;
+  }
+  .limits ol {
+    gap: 4px;
+  }
+  .limits small {
+    font-size: 12px;
+  }
+  .compare-clock th,
+  .compare-clock td {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+  .compare-clock th {
+    white-space: normal;
+  }
+  .review-choices button {
+    font-size: 12px;
+  }
+  .review-observation li {
+    font-size: 13px;
+    padding: 9px;
+    gap: 6px;
+  }
+  .signin .panel-head,
+  .workshop .panel-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .workshop .panel-head .badge,
+  .signin .panel-head .badge {
+    flex: none;
+  }
+  .workshop .panel-title,
+  .signin .panel-title {
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+  .experiment:has(.ticket) .seg label {
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 8px 13px;
+  }
+  .device .bar h3 {
+    font-size: 15px;
+  }
+}
+@media (max-width: 405px) {
+  .experiment .access-grid td {
+    padding: 4px 2px;
+  }
+  .access-grid button {
+    font-size: 13px;
+  }
+  .access-grid tbody th {
+    font-size: 11px;
+  }
+  .experiment .proposal span {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .review-choices button,
+  .ticket .row button {
+    padding-inline: 8px;
+  }
+  .clock-observation .dark {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}

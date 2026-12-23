@@ -1,0 +1,50 @@
+{
+  "table": "CREATE TABLE reservations (\n  id INTEGER PRIMARY KEY,\n  event_id INTEGER NOT NULL,\n  account_id INTEGER NOT NULL,\n  name VARCHAR(20) NOT NULL,\n  status VARCHAR(20) NOT NULL DEFAULT 'confirmed',\n  confirmed_account_id INTEGER GENERATED ALWAYS AS (CASE WHEN status = 'confirmed' THEN account_id END) VIRTUAL\n)",
+  "steps": [
+    {
+      "label": "青木 葵さんが天体観測会に申し込む",
+      "expected": true,
+      "sql": "INSERT INTO reservations (id, event_id, account_id, name) VALUES (1, 7, 2, '青木 葵')"
+    },
+    {
+      "label": "同じ会員がもう一度申し込む",
+      "expected": false,
+      "sql": "INSERT INTO reservations (id, event_id, account_id, name) VALUES (2, 7, 2, '青木 葵')"
+    },
+    {
+      "label": "同じ会員が、名前を「青木」に変えて申し込む",
+      "expected": false,
+      "sql": "INSERT INTO reservations (id, event_id, account_id, name) VALUES (3, 7, 2, '青木')"
+    },
+    {
+      "label": "同姓同名の別の会員が申し込む",
+      "expected": true,
+      "sql": "INSERT INTO reservations (id, event_id, account_id, name) VALUES (4, 7, 6, '青木 葵')"
+    },
+    {
+      "label": "最初の会員が写真教室にも申し込む",
+      "expected": true,
+      "sql": "INSERT INTO reservations (id, event_id, account_id, name) VALUES (5, 8, 2, '青木 葵')"
+    },
+    {
+      "label": "最初の会員が天体観測会をキャンセルする",
+      "expected": true,
+      "sql": "UPDATE reservations SET status = 'cancelled' WHERE event_id = 7 AND account_id = 2 AND status = 'confirmed'"
+    },
+    {
+      "label": "キャンセルしたイベントに申し込み直す",
+      "expected": true,
+      "sql": "INSERT INTO reservations (id, event_id, account_id, name) VALUES (6, 7, 2, '青木 葵')"
+    },
+    {
+      "label": "申し込み直した予約もキャンセルする",
+      "expected": true,
+      "sql": "UPDATE reservations SET status = 'cancelled' WHERE event_id = 7 AND account_id = 2 AND status = 'confirmed'"
+    },
+    {
+      "label": "もう一度申し込み直す",
+      "expected": true,
+      "sql": "INSERT INTO reservations (id, event_id, account_id, name) VALUES (7, 7, 2, '青木 葵')"
+    }
+  ]
+}

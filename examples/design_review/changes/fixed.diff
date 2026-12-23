@@ -1,0 +1,47 @@
+diff --git a/app/helpers/reservations_helper.rb b/app/helpers/reservations_helper.rb
+index 789a736..6188d04 100644
+--- a/app/helpers/reservations_helper.rb
++++ b/app/helpers/reservations_helper.rb
+@@ -6,5 +6,6 @@ module ReservationsHelper
+     when "cancelled" then "キャンセル済み"
+     when "held"
+-      "#{reservation.held_until.strftime("%-m月%-d日%-H時")}までにお支払いください"
++      action = reservation.source == "waitlist" ? "お返事" : "お支払い"
++      "#{reservation.held_until.strftime("%-m月%-d日%-H時")}までに#{action}ください"
+     end
+   end
+diff --git a/app/models/reservation.rb b/app/models/reservation.rb
+index de35ac0..e80c619 100644
+--- a/app/models/reservation.rb
++++ b/app/models/reservation.rb
+@@ -12,5 +12,5 @@ class Reservation < ApplicationRecord
+ 
+       taken = event.reservations.holding_seat.where.not(id:).count
+-      seat = held_until.future? || taken < event.capacity
++      seat = held_until.future? || (source != "waitlist" && taken < event.capacity)
+       update!(status: seat ? "confirmed" : "cancelled", held_until: nil)
+       next false unless seat
+diff --git a/app/models/waitlist_entry.rb b/app/models/waitlist_entry.rb
+new file mode 100644
+index 0000000..a927a5b
+--- /dev/null
++++ b/app/models/waitlist_entry.rb
+@@ -0,0 +1,18 @@
++class WaitlistEntry < ApplicationRecord
++  belongs_to :event
++  belongs_to :account
++
++  def offer!
++    limit = 2.days.from_now
++    event.with_lock do
++      update!(state: "offered", offered_until: limit)
++      event.reservations.create!(account:, name:, source: "waitlist",
++                                 status: "held", held_until: limit)
++    end
++  end
++
++  def accept!
++    held = event.reservations.find_by!(account:, status: "held")
++    update!(state: held.confirm ? "accepted" : "expired")
++  end
++end

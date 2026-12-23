@@ -1,0 +1,76 @@
+diff --git a/app/jobs/billing/refund_payments_job.rb b/app/jobs/billing/refund_payments_job.rb
+index 0ebbcb7..eb23d7e 100644
+--- a/app/jobs/billing/refund_payments_job.rb
++++ b/app/jobs/billing/refund_payments_job.rb
+@@ -3,7 +3,7 @@ module Billing
+     def perform
+       Payment.where(state: "refund_pending").find_each do |payment|
+         key = "refund-#{payment.id}"
+-        Minato.refund(payment.provider_id, key:)
++        Minato.refund(payment.provider_id, key:, amount: payment.refund_amount)
+         payment.update!(state: "refunded")
+       end
+     end
+diff --git a/app/models/billing.rb b/app/models/billing.rb
+index 0f221ab..51ee2dc 100644
+--- a/app/models/billing.rb
++++ b/app/models/billing.rb
+@@ -1,14 +1,16 @@
+ # 決済の処理。ほかのコードは、このモジュールのメソッドだけを呼び出す。
+ module Billing
+-  def self.refund(reservation_ids)
++  def self.refund(reservation_ids, rate: 1)
+     paid = Payment.where(reservation_id: reservation_ids, state: "paid")
+-    paid.update_all(state: "refund_pending")
++    paid.update_all(
++      ["state = 'refund_pending', refund_amount = amount * ?", rate]
++    )
+   end
+ 
+   def self.summary(reservation_ids)
+     payments = Payment.where(reservation_id: reservation_ids)
+     refunds = payments.where(state: %w[refund_pending refunded])
+-    {received: payments.sum(:amount), refund: refunds.sum(:amount)}
++    {received: payments.sum(:amount), refund: refunds.sum(:refund_amount)}
+   end
+ 
+   private_constant :Payment
+diff --git a/app/models/event.rb b/app/models/event.rb
+index c592b3a..d822afd 100644
+--- a/app/models/event.rb
++++ b/app/models/event.rb
+@@ -1,4 +1,7 @@
+ class Event
++  # 開始時刻の7日前までのキャンセルは全額、その後は半額を返金する。
++  def refund_rate(now = Time.current) = now < starts_at - 7.days ? 1 : 0.5
++
+   # イベントを中止し、全員に返金する。
+   def call_off!(actor:)
+     transaction do
+diff --git a/app/models/reservation.rb b/app/models/reservation.rb
+index 5614254..19c867a 100644
+--- a/app/models/reservation.rb
++++ b/app/models/reservation.rb
+@@ -1,7 +1,7 @@
+ class Reservation
+   def cancel_and_refund!(actor:)
+     transaction do
+-      Billing.refund([id])
++      Billing.refund([id], rate: event.refund_rate)
+       change!(actor:, action: "cancelled")
+     end
+   end
+diff --git a/db/migrate/20270720090000_add_refund_amount_to_payments.rb b/db/migrate/20270720090000_add_refund_amount_to_payments.rb
+new file mode 100644
+index 0000000..5009ffe
+--- /dev/null
++++ b/db/migrate/20270720090000_add_refund_amount_to_payments.rb
+@@ -0,0 +1,8 @@
++class AddRefundAmountToPayments < ActiveRecord::Migration[8.1]
++  def up
++    add_column :payments, :refund_amount, :integer
++    execute "UPDATE payments SET refund_amount = amount WHERE state <> 'paid'"
++  end
++
++  def down = remove_column(:payments, :refund_amount)
++end

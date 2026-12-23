@@ -1,0 +1,31 @@
+diff --git a/app/models/event_report.rb b/app/models/event_report.rb
+index eec439a..ca9a78c 100644
+--- a/app/models/event_report.rb
++++ b/app/models/event_report.rb
+@@ -3,7 +3,7 @@ class EventReport
+ 
+   def lines
+     rows = @event.reservations.to_a
+-    going = rows.count { |r| r.status != "cancelled" }
++    going = rows.count { |r| r.status == "confirmed" }
+     late = rows.count { |r| r.status == "cancelled" && late_cancel?(r) }
+     copies = rows.count { |r| r.status == "confirmed" } + late
+     today = @event.reservations.where("DATE(created_at) = ?", Date.current).count
+diff --git a/spec/models/event_report_spec.rb b/spec/models/event_report_spec.rb
+index 920b154..4aa6213 100644
+--- a/spec/models/event_report_spec.rb
++++ b/spec/models/event_report_spec.rb
+@@ -48,11 +48,11 @@ RSpec.describe EventReport do
+   end
+ 
+   #region held
+-  it "期限を過ぎた仮予約が1件", :kinds do
++  it "期限を過ぎた仮予約は、参加予定に含めない", :kinds do
+     event7 = event
+     2.times { book(event7) }
+     book(event7, "held")
+-    expect(report(event7)).to eq(["参加予定 3人（定員の100%）", "資料 2部", "今日の申し込み 0件"])
++    expect(report(event7)).to eq(["参加予定 2人（定員の66%）", "資料 2部", "今日の申し込み 0件"])
+   end
+   #endregion
+ 

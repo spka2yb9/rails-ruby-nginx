@@ -1,0 +1,216 @@
+/* 障害に対応し、ユーザーに状況を伝える */
+/* 第65章　届いた記録 */
+.clues {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clues li {
+  display: grid;
+  grid-template-columns: 46px 168px minmax(0, 1fr) 96px;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 8px 12px;
+  border-left: 4px solid #d5dcea;
+  border-radius: 6px;
+  background: #f7f8fb;
+}
+.clues time {
+  font: 13px/1.6 var(--mono);
+}
+.clues p {
+  margin: 0;
+}
+.clues code {
+  display: block;
+  font: 12.5px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.clues li > span {
+  font-size: 13px;
+  text-align: right;
+}
+.clues .for {
+  border-color: #1f8a77;
+  background: #eaf6f3;
+}
+.clues .against {
+  border-color: #c4503b;
+  background: #fdeeea;
+}
+.clues .guess {
+  border-color: #b98a1a;
+  background: #fff6dc;
+}
+/* 第65章　300件の予約 */
+.assumption + .crowd,
+.assumption + .shifts {
+  margin-top: 12px;
+}
+.crowd {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 3px;
+}
+.crowd i {
+  display: grid;
+  place-items: center;
+  height: 21px;
+  border-radius: 4px;
+  background: #e8ebf2;
+  color: #fff;
+  font: normal 12px/1 var(--mono);
+}
+.crowd .hit {
+  background: #f0c3b8;
+}
+.crowd .on {
+  background: #b8412c;
+}
+/* 第65章　担当者ごとの作業 */
+.shifts {
+  display: grid;
+  gap: 0 8px;
+}
+.shifts b {
+  padding-bottom: 6px;
+  font-size: 14px;
+}
+.shifts time {
+  color: var(--fg-muted);
+  font: 12px/16px var(--mono);
+}
+.shifts > span {
+  overflow: hidden;
+  padding: 0 9px;
+  border-bottom: 2px solid #fff;
+  border-radius: 5px;
+  background: #dfe6fa;
+  font-size: 12.5px;
+  line-height: 16px;
+}
+.shifts .question {
+  background: #ffe3b8;
+}
+.shifts .remove,
+.shifts .post {
+  background: #15705f;
+  color: #fff;
+}
+/* 第65章　お知らせと、残る疑問 */
+.notice-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.notice-pair td:first-child {
+  white-space: nowrap;
+}
+/* 第66章　コマンドの出力 */
+.replay-console .short {
+  height: auto;
+  min-height: 78px;
+  margin-top: 10px;
+}
+.replay-console .short pre {
+  margin: 0;
+}
+.logged code {
+  overflow-wrap: anywhere;
+}
+/* 第67章　予約の種類ごとの結果 */
+.sorted-out {
+  margin-top: 12px;
+}
+.sorted-out td:not(:first-child) {
+  white-space: nowrap;
+}
+/* 第68・69章　折り返さない列 */
+.sorts td:first-child,
+.keep-2 td:nth-child(2),
+.recipients td:nth-child(2),
+.recipients td:nth-child(3) {
+  white-space: nowrap;
+}
+/* 第68章　1件の予約に関係する記録 */
+.trace {
+  display: grid;
+  grid-template-columns: 210px repeat(2, minmax(0, 1fr));
+  gap: 12px 34px;
+}
+.trace > b {
+  font-size: 14px;
+}
+.trace > b:first-child {
+  grid-column: 1 / 3;
+}
+.trace > div {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 92px;
+  padding: 10px 14px;
+  border: 1px solid #a9b7e6;
+  border-radius: 10px;
+  background: #f8faff;
+}
+.trace > div:nth-child(3) {
+  grid-row: 2 / 4;
+}
+.trace > div:nth-child(n + 4)::before {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 34px;
+  border-top: 2px solid #a9b7e6;
+  content: '';
+}
+.trace > .odd {
+  border-color: #c4503b;
+  background: #fdeeea;
+}
+.trace span {
+  font-size: 13px;
+}
+.trace code {
+  font: 600 16px/1.6 var(--mono);
+}
+.trace small {
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+/* 第70章　使用率のグラフ */
+.usage .calm {
+  stroke: #8b95a7;
+}
+.usage circle {
+  fill: #c4503b;
+  stroke: #fff;
+  stroke-width: 2;
+}
+.usage text.at {
+  fill: #2b3547;
+  font-weight: 600;
+}
+.usage figcaption i.limit {
+  width: 18px;
+  height: 0;
+  margin-bottom: 4px;
+  border-top: 2px dashed #c98a7c;
+  border-radius: 0;
+}
+/* 第70章　改善策の一覧の、種類、担当、期限 */
+.measures td:nth-child(n + 2):nth-child(-n + 4) {
+  white-space: nowrap;
+}
+/* 第70章　100チーム */
+.crowd.teams {
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+}
+.crowd .still {
+  background: #3954c9;
+}

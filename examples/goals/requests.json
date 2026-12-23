@@ -1,0 +1,25 @@
+{
+  "waits": [
+    {"id": "stars", "ms": [980, 1120, 1050, 1240, 1010, 1160, 1090, 1200, 970, 1130, 1080, 1180, 1040, 1220, 1000, 1110, 1150, 1060, 1190, 1020]},
+    {"id": "photo", "ms": [310, 290, 420, 260, 350, 10400, 330, 280, 390, 300, 240, 360, 1580, 270, 410, 320, 340, 250, 4500, 400]}
+  ],
+  "lines": [
+    {"method": "GET", "path": "/up", "status": 200, "rails": 200, "ms": 3},
+    {"method": "GET", "path": "/events/7", "status": 200, "rails": 200, "ms": 140},
+    {"method": "POST", "path": "/events/7/reservations", "status": 303, "rails": 303, "ms": 620},
+    {"method": "POST", "path": "/events/7/reservations", "status": 303, "rails": 303, "ms": 5400},
+    {"method": "GET", "path": "/up", "status": 200, "rails": 200, "ms": 2},
+    {"method": "POST", "path": "/events/7/reservations", "status": 409, "rails": 409, "ms": 180},
+    {"method": "POST", "path": "/events/7/reservations", "status": 422, "rails": 422, "ms": 90},
+    {"method": "POST", "path": "/events/7/reservations", "status": 500, "rails": 500, "ms": 230},
+    {"method": "GET", "path": "/events/7", "status": 200, "rails": 200, "ms": 160},
+    {"method": "POST", "path": "/events/7/reservations", "status": 502, "rails": null, "ms": 12},
+    {"method": "GET", "path": "/up", "status": 200, "rails": 200, "ms": 3},
+    {"method": "POST", "path": "/events/7/reservations", "status": 303, "rails": 303, "ms": 710},
+    {"method": "POST", "path": "/events/7/reservations", "status": 504, "rails": 303, "ms": 60000},
+    {"method": "GET", "path": "/events/7", "status": 200, "rails": 200, "ms": 120},
+    {"method": "POST", "path": "/events/7/reservations", "status": 303, "rails": 303, "ms": 2600},
+    {"method": "GET", "path": "/up", "status": 200, "rails": 200, "ms": 2},
+    {"method": "POST", "path": "/events/7/reservations", "status": 303, "rails": 303, "ms": 680}
+  ]
+}
