@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 export async function check({ page, click, goto, text, step, run }) {
-  await goto('54')
+  await goto('68')
   await run('cat current/REVISION | grep v1 > /tmp/old && cat /tmp/old')
   await text('.console pre', 'v1')
   await step(2)

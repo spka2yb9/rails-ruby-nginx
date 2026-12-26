@@ -1,0 +1,97 @@
+{
+  "cut_outside": [
+    {
+      "code": "Event.count",
+      "before": 10,
+      "after": 12
+    },
+    {
+      "code": "Event.create!(title: '植物園の見学会')",
+      "before": 12,
+      "after": 13
+    },
+    {
+      "code": "Event.update_all(title: '夜の天体観測会')",
+      "failed": "ActiveRecord::ConnectionFailed"
+    },
+    {
+      "code": "Event.find_by_sql('SELECT * FROM events')",
+      "failed": "ActiveRecord::ConnectionFailed"
+    }
+  ],
+  "cut_inside": {
+    "seconds": 0.2,
+    "log": [
+      "ActiveRecord::ConnectionFailed (Mysql2::Error::ConnectionError: Lost connection to MySQL server during query)",
+      "Caused by: Mysql2::Error::ConnectionError (Lost connection to MySQL server during query)"
+    ]
+  },
+  "idle_outside": {
+    "ok": {
+      "before": 16,
+      "updated": 2,
+      "after": 17
+    }
+  },
+  "idle_inside": {
+    "seconds": 2.0,
+    "log": [
+      "ActiveRecord::ConnectionFailed (Mysql2::Error: The client was disconnected by the server because of inactivity. See wait_timeout and interactive_timeout for configuring this behavior.)",
+      "Caused by: Mysql2::Error (The client was disconnected by the server because of inactivity. See wait_timeout and interactive_timeout for configuring this behavior.)"
+    ]
+  },
+  "cut_running": {
+    "seconds": 0.6,
+    "log": [
+      "ActiveRecord::ConnectionFailed (Mysql2::Error::ConnectionError: Lost connection to MySQL server during query)",
+      "Caused by: Mysql2::Error::ConnectionError (Lost connection to MySQL server during query)"
+    ]
+  },
+  "refused": {
+    "seconds": 0.1,
+    "log": [
+      "ActiveRecord::DatabaseConnectionError (There is an issue connecting with your hostname: 127.0.0.1.",
+      "Please check your database configuration and ensure there is a valid connection to your database.",
+      ")",
+      "Caused by: Mysql2::Error::ConnectionError (Can't connect to MySQL server on '127.0.0.1:3306' (111))"
+    ]
+  },
+  "no_answer_5": {
+    "seconds": 10.1,
+    "log": [
+      "ActiveRecord::DatabaseConnectionError (There is an issue connecting with your hostname: 10.255.255.1.",
+      "Please check your database configuration and ensure there is a valid connection to your database.",
+      ")",
+      "Caused by: Mysql2::Error::ConnectionError (Can't connect to MySQL server on '10.255.255.1:3306' (110))"
+    ]
+  },
+  "unknown_host": {
+    "seconds": 0.1,
+    "log": [
+      "ActiveRecord::DatabaseConnectionError (There is an issue connecting with your hostname: db01.invalid.",
+      "Please check your database configuration and ensure there is a valid connection to your database.",
+      ")",
+      "Caused by: Mysql2::Error::ConnectionError (Unknown MySQL server host 'db01.invalid' (-2))"
+    ]
+  },
+  "password": {
+    "seconds": 0.2,
+    "log": [
+      "ActiveRecord::DatabaseConnectionError (There is an issue connecting to your database with your username/password, username: recorder.",
+      "Please check your database configuration to ensure the username/password are valid.",
+      ")",
+      "Caused by: Mysql2::Error::ConnectionError (Access denied for user 'recorder'@'172.17.0.1' (using password: YES))"
+    ]
+  },
+  "no_answer": {
+    "seconds": 240.3,
+    "log": [
+      "ActiveRecord::DatabaseConnectionError (There is an issue connecting with your hostname: 10.255.255.1.",
+      "Please check your database configuration and ensure there is a valid connection to your database.",
+      ")",
+      "Caused by: Mysql2::Error::ConnectionError (Can't connect to MySQL server on '10.255.255.1:3306' (110))"
+    ]
+  },
+  "wait_timeout": 28800,
+  "rails": "8.1.2"
+}

@@ -18,7 +18,7 @@ import {
   steps,
 } from '../src/labs/lead/report'
 
-describe('第71章の開催レポート', () => {
+describe('第91章の開催レポート', () => {
   it('調べる行と、git blameに出るコミットハッシュが、本文の説明と一致する', () => {
     for (const b of behaviors) {
       const on = blameAround(b.lines).filter((l) => l.on)

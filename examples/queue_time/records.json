@@ -1,0 +1,9 @@
+{
+  "lines": [
+    "Queued for 909ms",
+    "Completed 200 OK in 0ms (Views: 0.3ms | GC: 0.0ms)"
+  ],
+  "nginx": [
+    "/events/12 rt=0.912 urt=0.912"
+  ]
+}

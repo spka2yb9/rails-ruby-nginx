@@ -1,8 +1,10 @@
+import stored from '../../../examples/job_store/records.json'
 import records from '../../../examples/outbox/records.json'
 import type { Beat } from '../../components/Lab'
 import type { TrailStop } from '../../chapters/notices/parts'
 
 export const outboxData = records
+export const storeData = stored
 
 export const versionOptions = [
   { value: 'inside', label: 'トランザクションの中' },
@@ -62,13 +64,15 @@ export const cutOptions = [
 ] as const
 export type Cut = (typeof cutOptions)[number]['value']
 export const pickCut = (when: When, cut: Cut) => records.stops.find((s) => s.version === when && s.stop === cut)!
+const orders = {
+  inside: ['予約の行を追加する', 'ジョブをエンキューする', '予約をコミットする'],
+  deferred: ['予約の行を追加する', '予約をコミットする', 'ジョブをエンキューする'],
+  mysql: ['予約の行を追加する', 'ジョブの行を追加する', '予約とジョブをコミットする'],
+}
 /** プロセスが終了するまでに完了した処理と、完了しなかった処理。 */
-export function cutSteps(when: When, cut: Cut) {
-  const steps =
-    when === 'inside'
-      ? ['予約の行を追加する', 'ジョブをエンキューする', '予約をコミットする', 'ワーカーがジョブを取り出す', 'SMTPサーバーがメールを受け付ける', 'ジョブが終了する']
-      : ['予約の行を追加する', '予約をコミットする', 'ジョブをエンキューする', 'ワーカーがジョブを取り出す', 'SMTPサーバーがメールを受け付ける', 'ジョブが終了する']
-  const commit = steps.indexOf('予約をコミットする')
+export function cutSteps(when: keyof typeof orders, cut: Cut) {
+  const steps = [...orders[when], 'ワーカーがジョブを取り出す', 'SMTPサーバーがメールを受け付ける', 'ジョブが終了する']
+  const commit = steps.findIndex((s) => s.endsWith('をコミットする'))
   const done = { before_commit: commit, after_commit: commit + 1, fetched: 4, replied: 5 }[cut]
   return steps.map((name, i) => ({ name, done: i < done, cut: i === done }))
 }
@@ -77,6 +81,29 @@ export function cutResult(when: When, cut: Cut) {
   if (mails > 1) return { good: false, text: `同じメールを${mails}通送信しました。` }
   if (reservations && !mails) return { good: false, text: '予約は確定していますが、メールを送信するジョブは残っていません。' }
   if (!reservations && left) return { good: false, text: '予約は残っていないのに、メールを送信するジョブが残りました。' }
+  return reservations
+    ? { good: true, text: 'ワーカーを再起動すると、残っていたジョブがメールを1通送信しました。' }
+    : { good: true, text: '予約もジョブも残っていません。もう一度申し込めます。' }
+}
+
+export const storeOptions = [
+  { value: 'redis', label: 'Redis（Sidekiq）' },
+  { value: 'mysql', label: 'MySQL（Solid Queue）' },
+] as const
+export type Store = (typeof storeOptions)[number]['value']
+export function pickStore(store: Store, cut: Cut) {
+  if (store === 'redis') {
+    const { reservations, left, mails } = pickCut('deferred', cut)
+    return { reservations, left, failed: 0, mails }
+  }
+  const { reservations, left, mails } = stored.stops.find((s) => s.stop === cut)!
+  return { reservations, left: left.ready, failed: left.failed, mails }
+}
+export function storeResult(store: Store, cut: Cut) {
+  const { reservations, left, failed, mails } = pickStore(store, cut)
+  if (failed) return { good: false, text: 'メールは送信していませんが、失敗したジョブとして残っています。' }
+  if (reservations && !left) return { good: false, text: '予約は確定していますが、ジョブはどこにも残っていません。' }
+  if (mails > 1) return { good: false, text: `同じメールを${mails}通送信しました。` }
   return reservations
     ? { good: true, text: 'ワーカーを再起動すると、残っていたジョブがメールを1通送信しました。' }
     : { good: true, text: '予約もジョブも残っていません。もう一度申し込めます。' }
@@ -169,10 +196,12 @@ ORDER BY r.id;`,
   {
     value: 'stale',
     label: '1時間以上送信されていないメッセージ',
-    sql: `SELECT id, reservation_id, state, created_at
+    sql: `SELECT id, reservation_id,
+  state, created_at
 FROM outbound_messages
 WHERE state = 'pending'
-  AND created_at < datetime('${searchNow}', '-1 hour')
+  AND created_at < datetime(
+    '${searchNow}', '-1 hour')
 ORDER BY id;`,
   },
   {
@@ -180,7 +209,8 @@ ORDER BY id;`,
     label: '送信結果が不明なメッセージ',
     sql: `SELECT m.id, r.name, m.attempts
 FROM outbound_messages m
-JOIN reservations r ON r.id = m.reservation_id
+JOIN reservations r
+  ON r.id = m.reservation_id
 WHERE m.state = 'unknown';`,
   },
   {

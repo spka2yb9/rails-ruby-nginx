@@ -24,7 +24,7 @@ import {
   waits,
 } from '../src/labs/notices/idempotency'
 
-describe('第45章　リトライによる二重処理を防ぐ', () => {
+describe('第57章　リトライによる二重処理を防ぐ', () => {
   it('同じ例外でも、予約がある場合とない場合がある', () => {
     expect(told('before')).toBe(told('after'))
     expect([pickCutPoint('before').reservations, pickCutPoint('after').reservations]).toEqual([0, 1])

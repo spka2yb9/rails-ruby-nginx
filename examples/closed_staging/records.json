@@ -1,0 +1,30 @@
+{
+  "nginx": "1.30.6",
+  "requests": {
+    "none": {
+      "status": 401,
+      "asks": "Basic realm=\"staging\""
+    },
+    "right": {
+      "status": 200
+    },
+    "wrong": {
+      "status": 401,
+      "asks": "Basic realm=\"staging\""
+    },
+    "health": {
+      "status": 200
+    },
+    "webhook": {
+      "status": 401,
+      "asks": "Basic realm=\"staging\""
+    },
+    "api": {
+      "status": 401,
+      "asks": "Basic realm=\"staging\""
+    }
+  },
+  "log": [
+    "user \"team\": password mismatch"
+  ]
+}

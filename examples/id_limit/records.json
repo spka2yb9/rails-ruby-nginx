@@ -1,0 +1,87 @@
+{
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "old": {
+    "events.id": "int",
+    "photos.id": "int",
+    "photos.event_id": "int"
+  },
+  "mismatch": {
+    "class": "ActiveRecord::MismatchedForeignKey",
+    "message": "Column `event_id` on table `guide_assignments` does not match column `id` on `events`, which has type `int`. To resolve this issue, change the type of the `event_id` column on `guide_assignments` to be :integer. (For example `t.integer :event_id`).\nOriginal message: Mysql2::Error: Referencing column 'event_id' and referenced column 'id' in foreign key constraint 'fk_rails_849323be81' are incompatible."
+  },
+  "table_left": false,
+  "matched": {
+    "events.id": "int",
+    "guide_assignments.id": "bigint",
+    "guide_assignments.event_id": "int",
+    "photos.id": "int",
+    "photos.event_id": "int"
+  },
+  "add": {
+    "class": "ActiveRecord::MismatchedForeignKey",
+    "message": "Column `event_id` on table `guides` does not match column `id` on `events`, which has type `int`. To resolve this issue, change the type of the `event_id` column on `guides` to be :integer. (For example `t.integer :event_id`).\nOriginal message: Mysql2::Error: Referencing column 'event_id' and referenced column 'id' in foreign key constraint 'fk_rails_f260bf9260' are incompatible."
+  },
+  "add_left": {
+    "column": true,
+    "index": true
+  },
+  "add_again": {
+    "class": "ActiveRecord::StatementInvalid",
+    "message": "Mysql2::Error: Duplicate column name 'event_id'"
+  },
+  "orphan": {
+    "class": "ActiveRecord::InvalidForeignKey",
+    "message": "Mysql2::Error: Cannot add or update a child row: a foreign key constraint fails (`rails_lab_recording`.`…`, CONSTRAINT `fk_rails_a6d4530880` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`))"
+  },
+  "orphans": [
+    [
+      2,
+      10
+    ]
+  ],
+  "orphan_removed": null,
+  "schema": "create_table \"events\", id: :integer, force: :cascade do |t|",
+  "last": 2147483647,
+  "used": [
+    {
+      "TABLE_NAME": "events",
+      "next_id": 2147483647,
+      "percent": "100.0"
+    },
+    {
+      "TABLE_NAME": "photos",
+      "next_id": 3,
+      "percent": "0.0"
+    }
+  ],
+  "count": 3,
+  "over": {
+    "class": "ActiveRecord::RecordNotUnique",
+    "message": "Mysql2::Error: Duplicate entry '2147483647' for key 'events.PRIMARY'"
+  },
+  "change_with_key": {
+    "class": "ActiveRecord::MismatchedForeignKey",
+    "message": "There is a mismatch between the foreign key and primary key column types. Verify that the foreign key column type and the primary key of the associated table match types.\nOriginal message: Mysql2::Error: Referencing column 'event_id' and referenced column 'id' in foreign key constraint 'fk_rails_849323be81' are incompatible."
+  },
+  "changed": {
+    "events.id": "bigint",
+    "guide_assignments.id": "bigint",
+    "guide_assignments.event_id": "bigint",
+    "photos.id": "int",
+    "photos.event_id": "bigint"
+  },
+  "extra": "auto_increment",
+  "null": false,
+  "stale": {
+    "class": "ActiveModel::RangeError",
+    "message": "2147483648 is out of range for ActiveModel::Type::Integer with limit 4 bytes"
+  },
+  "stale_rows": 0,
+  "next": 2147483649,
+  "stale_child": {
+    "class": "ActiveModel::RangeError",
+    "message": "2147483649 is out of range for ActiveModel::Type::Integer with limit 4 bytes"
+  },
+  "reloaded": 2147483649
+}

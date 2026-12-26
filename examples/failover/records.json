@@ -1,0 +1,394 @@
+{
+  "ruby": "3.4.8",
+  "gems": {
+    "rails": "8.1.2",
+    "puma": "7.2.0",
+    "mysql2": "0.5.7"
+  },
+  "mysql": "8.4.13",
+  "failed": 3,
+  "switched": 6,
+  "last": 18,
+  "runs": {
+    "cut": {
+      "default": {
+        "booking": [
+          {
+            "from": 0.0,
+            "to": 3.0,
+            "count": 6,
+            "longest": 0.1,
+            "status": 201,
+            "server": "db01"
+          },
+          {
+            "from": 3.0,
+            "to": 6.0,
+            "count": 6,
+            "longest": 0.1,
+            "status": 500,
+            "error": "ActiveRecord::DatabaseConnectionError",
+            "message": "There is an issue connecting with your hostname: 127.0.0.1."
+          },
+          {
+            "from": 6.0,
+            "to": 18,
+            "count": 24,
+            "longest": 0.1,
+            "status": 201,
+            "server": "db02"
+          }
+        ],
+        "page": [
+          {
+            "from": 0.3,
+            "to": 3.3,
+            "count": 6,
+            "longest": 0.0,
+            "status": 200,
+            "server": "db01"
+          },
+          {
+            "from": 3.3,
+            "to": 6.3,
+            "count": 6,
+            "longest": 0.1,
+            "status": 500,
+            "error": "ActiveRecord::DatabaseConnectionError",
+            "message": "There is an issue connecting with your hostname: 127.0.0.1."
+          },
+          {
+            "from": 6.3,
+            "to": 18,
+            "count": 24,
+            "longest": 0.0,
+            "status": 200,
+            "server": "db02"
+          }
+        ],
+        "restarted": {
+          "status": 201,
+          "server": "db02"
+        }
+      },
+      "limits": {
+        "booking": [
+          {
+            "from": 0.0,
+            "to": 3.0,
+            "count": 6,
+            "longest": 0.1,
+            "status": 201,
+            "server": "db01"
+          },
+          {
+            "from": 3.0,
+            "to": 6.0,
+            "count": 6,
+            "longest": 0.1,
+            "status": 500,
+            "error": "ActiveRecord::DatabaseConnectionError",
+            "message": "There is an issue connecting with your hostname: 127.0.0.1."
+          },
+          {
+            "from": 6.0,
+            "to": 18,
+            "count": 24,
+            "longest": 0.1,
+            "status": 201,
+            "server": "db02"
+          }
+        ],
+        "page": [
+          {
+            "from": 0.3,
+            "to": 3.3,
+            "count": 6,
+            "longest": 0.0,
+            "status": 200,
+            "server": "db01"
+          },
+          {
+            "from": 3.3,
+            "to": 6.3,
+            "count": 6,
+            "longest": 0.1,
+            "status": 500,
+            "error": "ActiveRecord::DatabaseConnectionError",
+            "message": "There is an issue connecting with your hostname: 127.0.0.1."
+          },
+          {
+            "from": 6.3,
+            "to": 18,
+            "count": 24,
+            "longest": 0.0,
+            "status": 200,
+            "server": "db02"
+          }
+        ],
+        "restarted": {
+          "status": 201,
+          "server": "db02"
+        }
+      }
+    },
+    "stale": {
+      "default": {
+        "booking": [
+          {
+            "from": 0.0,
+            "to": 3.0,
+            "count": 6,
+            "longest": 0.1,
+            "status": 201,
+            "server": "db01"
+          },
+          {
+            "from": 3.0,
+            "to": 4.0,
+            "count": 2,
+            "longest": 0.1,
+            "status": 500,
+            "error": "ActiveRecord::DatabaseConnectionError",
+            "message": "There is an issue connecting with your hostname: 127.0.0.1."
+          },
+          {
+            "from": 4.0,
+            "to": 18,
+            "count": 28,
+            "longest": 0.1,
+            "status": 500,
+            "error": "ActiveRecord::StatementInvalid",
+            "message": "Mysql2::Error: The MySQL server is running with the --read-only option so it cannot execute this statement"
+          }
+        ],
+        "page": [
+          {
+            "from": 0.3,
+            "to": 3.3,
+            "count": 6,
+            "longest": 0.0,
+            "status": 200,
+            "server": "db01"
+          },
+          {
+            "from": 3.3,
+            "to": 4.3,
+            "count": 2,
+            "longest": 0.1,
+            "status": 500,
+            "error": "ActiveRecord::DatabaseConnectionError",
+            "message": "There is an issue connecting with your hostname: 127.0.0.1."
+          },
+          {
+            "from": 4.3,
+            "to": 18,
+            "count": 28,
+            "longest": 0.0,
+            "status": 200,
+            "server": "db01"
+          }
+        ],
+        "restarted": {
+          "status": 201,
+          "server": "db02"
+        }
+      },
+      "limits": {
+        "booking": [
+          {
+            "from": 0.0,
+            "to": 3.0,
+            "count": 6,
+            "longest": 0.1,
+            "status": 201,
+            "server": "db01"
+          },
+          {
+            "from": 3.0,
+            "to": 4.0,
+            "count": 2,
+            "longest": 0.1,
+            "status": 500,
+            "error": "ActiveRecord::DatabaseConnectionError",
+            "message": "There is an issue connecting with your hostname: 127.0.0.1."
+          },
+          {
+            "from": 4.0,
+            "to": 10.0,
+            "count": 12,
+            "longest": 0.1,
+            "status": 500,
+            "error": "ActiveRecord::StatementInvalid",
+            "message": "Mysql2::Error: The MySQL server is running with the --read-only option so it cannot execute this statement"
+          },
+          {
+            "from": 10.0,
+            "to": 18,
+            "count": 16,
+            "longest": 0.1,
+            "status": 201,
+            "server": "db02"
+          }
+        ],
+        "page": [
+          {
+            "from": 0.3,
+            "to": 3.3,
+            "count": 6,
+            "longest": 0.0,
+            "status": 200,
+            "server": "db01"
+          },
+          {
+            "from": 3.3,
+            "to": 4.3,
+            "count": 2,
+            "longest": 0.1,
+            "status": 500,
+            "error": "ActiveRecord::DatabaseConnectionError",
+            "message": "There is an issue connecting with your hostname: 127.0.0.1."
+          },
+          {
+            "from": 4.3,
+            "to": 10.3,
+            "count": 12,
+            "longest": 0.0,
+            "status": 200,
+            "server": "db01"
+          },
+          {
+            "from": 10.3,
+            "to": 18,
+            "count": 16,
+            "longest": 0.0,
+            "status": 200,
+            "server": "db02"
+          }
+        ],
+        "restarted": {
+          "status": 201,
+          "server": "db02"
+        }
+      }
+    },
+    "silent": {
+      "default": {
+        "booking": [
+          {
+            "from": 0.0,
+            "to": 3.0,
+            "count": 6,
+            "longest": 0.1,
+            "status": 201,
+            "server": "db01"
+          },
+          {
+            "from": 3.0,
+            "to": 18,
+            "count": 30,
+            "longest": 60.1,
+            "status": null
+          }
+        ],
+        "page": [
+          {
+            "from": 0.3,
+            "to": 3.3,
+            "count": 6,
+            "longest": 0.0,
+            "status": 200,
+            "server": "db01"
+          },
+          {
+            "from": 3.3,
+            "to": 18,
+            "count": 30,
+            "longest": 60.1,
+            "status": null
+          }
+        ],
+        "restarted": {
+          "status": 201,
+          "server": "db02"
+        }
+      },
+      "limits": {
+        "booking": [
+          {
+            "from": 0.0,
+            "to": 3.0,
+            "count": 6,
+            "longest": 0.1,
+            "status": 201,
+            "server": "db01"
+          },
+          {
+            "from": 3.0,
+            "to": 4.5,
+            "count": 3,
+            "longest": 5.0,
+            "status": 500,
+            "error": "ActiveRecord::AdapterTimeout",
+            "message": "Mysql2::Error::TimeoutError: Timeout waiting for a response from the last query. (waited 5 seconds)"
+          },
+          {
+            "from": 4.5,
+            "to": 7.5,
+            "count": 6,
+            "longest": 3.6,
+            "status": 201,
+            "server": "db02"
+          },
+          {
+            "from": 7.5,
+            "to": 18,
+            "count": 21,
+            "longest": 0.6,
+            "status": 201,
+            "server": "db02"
+          }
+        ],
+        "page": [
+          {
+            "from": 0.3,
+            "to": 3.3,
+            "count": 6,
+            "longest": 0.0,
+            "status": 200,
+            "server": "db01"
+          },
+          {
+            "from": 3.3,
+            "to": 4.3,
+            "count": 2,
+            "longest": 5.0,
+            "status": 500,
+            "error": "ActiveRecord::AdapterTimeout",
+            "message": "Mysql2::Error::TimeoutError: Timeout waiting for a response from the last query. (waited 5 seconds)"
+          },
+          {
+            "from": 4.3,
+            "to": 7.3,
+            "count": 6,
+            "longest": 3.8,
+            "status": 200,
+            "server": "db02"
+          },
+          {
+            "from": 7.3,
+            "to": 18,
+            "count": 22,
+            "longest": 0.9,
+            "status": 200,
+            "server": "db02"
+          }
+        ],
+        "restarted": {
+          "status": 201,
+          "server": "db02"
+        }
+      }
+    }
+  }
+}

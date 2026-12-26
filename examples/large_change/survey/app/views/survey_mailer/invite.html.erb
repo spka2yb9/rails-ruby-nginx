@@ -1,0 +1,3 @@
+<p><%= @reservation.name %> さん</p>
+<p><%= @reservation.event.title %>にご参加いただき、ありがとうございました。</p>
+<p><%= link_to "アンケートに答える", new_reservation_survey_answer_url(@reservation) %></p>

@@ -28,7 +28,7 @@ const sorts: Record<string, string> = {
   refund_pending: '滞留',
   unknown: '結果不明',
   failed: '失敗',
-  // 予約と決済の組み合わせ。第46章で決めた対応の表にないものを、食い違いとする。
+  // 予約と決済の組み合わせ。第58章で決めた対応の表にないものを、食い違いとする。
   'held unknown': '結果不明',
   'confirmed paid': '完了',
   'cancelled refunded': '完了',
@@ -99,7 +99,7 @@ export function trace(id: number) {
     ],
   }
 }
-/** 第46章の照合で見つかった決済を、ステータスの組み合わせごとにまとめる。 */
+/** 第58章の照合で見つかった決済を、ステータスの組み合わせごとにまとめる。 */
 export const reconciledRows = () =>
   group(record.reconciled, ([, ours, theirs]) => `${ours} ${theirs ?? '記録なし'}`).map(([key, pairs]) => [
     ...key.split(' '),
@@ -232,7 +232,7 @@ export const recipients: Record<Person, { id: number; what: string; facts: Answe
     facts: { seat: '有効', money: '返金済み。払い直さなくてよい', todo: 'なし' },
     lines: {
       seat: `予約番号${callers.aoki}のご予約は有効です。`,
-      money: 'この間に、資料代の500円を誤って返金しました。主催者と相談し、あらためてお支払いいただかないことにしました。',
+      money: 'この間に、資料代の500円を誤って返金しました。主催者と相談し、改めてお支払いいただかないことにしました。',
       todo: 'お手続きは必要ありません。',
     },
   },

@@ -1,0 +1,7 @@
+staging:
+  adapter: mysql2
+  host: 127.0.0.1
+  port: <%= ENV.fetch("LAB_PORT") %>
+  username: recorder
+  database: rails_lab_recording
+  password: <%= ENV.fetch("LAB_PASSWORD") %>

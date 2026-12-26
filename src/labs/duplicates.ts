@@ -97,7 +97,7 @@ export const repairPresets = [
   ['ユニークインデックスを追加', uniqueIndex(['event_id', 'confirmed_account_id'])],
   [
     '重複を検索',
-    "SELECT event_id, account_id, COUNT(*) AS booked\nFROM reservations\nWHERE status = 'confirmed'\nGROUP BY event_id, account_id\nHAVING COUNT(*) > 1;",
+    "SELECT event_id, account_id,\n  COUNT(*) AS booked\nFROM reservations\nWHERE status = 'confirmed'\nGROUP BY event_id, account_id\nHAVING COUNT(*) > 1;",
   ],
   [
     '重複した予約を表示',

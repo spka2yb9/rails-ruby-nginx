@@ -1,0 +1,3 @@
+prepare_reminders:
+  cron: "0 19 * * * Asia/Tokyo"
+  class: PrepareRemindersJob

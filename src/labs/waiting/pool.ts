@@ -1,7 +1,20 @@
+import broken from '../../../examples/connection_errors/records.json'
 import records from '../../../examples/pool/records.json'
 import type { SpanRow } from '../../chapters/waiting/parts'
 
 export const poolData = records
+
+export const connectionErrors = broken
+export const troubles = [
+  { value: 'refused', label: 'MySQLが停止している' },
+  { value: 'no_answer', label: '何も返ってこない' },
+  { value: 'unknown_host', label: 'ホスト名が違う' },
+  { value: 'password', label: 'パスワードが違う' },
+  { value: 'cut_outside', label: 'リクエストの途中で切れた' },
+  { value: 'cut_inside', label: 'トランザクションの途中で切れた' },
+  { value: 'idle_inside', label: 'wait_timeout を超えた' },
+] as const
+export type Trouble = (typeof troubles)[number]['value']
 
 interface Loan {
   ask: number

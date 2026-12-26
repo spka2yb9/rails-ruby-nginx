@@ -1,0 +1,192 @@
+{
+  "versions": {
+    "ruby": "3.4.8",
+    "rubocop": "1.91.0",
+    "rubocop-rails-omakase": "1.1.0",
+    "steep": "2.2.0",
+    "rbs": "4.4.0",
+    "activesupport": "8.1.2"
+  },
+  "fees": {
+    "before": {
+      "total": 12,
+      "failed": [
+        [
+          "child、早期 false、レンタル false なら0円",
+          "RSpec::Expectations::ExpectationNotMetError",
+          "expected: 0\n     got: 2000\n(compared using ==)"
+        ],
+        [
+          "child、早期 true、レンタル false なら0円",
+          "RSpec::Expectations::ExpectationNotMetError",
+          "expected: 0\n     got: 1800\n(compared using ==)"
+        ],
+        [
+          "child、早期 false、レンタル true なら500円",
+          "RSpec::Expectations::ExpectationNotMetError",
+          "expected: 500\n     got: 2500\n(compared using ==)"
+        ],
+        [
+          "child、早期 true、レンタル true なら500円",
+          "RSpec::Expectations::ExpectationNotMetError",
+          "expected: 500\n     got: 2300\n(compared using ==)"
+        ]
+      ]
+    },
+    "added": {
+      "total": 12,
+      "failed": [
+        [
+          "student、早期 true、レンタル false なら900円",
+          "RSpec::Expectations::ExpectationNotMetError",
+          "expected: 900\n     got: 1800\n(compared using ==)"
+        ],
+        [
+          "student、早期 true、レンタル true なら1400円",
+          "RSpec::Expectations::ExpectationNotMetError",
+          "expected: 1400\n     got: 2300\n(compared using ==)"
+        ]
+      ]
+    },
+    "early_return": {
+      "total": 12,
+      "failed": []
+    },
+    "table": {
+      "total": 12,
+      "failed": []
+    }
+  },
+  "kinds": {
+    "more_kinds": {
+      "cases": {
+        "places": 3,
+        "lines": 3
+      },
+      "table": {
+        "places": 1,
+        "lines": 2
+      },
+      "classes": {
+        "places": 2,
+        "lines": 8
+      }
+    },
+    "more_items": {
+      "cases": {
+        "places": 1,
+        "lines": 8
+      },
+      "table": {
+        "places": 2,
+        "lines": 4
+      },
+      "classes": {
+        "places": 3,
+        "lines": 3
+      }
+    }
+  },
+  "delegate": [
+    "学生証",
+    "ActiveSupport::DelegationError: document delegated to kind, but kind is nil",
+    "nil"
+  ],
+  "card": [
+    "青木 葵 さん（学生、カメラあり）",
+    "青木 葵",
+    "学生"
+  ],
+  "rubocop": {
+    "check": {
+      "output": "Inspecting 2 files\nW.\n\nOffenses:\n\napp/models/receipt.rb:1:1: C: [Correctable] Style/FrozenStringLiteralComment: Missing frozen string literal comment.\nReceipt = Data.define(:yen, :early, :camera) do\n^\napp/models/receipt.rb:3:13: C: [Correctable] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.\n    title = '写真教室'\n            ^^^^^^^^^^\napp/models/receipt.rb:4:14: C: [Correctable] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.\n    title << '（早期申し込み）' if early\n             ^^^^^^^^^^^^^^^^^^\napp/models/receipt.rb:5:5: W: [Correctable] Lint/UselessAssignment: Useless assignment to variable - rental.\n    rental = '（カメラのレンタルを含む）' if camera\n    ^^^^^^\napp/models/receipt.rb:5:14: C: [Correctable] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.\n    rental = '（カメラのレンタルを含む）' if camera\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n2 files inspected, 5 offenses detected, 5 offenses autocorrectable\n",
+      "patch": "",
+      "spec": {
+        "total": 1,
+        "failed": []
+      },
+      ".rubocop.yml": "inherit_gem: { rubocop-rails-omakase: rubocop.yml }\n\nLint/UselessAssignment:\n  Enabled: true\nStyle/FrozenStringLiteralComment:\n  Enabled: true\n"
+    },
+    "safe": {
+      "output": "Inspecting 2 files\nW.\n\nOffenses:\n\napp/models/receipt.rb:1:1: C: [Correctable] Style/FrozenStringLiteralComment: Missing frozen string literal comment.\nReceipt = Data.define(:yen, :early, :camera) do\n^\napp/models/receipt.rb:3:13: C: [Corrected] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.\n    title = '写真教室'\n            ^^^^^^^^^^\napp/models/receipt.rb:4:14: C: [Corrected] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.\n    title << '（早期申し込み）' if early\n             ^^^^^^^^^^^^^^^^^^\napp/models/receipt.rb:5:5: W: [Corrected] Lint/UselessAssignment: Useless assignment to variable - rental.\n    rental = '（カメラのレンタルを含む）' if camera\n    ^^^^^^\napp/models/receipt.rb:5:14: C: [Corrected] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.\n    rental = '（カメラのレンタルを含む）' if camera\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n2 files inspected, 5 offenses detected, 4 offenses corrected, 1 more offense can be corrected with `rubocop -A`\n",
+      "patch": "diff --git a/app/models/receipt.rb b/app/models/receipt.rb\nindex acfcca6..4d422f7 100644\n--- a/app/models/receipt.rb\n+++ b/app/models/receipt.rb\n@@ -1,8 +1,8 @@\n Receipt = Data.define(:yen, :early, :camera) do\n   def text\n-    title = '写真教室'\n-    title << '（早期申し込み）' if early\n-    rental = '（カメラのレンタルを含む）' if camera\n+    title = \"写真教室\"\n+    title << \"（早期申し込み）\" if early\n+    \"（カメラのレンタルを含む）\" if camera\n     \"#{title} #{yen}円\"\n   end\n end\n",
+      "spec": {
+        "total": 1,
+        "failed": []
+      },
+      ".rubocop.yml": "inherit_gem: { rubocop-rails-omakase: rubocop.yml }\n\nLint/UselessAssignment:\n  Enabled: true\nStyle/FrozenStringLiteralComment:\n  Enabled: true\n"
+    },
+    "all": {
+      "output": "Inspecting 2 files\nW.\n\nOffenses:\n\napp/models/receipt.rb:1:1: C: [Corrected] Style/FrozenStringLiteralComment: Missing frozen string literal comment.\nReceipt = Data.define(:yen, :early, :camera) do\n^\napp/models/receipt.rb:2:1: C: [Corrected] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.\nReceipt = Data.define(:yen, :early, :camera) do\n^\napp/models/receipt.rb:3:13: C: [Corrected] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.\n    title = '写真教室'\n            ^^^^^^^^^^\napp/models/receipt.rb:4:14: C: [Corrected] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.\n    title << '（早期申し込み）' if early\n             ^^^^^^^^^^^^^^^^^^\napp/models/receipt.rb:5:5: W: [Corrected] Lint/UselessAssignment: Useless assignment to variable - rental.\n    rental = '（カメラのレンタルを含む）' if camera\n    ^^^^^^\napp/models/receipt.rb:5:14: C: [Corrected] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.\n    rental = '（カメラのレンタルを含む）' if camera\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n2 files inspected, 6 offenses detected, 6 offenses corrected\n",
+      "patch": "diff --git a/app/models/receipt.rb b/app/models/receipt.rb\nindex acfcca6..ff4fd8a 100644\n--- a/app/models/receipt.rb\n+++ b/app/models/receipt.rb\n@@ -1,8 +1,10 @@\n+# frozen_string_literal: true\n+\n Receipt = Data.define(:yen, :early, :camera) do\n   def text\n-    title = '写真教室'\n-    title << '（早期申し込み）' if early\n-    rental = '（カメラのレンタルを含む）' if camera\n+    title = \"写真教室\"\n+    title << \"（早期申し込み）\" if early\n+    \"（カメラのレンタルを含む）\" if camera\n     \"#{title} #{yen}円\"\n   end\n end\n",
+      "spec": {
+        "total": 1,
+        "failed": [
+          [
+            "早期申し込みだと分かる",
+            "FrozenError",
+            "can't modify frozen String: \"写真教室\""
+          ]
+        ]
+      },
+      ".rubocop.yml": "inherit_gem: { rubocop-rails-omakase: rubocop.yml }\n\nLint/UselessAssignment:\n  Enabled: true\nStyle/FrozenStringLiteralComment:\n  Enabled: true\n"
+    },
+    "fixed": {
+      "output": "Inspecting 2 files\n..\n\n2 files inspected, no offenses detected\n",
+      "patch": "diff --git a/app/models/receipt.rb b/app/models/receipt.rb\nindex acfcca6..0862140 100644\n--- a/app/models/receipt.rb\n+++ b/app/models/receipt.rb\n@@ -1,8 +1,10 @@\n+# frozen_string_literal: true\n+\n Receipt = Data.define(:yen, :early, :camera) do\n   def text\n-    title = '写真教室'\n-    title << '（早期申し込み）' if early\n-    rental = '（カメラのレンタルを含む）' if camera\n+    title = \"写真教室\"\n+    title += \"（早期申し込み）\" if early\n+    title += \"（カメラのレンタルを含む）\" if camera\n     \"#{title} #{yen}円\"\n   end\n end\n",
+      "spec": {
+        "total": 2,
+        "failed": []
+      },
+      ".rubocop.yml": "inherit_gem: { rubocop-rails-omakase: rubocop.yml }\n\nLint/UselessAssignment:\n  Enabled: true\nStyle/FrozenStringLiteralComment:\n  Enabled: true\n"
+    },
+    "todo": {
+      "output": "Inspecting 2 files\n..\n\n2 files inspected, no offenses detected\n",
+      "patch": "",
+      "spec": {
+        "total": 1,
+        "failed": []
+      },
+      ".rubocop.yml": "inherit_from: .rubocop_todo.yml\n\ninherit_gem: { rubocop-rails-omakase: rubocop.yml }\n\nLint/UselessAssignment:\n  Enabled: true\nStyle/FrozenStringLiteralComment:\n  Enabled: true\n",
+      ".rubocop_todo.yml": "# This configuration was generated by\n# `rubocop --auto-gen-config --no-auto-gen-timestamp`\n# using RuboCop version 1.91.0.\n# The point is for the user to remove these configuration records\n# one by one as the offenses are removed from the code base.\n# Note that changes in the inspected code, or installation of new\n# versions of RuboCop, may require this file to be generated again.\n\n# Offense count: 1\n# This cop supports safe autocorrection (--autocorrect).\nLint/UselessAssignment:\n  Exclude:\n    - 'app/models/receipt.rb'\n\n# Offense count: 1\n# This cop supports unsafe autocorrection (--autocorrect-all).\n# Configuration parameters: EnforcedStyle.\n# SupportedStyles: always, always_true, never\nStyle/FrozenStringLiteralComment:\n  Exclude:\n    - 'app/models/receipt.rb'\n\n# Offense count: 3\n# This cop supports safe autocorrection (--autocorrect).\n# Configuration parameters: ConsistentQuotesInMultiline.\n# SupportedStyles: single_quotes, double_quotes\nStyle/StringLiterals:\n  EnforcedStyle: single_quotes\n"
+    }
+  },
+  "steep": {
+    "prototype": {
+      "output": "No type error detected.",
+      "sig": "class Kind\n  @name: untyped\n\n  @price: untyped\n\n  attr_reader name: untyped\n\n  attr_reader price: untyped\n\n  def initialize: (untyped name, untyped price) -> void\n\n  def fee: (untyped people) -> untyped\nend\n\nclass FeeTable\n  KINDS: ::Array[untyped]\n\n  def search: (untyped name) -> untyped\n\n  def total: (untyped name, untyped people) -> untyped\nend\n",
+      "call": "FeeTable.new.total(\"シニア\", 2)",
+      "result": "NoMethodError: undefined method 'fee' for nil"
+    },
+    "typed": {
+      "output": "lib/fees.rb:23:17: [error] Type `(::Kind | nil)` does not have method `fee`\n│ Diagnostic ID: Ruby::NoMethod\n│\n└     search(name).fee(people)\n                   ~~~\nDetected 1 problem from 1 file",
+      "sig": "class Kind\n  attr_reader name: String\n  attr_reader price: Integer\n\n  def initialize: (String, Integer) -> void\n  def fee: (Integer) -> Integer\nend\n\nclass FeeTable\n  KINDS: Array[Kind]\n\n  def search: (String) -> Kind?\n  def total: (String, Integer) -> Integer\nend\n",
+      "call": "FeeTable.new.total(\"シニア\", 2)",
+      "result": "NoMethodError: undefined method 'fee' for nil"
+    },
+    "handled": {
+      "output": "No type error detected.",
+      "sig": "class Kind\n  attr_reader name: String\n  attr_reader price: Integer\n\n  def initialize: (String, Integer) -> void\n  def fee: (Integer) -> Integer\nend\n\nclass FeeTable\n  KINDS: Array[Kind]\n\n  def search: (String) -> Kind?\n  def total: (String, Integer) -> Integer\nend\n",
+      "call": "FeeTable.new.total(\"シニア\", 2)",
+      "result": "ArgumentError: 不明な種類: シニア"
+    },
+    "form": {
+      "output": "lib/fee_form.rb:5:6: [error] Cannot pass a value of type `::String` as an argument of type `::Integer`\n│   ::String <: ::Integer\n│     ::Object <: ::Integer\n│       ::BasicObject <: ::Integer\n│\n│ Diagnostic ID: Ruby::ArgumentTypeMismatch\n│\n└       params[\"people\"]\n        ~~~~~~~~~~~~~~~~\nDetected 1 problem from 1 file",
+      "sig": "class Kind\n  attr_reader name: String\n  attr_reader price: Integer\n\n  def initialize: (String, Integer) -> void\n  def fee: (Integer) -> Integer\nend\n\nclass FeeTable\n  KINDS: Array[Kind]\n\n  def search: (String) -> Kind?\n  def total: (String, Integer) -> Integer\nend\n",
+      "call": "FeeForm.new.total({\"name\" => \"一般\", \"people\" => \"3\"})",
+      "result": "\"33333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333\""
+    },
+    "converted": {
+      "output": "No type error detected.",
+      "sig": "class Kind\n  attr_reader name: String\n  attr_reader price: Integer\n\n  def initialize: (String, Integer) -> void\n  def fee: (Integer) -> Integer\nend\n\nclass FeeTable\n  KINDS: Array[Kind]\n\n  def search: (String) -> Kind?\n  def total: (String, Integer) -> Integer\nend\n",
+      "call": "FeeForm.new.total({\"name\" => \"一般\", \"people\" => \"3\"})",
+      "result": "6000"
+    }
+  },
+  "strict": {
+    "output": "lib/fee_form.rb:4:6: [error] Cannot pass a value of type `(::String | nil)` as an argument of type `::String`\n│   (::String | nil) <: ::String\n│     nil <: ::String\n│\n│ Diagnostic ID: Ruby::ArgumentTypeMismatch\n│\n└       params[\"name\"],\n        ~~~~~~~~~~~~~~\nDetected 1 problem from 1 file",
+    "sig": "class Kind\n  attr_reader name: String\n  attr_reader price: Integer\n\n  def initialize: (String, Integer) -> void\n  def fee: (Integer) -> Integer\nend\n\nclass FeeTable\n  KINDS: Array[Kind]\n\n  def search: (String) -> Kind?\n  def total: (String, Integer) -> Integer\nend\n",
+    "call": "FeeForm.new.total({\"name\" => \"一般\", \"people\" => \"3\"})",
+    "result": "6000"
+  }
+}

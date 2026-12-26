@@ -1,0 +1,26 @@
+# 第43〜46章の記録で使う日本語の文。文面は第12章の config/locales/ja.yml と rails-i18n にそろえた。
+# モデルは記録ごとに別のモジュールで定義するので、項目名はどのモデルでも使う場所に書く。
+ja:
+  attributes:
+    title: イベント名
+    starts_at: 開始時刻
+    join_url: 参加URL
+    recording_until: 録画の公開期限
+    guide_assignments: 割り当て
+    email: メールアドレス
+    password: パスワード
+    name: 予約名
+  activerecord:
+    errors:
+      messages:
+        record_invalid: "バリデーションに失敗しました: %{errors}"
+        restrict_dependent_destroy:
+          has_many: "%{record}が存在しているので削除できません"
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      blank: を入力してください
+      inclusion: は一覧にありません
+      required: を入力してください
+      taken: はすでに存在します
+      too_long: は%{count}文字以内で入力してください

@@ -1,0 +1,238 @@
+{
+  "timer": "[Timer]\nOnCalendar=*-*-* 6:00\nRandomizedDelaySec=60m\nPersistent=true",
+  "scenes": {
+    "default": {
+      "seconds": 68,
+      "requests": {
+        "200": 726,
+        "Errno::ECONNREFUSED": 3,
+        "502": 37
+      },
+      "failed": {
+        "from": 62.9,
+        "to": 66.9
+      },
+      "slowest": 2.67,
+      "states": {
+        "before": {
+          "puma": {
+            "pid": 15125,
+            "started": -9
+          },
+          "packages": {
+            "libc6": "2.39-0ubuntu8.14",
+            "libssl3t64": "3.0.13-0ubuntu3.16",
+            "linux-image-virtual": "6.8.0-147.147"
+          },
+          "files": [
+            "/usr/lib/x86_64-linux-gnu/libc.so.6",
+            "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+            "/usr/lib/x86_64-linux-gnu/libssl.so.3"
+          ],
+          "kernel": "6.8.0-147-generic",
+          "reboot": [
+            "dbus",
+            "libc6"
+          ],
+          "needrestart": [
+            "NEEDRESTART-VER: 3.6",
+            "NEEDRESTART-KCUR: 6.8.0-147-generic",
+            "NEEDRESTART-KEXP: 6.8.0-147-generic",
+            "NEEDRESTART-KSTA: 1",
+            "NEEDRESTART-SVC: cloud-final.service",
+            "NEEDRESTART-SVC: cron.service",
+            "NEEDRESTART-SVC: dbus.service",
+            "NEEDRESTART-SVC: getty@tty1.service",
+            "NEEDRESTART-SVC: ModemManager.service",
+            "NEEDRESTART-SVC: multipathd.service",
+            "NEEDRESTART-SVC: polkit.service",
+            "NEEDRESTART-SVC: serial-getty@ttyS0.service",
+            "NEEDRESTART-SVC: systemd-logind.service",
+            "NEEDRESTART-SVC: udisks2.service",
+            "NEEDRESTART-SVC: unattended-upgrades.service"
+          ]
+        },
+        "upgraded": {
+          "puma": {
+            "pid": 20349,
+            "started": 63
+          },
+          "packages": {
+            "libc6": "2.39-0ubuntu8.14",
+            "libssl3t64": "3.0.13-0ubuntu3.18",
+            "linux-image-virtual": "6.8.0-155.155"
+          },
+          "files": [
+            "/usr/lib/x86_64-linux-gnu/libc.so.6",
+            "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+            "/usr/lib/x86_64-linux-gnu/libssl.so.3"
+          ],
+          "kernel": "6.8.0-147-generic",
+          "reboot": [
+            "dbus",
+            "libc6",
+            "linux-base",
+            "linux-image-6.8.0-155-generic"
+          ],
+          "needrestart": [
+            "NEEDRESTART-VER: 3.6",
+            "NEEDRESTART-KCUR: 6.8.0-147-generic",
+            "NEEDRESTART-KEXP: 6.8.0-155-generic",
+            "NEEDRESTART-KSTA: 3",
+            "NEEDRESTART-SVC: cloud-final.service",
+            "NEEDRESTART-SVC: dbus.service",
+            "NEEDRESTART-SVC: getty@tty1.service",
+            "NEEDRESTART-SVC: serial-getty@ttyS0.service",
+            "NEEDRESTART-SVC: systemd-logind.service",
+            "NEEDRESTART-SVC: unattended-upgrades.service"
+          ]
+        }
+      }
+    },
+    "kept": {
+      "seconds": 91,
+      "requests": {
+        "200": 958
+      },
+      "failed": null,
+      "slowest": 1.46,
+      "states": {
+        "before": {
+          "puma": {
+            "pid": 15123,
+            "started": -7
+          },
+          "packages": {
+            "libc6": "2.39-0ubuntu8.14",
+            "libssl3t64": "3.0.13-0ubuntu3.16",
+            "linux-image-virtual": "6.8.0-147.147"
+          },
+          "files": [
+            "/usr/lib/x86_64-linux-gnu/libc.so.6",
+            "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+            "/usr/lib/x86_64-linux-gnu/libssl.so.3"
+          ],
+          "kernel": "6.8.0-147-generic",
+          "reboot": [
+            "dbus",
+            "libc6"
+          ],
+          "needrestart": [
+            "NEEDRESTART-VER: 3.6",
+            "NEEDRESTART-KCUR: 6.8.0-147-generic",
+            "NEEDRESTART-KEXP: 6.8.0-147-generic",
+            "NEEDRESTART-KSTA: 1",
+            "NEEDRESTART-SVC: cloud-final.service",
+            "NEEDRESTART-SVC: cron.service",
+            "NEEDRESTART-SVC: dbus.service",
+            "NEEDRESTART-SVC: getty@tty1.service",
+            "NEEDRESTART-SVC: ModemManager.service",
+            "NEEDRESTART-SVC: multipathd.service",
+            "NEEDRESTART-SVC: packagekit.service",
+            "NEEDRESTART-SVC: polkit.service",
+            "NEEDRESTART-SVC: serial-getty@ttyS0.service",
+            "NEEDRESTART-SVC: systemd-logind.service",
+            "NEEDRESTART-SVC: udisks2.service",
+            "NEEDRESTART-SVC: unattended-upgrades.service"
+          ]
+        },
+        "upgraded": {
+          "puma": {
+            "pid": 15123,
+            "started": -7
+          },
+          "packages": {
+            "libc6": "2.39-0ubuntu8.14",
+            "libssl3t64": "3.0.13-0ubuntu3.18",
+            "linux-image-virtual": "6.8.0-155.155"
+          },
+          "files": [
+            "/usr/lib/x86_64-linux-gnu/libc.so.6",
+            "/usr/lib/x86_64-linux-gnu/libcrypto.so.3 (deleted)",
+            "/usr/lib/x86_64-linux-gnu/libssl.so.3 (deleted)"
+          ],
+          "kernel": "6.8.0-147-generic",
+          "reboot": [
+            "dbus",
+            "libc6",
+            "linux-base",
+            "linux-image-6.8.0-155-generic"
+          ],
+          "needrestart": [
+            "NEEDRESTART-VER: 3.6",
+            "NEEDRESTART-KCUR: 6.8.0-147-generic",
+            "NEEDRESTART-KEXP: 6.8.0-155-generic",
+            "NEEDRESTART-KSTA: 3",
+            "NEEDRESTART-SVC: cloud-final.service",
+            "NEEDRESTART-SVC: dbus.service",
+            "NEEDRESTART-SVC: getty@tty1.service",
+            "NEEDRESTART-SVC: nginx.service",
+            "NEEDRESTART-SVC: puma.service",
+            "NEEDRESTART-SVC: serial-getty@ttyS0.service",
+            "NEEDRESTART-SVC: systemd-logind.service",
+            "NEEDRESTART-SVC: unattended-upgrades.service"
+          ]
+        },
+        "restarted": {
+          "puma": {
+            "pid": 20764,
+            "started": 100
+          },
+          "packages": {
+            "libc6": "2.39-0ubuntu8.14",
+            "libssl3t64": "3.0.13-0ubuntu3.18",
+            "linux-image-virtual": "6.8.0-155.155"
+          },
+          "files": [
+            "/usr/lib/x86_64-linux-gnu/libc.so.6",
+            "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+            "/usr/lib/x86_64-linux-gnu/libssl.so.3"
+          ],
+          "kernel": "6.8.0-147-generic",
+          "reboot": [
+            "dbus",
+            "libc6",
+            "linux-base",
+            "linux-image-6.8.0-155-generic"
+          ],
+          "needrestart": [
+            "NEEDRESTART-VER: 3.6",
+            "NEEDRESTART-KCUR: 6.8.0-147-generic",
+            "NEEDRESTART-KEXP: 6.8.0-155-generic",
+            "NEEDRESTART-KSTA: 3",
+            "NEEDRESTART-SVC: cloud-final.service",
+            "NEEDRESTART-SVC: dbus.service",
+            "NEEDRESTART-SVC: getty@tty1.service",
+            "NEEDRESTART-SVC: serial-getty@ttyS0.service",
+            "NEEDRESTART-SVC: systemd-logind.service",
+            "NEEDRESTART-SVC: unattended-upgrades.service"
+          ]
+        },
+        "rebooted": {
+          "puma": {
+            "pid": 670,
+            "started": 134
+          },
+          "packages": {
+            "libc6": "2.39-0ubuntu8.14",
+            "libssl3t64": "3.0.13-0ubuntu3.18",
+            "linux-image-virtual": "6.8.0-155.155"
+          },
+          "files": [
+            "/usr/lib/x86_64-linux-gnu/libc.so.6",
+            "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+            "/usr/lib/x86_64-linux-gnu/libssl.so.3"
+          ],
+          "kernel": "6.8.0-155-generic",
+          "reboot": [],
+          "needrestart": [
+            "NEEDRESTART-VER: 3.6",
+            "NEEDRESTART-KCUR: 6.8.0-155-generic",
+            "NEEDRESTART-KEXP: 6.8.0-155-generic",
+            "NEEDRESTART-KSTA: 1"
+          ]
+        }
+      }
+    }
+  }
+}

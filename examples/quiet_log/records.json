@@ -1,0 +1,80 @@
+{
+  "none": {
+    "rails": "8.1.2",
+    "sum": {
+      "seats": {
+        "times": 12000,
+        "lines": 48000,
+        "bytes": 4836035
+      },
+      "page": {
+        "times": 300,
+        "lines": 1200,
+        "bytes": 117610
+      },
+      "booking": {
+        "times": 50,
+        "lines": 200,
+        "bytes": 21723
+      },
+      "health": {
+        "times": 120,
+        "lines": 360,
+        "bytes": 38880
+      }
+    },
+    "broken": "[a1b2c3d4] Started GET \"/events/13/seats\" for 127.0.0.1 at 2026-12-26 00:05:42 +0900\n[a1b2c3d4] Processing by SeatsController#show as HTML\n[a1b2c3d4]   Parameters: {\"event_id\" => \"13\"}\n[a1b2c3d4] Completed 500 Internal Server Error in 2ms (ActiveRecord: 0.7ms (1 query, 0 cached) | GC: 0.0ms)\n[a1b2c3d4]   \n[a1b2c3d4] RuntimeError (残席数を計算できません):\n[a1b2c3d4]   \n[a1b2c3d4] quiet_log/requests.rb:11:in 'Event#seats_left'\n[a1b2c3d4] quiet_log/requests.rb:17:in 'SeatsController#show'\n[a1b2c3d4] quiet_log/requests.rb:63:in '<main>'\n"
+  },
+  "quiet": {
+    "rails": "8.1.2",
+    "sum": {
+      "seats": {
+        "times": 12000,
+        "lines": 0,
+        "bytes": 0
+      },
+      "page": {
+        "times": 300,
+        "lines": 1200,
+        "bytes": 117603
+      },
+      "booking": {
+        "times": 50,
+        "lines": 200,
+        "bytes": 21734
+      },
+      "health": {
+        "times": 120,
+        "lines": 360,
+        "bytes": 38880
+      }
+    },
+    "broken": "[a1b2c3d4]   \n[a1b2c3d4] RuntimeError (残席数を計算できません):\n[a1b2c3d4]   \n[a1b2c3d4] quiet_log/requests.rb:11:in 'Event#seats_left'\n[a1b2c3d4] quiet_log/requests.rb:17:in 'SeatsController#show'\n[a1b2c3d4] quiet_log/requests.rb:63:in '<main>'\n"
+  },
+  "plain": {
+    "rails": "8.1.2",
+    "sum": {
+      "seats": {
+        "times": 12000,
+        "lines": 48000,
+        "bytes": 4836276
+      },
+      "page": {
+        "times": 300,
+        "lines": 1200,
+        "bytes": 117611
+      },
+      "booking": {
+        "times": 50,
+        "lines": 200,
+        "bytes": 21730
+      },
+      "health": {
+        "times": 120,
+        "lines": 360,
+        "bytes": 38880
+      }
+    },
+    "broken": "[a1b2c3d4] Started GET \"/events/13/seats\" for 127.0.0.1 at 2026-12-26 00:06:53 +0900\n[a1b2c3d4] Processing by SeatsController#show as HTML\n[a1b2c3d4]   Parameters: {\"event_id\" => \"13\"}\n[a1b2c3d4] Completed 500 Internal Server Error in 6ms (ActiveRecord: 0.8ms (1 query, 0 cached) | GC: 0.0ms)\n[a1b2c3d4]   \n[a1b2c3d4] RuntimeError (残席数を計算できません):\n[a1b2c3d4]   \n[a1b2c3d4] quiet_log/requests.rb:11:in 'Event#seats_left'\n[a1b2c3d4] quiet_log/requests.rb:17:in 'SeatsController#show'\n[a1b2c3d4] quiet_log/requests.rb:63:in '<main>'\n"
+  }
+}

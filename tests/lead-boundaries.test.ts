@@ -17,7 +17,7 @@ import {
   type Fact,
 } from '../src/labs/lead/boundaries'
 
-describe('第73章のシステム分割の比較', () => {
+describe('第95章のシステム分割の比較', () => {
   it('直したファイルの数と場所が、本文と一致する', () => {
     const count = designs.map((d) => changes.map((c) => apply(d.value, c.value).files.length))
     expect(count).toEqual([

@@ -2,10 +2,13 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion, Shell } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { extraNow, pastChanges, reportData, type Behavior, type Level, type Way } from '../../labs/lead/report'
 import { DebtLab, HistoryLab, PinLab, StepsLab } from './ReportLab'
+import type { Danger, Day } from '../../labs/lead/takeover'
+import { Deadlines, Operations, Priorities } from './Takeover'
+import { DangerLab, SurveyLab } from './TakeoverLab'
 import source from '../../../examples/event_report/app/models/event_report.rb?raw'
 import spec from '../../../examples/event_report/spec/models/event_report_spec.rb?raw'
 import final from '../../../examples/event_report/final.rb?raw'
@@ -16,20 +19,29 @@ export function Report({ tab }: ChapterProps) {
   const [level, setLevel] = useState<Level>('typical')
   const [[year, years], setUse] = useState([6, 1])
   const [way, setWay] = useState<Way>('steps')
+  const [early, setEarly] = useState<Day>('3')
+  const [later, setLater] = useState<Day>('5')
+  const [order, setOrder] = useState<readonly Danger[]>([])
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <HistoryLab value={behavior} select={setBehavior} />
         ) : tab === 1 ? (
           <PinLab level={level} select={setLevel} />
         ) : tab === 2 ? (
           <DebtLab year={year} years={years} select={(a, b) => setUse([a, b])} />
-        ) : (
+        ) : tab === 3 ? (
           <StepsLab way={way} select={setWay} />
+        ) : tab === 4 ? (
+          <SurveyLab day={early} select={setEarly} />
+        ) : tab === 5 ? (
+          <SurveyLab day={later} select={setLater} />
+        ) : (
+          <DangerLab order={order} set={setOrder} />
         )}
-      </div>
-      <Reading id="71" tab={tab}>
+      </Panel>
+      <Reading id="91" tab={tab}>
         <>
           <h2>名簿は2人なのに、開催レポートは3人だった</h2>
           <p>
@@ -41,14 +53,14 @@ export function Report({ tab }: ChapterProps) {
           <CodeBlock title="app/models/event_report.rb" lang="rb" code={extractRegion(source)} />
           <p>
             <code>lines</code> は、画面に表示する文を配列で返すメソッドです。<code>going</code> で参加予定、<code>late</code>{' '}
-            で締め切り後のキャンセル、<code>copies</code> で資料の部数を数えています。<code>changes_log</code> は、第61章でも使った変更履歴の関連付けです。
+            で締め切り後のキャンセル、<code>copies</code> で資料の部数を数えています。<code>changes_log</code> は、第79章でも使った変更履歴の関連付けです。
           </p>
           <p>
             参加予定の数だけを直すなら、条件を1つ変えれば済みそうです。しかし、このクラスには理由の分からない条件がほかにもあります。定員に対する率を切り捨てるのはなぜか、イベントIDが8のときだけ率を表示しないのはなぜか。間違いに見えても、必要があって追加された条件かもしれないので、先に理由を調べます。
           </p>
           <h3>行ごとに、最後に変更したコミットを調べる</h3>
           <p>
-            第17章では <code>git log</code> でファイルの変更履歴を表示しました。<code>git blame</code>{' '}
+            第18章では <code>git log</code> でファイルの変更履歴を表示しました。<code>git blame</code>{' '}
             を使うと、1行ごとに、その行を最後に変更したコミットが分かります。
           </p>
           {show('締め切り後のキャンセルを調べる', () => setBehavior('late'))}
@@ -94,7 +106,7 @@ export function Report({ tab }: ChapterProps) {
           {show('仮予約の数え方を調べる', () => setBehavior('held'))}
           <p>
             キャンセル済みでない予約を参加予定に数える行は、5月から変わっていません。当時の予約のステータスは <code>confirmed</code> と{' '}
-            <code>cancelled</code> だけだったので、この条件で名簿と一致しました。その後、第46章で仮予約の <code>held</code>{' '}
+            <code>cancelled</code> だけだったので、この条件で名簿と一致しました。その後、第58章で仮予約の <code>held</code>{' '}
             を追加したため、支払わないまま期限を過ぎた人も参加予定に数えるようになりました。
           </p>
           <p>
@@ -136,7 +148,7 @@ export function Report({ tab }: ChapterProps) {
           <CodeBlock title="spec/models/event_report_spec.rb" lang="rb" code={extractRegion(spec, 'typical')} />
           <p>
             <code>event</code> は定員3人のイベントを、<code>book</code> は予約を作るテスト用のメソッドです。<code>:typical</code>{' '}
-            は、第37章と同じように、実行するテストを選ぶためのタグです。
+            は、第47章と同じように、実行するテストを選ぶためのタグです。
           </p>
           <h3>コードのすべての行を実行する</h3>
           <p>1件目のテストが成功したので、このテストで実行された行を調べます。</p>
@@ -165,13 +177,13 @@ export function Report({ tab }: ChapterProps) {
           </p>
           <CodeBlock title="app/models/event_report.rb（一部）" lang="rb" code={source.split('\n')[17].trim()} />
           <p>
-            第14章で決めたとおり、日時はUTCでデータベースに保存しています。日本時間の朝8時は、UTCでは前日の23時です。MySQLの <code>DATE(created_at)</code>{' '}
+            第15章で決めたとおり、日時はUTCでデータベースに保存しています。日本時間の朝8時は、UTCでは前日の23時です。MySQLの <code>DATE(created_at)</code>{' '}
             はUTCの日付を返しますが、<code>Date.current</code>{' '}
             は日本時間の日付を返すので、0時から9時までに届いた申し込みは今日の件数に入りません。
           </p>
           <CodeBlock title="spec/models/event_report_spec.rb" lang="rb" code={extractRegion(spec, 'morning')} />
           <p>
-            不具合だと分かっていても、期待値は今の出力の0件にします。テストを書きながらコードも変えると、整理を始める前の動作を記録したテストになりません。見つけた不具合は記録しておき、最後の節で修正します。
+            不具合だと分かっていても、期待値は今の出力の0件にします。テストを書きながらコードも変えると、整理を始める前の動作を記録したテストになりません。見つけた不具合は記録しておき、「リファクタリング」の節で修正します。
           </p>
           <Decision
             label="仕様化テストで見つけた不具合の期待値"
@@ -239,7 +251,7 @@ export function Report({ tab }: ChapterProps) {
         <>
           <h2>テストを実行しながら、少しずつ整理する</h2>
           <p>
-            8件の仕様化テストが成功している状態から始めます。上の実習で「最初から」を押し、「次へ」で1つずつ進めてください。
+            8件の仕様化テストが成功している状態から始めます。実習で「最初から」を押し、「次へ」で1つずつ進めてください。
           </p>
           {show('小さな手順に分けて進める', () => setWay('steps'))}
           <p>
@@ -294,9 +306,12 @@ export function Report({ tab }: ChapterProps) {
           </blockquote>
           <CodeBlock title="app/models/event_report.rb（6つの手順が終わった後）" lang="rb" code={extractRegion(final)} />
           <p>
-            開催レポートを使う主催者は、これから増える予定です。次の章では、別々の団体に所属する主催者が同じサービスを使うときに、ほかの団体のデータが見えないようにします。
+            1つの画面なら、変更履歴と聞き取りで残す動作を決められました。翌日の7月16日、開発チームは別の会社が作ったアプリを引き継ぐことになります。次の節ではアプリ全体を何から調べるかを決めます。
           </p>
         </>
+        <Deadlines open={(label, day) => show(label, () => setEarly(day))} />
+        <Operations open={(label, day) => show(label, () => setLater(day))} />
+        <Priorities open={(label, next) => show(label, () => setOrder(next))} />
       </Reading>
     </>
   )

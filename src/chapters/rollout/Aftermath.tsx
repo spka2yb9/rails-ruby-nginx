@@ -2,9 +2,9 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion, Shell } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
-import { aftermath, checkRows, parts, taskRows, type LeftPoint, type Point, type Times } from '../../labs/rollout/aftermath'
+import { aftermath, checkRows, parts, stopped, taskRows, type LeftPoint, type Point, type Times } from '../../labs/rollout/aftermath'
 import { FixLab, LeftLab, LetterLab, PointLab, RollbackLab, type LetterView } from './AftermathLab'
 import roll from '../../../examples/aftermath/roll.rb?raw'
 import v8 from '../../../examples/rollout/versions/v8/app/jobs/entry_code_job.rb?raw'
@@ -19,7 +19,7 @@ export function Aftermath({ tab }: ChapterProps) {
   const [letter, setLetter] = useState<LetterView>({ reader: 'aoki', keys: ['what', 'now'] })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <PointLab point={point} select={setPoint} />
         ) : tab === 1 ? (
@@ -31,8 +31,8 @@ export function Aftermath({ tab }: ChapterProps) {
         ) : (
           <LetterLab view={letter} select={setLetter} />
         )}
-      </div>
-      <Reading id="58" tab={tab}>
+      </Panel>
+      <Reading id="72" tab={tab}>
         <>
           <h2>デプロイが失敗したとき、何が動いているか</h2>
           <p>
@@ -47,7 +47,7 @@ export function Aftermath({ tab }: ChapterProps) {
           {show('マイグレーション中に失敗した場合', () => setPoint('migrate'))}
           <p>
             主催者の集計が <code>events</code> テーブルを使い続けていたので、<code>ALTER TABLE</code>{' '}
-            は第56章で決めた5秒でタイムアウトしました。<code>current</code>{' '}
+            は第70章で決めた5秒でタイムアウトしました。<code>current</code>{' '}
             を切り替える前なので、2人の申し込みもv7が受け付けています。ターミナルにエラーが出ていても、ユーザーへの影響はありません。
           </p>
           <p>
@@ -69,15 +69,49 @@ export function Aftermath({ tab }: ChapterProps) {
           <p>
             デプロイは成功し、4台ともv8で動いています。それでも、青木さんに届いたメールの締め切りが1日違っていました。Capistranoの「成功」は、すべてのタスクが終わったことを表すだけで、メールの内容の誤りまでは分かりません。
           </p>
+          <h3>止まったデプロイの出力を読む</h3>
+          <p>
+            マイグレーション中に失敗したデプロイは、{stopped.lines}行を出力しました。同じエラーが{stopped.times}
+            回繰り返されていますが、読むのは次の部分だけです。
+          </p>
+          <Shell
+            lang="txt"
+            title="マイグレーション中に止まったデプロイの出力（一部。長い行は折り返した）"
+            code={stopped.text}
+          />
+          <Rows
+            label="止まったデプロイの出力から分かること"
+            columns={['調べること', '読む行', 'この例の答え']}
+            rows={[
+              ['どこで止まったか', 'cap aborted! の次の行と、Tasks: TOP の行', 'app01で実行した events:prepare'],
+              [
+                'なぜ失敗したか',
+                '同じタスクの、02 のように番号が付いた行',
+                'bin/rails db:migrate が、テーブルのロックを待ってタイムアウトした',
+              ],
+              ['何が終わったか', '✔ の行と、migrated の行', '4台のgemの確認と、1つ目のマイグレーション'],
+            ]}
+          />
+          <p>
+            番号はそのタスクで何番目に実行したコマンドかを表します。成功したコマンドには <code>✔</code>{' '}
+            とサーバーの名前が付きます。マイグレーションの行は始まると <code>migrating</code>、終わると{' '}
+            <code>migrated</code> です。<code>AddPlaceToEvents</code> には <code>migrating</code>{' '}
+            しかないので、この途中で止まったことが分かります。
+          </p>
+          <p>
+            <code>SSHKit::Runner::ExecuteError</code>{' '}
+            はサーバーで実行したコマンドが失敗したことを表すだけで、理由は書かれていません。検索に使うのは、番号が付いた行のエラーです。画面を閉じてしまっても、
+            <code>cap</code> を実行したマシンの <code>log/capistrano.log</code>{' '}
+            にもっと詳しい記録が残っています。CIからデプロイした場合は、ジョブのログを読みます。
+          </p>
           <h3>app02で止まり、app03に進まなかった理由</h3>
           <p>
-            v8はRubyもPumaも更新しないので、第55章と同じ phased restart
-            で再起動します。第55章のタスクはすべてのサーバーに再起動を指示してから、完了を待ちました。今回は1台ずつ完了を確認するように書き直してあります。
+            v8ではPumaのバージョンを変えないので、第69章と同じphased restartで再起動します。第69章のタスクはすべてのサーバーに再起動を指示してから、完了を待ちました。今回は1台ずつ完了を確認するように書き直してあります。
           </p>
           <CodeBlock title="config/deploy.rb（一部）" lang="rb" code={extractRegion(roll, 'roll')} />
           <p>
             <code>app02</code> で例外が発生したので、<code>app03</code>{' '}
-            には再起動を指示していません。最後の2行は、新しいジョブを実行するSidekiqを先に再起動する設定です。この順番は第57章で決めました。
+            には再起動を指示していません。最後の2行は、新しいジョブを実行するSidekiqを先に再起動する設定です。この順番は第71章で決めました。
           </p>
           <h3>失敗の原因をログで調べる</h3>
           <p>
@@ -109,7 +143,7 @@ export function Aftermath({ tab }: ChapterProps) {
           <h2>ロールバックを2回実行し、v6まで戻った</h2>
           <p>
             誤ったメールの送信を止めるため、v7に戻すことにしました。<code>deploy:rollback</code> が <code>current</code>{' '}
-            のリンク先を戻すことは、第24章で確認しました。今回は4台で実行します。
+            のリンク先を戻すことは、第26章で確認しました。今回は4台で実行します。
           </p>
           <Shell title="ローカルでロールバックを実行する" code="bundle exec cap production deploy:rollback" />
           {show('1回実行した後を見る', () => setCount('1'))}
@@ -177,7 +211,7 @@ export function Aftermath({ tab }: ChapterProps) {
             code={aftermath.done.rollback.jobs[0].message}
           />
           <p>
-            第45章で見たように、Sidekiqはデフォルトで約20日にわたってリトライします。その間に修正版をデプロイすれば、メールを送信できます。間に合わないときは対象の予約を一覧にし、別の方法で連絡します。
+            第57章で見たように、Sidekiqはデフォルトで約20日にわたってリトライします。その間に修正版をデプロイすれば、メールを送信できます。間に合わないときは対象の予約を一覧にし、別の方法で連絡します。
           </p>
           <h3>送信したメールは取り消せない</h3>
           <p>
@@ -186,13 +220,17 @@ export function Aftermath({ tab }: ChapterProps) {
           <h3>v7の画面がv8のCSSを読み込む</h3>
           <p>
             <code>assets:precompile</code> は、<code>events.css</code>{' '}
-            とダイジェスト付きのファイル名の対応を書いたマニフェストも作成します。第55章で共有ディレクトリに移したので、マニフェストは1つしかなく、デプロイのたびに上書きされます。ロールバックではプリコンパイルが実行されず、v8のマニフェストが残りました。再起動したv7はそれを読み込み、v8のCSSのファイル名をHTMLに出力しました。
+            とダイジェスト付きのファイル名の対応を書いたマニフェストも作成します。第69章で共有ディレクトリに移したので、マニフェストは1つしかなく、デプロイのたびに上書きされます。ロールバックではプリコンパイルが実行されず、v8のマニフェストが残りました。再起動したv7はそれを読み込み、v8のCSSのファイル名をHTMLに出力しました。
           </p>
           <p>
             今回は見た目の差が小さく、受付は続けられます。v8でCSSのクラス名を変更していたら、v7の画面にはスタイルが適用されません。
             <code>capistrano-rails</code>{' '}
             を使うと、デプロイのたびにマニフェストをバックアップし、ロールバックのときに元へ戻します。独自のタスクを書く場合は、同じ処理を{' '}
             <code>deploy:reverted</code> の後に追加します。
+          </p>
+          <h3>v7がv8のキャッシュを読み取る</h3>
+          <p>
+            計算の結果をRedisなどに一時的に保存しているアプリでは、v8が保存した値もロールバックの後に残ります。たとえば、v7は残席数を整数で保存し、v8は数えた時刻と一緒にハッシュで保存するとします。v7がv8のハッシュを整数として使おうとするので、エラーになるのはその値を使う画面を開いた人だけです。値の形を変えるときに保存する名前も変えておけば、v7は自分が保存した値だけを読み取ります。このエラーは第82章で実際に試します。
           </p>
           {show('Pumaの再起動中に失敗し、ロールバックした場合', () => setLeft('switch'))}
           <p>
@@ -262,7 +300,7 @@ export function Aftermath({ tab }: ChapterProps) {
             今回の3つのタイミングでは、マイグレーション中が1、デプロイの完了後が3、設定ファイルが足りないと分かったPumaの再起動中が4に当てはまります。
           </p>
           <p>
-            2に当てはまるのは、第56章で <code>note</code>{' '}
+            2に当てはまるのは、第70章で <code>note</code>{' '}
             を削除した後などです。削除した後はロールバックできないので、その前に、新しいバージョンで問題が起きていないかを確認しておきます。どの対応を選ぶときも、新しいバージョンが保存したデータやジョブを、これから動かすバージョンが処理できるかを調べます。
           </p>
           <Hint>
@@ -298,7 +336,7 @@ export function Aftermath({ tab }: ChapterProps) {
           <p>
             青木さんには誤った締め切りが届き、森さんには何も届いていません。主催者は参加者からの質問に答えます。それぞれ知りたいことが違うので、文面も分けます。
           </p>
-          <p>上のチェックボックスを切り替え、項目が抜けると相手がどう困るかを読んでください。</p>
+          <p>実習のチェックボックスを切り替え、項目が抜けると相手がどう困るかを読んでください。</p>
           {show('青木さんへの訂正メールを完成させる', () => setLetter({ reader: 'aoki', keys: parts.map((p) => p.key) }))}
           <p>
             件名に「訂正」と書き、誤った締め切りと正しい締め切りを並べたので、どちらが正しいのかを迷わずに読めます。予約が有効なことと、もう一度申し込む必要がないことも書きます。
@@ -323,9 +361,6 @@ export function Aftermath({ tab }: ChapterProps) {
               ['ロールバックを2人が実行した', '作業する人を1人に決め、戻す先のリリースを指定する'],
             ]}
           />
-          <p>
-            今回は誤ったメールが1通届いた時点でロールバックしました。では、完了画面のエラーが500件に1件なら、ロールバックすべきでしょうか。その場で話し合うと、人によって答えが変わります。第57章では「エラーは1,000件に1件まで」を仮の目標にしました。次の第59章では、この数字をユーザーの視点で決めます。
-          </p>
           <Decision
             label="調査が終わる前に連絡するか"
             hint="病院の予約サイトをロールバックし、受付を再開しました。ロールバックするまでの30分間に予約した18人のうち、何人の予約が保存されたかはまだ調査中です。18人にはいつ連絡しますか。"
@@ -340,6 +375,9 @@ export function Aftermath({ tab }: ChapterProps) {
               ],
             ]}
           />
+          <p>
+            手順書に4項目を足したので、1回のデプロイですることがまた増えました。項目が増えると、急いでいる日に抜ける作業も出てきます。次の第73章では、毎回同じコマンドで確認できる項目を自動で実行し、人が確認する項目だけを手順書に残します。
+          </p>
         </>
       </Reading>
     </>

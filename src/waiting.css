@@ -1,8 +1,9 @@
-/* 第9部　リクエストがどこで待つかを調べる */
+/* 第11部　リクエストがどこで待つかを調べる */
 .route-map {
   display: block;
   width: 100%;
-  margin: 12px 0 4px;
+  max-width: 860px;
+  margin: 12px auto 4px;
   font-family: inherit;
 }
 .route-map rect {
@@ -67,7 +68,7 @@
   background: #fdeeea;
   color: #a23623;
 }
-.verdicts .fit td:nth-child(3) {
+.verdicts .fit .mark {
   color: #15594f;
 }
 .verdicts + .code-block,

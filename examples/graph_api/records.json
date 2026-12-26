@@ -1,0 +1,146 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "rspec": "3.13.7",
+  "graphql": "2.6.17",
+  "screen": "{\n  events {\n    title\n    reservations {\n      name\n    }\n  }\n}\n",
+  "fetches": [
+    {
+      "way": "resources",
+      "requests": [
+        {
+          "line": "GET /api/v1/host/events",
+          "status": 200,
+          "bytes": 443,
+          "body": "[\n  {\n    \"id\": 7,\n    \"closes_at\": \"2027-08-20T09:00:00.000Z\",\n    \"capacity\": 3,\n    \"paused\": false,\n    \"title\": \"夜の天体観測会\",\n    \"starts_at\": \"2027-08-21T10:00:00.000Z\"\n  },\n  {\n    \"id\": 9,\n    \"closes_at\": \"2027-08-21T09:00:00.000Z\",\n    \"capacity\": 10,\n    \"paused\": false,\n    \"title\": \"星図を読む会\",\n    \"starts_at\": \"2027-08-22T09:00:00.000Z\"\n  },\n  {\n    \"id\": 12,\n    \"closes_at\": \"2027-08-11T09:00:00.000Z\",\n    \"capacity\": 300,\n    \"paused\": false,\n    \"title\": \"流星群の観測会\",\n    \"starts_at\": \"2027-08-12T11:00:00.000Z\"\n  }\n]"
+        },
+        {
+          "line": "GET /api/v1/host/events/7/reservations",
+          "status": 200,
+          "bytes": 269,
+          "body": "[\n  {\n    \"id\": 1,\n    \"event_id\": 7,\n    \"account_id\": 1,\n    \"name\": \"伊藤\",\n    \"status\": \"confirmed\",\n    \"source\": \"web\"\n  },\n  {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"account_id\": 2,\n    \"name\": \"青木 葵\",\n    \"status\": \"confirmed\",\n    \"source\": \"web\"\n  },\n  {\n    \"id\": 3,\n    \"event_id\": 7,\n    \"account_id\": 3,\n    \"name\": \"森\",\n    \"status\": \"confirmed\",\n    \"source\": \"web\"\n  }\n]"
+        },
+        {
+          "line": "GET /api/v1/host/events/9/reservations",
+          "status": 200,
+          "bytes": 87,
+          "body": "[\n  {\n    \"id\": 4,\n    \"event_id\": 9,\n    \"account_id\": 3,\n    \"name\": \"森\",\n    \"status\": \"confirmed\",\n    \"source\": \"web\"\n  }\n]"
+        },
+        {
+          "line": "GET /api/v1/host/events/12/reservations",
+          "status": 200,
+          "bytes": 185,
+          "body": "[\n  {\n    \"id\": 5,\n    \"event_id\": 12,\n    \"account_id\": 1,\n    \"name\": \"伊藤\",\n    \"status\": \"confirmed\",\n    \"source\": \"web\"\n  },\n  {\n    \"id\": 6,\n    \"event_id\": 12,\n    \"account_id\": 2,\n    \"name\": \"青木 葵\",\n    \"status\": \"confirmed\",\n    \"source\": \"web\"\n  }\n]"
+        }
+      ],
+      "sql": [
+        "SELECT `events`.* FROM `events` WHERE `events`.`organizer_id` = 4 ORDER BY `events`.`id` ASC",
+        "SELECT `events`.* FROM `events` WHERE `events`.`organizer_id` = 4 AND `events`.`id` = 7 LIMIT 1",
+        "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`event_id` = 7 AND `reservations`.`status` = 'confirmed' ORDER BY `reservations`.`id` ASC",
+        "SELECT `events`.* FROM `events` WHERE `events`.`organizer_id` = 4 AND `events`.`id` = 9 LIMIT 1",
+        "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`event_id` = 9 AND `reservations`.`status` = 'confirmed' ORDER BY `reservations`.`id` ASC",
+        "SELECT `events`.* FROM `events` WHERE `events`.`organizer_id` = 4 AND `events`.`id` = 12 LIMIT 1",
+        "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`event_id` = 12 AND `reservations`.`status` = 'confirmed' ORDER BY `reservations`.`id` ASC"
+      ]
+    },
+    {
+      "way": "screen",
+      "requests": [
+        {
+          "line": "GET /api/v1/host/events/summary",
+          "status": 200,
+          "bytes": 186,
+          "body": "[\n  {\n    \"title\": \"夜の天体観測会\",\n    \"names\": [\n      \"伊藤\",\n      \"青木 葵\",\n      \"森\"\n    ]\n  },\n  {\n    \"title\": \"星図を読む会\",\n    \"names\": [\n      \"森\"\n    ]\n  },\n  {\n    \"title\": \"流星群の観測会\",\n    \"names\": [\n      \"伊藤\",\n      \"青木 葵\"\n    ]\n  }\n]"
+        }
+      ],
+      "sql": [
+        "SELECT `events`.* FROM `events` WHERE `events`.`organizer_id` = 4 ORDER BY `events`.`id` ASC",
+        "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`status` = 'confirmed' AND `reservations`.`event_id` IN (7, 9, 12) ORDER BY `reservations`.`id` ASC"
+      ]
+    },
+    {
+      "way": "graphql",
+      "requests": [
+        {
+          "line": "POST /graphql",
+          "status": 200,
+          "bytes": 281,
+          "body": "{\n  \"data\": {\n    \"events\": [\n      {\n        \"title\": \"夜の天体観測会\",\n        \"reservations\": [\n          {\n            \"name\": \"伊藤\"\n          },\n          {\n            \"name\": \"青木 葵\"\n          },\n          {\n            \"name\": \"森\"\n          }\n        ]\n      },\n      {\n        \"title\": \"星図を読む会\",\n        \"reservations\": [\n          {\n            \"name\": \"森\"\n          }\n        ]\n      },\n      {\n        \"title\": \"流星群の観測会\",\n        \"reservations\": [\n          {\n            \"name\": \"伊藤\"\n          },\n          {\n            \"name\": \"青木 葵\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+        }
+      ],
+      "sql": [
+        "SELECT `events`.* FROM `events` WHERE `events`.`organizer_id` = 4 ORDER BY `events`.`id` ASC",
+        "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`event_id` = 7 AND `reservations`.`status` = 'confirmed' ORDER BY `reservations`.`id` ASC",
+        "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`event_id` = 9 AND `reservations`.`status` = 'confirmed' ORDER BY `reservations`.`id` ASC",
+        "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`event_id` = 12 AND `reservations`.`status` = 'confirmed' ORDER BY `reservations`.`id` ASC"
+      ]
+    },
+    {
+      "way": "batched",
+      "requests": [
+        {
+          "line": "POST /graphql",
+          "status": 200,
+          "bytes": 281,
+          "body": "{\n  \"data\": {\n    \"events\": [\n      {\n        \"title\": \"夜の天体観測会\",\n        \"reservations\": [\n          {\n            \"name\": \"伊藤\"\n          },\n          {\n            \"name\": \"青木 葵\"\n          },\n          {\n            \"name\": \"森\"\n          }\n        ]\n      },\n      {\n        \"title\": \"星図を読む会\",\n        \"reservations\": [\n          {\n            \"name\": \"森\"\n          }\n        ]\n      },\n      {\n        \"title\": \"流星群の観測会\",\n        \"reservations\": [\n          {\n            \"name\": \"伊藤\"\n          },\n          {\n            \"name\": \"青木 葵\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+        }
+      ],
+      "sql": [
+        "SELECT `events`.* FROM `events` WHERE `events`.`organizer_id` = 4 ORDER BY `events`.`id` ASC",
+        "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`status` = 'confirmed' AND `reservations`.`event_id` IN (7, 9, 12) ORDER BY `reservations`.`id` ASC"
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "kind": "ok",
+      "query": "{\n  events {\n    title\n    reservations {\n      name\n    }\n  }\n}\n",
+      "line": "POST /graphql",
+      "status": 200,
+      "bytes": 281,
+      "body": "{\n  \"data\": {\n    \"events\": [\n      {\n        \"title\": \"夜の天体観測会\",\n        \"reservations\": [\n          {\n            \"name\": \"伊藤\"\n          },\n          {\n            \"name\": \"青木 葵\"\n          },\n          {\n            \"name\": \"森\"\n          }\n        ]\n      },\n      {\n        \"title\": \"星図を読む会\",\n        \"reservations\": [\n          {\n            \"name\": \"森\"\n          }\n        ]\n      },\n      {\n        \"title\": \"流星群の観測会\",\n        \"reservations\": [\n          {\n            \"name\": \"伊藤\"\n          },\n          {\n            \"name\": \"青木 葵\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+      "sql": 2
+    },
+    {
+      "kind": "typo",
+      "query": "{\n  events {\n    title\n    reservations {\n      nickname\n    }\n  }\n}\n",
+      "line": "POST /graphql",
+      "status": 200,
+      "bytes": 254,
+      "body": "{\n  \"errors\": [\n    {\n      \"message\": \"Field 'nickname' doesn't exist on type 'Reservation'\",\n      \"locations\": [\n        {\n          \"line\": 5,\n          \"column\": 7\n        }\n      ],\n      \"path\": [\n        \"query\",\n        \"events\",\n        \"reservations\",\n        \"nickname\"\n      ],\n      \"extensions\": {\n        \"code\": \"undefinedField\",\n        \"typeName\": \"Reservation\",\n        \"fieldName\": \"nickname\"\n      }\n    }\n  ]\n}",
+      "sql": 0
+    },
+    {
+      "kind": "deep",
+      "query": "{\n  events {\n    reservations {\n      event {\n        reservations {\n          event {\n            title\n          }\n        }\n      }\n    }\n  }\n}\n",
+      "line": "POST /graphql",
+      "status": 200,
+      "bytes": 77,
+      "body": "{\n  \"errors\": [\n    {\n      \"message\": \"Query has depth of 6, which exceeds max depth of 5\"\n    }\n  ]\n}",
+      "sql": 0
+    }
+  ],
+  "nested": [
+    {
+      "level": 1,
+      "bytes": 530,
+      "sql": 2
+    },
+    {
+      "level": 2,
+      "bytes": 1477,
+      "sql": 2
+    },
+    {
+      "level": 3,
+      "bytes": 3894,
+      "sql": 2
+    },
+    {
+      "level": 4,
+      "bytes": 10439,
+      "sql": 2
+    }
+  ]
+}

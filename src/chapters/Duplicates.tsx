@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { useState } from 'react'
 import type { ChapterProps } from '../desk'
 import { Hint, Reading } from '../components/Lesson'
 import { CodeBlock, extractRegion } from '../components/code'
 import { Decision, Rows } from '../components/Workshop'
+import { Panel, usePanel } from '../components/Lab'
 import {
   duplicateData,
   pickRace,
@@ -29,28 +29,14 @@ const lines = (sql: string) => sql.replace(/ (?=FROM|WHERE|AND|LIMIT)/g, '\n')
 const checkSql = pickRace('validation', false).log.find((e) => e.sql.startsWith('SELECT'))!.sql
 
 export function Duplicates({ tab }: ChapterProps) {
-  const lab = useRef<HTMLDivElement>(null)
+  const { panel, show } = usePanel()
   const [by, setBy] = useState<Matcher>('form')
   const [lookup, setLookup] = useState<LookupView>({ index: 'none', query: 'both' })
   const [race, setRace] = useState<RaceView>({ guard: 'validation', together: false })
   const [columns, setColumns] = useState<KeyColumn[]>(['event_id', 'account_id'])
-  function show(label: string, action?: () => void) {
-    return (
-      <button
-        onClick={() => {
-          action?.()
-          lab.current?.focus({ preventScroll: true })
-          lab.current?.scrollIntoView({ block: 'start' })
-        }}
-      >
-        {label}
-        <ChevronRight size={16} />
-      </button>
-    )
-  }
   return (
     <>
-      <div className="server-panel" ref={lab} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <ReceiptLab by={by} select={setBy} />
         ) : tab === 1 ? (
@@ -62,8 +48,8 @@ export function Duplicates({ tab }: ChapterProps) {
         ) : (
           <RepairLab />
         )}
-      </div>
-      <Reading id="32" tab={tab}>
+      </Panel>
+      <Reading id="38" tab={tab}>
         <>
           <h2>同じ人の申し込みを、何で判定するか</h2>
           <p>
@@ -162,7 +148,7 @@ export function Duplicates({ tab }: ChapterProps) {
             行を追加するとき、データベースはインデックスに同じ組み合わせがないかを確認し、あればエラーを返します。Railsの画面から登録しても、コンソールやSQLで直接追加しても、同じようにチェックされます。
           </p>
           <Hint>
-            インデックスは、行を追加したり更新したりするたびに書き換えられます。使わないインデックスを増やすと、書き込みが遅くなります。検索に合わせたインデックスの設計は第62章で扱います。
+            インデックスは、行を追加したり更新したりするたびに書き換えられます。使わないインデックスを増やすと、書き込みが遅くなります。検索に合わせたインデックスの設計は第80章で扱います。
           </Hint>
         </>
         <>
@@ -178,7 +164,7 @@ export function Duplicates({ tab }: ChapterProps) {
           />
           <p>
             この <code>scope</code>{' '}
-            は重複を調べる範囲を指定するオプションで、第27章で定義したスコープとは別のものです。ここでは同じイベントの中だけを対象にし、さらに{' '}
+            は重複を調べる範囲を指定するオプションで、第29章で定義したスコープとは別のものです。ここでは同じイベントの中だけを対象にし、さらに{' '}
             <code>conditions</code>{' '}
             で予約中のレコードに絞っています。保存しようとすると、まず次のSQLで検索します。<code>SELECT 1 … LIMIT 1</code>{' '}
             は、条件に合う行があるかどうかだけを調べる書き方です。
@@ -237,7 +223,7 @@ export function Duplicates({ tab }: ChapterProps) {
           </p>
           <Hint>
             別のトランザクションの中で <code>book!</code>{' '}
-            を呼ぶときは注意が必要です。第34章で扱うMySQLのデフォルトの設定では、同じトランザクションの通常の検索は、最初に読んだ時点のデータを返します。実際に試しても、重複エラーの後に検索し直すと予約は見つからず、
+            を呼ぶときは注意が必要です。第40章で扱うMySQLのデフォルトの設定では、同じトランザクションの通常の検索は、最初に読んだ時点のデータを返します。実際に試しても、重複エラーの後に検索し直すと予約は見つからず、
             <code>lock</code> を付けて最新のデータを読むと見つかりました。
           </Hint>
           <Decision
@@ -258,7 +244,7 @@ export function Duplicates({ tab }: ChapterProps) {
         <>
           <h2>キャンセルした人がもう一度申し込めない</h2>
           <p>
-            第15章では、キャンセルした予約のレコードを残したまま、新しい予約番号で申し込み直せるようにしました。イベントIDと会員IDにそのままユニークインデックスを張ると、この仕様を満たせません。
+            第16章では、キャンセルした予約のレコードを残したまま、新しい予約番号で申し込み直せるようにしました。イベントIDと会員IDにそのままユニークインデックスを張ると、この仕様を満たせません。
           </p>
           {show('イベントIDと会員IDをユニークにする', () => setColumns(['event_id', 'account_id']))}
           <p>
@@ -351,7 +337,7 @@ export function Duplicates({ tab }: ChapterProps) {
           </p>
           <p>
             2は削除せず、「2をキャンセル」で <code>cancelled</code>{' '}
-            に変えます。続けてユニークインデックスを追加し、「もう一度申し込む」がエラーになることも確認してください。
+            に変えます。実習では省きますが、本番環境では第16章と同じように変更履歴も追加します。続けてユニークインデックスを追加し、「もう一度申し込む」がエラーになることも確認してください。
           </p>
           <h3>マイグレーションを2つに分ける</h3>
           <CodeBlock
@@ -399,10 +385,11 @@ export function Duplicates({ tab }: ChapterProps) {
           <p>
             <code>compete</code>{' '}
             は、2つのリクエストがどちらも検索を終えるまで待ち、それから <code>INSERT</code>{' '}
-            に進ませるテスト用のメソッドです。実行順を制御せずに2つ送るだけでは、たまたま一方が先に終わり、問題があってもテストが通ることがあります。このテストでは、リダイレクト先が同じことと、予約中が1件であることの両方を確認しています。
+            に進ませるテスト用のメソッドです。<code>blocked: true</code> を付けると、後のリクエストの <code>INSERT</code>{' '}
+            が待ち始めてから、先のリクエストをコミットします。実行順を制御せずに2つ送るだけでは、たまたま一方が先に終わり、問題があってもテストが通ることがあります。このテストでは、リダイレクト先が同じことと、予約中が1件であることの両方を確認しています。
           </p>
           <p>
-            これで、同じ人の二重予約を防げるようになりました。別々の2人が最後の1席に申し込む場合は、会員IDが違うので、このユニーク制約では防げません。第34章では、イベントの行をロックして1人ずつ処理する方法を試します。
+            これで、同じ人の二重予約を防げるようになりました。別々の2人が最後の1席に申し込む場合は、会員IDが違うので、このユニーク制約では防げません。第40章では、イベントの行をロックして1人ずつ処理する方法を試します。その前に次の章で、1つの処理が途中で失敗し、変更の一部だけが残った例を調べます。
           </p>
         </>
       </Reading>

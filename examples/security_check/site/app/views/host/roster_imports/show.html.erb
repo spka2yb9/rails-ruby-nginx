@@ -1,0 +1,6 @@
+<h1>インポートの結果</h1>
+<table>
+  <% @import.rows.each do |row| %>
+    <tr><td><%= row.line %></td><td><%= row.email %></td><td><%= row.name %></td><td><%= row.state %></td></tr>
+  <% end %>
+</table>

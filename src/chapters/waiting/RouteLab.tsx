@@ -237,7 +237,9 @@ export function GateLab({ gate, select }: { gate: Gate; select: (v: Gate) => voi
           cells: [
             `${r.from} → ${r.to}　${r.port}番`,
             r.need ? '必要' : '不要',
-            r.ok ? '接続できる' : '接続できない',
+            <span key="result" style={{ whiteSpace: 'nowrap' }}>
+              {r.ok ? '接続できる' : '接続できない'}
+            </span>,
             r.why,
           ],
           fit: r.ok === r.need,

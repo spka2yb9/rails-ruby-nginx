@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第39章までのアプリに、7月13日の予約と案内サイトを用意する。
+# 第49章までのアプリに、7月13日の予約と案内サイトを用意する。
 require_relative "../intake/setup"
 %w[booking_intake host_reservations_controller].each { |f| require_relative "../intake/gathered/#{f}" }
 ActiveRecord::Migration.verbose = false
@@ -41,7 +41,7 @@ Event.create!(id: 7, capacity: 50, organizer_id: 4, closes_at: Time.zone.parse("
 Event.create!(id: 8, capacity: 20, organizer_id: 5, closes_at: Time.zone.parse("2027-08-20 18:00"))
 Event.create!(id: 12, capacity: 300, organizer_id: 4, closes_at: Time.zone.parse("2027-08-11 18:00"))
 
-# 予約番号5002、5034、5041は、第65章で問い合わせた伊藤さん、青木さん、森さん。
+# 予約番号5002、5034、5041は、第85章で問い合わせた伊藤さん、青木さん、森さん。
 OWNERS = {5002 => 1, 5034 => 2, 5041 => 3}.freeze
 def owner(id) = OWNERS.fetch(id) { id - 4000 }
 Account.insert_all!((5001..5379).filter_map { |id| {id: owner(id), email: "member#{id}@example.test", password_digest: "-"} unless OWNERS.key?(id) })

@@ -2,62 +2,86 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
-import { KeyLab, OutageLab, PageLab, RaceLab, RushLab, type PageView } from './StaleLab'
-import { judgeRows, staleData, type KeyWay, type RaceWay, type RushWay, type Use } from '../../labs/measure/stale'
+import { SharedCache } from './SharedCache'
+import { Cdn } from './Cdn'
+import { CdnLab } from './CdnLab'
+import { KeyLab, OutageLab, PageLab, RaceLab, RushLab, SharedLab, type PageView, type SharedView } from './StaleLab'
+import { DeployLab, ListLab } from './FragmentLab'
+import { DeployedCache, FragmentCache, OldCards } from './Fragments'
+import { Redis } from './Redis'
+import { RedisLab } from './RedisLab'
+import type { CdnView } from '../../labs/measure/cdn'
+import type { DeployWay, ListView } from '../../labs/measure/fragments'
+import type { RedisView } from '../../labs/measure/redis'
+import { judgeRows, type KeyWay, type RaceWay, type RushWay, type Use } from '../../labs/measure/stale'
 import pages from '../../../examples/stale_seats/pages.rb?raw'
 import seats from '../../../examples/stale_seats/seats.rb?raw'
 import errors from '../../../examples/stale_seats/cache_errors.rb?raw'
-import nginx from '../../../examples/stale_seats/shared.nginx.conf?raw'
 import spec from '../../../examples/stale_seats/record_spec.rb?raw'
-import top from '../../../examples/stale_seats/views/tops/whole/show.html.erb?raw'
 
 const controller = 'app/controllers/events_controller.rb'
 
 export function Stale({ tab }: ChapterProps) {
   const { panel, show } = usePanel()
-  const [page, setPage] = useState<PageView>({ place: 'browser', way: 'plain', happening: 'same', page: 'open' })
+  const [page, setPage] = useState<PageView>({ way: 'plain', happening: 'same' })
+  const [shared, setShared] = useState<SharedView>({ act: 'open', page: 'open', form: 'default' })
+  const [cdn, setCdn] = useState<CdnView>({ policy: 'self', permit: 'denied' })
   const [key, setKey] = useState<KeyWay>('timed')
   const [race, setRace] = useState<RaceWay>('after')
   const [rush, setRush] = useState<RushWay>('timed')
+  const [list, setList] = useState<ListView>({ way: 'plain', change: 'none' })
+  const [card, setCard] = useState<ListView>({ way: 'whole', change: 'guide' })
+  const [deploy, setDeploy] = useState<DeployWay>('shape')
   const [use, setUse] = useState<Use>('page')
-  const browser = (view: Partial<PageView>) => setPage({ ...page, place: 'browser', ...view })
-  const shared = (view: PageView['page']) => setPage({ ...page, place: 'shared', page: view })
+  const [redis, setRedis] = useState<RedisView>('memory')
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <PageLab view={page} select={setPage} />
         ) : tab === 1 ? (
-          <KeyLab way={key} select={setKey} />
+          <SharedLab view={shared} select={setShared} />
         ) : tab === 2 ? (
-          <RaceLab way={race} select={setRace} />
+          <CdnLab view={cdn} select={setCdn} />
         ) : tab === 3 ? (
+          <KeyLab way={key} select={setKey} />
+        ) : tab === 4 ? (
+          <RaceLab way={race} select={setRace} />
+        ) : tab === 5 ? (
           <RushLab way={rush} select={setRush} />
-        ) : (
+        ) : tab === 6 ? (
+          <ListLab view={list} select={setList} />
+        ) : tab === 7 ? (
+          <ListLab view={card} select={setCard} />
+        ) : tab === 8 ? (
+          <DeployLab way={deploy} select={setDeploy} />
+        ) : tab === 9 ? (
           <OutageLab use={use} select={setUse} />
+        ) : (
+          <RedisLab view={redis} select={setRedis} />
         )}
-      </div>
-      <Reading id="63" tab={tab}>
+      </Panel>
+      <Reading id="82" tab={tab}>
         <>
           <h2>開き直しても「残り1席」のままだった</h2>
           <p>
-            受付開始の直後は、多くの人が募集ページを開いて残席数を確認します。残席数は、定員から確定した予約の件数を引く <code>seats_left</code>{' '}
-            メソッドで計算しています。開く人が増えるほど、予約を数えるSQLの実行とビューの描画を何度も繰り返します。
+            受付開始の直後は、多くの人が募集ページを開いて残席数を確認します。残席数を返す <code>seats_left</code>{' '}
+            メソッドは確定した予約の件数を数え、定員から引いています。開く人が増えるほど、予約を数えるSQLの実行とビューの描画を何度も繰り返します。
           </p>
           <p>
             一度計算した結果を保存しておき、次のリクエストで再利用すれば、この負荷を減らせます。このような仕組みをキャッシュと呼びます。ステージング環境で募集ページにキャッシュを追加し、申し込みのリハーサルをすると、「満員になったのに、何度開き直しても残り1席のままです」という報告が届きました。
           </p>
           <p>
-            この章で扱うキャッシュは2種類あります。ブラウザなどがレスポンスを保存するHTTPキャッシュと、Railsが計算結果を保存する{' '}
-            <code>Rails.cache</code> です。まず、HTTPキャッシュから調べます。
+            この章で扱うキャッシュは2種類あります。ブラウザなどがレスポンスを保存するHTTPキャッシュと、Railsが計算結果やHTMLの一部を保存する{' '}
+            <code>Rails.cache</code> です。HTTPキャッシュのうち、1人のブラウザが保存する場合から調べます。
           </p>
           <h3>内容が同じなら本文を送らない</h3>
           <p>
-            上の実習では残り1席のときに募集ページを開き、20秒後と70秒後に開き直しています。まず、コントローラーでキャッシュを指定していない場合の結果を見ます。
+            実習では残り1席のときに募集ページを開き、20秒後と70秒後に開き直しています。まず、コントローラーでキャッシュを指定していない場合の結果を見ます。
           </p>
-          {show('キャッシュを指定していないページを開き直す', () => browser({ way: 'plain', happening: 'same' }))}
+          {show('キャッシュを指定していないページを開き直す', () => setPage({ way: 'plain', happening: 'same' }))}
           <p>
             20秒後のステータスコードは304でした。最初のレスポンスの <code>ETag</code>{' '}
             ヘッダーには、内容を識別する値が入っています。ブラウザは開き直すときに、保存しておいたETagを <code>If-None-Match</code>{' '}
@@ -66,13 +90,17 @@ export function Stale({ tab }: ChapterProps) {
           <p>
             Railsはデフォルトの設定で、レスポンスの本文からETagを計算します。本文の送信量は344バイトから0バイトになりましたが、SQLの本数は1回目と同じで、ビューも描画しています。本文を作り終えないと、ETagを計算できないからです。
           </p>
+          <p>
+            標準のレイアウトにある <code>csrf_meta_tags</code>{' '}
+            は開くたびに違う文字列を出力するので、この記録では外してあります。入れたままだと本文が毎回変わり、デフォルトのETagでは304になりません。
+          </p>
           <h3>ビューを描画する前に判定する</h3>
           <p>
             <code>fresh_when</code>{' '}
             を使うと、モデルから作ったETagとブラウザが送ってきた値を比較できます。同じなら、ビューを描画せずに304を返します。
           </p>
           <CodeBlock title={controller} lang="rb" code={extractRegion(pages, 'by_event')} />
-          {show('イベントからETagを作り、途中で満員にする', () => browser({ way: 'by_event', happening: 'booked' }))}
+          {show('イベントからETagを作り、途中で満員にする', () => setPage({ way: 'by_event', happening: 'booked' }))}
           <p>
             この書き方が「残り1席」のままだった原因です。モデルを渡した場合、ETagは主にIDと <code>updated_at</code>{' '}
             から決まります。最後の1席が予約されると <code>reservations</code>{' '}
@@ -81,9 +109,15 @@ export function Stale({ tab }: ChapterProps) {
           </p>
           <p>残席数を表示するページでは残席数もETagに含めます。</p>
           <CodeBlock title={controller} lang="rb" code={extractRegion(pages, 'by_seats')} />
-          {show('残席数もETagに含める', () => browser({ way: 'by_seats', happening: 'booked' }))}
+          {show('残席数もETagに含める', () => setPage({ way: 'by_seats', happening: 'booked' }))}
           <p>
-            満員になるとETagが変わり、新しいページを200で返しました。予約を数えるSQLは毎回実行しますが、残席数が同じ間はビューの描画を省略できます。
+            満員になるとETagが変わり、新しいページを200で返しました。予約を数えるSQLは毎回実行しますが、残席数が同じ間はビューの描画を省略できます。会員の名前も表示するページなら、<code>@account</code>{' '}
+            もETagに含めます。含めないと、別の会員でログインし直した後も304が返り、前の会員の名前が表示されます。
+          </p>
+          <p>
+            ETagの判定に使えるメソッドには <code>stale?</code> もあります。引数は <code>fresh_when</code>{' '}
+            と同じで、保存済みの内容が古ければ <code>true</code> を返します。JSONを作る処理などを <code>if stale?(@event)</code>{' '}
+            の中に書くと、内容が変わったときだけ実行できます。
           </p>
           <h3>有効期限が切れるまで確認しない</h3>
           <p>
@@ -91,58 +125,42 @@ export function Stale({ tab }: ChapterProps) {
             ヘッダーの <code>max-age</code> で有効期限を指定します。
           </p>
           <CodeBlock title={controller} lang="rb" code={extractRegion(pages, 'for_minute')} />
-          {show('60秒間は保存済みのページを使う', () => browser({ way: 'for_minute', happening: 'booked' }))}
+          {show('60秒間は保存済みのページを使う', () => setPage({ way: 'for_minute', happening: 'booked' }))}
           <p>
             20秒後はリクエストを送らず、保存済みの「残り1席」を表示しました。満員の表示に変わったのは、有効期限が切れた70秒後です。サーバーの負荷は減りますが、有効期限内の変更は画面に反映されません。これはリンクから開き直した場合の結果です。ブラウザの再読み込みボタンを押すと、有効期限内でもサーバーに確認します。
           </p>
-          <h3>個人のページを共有キャッシュに保存しない</h3>
-          <p>
-            NginxやCDN（ユーザーに近い場所のサーバーからレスポンスを返すサービス）にレスポンスを保存し、複数の人に同じ内容を返すこともできます。このように複数の人で使うキャッシュを、共有キャッシュと呼びます。共有キャッシュに保存してよいかどうかは、<code>Cache-Control</code>{' '}
-            で指定します。<code>private</code> はブラウザだけに保存を許可する指定、<code>public</code>{' '}
-            は共有キャッシュにも許可する指定です。
-          </p>
-          <CodeBlock title={controller} lang="rb" code={extractRegion(pages, 'shared')} />
-          {show('募集ページを共有キャッシュに保存する', () => shared('open'))}
-          <p>
-            募集ページは全員に同じ内容を返すので、伊藤さんに返したレスポンスを、青木 葵さんにもそのまま返せます。有効期限内なら、2人目以降のリクエストをRailsが処理する必要はありません。
-          </p>
-          <p>本人の予約を表示するページにも同じ指定をすると、どうなるでしょうか。</p>
-          {show('自分の予約を共有キャッシュに保存する', () => shared('ignored'))}
-          <p>
-            青木さんの画面に、伊藤さんの予約が表示されました。Nginxはキャッシュを有効にしても、デフォルトでは <code>Set-Cookie</code>{' '}
-            が付いたレスポンスを保存しません。「自分の予約（public）」に切り替えると、2人のリクエストをどちらもRailsが処理したことが分かります。青木さんの画面に伊藤さんの予約が表示されたのは、次の設定でこの判定を無効にしたからです。
-          </p>
-          <CodeBlock title="Nginxの設定（個人のページには使わない）" lang="txt" code={extractRegion(nginx, 'ignore')} />
-          <p>
-            Nginxの判定だけに頼らず、個人の情報を含むページには <code>public</code>{' '}
-            を指定しないようにします。何も指定しなければ、Railsが <code>max-age=0, private, must-revalidate</code>{' '}
-            を付けます。
-          </p>
           <Decision
-            label="病院の待ち人数と受付番号"
-            hint="病院の受付サイトに、全員に同じ内容を返す「現在の待ち人数」と、本人だけが見る「自分の受付番号」のページがあります。アクセスが多いので、共有キャッシュを使います。どのように指定しますか。"
+            label="売り切れた商品の表示"
+            hint="通販の商品ページは商品のモデルを fresh_when に渡しています。「売り切れたのに、開き直しても在庫ありと表示される」という問い合わせが届きました。在庫数は商品とは別のテーブルにあります。どう修正しますか。"
             options={[
               [
-                '2つのページの両方に public を指定する',
-                '共有キャッシュの設定によっては、ある患者の受付番号が次に開いた患者の画面に表示されます。',
+                '商品ページの max-age を短くする',
+                'max-age はサーバーに確認せずに保存済みのページを使う秒数です。短くしても、確認したときのETagが同じなら304が返り、「在庫あり」の表示が残ります。',
               ],
               [
-                '待ち人数のページだけに public と30秒の有効期限を指定する',
-                '待ち人数は最大30秒古くなりますが、受付番号がほかの患者に表示されることはありません。何秒まで古くてよいかは受付の担当者と決めます。',
+                '在庫数もETagに含める',
+                '在庫数が変わるとETagも変わり、新しいページが返ります。価格やレビューの件数など、ほかにも別のテーブルの値を表示していないかを確認します。',
               ],
             ]}
           />
         </>
+        <SharedCache
+          show={show}
+          open={(page) => setShared({ ...shared, act: 'open', page })}
+          send={(form) => setShared({ ...shared, act: 'send', form })}
+        />
+        <Cdn show={show} open={setCdn} />
         <>
           <h2>計算した残席数をRails.cacheに保存する</h2>
           <p>
-            ブラウザに保存したページは、同じ人が開き直したときにしか使えません。受付開始の直後は初めて開く人が次々に来るので、計算した残席数をサーバー側にも保存します。
+            共有キャッシュから返せるのは、全員に同じ内容を返すページだけです。会員の名前を表示するページなどでも計算を減らせるように、残席数だけをRailsの側で保存し、どの人のリクエストでも使えるようにします。
           </p>
           <CodeBlock title="app/models/event.rb" lang="rb" code={extractRegion(seats, 'timed')} />
           <p>
-            <code>Rails.cache.fetch</code>{' '}
-            は、指定したキーの値がキャッシュにあれば、その値を返します。なければブロックを実行し、結果を保存してから返します。キーは保存した値を読み取るときに指定する名前です。<code>expires_in</code>{' '}
-            には有効期限を指定します。どのサーバーからも同じ値を読み取れるように、保存先にはRedisを設定しました。Railsでは、この保存先をキャッシュストアと呼びます。
+            第74章で使った <code>Rails.cache.fetch</code>{' '}
+            は指定したキーの値がキャッシュにあれば、その値を返します。なければブロックを実行し、結果を保存してから返します。キーは保存した値を読み取るときに指定する名前です。<code>expires_in</code>{' '}
+            には有効期限を指定します。どのサーバーからも同じ値を読み取れるように、<code>config.cache_store</code>{' '}
+            で保存先にRedisを設定しました。Railsではこの保存先をキャッシュストアと呼びます。
           </p>
           {show('有効期限だけを指定した結果を見る', () => setKey('timed'))}
           <p>
@@ -174,28 +192,11 @@ export function Stale({ tab }: ChapterProps) {
             この記録ではバージョンを使う方法と同じ残席数を表示しました。ただし、<code>update_all</code>{' '}
             のようにコールバックを実行しない方法で予約を変更すると、どちらの方法でも古い値が残ります。キャッシュの更新が漏れても古い値を使い続けないように、有効期限も指定しておきます。
           </p>
-          <h3>会員の名前は共有する範囲に含めない</h3>
+          <h3>値が変わる条件をキーに含める</h3>
           <p>
             <code>Rails.cache</code>{' '}
-            に保存した値は、どの会員のリクエストからも読み取れます。ビューの一部を保存する <code>cache</code>{' '}
-            ヘルパーでも同じです。次の例では募集ページの上部に、開いた人の予約も表示しています。
-          </p>
-          <CodeBlock title="app/views/events/_top.html.erb" lang="txt" code={top.trimEnd()} />
-          <p>
-            <code>cache</code> で囲む範囲を変えて、伊藤さんの次に青木 葵さんが開いた結果を比べました。
-          </p>
-          <Rows
-            label="保存した範囲と表示された名前"
-            columns={['cacheで囲んだ範囲', '伊藤さんの画面', '次に開いた青木 葵さんの画面']}
-            rows={[
-              ['イベント名と会員の名前', ...staleData.fragments.whole.map((n) => n + 'さんの予約')],
-              ['イベント名だけ', ...staleData.fragments.split.map((n) => n + 'さんの予約')],
-            ]}
-          />
-          <p>
-            キーに使ったのはイベントだけなので、伊藤さんの名前を含むHTMLが次に開いた青木さんにも表示されました。保存するのは全員に共通のイベント名だけにして、会員の名前は{' '}
-            <code>cache</code> ブロックの外で表示します。会員ごとの内容を保存する場合は、<code>cache [@event, @account]</code>{' '}
-            のように、キーに会員も含めます。
+            に保存した値はどの会員のリクエストからも読み取れます。残席数はイベントごとに違うので、キーにイベントのIDを含めました。会員ごとに違う値を保存するなら、<code>["upcoming", account]</code>{' '}
+            のように会員も含めます。含め忘れると、ほかの会員の値を表示します。
           </p>
           <Decision
             label="会議室の空き時間"
@@ -246,24 +247,27 @@ export function Stale({ tab }: ChapterProps) {
             rows={judgeRows}
           />
           <p>
-            キャッシュで判定すると、定員の300人を超えて受け付けたり、1席空いているのに満員のエラーを返したりします。第37章の{' '}
+            キャッシュで判定すると、定員の300人を超えて受け付けたり、1席空いているのに満員のエラーを返したりします。第47章の{' '}
             <code>BookingIntake</code> はイベントの行をロックし、<code>reservations</code>{' '}
             テーブルの予約を数えてから受け付けるので、どちらの場合も正しく判定しました。
           </p>
           <p>
-            募集ページの残席数は1分ほど古くても、申し込んだときに正しく判定すれば、定員を超えることはありません。予約の受付、変更、決済のようにデータを変更する処理では、キャッシュを使わず、テーブルの最新の値で判定します。「残り1席」を見て申し込んだ人が満員のエラーになることはあるので、エラー画面にはほかの人の予約で満員になったことを表示します。
+            募集ページの残席数が1分ほど古くても、申し込んだときに正しく判定すれば、定員を超えることはありません。そこで募集ページでは、有効期限を1分にするだけの方法を選びました。受付開始の直後は1秒に何件も予約が入るので、予約のたびに数え直す方法では、減らせる計算が少なくなるからです。
+          </p>
+          <p>
+            予約の受付、変更、決済のようにデータを変更する処理では、キャッシュを使わず、テーブルの最新の値で判定します。「残り1席」を見て申し込んだ人が満員のエラーになることはあるので、エラー画面にはほかの人の予約で満員になったことを表示します。
           </p>
           <Decision
-            label="図書館の「貸出できます」の表示"
-            hint="図書館の蔵書検索では「貸出できます」という表示を5分間キャッシュしています。窓口で本を貸し出すとき、貸出できるかどうかをどの値で判定しますか。"
+            label="図書館の「借りられます」の表示"
+            hint="図書館の蔵書検索では「借りられます」という表示を5分間キャッシュしています。窓口で本を貸し出すとき、貸し出せるかどうかをどの値で判定しますか。"
             options={[
               [
                 '検索画面と同じキャッシュの値',
-                '数分前に別の人が借りた本も、貸出できると判定されます。1冊の本に、2人分の貸出が記録されることがあります。',
+                '数分前に別の人が借りた本も、貸し出せると判定されます。1冊の本に、2人分の貸し出しが記録されることがあります。',
               ],
               [
-                'データベースの貸出記録',
-                '検索画面の表示が古くても、貸出の判定は正しくなります。検索画面には「5分前までの情報」と表示しておくと、窓口で借りられなかった理由も説明できます。',
+                'データベースの貸し出し記録',
+                '検索画面の表示が古くても、貸し出しの判定は正しくなります。検索画面には「5分前までの情報」と表示しておくと、窓口で借りられなかった理由も説明できます。',
               ],
             ]}
           />
@@ -323,6 +327,9 @@ export function Stale({ tab }: ChapterProps) {
             ]}
           />
         </>
+        <FragmentCache show={show} select={setList} />
+        <OldCards show={show} select={setCard} />
+        <DeployedCache show={show} select={setDeploy} />
         <>
           <h2>Redisが停止しても募集ページは表示できた</h2>
           <p>
@@ -334,65 +341,54 @@ export function Stale({ tab }: ChapterProps) {
             はブロックを実行し、予約を数えた結果を返しました。
           </p>
           <p>
-            ただし、Redisが応答しない場合は、表示までに4秒かかっています。Redisの読み取りと書き込みのタイムアウトは、デフォルトでそれぞれ1秒です。タイムアウトすると接続し直してもう一度試すので、読み取りに2秒、書き込みに2秒待ちました。残席数はMySQLで数えたほうが速いので、タイムアウトを短くします。
+            ただし、Redisが応答しない場合は、表示までに4秒かかっています。Redisの読み取りと書き込みのタイムアウトはデフォルトでそれぞれ1秒です。タイムアウトすると接続し直してもう一度試すので、読み取りに2秒、書き込みに2秒待ちました。残席数はMySQLで数えたほうが速いので、タイムアウトを短くします。
           </p>
           <CodeBlock title="config/environments/production.rb" lang="rb" code={extractRegion(spec, 'store')} />
           <p>0.2秒に変更すると、応答しない場合でも0.8秒で表示できました。</p>
           <h3>エラーが画面に出ない障害を検知する</h3>
           <p>
-            募集ページは表示できるので、Redisの障害に気づくのが遅れることがあります。キャッシュストアで発生した例外は、Railsのエラーレポーター（<code>Rails.error</code>）に通知されます。次のクラスを登録し、ログに出力するようにしました。
+            募集ページは表示できるので、Redisの障害に気づくのが遅れることがあります。キャッシュストアで発生した例外は、Rails 7.0で追加されたエラーレポーター（<code>Rails.error</code>）に通知されます。次のクラスを登録し、ログに出力するようにしました。
           </p>
           <CodeBlock title="config/initializers/cache_errors.rb" lang="rb" code={extractRegion(errors, 'report')} />
+          <p>
+            <code>source</code> は例外を通知した部品の名前です。Rails 7.1から渡されるので、7.0のアプリでは引数から外し、例外のクラスで判定します。
+          </p>
           <p>
             1回の表示で、読み取りと書き込みの2件が記録されました。この行の数を集計し、続けて発生したときにアラートを出します。
           </p>
           <h3>Redisを使うほかの機能も試す</h3>
           <p>
-            Redisが停止したときの動作は、機能によって違います。第39章で使った <code>rate_limit</code>{' '}
+            Redisが停止したときの動作は機能によって違います。第49章で使った <code>rate_limit</code>{' '}
             はリクエストの回数をキャッシュストアに保存しています。
           </p>
           {show('レート制限への影響を見る', () => setUse('limit'))}
           <p>
-            Redisの動作中は1分間に5件まで受け付け、6件目から429を返しました。停止中は回数を数えられないので、8件とも受け付けています。Redisを使わないNginxのレート制限は、第64章で試します。
+            Redisの動作中は1分間に5件まで受け付け、6件目から429を返しました。停止中は回数を数えられないので、8件とも受け付けています。Redisを使わないNginxのレート制限は、第84章で試します。
           </p>
           {show('ジョブの追加への影響を見る', () => setUse('job'))}
           <p>
-            Sidekiqのジョブはキューに追加するときに例外が発生しました。第44章の <code>outbound_messages</code>{' '}
+            Sidekiqのジョブはキューに追加するときに例外が発生しました。第56章の <code>outbound_messages</code>{' '}
             のように、送信予定をMySQLに保存してあれば、Redisが復旧してから送信できます。
           </p>
-          <h3>キャッシュとジョブでRedisを分ける</h3>
-          <p>
-            キャッシュは失われても計算し直せますが、キューに追加したジョブは失われると元に戻せません。同じRedisに両方を保存し、メモリの上限に達したときの動作を調べました。<code>maxmemory-policy</code>{' '}
-            は上限に達したときにどのキーを削除するかを決める設定です。
-          </p>
-          {show('メモリの上限に達した結果を見る', () => setUse('memory'))}
-          <p>
-            <code>allkeys-lru</code>{' '}
-            は長く使われていないキーから削除します。キャッシュの保存は続けられましたが、待っていた10件のジョブも削除されました。<code>noeviction</code>{' '}
-            は何も削除せず、新しい書き込みをエラーにします。ジョブは残りましたが、新しいジョブを追加できなくなりました。
-          </p>
-          <p>
-            どちらを選んでも、キャッシュかジョブの一方に問題が起きます。Redisを2つに分け、キャッシュ用は <code>allkeys-lru</code>{' '}
-            など、ジョブ用は <code>noeviction</code> に設定します。
-          </p>
           <Decision
-            label="倉庫のアプリのセッション"
-            hint="倉庫のアプリでは作業者のセッションと商品検索のキャッシュを同じRedisに保存しています。検索結果が増え、メモリの使用量が上限に近づいてきました。どのように対応しますか。"
+            label="Redisが停止している間のログイン"
+            hint="経費精算のアプリでは、ログインに5回続けて失敗したアカウントを15分間止めています。回数はRails.cacheでRedisに保存しています。Redisが停止し、復旧まで1時間かかる見込みです。社員400人は今日も経費を申請します。どうしますか。"
             options={[
               [
-                'allkeys-lru に設定し、使われていないキーから削除する',
-                '検索結果だけでなく、セッションも削除されます。しばらく操作していなかった作業者は、検品の途中でもログインし直すことになります。',
+                'Redisが復旧するまで、ログインをすべて止める',
+                'パスワードを何度でも試される心配はありませんが、ログインしていない社員は1時間、何もできません。失敗の件数が急に増え、攻撃を受けていると分かったときに選びます。',
               ],
               [
-                'セッション用のRedisを分け、noeviction に設定する',
-                '検索結果が増えても、セッションは削除されません。セッション用のRedisでも使用量を監視し、上限に達する前にメモリを増やします。',
+                'ログインは受け付け、Nginxの制限を厳しくする',
+                '回数を数えられない間も、Redisを使わないNginxの制限で、同じ接続元からの試行を減らせます。失敗の件数を見続け、急に増えたらログインを止めます。',
               ],
             ]}
           />
           <p>
-            Redisが停止すると、キャッシュで減らしていた計算が、すべてMySQLに戻ります。キャッシュが使える状態だけを前提にサーバーの台数を決めると、このときのアクセスを処理しきれないおそれがあります。次の章では1台のサーバーで処理できるリクエスト数を測定し、受付開始に必要な台数を見積もります。
+            Redisを使う機能は、停止したときの動作を機能ごとに試し、受け付け続けるか止めるかを決めておきます。次の節では、停止していないRedisで、待っていたジョブが失われた例を調べます。
           </p>
         </>
+        <Redis show={show} select={setRedis} />
       </Reading>
     </>
   )

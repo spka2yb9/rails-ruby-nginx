@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, RotateCcw, Route, Waypoints } from 'lucide-react'
+import { ArrowDown, ArrowUp, Route, Waypoints } from 'lucide-react'
+import { StepNav } from '../components/Steps'
+import { breakable } from '../components/breakable'
 import { Execute, Workshop } from '../components/Workshop'
 import { Check, Choice } from '../components/controls'
 import { useRunner } from '../labs/useRunner'
@@ -51,7 +53,11 @@ export function RackLab() {
             />
             <div className="row" role="group" aria-label="ミドルウェアの組み合わせの例">
               {rackPresets.map(([label, text]) => (
-                <button key={label} aria-pressed={code.replaceAll(' ', '') === text} onClick={() => edit(text)}>
+                <button
+                  key={label}
+                  aria-pressed={code.replaceAll(' ', '') === text}
+                  onClick={() => edit(text)}
+                >
                   {label}
                 </button>
               ))}
@@ -154,7 +160,11 @@ export function RouteLab({ view, select }: { view: RouteView; select: (v: RouteV
         />
         <div className="route-targets" role="group" aria-label="送るリクエスト">
           {routeTargets.map((label, i) => (
-            <button key={label} aria-pressed={view.target === i} onClick={() => select({ ...view, target: i })}>
+            <button
+              key={label}
+              aria-pressed={view.target === i}
+              onClick={() => select({ ...view, target: i })}
+            >
               {label}
             </button>
           ))}
@@ -249,22 +259,7 @@ export function JourneyLab({ name, select }: { name: RequestName; select: (name:
             </code>
             <small>Host: {item.host}</small>
           </p>
-          <div className="journey-nav">
-            <button onClick={() => move(0)} disabled={at === 0}>
-              <RotateCcw size={14} />
-              最初から
-            </button>
-            <button aria-label="1つ前に戻る" disabled={at === 0} onClick={() => move(at - 1)}>
-              <ChevronLeft size={16} />
-            </button>
-            <button className="primary" disabled={finished} onClick={() => move(at + 1)}>
-              次へ
-              <ChevronRight size={16} />
-            </button>
-            <button disabled={finished} onClick={() => move(marks.length)}>
-              最後まで
-            </button>
-          </div>
+          <StepNav at={at} last={marks.length} move={move} />
           <p className="journey-now" role="status">
             {finished ? `ブラウザに ${item.status} のレスポンスが返りました。` : narrate(current, name)}
           </p>
@@ -277,6 +272,7 @@ export function JourneyLab({ name, select }: { name: RequestName; select: (name:
                 <li
                   key={layer}
                   className={[s ? 'reached' : 'unreached', here ? 'here' : '', note ? '' : 'minor'].join(' ')}
+                  aria-current={here ? 'step' : undefined}
                 >
                   <button
                     aria-expanded={note ? inspect === layer : undefined}
@@ -308,7 +304,14 @@ export function JourneyLab({ name, select }: { name: RequestName; select: (name:
               )
             })}
           </ol>
-          <Check label={`省略した${hidden}個のミドルウェアも表示する`} checked={all} onChange={(v) => { showAll(v); move(marks.length) }} />
+          <Check
+            label={`省略した${hidden}個のミドルウェアも表示する`}
+            checked={all}
+            onChange={(v) => {
+              showAll(v)
+              move(marks.length)
+            }}
+          />
         </div>
         <div className="journey-result">
           <h3>ブラウザに返ったレスポンス</h3>
@@ -332,7 +335,7 @@ export function JourneyLab({ name, select }: { name: RequestName; select: (name:
           )}
           <h3>Railsのログ</h3>
           {log.length ? (
-            <pre className="journey-log">{log.join('\n')}</pre>
+            <pre className="journey-log">{breakable(log.join('\n'))}</pre>
           ) : (
             <p>{finished ? 'このリクエストの行はありません。' : 'まだ何も出力されていません。'}</p>
           )}

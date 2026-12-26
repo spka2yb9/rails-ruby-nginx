@@ -1,0 +1,54 @@
+{
+  "rails": "8.1.2",
+  "times": 60,
+  "none": {
+    "statuses": {
+      "303": 60
+    },
+    "reservations": 60,
+    "accounts": 60
+  },
+  "limit": {
+    "statuses": {
+      "303": 5,
+      "429": 55
+    },
+    "reservations": 5,
+    "accounts": 5
+  },
+  "limit_spread": {
+    "statuses": {
+      "303": 60
+    },
+    "reservations": 60,
+    "accounts": 60
+  },
+  "captcha_spread": {
+    "statuses": {
+      "422": 60
+    },
+    "reservations": 0,
+    "accounts": 0
+  },
+  "person": {
+    "status": 303,
+    "errors": [],
+    "reservations": 1
+  },
+  "refused": {
+    "status": 422,
+    "errors": [
+      "送信を確認できませんでした。もう一度送信してください"
+    ],
+    "reservations": 0
+  },
+  "silent": {
+    "status": 303,
+    "errors": [],
+    "reservations": 1,
+    "seconds": 2,
+    "log": [
+      "captcha: Net::OpenTimeout"
+    ]
+  }
+}

@@ -169,7 +169,7 @@ SKIP = /\ASELECT (?:events|accounts)\.(?!.*FOR UPDATE)|INTO booking_changes|SELE
   end
 end
 
-# サーバーごとに違うバージョンを使う。前のバージョンは、第76章までのコード。
+# サーバーごとに違うバージョンを使う。前のバージョンは、第99章までのコード。
 MAILS = FakeDelivery.new
 UP = WebServer.run(MAILS)
 DOWN = TCPServer.open("127.0.0.1", 0) { |s| s.addr[1] }

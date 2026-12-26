@@ -1,0 +1,65 @@
+import type { ChapterInfo } from '../../lesson'
+
+const mysql = 'https://dev.mysql.com/doc/refman/8.4/en/'
+const guides = 'https://guides.rubyonrails.org/'
+
+export const chapter: ChapterInfo = {
+  id: '83',
+  nav: '大きいテーブル',
+  part: '計測してパフォーマンスとコストを見直す',
+  title: '増え続けるテーブルに備える',
+  intro:
+    '予約が1,000万件に近づき、毎晩のバックアップとマイグレーションに時間がかかるようになりました。主キーの変更、レプリカ、古い記録の削除、テーブルの入れ替え、シャーディングという5つの案を小さくしたデータで試し、このサービスで行うものと行わないものを決めます。絵文字を保存できない古いテーブルの直し方も扱います。',
+  sections: ['主キーの選び方', 'リードレプリカ', 'パーティション', 'テーブルの入れ替え', '文字コードの変更', 'シャーディング'],
+  terms: [
+    '主キー プライマリキー BIGINT INT UUID uuid_v4 uuid_v7 クラスタインデックス ページ ページ分割 バッファプール innodb_buffer_pool_size innodb_flush_log_at_trx_commit sync_binlog パラメータグループ BINARY(16) UUID_TO_BIN BIN_TO_UUID public_id to_param 連番 推測',
+    'レプリカ リードレプリカ プライマリ レプリケーション遅延 connects_to connected_to database_selector DatabaseSelector ReadOnlyError Seconds_Behind_Source ReplicaLag AuroraReplicaLag 複数DB 読み取りの振り分け 反映されない 保存したのに出ない',
+    'パーティション PARTITION BY RANGE COLUMNS DROP PARTITION DELETE 削除 アーカイブ 退避 保存期間 複合主キー composite primary key サマリーテーブル 集計テーブル データウェアハウス DWH OPTIMIZE TABLE',
+    'pt-online-schema-change pt-osc Percona Toolkit gh-ost ALTER TABLE COPY トリガー RENAME TABLE 外部キー _fk_rails オンラインDDL 大きいテーブル int bigint 2147483647 21億 上限 使い切る AUTO_INCREMENT RangeError is out of range for ActiveModel::Type::Integer information_schema_stats_expiry',
+    '絵文字 𠮷 サロゲートペア 文字コード 文字化け UTF-8 バイト数 utf8 utf8mb3 utf8mb4 Incorrect string value CONVERT TO CHARACTER SET 照合順序 collation utf8mb4_general_ci utf8mb4_0900_ai_ci 寿司ビール Duplicate entry INSERT IGNORE ROW_FORMAT encoding',
+    'シャーディング シャード shard connects_to shards connected_to_all_shards shard_selector 分割 垂直分割 水平分割 スケールアップ',
+  ],
+  sources: [
+    ['InnoDBのクラスタインデックス', mysql + 'innodb-index-types.html'],
+    ['InnoDBのページの使われ方', mysql + 'innodb-physical-structure.html'],
+    ['コミットした変更をディスクに書き出す設定', mysql + 'innodb-parameters.html#sysvar_innodb_flush_log_at_trx_commit'],
+    ['RDSのパラメータグループ', 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithParamGroups.html'],
+    ['UUIDの仕様（RFC 9562）', 'https://www.rfc-editor.org/rfc/rfc9562.html'],
+    ['RubyでUUIDを作るメソッド', 'https://docs.ruby-lang.org/en/3.4/Random/Formatter.html'],
+    ['Railsの複数データベース', guides + 'active_record_multiple_databases.html'],
+    ['Railsの複合主キー', guides + 'active_record_composite_primary_keys.html'],
+    ['SHOW REPLICA STATUS の項目', mysql + 'show-replica-status.html'],
+    ['RDSのリードレプリカの遅れの監視', 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.Monitoring.html'],
+    ['パーティションとユニークキー', mysql + 'partitioning-limitations-partitioning-keys-unique-keys.html'],
+    ['パーティションの制限', mysql + 'partitioning-limitations.html'],
+    ['パーティションの追加と削除', mysql + 'partitioning-management-range-list.html'],
+    ['OPTIMIZE TABLE', mysql + 'optimize-table.html'],
+    ['Amazon Redshift（データウェアハウスの例）', 'https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html'],
+    ['pt-online-schema-change', 'https://docs.percona.com/percona-toolkit/pt-online-schema-change.html'],
+    ['gh-ost', 'https://github.com/github/gh-ost'],
+    ['整数の型と範囲', mysql + 'integer-types.html'],
+    ['information_schema の値を使い回す期間', mysql + 'server-system-variables.html#sysvar_information_schema_stats_expiry'],
+    ['MySQLのUnicodeの文字コード', mysql + 'charset-unicode.html'],
+    ['utf8mb3からutf8mb4への変更', mysql + 'charset-unicode-conversion.html'],
+    ['Unicodeの照合順序の違い', mysql + 'charset-unicode-sets.html'],
+  ],
+  review: ['70/3', '70/4', '80/1', '80/5', '81/0', '82/10'],
+  environment:
+    'Ruby 3.4.8、Rails 8.1.2、MySQL 8.4.13、Percona Toolkit 3.7.2で実行した記録です。1,000万件という予約の件数は説明のための仮定で、記録には架空のデータを使いました。MySQLのデータはメモリ上に置き、時間は、中央値と書いたものを除いて1回だけ測っています。主キーの比較は30万件で、バッファプールを64MBに制限しました。検索の記録は1か月5万行の12か月分、変更履歴は60万行です。型を変えている間は、0.1秒ごとに1件ずつ申し込みました。id の型の記録では、次の番号を上限まで進めてから1件追加しています。リードレプリカとシャーディングは、同じPCで動かした2台のMySQLで試しています。レプリカの遅れは、反映する処理を止めて作りました。途中で失敗したイベントの変更は、変更履歴の保存がエラーになるように、カラムの文字数を短くして試しています。OPTIMIZE TABLE、S3、データウェアハウス、gh-ostは実行していません。',
+  glossary: [
+    ['クラスタインデックス', '主キーの順に、行のデータそのものを保存するインデックスです。InnoDBのテーブルに1つずつあります。', '83/0'],
+    ['InnoDBのページ', 'InnoDBがデータを保存し、読み書きする単位です。デフォルトは16KBです。', '83/0'],
+    ['バッファプール', 'InnoDBが読み書きするページを置いておくメモリの領域です。', '83/0'],
+    ['UUID', 'どのサーバーで作っても重複しないように決められた、128ビットの識別子です。v4は乱数、v7は先頭が時刻です。', '83/0'],
+    ['リードレプリカ', 'プライマリの変更を受け取り、読み取りに使うデータベースサーバーです。', '83/1'],
+    ['レプリケーション遅延', 'プライマリの変更がレプリカに反映されるまでの遅れです。', '83/1'],
+    ['パーティション', '1つのテーブルの行を、カラムの値によって分けて保存したものです。日付で分けると、古い期間をまとめて削除できます。', '83/2'],
+    ['複合主キー', '2つ以上のカラムの組を主キーにしたものです。', '83/2'],
+    ['サマリーテーブル', '件数や合計を先に計算して保存しておくテーブルです。集計のたびに元の行を読まずに済みます。', '83/2'],
+    ['データウェアハウス', '大量のデータの集計や分析のために作られたデータベースです。アプリのデータベースからコピーして使います。', '83/2'],
+    ['トリガー', '行の追加、更新、削除に合わせて、データベースが自動で実行するSQLです。', '83/3'],
+    ['utf8mb4', 'MySQLで、1文字に4バイトまで使ってUTF-8で保存する文字コードです。絵文字も保存できます。', '83/4'],
+    ['シャーディング', '同じ形のテーブルを複数のデータベースに作り、行を分けて保存する方法です。分けた1つ1つをシャードと呼びます。', '83/5'],
+  ],
+  load: () => import('./Tables').then((m) => m.Tables),
+}

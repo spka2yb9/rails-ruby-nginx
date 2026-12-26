@@ -1,4 +1,4 @@
-/* 第23・24章　デプロイしたファイル、稼働中のバージョン、レスポンス */
+/* 第25・26章　デプロイしたファイル、稼働中のバージョン、レスポンス */
 .release-lab,
 .inspect-lab {
   --pad: clamp(16px, 1.6vw, 25px);
@@ -168,6 +168,7 @@
 }
 .inspect-facts dt {
   font-size: 13px;
+  word-break: auto-phrase;
 }
 .inspect-facts dd {
   font-size: 18px;

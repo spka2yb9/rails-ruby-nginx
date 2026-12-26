@@ -1,0 +1,11 @@
+/* 募集ページ */
+body { margin: 0; font: 16px/1.7 sans-serif; }
+.site { padding: 12px 16px; background: #1d2b4f; }
+.site a { color: #fff; }
+.page { display: block; padding: 12px 16px; }
+.page h1 { margin: 0 0 8px; font-size: 22px; }
+.page img { display: block; max-width: 100%; height: auto; }
+.apply, .map { display: block; margin: 12px 0; padding: 12px; border-radius: 8px; text-align: center; }
+.apply { background: #2a4fc4; color: #fff; }
+.others { padding: 0; list-style: none; }
+.other { display: flex; flex-wrap: wrap; gap: 0 12px; padding: 8px 0; border-top: 1px solid #ccd; }

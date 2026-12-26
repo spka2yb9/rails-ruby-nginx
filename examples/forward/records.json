@@ -34,6 +34,13 @@
     },
     {
       "keep": "no",
+      "host": "events.example.com",
+      "path": "/assets/old.css",
+      "status": "404",
+      "location": "~* png|css|js"
+    },
+    {
+      "keep": "no",
       "host": "old.example.com",
       "path": "/events/12",
       "status": "404",
@@ -57,6 +64,13 @@
       "keep": "no",
       "host": "old.example.com",
       "path": "/up",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "no",
+      "host": "old.example.com",
+      "path": "/assets/old.css",
       "status": "404",
       "location": ""
     },
@@ -90,6 +104,13 @@
     },
     {
       "keep": "yes",
+      "host": "events.example.com",
+      "path": "/assets/old.css",
+      "status": "404",
+      "location": "~* png|css|js"
+    },
+    {
+      "keep": "yes",
       "host": "old.example.com",
       "path": "/events/12",
       "status": "404",
@@ -113,6 +134,83 @@
       "keep": "yes",
       "host": "old.example.com",
       "path": "/up",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "yes",
+      "host": "old.example.com",
+      "path": "/assets/old.css",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "try",
+      "host": "events.example.com",
+      "path": "/events/12",
+      "status": "200",
+      "location": "@puma"
+    },
+    {
+      "keep": "try",
+      "host": "events.example.com",
+      "path": "/events/12/photo.png",
+      "status": "200",
+      "location": "@puma"
+    },
+    {
+      "keep": "try",
+      "host": "events.example.com",
+      "path": "/assets/app.css",
+      "status": "200",
+      "location": "/"
+    },
+    {
+      "keep": "try",
+      "host": "events.example.com",
+      "path": "/up",
+      "status": "200",
+      "location": "@puma"
+    },
+    {
+      "keep": "try",
+      "host": "events.example.com",
+      "path": "/assets/old.css",
+      "status": "404",
+      "location": "@puma"
+    },
+    {
+      "keep": "try",
+      "host": "old.example.com",
+      "path": "/events/12",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "try",
+      "host": "old.example.com",
+      "path": "/events/12/photo.png",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "try",
+      "host": "old.example.com",
+      "path": "/assets/app.css",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "try",
+      "host": "old.example.com",
+      "path": "/up",
+      "status": "404",
+      "location": ""
+    },
+    {
+      "keep": "try",
+      "host": "old.example.com",
+      "path": "/assets/old.css",
       "status": "404",
       "location": ""
     }
@@ -207,8 +305,49 @@
         "upstream": "200",
         "status": "200"
       }
+    ],
+    "none": [
+      {
+        "to": "10.0.1.11:9292, 10.0.1.12:9292",
+        "upstream": "502, 502",
+        "status": "502"
+      },
+      {
+        "to": "puma",
+        "upstream": "502",
+        "status": "502"
+      },
+      {
+        "to": "puma",
+        "upstream": "502",
+        "status": "502"
+      },
+      {
+        "to": "puma",
+        "upstream": "502",
+        "status": "502"
+      },
+      {
+        "to": "puma",
+        "upstream": "502",
+        "status": "502"
+      },
+      {
+        "to": "puma",
+        "upstream": "502",
+        "status": "502"
+      }
     ]
   },
+  "stopped": [
+    "[error] connect() failed (111: Connection refused) while connecting to upstream, client: 10.0.1.11, server: events.example.com, request: \"GET /events/12 HTTP/1.1\", upstream: \"http://10.0.1.11:9292/events/12\", host: \"events.example.com\"",
+    "[error] connect() failed (111: Connection refused) while connecting to upstream, client: 10.0.1.11, server: events.example.com, request: \"GET /events/12 HTTP/1.1\", upstream: \"http://10.0.1.12:9292/events/12\", host: \"events.example.com\"",
+    "[error] no live upstreams while connecting to upstream, client: 10.0.1.11, server: events.example.com, request: \"GET /events/12 HTTP/1.1\", upstream: \"http://puma/events/12\", host: \"events.example.com\"",
+    "[error] no live upstreams while connecting to upstream, client: 10.0.1.11, server: events.example.com, request: \"GET /events/12 HTTP/1.1\", upstream: \"http://puma/events/12\", host: \"events.example.com\"",
+    "[error] no live upstreams while connecting to upstream, client: 10.0.1.11, server: events.example.com, request: \"GET /events/12 HTTP/1.1\", upstream: \"http://puma/events/12\", host: \"events.example.com\"",
+    "[error] no live upstreams while connecting to upstream, client: 10.0.1.11, server: events.example.com, request: \"GET /events/12 HTTP/1.1\", upstream: \"http://puma/events/12\", host: \"events.example.com\"",
+    "[error] no live upstreams while connecting to upstream, client: 10.0.1.11, server: events.example.com, request: \"GET /events/12 HTTP/1.1\", upstream: \"http://puma/events/12\", host: \"events.example.com\""
+  ],
   "headers": [
     {
       "setting": "none",

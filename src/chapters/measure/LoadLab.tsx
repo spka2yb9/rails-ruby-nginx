@@ -43,7 +43,7 @@ interface Line {
 }
 /** 送った時刻ごとのレスポンスタイム。選んだ条件を濃く、ほかの条件を薄く描く。 */
 function Lines({ title, lines, here, seconds }: { title: string; lines: Line[]; here: string; seconds: number }) {
-  const [W, H] = [640, 214]
+  const [W, H] = [800, 214]
   const highest = Math.max(...lines.flatMap((l) => l.points.map((p) => p[1])))
   const step = [1, 2, 5, 10, 20].find((n) => highest <= n * 4) ?? 30
   const top = step * Math.max(3, Math.ceil(highest / step))

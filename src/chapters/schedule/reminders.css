@@ -1,0 +1,177 @@
+/* 第59章　ターミナルの記録、届いたメールの数、予定の時刻 */
+.sch-code .code-block {
+  margin: 0;
+}
+/* 幅1900px以上では実習が本文の右に並んで狭くなるので、コードの下に出力を置く。 */
+@media (min-width: 900px) and (max-width: 1899px) {
+  .sch-code {
+    grid-template-columns: 1.62fr 1fr;
+  }
+}
+@media (min-width: 1900px) {
+  .sch-code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* crontabの5つの値を、等間隔の文字で見せる */
+.sch-crontab td:first-child,
+.sch-crontab button {
+  font-family: var(--mono);
+}
+.sch-screen pre {
+  max-height: 300px;
+  margin: 0;
+  padding: 12px 15px;
+  overflow: auto;
+  border-radius: 9px;
+  background: #19243b;
+  color: #d8e0f0;
+  font: 12.5px/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sch-screen pre.tall {
+  min-height: 132px;
+}
+.sch-screen pre b {
+  color: #8fd0bd;
+  font-weight: 500;
+}
+.sch-screen p {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+}
+.sch-screen p b {
+  margin-left: 10px;
+  padding: 1px 10px;
+  border-radius: 6px;
+  background: #e3f4ee;
+  color: #15594f;
+  font: 600 13px/1.7 var(--mono);
+}
+.sch-screen p b.bad {
+  background: #fdeeea;
+  color: #a23623;
+}
+.sch-env {
+  display: grid;
+  gap: 9px;
+  margin: 8px 0 0;
+}
+.sch-env dt {
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.sch-env dd {
+  margin: 0;
+  font: 12.5px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.sch-mails {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sch-mails.good {
+  color: #15594f;
+}
+.sch-mails.bad {
+  color: #a23623;
+  font-weight: 600;
+}
+.sch-received {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 34px;
+  margin: 14px 0 0;
+}
+.sch-received > span {
+  display: inline-flex;
+  gap: 12px;
+}
+.sch-table {
+  width: 100%;
+}
+.race-body > * + .sch-table,
+.race-body > .sch-screen + *,
+.race-body > .sch-pair + * {
+  margin-top: 14px;
+}
+.sch-table td.bad {
+  color: #a23623;
+  font-weight: 600;
+}
+.sch-table td.good {
+  color: #15594f;
+  font-weight: 600;
+}
+.sch-line {
+  margin: 0;
+}
+.sch-line figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 13px;
+}
+.sch-line figcaption span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sch-line figcaption i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+.sch-axis {
+  position: relative;
+  height: 118px;
+  margin: 12px 30px 0;
+  border-bottom: 2px solid var(--line-strong);
+}
+.sch-axis .halt {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 5px;
+  background: #fbe3dc;
+}
+.sch-axis .mark {
+  position: absolute;
+  bottom: -30px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+  font-size: 13px;
+}
+.sch-axis .mark b {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sch-line .once {
+  background: #1f7a6c;
+  color: #fff;
+}
+.sch-line .twice {
+  background: #c98a12;
+  color: #fff;
+}
+.sch-line .none {
+  border: 2px dashed #c2452d;
+  background: #fff;
+  color: #a23623;
+}
+.sch-line .stopped {
+  border-radius: 3px;
+  background: #fbe3dc;
+}
+.sch-line + p {
+  margin-top: 44px;
+}

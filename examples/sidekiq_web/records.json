@@ -1,0 +1,27 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "sidekiq": "7.3.10",
+  "visits": [
+    {
+      "who": "none",
+      "open": 200,
+      "guarded": 404
+    },
+    {
+      "who": "member",
+      "open": 200,
+      "guarded": 404
+    },
+    {
+      "who": "operator",
+      "open": 200,
+      "guarded": 200
+    }
+  ],
+  "left": {
+    "open": 0,
+    "guarded": 3
+  },
+  "waiting": "3件、最も古いジョブは780分待っています"
+}

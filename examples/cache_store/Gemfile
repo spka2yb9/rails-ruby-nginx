@@ -1,0 +1,9 @@
+source "https://rubygems.org"
+
+ruby "3.4.8"
+
+gem "rails", "8.1.2"
+gem "mysql2", "0.5.7"
+gem "redis", "5.4.1"
+gem "solid_cache", "1.0.10"
+gem "json", "~> 2.9" # 3系はRails 8.1.2のActiveSupport::JSONで使えない

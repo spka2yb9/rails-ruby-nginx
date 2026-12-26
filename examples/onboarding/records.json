@@ -1,0 +1,46 @@
+{
+  "ruby": {
+    "ok": false,
+    "lines": [
+      "Your Ruby version is 3.3.0, but your Gemfile specified 3.4.13"
+    ]
+  },
+  "env": {
+    "ok": false,
+    "lines": [
+      "bin/rails aborted!",
+      "KeyError: key not found: \"MEMBER_SERVICE_URL\" (KeyError)",
+      "Tasks: TOP => db:prepare => db:load_config => environment",
+      "(See full trace by running task with --trace)"
+    ]
+  },
+  "mysql": {
+    "ok": false,
+    "lines": [
+      "bin/rails aborted!",
+      "ActiveRecord::DatabaseConnectionError: There is an issue connecting with your hostname: 127.0.0.1. (ActiveRecord::DatabaseConnectionError)",
+      "Please check your database configuration and ensure there is a valid connection to your database.",
+      "Caused by:",
+      "Mysql2::Error::ConnectionError: Can't connect to MySQL server on '127.0.0.1:3306' (111) (Mysql2::Error::ConnectionError)",
+      "Tasks: TOP => db:prepare",
+      "(See full trace by running task with --trace)"
+    ]
+  },
+  "done": {
+    "ok": true,
+    "lines": [
+      "== 20261201000000 CreateEvents: migrating =====================================",
+      "-- create_table(:events)",
+      "-> （秒）",
+      "== 20261201000000 CreateEvents: migrated (（秒）) ============================"
+    ]
+  },
+  "tables": {
+    "ok": true,
+    "lines": [
+      "ar_internal_metadata",
+      "events",
+      "schema_migrations"
+    ]
+  }
+}

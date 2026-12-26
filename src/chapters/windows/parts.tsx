@@ -28,7 +28,7 @@ export function PatchView({ patch, paths }: { patch: string; paths: Record<strin
 }
 
 /** RSpecの結果を、グループごとの列に分けて並べる。 */
-export function SpecBoard({ label, groups }: { label: string; groups: { title: string; examples: Example[] }[] }) {
+export function SpecBoard({ label, groups }: { label: string; groups: { title: string; examples: Partial<Example>[] }[] }) {
   return (
     <div className="spec-board" role="group" aria-label={label}>
       {groups.map(({ title, examples }) => (

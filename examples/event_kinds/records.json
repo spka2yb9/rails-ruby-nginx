@@ -1,0 +1,2786 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "guards": {
+    "columns": {
+      "events": [
+        "id",
+        "title",
+        "kind",
+        "place",
+        "rain_contact",
+        "join_url",
+        "recording_until"
+      ]
+    },
+    "runs": {
+      "none": {
+        "good": {
+          "code": "event = Event.new(\n  title: \"オンライン星空案内\", kind: \"online\",\n  join_url: \"https://meet.example/a1\", recording_until: \"2027-09-30\", …\n)\nevent.save",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ],
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                null,
+                null,
+                "https://meet.example/a1",
+                "2027-09-30"
+              ]
+            ]
+          },
+          "value": true,
+          "errors": []
+        },
+        "blank": {
+          "code": "event = Event.new(\n  title: \"オンライン星空案内\", kind: \"online\",\n  join_url: \"\", recording_until: \"2027-09-30\", …\n)\nevent.save",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ],
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                null,
+                null,
+                "",
+                "2027-09-30"
+              ]
+            ]
+          },
+          "value": true,
+          "errors": []
+        },
+        "switch": {
+          "code": "Event.where(id: 8).update_all(kind: \"online\")",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "online",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "value": 1
+        }
+      },
+      "model": {
+        "good": {
+          "code": "event = Event.new(\n  title: \"オンライン星空案内\", kind: \"online\",\n  join_url: \"https://meet.example/a1\", recording_until: \"2027-09-30\", …\n)\nevent.save",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ],
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                null,
+                null,
+                "https://meet.example/a1",
+                "2027-09-30"
+              ]
+            ]
+          },
+          "value": true,
+          "errors": []
+        },
+        "blank": {
+          "code": "event = Event.new(\n  title: \"オンライン星空案内\", kind: \"online\",\n  join_url: \"\", recording_until: \"2027-09-30\", …\n)\nevent.save",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "value": false,
+          "errors": [
+            "参加URLを入力してください"
+          ]
+        },
+        "switch": {
+          "code": "Event.where(id: 8).update_all(kind: \"online\")",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "online",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "value": 1
+        }
+      },
+      "check": {
+        "good": {
+          "code": "event = Event.new(\n  title: \"オンライン星空案内\", kind: \"online\",\n  join_url: \"https://meet.example/a1\", recording_until: \"2027-09-30\", …\n)\nevent.save",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ],
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                null,
+                null,
+                "https://meet.example/a1",
+                "2027-09-30"
+              ]
+            ]
+          },
+          "value": true,
+          "errors": []
+        },
+        "blank": {
+          "code": "event = Event.new(\n  title: \"オンライン星空案内\", kind: \"online\",\n  join_url: \"\", recording_until: \"2027-09-30\", …\n)\nevent.save",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "value": false,
+          "errors": [
+            "参加URLを入力してください"
+          ]
+        },
+        "switch": {
+          "code": "Event.where(id: 8).update_all(kind: \"online\")",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "venue",
+                "公園の東口",
+                "メール",
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                "venue",
+                "公民館",
+                "電話",
+                null,
+                null
+              ]
+            ]
+          },
+          "error": {
+            "class": "ActiveRecord::CheckViolation",
+            "message": "Mysql2::Error: Check constraint 'events_online' is violated."
+          }
+        }
+      }
+    }
+  },
+  "enum": {
+    "blank": {
+      "value": "saved"
+    },
+    "sql": "SELECT events.* FROM events WHERE events.kind = 'online'",
+    "validated": [
+      "は一覧にありません"
+    ],
+    "plain": {
+      "error": {
+        "class": "ArgumentError",
+        "message": "'phone' is not a valid kind"
+      }
+    },
+    "existing": {
+      "error": {
+        "class": "ActiveRecord::CheckViolation",
+        "message": "Mysql2::Error: Check constraint 'events_online' is violated."
+      }
+    },
+    "array": {
+      "stored": 1,
+      "read": "visit"
+    }
+  },
+  "messages": {
+    "case": {
+      "class": "Event",
+      "texts": {
+        "join": {
+          "value": "青空小学校の教室に集まってください"
+        },
+        "reminder": {
+          "value": null
+        },
+        "raising": {
+          "error": {
+            "class": "ArgumentError",
+            "message": "visit の案内がありません"
+          }
+        }
+      },
+      "switched": {
+        "code": "photo.update(kind: \"online\")",
+        "columns": {
+          "events": [
+            "id",
+            "title",
+            "kind",
+            "place",
+            "rain_contact",
+            "join_url",
+            "recording_until"
+          ]
+        },
+        "before": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "venue",
+              "公園の東口",
+              "メール",
+              null,
+              null
+            ],
+            [
+              "8",
+              "写真教室",
+              "venue",
+              "公民館",
+              "電話",
+              null,
+              null
+            ],
+            [
+              "23",
+              "出前の星空教室",
+              "visit",
+              "青空小学校",
+              "電話",
+              null,
+              null
+            ]
+          ]
+        },
+        "after": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "venue",
+              "公園の東口",
+              "メール",
+              null,
+              null
+            ],
+            [
+              "8",
+              "写真教室",
+              "venue",
+              "公民館",
+              "電話",
+              null,
+              null
+            ],
+            [
+              "23",
+              "出前の星空教室",
+              "visit",
+              "青空小学校",
+              "電話",
+              null,
+              null
+            ]
+          ]
+        },
+        "value": false,
+        "errors": [
+          "参加URLを入力してください",
+          "録画の公開期限を入力してください"
+        ]
+      },
+      "link": {
+        "value": "/events/8"
+      }
+    },
+    "sti": {
+      "class": "VisitEvent",
+      "texts": {
+        "join": {
+          "value": "青空小学校の教室に集まってください"
+        },
+        "reminder": {
+          "error": {
+            "class": "NotImplementedError",
+            "message": "VisitEvent に reminder がありません"
+          }
+        }
+      },
+      "switched": {
+        "code": "photo.update(type: \"OnlineEvent\")",
+        "columns": {
+          "events": [
+            "id",
+            "title",
+            "type",
+            "place",
+            "rain_contact",
+            "join_url",
+            "recording_until"
+          ]
+        },
+        "before": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "VenueEvent",
+              "公園の東口",
+              "メール",
+              null,
+              null
+            ],
+            [
+              "8",
+              "写真教室",
+              "VenueEvent",
+              "公民館",
+              "電話",
+              null,
+              null
+            ],
+            [
+              "23",
+              "出前の星空教室",
+              "VisitEvent",
+              "青空小学校",
+              "電話",
+              null,
+              null
+            ]
+          ]
+        },
+        "after": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "VenueEvent",
+              "公園の東口",
+              "メール",
+              null,
+              null
+            ],
+            [
+              "8",
+              "写真教室",
+              "OnlineEvent",
+              "公民館",
+              "電話",
+              null,
+              null
+            ],
+            [
+              "23",
+              "出前の星空教室",
+              "VisitEvent",
+              "青空小学校",
+              "電話",
+              null,
+              null
+            ]
+          ]
+        },
+        "value": true,
+        "errors": []
+      },
+      "link": {
+        "error": {
+          "class": "NoMethodError",
+          "message": "undefined method 'venue_event_path'"
+        }
+      },
+      "becomes": {
+        "value": false,
+        "errors": [
+          "参加URLを入力してください",
+          "録画の公開期限を入力してください"
+        ]
+      },
+      "sql": "SELECT events.* FROM events WHERE events.type = 'OnlineEvent'",
+      "loaded": "SELECT events.* FROM events WHERE events.type IN ('OnlineEvent', 'WebinarEvent')",
+      "unknown": {
+        "error": {
+          "class": "ActiveRecord::SubclassNotFound",
+          "message": "The single-table inheritance mechanism failed to locate the subclass: 'PhoneEvent'. This error is raised because the column 'type' is reserved for storing the class in case of inheritance. Please rename this column if you didn't intend it to be used for storing the inheritance class or overwrite Event.inheritance_column to use another column for that information. If you wish to disable single-table inheritance for Event set Event.inheritance_column to nil"
+        }
+      }
+    }
+  },
+  "details": {
+    "has_one": {
+      "columns": {
+        "events": [
+          "id",
+          "title"
+        ],
+        "venue_details": [
+          "id",
+          "event_id",
+          "place",
+          "rain_contact"
+        ],
+        "stream_details": [
+          "id",
+          "event_id",
+          "join_url",
+          "recording_until"
+        ]
+      },
+      "runs": {
+        "blank": {
+          "code": "detail = StreamDetail.new(event_id: 8, recording_until: \"2027-09-30\")\ndetail.save(validate: false)",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ],
+              [
+                "21",
+                "オンライン星空案内"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "7",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "8",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "21",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "22",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ],
+              [
+                "21",
+                "オンライン星空案内"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "7",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "8",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "21",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "22",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "error": {
+            "class": "ActiveRecord::NotNullViolation",
+            "message": "Mysql2::Error: Column 'join_url' cannot be null"
+          },
+          "sql": [
+            "INSERT INTO stream_details (event_id, join_url, recording_until) VALUES (8, NULL, '2027-09-30')"
+          ]
+        },
+        "list": {
+          "code": "events = Event.order(:starts_at)\nevents.map { |event| [event.title, event.how_to_join] }",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ],
+              [
+                "21",
+                "オンライン星空案内"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "7",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "8",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "21",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "22",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ],
+              [
+                "21",
+                "オンライン星空案内"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "7",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "8",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "21",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "22",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "value": [
+            [
+              "夜の天体観測会",
+              "会場（公園の東口）"
+            ],
+            [
+              "写真教室",
+              "会場（公民館）"
+            ],
+            [
+              "オンライン星空案内",
+              "オンライン"
+            ],
+            [
+              "望遠鏡の選び方",
+              "オンライン"
+            ]
+          ],
+          "sql": [
+            "SELECT events.* FROM events ORDER BY events.starts_at ASC",
+            "SELECT venue_details.* FROM venue_details WHERE venue_details.event_id = 7 LIMIT 1",
+            "SELECT venue_details.* FROM venue_details WHERE venue_details.event_id = 8 LIMIT 1",
+            "SELECT venue_details.* FROM venue_details WHERE venue_details.event_id = 21 LIMIT 1",
+            "SELECT venue_details.* FROM venue_details WHERE venue_details.event_id = 22 LIMIT 1"
+          ]
+        },
+        "preload": {
+          "code": "events = Event.includes(:venue_detail).order(:starts_at)\nevents.map { |event| [event.title, event.how_to_join] }",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ],
+              [
+                "21",
+                "オンライン星空案内"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "7",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "8",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "21",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "22",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ],
+              [
+                "21",
+                "オンライン星空案内"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "7",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "8",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "21",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "22",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "value": [
+            [
+              "夜の天体観測会",
+              "会場（公園の東口）"
+            ],
+            [
+              "写真教室",
+              "会場（公民館）"
+            ],
+            [
+              "オンライン星空案内",
+              "オンライン"
+            ],
+            [
+              "望遠鏡の選び方",
+              "オンライン"
+            ]
+          ],
+          "sql": [
+            "SELECT events.* FROM events ORDER BY events.starts_at ASC",
+            "SELECT venue_details.* FROM venue_details WHERE venue_details.event_id IN (7, 8, 21, 22)"
+          ]
+        },
+        "delete": {
+          "code": "Event.find(21).delete",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ],
+              [
+                "21",
+                "オンライン星空案内"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "7",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "8",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "21",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "22",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ],
+              [
+                "21",
+                "オンライン星空案内"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "7",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "8",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "21",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "22",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "error": {
+            "class": "ActiveRecord::InvalidForeignKey",
+            "message": "Mysql2::Error: Cannot delete or update a parent row: a foreign key constraint fails"
+          },
+          "sql": [
+            "SELECT events.* FROM events WHERE events.id = 21 LIMIT 1",
+            "DELETE FROM events WHERE events.id = 21"
+          ]
+        }
+      }
+    },
+    "delegated": {
+      "columns": {
+        "events": [
+          "id",
+          "title",
+          "detail_type",
+          "detail_id"
+        ],
+        "venue_details": [
+          "id",
+          "place",
+          "rain_contact"
+        ],
+        "stream_details": [
+          "id",
+          "join_url",
+          "recording_until"
+        ]
+      },
+      "runs": {
+        "blank": {
+          "code": "detail = StreamDetail.new(recording_until: \"2027-09-30\")\ndetail.save(validate: false)",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "VenueDetail",
+                "1"
+              ],
+              [
+                "8",
+                "写真教室",
+                "VenueDetail",
+                "2"
+              ],
+              [
+                "21",
+                "オンライン星空案内",
+                "StreamDetail",
+                "1"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方",
+                "StreamDetail",
+                "2"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "VenueDetail",
+                "1"
+              ],
+              [
+                "8",
+                "写真教室",
+                "VenueDetail",
+                "2"
+              ],
+              [
+                "21",
+                "オンライン星空案内",
+                "StreamDetail",
+                "1"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方",
+                "StreamDetail",
+                "2"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "error": {
+            "class": "ActiveRecord::NotNullViolation",
+            "message": "Mysql2::Error: Column 'join_url' cannot be null"
+          },
+          "sql": [
+            "INSERT INTO stream_details (join_url, recording_until) VALUES (NULL, '2027-09-30')"
+          ]
+        },
+        "list": {
+          "code": "events = Event.order(:starts_at)\nevents.map { |event| [event.title, event.how_to_join] }",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "VenueDetail",
+                "1"
+              ],
+              [
+                "8",
+                "写真教室",
+                "VenueDetail",
+                "2"
+              ],
+              [
+                "21",
+                "オンライン星空案内",
+                "StreamDetail",
+                "1"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方",
+                "StreamDetail",
+                "2"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "VenueDetail",
+                "1"
+              ],
+              [
+                "8",
+                "写真教室",
+                "VenueDetail",
+                "2"
+              ],
+              [
+                "21",
+                "オンライン星空案内",
+                "StreamDetail",
+                "1"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方",
+                "StreamDetail",
+                "2"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "value": [
+            [
+              "夜の天体観測会",
+              "会場（公園の東口）"
+            ],
+            [
+              "写真教室",
+              "会場（公民館）"
+            ],
+            [
+              "オンライン星空案内",
+              "オンライン"
+            ],
+            [
+              "望遠鏡の選び方",
+              "オンライン"
+            ]
+          ],
+          "sql": [
+            "SELECT events.* FROM events ORDER BY events.starts_at ASC",
+            "SELECT venue_details.* FROM venue_details WHERE venue_details.id = 1 LIMIT 1",
+            "SELECT venue_details.* FROM venue_details WHERE venue_details.id = 2 LIMIT 1",
+            "SELECT stream_details.* FROM stream_details WHERE stream_details.id = 1 LIMIT 1",
+            "SELECT stream_details.* FROM stream_details WHERE stream_details.id = 2 LIMIT 1"
+          ]
+        },
+        "preload": {
+          "code": "events = Event.includes(:detail).order(:starts_at)\nevents.map { |event| [event.title, event.how_to_join] }",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "VenueDetail",
+                "1"
+              ],
+              [
+                "8",
+                "写真教室",
+                "VenueDetail",
+                "2"
+              ],
+              [
+                "21",
+                "オンライン星空案内",
+                "StreamDetail",
+                "1"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方",
+                "StreamDetail",
+                "2"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "VenueDetail",
+                "1"
+              ],
+              [
+                "8",
+                "写真教室",
+                "VenueDetail",
+                "2"
+              ],
+              [
+                "21",
+                "オンライン星空案内",
+                "StreamDetail",
+                "1"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方",
+                "StreamDetail",
+                "2"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "value": [
+            [
+              "夜の天体観測会",
+              "会場（公園の東口）"
+            ],
+            [
+              "写真教室",
+              "会場（公民館）"
+            ],
+            [
+              "オンライン星空案内",
+              "オンライン"
+            ],
+            [
+              "望遠鏡の選び方",
+              "オンライン"
+            ]
+          ],
+          "sql": [
+            "SELECT events.* FROM events ORDER BY events.starts_at ASC",
+            "SELECT venue_details.* FROM venue_details WHERE venue_details.id IN (1, 2)",
+            "SELECT stream_details.* FROM stream_details WHERE stream_details.id IN (1, 2)"
+          ]
+        },
+        "delete": {
+          "code": "Event.find(21).delete",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "VenueDetail",
+                "1"
+              ],
+              [
+                "8",
+                "写真教室",
+                "VenueDetail",
+                "2"
+              ],
+              [
+                "21",
+                "オンライン星空案内",
+                "StreamDetail",
+                "1"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方",
+                "StreamDetail",
+                "2"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "VenueDetail",
+                "1"
+              ],
+              [
+                "8",
+                "写真教室",
+                "VenueDetail",
+                "2"
+              ],
+              [
+                "22",
+                "望遠鏡の選び方",
+                "StreamDetail",
+                "2"
+              ]
+            ],
+            "venue_details": [
+              [
+                "1",
+                "公園の東口",
+                "メール"
+              ],
+              [
+                "2",
+                "公民館",
+                "電話"
+              ]
+            ],
+            "stream_details": [
+              [
+                "1",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ],
+              [
+                "2",
+                "https://meet.example/b2",
+                "2027-10-15"
+              ]
+            ]
+          },
+          "sql": [
+            "SELECT events.* FROM events WHERE events.id = 21 LIMIT 1",
+            "DELETE FROM events WHERE events.id = 21"
+          ]
+        }
+      }
+    }
+  },
+  "storages": {
+    "columns": {
+      "columns": {
+        "events": [
+          "id",
+          "title",
+          "kind",
+          "join_url",
+          "recording_until"
+        ]
+      },
+      "runs": {
+        "fresh": {
+          "code": "Event.create!(\n  title: \"望遠鏡の工作教室\", kind: \"workshop\",\n  material_fee: 1200, belongings: \"はさみ\", …\n)",
+          "before": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ]
+            ]
+          },
+          "error": {
+            "class": "ActiveModel::UnknownAttributeError",
+            "message": "unknown attribute 'material_fee' for Event."
+          }
+        },
+        "typo": {
+          "code": "event.join_ulr = \"https://meet.example/c3\"\nevent.save!",
+          "before": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "https://meet.example/a1",
+                "2027-09-30"
+              ]
+            ]
+          },
+          "error": {
+            "class": "NoMethodError",
+            "message": "undefined method 'join_ulr='"
+          },
+          "read": "https://meet.example/a1",
+          "accessor": "NoMethodError"
+        },
+        "expired": {
+          "code": "event.recording_until < Date.new(2027, 10, 1)",
+          "value": "Thu, 30 Sep 2027",
+          "class": "Date",
+          "answer": true
+        },
+        "search": {
+          "code": "Event.where(recording_until: Date.new(2027, 10, 1)..)",
+          "found": 10,
+          "read": 10,
+          "sql": "SELECT events.* FROM events WHERE events.recording_until >= '2027-10-01'"
+        }
+      },
+      "bad": {
+        "error": {
+          "class": "ActiveRecord::StatementInvalid",
+          "message": "Mysql2::Error: Incorrect date value: '来週' for column 'recording_until' at row 1"
+        }
+      }
+    },
+    "json": {
+      "columns": {
+        "events": [
+          "id",
+          "title",
+          "kind",
+          "details"
+        ]
+      },
+      "runs": {
+        "fresh": {
+          "code": "Event.create!(\n  title: \"望遠鏡の工作教室\", kind: \"workshop\",\n  material_fee: 1200, belongings: \"はさみ\", …\n)",
+          "before": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "{\"join_url\": \"https://meet.example/a1\", \"recording_until\": \"2027-09-30\"}"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "{\"join_url\": \"https://meet.example/a1\", \"recording_until\": \"2027-09-30\"}"
+              ],
+              [
+                "22",
+                "望遠鏡の工作教室",
+                "workshop",
+                "{\"belongings\": \"はさみ\", \"material_fee\": 1200}"
+              ]
+            ]
+          }
+        },
+        "typo": {
+          "code": "event.details[\"join_ulr\"] = \"https://meet.example/c3\"\nevent.save!",
+          "before": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "{\"join_url\": \"https://meet.example/a1\", \"recording_until\": \"2027-09-30\"}"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "{\"join_ulr\": \"https://meet.example/c3\", \"join_url\": \"https://meet.example/a1\", \"recording_until\": \"2027-09-30\"}"
+              ]
+            ]
+          },
+          "read": "https://meet.example/a1",
+          "accessor": "NoMethodError"
+        },
+        "expired": {
+          "code": "event.recording_until < Date.new(2027, 10, 1)",
+          "value": "\"2027-09-30\"",
+          "class": "String",
+          "error": {
+            "class": "ArgumentError",
+            "message": "comparison of String with Date failed"
+          }
+        },
+        "search": {
+          "code": "Event.where(\"details->>'$.recording_until' >= ?\", \"2027-10-01\")",
+          "found": 10,
+          "read": 1000,
+          "sql": "SELECT events.* FROM events WHERE (details->>'$.recording_until' >= '2027-10-01')"
+        }
+      },
+      "bad": {
+        "value": true
+      }
+    },
+    "index": {
+      "columns": {
+        "events": [
+          "id",
+          "title",
+          "kind",
+          "details",
+          "recording_date"
+        ]
+      },
+      "runs": {
+        "fresh": {
+          "code": "Event.create!(\n  title: \"望遠鏡の工作教室\", kind: \"workshop\",\n  material_fee: 1200, belongings: \"はさみ\", …\n)",
+          "before": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "{\"join_url\": \"https://meet.example/a1\", \"recording_until\": \"2027-09-30\"}",
+                "2027-09-30"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "{\"join_url\": \"https://meet.example/a1\", \"recording_until\": \"2027-09-30\"}",
+                "2027-09-30"
+              ],
+              [
+                "22",
+                "望遠鏡の工作教室",
+                "workshop",
+                "{\"belongings\": \"はさみ\", \"material_fee\": 1200}",
+                null
+              ]
+            ]
+          }
+        },
+        "typo": {
+          "code": "event.details[\"join_ulr\"] = \"https://meet.example/c3\"\nevent.save!",
+          "before": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "{\"join_url\": \"https://meet.example/a1\", \"recording_until\": \"2027-09-30\"}",
+                "2027-09-30"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "21",
+                "オンライン星空案内",
+                "online",
+                "{\"join_ulr\": \"https://meet.example/c3\", \"join_url\": \"https://meet.example/a1\", \"recording_until\": \"2027-09-30\"}",
+                "2027-09-30"
+              ]
+            ]
+          },
+          "read": "https://meet.example/a1",
+          "accessor": "NoMethodError"
+        },
+        "expired": {
+          "code": "event.recording_date < Date.new(2027, 10, 1)",
+          "value": "Thu, 30 Sep 2027",
+          "class": "Date",
+          "answer": true
+        },
+        "search": {
+          "code": "Event.where(recording_date: Date.new(2027, 10, 1)..)",
+          "found": 10,
+          "read": 10,
+          "sql": "SELECT events.* FROM events WHERE events.recording_date >= '2027-10-01'"
+        }
+      },
+      "bad": {
+        "error": {
+          "class": "ActiveRecord::StatementInvalid",
+          "message": "Mysql2::Error: Incorrect datetime value: '来週'"
+        }
+      }
+    }
+  },
+  "used": {
+    "sql": "SELECT kind, COUNT(*) AS total, COUNT(place) AS place,\n       COUNT(join_url) AS join_url\nFROM events\nGROUP BY kind\nORDER BY kind;",
+    "columns": [
+      "kind",
+      "total",
+      "place",
+      "join_url"
+    ],
+    "rows": [
+      [
+        "both",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "online",
+        "2",
+        "0",
+        "2"
+      ],
+      [
+        "venue",
+        "1",
+        "1",
+        "0"
+      ]
+    ]
+  },
+  "changes": {
+    "enum": {
+      "files": [
+        {
+          "file": "db/3_allow_both_kind.rb",
+          "added": 21,
+          "removed": 0
+        },
+        {
+          "file": "event.rb",
+          "added": 8,
+          "removed": 5
+        }
+      ],
+      "moved": false,
+      "convert": {
+        "code": "photo.update!(kind: \"both\",\n              join_url: \"https://meet.example/c3\", recording_until: \"2027-10-31\")",
+        "columns": {
+          "events": [
+            "id",
+            "title",
+            "kind",
+            "place",
+            "rain_contact",
+            "join_url",
+            "recording_until"
+          ]
+        },
+        "before": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "venue",
+              "公園の東口",
+              "メール",
+              null,
+              null
+            ],
+            [
+              "8",
+              "写真教室",
+              "venue",
+              "公民館",
+              "電話",
+              null,
+              null
+            ],
+            [
+              "21",
+              "オンライン星空案内",
+              "online",
+              null,
+              null,
+              "https://meet.example/a1",
+              "2027-09-30"
+            ],
+            [
+              "22",
+              "望遠鏡の選び方",
+              "online",
+              null,
+              null,
+              "https://meet.example/b2",
+              "2027-10-15"
+            ]
+          ]
+        },
+        "after": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "venue",
+              "公園の東口",
+              "メール",
+              null,
+              null
+            ],
+            [
+              "8",
+              "写真教室",
+              "both",
+              "公民館",
+              "電話",
+              "https://meet.example/c3",
+              "2027-10-31"
+            ],
+            [
+              "21",
+              "オンライン星空案内",
+              "online",
+              null,
+              null,
+              "https://meet.example/a1",
+              "2027-09-30"
+            ],
+            [
+              "22",
+              "望遠鏡の選び方",
+              "online",
+              null,
+              null,
+              "https://meet.example/b2",
+              "2027-10-15"
+            ]
+          ]
+        },
+        "shown": "会場（公民館）とオンライン",
+        "online": [
+          [
+            21,
+            22
+          ],
+          [
+            8,
+            21,
+            22
+          ]
+        ]
+      },
+      "wrong": {
+        "place": {
+          "class": "ActiveRecord::CheckViolation",
+          "message": "Mysql2::Error: Check constraint 'events_venue' is violated."
+        },
+        "url": {
+          "class": "ActiveRecord::CheckViolation",
+          "message": "Mysql2::Error: Check constraint 'events_online' is violated."
+        },
+        "date": {
+          "class": "ActiveRecord::StatementInvalid",
+          "message": "Mysql2::Error: Incorrect date value: '来週' for column 'recording_until' at row 1"
+        },
+        "kind": {
+          "class": "ActiveRecord::CheckViolation",
+          "message": "Mysql2::Error: Check constraint 'events_kind' is violated."
+        },
+        "both": {
+          "class": "ActiveRecord::CheckViolation",
+          "message": "Mysql2::Error: Check constraint 'events_online' is violated."
+        },
+        "detail": "none"
+      }
+    },
+    "sti": {
+      "files": [
+        {
+          "file": "both_event.rb",
+          "added": 9,
+          "removed": 0
+        },
+        {
+          "file": "db/3_allow_both_type.rb",
+          "added": 21,
+          "removed": 0
+        },
+        {
+          "file": "event.rb",
+          "added": 1,
+          "removed": 1
+        }
+      ],
+      "moved": false,
+      "convert": {
+        "code": "both = photo.becomes!(BothEvent)\nboth.update!(join_url: \"https://meet.example/c3\", recording_until: \"2027-10-31\")",
+        "columns": {
+          "events": [
+            "id",
+            "title",
+            "type",
+            "place",
+            "rain_contact",
+            "join_url",
+            "recording_until"
+          ]
+        },
+        "before": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "VenueEvent",
+              "公園の東口",
+              "メール",
+              null,
+              null
+            ],
+            [
+              "8",
+              "写真教室",
+              "VenueEvent",
+              "公民館",
+              "電話",
+              null,
+              null
+            ],
+            [
+              "21",
+              "オンライン星空案内",
+              "OnlineEvent",
+              null,
+              null,
+              "https://meet.example/a1",
+              "2027-09-30"
+            ],
+            [
+              "22",
+              "望遠鏡の選び方",
+              "OnlineEvent",
+              null,
+              null,
+              "https://meet.example/b2",
+              "2027-10-15"
+            ]
+          ]
+        },
+        "after": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "VenueEvent",
+              "公園の東口",
+              "メール",
+              null,
+              null
+            ],
+            [
+              "8",
+              "写真教室",
+              "BothEvent",
+              "公民館",
+              "電話",
+              "https://meet.example/c3",
+              "2027-10-31"
+            ],
+            [
+              "21",
+              "オンライン星空案内",
+              "OnlineEvent",
+              null,
+              null,
+              "https://meet.example/a1",
+              "2027-09-30"
+            ],
+            [
+              "22",
+              "望遠鏡の選び方",
+              "OnlineEvent",
+              null,
+              null,
+              "https://meet.example/b2",
+              "2027-10-15"
+            ]
+          ]
+        },
+        "shown": "会場（公民館）とオンライン",
+        "online": [
+          [
+            21,
+            22
+          ],
+          [
+            8,
+            21,
+            22
+          ]
+        ]
+      },
+      "wrong": {
+        "place": {
+          "class": "ActiveRecord::CheckViolation",
+          "message": "Mysql2::Error: Check constraint 'events_venue' is violated."
+        },
+        "url": {
+          "class": "ActiveRecord::CheckViolation",
+          "message": "Mysql2::Error: Check constraint 'events_online' is violated."
+        },
+        "date": {
+          "class": "ActiveRecord::StatementInvalid",
+          "message": "Mysql2::Error: Incorrect date value: '来週' for column 'recording_until' at row 1"
+        },
+        "kind": {
+          "class": "ActiveRecord::CheckViolation",
+          "message": "Mysql2::Error: Check constraint 'events_online' is violated."
+        },
+        "both": {
+          "class": "ActiveRecord::CheckViolation",
+          "message": "Mysql2::Error: Check constraint 'events_online' is violated."
+        },
+        "detail": "none"
+      }
+    },
+    "has_one": {
+      "files": [
+        {
+          "file": "event.rb",
+          "added": 4,
+          "removed": 1
+        }
+      ],
+      "moved": false,
+      "convert": {
+        "code": "photo.create_stream_detail!(\n  join_url: \"https://meet.example/c3\", recording_until: \"2027-10-31\"\n)",
+        "columns": {
+          "events": [
+            "id",
+            "title"
+          ],
+          "venue_details": [
+            "id",
+            "event_id",
+            "place",
+            "rain_contact"
+          ],
+          "stream_details": [
+            "id",
+            "event_id",
+            "join_url",
+            "recording_until"
+          ]
+        },
+        "before": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会"
+            ],
+            [
+              "8",
+              "写真教室"
+            ],
+            [
+              "21",
+              "オンライン星空案内"
+            ],
+            [
+              "22",
+              "望遠鏡の選び方"
+            ]
+          ],
+          "venue_details": [
+            [
+              "1",
+              "7",
+              "公園の東口",
+              "メール"
+            ],
+            [
+              "2",
+              "8",
+              "公民館",
+              "電話"
+            ]
+          ],
+          "stream_details": [
+            [
+              "1",
+              "21",
+              "https://meet.example/a1",
+              "2027-09-30"
+            ],
+            [
+              "2",
+              "22",
+              "https://meet.example/b2",
+              "2027-10-15"
+            ]
+          ]
+        },
+        "after": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会"
+            ],
+            [
+              "8",
+              "写真教室"
+            ],
+            [
+              "21",
+              "オンライン星空案内"
+            ],
+            [
+              "22",
+              "望遠鏡の選び方"
+            ]
+          ],
+          "venue_details": [
+            [
+              "1",
+              "7",
+              "公園の東口",
+              "メール"
+            ],
+            [
+              "2",
+              "8",
+              "公民館",
+              "電話"
+            ]
+          ],
+          "stream_details": [
+            [
+              "1",
+              "21",
+              "https://meet.example/a1",
+              "2027-09-30"
+            ],
+            [
+              "2",
+              "22",
+              "https://meet.example/b2",
+              "2027-10-15"
+            ],
+            [
+              "3",
+              "8",
+              "https://meet.example/c3",
+              "2027-10-31"
+            ]
+          ]
+        },
+        "shown": "会場（公民館）とオンライン",
+        "online": [
+          [
+            21,
+            22
+          ],
+          [
+            8,
+            21,
+            22
+          ]
+        ]
+      },
+      "wrong": {
+        "place": {
+          "class": "ActiveRecord::NotNullViolation",
+          "message": "Mysql2::Error: Field 'place' doesn't have a default value"
+        },
+        "url": {
+          "class": "ActiveRecord::NotNullViolation",
+          "message": "Mysql2::Error: Field 'join_url' doesn't have a default value"
+        },
+        "date": {
+          "class": "ActiveRecord::StatementInvalid",
+          "message": "Mysql2::Error: Incorrect date value: '来週' for column 'recording_until' at row 1"
+        },
+        "kind": "none",
+        "both": {
+          "class": "ActiveRecord::NotNullViolation",
+          "message": "Mysql2::Error: Field 'join_url' doesn't have a default value"
+        },
+        "detail": "saved"
+      }
+    },
+    "delegated": {
+      "files": [
+        {
+          "file": "both_detail.rb",
+          "added": 10,
+          "removed": 0
+        },
+        {
+          "file": "db/2_create_both_details.rb",
+          "added": 16,
+          "removed": 0
+        },
+        {
+          "file": "event.rb",
+          "added": 2,
+          "removed": 2
+        }
+      ],
+      "moved": false,
+      "convert": {
+        "code": "old = photo.detail\nboth = BothDetail.new(\n  place: old.place, rain_contact: old.rain_contact,\n  join_url: \"https://meet.example/c3\", recording_until: \"2027-10-31\"\n)\nphoto.update!(detail: both)\nold.destroy!",
+        "columns": {
+          "events": [
+            "id",
+            "title",
+            "detail_type",
+            "detail_id"
+          ],
+          "venue_details": [
+            "id",
+            "place",
+            "rain_contact"
+          ],
+          "stream_details": [
+            "id",
+            "join_url",
+            "recording_until"
+          ],
+          "both_details": [
+            "id",
+            "place",
+            "rain_contact",
+            "join_url",
+            "recording_until"
+          ]
+        },
+        "before": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "VenueDetail",
+              "1"
+            ],
+            [
+              "8",
+              "写真教室",
+              "VenueDetail",
+              "2"
+            ],
+            [
+              "21",
+              "オンライン星空案内",
+              "StreamDetail",
+              "1"
+            ],
+            [
+              "22",
+              "望遠鏡の選び方",
+              "StreamDetail",
+              "2"
+            ]
+          ],
+          "venue_details": [
+            [
+              "1",
+              "公園の東口",
+              "メール"
+            ],
+            [
+              "2",
+              "公民館",
+              "電話"
+            ]
+          ],
+          "stream_details": [
+            [
+              "1",
+              "https://meet.example/a1",
+              "2027-09-30"
+            ],
+            [
+              "2",
+              "https://meet.example/b2",
+              "2027-10-15"
+            ]
+          ],
+          "both_details": []
+        },
+        "after": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "VenueDetail",
+              "1"
+            ],
+            [
+              "8",
+              "写真教室",
+              "BothDetail",
+              "1"
+            ],
+            [
+              "21",
+              "オンライン星空案内",
+              "StreamDetail",
+              "1"
+            ],
+            [
+              "22",
+              "望遠鏡の選び方",
+              "StreamDetail",
+              "2"
+            ]
+          ],
+          "venue_details": [
+            [
+              "1",
+              "公園の東口",
+              "メール"
+            ]
+          ],
+          "stream_details": [
+            [
+              "1",
+              "https://meet.example/a1",
+              "2027-09-30"
+            ],
+            [
+              "2",
+              "https://meet.example/b2",
+              "2027-10-15"
+            ]
+          ],
+          "both_details": [
+            [
+              "1",
+              "公民館",
+              "電話",
+              "https://meet.example/c3",
+              "2027-10-31"
+            ]
+          ]
+        },
+        "shown": "会場（公民館）とオンライン",
+        "online": [
+          [
+            21,
+            22
+          ],
+          [
+            8,
+            21,
+            22
+          ]
+        ]
+      },
+      "wrong": {
+        "place": {
+          "class": "ActiveRecord::NotNullViolation",
+          "message": "Mysql2::Error: Field 'place' doesn't have a default value"
+        },
+        "url": {
+          "class": "ActiveRecord::NotNullViolation",
+          "message": "Mysql2::Error: Field 'join_url' doesn't have a default value"
+        },
+        "date": {
+          "class": "ActiveRecord::StatementInvalid",
+          "message": "Mysql2::Error: Incorrect date value: '来週' for column 'recording_until' at row 1"
+        },
+        "kind": {
+          "class": "ActiveRecord::CheckViolation",
+          "message": "Mysql2::Error: Check constraint 'events_detail_type' is violated."
+        },
+        "both": {
+          "class": "ActiveRecord::NotNullViolation",
+          "message": "Mysql2::Error: Field 'join_url' doesn't have a default value"
+        },
+        "detail": "saved"
+      }
+    },
+    "json": {
+      "files": [
+        {
+          "file": "db/2_allow_both_kind.rb",
+          "added": 8,
+          "removed": 0
+        },
+        {
+          "file": "event.rb",
+          "added": 8,
+          "removed": 5
+        }
+      ],
+      "moved": false,
+      "convert": {
+        "code": "photo.update!(kind: \"both\",\n              join_url: \"https://meet.example/c3\", recording_until: \"2027-10-31\")",
+        "columns": {
+          "events": [
+            "id",
+            "title",
+            "kind",
+            "details"
+          ]
+        },
+        "before": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "venue",
+              "{\"place\": \"公園の東口\", \"rain_contact\": \"メール\"}"
+            ],
+            [
+              "8",
+              "写真教室",
+              "venue",
+              "{\"place\": \"公民館\", \"rain_contact\": \"電話\"}"
+            ],
+            [
+              "21",
+              "オンライン星空案内",
+              "online",
+              "{\"join_url\": \"https://meet.example/a1\", \"recording_until\": \"2027-09-30\"}"
+            ],
+            [
+              "22",
+              "望遠鏡の選び方",
+              "online",
+              "{\"join_url\": \"https://meet.example/b2\", \"recording_until\": \"2027-10-15\"}"
+            ]
+          ]
+        },
+        "after": {
+          "events": [
+            [
+              "7",
+              "夜の天体観測会",
+              "venue",
+              "{\"place\": \"公園の東口\", \"rain_contact\": \"メール\"}"
+            ],
+            [
+              "8",
+              "写真教室",
+              "both",
+              "{\"place\": \"公民館\", \"join_url\": \"https://meet.example/c3\", \"rain_contact\": \"電話\", \"recording_until\": \"2027-10-31\"}"
+            ],
+            [
+              "21",
+              "オンライン星空案内",
+              "online",
+              "{\"join_url\": \"https://meet.example/a1\", \"recording_until\": \"2027-09-30\"}"
+            ],
+            [
+              "22",
+              "望遠鏡の選び方",
+              "online",
+              "{\"join_url\": \"https://meet.example/b2\", \"recording_until\": \"2027-10-15\"}"
+            ]
+          ]
+        },
+        "shown": "会場（公民館）とオンライン",
+        "online": [
+          [
+            21,
+            22
+          ],
+          [
+            8,
+            21,
+            22
+          ]
+        ]
+      },
+      "wrong": {
+        "place": "saved",
+        "url": "saved",
+        "date": "saved",
+        "kind": {
+          "class": "ActiveRecord::CheckViolation",
+          "message": "Mysql2::Error: Check constraint 'events_kind' is violated."
+        },
+        "both": "saved",
+        "detail": "saved"
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "db": "\"StorageEncrypted\": false,",
+  "bucket": "\"SSEAlgorithm\": \"AES256\""
+}

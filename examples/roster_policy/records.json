@@ -1,0 +1,705 @@
+{
+  "environment": {
+    "ruby": "3.4.8",
+    "rails": "8.1.2",
+    "pundit": "2.5.2",
+    "mysql": "8.4.13"
+  },
+  "permissions": {
+    "scattered": {
+      "owner": {
+        "show": {
+          "status": 200,
+          "link": true
+        },
+        "roster": {
+          "status": 404,
+          "link": false
+        },
+        "edit": 200,
+        "update": 204,
+        "checks": [],
+        "name": "青木 あおい",
+        "actor": 101
+      },
+      "visitor": {
+        "show": {
+          "status": 404,
+          "link": false
+        },
+        "roster": {
+          "status": 404,
+          "link": false
+        },
+        "edit": 404,
+        "update": 404,
+        "checks": [],
+        "name": "青木 葵",
+        "actor": null
+      },
+      "host": {
+        "show": {
+          "status": 404,
+          "link": false
+        },
+        "roster": {
+          "status": 200,
+          "link": true
+        },
+        "edit": 200,
+        "update": 204,
+        "checks": [],
+        "name": "青木 あおい",
+        "actor": 103
+      },
+      "staff": {
+        "show": {
+          "status": 404,
+          "link": false
+        },
+        "roster": {
+          "status": 200,
+          "link": false
+        },
+        "edit": 200,
+        "update": 204,
+        "checks": [],
+        "name": "青木 あおい",
+        "actor": 106
+      },
+      "other": {
+        "show": {
+          "status": 404,
+          "link": false
+        },
+        "roster": {
+          "status": 404,
+          "link": false
+        },
+        "edit": 404,
+        "update": 404,
+        "checks": [],
+        "name": "青木 葵",
+        "actor": null
+      }
+    },
+    "plain": {
+      "owner": {
+        "show": {
+          "status": 200,
+          "link": true
+        },
+        "roster": {
+          "status": 404,
+          "link": false
+        },
+        "edit": 200,
+        "update": 204,
+        "checks": [
+          [
+            "ReservationPolicy#update?",
+            true
+          ]
+        ],
+        "name": "青木 あおい",
+        "actor": 101
+      },
+      "visitor": {
+        "show": {
+          "status": 404,
+          "link": false
+        },
+        "roster": {
+          "status": 404,
+          "link": false
+        },
+        "edit": 404,
+        "update": 404,
+        "checks": [
+          [
+            "ReservationPolicy#update?",
+            false
+          ]
+        ],
+        "name": "青木 葵",
+        "actor": null
+      },
+      "host": {
+        "show": {
+          "status": 404,
+          "link": false
+        },
+        "roster": {
+          "status": 200,
+          "link": true
+        },
+        "edit": 200,
+        "update": 204,
+        "checks": [
+          [
+            "ReservationPolicy#update?",
+            true
+          ]
+        ],
+        "name": "青木 あおい",
+        "actor": 103
+      },
+      "staff": {
+        "show": {
+          "status": 404,
+          "link": false
+        },
+        "roster": {
+          "status": 200,
+          "link": false
+        },
+        "edit": 404,
+        "update": 404,
+        "checks": [
+          [
+            "ReservationPolicy#update?",
+            false
+          ]
+        ],
+        "name": "青木 葵",
+        "actor": null
+      },
+      "other": {
+        "show": {
+          "status": 404,
+          "link": false
+        },
+        "roster": {
+          "status": 404,
+          "link": false
+        },
+        "edit": 404,
+        "update": 404,
+        "checks": [
+          [
+            "ReservationPolicy#update?",
+            false
+          ]
+        ],
+        "name": "青木 葵",
+        "actor": null
+      }
+    }
+  },
+  "conditions": {
+    "owner": {
+      "view": false,
+      "action": true,
+      "policy": true
+    },
+    "visitor": {
+      "view": false,
+      "action": false,
+      "policy": false
+    },
+    "host": {
+      "view": true,
+      "action": true,
+      "policy": true
+    },
+    "staff": {
+      "view": false,
+      "action": true,
+      "policy": false
+    },
+    "other": {
+      "view": false,
+      "action": false,
+      "policy": false
+    }
+  },
+  "pundit": {
+    "off": {
+      "owner": {
+        "update": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE (reservations.account_id = 101 OR reservations.event_id IN (SELECT events.id FROM events WHERE (events.organizer_id = 101 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 101)))) AND reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [
+            [
+              "ReservationPolicy#update?",
+              true
+            ]
+          ],
+          "error": null,
+          "status": 204,
+          "name": "青木 あおい",
+          "arrived": false
+        },
+        "roster": {
+          "status": 404,
+          "sql": [
+            "SELECT events.* FROM events WHERE (events.organizer_id = 101 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 101)) AND events.id = 7 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "ActiveRecord::RecordNotFound",
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "check_in": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": null,
+          "status": 204,
+          "name": "青木 葵",
+          "arrived": true
+        }
+      },
+      "visitor": {
+        "update": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE (reservations.account_id = 102 OR reservations.event_id IN (SELECT events.id FROM events WHERE (events.organizer_id = 102 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 102)))) AND reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "ActiveRecord::RecordNotFound",
+          "status": 404,
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "roster": {
+          "status": 404,
+          "sql": [
+            "SELECT events.* FROM events WHERE (events.organizer_id = 102 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 102)) AND events.id = 7 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "ActiveRecord::RecordNotFound",
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "check_in": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": null,
+          "status": 204,
+          "name": "青木 葵",
+          "arrived": true
+        }
+      },
+      "host": {
+        "update": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE (reservations.account_id = 103 OR reservations.event_id IN (SELECT events.id FROM events WHERE (events.organizer_id = 103 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 103)))) AND reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [
+            [
+              "ReservationPolicy#update?",
+              true
+            ]
+          ],
+          "error": null,
+          "status": 204,
+          "name": "青木 あおい",
+          "arrived": false
+        },
+        "roster": {
+          "status": 200,
+          "sql": [
+            "SELECT events.* FROM events WHERE (events.organizer_id = 103 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 103)) AND events.id = 7 LIMIT 1"
+          ],
+          "checks": [
+            [
+              "EventPolicy#roster?",
+              true
+            ],
+            [
+              "ReservationPolicy#update?",
+              true
+            ],
+            [
+              "ReservationPolicy#update?",
+              true
+            ]
+          ],
+          "error": null,
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "check_in": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": null,
+          "status": 204,
+          "name": "青木 葵",
+          "arrived": true
+        }
+      },
+      "staff": {
+        "update": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE (reservations.account_id = 106 OR reservations.event_id IN (SELECT events.id FROM events WHERE (events.organizer_id = 106 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 106)))) AND reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [
+            [
+              "ReservationPolicy#update?",
+              false
+            ]
+          ],
+          "error": "Pundit::NotAuthorizedError",
+          "status": 403,
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "roster": {
+          "status": 200,
+          "sql": [
+            "SELECT events.* FROM events WHERE (events.organizer_id = 106 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 106)) AND events.id = 7 LIMIT 1"
+          ],
+          "checks": [
+            [
+              "EventPolicy#roster?",
+              true
+            ],
+            [
+              "ReservationPolicy#update?",
+              false
+            ],
+            [
+              "ReservationPolicy#update?",
+              false
+            ]
+          ],
+          "error": null,
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "check_in": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": null,
+          "status": 204,
+          "name": "青木 葵",
+          "arrived": true
+        }
+      },
+      "other": {
+        "update": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE (reservations.account_id = 104 OR reservations.event_id IN (SELECT events.id FROM events WHERE (events.organizer_id = 104 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 104)))) AND reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "ActiveRecord::RecordNotFound",
+          "status": 404,
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "roster": {
+          "status": 404,
+          "sql": [
+            "SELECT events.* FROM events WHERE (events.organizer_id = 104 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 104)) AND events.id = 7 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "ActiveRecord::RecordNotFound",
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "check_in": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": null,
+          "status": 204,
+          "name": "青木 葵",
+          "arrived": true
+        }
+      }
+    },
+    "on": {
+      "owner": {
+        "update": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE (reservations.account_id = 101 OR reservations.event_id IN (SELECT events.id FROM events WHERE (events.organizer_id = 101 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 101)))) AND reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [
+            [
+              "ReservationPolicy#update?",
+              true
+            ]
+          ],
+          "error": null,
+          "status": 204,
+          "name": "青木 あおい",
+          "arrived": false
+        },
+        "roster": {
+          "status": 404,
+          "sql": [
+            "SELECT events.* FROM events WHERE (events.organizer_id = 101 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 101)) AND events.id = 7 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "ActiveRecord::RecordNotFound",
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "check_in": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "Pundit::AuthorizationNotPerformedError",
+          "status": 500,
+          "name": "青木 葵",
+          "arrived": true
+        }
+      },
+      "visitor": {
+        "update": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE (reservations.account_id = 102 OR reservations.event_id IN (SELECT events.id FROM events WHERE (events.organizer_id = 102 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 102)))) AND reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "ActiveRecord::RecordNotFound",
+          "status": 404,
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "roster": {
+          "status": 404,
+          "sql": [
+            "SELECT events.* FROM events WHERE (events.organizer_id = 102 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 102)) AND events.id = 7 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "ActiveRecord::RecordNotFound",
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "check_in": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "Pundit::AuthorizationNotPerformedError",
+          "status": 500,
+          "name": "青木 葵",
+          "arrived": true
+        }
+      },
+      "host": {
+        "update": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE (reservations.account_id = 103 OR reservations.event_id IN (SELECT events.id FROM events WHERE (events.organizer_id = 103 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 103)))) AND reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [
+            [
+              "ReservationPolicy#update?",
+              true
+            ]
+          ],
+          "error": null,
+          "status": 204,
+          "name": "青木 あおい",
+          "arrived": false
+        },
+        "roster": {
+          "status": 200,
+          "sql": [
+            "SELECT events.* FROM events WHERE (events.organizer_id = 103 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 103)) AND events.id = 7 LIMIT 1"
+          ],
+          "checks": [
+            [
+              "EventPolicy#roster?",
+              true
+            ],
+            [
+              "ReservationPolicy#update?",
+              true
+            ],
+            [
+              "ReservationPolicy#update?",
+              true
+            ]
+          ],
+          "error": null,
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "check_in": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "Pundit::AuthorizationNotPerformedError",
+          "status": 500,
+          "name": "青木 葵",
+          "arrived": true
+        }
+      },
+      "staff": {
+        "update": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE (reservations.account_id = 106 OR reservations.event_id IN (SELECT events.id FROM events WHERE (events.organizer_id = 106 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 106)))) AND reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [
+            [
+              "ReservationPolicy#update?",
+              false
+            ]
+          ],
+          "error": "Pundit::NotAuthorizedError",
+          "status": 403,
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "roster": {
+          "status": 200,
+          "sql": [
+            "SELECT events.* FROM events WHERE (events.organizer_id = 106 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 106)) AND events.id = 7 LIMIT 1"
+          ],
+          "checks": [
+            [
+              "EventPolicy#roster?",
+              true
+            ],
+            [
+              "ReservationPolicy#update?",
+              false
+            ],
+            [
+              "ReservationPolicy#update?",
+              false
+            ]
+          ],
+          "error": null,
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "check_in": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "Pundit::AuthorizationNotPerformedError",
+          "status": 500,
+          "name": "青木 葵",
+          "arrived": true
+        }
+      },
+      "other": {
+        "update": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE (reservations.account_id = 104 OR reservations.event_id IN (SELECT events.id FROM events WHERE (events.organizer_id = 104 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 104)))) AND reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "ActiveRecord::RecordNotFound",
+          "status": 404,
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "roster": {
+          "status": 404,
+          "sql": [
+            "SELECT events.* FROM events WHERE (events.organizer_id = 104 OR events.id IN (SELECT event_staffs.event_id FROM event_staffs WHERE event_staffs.account_id = 104)) AND events.id = 7 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "ActiveRecord::RecordNotFound",
+          "name": "青木 葵",
+          "arrived": false
+        },
+        "check_in": {
+          "sql": [
+            "SELECT reservations.* FROM reservations WHERE reservations.id = 1 LIMIT 1"
+          ],
+          "checks": [],
+          "error": "Pundit::AuthorizationNotPerformedError",
+          "status": 500,
+          "name": "青木 葵",
+          "arrived": true
+        }
+      }
+    }
+  },
+  "columns": {
+    "hidden": {
+      "host": {
+        "html": {
+          "status": 200,
+          "email": true,
+          "name": true
+        },
+        "json": {
+          "status": 200,
+          "email": true,
+          "name": true
+        },
+        "csv": {
+          "status": 200,
+          "email": true,
+          "name": true
+        }
+      },
+      "staff": {
+        "html": {
+          "status": 200,
+          "email": false,
+          "name": true
+        },
+        "json": {
+          "status": 200,
+          "email": true,
+          "name": true
+        },
+        "csv": {
+          "status": 200,
+          "email": true,
+          "name": true
+        }
+      }
+    },
+    "chosen": {
+      "host": {
+        "html": {
+          "status": 200,
+          "email": true,
+          "name": true
+        },
+        "json": {
+          "status": 200,
+          "email": true,
+          "name": true
+        },
+        "csv": {
+          "status": 200,
+          "email": true,
+          "name": true
+        }
+      },
+      "staff": {
+        "html": {
+          "status": 200,
+          "email": false,
+          "name": true
+        },
+        "json": {
+          "status": 200,
+          "email": false,
+          "name": true
+        },
+        "csv": {
+          "status": 200,
+          "email": false,
+          "name": true
+        }
+      }
+    }
+  },
+  "source": {
+    "file": "pundit-2.5.2/lib/pundit/authorization.rb",
+    "line": 89,
+    "code": "def authorize(record, query = nil, policy_class: nil)\n  query ||= \"#{action_name}?\"\n\n  @_pundit_policy_authorized = true\n\n  pundit.authorize(record, query: query, policy_class: policy_class)\nend\n"
+  },
+  "spec": "名前の変更と名簿の権限\n  本人\n  別の参加者\n  主催者\n  スタッフ\n  別のイベントの主催者\n5 examples, 0 failures",
+  "broken_spec": "名前の変更と名簿の権限\n  本人\n  別の参加者\n  主催者\n  スタッフ (FAILED - 1)\n  別のイベントの主催者\nFailures:\n  1) 名前の変更と名簿の権限 スタッフ\n     Failure/Error: expect(ReservationPolicy.new(account, ticket).update?).to be(update)\n       expected false\n            got true\n5 examples, 1 failure"
+}

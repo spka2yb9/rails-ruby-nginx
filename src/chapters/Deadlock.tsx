@@ -2,10 +2,12 @@ import { useState } from 'react'
 import type { ChapterProps } from '../desk'
 import { Hint, Reading } from '../components/Lesson'
 import { CodeBlock, extractRegion } from '../components/code'
-import { usePanel } from '../components/Lab'
+import { Panel, usePanel } from '../components/Lab'
 import { Decision, Rows } from '../components/Workshop'
 import { deadlockData, type CountWay, type MoveWay, type RetryPlace } from '../labs/deadlock'
-import { CountLab, MoveLab, RetryLab, WaitLab } from './DeadlockLab'
+import { gapData, modesOf, tryRows, type GapWay } from '../labs/gapLocks'
+import { CountLab, GapLab, MoveLab, RetryLab, WaitLab } from './DeadlockLab'
+import booking from '../../examples/gap_locks/booking.rb?raw'
 import move from '../../examples/deadlock/move.rb?raw'
 import spec from '../../examples/deadlock/record_spec.rb?raw'
 
@@ -15,21 +17,24 @@ export function Deadlock({ tab }: ChapterProps) {
   const { panel, show } = usePanel()
   const [way, setWay] = useState<MoveWay>('given')
   const [count, setCount] = useState<CountWay>('after')
+  const [gap, setGap] = useState<GapWay>('missing')
   const [place, setPlace] = useState<RetryPlace>('inside')
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <MoveLab way={way} select={setWay} />
         ) : tab === 1 ? (
           <CountLab way={count} select={setCount} />
         ) : tab === 2 ? (
+          <GapLab way={gap} select={setGap} />
+        ) : tab === 3 ? (
           <WaitLab />
         ) : (
           <RetryLab place={place} select={setPlace} />
         )}
-      </div>
-      <Reading id="36" tab={tab}>
+      </Panel>
+      <Reading id="42" tab={tab}>
         <>
           <h2>予約先を変更したら1人だけエラーになった</h2>
           <p>
@@ -44,7 +49,7 @@ export function Deadlock({ tab }: ChapterProps) {
             「最初から」を押し、「次へ」でSQLを1つずつ進めてください。Aが伊藤さん、Bが森さんの処理です。Aはイベント7の行を、Bはイベント8の行をロックします。その後、Aはイベント8を、Bはイベント7をロックしようとするので、どちらも相手がコミットするまで待つことになります。
           </p>
           <p>
-            このように、2つ以上の処理が互いに相手のロックの解放を待ち、どれも先に進めない状態をデッドロックと呼びます。第35章の例では相手がコミットすれば待ちが終わりましたが、デッドロックは待ち続けても終わりません。
+            このように、2つ以上の処理が互いに相手のロックの解放を待ち、どれも先に進めない状態をデッドロックと呼びます。第41章の例では相手がコミットすれば待ちが終わりましたが、デッドロックは待ち続けても終わりません。
           </p>
           <h3>MySQLが片方をロールバックする</h3>
           <p>
@@ -68,7 +73,7 @@ export function Deadlock({ tab }: ChapterProps) {
             どちらの処理もイベント7、イベント8の順にロックします。Bは最初のイベント7で待つので、イベント8をロックしたまま待つことはありません。Aがコミットすると、Bの変更も成功しました。
           </p>
           <p>
-            同じ行をロックするすべての処理で、この順番をそろえます。イベントの行をまとめて更新するバッチ処理がIDの大きい順にロックしていると、予約先の変更との間でデッドロックが発生することがあります。
+            同じ行をロックするすべての処理で、この順番をそろえます。イベントの行をまとめて更新する別の処理がIDの大きい順にロックしていると、予約先の変更との間でデッドロックが発生することがあります。
           </p>
           <Decision
             label="2つの倉庫の在庫"
@@ -91,7 +96,7 @@ export function Deadlock({ tab }: ChapterProps) {
             次は青木さんと森さんが同じイベントに同時に申し込んだ場合です。ロックするイベントは1つなので、順番の問題は起こらないように見えます。
           </p>
           <p>
-            第31章で扱った <code>counter_cache</code>{' '}
+            第37章で扱った <code>counter_cache</code>{' '}
             を使い、予約の件数をイベントの行にも保存することにしました。予約を追加すると、Railsは続けてイベントの <code>booked_count</code>{' '}
             を1増やします。件数を保存しない <code>Reservation</code> と比べられるように、同じ <code>reservations</code>{' '}
             テーブルを使う別のモデルを作りました。
@@ -129,7 +134,7 @@ export function Deadlock({ tab }: ChapterProps) {
             で先にイベントの行の排他ロックを取得します。Bは予約を追加する前に待つので、共有ロックを取得していません。Aがコミットした後に件数を読み直し、空席があれば予約を追加します。
           </p>
           <Hint>
-            第34章の予約の受付処理は最初にイベントの行をロックしていました。定員を守るための実装が、ここではデッドロックも防いでいます。件数を保存しない場合や、予約の追加とは別のトランザクションで件数を更新する場合は、待ち方が変わります。
+            第40章の予約の受付処理は最初にイベントの行をロックしていました。定員を守るための実装が、ここではデッドロックも防いでいます。件数を保存しない場合や、予約の追加とは別のトランザクションで件数を更新する場合は、待ち方が変わります。
           </Hint>
           <Decision
             label="デッドロックの原因の調べ方"
@@ -147,18 +152,103 @@ export function Deadlock({ tab }: ChapterProps) {
           />
         </>
         <>
-          <h2>50秒待ってからエラーになった</h2>
+          <h2>別の人の申し込みと重なっただけでエラーになった</h2>
           <p>
-            別の日、イベント7への申し込みが次々に失敗しました。どのリクエストも50秒ほど待ち、{errors[0].error[0].replace('ActiveRecord::', '')}{' '}
-            という例外で終わっています。デッドロックなら、MySQLがすぐに検出して片方をロールバックするはずです。
+            第38章の <code>book!</code>{' '}
+            は、予約を追加して重複エラーになったら、登録済みの予約を検索し直しました。重複エラーが発生する前に確認しようと考え、自分の予約をロックしながら検索し、なければ追加するメソッドに書き換えました。
+          </p>
+          <CodeBlock title="app/models/event.rb" lang="rb" code={extractRegion(booking, 'missing')} />
+          <p>
+            予約が1件もない写真教室（イベント8）に、青木さんと森さんが同時に申し込みました。予約できたのは青木さんだけで、森さんの処理はデッドロックのエラーになりました。会員IDが違うので、2人が検索した予約も違います。
+          </p>
+          {show('自分の予約をロックして探す', () => setGap('missing'))}
+          <p>
+            「最初から」を押し、「次へ」で進めてください。検索の結果はAもBも0件です。ロックする行はないはずなのに、続く <code>INSERT</code>{' '}
+            でAが待ち、Bがエラーになりました。
+          </p>
+          <h3>行がなければ、行が入る場所をロックする</h3>
+          <p>
+            <code>FOR UPDATE</code>{' '}
+            を付けて検索すると、MySQLは検索に使ったインデックスの上でロックを取得します。条件に合う行がなければ、その行が入る場所、つまり前後の行に挟まれた間をロックします。これをギャップロックと呼びます。実習の下の一覧は、ユニークインデックスに並ぶ予約です。AとBの検索が終わった時点では、イベント7、会員3の予約と、イベント9、会員2の予約の間がロックされています。
           </p>
           <p>
-            今回は一方だけが待っていました。相手がロックを保持したまま、コミットもロールバックもしない場合に起こる待ちです。MySQLは、行ロックを待つ時間が上限を超えると、待っている側のSQLをエラーにします。上限はデフォルトで
-            {deadlockData.wait}秒です。
+            間をロックするのは、同じトランザクションの中でもう一度検索したときに、前はなかった行が見つかるファントムリードを防ぐためです。行の排他ロックと違い、1つの間を複数の処理が同時にロックできます。AとBの検索が待たずに終わったのは、そのためです。ほかの処理がロックした場所に行を追加しようとすると、解放されるまで待ちます。AはBのロックを、BはAのロックを待つので、デッドロックになりました。
+          </p>
+          <p>
+            ロックされるのは、探した会員が入る場所だけではありません。Aが検索した後に、別のコネクションで予約を1件ずつ追加しました。
+          </p>
+          <Rows label="Aが検索した後に追加した予約" columns={['追加した予約', 'インデックスでの場所', '結果']} rows={tryRows} />
+          <p>
+            天体観測会（イベント7）に申し込む会員5も、写真教室の確認が終わるまで待ちました。予約が少ないうちは前後の行が離れているので、同じ間に入る申し込みが多くなります。受付を始めた直後だけデッドロックが発生するときは、存在しない行をロックしていないかを調べます。
+          </p>
+          <h3>必ず存在する行をロックする</h3>
+          <CodeBlock title="app/models/event.rb" lang="rb" code={extractRegion(booking, 'event')} />
+          {show('イベントの行をロックしてから探す', () => setGap('event'))}
+          <p>
+            イベント8の行は、予約が1件もなくても存在します。先にこの行をロックすると、Bは検索する前に待つので、予約の検索にロックは必要ありません。定員を確認する申し込みは第40章でこの行をロックしているので、重複の確認も同じトランザクションの中で行います。
+          </p>
+          {show('ロックせずに追加する', () => setGap('insert'))}
+          <p>
+            定員がない場合は、第38章の <code>book!</code>{' '}
+            のように追加して、重複の判定をユニークインデックスに任せます。待つのは、同じ会員の申し込みが重なったときだけです。
+          </p>
+          <h3>範囲の検索でも間をロックする</h3>
+          <p>
+            取得されたロックはMySQLの <code>performance_schema.data_locks</code>{' '}
+            で調べられます。検索の条件を変え、ユニークインデックスに取得されたロックを並べました。
+          </p>
+          <Rows
+            label="検索の条件と、取得されたロック"
+            columns={['検索の条件', '見つかった予約', 'LOCK_MODE', 'ロックした範囲']}
+            rows={[
+              [gapData.locks.found.where, '1件', modesOf('found').join('、'), '見つかった行だけ'],
+              [gapData.locks.missing.where, '0件', modesOf('missing').join('、'), '行が入る間だけ'],
+              [gapData.locks.range.where, '2件', modesOf('range').join(' / '), '2つの行と、それぞれの手前の間。最後の行の後ろの間'],
+            ]}
+          />
+          <p>
+            <code>X</code> は排他ロックを表します。<code>REC_NOT_GAP</code> が付くと行だけ、<code>GAP</code> が付くと間だけです。
+            <code>X</code>{' '}
+            だけなら、行とその手前の間をまとめてロックしています。これをネクストキーロックと呼びます。イベントの予約をまとめて <code>lock</code>{' '}
+            で取得すると、そのイベントへの新しい申し込みも、コミットするまで待つことになります。
+          </p>
+          <Hint>
+            第41章のトランザクション分離レベルを <code>READ COMMITTED</code> に変えると、検索では間をロックしません。書き換えたメソッドと同じSQLを同じ順番で試すと、2人とも予約できました。ただし、重複の判定と外部キーの確認では間のロックが使われます。通常の{' '}
+            <code>SELECT</code> が読み取る内容も変わるので、先に、ロックする行を見直します。
+          </Hint>
+          <Decision
+            label="日ごとの貸し出し件数"
+            hint="図書館のアプリは日ごとの貸し出し件数を1日1行で保存しています。その日の行をロックして検索し、なければ追加し、あれば1増やします。朝の最初の貸し出しが重なると、デッドロックになります。どう直しますか。"
+            options={[
+              [
+                'デッドロックになったら、トランザクションを最初から実行し直す',
+                '2回目は相手が追加した行が見つかるので成功します。ただし原因は残るので、貸し出しが重なる朝は、毎日エラーと待ちが発生します。',
+              ],
+              [
+                '日付にユニークインデックスを張り、追加と加算を1つのSQLで実行する',
+                'MySQLの INSERT … ON DUPLICATE KEY UPDATE は、行がなければ追加し、あれば更新します。先に検索しないので、間のロックを互いに待つことはありません。Railsでは upsert で発行できます。',
+              ],
+              [
+                '前の日のうちに、翌日の行を追加しておく',
+                '行が必ずあるので、その行だけをロックできます。前の日の処理が失敗したときに、誰が気づき、どう追加するかも決めておきます。',
+              ],
+            ]}
+          />
+        </>
+        <>
+          <h2>50秒待ってからエラーになった</h2>
+          <p>
+            別の日、イベント7への申し込みが次々に失敗しました。どのリクエストも50秒ほど待ち、
+            <code>{errors[0].error[0]}</code> という例外で終わっています。デッドロックなら、MySQLがすぐに検出して片方をロールバックするはずです。
+          </p>
+          <p>
+            今回は一方だけが待っていました。相手がロックを保持したまま、コミットもロールバックもしない場合に起こる待ちです。MySQLは、行ロックを待つ時間が上限を超えると、待っている側のSQLをエラーにします。上限を決める設定は{' '}
+            <code>innodb_lock_wait_timeout</code> で、デフォルトは{deadlockData.wait}秒です。Railsでは{' '}
+            <code>config/database.yml</code> の <code>variables</code> に書くと、アプリのコネクションだけ値を変えられます。
           </p>
           <h3>ロックを保持しているコネクションを調べる</h3>
           <p>
-            上のターミナルで「例を実行」を3回押し、3つの結果を順番に確認してください。コマンドの末尾の <code>\G</code>{' '}
+            実習のターミナルで「例を実行」を3回押し、3つの結果を順番に確認してください。コマンドの末尾の <code>\G</code>{' '}
             は、結果をカラムごとに改行して表示する指定です。出力は調査に使う項目だけを抜粋し、コネクションIDは教材用に41と58へ置き換えています。
           </p>
           <ol>
@@ -172,9 +262,10 @@ export function Deadlock({ tab }: ChapterProps) {
             <code>BEGIN</code> と <code>UPDATE</code> を実行し、コミットせずに席を離れた場合に、この状態になります。
           </p>
           <p>
-            コネクションIDが分かったら、そのコネクションを使っているプロセスを調べます。上の出力では省きましたが、<code>SHOW PROCESSLIST</code>{' '}
-            の <code>Host</code> には、接続元のサーバーとポート番号が表示されます。止めてよい処理だと確認してから、<code>KILL 41</code>{' '}
-            でコネクションを切断します。切断された側の変更はロールバックされます。
+            コネクションIDが分かったら、そのコネクションを使っているプロセスを調べます。実習の出力では省きましたが、<code>SHOW PROCESSLIST</code>{' '}
+            の <code>Host</code> には接続元のサーバーとポート番号が表示されます。止めてよい処理だと確認してから、<code>KILL 41</code>{' '}
+            でコネクションを切断します。切断された側の変更はロールバックされます。AWSのRDSとAuroraでは、<code>KILL 41</code> の代わりに{' '}
+            <code>CALL mysql.rds_kill(41);</code> を使います。
           </p>
           <Hint>
             この調査にはほかのコネクションの情報を参照する権限が必要です。予約を受け付けるアプリケーションのMySQLユーザーには付与せず、調査用のユーザーを別に作成しておきます。
@@ -215,22 +306,22 @@ export function Deadlock({ tab }: ChapterProps) {
         <>
           <h2>リトライするなら、どこからやり直すか</h2>
           <p>
-            ロックする順番をそろえても、すべてのデッドロックをなくせるとは限りません。インデックスの範囲にかかるロックや、後から追加した処理が関わることもあります。それでも、デッドロックはトランザクションを最初から実行し直せば成功することが多いエラーです。
+            ロックする順番をそろえても、すべてのデッドロックをなくせるとは限りません。範囲を検索したときの間のロックや、後から追加した処理が関わることもあります。それでも、デッドロックはトランザクションを最初から実行し直せば成功することが多いエラーです。
           </p>
           <p>
             青木さんの予約番号2をキャンセルし、同じイベントに申し込み直す処理で試します。2つの変更は1つのトランザクションにまとめました。途中で1回だけデッドロックを発生させるために、写真教室の件数を更新するSQLも加えています。
           </p>
           <CodeBlock title="app/models/concerns/retrying.rb" lang="rb" code={extractRegion(move, 'retrying')} />
           <p>
-            <code>yield</code> は、<code>Retrying.call</code> に渡したブロックを実行します。デッドロックの例外が発生すると、<code>retry</code>{' '}
-            で <code>begin</code> の最初に戻り、ブロックをもう一度実行します。
+            第35章の <code>yield</code> と <code>retry</code> を組み合わせたメソッドです。<code>Retrying.call</code>{' '}
+            に渡したブロックを実行し、デッドロックの例外が発生したら、<code>begin</code> の最初に戻ってもう一度実行します。
           </p>
           {show('トランザクションの中でリトライする', () => setPlace('inside'))}
           <p>
             申し込みの部分だけをリトライすると、予約が2件とも予約中になりました。デッドロックが発生したとき、MySQLは予約番号2のキャンセルもロールバックしています。リトライしたのは申し込みだけなので、予約番号2は予約中のまま残りました。
           </p>
           <p>
-            第32章のユニークインデックスがあれば、2件目の予約を追加するときに重複エラーになります。この実行記録のテーブルには追加していません。
+            第38章のユニークインデックスがあれば、2件目の予約を追加するときに重複エラーになります。この実行記録のテーブルには追加していません。
           </p>
           {show('トランザクションの最初からリトライする', () => setPlace('outside'))}
           <p>
@@ -294,6 +385,9 @@ export function Deadlock({ tab }: ChapterProps) {
               ],
             ]}
           />
+          <p>
+            第7部では、複数の人が同時に操作しても定員を超えない申し込みを作りました。次の章からは、イベントに関連するテーブルを増やします。最初に扱うのは、天体観測会の当日に来る3人の解説員です。
+          </p>
         </>
       </Reading>
     </>

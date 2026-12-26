@@ -1,23 +1,26 @@
-import { DatabaseZap, Globe, History, KeyRound, ServerOff } from 'lucide-react'
+import { DatabaseZap, Globe, History, KeyRound, ServerOff, Share2 } from 'lucide-react'
 import { Choice } from '../../components/controls'
 import { Bars, Journey, Lab } from '../../components/Lab'
 import { Rows } from '../../components/Workshop'
 import {
+  acts,
+  describeForm,
   describeMoments,
   describeRace,
   describeRush,
   describeShared,
   describeVisits,
+  formOf,
+  formRows,
+  formWays,
   happenings,
   jobRows,
   keyWays,
   limitRows,
-  memoryRows,
   momentRows,
   outageRows,
   outages,
   pageWays,
-  places,
   raceBeats,
   raceNames,
   raceWays,
@@ -30,10 +33,11 @@ import {
   useResults,
   uses,
   visitRows,
+  type Act,
+  type FormWay,
   type Happening,
   type KeyWay,
   type PageWay,
-  type Place,
   type RaceWay,
   type RushWay,
   type SharedPage,
@@ -41,54 +45,73 @@ import {
 } from '../../labs/measure/stale'
 
 export interface PageView {
-  place: Place
   way: PageWay
   happening: Happening
-  page: SharedPage
 }
 export function PageLab({ view, select }: { view: PageView; select: (v: PageView) => void }) {
-  const alone = view.place === 'browser'
-  const { ok, text } = alone ? describeVisits(view.way, view.happening) : describeShared(view.page)
-  const shared = sharedOf(view.page)
+  const { ok, text } = describeVisits(view.way, view.happening)
   return (
     <Lab
-      title={alone ? '募集ページを3回開く' : '2人の会員が続けて開く'}
+      title="募集ページを3回開く"
       icon={Globe}
       badge="実行記録"
       options={
         <>
-          <Choice label="レスポンスを保存する場所" options={places} value={view.place} onChange={(place) => select({ ...view, place })} />
-          {alone ? (
-            <>
-              <Choice label="コントローラーの設定" options={pageWays} value={view.way} onChange={(way) => select({ ...view, way })} />
-              <Choice label="最初に開いた後の予約" options={happenings} value={view.happening} onChange={(happening) => select({ ...view, happening })} />
-            </>
-          ) : (
+          <Choice label="コントローラーの設定" options={pageWays} value={view.way} onChange={(way) => select({ ...view, way })} />
+          <Choice label="最初に開いた後の予約" options={happenings} value={view.happening} onChange={(happening) => select({ ...view, happening })} />
+        </>
+      }
+      result={text}
+      tone={ok ? 'good' : 'bad'}
+    >
+      <Rows
+        label="開いた時刻ごとの結果"
+        columns={['時刻', 'リクエスト', 'レスポンス', 'Railsの処理', '画面の表示', '実際の残席数']}
+        rows={visitRows(view.way, view.happening)}
+      />
+    </Lab>
+  )
+}
+
+export interface SharedView {
+  act: Act
+  page: SharedPage
+  form: FormWay
+}
+export function SharedLab({ view, select }: { view: SharedView; select: (v: SharedView) => void }) {
+  const open = view.act === 'open'
+  const { ok, text } = open ? describeShared(view.page) : describeForm(view.form)
+  const { control, cookie } = open ? sharedOf(view.page) : { control: formOf(view.form).opened[0].control, cookie: formOf(view.form).opened[0].set_cookie }
+  return (
+    <Lab
+      title="2人の会員が続けて同じURLを開く"
+      icon={Share2}
+      badge="実行記録"
+      options={
+        <>
+          <Choice label="2人がすること" options={acts} value={view.act} onChange={(act) => select({ ...view, act })} />
+          {open ? (
             <Choice label="開くページ" options={sharedPages} value={view.page} onChange={(page) => select({ ...view, page })} />
+          ) : (
+            <Choice label="共有キャッシュに保存する内容" options={formWays} value={view.form} onChange={(form) => select({ ...view, form })} />
           )}
         </>
       }
       result={text}
       tone={ok ? 'good' : 'bad'}
     >
-      {alone ? (
-        <Rows
-          label="開いた時刻ごとの結果"
-          columns={['時刻', 'リクエスト', 'レスポンス', 'Railsの処理', '画面の表示', '実際の残席数']}
-          rows={visitRows(view.way, view.happening)}
-        />
+      <Rows
+        label="Railsが返したヘッダー"
+        columns={['Railsが返したヘッダー', '値']}
+        rows={[
+          ['Cache-Control', control],
+          ['Set-Cookie', cookie ? 'あり' : 'なし'],
+        ]}
+      />
+      {open ? (
+        <Rows label="会員ごとの結果" columns={['開いた人', 'Nginxの処理', '画面に表示された内容']} rows={sharedRows(view.page)} />
       ) : (
-        <>
-          <Rows
-            label="Railsが返したヘッダー"
-            columns={['Railsが返したヘッダー', '値']}
-            rows={[
-              ['Cache-Control', shared.control],
-              ['Set-Cookie', shared.cookie ? 'あり' : 'なし'],
-            ]}
-          />
-          <Rows label="会員ごとの結果" columns={['開いた人', 'Nginxの処理', '画面に表示された内容']} rows={sharedRows(view.page)} />
-        </>
+        <Rows label="会員ごとの結果" columns={['開いた人', 'Nginxの処理', 'ログイン中の会員', '申し込みの結果']} rows={formRows(view.form)} />
       )}
     </Lab>
   )
@@ -180,14 +203,8 @@ export function OutageLab({ use, select }: { use: Use; select: (v: Use) => void 
         </>
       ) : use === 'limit' ? (
         <Rows label="1分間に送った8件のステータスコード" columns={['Redisの状態', '受け付けた（201）', '拒否した（429）']} rows={limitRows} />
-      ) : use === 'job' ? (
-        <Rows label="ジョブを追加した結果" columns={['Redisの状態', 'ジョブを追加した結果']} rows={jobRows} />
       ) : (
-        <Rows
-          label="メモリの上限まで値を保存した結果"
-          columns={['maxmemory-policy', '残ったジョブ（追加したのは10件）', 'キャッシュの保存', '新しいジョブの追加']}
-          rows={memoryRows}
-        />
+        <Rows label="ジョブを追加した結果" columns={['Redisの状態', 'ジョブを追加した結果']} rows={jobRows} />
       )}
     </Lab>
   )

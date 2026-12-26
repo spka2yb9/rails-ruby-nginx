@@ -1,0 +1,14 @@
+diff --git a/app/javascript/entry.js b/app/javascript/entry.js
+--- a/app/javascript/entry.js
++++ b/app/javascript/entry.js
+@@ -12,7 +12,9 @@
+       Accept: "application/json",
+       "X-CSRF-Token": token,
+     },
+-    body: JSON.stringify({ name: form.elements.name.value }),
++    body: JSON.stringify({
++      reservation: { name: form.elements["reservation[name]"].value },
++    }),
+   })
+   const body = await response.json()
+   message.textContent = response.ok

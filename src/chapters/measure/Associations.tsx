@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { CheckLab, NeedLab, PageLab, WayLab, type CheckView, type NeedView, type PageView, type WayView } from './AssociationsLab'
 import { codeOf, needWays, readOf, relationData, sent, sum } from '../../labs/measure/associations'
@@ -24,7 +24,7 @@ export function Associations({ tab }: ChapterProps) {
   const [check, setCheck] = useState<CheckView>({ version: 'forgot', finder: 'none' })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <PageLab view={page} select={setPage} />
         ) : tab === 1 ? (
@@ -34,16 +34,16 @@ export function Associations({ tab }: ChapterProps) {
         ) : (
           <CheckLab view={check} select={setCheck} />
         )}
-      </div>
-      <Reading id="61" tab={tab}>
+      </Panel>
+      <Reading id="79" tab={tab}>
         <>
           <h2>300人の名簿を開くと、SQLが{sent('actor', 'each', 300)}本実行された</h2>
           <p>
             主催者のもとに「いつ申し込んだか、いつ名前を変更したかを知りたい」という問い合わせが続いています。そこで、名簿に予約の変更履歴も表示することにしました。担当者が追加したのは、予約ごとに変更履歴を並べる次のコードです。
           </p>
-          <CodeBlock title="app/views/rosters/_ticket.html.erb" lang="txt" code={history} />
+          <CodeBlock title="app/views/rosters/_ticket.html.erb" lang="erb" code={history} />
           <p>
-            3人のイベントで名簿を開くと、すぐに表示されました。上の表はそのときに実行されたSQLの内訳です。予約の一覧を取得するSQLは1本ですが、変更履歴を取得するSQLは3本あります。人数が増えると、この本数はどう変わるでしょうか。
+            3人のイベントで名簿を開くと、すぐに表示されました。実習の表はそのときに実行されたSQLの内訳です。予約の一覧を取得するSQLは1本ですが、変更履歴を取得するSQLは3本あります。人数が増えると、この本数はどう変わるでしょうか。
           </p>
           {show('300人の名簿を開く', () => setPage({ show: 'history', early: 'each', count: 300 }))}
           <p>
@@ -51,7 +51,7 @@ export function Associations({ tab }: ChapterProps) {
             は予約から変更履歴への関連付けです。その中身が初めて必要になったときに、Active RecordがSQLを発行します。名簿では予約ごとに1回ずつ使うので、人数と同じ本数になります。
           </p>
           <p>
-            このように、一覧を取得する1本のSQLに加えて、一覧のN行それぞれに対してSQLが実行される問題をN+1クエリと呼びます。第31章で、イベントごとに予約数を数えたときにも起きていました。
+            このように、一覧を取得する1本のSQLに加えて、一覧のN行それぞれに対してSQLが実行される問題をN+1クエリと呼びます。第37章で、イベントごとに予約数を数えたときにも起きていました。
           </p>
           <h3>変更した人のメールアドレスも表示する</h3>
           <p>
@@ -83,7 +83,7 @@ export function Associations({ tab }: ChapterProps) {
           {show('まとめて読み込むコードに切り替える', () => setPage({ show: 'actor', early: 'early', count: 300 }))}
           <p>
             300本あった変更履歴のSQLが1本になりました。<code>WHERE booking_changes.reservation_id IN (34, 35, …)</code>{' '}
-            のように、300件の予約のIDをまとめて指定しているからです。操作した人も1本のSQLで取得しています。画面全体のSQLは3人でも300人でも6本です。このように、関連データを使う前にまとめて読み込むことをeager loadingと呼びます。必要になってから読み込む遅延読み込み（第30章）とは反対の動作です。
+            のように、300件の予約のIDをまとめて指定しているからです。操作した人も1本のSQLで取得しています。画面全体のSQLは3人でも300人でも6本です。このように、関連データを使う前にまとめて読み込むことをeager loadingと呼びます。必要になってから読み込む遅延読み込み（第32章）とは反対の動作です。
           </p>
           <p>
             <code>changes_log: :actor</code>{' '}
@@ -153,7 +153,7 @@ export function Associations({ tab }: ChapterProps) {
           </p>
           <h3>予約を絞り込む条件をサブクエリに書く</h3>
           <p>
-            表示したいのは「名前を変更したことがある人」の予約と、その予約のすべての変更履歴です。予約を絞り込む条件と、変更履歴の読み込みを分けて書きます。絞り込む条件にはサブクエリを使います。サブクエリは、SQLの中に書いた別のSELECTです。
+            表示したいのは「名前を変更したことがある人」の予約と、その予約のすべての変更履歴です。予約を絞り込む条件と、変更履歴の読み込みを分けて書きます。条件は第46章と同じサブクエリです。
           </p>
           {show('サブクエリで絞り込む', () => setWay({ scope: 'renamed', way: 'apart' }))}
           <p>
@@ -176,7 +176,7 @@ export function Associations({ tab }: ChapterProps) {
           </p>
           <Decision
             label="延滞があるユーザーの一覧"
-            hint="図書館の貸出システムで、延滞している本があるユーザーの一覧を作ります。延滞していない本も含めて、そのユーザーが借りている本をすべて表示する仕様です。User.includes(:loans).where(loans: { overdue: true }) と書きました。どうしますか。"
+            hint="図書館の貸し出しシステムで、延滞している本があるユーザーの一覧を作ります。延滞していない本も含めて、そのユーザーが借りている本をすべて表示する仕様です。User.includes(:loans).where(loans: { overdue: true }) と書きました。どうしますか。"
             options={[
               [
                 '延滞があるユーザーを正しく絞り込めているので、このまま使う',
@@ -193,7 +193,7 @@ export function Associations({ tab }: ChapterProps) {
           <h2>名札を作るだけなのに、予約の備考まで取得していた</h2>
           <p>
             当日の受付で渡す名札を印刷します。使うのは300人の名前だけです。最初のコードは予約を読み込み、<code>name</code>{' '}
-            を順に取り出していました。上のグラフではMySQLから受信したデータ量を書き方ごとに比べています。グラフの下のコードの <code>tickets</code> は、<code>event.reservations.confirmed</code>{' '}
+            を順に取り出していました。実習のグラフではMySQLから受信したデータ量を書き方ごとに比べています。グラフの下のコードの <code>tickets</code> は、<code>event.reservations.confirmed</code>{' '}
             で取得した予約の一覧です。
           </p>
           <p>
@@ -239,7 +239,7 @@ export function Associations({ tab }: ChapterProps) {
             操作した人のメールアドレスを何に使うのか、主催者に確認しました。知りたいのは、参加者本人と主催者のどちらが変更したかだけでした。それなら、予約の <code>account_id</code>{' '}
             と変更履歴の <code>actor_id</code> を比べるだけで判定できます。
           </p>
-          <CodeBlock title="app/views/rosters/_ticket.html.erb" lang="txt" code={self} />
+          <CodeBlock title="app/views/rosters/_ticket.html.erb" lang="erb" code={self} />
           <p>
             操作した人を取得するSQLがなくなり、300人の名簿で実行されるSQLは{sum(relationData.fixed.self['300'].queries, 'count')}
             本になりました。メールアドレスも画面に出なくなるので、名簿を見る人に表示する個人情報も減ります。
@@ -254,7 +254,7 @@ export function Associations({ tab }: ChapterProps) {
               ],
               [
                 '注文番号と金額の2つのカラムだけを取得する',
-                '明細を取得しないので行数が減り、1行のデータ量も小さくなります。それでも10万件を1つの配列に入れるとメモリを多く使うので、次の章で扱うバッチ処理で少しずつ取得します。',
+                '明細を取得しないので行数が減り、1行のデータ量も小さくなります。それでも10万件を1つの配列に入れるとメモリを多く使うので、第60章のfind_eachのように1,000件ずつ取得します。カラムを2つに絞って1,000件ずつ取得する書き方は、次の章で扱います。',
               ],
             ]}
           />
@@ -262,7 +262,7 @@ export function Associations({ tab }: ChapterProps) {
         <>
           <h2>表示する項目を1つ追加したら、N+1クエリが再発した</h2>
           <p>
-            名簿のSQLを減らしても、その後の変更でまた増えることがあります。上に表示しているのは、変更履歴だけを <code>includes</code>{' '}
+            名簿のSQLを減らしても、その後の変更でまた増えることがあります。実習に表示しているのは、変更履歴だけを <code>includes</code>{' '}
             に指定した名簿に、別の担当者が「操作した人」の表示を追加したときの結果です。ステータスコードは200で、画面も正しく表示されています。
           </p>
           <p>
@@ -304,6 +304,12 @@ export function Associations({ tab }: ChapterProps) {
           </p>
           <p>
             「6本以下」のように上限を決めるテストでは、N+1クエリと関係のないSQLを1本追加しただけでも失敗し、そのたびに数字を書き直すことになります。人数を変えて比べれば、行ごとに増えるSQLだけを検知できます。
+          </p>
+          <p>
+            N+1クエリを自動で見つけるgemもあります。Bulletは、<code>includes</code>{' '}
+            の不足と、使われていない <code>includes</code>{' '}
+            の両方を知らせます。Prosopiteは、コードの同じ場所から同じ形のSQLが繰り返し実行されたことを調べるので、ループの中に書いた{' '}
+            <code>find</code> も見つかります。どちらも、開発中に開いた画面と、テストで実行した処理しか調べられません。
           </p>
           <Hint>
             SQLの本数を比べるテストでは、名簿の内容が正しいかどうかは確認できません。同じ人が2回表示されても、変更履歴の一部が抜けても、本数が同じならテストは成功します。表示する人と変更履歴を確認するテストも用意しておきます。

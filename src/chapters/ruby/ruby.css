@@ -1,0 +1,408 @@
+/* 第6部　左にコード、右に結果を並べる実習 */
+/* 結果の高さには上限があるので、コードのほうが長いときも右の列の背景が途切れないように、親に背景を付ける。 */
+.rb-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: linear-gradient(90deg, transparent 50%, #fbfcff 50%);
+}
+.rb-sides > div {
+  min-width: 0;
+}
+.rb-sides > div:first-child {
+  border-right: 1px solid var(--line);
+}
+.rb-code {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  margin: 0;
+}
+.rb-code ol {
+  margin: 0;
+  padding: 12px 0;
+  list-style: none;
+  color: var(--fg-muted);
+  background: #f4f6fb;
+  font: 13px/1.7 var(--mono);
+  text-align: right;
+}
+.rb-code li {
+  padding-right: 9px;
+}
+.rb-code .bad {
+  color: #fff;
+  background: #b63431;
+  font-weight: 400;
+}
+.task.rb-code .code-input > * {
+  padding-left: 11px;
+  font-size: 13px;
+}
+.rb-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 11px 14px 13px;
+  border-top: 1px solid var(--line);
+}
+.rb-run .run-action {
+  margin: 0;
+}
+.rb-result {
+  padding: 13px 18px 16px;
+  max-height: 510px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.rb-result h3 {
+  margin: 0 0 7px;
+  font-size: 14px;
+}
+.rb-result p {
+  margin: 0 0 9px;
+  font-size: 14px;
+}
+.rb-result > * + div > h3,
+.rb-result > * + h3 {
+  margin-top: 14px;
+}
+.rb-out {
+  margin: 0;
+  padding: 7px 0;
+  list-style: none;
+  border-radius: 8px;
+  color: #eef2ff;
+  background: #19233c;
+}
+.rb-out li {
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1fr);
+  gap: 10px;
+}
+.rb-out span {
+  color: #9aa8c9;
+  font: 12px/1.8 var(--mono);
+  text-align: right;
+}
+.rb-out pre,
+.rb-error pre {
+  margin: 0;
+  padding: 0 12px 0 0;
+  background: none;
+  color: inherit;
+  font: 12.5px/1.75 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rb-error {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #a23623;
+  background: #fdeeea;
+  font-size: 13px;
+}
+.rb-error span {
+  margin-left: 12px;
+}
+.rb-result .bars + .scroll {
+  margin-top: 12px;
+}
+/* 固定したときは、コードと結果が同時に見える高さに収める。 */
+.dock.pinned .rb-result {
+  max-height: calc(min(58dvh, 660px) - 148px);
+}
+.rb-result th,
+.rb-result td {
+  padding: 4px 9px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.rb-lab .badge {
+  background: #e5f5ef;
+  color: #146551;
+}
+/* 記録の実習　コードの1行が入るように、左の列を広げる */
+.journey.rb-record {
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+}
+.rb-record > div:first-child {
+  padding-inline: 0 16px;
+}
+.rb-record > div:first-child > :first-child {
+  margin-top: 0;
+}
+.rb-record .code-pre {
+  font-size: 13px;
+}
+.rb-record > .journey-result {
+  padding-inline: 16px;
+}
+.rb-record th,
+.rb-record td {
+  padding: 5px 9px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: normal;
+}
+/* 幅1900px以上では本文の右に並ぶので、実習の幅が狭くなる。 */
+@media (min-width: 1900px) {
+  .rb-sides:not(.even) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    background: linear-gradient(90deg, transparent calc(100% * 7 / 12), #fbfcff calc(100% * 7 / 12));
+  }
+  .rb-result {
+    padding-inline: 14px;
+  }
+}
+/* 第33章　班の中身と、受け取った配列の変化 */
+.rb-teams ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.rb-teams li {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px;
+  min-height: 92px;
+  padding: 8px 9px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: #fff;
+}
+.rb-teams li.shared {
+  border-color: #d9907f;
+  background: #fff7f4;
+}
+.rb-teams b {
+  flex: 1 0 100%;
+  font-size: 13px;
+}
+.rb-teams li span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #edf2ff;
+  font-size: 12.5px;
+}
+.rb-teams li svg {
+  color: #15594f;
+}
+.rb-call dl {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+.rb-call dl > div {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.rb-call dt {
+  font-size: 13px;
+}
+.rb-call dd {
+  margin: 0;
+  font: 12.5px/1.65 var(--mono);
+  overflow-wrap: anywhere;
+}
+.rb-lab .seg label {
+  padding-inline: 10px;
+}
+/* 第34章　2つの値を比べた式と結果。式と true、false の途中で改行しない。 */
+.rb-asked td:first-child,
+.rb-asked td:last-child,
+.rb-journal td:first-child {
+  white-space: nowrap;
+}
+/* 第34章　時間帯の帯 */
+.rb-bands {
+  --name: 6em;
+  max-width: none;
+  margin: 4px 0 8px;
+  padding-right: 14px;
+  font-size: 13px;
+}
+.rb-bands.rb-day {
+  --name: 12.5em;
+}
+.rb-bands .hours {
+  position: relative;
+  height: 20px;
+  margin-left: calc(var(--name) + 10px);
+}
+.rb-bands .hours span {
+  position: absolute;
+  color: var(--fg-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.rb-bands ol {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rb-bands li {
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.rb-bands li > b {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 8px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.rb-bands small {
+  color: var(--fg-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.rb-bands li > div {
+  position: relative;
+  height: 30px;
+  border-radius: 6px;
+  background: #edf0f7;
+}
+.rb-bands .window {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border-inline: 1px dashed #8d7324;
+  background: #fdf3cf;
+}
+.rb-bands .band {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  background: #3a5bbf;
+}
+.rb-bands .band.miss {
+  border: 1px dashed #8a94ab;
+  background: #fff;
+}
+.rb-bands .band.closed,
+.rb-bands .band.open {
+  border-radius: 5px 0 0 5px;
+}
+.rb-bands .band.closed::after,
+.rb-bands .band.open::after,
+.rb-ends .closed,
+.rb-ends .open {
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #22397f;
+  border-radius: 50%;
+  background: #22397f;
+}
+.rb-bands .band.closed::after,
+.rb-bands .band.open::after {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  right: -5px;
+  content: '';
+}
+.rb-bands .band.open::after,
+.rb-ends .open {
+  background: #fff;
+}
+.rb-ends {
+  font-size: 13px;
+}
+.rb-ends span {
+  display: inline-block;
+  vertical-align: -1px;
+}
+.rb-ends .window,
+.rb-ends .hit,
+.rb-ends .miss {
+  width: 18px;
+  height: 11px;
+  border-radius: 3px;
+}
+.rb-ends .window {
+  border-inline: 1px dashed #8d7324;
+  background: #fdf3cf;
+}
+.rb-ends .hit {
+  background: #3a5bbf;
+}
+.rb-ends .miss {
+  border: 1px dashed #8a94ab;
+}
+/* 第36章　受講料の表と、RuboCopとSteepの出力 */
+.rb-result .rb-prices td,
+.rb-result .rb-prices th {
+  padding: 5px 6px;
+}
+.rb-prices thead th {
+  white-space: pre-line;
+}
+.rb-prices td {
+  white-space: nowrap;
+}
+.rb-prices tbody th {
+  text-align: left;
+  font-weight: 400;
+}
+.rb-prices .off {
+  color: #a23623;
+  background: #fdeeea;
+}
+.rb-prices small {
+  display: block;
+  font-size: 11.5px;
+}
+.rb-fit div > h3 {
+  margin-top: 10px;
+}
+.rb-fit th,
+.rb-fit td {
+  padding: 3px 5px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.rb-fit th,
+.rb-fit td:last-child {
+  white-space: nowrap;
+}
+.rb-fit td {
+  overflow-wrap: anywhere;
+}
+.rb-wrap .code-pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rb-log {
+  margin: 0 0 10px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  color: #eef2ff;
+  background: #19233c;
+  font: 12.5px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

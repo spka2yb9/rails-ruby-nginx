@@ -1,4 +1,5 @@
 import { Boxes, ChartNoAxesColumn, Mail, ToggleLeft } from 'lucide-react'
+import { breakable } from '../../components/breakable'
 import { CodeBlock } from '../../components/code'
 import { Rows } from '../../components/Workshop'
 import { Choice, Range } from '../../components/controls'
@@ -92,7 +93,7 @@ export function DesignLab({ view, select }: { view: DesignView; select: (v: Desi
               {files.map((f) => (
                 <li key={f.file} className={f.change && 'changed'}>
                   <span>{f.name}</span>
-                  <code>{f.file}</code>
+                  <code>{breakable(f.file)}</code>
                   {f.change && <b>{f.change}</b>}
                 </li>
               ))}

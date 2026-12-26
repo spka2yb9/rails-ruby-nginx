@@ -1,0 +1,149 @@
+{
+  "mysql": "8.4.13",
+  "rails": "8.1.2",
+  "settings": {
+    "replica": {
+      "ready": {
+        "created": "db01",
+        "status": {
+          "Replica_IO_Running": "Yes",
+          "Replica_SQL_Running": "Yes",
+          "Seconds_Behind_Source": "0"
+        },
+        "own": {
+          "database": "db02",
+          "shown": true
+        },
+        "roster": {
+          "database": "db02",
+          "shown": true
+        },
+        "later": {
+          "database": "db02",
+          "shown": true
+        },
+        "recovered": {
+          "database": "db02",
+          "shown": true
+        }
+      },
+      "late": {
+        "created": "db01",
+        "status": {
+          "Replica_IO_Running": "Yes",
+          "Replica_SQL_Running": "No",
+          "Seconds_Behind_Source": "NULL"
+        },
+        "own": {
+          "database": "db02",
+          "shown": false
+        },
+        "roster": {
+          "database": "db02",
+          "shown": false
+        },
+        "later": {
+          "database": "db02",
+          "shown": false
+        },
+        "recovered": {
+          "database": "db02",
+          "shown": true
+        }
+      }
+    },
+    "selector": {
+      "ready": {
+        "created": "db01",
+        "status": {
+          "Replica_IO_Running": "Yes",
+          "Replica_SQL_Running": "Yes",
+          "Seconds_Behind_Source": "0"
+        },
+        "own": {
+          "database": "db01",
+          "shown": true
+        },
+        "roster": {
+          "database": "db02",
+          "shown": true
+        },
+        "later": {
+          "database": "db02",
+          "shown": true
+        },
+        "recovered": {
+          "database": "db02",
+          "shown": true
+        }
+      },
+      "late": {
+        "created": "db01",
+        "status": {
+          "Replica_IO_Running": "Yes",
+          "Replica_SQL_Running": "No",
+          "Seconds_Behind_Source": "NULL"
+        },
+        "own": {
+          "database": "db01",
+          "shown": true
+        },
+        "roster": {
+          "database": "db02",
+          "shown": false
+        },
+        "later": {
+          "database": "db02",
+          "shown": false
+        },
+        "recovered": {
+          "database": "db02",
+          "shown": true
+        }
+      }
+    }
+  },
+  "write_in_get": {
+    "status": 500,
+    "error": "ActiveRecord::ReadOnlyError",
+    "message": "Write query attempted while in readonly mode: UPDATE `events` SET `events`.`views` = COALESCE(`events`.`views`, 0) + 1 WHERE `events`.`id` = 7"
+  },
+  "write_after_post": {
+    "status": 500,
+    "error": "ActiveRecord::ReadOnlyError",
+    "message": "Write query attempted while in readonly mode: UPDATE `events` SET `events`.`views` = COALESCE(`events`.`views`, 0) + 1 WHERE `events`.`id` = 7"
+  },
+  "totals": true,
+  "lag": {
+    "quiet": {
+      "median": 1.2,
+      "max": 14.1
+    },
+    "rows": 200000,
+    "once": {
+      "ms": 3780,
+      "arrived": 2245.8,
+      "behind": 6
+    },
+    "batches": {
+      "ms": 1589,
+      "arrived": 122.5,
+      "behind": 1
+    }
+  },
+  "down": {
+    "get": {
+      "status": 500,
+      "error": "ActiveRecord::DatabaseConnectionError",
+      "message": "There is an issue connecting with your hostname: db02."
+    },
+    "post": {
+      "status": 201,
+      "database": "db01"
+    },
+    "own": {
+      "status": 200,
+      "database": "db01"
+    }
+  }
+}

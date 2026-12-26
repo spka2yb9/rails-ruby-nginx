@@ -2,11 +2,14 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { pickKind, pickQueue, type QueueMode } from '../../labs/waiting/threads'
 import { CrashLab, KindLab, QueueLab, ReceiveLab, type KindView, type QueueView } from './ThreadsLab'
 import app from '../../../examples/threads/config.ru?raw'
+import queued from '../../../examples/queue_time/records.json'
+import queuedApp from '../../../examples/queue_time/config.ru?raw'
+import queuedConf from '../../../examples/queue_time/nginx.conf?raw'
 
 /** 2つのプロセスのうち、多く受け付けたほうの件数 */
 const busiest = Math.max(...pickQueue('2x5', '24').share)
@@ -18,7 +21,7 @@ export function Threads({ tab }: ChapterProps) {
   const [mode, setMode] = useState<QueueMode>('true')
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <CrashLab />
         ) : tab === 1 ? (
@@ -28,12 +31,12 @@ export function Threads({ tab }: ChapterProps) {
         ) : (
           <ReceiveLab mode={mode} select={setMode} />
         )}
-      </div>
-      <Reading id="50" tab={tab}>
+      </Panel>
+      <Reading id="64" tab={tab}>
         <>
           <h2>Pumaを1つ起動したのに、プロセスが3つある</h2>
           <p>
-            第20章のPumaは1つのプロセスで動いていました。本番環境の <code>app01</code>{' '}
+            第22章のPumaは1つのプロセスで動いていました。本番環境の <code>app01</code>{' '}
             では設定を次のように変更しています。
           </p>
           <CodeBlock title="config/puma.rb" lang="rb" code={'workers 2\nthreads 5, 5'} />
@@ -44,17 +47,17 @@ export function Threads({ tab }: ChapterProps) {
           {show('3つのプロセスを見る')}
           <p>
             「最初から」を押し、「次へ」で1ステップずつ進めてください。<code>ps</code> の <code>-e</code>{' '}
-            は、すべてのプロセスを対象にする指定です。<code>-o</code>{' '}
-            には、第20章と同じように表示したい項目を指定します。<code>ppid</code>{' '}
-            は、そのプロセスを作った親プロセスのPIDです。
+            はすべてのプロセスを対象にする指定です。<code>-o</code>{' '}
+            には第22章と同じように、表示したい項目を指定します。<code>ppid</code>{' '}
+            はそのプロセスを作った親プロセスのPIDです。
           </p>
           <p>
-            上の画面の表には、Pumaの行だけを抜き出しました。「親プロセスのPID」を見ると、2つのワーカーがどちらも同じマスタープロセスから作られたことが分かります。マスタープロセスの行では、親プロセスのPIDを省略しています。
+            実習の表にはPumaの行だけを抜き出しました。「親プロセスのPID」を見ると、2つのワーカーがどちらも同じマスタープロセスから作られたことが分かります。マスタープロセスの行では親プロセスのPIDを省略しています。
           </p>
           <h3>マスタープロセスがワーカーを起動し、監視する</h3>
           <p>
-            第49章では処理の途中でワーカーを強制終了し、ユーザーに502が返りました。ここでも同じように、ワーカー0を強制終了しています。
-            <code>kill -KILL</code> は、第44章の <code>kill -9</code> と同じシグナルを送るコマンドです。
+            第63章では処理の途中でワーカーを強制終了し、ユーザーに502が返りました。ここでも同じように、ワーカー0を強制終了しています。
+            <code>kill -KILL</code> は第56章の <code>kill -9</code> と同じシグナルを送るコマンドです。
           </p>
           <p>
             残ったワーカーがレスポンスを返している間に、マスタープロセスがワーカー0の終了を検知し、代わりのワーカーを起動しました。ワーカーの番号は同じ0ですが、PIDは変わっています。
@@ -64,11 +67,15 @@ export function Threads({ tab }: ChapterProps) {
           </p>
           <h3>ワーカーの数を決める</h3>
           <p>
-            ワーカーを増やすと、同時に使えるCPUのコアが増えます。その代わり、Railsを読み込んだプロセスが増えた分だけメモリを使います。まずCPUのコア数を目安にし、メモリに収まるかを確認します。メモリ使用量の調べ方は第51章で扱います。
+            ワーカーを増やすと、同時に使えるCPUのコアが増えます。その代わり、Railsを読み込んだプロセスが増えた分だけメモリを使います。まずCPUのコア数を目安にし、メモリに収まるかを確認します。メモリ使用量の調べ方は第65章で扱います。
+          </p>
+          <p>
+            Rails 8.1が生成する <code>config/puma.rb</code> には <code>workers</code>{' '}
+            の行がありません。その場合は環境変数 <code>WEB_CONCURRENCY</code> でワーカーの数を指定します。
           </p>
           <Hint>
             <code>workers 0</code>{' '}
-            ではマスタープロセスとワーカーに分かれず、1つのプロセスがリクエストを処理します。この動かし方をシングルモード、ワーカーを使う動かし方をクラスタモードと呼びます。シングルモードのPumaを強制終了すると、代わりを起動するマスタープロセスがありません。その場合にサービスを起動し直すのは、第21章のsystemdです。
+            ではマスタープロセスとワーカーに分かれず、1つのプロセスがリクエストを処理します。この動かし方をシングルモード、ワーカーを使う動かし方をクラスタモードと呼びます。シングルモードのPumaを強制終了すると、代わりを起動するマスタープロセスがありません。その場合にサービスを起動し直すのは、第23章のsystemdです。
           </Hint>
           <Decision
             label="ワーカーが何度も起動し直す"
@@ -105,23 +112,29 @@ export function Threads({ tab }: ChapterProps) {
           </p>
           <h3>待ち時間を見積もる</h3>
           <p>
-            12件を5本のスレッドで分担すると、5件、5件、2件の3回に分かれます。1回が0.3秒なので、最後の人がレスポンスを受け取るまで約0.9秒です。上の実行記録では
+            12件を5本のスレッドで分担すると、5件、5件、2件の3回に分かれます。1回が0.3秒なので、最後の人がレスポンスを受け取るまで約0.9秒です。実習の実行記録では
             {pickQueue('1x5', '12').last}
             ミリ秒でした。
           </p>
           {show('リクエストを24件に増やす', () => setQueue({ shape: '1x5', n: '24', now: 700 }))}
-          <p>1件の処理時間は変わらないのに、待ち時間だけが長くなりました。次はプロセスを2つにします。</p>
+          <p>
+            24件は5回に分かれるので、約1.5秒かかります。1件の処理時間は変わらないのに、待ち時間だけが長くなりました。次はプロセスを2つにします。
+          </p>
           {show('プロセスを2つにする', () => setQueue({ shape: '2x5', n: '24', now: 700 }))}
           <p>
-            スレッドは合計10本なので、24件は3回に分かれ、0.9秒で終わる計算です。実行記録では
+            スレッドは2プロセス × 5本で合計10本なので、24件は3回に分かれ、0.9秒で終わる計算です。実行記録では
             {pickQueue('2x5', '24').last.toLocaleString('ja-JP')}
             ミリ秒でした。図の下の「リクエストの振り分け」を見ると、2つのプロセスが受け付けた件数に差があります。
-            {busiest}件を受け付けたプロセスは、5本のスレッドで{Math.ceil(busiest / 5)}
+            {busiest}件を受け付けたプロセスは5本のスレッドで{Math.ceil(busiest / 5)}
             回に分けて処理したので、もう一方より長くかかりました。キューはワーカーごとに分かれているので、一方のワーカーでスレッドが空いても、もう一方のキューで待っているリクエストは移りません。
+          </p>
+          <p>
+            本番環境では <code>app01</code> と <code>app02</code>{' '}
+            が同じ設定で動いています。同時に処理できるのは、2台 × 2ワーカー × 5本で20件です。
           </p>
           <Hint>
             <code>threads 5, 5</code>{' '}
-            の1つ目は最初から用意するスレッドの数、2つ目は上限です。増やせばキューは短くなりますが、DBのコネクションも同じ数だけ必要になります。コネクションの数は第52章で扱います。
+            の1つ目は最初から用意するスレッドの数、2つ目は上限です。増やせばキューは短くなりますが、DBのコネクションも同じ数だけ必要になります。コネクションの数は第66章で扱います。
           </Hint>
           <Decision
             label="図書館の受付開始"
@@ -129,11 +142,11 @@ export function Threads({ tab }: ChapterProps) {
             options={[
               [
                 '遅いSQLを探し、インデックスを追加する',
-                '処理が0.2秒から0.1秒になれば、キューで待つ時間も短くなります。ただし、待ち時間の大部分がRailsの処理の外にあるなら、期待したほど短くならないことがあります。',
+                'Railsの処理は0.2秒のままなので、9時にSQLが遅くなったわけではありません。処理を0.1秒に縮めればキューで待つ時間も減りますが、待っていた件数が分からないと、それで足りるかを判断できません。',
               ],
               [
                 '同じ時刻に、スレッドの空きを待っていたリクエストの数を調べる',
-                '待っていた件数が分かれば、スレッドを増やすか、処理時間を短くするかを比較できます。Pumaから件数を取得する方法は第53章で扱います。',
+                '待っていた件数が分かれば、スレッドを増やすか、処理時間を短くするかを比較できます。Pumaから件数を取得する方法は第67章で扱います。',
               ],
             ]}
           />
@@ -177,6 +190,9 @@ export function Threads({ tab }: ChapterProps) {
             {pickKind('1x4', 'calc').total.toLocaleString('ja-JP')}ミリ秒から
             {pickKind('4x1', 'calc').total}ミリ秒に短くなりました。
           </p>
+          <p>
+            4つのプロセスが1件ずつ計算すれば、約0.3秒で終わるはずです。実習の図では、プロセス1が2件を受け付けて順番に計算したので、2回分の時間がかかっています。4つ目のプロセスには1件も届いていません。プロセスを増やしても、リクエストが均等に振り分けられるとは限りません。
+          </p>
           <Rows
             label="スレッドとプロセスを増やす効果"
             columns={['処理の内容', 'スレッドを増やす', 'プロセスを増やす']}
@@ -196,14 +212,32 @@ export function Threads({ tab }: ChapterProps) {
           <p>
             実際の画面では、I/O待ちと計算の両方があります。「半分ずつ」を選び、スレッドだけを増やした場合と、プロセスも増やした場合を比べてください。計算の割合が大きいほど、スレッドを増やす効果は小さくなります。
           </p>
-          <p>
-            「I/O待ち」と「4 ×
-            1本」の組み合わせでは、プロセス1が2件を受け付け、4つ目のプロセスには1件も届きませんでした。プロセスだけを増やしても、リクエストが均等に振り分けられるとは限りません。
-          </p>
           <Hint>
             スレッドを増やしすぎるとGVLを待つ時間が長くなり、すぐに終わるはずのリクエストまで遅くなります。Rails
-            8.1が生成する <code>config/puma.rb</code> のデフォルトは3本です。
+            8.1が生成する <code>config/puma.rb</code> のデフォルトは3本です。Rails 7.1までは5本でした。
           </Hint>
+          <h3>FiberとRactor</h3>
+          <p>
+            RubyにはFiberとRactorという並行処理の仕組みもあります。サーバーやgemの説明に出てくるので、スレッドとの違いを確認しておきます。
+          </p>
+          <Rows
+            label="並行処理の仕組みの違い"
+            columns={['仕組み', 'Rubyのコードの同時実行', '使われている例']}
+            rows={[
+              ['プロセス', 'できる。GVLはプロセスごとにある', 'Pumaのワーカー'],
+              ['スレッド', 'できない。I/O待ちの間に、ほかのスレッドに切り替わる', 'Pumaのスレッド'],
+              ['Fiber', 'できない。1本のスレッドの中で、I/O待ちの間に切り替わる', 'FalconというWebサーバー'],
+              ['Ractor', 'できる。GVLはRactorごとにある', '実験的な機能なので、まだ少ない'],
+            ]}
+          />
+          <p>
+            Fiberは、待つ時間が長いリクエストを1つのプロセスで数多く処理したいときの選択肢です。計算が速くならないのは、スレッドと同じです。
+          </p>
+          <p>
+            RactorはRuby 4.1でも実験的な機能です。4.0までのRubyでは、使うと警告も表示されます。変更できるオブジェクトをほかのRactorと共有できないので、Railsのコードはそのままでは動きません。
+            <code>"event".pluralize</code> をRactorの中で実行しただけで、例外の <code>Ractor::IsolationError</code>{' '}
+            が発生しました。Railsアプリで計算を同時に進めたいときは、プロセスを増やします。
+          </p>
           <Decision
             label="通販サイトの画像の変換"
             hint="通販サイトで、商品画像をRubyのコードで縮小しています。リクエストが重なると、ほかの画面まで遅くなります。CPUのコアは4つ、ワーカーは2つ、スレッドは5本です。何を試しますか。"
@@ -214,7 +248,7 @@ export function Threads({ tab }: ChapterProps) {
               ],
               [
                 '縮小をジョブに移し、Webとは別のプロセスで実行する',
-                '第43章のようにジョブにすると、画面を返すプロセスのGVLを使いません。縮小が終わるまでの画面に、何を表示するかを決めます。',
+                '第55章のようにジョブにすると、画面を返すプロセスのGVLを使いません。縮小が終わるまでの画面に、何を表示するかを決めます。',
               ],
             ]}
           />
@@ -258,16 +292,41 @@ export function Threads({ tab }: ChapterProps) {
             ]}
           />
           <p>
-            1番目のacceptとは、OSに届いた接続をプログラムが受け付ける操作です。この操作をするのは、リクエストを処理するスレッドとは別のスレッドです。リクエストを処理するスレッドがすべて使用中でも、Pumaは接続を受け付けてキューに入れ続けます。ユーザーから見ると、接続できたのにレスポンスが返ってこない状態です。
+            1番目のacceptとは、OSに届いた接続をプログラムが受け付ける操作です。この操作をするのは、リクエストを処理するスレッドとは別のスレッドです。リクエストを処理するスレッドがすべて使用中でも、Pumaは接続を受け付けてキューに入れ続けます。Puma 6までは受け付けずに、1番目のキューで待たせていました。ユーザーから見ると、接続できたのにレスポンスが返ってこない状態です。
           </p>
           <p>
-            第49章で見たように、Nginxは本文を最後まで受け取ってから転送するので、本番環境では2番目の待ちがほとんどありません。4番目にはレスポンスを書き出す時間も含まれます。Nginxのバッファリングにより、この時間も短く済みます。
+            第63章で見たように、Nginxは本文を最後まで受け取ってから転送するので、本番環境では2番目の待ちがほとんどありません。4番目にはレスポンスを書き出す時間も含まれます。Nginxのバッファリングにより、この時間も短く済みます。
           </p>
           <h3>Railsのログに出ない時間を求める</h3>
           <p>
             Railsのログの <code>Completed 200 OK in 300ms</code>{' '}
             に含まれるのは、4番目の一部です。Nginxのログの <code>urt</code>{' '}
             はPumaへの接続を開始してからレスポンスを受け取り終えるまでの時間です。2つの差が大きければ、まず1番目から3番目の待ちを疑います。
+          </p>
+          <p>
+            2つのログを比べなくても、待った時間を直接測れるようにしておくと便利です。Nginxが転送する時刻をヘッダーに入れ、Railsでは処理を始めた時刻との差を計算します。
+          </p>
+          <CodeBlock
+            title="Nginxの設定（ほかの proxy_set_header の行と並べて足す）"
+            lang="nginx"
+            code={extractRegion(queuedConf, 'header')}
+          />
+          <p>
+            <code>{'${msec}'}</code>{' '}
+            は現在の時刻を、1970年1月1日からの秒数で表すNginxの変数です。小数点の後にミリ秒まで入ります。第62章で{' '}
+            <code>proxy_set_header</code> の行を <code>server</code> に移したなら、この行も <code>server</code>{' '}
+            に書きます。<code>location</code> にこの行だけを書くと、<code>server</code> に書いた{' '}
+            <code>Host</code> などの行が使われなくなるからです。
+          </p>
+          <CodeBlock title="app/controllers/application_controller.rb" lang="rb" code={extractRegion(queuedApp, 'queue')} />
+          <p>
+            スレッドが1本のPumaに1秒かかる集計を送り、0.1秒後に募集ページを開くと、募集ページの行は次のようになりました。
+          </p>
+          <CodeBlock title="Railsのログ（一部）" lang="txt" code={queued.lines.join('\n')} />
+          <p>
+            <code>Completed</code> は1ミリ秒未満ですが、Nginxが転送してからRailsの処理が始まるまでに{queued.lines[0].match(/\d+/)![0]}
+            ミリ秒待っていました。New Relicのような監視サービスも、このヘッダーから待った時間を計算してグラフに表示します。値の先頭の{' '}
+            <code>t=</code> はNew Relicの資料にある形式に合わせたものです。
           </p>
           <Hint>
             4番目の処理が終わっても、Nginxからユーザーに送信する時間が残ります。ユーザーの待ち時間は{' '}

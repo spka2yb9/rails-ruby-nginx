@@ -1,0 +1,112 @@
+{
+  "versions": {
+    "rails": "8.1.2",
+    "devise": "5.0.4"
+  },
+  "defaults": {
+    "reconfirmable": true,
+    "notify": false,
+    "confirm_within": null
+  },
+  "replaced": {
+    "with_update": [
+      {
+        "email": "sasaki@example.com",
+        "unconfirmed": "member-107@example.invalid",
+        "mails": [
+          [
+            "member-107@example.invalid",
+            "Confirmation instructions"
+          ]
+        ]
+      },
+      {
+        "email": "sasaki@example.com",
+        "unconfirmed": "member-107@example.invalid",
+        "mails": [
+          [
+            "member-107@example.invalid",
+            "Confirmation instructions"
+          ]
+        ]
+      }
+    ],
+    "with_columns": [
+      {
+        "email": "member-107@example.invalid",
+        "unconfirmed": null,
+        "mails": []
+      },
+      {
+        "email": "member-107@example.invalid",
+        "unconfirmed": null,
+        "mails": []
+      }
+    ],
+    "erase": [
+      {
+        "email": "deleted-107@example.invalid",
+        "unconfirmed": null,
+        "mails": []
+      },
+      {
+        "email": "deleted-107@example.invalid",
+        "unconfirmed": null,
+        "mails": []
+      }
+    ]
+  },
+  "change": {
+    "without_password": {
+      "saved": false,
+      "error": [
+        "Current password can't be blank"
+      ],
+      "email": "sasaki@example.com",
+      "unconfirmed": null,
+      "mails": []
+    },
+    "with_password": {
+      "saved": true,
+      "email": "sasaki@example.com",
+      "unconfirmed": "sasaki.new@example.com",
+      "mails": [
+        [
+          "sasaki.new@example.com",
+          "Confirmation instructions"
+        ]
+      ]
+    },
+    "notify": {
+      "email": "sasaki@example.com",
+      "unconfirmed": "sasaki.new@example.com",
+      "mails": [
+        [
+          "sasaki@example.com",
+          "Email Changed"
+        ],
+        [
+          "sasaki.new@example.com",
+          "Confirmation instructions"
+        ]
+      ]
+    },
+    "opened": {
+      "status": 302,
+      "email": "sasaki.new@example.com",
+      "unconfirmed": null
+    },
+    "login": {
+      "confirmed": {
+        "status": 302,
+        "location": "/",
+        "message": null
+      },
+      "empty": {
+        "status": 302,
+        "location": "/users/sign_in",
+        "message": "You have to confirm your email address before continuing."
+      }
+    }
+  }
+}

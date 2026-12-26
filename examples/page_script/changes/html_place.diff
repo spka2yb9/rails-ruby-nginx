@@ -1,0 +1,8 @@
+diff --git a/app/views/events/show.html.erb b/app/views/events/show.html.erb
+index 9fff49a..febf698 100644
+--- a/app/views/events/show.html.erb
++++ b/app/views/events/show.html.erb
+@@ -3,2 +3,3 @@
+ <p><%= @event.schedule %></p>
++<p>集合場所　<%= @event.place %></p>
+ <p data-seats-url="<%= event_seats_path(@event) %>">残り<%= @event.seats_left %>人</p>

@@ -1,0 +1,9 @@
+<h1><%= t(".title") %></h1>
+<p><%= @course.title %></p>
+<%= form_with scope: :member, url: course_enrollments_path(@course.code) do |form| %>
+  <%= form.label :name, "名前" %>
+  <%= form.text_field :name, required: true %>
+  <%= form.label :email, "メールアドレス" %>
+  <%= form.email_field :email, required: true %>
+  <%= form.submit t(".submit") %>
+<% end %>

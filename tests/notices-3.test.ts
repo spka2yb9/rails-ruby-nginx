@@ -5,7 +5,6 @@ import {
   arrivalResult,
   caseOptions,
   changeOptions,
-  changeResult,
   charged,
   checkOptions,
   found,
@@ -18,14 +17,17 @@ import {
   pickArrival,
   pickLoss,
   pickOrder,
+  reconcileResult,
   reconcileRows,
   senderOptions,
   specRows,
+  testedOptions,
+  testResult,
   timeline,
   toolOptions,
 } from '../src/labs/notices/payment'
 
-describe('第46章　決済サービスと連携する', () => {
+describe('第58章　決済サービスと連携する', () => {
   it('仮予約を使う順番だけは、どの状況でも予約と決済の不整合が起きない', () => {
     expect(orderOptions.map((o) => caseOptions.map((c) => orderResult(o.value, c.value).good))).toEqual([
       [true, true, false],
@@ -100,16 +102,36 @@ describe('第46章　決済サービスと連携する', () => {
 
   it('不整合の原因によって、見つけられる方法が違う', () => {
     expect(changeOptions.map((c) => toolOptions.map((t) => found(c.value, t.value)))).toEqual([
-      [false, false, true],
-      [false, false, true],
-      [false, true, true],
-      [false, false, false],
+      [false, false, false, true],
+      [false, false, false, true],
+      [false, true, true, true],
+      [false, true, false, true],
+      [false, false, true, true],
+      [false, false, false, false],
     ])
     expect(specRows('renamed', 'contract').filter((r) => !r.passed)).toEqual([
       expect.objectContaining({ name: 'ミナト決済のテスト環境　支払いに成功すると、paid を返す', error: expect.stringContaining('succeeded') }),
     ])
     expect(reconcileRows('renamed').filter((r) => r[4] === '不一致')).toHaveLength(2)
-    expect(changeResult('lost', 'reconcile').text).toContain('決済は paid、予約は confirmed')
-    expect(changeResult('refund', 'reconcile').text).toContain('決済は refunded、予約は cancelled')
+    expect(reconcileResult('lost').text).toContain('決済は paid、予約は confirmed')
+    expect(reconcileResult('refund').text).toContain('決済は refunded、予約は cancelled')
+  })
+
+  it('冪等キーを送り忘れると2回請求され、WebMockのテストではヘッダーがないことが分かる', () => {
+    expect(reconcileRows('key').filter((r) => r[0] === 'payment-1　伊藤').map((r) => r.slice(3))).toEqual([
+      ['pay_1　paid', '不一致'],
+      ['pay_2　paid', '一致'],
+    ])
+    const [failed, ...others] = specRows('key', 'http').filter((r) => !r.passed)
+    expect(others).toEqual([])
+    expect(failed.error).toContain("'Authorization'=>'Bearer …'")
+    expect(failed.error).not.toContain('Idempotency-Key')
+  })
+
+  it('決済サービスが停止した場合は、直す前のコードで2件が失敗し、直すと成功する', () => {
+    expect(specRows('down', 'http').map((r) => r.error)).toEqual([null, 'Net::OpenTimeout: execution expired', 'Minato::Error: 503'])
+    expect(specRows('renamed', 'http').every((r) => r.passed)).toBe(true)
+    expect(reconcileRows('down').at(-1)).toEqual(['payment-1　伊藤', 'processing', 'held', '記録なし', '不一致'])
+    for (const { value } of testedOptions) for (const t of toolOptions) expect(testResult(value, t.value).text).toMatch(/。$/)
   })
 })

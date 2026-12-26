@@ -1,12 +1,18 @@
 import { useState } from 'react'
+import { FileJson } from 'lucide-react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Console, Lab, Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { average, byServer, countLines, percent, percentile, receptions, seconds, waitsOf } from '../../labs/measure/goals'
+import { commandOf, logCommands, structuredLog } from '../../labs/measure/structuredLog'
 import { AlertLab, CountLab, SpendLab, WaitLab, type AlertView, type CountView, type SpendView, type WaitView } from './GoalsLab'
 import indicator from '../../../examples/goals/booking_indicator.rb?raw'
+import logIntake from '../../../examples/structured_log/booking_intake.rb?raw'
+import logControllers from '../../../examples/structured_log/controllers.rb?raw'
+import jsonEvents from '../../../examples/structured_log/json_events.rb?raw'
+import logInitializer from '../../../examples/structured_log/initializer.rb?raw'
 
 const photo = waitsOf('photo')
 const servers = byServer(photo)
@@ -19,25 +25,29 @@ export function Goals({ tab }: ChapterProps) {
   const [alert, setAlert] = useState<AlertView>({ scene: 'short', rule: 'minute' })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <WaitLab view={wait} select={setWait} />
         ) : tab === 1 ? (
           <CountLab view={count} select={setCount} />
         ) : tab === 2 ? (
           <SpendLab view={cost} select={setCost} />
-        ) : (
+        ) : tab === 3 ? (
           <AlertLab view={alert} select={setAlert} />
+        ) : (
+          <Lab title="受け付けなかった申し込みを数える" icon={FileJson} badge="実行記録">
+            <Console prompt="deploy@app01:/srv/events/current$" commands={logCommands} label="app01のターミナル" />
+          </Lab>
         )}
-      </div>
-      <Reading id="59" tab={tab}>
+      </Panel>
+      <Reading id="77" tab={tab}>
         <>
           <h2>平均は同じ1.1秒なのに、10秒待った人がいた</h2>
           <p>
             7月10日の12時に、流星群の観測会の受付が始まります。準備として、これまでの受付のアクセスログを調べました。天体観測会と写真教室の申し込みを20件ずつ取り出すと、レスポンスタイムの平均はどちらも1.1秒です。ところが「10秒待った」という問い合わせは、写真教室にだけ届いています。
           </p>
           <p>
-            上のグラフでは棒1本が申し込み1件のレスポンスタイムを表します。縦のスケールは2つのイベントでそろえました。天体観測会の申し込みはどれも1秒前後で終わっています。
+            実習のグラフでは棒1本が申し込み1件のレスポンスタイムを表します。縦のスケールは2つのイベントでそろえました。天体観測会の申し込みはどれも1秒前後で終わっています。
           </p>
           {show('写真教室の20件を見る', () => setWait({ reception: 'photo', order: 'arrived', at: 95 }))}
           <p>
@@ -105,10 +115,11 @@ export function Goals({ tab }: ChapterProps) {
         <>
           <h2>同じ17件のリクエストなのに、成功率が50%にも94%にもなる</h2>
           <p>
-            レスポンスが速くても、申し込みに失敗していては困ります。そこで成功率も調べることにしました。上の表は受付中に届いた17件のリクエストのログです。計算方法による違いが分かるように、エラーを多めに入れた架空のデータを使っています。
+            レスポンスが速くても、申し込みに失敗していては困ります。そこで成功率も調べることにしました。実習の表は受付中に届いた17件のリクエストのログです。計算方法による違いが分かるように、エラーを多めに入れた架空のデータを使っています。
           </p>
           <p>
-            まず、すべてのリクエストを分母にして計算しました。この中には第47章で扱ったロードバランサーのヘルスチェックも含まれています。ユーザーの操作ではないリクエストまで数えたので、成功率が実際より高く出ています。
+            まず、すべてのリクエストを分母にして計算すると、成功率は{percent(countLines('balancer', 'all', 'done').rate)}
+            でした。分母には第61章で扱ったロードバランサーのヘルスチェックも含まれています。ユーザーの操作ではないリクエストまで数えたので、成功率が実際より高く出ています。
           </p>
           {show('予約の申し込みだけを数える', () => setCount({ place: 'balancer', target: 'booking', good: 'done' }))}
           <p>
@@ -128,7 +139,7 @@ export function Goals({ tab }: ChapterProps) {
           {show('同じ条件でRailsのログを集計する', () => setCount({ place: 'rails', target: 'booking', good: 'answered' }))}
           <p>
             成功率が{percent(countLines('rails', 'booking', 'answered').rate)}
-            に上がりました。502になったリクエストはRailsに届いていないので、ログがありません。504になったリクエストは、Railsのログには303と残っています。第49章で見たように、Nginxがタイムアウトして504を返した後も、Railsは処理を続けていたからです。
+            に上がりました。502になったリクエストはRailsに届いていないので、ログがありません。504になったリクエストは、Railsのログには303と残っています。第63章で見たように、Nginxがタイムアウトして504を返した後も、Railsは処理を続けていたからです。
           </p>
           <p>
             「分母にするリクエスト」を「すべて」に戻すと、成功率は{percent(countLines('rails', 'all', 'answered').rate)}
@@ -154,7 +165,7 @@ export function Goals({ tab }: ChapterProps) {
             <code>rate</code> は申し込みのログだけを選び、成功に数える行の割合を返すメソッドです。ブロックの中の{' '}
             <code>_1</code> は、渡された値（ここではログの1行）を表します。<code>fdiv</code>{' '}
             は、整数どうしの割り算の結果を小数で返します。<code>within</code>{' '}
-            に2000（ミリ秒）を渡すと、2つ目のSLIを計算できます。上の実習で「さらに2秒以内」を選んだときと同じ条件です。
+            に2000（ミリ秒）を渡すと、2つ目のSLIを計算できます。実習で「さらに2秒以内」を選んだときと同じ条件です。
           </p>
           <p>
             期間を28日にすると、どの日から数えても同じ曜日が4回ずつ入ります。土日に申し込みが増えるサービスでも、期間どうしの成功率を比べられます。
@@ -220,7 +231,24 @@ export function Goals({ tab }: ChapterProps) {
             28日間の申し込みが2万件なら、受付開始の30秒で60件が失敗してもSLOは守れます。そのイベントに申し込んだ人の多くが困っていても、28日間の成功率だけを見ていると気づけません。
           </p>
           <p>
-            そこで、受付開始から10分間だけを対象にした目標も決めました。「申し込みの99%以上に、2秒以内に正しい結果を返す」です。7月10日にこの目標を守るために何台のサーバーが必要かは、第64章で見積もります。
+            そこで、受付開始から10分間だけを対象にした目標も決めました。「申し込みの99%以上に、2秒以内に正しい結果を返す」です。7月10日にこの目標を守るために何台のサーバーが必要かは、第84章で見積もります。
+          </p>
+          <h3>3か月ごとにSLOを見直す</h3>
+          <p>
+            99.5%という値が合っているかどうかは、運用してみないと分かりません。このチームは3か月ごとに、SLOを守れたかどうかを、同じ期間に届いた問い合わせの件数と並べて調べることにしました。
+          </p>
+          <Rows
+            label="SLOの結果と問い合わせの件数から決めること"
+            columns={['SLO', '問い合わせ', '考えられること', '次に行うこと']}
+            rows={[
+              ['守れた', '少ない', '今の値で足りている', 'SLOは変えず、新しい機能の開発を進める'],
+              ['守れた', '多い', '測っていない操作で困っているか、SLOが低い', '問い合わせの内容を読み、SLIに操作を加えるか、SLOを上げる'],
+              ['守れなかった', '少ない', 'SLOが高すぎる', 'SLOを下げる'],
+              ['守れなかった', '多い', 'ユーザーが困っている', 'SLOは変えず、エラーを減らす修正を優先する'],
+            ]}
+          />
+          <p>
+            障害が起きて、測っていない操作があると分かったときは、3か月を待たずにSLIを見直します。SLOを変えたら、変えた理由と、主催者と合意した日も書いておきます。理由が残っていないと、次に見直す人が、その値を変えてよいかどうかを判断できません。
           </p>
           <Decision
             label="受付開始の前日のデプロイ"
@@ -240,7 +268,7 @@ export function Goals({ tab }: ChapterProps) {
         <>
           <h2>アラートを受けて画面を開くと、もう復旧していた</h2>
           <p>
-            SLOを守れているかを、人がずっと監視することはできません。そこで、エラーが増えたらオンコール担当にアラートを送ります。オンコール担当は障害の連絡を受けたらすぐに対応できるように待機している人です。
+            SLOを守れているかを、人がずっと監視することはできません。そこで監視サービスに条件を登録し、エラーが増えたらオンコール担当にアラートが届くようにします。オンコール担当は障害の連絡を受けたらすぐに対応できるように待機している人です。
           </p>
           <p>
             最初に決めた条件は「直近1分のエラー率が5%以上」でした。エラー率は失敗したリクエストの割合です。
@@ -311,8 +339,115 @@ export function Goals({ tab }: ChapterProps) {
               ],
             ]}
           />
+        </>
+        <>
+          <h2>受け付けなかった理由を、ログから数えられない</h2>
           <p>
-            SLOとアラートの条件が決まりました。写真教室の受付で2秒以内にレスポンスを返せたのは20件のうち18件（90%）で、SLOの95%に届いていません。次の章では1つのリクエストの中を調べて、どの処理に時間がかかっているかを特定します。
+            成功率の計算では満席も締め切り後も409としてまとめて数えました。ところが主催者から「写真教室で、満席のために断った申し込みが何件あったか知りたい。多ければ次の定員を増やす」と頼まれました。
+          </p>
+          <p>
+            Railsのログには理由が残っています。ただし、文の書き方は申し込みの経路ごとに違います。第47章で受付処理は1つにまとめましたが、ログを出力するコードは画面、主催者、APIのコントローラーに分かれたままでした。
+          </p>
+          <CodeBlock title="log/production.log（満席だった申し込みの行）" lang="txt" code={structuredLog.texts.join('\n')} />
+          {show('ログを検索する')}
+          <p>
+            実習のターミナルで「例を実行」を2回押してください。「満席」で検索すると{commandOf('grep -c 満席').output}件、Railsが出力した例外の行で数えると
+            {commandOf('handled').output}件です。実際に受け付けなかったのは{commandOf('handled').output}件ですが、例外の行にはイベントIDも経路もありません。1件の申し込みの情報が <code>Started</code>、
+            <code>Parameters</code>、例外、<code>Completed</code> の行に分かれているので、イベントごとや経路ごとには数えにくくなっています。
+          </p>
+          <h3>起きたことを、名前と項目で記録する</h3>
+          <p>
+            人が読むための文とは別に、集計するための記録を残します。Rails 8.1の <code>Rails.event.notify</code>{' '}
+            には、起きたことの名前と、項目名を付けた値を渡します。ここでの <code>event</code>{' '}
+            は「起きたこと」という意味で、募集しているイベントではありません。
+          </p>
+          <CodeBlock title="app/models/booking_intake.rb（一部）" lang="rb" code={extractRegion(logIntake, 'intake')} />
+          <p>
+            どの経路の申し込みも <code>BookingIntake.call</code>{' '}
+            を通るので、記録を書く場所は1か所です。<code>with_lock</code>{' '}
+            のブロックの外に書いたので、予約はコミットされた後で記録されます。最後の <code>raise</code>{' '}
+            で同じ例外をもう一度発生させるため、コントローラーが409を返す動作は変わりません。
+          </p>
+          <CodeBlock title="app/controllers/application_controller.rb（一部）" lang="rb" code={extractRegion(logControllers, 'context')} />
+          <p>
+            <code>set_context</code>{' '}
+            に渡した値は、同じリクエストの中で作られたすべての記録に加わります。次のリクエストが始まる前に消えるので、別のリクエストの記録には混ざりません。
+          </p>
+          <h3>1行に1件のJSONで書き出す</h3>
+          <p>
+            <code>Rails.event</code> は記録を保存しません。<code>subscribe</code> で登録したオブジェクトの <code>emit</code>{' '}
+            メソッドに渡すだけなので、書き出す処理は自分で用意します。
+          </p>
+          <CodeBlock title="app/subscribers/json_events.rb" lang="rb" code={extractRegion(jsonEvents, 'subscriber')} />
+          <CodeBlock title="config/initializers/events.rb" lang="rb" code={extractRegion(logInitializer, 'initializer')} />
+          <p>
+            <code>JsonEvents</code> は <code>app/</code>{' '}
+            に置いたクラスなので、イニシャライザにそのまま書くと <code>NameError</code>{' '}
+            が発生し、アプリを起動できません（第30章）。初期化が終わった後に1回だけ実行される <code>after_initialize</code>{' '}
+            のブロックの中で登録しました。
+          </p>
+          <p>
+            <code>event[:timestamp]</code> はナノ秒の整数なので、<code>Time.at</code> で時刻に変換しました。<code>**</code>{' '}
+            は、ハッシュの中身をその場所に並べる書き方です。Rails自身もリクエストの終了を <code>action_controller.request_completed</code>{' '}
+            という名前で送るなど、この仕組みを使っています。ここでは <code>reservation.</code> で始まるものだけを選びました。
+          </p>
+          <p>
+            このように、文ではなく項目名と値の組で出力するログを、構造化ログと呼びます。
+          </p>
+          {show('JSONの記録を集計する')}
+          <p>
+            「例を実行」を5回押し、続きの結果を順番に確認してください。<code>jq</code> はJSONから必要な値を取り出すコマンドです。
+            <code>select</code> で条件に合う記録を選び、<code>sort</code> で並べ替え、<code>uniq -c</code> で同じ値の件数を数えています。
+          </p>
+          <p>
+            満席の11件のうち、3件は案内サイトのAPIから届いていました。定員を増やすほかに、案内サイトにも残席数を表示する方法を主催者に提案できます。1件の経過を調べたいときは、記録のリクエストIDでRailsのログを検索します。
+          </p>
+          <h3>後から集計できるように、項目を決める</h3>
+          <Rows
+            label="記録に書く項目の決め方"
+            columns={['項目', '決め方', '例']}
+            rows={[
+              ['起きたことの名前', '「対象.起きたこと」の形にそろえる', 'reservation.refused'],
+              ['理由', '決めておいた値から選ぶ。文を書かない', 'full、closed、already_booked'],
+              ['時間、金額', '項目名に単位を付ける', 'duration_ms'],
+              ['人を表す値', '氏名やメールアドレスは書かず、調査に必要ならIDを書く', 'account_id'],
+            ]}
+          />
+          <p>
+            <code>config.filter_parameters</code> に書いた名前の項目は、<code>Rails.event</code> の記録でも <code>{structuredLog.masked.name}</code>{' '}
+            に置き換えられます。ただし、<code>reason</code> に氏名を含む文を渡せば、そのまま残ります。
+          </p>
+          <p>
+            グラフやアラートがこの記録を使い始めると、項目名を変えたときに集計が止まります。第49章のAPIと同じように、項目は追加するだけにします。名前を変える場合は、集計する側の変更が終わるまで、両方の名前で出力します。
+          </p>
+          <h3>グラフやアラートに使うとき</h3>
+          <p>
+            件数の変化をグラフにするときは、集計した数値を監視サービスに送ります。このような数値をメトリクスと呼びます。監視サービスの多くは、項目の値の組み合わせごとに、別々のデータとして保存します。理由と経路なら組み合わせは十数通りです。会員IDやリクエストIDを加えると、会員やリクエストの数だけ組み合わせが増え、料金と使用するメモリも増えていきます。1件ごとの値はログだけに残します。
+          </p>
+          <Hint>
+            <code>Rails.event</code>{' '}
+            はRails 8.1で追加されました。それより前のアプリでは、lograge というgemを使うと、1件のリクエストを1行のJSONにまとめ、項目を加えることもできます。この教材では実行していません。
+          </Hint>
+          <Decision
+            label="カード決済の失敗を数える"
+            hint="通販サイトで、カード決済に失敗した件数を理由ごとに毎日集計します。今は「決済に失敗しました」に続けて、決済サービスのエラーメッセージと、購入者の氏名をログに出力しています。どう直しますか。"
+            options={[
+              [
+                'ログの文の書き方をチームで決め、その文を検索して数える',
+                '書き方を守らないコードが1か所でもあると、件数が合わなくなります。エラーメッセージは決済サービスの都合で変わることもあります。',
+              ],
+              [
+                'payment.failed という名前で、注文IDと、決済サービスのエラーコードを記録する',
+                'エラーコードごとに数えられ、注文IDから1件の経過も調べられます。氏名を書かなくても、注文IDがあれば購入者に連絡できます。',
+              ],
+              [
+                '失敗した件数を、注文IDごとのメトリクスとして監視サービスに送る',
+                '注文の数だけ保存するデータが増えます。理由ごとの件数はメトリクスにし、注文IDはログに残します。',
+              ],
+            ]}
+          />
+          <p>
+            SLO、アラートの条件、受け付けなかった理由の集計方法が決まりました。写真教室の受付で2秒以内にレスポンスを返せたのは20件のうち18件（90%）で、SLOの95%に届いていません。次の章では1つのリクエストの中を調べて、どの処理に時間がかかっているかを特定します。
           </p>
         </>
       </Reading>

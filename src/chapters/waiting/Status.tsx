@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion, Shell } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { statusData, type Control } from '../../labs/waiting/status'
 import {
@@ -10,11 +10,18 @@ import {
   ControlLab,
   FileLab,
   LoadLab,
+  WeatherLab,
   type CaseView,
   type FileView,
   type LoadView,
 } from './StatusLab'
+import { pickCall, weatherData, type CallMode } from '../../labs/waiting/weather'
 import config from '../../../examples/status/puma.rb?raw'
+import olderPuma from '../../../examples/unix_socket/records.json'
+import before from '../../../examples/weather/before.rb?raw'
+import limited from '../../../examples/weather/limited.rb?raw'
+import circuitBreaker from '../../../examples/weather/circuit_breaker.rb?raw'
+import breaker from '../../../examples/weather/breaker.rb?raw'
 
 const { permission } = statusData
 
@@ -24,25 +31,28 @@ export function Status({ tab }: ChapterProps) {
   const [control, setControl] = useState<Control>('none')
   const [load, setLoad] = useState<LoadView>({ load: '4', moment: 'later' })
   const [trouble, setTrouble] = useState<CaseView>({ name: 'busy', cause: 'down' })
+  const [mode, setMode] = useState<CallMode>('before')
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <FileLab view={file} select={setFile} />
         ) : tab === 1 ? (
           <ControlLab control={control} select={setControl} />
         ) : tab === 2 ? (
           <LoadLab view={load} select={setLoad} />
-        ) : (
+        ) : tab === 3 ? (
           <CaseLab view={trouble} select={setTrouble} />
+        ) : (
+          <WeatherLab mode={mode} select={setMode} />
         )}
-      </div>
-      <Reading id="53" tab={tab}>
+      </Panel>
+      <Reading id="67" tab={tab}>
         <>
           <h2>稼働中のPumaの設定と、操作できるユーザーを確認する</h2>
           <p>
             受付を開始する前に、<code>app01</code>{' '}
-            のPumaを点検します。プロセスと待ち受けの調べ方は第20章で、サービスとして動かす方法は第21章で扱いました。本番環境ではワーカーが2つあるので、マスタープロセスとワーカーを分けて確認します。
+            のPumaを点検します。プロセスと待ち受けの調べ方は第22章で、サービスとして動かす方法は第23章で扱いました。本番環境ではワーカーが2つあるので、マスタープロセスとワーカーを分けて確認します。
           </p>
           <Shell title="ps の出力" lang="txt" code={permission.default.ps.output} />
           <p>
@@ -58,7 +68,7 @@ export function Status({ tab }: ChapterProps) {
           <h3>起動したときの設定を調べる</h3>
           <p>
             Pumaは起動すると、<code>ps</code>{' '}
-            に表示されるプロセスの名前を上のように書き換えます。起動オプションはこの出力に残らないので、
+            に表示されるプロセスの名前を、実習の出力のように書き換えます。起動オプションはこの出力に残らないので、
             <code>systemctl cat puma.service</code> で <code>ExecStart</code>{' '}
             を確認します。同じ項目を複数の場所で指定した場合は、起動オプション、<code>config/puma.rb</code>、
             <code>WEB_CONCURRENCY</code> などの環境変数の順に優先されます。
@@ -85,12 +95,16 @@ export function Status({ tab }: ChapterProps) {
           </p>
           <p>
             まず <code>state_permission</code> を書かずに起動しました。集計用のユーザー <code>report</code>{' '}
-            で、上のターミナルのコマンドを順番に実行してください。
+            で、実習のターミナルのコマンドを順番に実行してください。
           </p>
           {show('集計用のユーザーで試す', () => setFile({ permission: 'default', account: 'report' }))}
           <p>
             stateファイルは、すべてのユーザーが読める権限で作られました。<code>report</code>{' '}
             もトークンを読めたので、本番環境のPumaを停止できます。
+          </p>
+          <p>
+            そこで <code>state_permission 0o600</code> を指定します。<code>0o600</code>{' '}
+            は8進数の600を表すRubyの書き方です。3つの数字は左から所有者、グループ、その他のユーザーの権限で、6は読み取りと書き込みの許可、0は許可なしを表します。
           </p>
           {show('0o600 を指定した場合を試す', () => setFile({ permission: 'narrow', account: 'report' }))}
           <p>
@@ -100,8 +114,8 @@ export function Status({ tab }: ChapterProps) {
           <Hint>
             <code>state_permission</code>{' '}
             の権限が使われるのは、ファイルを新しく作るときです。古いstateファイルが <code>rw-r--r--</code>{' '}
-            で残っていると、<code>state_permission</code> を追加して起動しても権限は変わりませんでした。先に{' '}
-            <code>chmod 600</code> で変更します。
+            で残っていると、<code>state_permission</code> を追加して起動しても権限は変わりませんでした。先に <code>chmod 600 /srv/events/shared/puma.state</code>{' '}
+            を実行し、残っているファイルの権限を変更します。
           </Hint>
           <Decision
             label="監視の担当者にも値を見せたい"
@@ -148,7 +162,9 @@ export function Status({ tab }: ChapterProps) {
           <p>
             stateファイルから同じトークンを読み取れたので、JSONが返ってきました。長い1行なので、JSONを扱うコマンドの{' '}
             <code>jq</code>{' '}
-            で必要な項目だけを取り出します。ワーカーごとの値を確認するときは、次のように実行します。
+            で必要な項目だけを取り出します。<code>jq</code>{' '}
+            が入っていないサーバーでは、先にインストールします。ワーカーごとの値を確認するときは、
+            <code>/srv/events/current</code> で次のように実行します。
           </p>
           <Shell
             title="ワーカーごとの値を取り出す"
@@ -234,7 +250,7 @@ export function Status({ tab }: ChapterProps) {
               ],
               [
                 '処理中のリクエストが何を待っているかを調べる',
-                'ログの処理時間と、第52章で使ったコネクションプールとMySQLの状態を確認します。外部のAPIのレスポンスを待つ時間が長ければスレッドを増やし、同じSQLに時間がかかっていればSQLを修正します。',
+                'ログの処理時間と、第66章で使ったコネクションプールとMySQLの状態を確認します。外部のAPIのレスポンスを待つ時間が長ければスレッドを増やし、同じSQLに時間がかかっていればSQLを修正します。',
               ],
             ]}
           />
@@ -243,7 +259,7 @@ export function Status({ tab }: ChapterProps) {
           <h2>プロセスは動いているのに、画面が開かない</h2>
           <p>
             <code>app01</code>{' '}
-            の募集ページが開かないと連絡がありました。同じ症状になる原因は1つではないので、上の画面にサンプルを4つ用意しました。ターミナルで「例を実行」を順番に押し、コマンドの結果と一致する原因を選んでください。
+            の募集ページが開かないと連絡がありました。同じ症状になる原因は1つではないので、実習にサンプルを4つ用意しました。ターミナルで「例を実行」を順番に押し、コマンドの結果と一致する原因を選んでください。
           </p>
           {show('サンプル1を調べる', () => setTrouble({ name: 'busy', cause: 'down' }))}
           <p>
@@ -273,8 +289,8 @@ export function Status({ tab }: ChapterProps) {
           </p>
           {show('サンプル2を調べる', () => setTrouble({ name: 'boot', cause: 'busy' }))}
           <p>
-            サンプル2は、第51章で調べたプリロードを無効にして起動しました。この設定のマスタープロセスは、ワーカーの準備が終わる前から待ち受けを始めます。接続を受け付けるのはワーカーなので、ワーカーが起動に失敗し続けると、接続は{' '}
-            <code>Recv-Q</code> に残ります。起動できない理由はログに出ています。環境変数{' '}
+            サンプル2は、第65章で調べたプリロードを無効にして起動しました。この設定のマスタープロセスは、ワーカーの準備が終わる前から待ち受けを始めます。接続を受け付けるのはワーカーなので、ワーカーが起動に失敗し続けると、接続は{' '}
+            <code>Recv-Q</code> に残ります。起動できない理由はログに出ています。第66章の会員サービスのURLを指定する環境変数{' '}
             <code>MEMBER_SERVICE_URL</code> が見つかりませんでした。
           </p>
           <p>
@@ -284,6 +300,25 @@ export function Status({ tab }: ChapterProps) {
           <p>
             サンプル1の <code>Recv-Q</code> は0です。Pumaは接続をすべて受け付けていて、リクエストが{' '}
             <code>backlog</code> でスレッドの空きを待っています。
+          </p>
+          <h3>Puma 6までは待つ場所が違う</h3>
+          <p>
+            ここまでの結果はPuma 7.2.0のものです。Puma 6までは、空いているスレッドがなくなると新しい接続を受け付けません。前の節と同じ14件を2つのバージョンに送り、待っている4件がどこに数えられるかを比べました。
+          </p>
+          <Rows
+            label="14件を送ったときに、待っている4件が数えられた場所"
+            columns={['Pumaのバージョン', 'ss の Recv-Q', 'stats の backlog（2つのワーカーの合計）']}
+            rows={olderPuma.queue.toReversed().map((q) => [
+              q.puma,
+              q.ss.split('\n')[1].split(/\s+/)[1],
+              String(q.workers.reduce((sum, w) => sum + w.backlog, 0)),
+            ])}
+          />
+          <p>
+            <code>pool_capacity</code>{' '}
+            はどちらも0です。Puma 6までのアプリでは、<code>backlog</code>{' '}
+            が0でも、待っているリクエストがないとは判断できません。<code>pool_capacity</code> が0なら、
+            <code>Recv-Q</code> も確認してください。
           </p>
           <h3>原因ごとの次の作業</h3>
           <p>
@@ -328,7 +363,186 @@ export function Status({ tab }: ChapterProps) {
             ]}
           />
           <p>
-            原因が分かって設定やコードを修正しても、稼働中のPumaはまだ前の内容を使っています。修正した内容を反映する再起動の方法は、第54章で選びます。
+            スレッドがすべて使用中になる原因は、アプリの外にあることもあります。次の節で、外部サービスの遅れを例にして調べます。
+          </p>
+        </>
+        <>
+          <h2>天気予報の遅れで、申し込みまでできなくなった</h2>
+          <p>
+            天体観測会の参加者から、当日の天気も募集ページで確認したいという要望が届きました。そこで、外部の天気予報サービスから予報を取得して表示しました。募集ページを開くたびに、次の{' '}
+            <code>fetch</code> を呼び出します。
+          </p>
+          <CodeBlock title="app/models/weather_forecast.rb" lang="rb" code={extractRegion(before, 'forecast')} />
+          <p>
+            1週間後、募集ページも申し込みの画面も開かなくなりました。<code>stats</code>{' '}
+            の結果は前の節のサンプル1と同じで、<code>pool_capacity</code> が0、<code>backlog</code>{' '}
+            が増え続けています。
+          </p>
+          <h3>スレッドが何を待っているかを調べる</h3>
+          <p>
+            スレッドが実行中のメソッドは、<code>pumactl thread-backtraces</code>{' '}
+            で確認できます。ステージング環境で同じ状態にして実行し、1本のスレッドの結果から、通信とアプリのコードに関係する行を取り出しました。
+          </p>
+          <Shell
+            title="1本のスレッドのバックトレース（抜粋）"
+            lang="txt"
+            code={weatherData.threads_doing.single[0].join('\n')}
+          />
+          <p>
+            下から順に読むと、<code>WeatherForecast.fetch</code>{' '}
+            が天気予報サービスにリクエストを送信し、レスポンスの最初の行が届くのを待っていると分かります。残りの4本も同じ行で待っていました。天気予報サービスはレスポンスを返すまでに8秒かかる状態になっていました。
+          </p>
+          <Hint>
+            <code>thread-backtraces</code>{' '}
+            で分かるのは、コマンドを受け取ったプロセスのスレッドだけです。ワーカーを使う設定ではマスタープロセスのスレッドしか表示されません。ステージング環境では{' '}
+            <code>workers 0</code> にして調べました。本番環境のワーカーを調べる場合は、<code>sigdump</code>{' '}
+            というgemを使う方法があります。先に組み込んでおくと、<code>kill -CONT</code>{' '}
+            でシグナルを送ったワーカーが、すべてのスレッドのバックトレースをファイルに書き出します。
+          </Hint>
+          <p>
+            スレッドが5本のPumaに、募集ページを1秒に8件、申し込みを1秒に2件の割合で6秒間送り、どのスレッドが何を処理していたかを記録しました。
+          </p>
+          {show('待つ時間に上限がない場合を見る', () => setMode('before'))}
+          <p>
+            最初の1秒で、5本のスレッドはすべて天気予報を待つ状態になりました。申し込みの処理では天気予報サービスを呼び出しませんが、空いているスレッドがなければ始まりません。1つのサービスの遅れが、それを使わない機能にまで広がりました。このような障害の広がりを、カスケード障害と呼びます。
+          </p>
+          <h3>待つ時間の上限を決める</h3>
+          <p>
+            第57章で見たように、<code>Net::HTTP</code>{' '}
+            は何も指定しなければレスポンスを60秒待ちます。外部サービスを呼び出すときは、待つ時間の上限を必ず指定します。
+          </p>
+          <CodeBlock title="app/models/weather_forecast.rb" lang="rb" code={extractRegion(limited, 'forecast')} />
+          <p>
+            <code>open_timeout</code> は接続できるまで、<code>read_timeout</code>{' '}
+            は次のデータが届くまでの上限の秒数です。<code>max_retries</code>{' '}
+            はGETなどのリクエストに失敗したときに自動でリトライする回数で、デフォルトは1回です。
+            <code>read_timeout</code> だけを1秒にして試すと、リトライでも1秒待つので、例外が発生するまでに
+            {weatherData.retried[0].toFixed()}
+            秒かかりました。募集ページではリトライしないように、0を指定します。
+          </p>
+          <p>
+            <code>ERRORS</code>{' '}
+            には、天気予報サービスに問題があるときに発生する例外を並べました。順に、タイムアウト、接続の拒否など、名前解決の失敗、通信の切断、TLSの接続の失敗、200番台以外のステータスコードです。
+            <code>rescue *ERRORS</code> の <code>*</code>{' '}
+            は配列の中身を1つずつ並べて書くのと同じ意味になります。
+          </p>
+          <p>
+            予報がなくても申し込みはできるので、例外を受け取ったら <code>nil</code>{' '}
+            を返し、募集ページには「予報を表示できません」と表示します。<code>nil</code>{' '}
+            を返すだけでは予報を表示できていないことに気づけないので、本番環境では受け取った例外をログにも出力します。
+          </p>
+          {show('1秒でタイムアウトする場合を見る', () => setMode('limited'))}
+          <p>
+            申し込みは12件とも返りましたが、待ち時間は少しずつ長くなり、最も長く待った人は
+            {(pickCall('limited').booking.longest / 1000).toFixed(1)}
+            秒待ちました。募集ページが1秒に8件届き、1件がスレッドを1秒間使うと、同時に8本のスレッドが必要です。5本では足りないので、天気予報サービスの遅れが続く限り、待つリクエストは増えていきます。
+          </p>
+          <h3>失敗が続いたら、呼び出しをやめる</h3>
+          <p>
+            天気予報サービスの遅れが続いている間は、何度呼び出しても1秒待って失敗するだけです。失敗が続いたらしばらく呼び出しをやめ、すぐに「予報を表示できません」と表示すれば、スレッドを待たせずに済みます。この仕組みをサーキットブレーカーと呼びます。
+          </p>
+          <CodeBlock title="app/models/circuit_breaker.rb" lang="rb" code={extractRegion(circuitBreaker, 'breaker')} />
+          <p>
+            <code>call</code> は渡されたブロックを <code>yield</code> で実行し、失敗した回数を{' '}
+            <code>@failures</code> に数えます。<code>limit</code> 回続けて失敗すると、次に呼び出してよい時刻を{' '}
+            <code>@retry_at</code>{' '}
+            に保存します。その時刻になるまではブロックを実行せず、例外 <code>Open</code> を発生させます。
+          </p>
+          <p>
+            <code>now</code>{' '}
+            が返すのは、サーバーが起動してからの秒数のように、増え続ける値です。<code>Time.now</code>{' '}
+            と違って時刻合わせの影響を受けないので、経過した時間を調べる処理に使います。
+          </p>
+          <p>
+            <code>@failures</code> と <code>@retry_at</code>{' '}
+            は、複数のスレッドが同時に読み書きします。そこで、第41章で説明した <code>Mutex</code> の{' '}
+            <code>synchronize</code>{' '}
+            で囲み、1つずつ実行します。<code>next</code>{' '}
+            の後に書いた値はブロックの戻り値になり、<code>synchronize</code>{' '}
+            はその値をそのまま返します。天気予報サービスを呼び出す <code>yield</code>{' '}
+            は囲みません。囲むと、呼び出しが終わるまで、ほかのスレッドも待つことになるからです。
+          </p>
+          <CodeBlock
+            title="app/models/weather_forecast.rb（変更した部分）"
+            lang="rb"
+            code={extractRegion(breaker, 'forecast')}
+          />
+          <p>
+            <code>BREAKER</code>{' '}
+            は定数なので、同じプロセスのスレッドは同じサーキットブレーカーを使い、失敗した回数を一緒に数えます。サーキットブレーカーの状態は3つです。電気の回路にならった呼び方で、「クローズ」は回路が閉じて電流が流れる状態、つまり呼び出せる状態を表します。
+          </p>
+          <Rows
+            label="サーキットブレーカーの状態"
+            columns={['状態', '呼び出し', '次の状態']}
+            rows={[
+              ['クローズ', 'いつもどおり呼び出す', '3回続けて失敗したら、オープンにする'],
+              ['オープン', '呼び出さずに、すぐに例外を発生させる', '30秒たったら、ハーフオープンにする'],
+              [
+                'ハーフオープン',
+                '1件だけ呼び出し、復旧したかを確かめる',
+                '成功したらクローズに、失敗したらオープンにする',
+              ],
+            ]}
+          />
+          {show('サーキットブレーカーを使った場合を見る', () => setMode('breaker'))}
+          <p>
+            天気予報サービスを呼び出したのは、最初の{pickCall('breaker').called}
+            回だけです。その後は募集ページも申し込みも待たずに処理できました。3回で止まらなかったのは、3回目が失敗したとき、ほかのスレッドがすでに呼び出しを始めていたからです。
+          </p>
+          <p>
+            このコードは失敗した回数をプロセスごとに数えます。サーバーやワーカーを増やすと、それぞれのプロセスが自分で3回失敗するまで呼び出しを続けます。Stoplightというgemを使うと、回数をRedisに保存して複数のプロセスで共有し、状態が変わったことをログに出力できます。
+          </p>
+          <h3>画面を表示するときに呼び出さない</h3>
+          <p>
+            天気予報は誰が開いても同じ内容で、1時間前に取得したものでも困りません。このようなデータは第59章の定期実行で取得してテーブルに保存し、募集ページでは保存した予報を表示します。募集ページを開いた人が外部サービスを待つことはなくなり、天気予報サービスが止まっている間も、前回の予報を表示できます。
+          </p>
+          <Rows
+            label="外部サービスの遅れへの対策"
+            columns={['対策', '向いている処理', '残る問題']}
+            rows={[
+              [
+                'ジョブで取得して保存する',
+                '全員に同じ内容を表示する。少し古くてもよい',
+                '取得に失敗し続けると古い内容になるので、取得した時刻も表示する',
+              ],
+              [
+                'タイムアウト',
+                '外部サービスを呼び出すすべての処理',
+                '呼び出しが多いと、短い上限でもスレッドが足りなくなる',
+              ],
+              [
+                'サーキットブレーカー',
+                'その場の結果が必要で、呼び出しが多い処理',
+                '呼び出しをやめている間に、代わりに何を表示するかを決める必要がある',
+              ],
+            ]}
+          />
+          <p>
+            決済のように、省略すると目的を果たせない処理では、「今は支払いを受け付けられません」と表示し、入力した内容を残します。第58章で確認したように、タイムアウトした決済は成功している場合もあります。
+          </p>
+          <p>
+            Pumaには、1件のリクエストにかかる時間の上限を決める設定がありません。上限を付ける <code>rack-timeout</code>{' '}
+            というgemはありますが、上限を過ぎると処理の途中で例外を発生させます。どの行で止まるかは選べません。第35章の <code>ensure</code>{' '}
+            に書いた後片付けの途中で止まると、残りの行は実行されず、中途半端な状態が残るおそれがあります。先に、外部サービスの呼び出しにはこの節のタイムアウトを、SQLには第66章の{' '}
+            <code>max_execution_time</code>{' '}
+            を設定します。それでも終わらないリクエストを止める最後の手段として使います。
+          </p>
+          <Decision
+            label="送料を取得できないとき"
+            hint="通販サイトの注文画面は配送会社のAPIから送料を取得しています。APIのレスポンスに10秒かかる日があり、その間は商品ページも開かなくなります。最初に何をしますか。"
+            options={[
+              [
+                'Pumaのスレッドを2倍に増やす',
+                '増やしたスレッドも同じAPIを10秒待ちます。注文が続けばまた足りなくなり、DBのコネクションとメモリの使用量も増えます。',
+              ],
+              [
+                'APIを待つ時間の上限を決め、取得できないときの表示を担当者と相談する',
+                '商品ページへの影響を先に止められます。送料を後で連絡することにして注文を受け付けるのか、注文を受け付けないのかは業務の判断なので、担当者と決めます。',
+              ],
+            ]}
+          />
+          <p>
+            原因が分かって設定やコードを修正しても、稼働中のPumaはまだ前の内容を使っています。修正した内容を反映する再起動の方法は、第68章で選びます。
           </p>
         </>
       </Reading>

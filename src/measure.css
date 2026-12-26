@@ -4,7 +4,7 @@
   color: var(--fg-muted);
   font-size: 13px;
 }
-/* 第59章　レスポンスタイムの分布 */
+/* 第77章　レスポンスタイムの分布 */
 .columns {
   margin: 0;
 }
@@ -102,7 +102,7 @@
 .trend rect.ring {
   fill: #f8dcd5;
 }
-/* 第60章　リクエストのスパン */
+/* 第78章　リクエストのスパン */
 .request-lab .race-body > .scroll + h3,
 .request-lab .race-body > .ask-lines + h3 {
   margin-top: 16px;
@@ -241,7 +241,7 @@
 .strip rect {
   fill: #19243b;
 }
-/* 第61章　書き方ごとのコード */
+/* 第79章　書き方ごとのコード */
 .request-lab table[aria-label='300人のイベントで実行されたSQL'] td:not(:first-child) {
   white-space: nowrap;
 }
@@ -263,7 +263,7 @@
   font: 12.5px/1.6 var(--mono);
   white-space: pre-wrap;
 }
-/* 第62章　インデックスの並び順 */
+/* 第80章　インデックスの並び順 */
 .ordered {
   margin: 0;
 }
@@ -290,6 +290,12 @@
   padding: 0;
   list-style: none;
 }
+.ordered.cards {
+  margin-top: 16px;
+}
+.ordered.cards ol {
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+}
 .ordered li {
   display: grid;
   padding: 4px 0;
@@ -313,11 +319,21 @@
   border-style: dashed;
   border-color: #3954c9;
 }
-/* 第64章　送った時刻ごとのレスポンスタイム */
+/* 第84章　送った時刻ごとのレスポンスタイム */
 .trend .faint {
   stroke: #c9d2ee;
 }
 .trend .goal {
   stroke: #c98a7c;
   stroke-dasharray: 5 4;
+}
+/* 第84章　続けて選べる対策を、1つのまとまりにして表示する */
+.ctl-checks {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.ctl-checks legend {
+  margin-bottom: 0;
 }

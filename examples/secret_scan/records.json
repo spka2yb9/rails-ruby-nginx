@@ -1,0 +1,22 @@
+{
+  "known": {
+    "status": 1,
+    "output": "┌─gcp-api-key──○\n│\n│ 2 │   API_KEY = \"REDACTED\"\n│   │              ^^^^^^^^\n│\n│   path ............ app/models/map_service.rb\n│   confidence ...... HIGH\n│ attributes:\n│   git.message .............. 地図サービスの呼び出しを追加\n"
+  },
+  "shallow": {
+    "status": 0,
+    "output": ""
+  },
+  "dummy": {
+    "status": 0,
+    "output": ""
+  },
+  "merged": {
+    "status": 1,
+    "output": "┌─gcp-api-key──○\n│\n│ 1 │ KEY = \"REDACTED\"\n│   │        ^^^^^^^^\n│\n│   path ............ map_service.rb\n│   confidence ...... HIGH\n│ attributes:\n│   git.message .............. マージする\n"
+  },
+  "skipped": {
+    "status": 0,
+    "output": ""
+  }
+}

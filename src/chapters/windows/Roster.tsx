@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { rosterData, type Arrival, type Url } from '../../labs/windows/roster'
 import {
@@ -20,6 +20,8 @@ import reading from '../../../examples/roster_import/reading.rb?raw'
 import model from '../../../examples/roster_import/roster_import.rb?raw'
 import row from '../../../examples/roster_import/roster_import_row.rb?raw'
 import controller from '../../../examples/roster_import/host_roster_imports_controller.rb?raw'
+import large from '../../../examples/large_csv/records.json'
+import largeCode from '../../../examples/large_csv/open.rb?raw'
 
 const { saved } = rosterData
 
@@ -32,7 +34,7 @@ export function Roster({ tab }: ChapterProps) {
   const [again, setAgain] = useState<AgainView>({ way: 'each', file: 'fixed' })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <ReadLab view={read} select={setRead} />
         ) : tab === 1 ? (
@@ -44,8 +46,8 @@ export function Roster({ tab }: ChapterProps) {
         ) : (
           <AgainLab view={again} select={setAgain} />
         )}
-      </div>
-      <Reading id="38" tab={tab}>
+      </Panel>
+      <Reading id="48" tab={tab}>
         <>
           <h2>名簿の名前が途中で切れた</h2>
           <p>
@@ -114,7 +116,7 @@ export function Roster({ tab }: ChapterProps) {
                 '商品番号が数値として読み込まれ、「128」と保存されることがあります。インポートすると、修正していない行まで「商品が見つからない」というエラーになります。',
               ],
               [
-                '元のファイルを残し、コピーをテキストエディタで修正する',
+                '元のファイルを残し、コピーをテキストエディターで修正する',
                 '「00128」のまま保存できます。元のファイルとの差分を見れば、修正した1行のほかに変わった行がないことも確認できます。',
               ],
             ]}
@@ -162,7 +164,7 @@ export function Roster({ tab }: ChapterProps) {
             code={extractRegion(controller, 'file')}
           />
           <p>
-            第13章の名簿と同じように、ログイン中の会員が担当するイベントの中から検索します。名簿のインポートもそのイベントの中から検索するので、URLのIDを書き換えても、ほかのイベントの名簿は開けません。
+            第14章の名簿と同じように、ログイン中の会員が担当するイベントの中から検索します。名簿のインポートもそのイベントの中から検索するので、URLのIDを書き換えても、ほかのイベントの名簿は開けません。
             <code>send_data</code> は渡したデータをファイルとしてダウンロードさせるRailsのメソッドです。
           </p>
           {show('権限を確認するURLを開く', () => setUrl('own'))}
@@ -176,16 +178,41 @@ export function Roster({ tab }: ChapterProps) {
           <Hint>
             イベントの写真のように、誰に見せてもよいファイルもActive Storageで扱うアプリでは、この設定にすると写真を返す処理も自分で書くことになります。URLを残すなら、名簿のURLを画面やメールに出していないかを確認してください。
           </Hint>
+          <h3>CarrierWaveで保存したファイル</h3>
+          <p>
+            引き継いだアプリではActive Storageの代わりにCarrierWaveというgemを使っていることがあります。モデルのカラムにはファイル名だけを保存し、保存先はアップローダーと呼ぶクラスに書きます。ジェネレーターで作ったままのアップローダーを使って名簿を保存すると、URLは{' '}
+            <code>/uploads/roster_import/file/1/roster.csv</code> になりました。
+          </p>
+          <p>
+            保存先は <code>public</code>{' '}
+            の下なので、誰でもこのURLから名簿を開けます。途中の数字はインポートのIDです。同じ名前のファイルがほかにもあれば、数字を変えるだけで開けます。人に見せないファイルはアップローダーの{' '}
+            <code>store_dir</code> で <code>public</code>{' '}
+            の外に保存し、この節のように権限を確認するコントローラーから返します。保存する前のファイルを一時的に置く{' '}
+            <code>cache_dir</code> も、デフォルトは <code>public</code>{' '}
+            の下なので、一緒に変更します。Amazon S3に保存しているアプリでは、<code>fog_public</code>{' '}
+            が <code>false</code> になっているかを確認してください。デフォルトは <code>true</code>{' '}
+            で、誰でも読める設定です。
+          </p>
+          <p>
+            <code>false</code> に変えても、前に保存したファイルは公開されたままです。<code>fog_public</code>{' '}
+            で決まるのは、ファイルを保存するときに付ける公開の設定（ACL）だからです。<code>false</code>{' '}
+            をデプロイすると、画面に載るURLは10分間だけ使える署名付きURL（第60章）に変わります。その後で、S3のバケットの「パブリックアクセスをすべてブロック」を有効にします。前に保存したファイルのACLも無視され、前のURLでは開けなくなります。公開してよい写真が同じバケットにあれば、先に別のバケットへ移します。
+          </p>
+          <p>
+            この順番を逆にすると、<code>true</code>{' '}
+            のまま動いているアプリからのアップロードが失敗します。名簿を見られたおそれがあってデプロイを待てないときは、ACLを無視する設定の <code>IgnorePublicAcls</code>{' '}
+            だけを先に有効にします。この設定だけなら、アップロードは止まりません。ただし、デプロイが終わるまで画面には前のURLが載るので、主催者も名簿を開けなくなります。CloudFrontのようなCDN（第82章）から配信していた場合は、そこに残ったコピーも削除します。最後に、ログインしていないブラウザで前のURLを開き、403が返ることを確認してください。
+          </p>
           <h3>ファイルの保存先と削除する時期</h3>
           <p>
-            本番環境でリリースのディレクトリの中に保存すると、次のデプロイの後にファイルが見つからなくなります。サーバーが1台なら、第23章の{' '}
+            本番環境でリリースのディレクトリの中に保存すると、次のデプロイの後にファイルが見つからなくなります。サーバーが1台なら、第25章の{' '}
             <code>shared</code>{' '}
             のように、デプロイしても変わらない場所を使います。2台あると、1台目に保存した名簿を2台目から読めません。その場合はAmazon S3のように、どちらのサーバーからも使えるストレージを{' '}
             <code>config/storage.yml</code> に設定します。
           </p>
           <p>
             インポートが終わって元のファイルが不要になったら、<code>import.file.purge</code>{' '}
-            で削除します。実行すると、ストレージのファイルも、データベースに保存したファイルの情報も0件になりました。読み取った5行は残っています。この行にもメールアドレスと名前が入っているので、第16章のメモと同じように、いつ削除するかを主催者と決めておきます。
+            で削除します。実行すると、ストレージのファイルも、データベースに保存したファイルの情報も0件になりました。読み取った5行は残っています。この行にもメールアドレスと名前が入っているので、第17章のメモと同じように、いつ削除するかを主催者と決めておきます。
           </p>
           <Decision
             label="病院の紹介状"
@@ -212,7 +239,8 @@ export function Roster({ tab }: ChapterProps) {
           <p>
             <code>on: :create</code>{' '}
             を付けたバリデーションは、新しいレコードを保存するときだけ実行されます。<code>1.megabyte</code>{' '}
-            は1MBをバイト数で表した値、<code>freeze</code> は配列を後から変更できないようにするメソッドです。
+            は1MBをバイト数で表した値です。許可する形式の配列には、第34章と同じように <code>freeze</code>{' '}
+            を付けました。
           </p>
           {show('拡張子が .csv の画像をアップロードする', () => setFile('image'))}
           <p>
@@ -257,6 +285,34 @@ export function Roster({ tab }: ChapterProps) {
           <p>
             上限を5MBに上げるなら、Nginxとモデルの両方の設定を変更してください。リクエストの本文にはファイル以外のデータも含まれるので、Nginxの上限はモデルの上限より少し大きくします。
           </p>
+          <h3>数十万行のファイルを読む</h3>
+          <p>
+            この名簿は1MBまでなので、<code>download</code>{' '}
+            でファイル全体をメモリに読み込みました。仕入れ先から届く商品の一覧のように大きなCSVでは、書き方によって使うメモリが大きく変わります。{large.rows / 10000}万行、{large.megabytes}
+            MBのファイルを3つの書き方で読みました。
+          </p>
+          <Rows
+            label="読み方ごとの時間とメモリ"
+            columns={['書き方', '読み終わるまでの時間', 'プロセスが使ったメモリの最大値']}
+            rows={(
+              [
+                ['CSV.parse（全部の行を読み込んでから処理する）', 'parse'],
+                ['CSV.new（読み込んだ文字列から1行ずつ取り出す）', 'new'],
+                ['CSV.foreach（ファイルから1行ずつ読む）', 'foreach'],
+              ] as const
+            ).map(([name, way]) => [name, `${large.readers[way].seconds.toFixed(1)}秒`, `${large.readers[way].peak}MB`])}
+          />
+          <p>
+            <code>CSV.foreach</code>{' '}
+            は時間が長くなりますが、行数が増えてもメモリの使用量はほとんど変わりません。Active Storageの <code>open</code>{' '}
+            は、保存したファイルをサーバーの一時ファイルに書き出してブロックに渡します。
+          </p>
+          <CodeBlock title="保存したファイルを1行ずつ読む" lang="rb" code={largeCode} />
+          <p>
+            <code>BOM|UTF-8</code> は、先頭にBOMがあれば取り除く指定です。CP932のファイルには <code>CP932:UTF-8</code>{' '}
+            と指定します。{large.rows / 10000}
+            万行の登録はリクエストの中では終わらないので、ファイルを保存したらレスポンスを返し、第55章で扱うジョブで続きを処理します。
+          </p>
           <h3>エラーになったファイルを残さない</h3>
           <p>バリデーションとファイルの読み取りは、名簿を受け取るコントローラーから呼び出します。</p>
           <CodeBlock
@@ -273,7 +329,10 @@ export function Roster({ tab }: ChapterProps) {
             サイズと種類は <code>create!</code>{' '}
             のバリデーションでエラーになるので、ファイルはストレージに保存されません。列名をチェックするのは保存した後です。エラーになったら、ファイルを{' '}
             <code>purge</code>{' '}
-            で削除し、インポートのレコードも削除します。上の実習でエラーになるファイルを順に選ぶと、残ったデータはどれも0件です。
+            で削除し、インポートのレコードも削除します。実習でエラーになるファイルを順に選ぶと、残ったデータはどれも0件です。
+          </p>
+          <p>
+            この名簿を読み取るのはRailsだけです。応募書類のように、受け取ったファイルをほかの人がダウンロードして開くサービスでは、ウイルスの検査が終わるまで公開しないようにします。
           </p>
           <Decision
             label="会議室のレイアウト図"
@@ -298,7 +357,7 @@ export function Roster({ tab }: ChapterProps) {
             と打ち間違え、5行目は名前が空です。残りの3人は問題なく登録できます。
           </p>
           <p>
-            1行分の処理では、第37章で作成した予約の受付処理を呼び出します。第37章で試作した <code>RosterRegistration</code>{' '}
+            1行分の処理では、第47章で作成した予約の受付処理を呼び出します。第47章で試作した <code>RosterRegistration</code>{' '}
             は、予約できない行を飛ばすだけでした。ここでは、予約できなかった理由も行ごとに記録します。
           </p>
           <CodeBlock title="app/models/roster_import_row.rb" lang="rb" code={extractRegion(row, 'book')} />
@@ -318,6 +377,10 @@ export function Roster({ tab }: ChapterProps) {
             3人の予約が登録され、エラーになった2行には理由が残りました。主催者への報告は保存した行の結果から作成しています。
           </p>
           <p>
+            4行目の理由は <code>no_account</code>{' '}
+            で、このメールアドレスの会員はいないという意味です。主催者は、名簿に書いた人が会員かどうかを知ることになります。ここでは、参加者から直接受け取った名簿の誤りを直してもらうために表示しました。誰でも主催者になれるサービスに変えるなら、他人のメールアドレスを並べて会員かどうかを調べる人が現れます。第45章の会員登録と同じように、本人へのメールだけで知らせる方法に変えます。
+          </p>
+          <p>
             予約と行の結果は、同じトランザクションでコミットします。別々にコミットすると、その間に処理が止まったとき、予約があるのに「未登録」と記録された行が残ります。
           </p>
           <h3>1行でもエラーなら全体をロールバックする</h3>
@@ -325,11 +388,12 @@ export function Roster({ tab }: ChapterProps) {
           <CodeBlock title="app/models/roster_import.rb" lang="rb" code={extractRegion(model, 'all')} />
           {show('1行でもエラーなら全体をロールバックする', () => setDone({ way: 'all', scene: 'wrong' }))}
           <p>
-            予約は0件になりました。最初のエラーで処理をやめず、5行すべてを試してからロールバックするので、2か所の誤りを一度に伝えられます。
+            予約は0件になりました。最初のエラーで処理をやめず、5行すべてを試してからロールバックするので、2か所の誤りを一度に伝えられます。コードの{' '}
+            <code>|_, result|</code> の <code>_</code> は、受け取っても使わない値に付ける名前です。
           </p>
           <p>
             エラーの理由は <code>with_lock</code> の外で保存します。中で保存すると、<code>ROLLBACK</code>{' '}
-            によって理由も一緒に消えるからです。第33章で使った <code>ActiveRecord::Rollback</code>{' '}
+            によって理由も一緒に消えるからです。第39章で使った <code>ActiveRecord::Rollback</code>{' '}
             は呼び出し元に伝わらないので、<code>with_lock</code> の後に書いたコードも続けて実行されます。
           </p>
           {show('空席が1つ足りない場合を見る', () => setDone({ way: 'all', scene: 'short' }))}
@@ -402,8 +466,13 @@ export function Roster({ tab }: ChapterProps) {
           <p>
             こちらはコミットする前に止まったので、2人分の予約も残っていません。もう一度実行すると、最初の行からやり直します。
           </p>
+          <Hint>
+            1回目がまだ動いている間に「登録する」をもう一度押すと、2つの処理が同じ行を登録しようとします。予約は1人1件のままですが、先に登録できた行の結果まで「すでに予約があります」に書き換わります。
+            <code>register_each!</code> の <code>with_lock</code> の中で、先に <code>row.reload</code>{' '}
+            を実行して行を読み直し、<code>pending</code> のときだけ登録すれば防げます。
+          </Hint>
           <p>
-            数十行の名簿なら、アップロードした画面で結果を待てます。数千行になるとレスポンスまでに時間がかかり、途中で接続が切れるおそれもあります。先にレスポンスを返し、残りの処理を別のプロセスで続ける方法は第43章で扱います。
+            数十行の名簿なら、アップロードした画面で結果を待てます。数千行になるとレスポンスまでに時間がかかり、途中で接続が切れるおそれもあります。先にレスポンスを返し、残りの処理を別のプロセスで続ける方法は第55章で扱います。
           </p>
           <Decision
             label="結果が表示されなかったインポート"

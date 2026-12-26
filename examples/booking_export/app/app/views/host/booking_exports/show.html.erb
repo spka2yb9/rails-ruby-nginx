@@ -1,0 +1,16 @@
+<h1>予約のCSV</h1>
+<% case @export.state %>
+<% when "requested" %>
+  <p>作成の順番を待っています。</p>
+<% when "running" %>
+  <p>作成しています（<%= number_with_delimiter(@export.total) %>件のうち<%= number_with_delimiter(@export.written) %>件）。</p>
+<% when "failed" %>
+  <p>作成できませんでした。担当者が原因を調べます。</p>
+<% when "finished" %>
+  <% if @export.viewable? %>
+    <p>作成が終わりました（<%= number_with_delimiter(@export.total) %>件）。</p>
+    <%= link_to "ダウンロード", file_host_booking_export_path(@export) %>
+  <% else %>
+    <p>ダウンロードできません。7日間の保存期間が過ぎたか、担当するイベントが変わっています。</p>
+  <% end %>
+<% end %>

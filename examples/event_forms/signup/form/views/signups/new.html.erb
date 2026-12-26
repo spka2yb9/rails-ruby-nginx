@@ -1,0 +1,11 @@
+<%= form_with model: @signup, url: event_signups_path(@event) do |form| %>
+  <ul>
+    <% @signup.errors.full_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+  <%= form.email_field :email %>
+  <%= form.password_field :password %>
+  <%= form.text_field :name %>
+  <%= form.submit "登録して申し込む" %>
+<% end %>

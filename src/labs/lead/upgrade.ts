@@ -82,11 +82,11 @@ export function runTests(setup: Setup, code: Code) {
 }
 
 /* Rubyのバージョン */
-export type Ruby = '3.3.0' | '3.4.8'
+export type Ruby = '3.3.0' | '3.4.13'
 export type Gemfile = 'before' | 'after'
 export const rubies: { value: Ruby; label: string }[] = [
   { value: '3.3.0', label: '3.3.0（会場のPC）' },
-  { value: '3.4.8', label: '3.4.8（開発環境と本番）' },
+  { value: '3.4.13', label: '3.4.13（開発環境と本番）' },
 ]
 export const gemfiles: { value: Gemfile; label: string }[] = [
   { value: 'before', label: 'csvがない' },

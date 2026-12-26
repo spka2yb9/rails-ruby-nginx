@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第60〜64章で使う予約アプリケーション。使い捨てのMySQLに接続し、本番環境と同じ設定で動かす。
+# 第78〜84章で使う予約アプリケーション。使い捨てのMySQLに接続し、本番環境と同じ設定で動かす。
 ENV["RAILS_ENV"] = "production"
 require "bundler/setup"
 require "rails"
@@ -92,7 +92,7 @@ class BookingChange < ActiveRecord::Base
   belongs_to :reservation
   belongs_to :actor, class_name: "Account"
 end
-# 第37章で1つにまとめた、予約の受付処理
+# 第47章で1つにまとめた、予約の受付処理
 require_relative "../intake/gathered/booking_intake"
 
 class ApplicationController < ActionController::Base

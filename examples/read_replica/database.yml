@@ -1,0 +1,16 @@
+#region database
+production:
+  primary:
+    adapter: mysql2
+    host: <%= ENV.fetch("DATABASE_HOST") %>
+    database: events_production
+    username: events
+    password: <%= ENV.fetch("DATABASE_PASSWORD") %>
+  primary_replica:
+    adapter: mysql2
+    host: <%= ENV.fetch("REPLICA_HOST") %>
+    database: events_production
+    username: events_reader
+    password: <%= ENV.fetch("REPLICA_PASSWORD") %>
+    replica: true
+#endregion

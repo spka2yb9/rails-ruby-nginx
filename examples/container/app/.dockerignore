@@ -1,0 +1,9 @@
+.git
+.env*
+config/master.key
+log/*
+!log/.keep
+storage/*
+!storage/.keep
+tmp/*
+!tmp/.keep

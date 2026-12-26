@@ -1,0 +1,10 @@
+<p><%= @reservation.name %> 様</p>
+<p><%= @event.title %>の予約を受け付けました。</p>
+<table>
+  <tr><th>予約番号</th><td><%= @reservation.id %></td></tr>
+  <tr>
+    <th>開催日時</th>
+    <td><%= l @event.starts_at.in_time_zone("Tokyo"), format: :mail %>（日本時間）</td>
+  </tr>
+</table>
+<p><%= link_to "予約の確認と変更", reservation_url(@reservation) %></p>

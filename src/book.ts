@@ -1,18 +1,23 @@
-import { capacity, capacityPart } from './capacity'
-import { investigation, investigationPart } from './investigation'
-import { members, memberPart } from './members'
-import { servers, serverPart } from './servers'
-import { first, next, last } from './foundations'
-import type { LessonInfo } from './lesson'
-import { windows, windowsPart } from './windows'
-import { notices, noticesPart } from './notices'
-import { waiting, waitingPart } from './waiting'
-import { rollout, rolloutPart } from './rollout'
-import { measure, measurePart } from './measure'
-import { incident, incidentPart } from './incident'
-import { lead, leadPart } from './lead'
+import { capacity } from './capacity'
+import { investigation } from './investigation'
+import { members } from './members'
+import { servers } from './servers'
+import { first, next, last, terms } from './foundations'
+import type { ChapterInfo, LessonInfo, Term } from './lesson'
+import { windows } from './windows'
+import { notices } from './notices'
+import { waiting } from './waiting'
+import { rollout } from './rollout'
+import { measure } from './measure'
+import { incident } from './incident'
+import { lead } from './lead'
 
-export const lessons: LessonInfo[] = [
+/** 章のフォルダに info.ts を置いた章。 */
+export const added = Object.values(
+  import.meta.glob<{ chapter: ChapterInfo }>('./chapters/**/*.info.ts', { eager: true }),
+).map((m) => m.chapter)
+
+const written: LessonInfo[] = [
   ...first,
   ...next,
   {
@@ -55,21 +60,24 @@ export const lessons: LessonInfo[] = [
   ...lead,
 ]
 
-export const parts: { label: string; title: string; items: LessonInfo[] }[] = [
-  { label: '第1部', title: '募集ページを初めて開く', items: lessons.slice(0, 5) },
-  { label: '第2部', title: '最初の予約を受け付ける', items: lessons.slice(5, 11) },
-  { label: '第3部', title: memberPart, items: members },
-  { label: '第4部', title: serverPart, items: servers },
-  { label: '第5部', title: investigationPart, items: investigation },
-  { label: '第6部', title: capacityPart, items: capacity },
-  { label: '第7部', title: windowsPart, items: windows },
-  { label: '第8部', title: noticesPart, items: notices },
-  { label: '第9部', title: waitingPart, items: waiting },
-  { label: '第10部', title: rolloutPart, items: rollout },
-  { label: '第11部', title: measurePart, items: measure },
-  { label: '第12部', title: incidentPart, items: incident },
-  { label: '第13部', title: leadPart, items: lead },
-]
+/** 演習の番号は e6 のように書き、部の最後の章の次に置く。 */
+export const practice = (l: LessonInfo) => l.id.startsWith('e')
+export const chapterName = (l: LessonInfo) => (practice(l) ? `第${l.id.slice(1)}部の演習` : `第${l.id}章`)
+
+const numbered = [...written, ...added.filter((l) => !practice(l))].sort((a, b) => Number(a.id) - Number(b.id))
+/** 演習を含む、開く順番の一覧。 */
+export const lessons: LessonInfo[] = numbered.flatMap((l, i) =>
+  l.part === numbered[i + 1]?.part ? [l] : [l, ...added.filter((e) => practice(e) && e.part === l.part)],
+)
+
+export const glossary: Term[] = [...terms, ...added.flatMap((c) => c.glossary ?? [])]
+
+/** 同じ部の名前が続く章を、1つの部にまとめる。 */
+export const parts = lessons.reduce<{ label: string; title: string; items: LessonInfo[] }[]>((all, l) => {
+  if (all.at(-1)?.title !== l.part) all.push({ label: `第${all.length + 1}部`, title: l.part, items: [] })
+  all.at(-1)!.items.push(l)
+  return all
+}, [])
 
 // この章の説明で使う考え方を初めて扱った節。
 const reviewed: Record<string, string[]> = {
@@ -83,30 +91,30 @@ const reviewed: Record<string, string[]> = {
   9: ['6/0', '7/0', '8/1'],
   10: ['5/0', '9/0'],
   11: ['7/0', '9/0', '10/0'],
-  12: ['3/0', '8/0', '10/0'],
-  13: ['5/1', '11/0', '12/1'],
-  14: ['1/1', '10/0', '13/1'],
-  15: ['9/0', '13/1', '14/1'],
-  16: ['8/0', '12/1', '13/1', '15/1'],
-  17: ['5/1', '10/1', '13/2', '15/2', '16/3'],
-  18: ['2/0', '13/1', '16/0', '17/2'],
-  19: ['2/0', '4/0', '6/0', '18/1'],
-  20: ['3/0', '7/0', '18/3', '19/3'],
-  21: ['18/1', '19/1', '20/0', '20/2'],
-  22: ['3/0', '20/1', '20/2', '21/3'],
-  23: ['17/2', '18/0', '19/2', '21/2', '22/2'],
-  24: ['5/0', '9/0', '17/1', '23/3'],
-  25: ['5/1', '11/0', '13/1', '15/2', '24/1'],
-  26: ['4/0', '7/0', '25/1', '25/2'],
-  27: ['11/0', '15/2', '26/0', '26/1', '26/2', '26/3'],
-  28: ['19/0', '19/3', '23/2', '26/2', '27/0', '27/3'],
-  29: ['3/0', '12/1', '13/1', '20/0', '22/3', '25/1', '26/1', '28/2'],
-  30: ['7/0', '11/0', '25/3', '26/3', '27/2', '27/4', '29/2'],
-  31: ['6/0', '9/2', '11/0', '15/0', '15/1', '30/1'],
-  32: ['6/1', '9/0', '12/0', '15/2', '25/1', '31/1'],
-  33: ['9/0', '15/1', '29/3', '31/2'],
-  34: ['15/1', '20/0', '31/4', '32/2', '33/1'],
-  35: ['15/1', '20/0', '32/2', '33/0', '34/1'],
+  13: ['3/0', '8/0', '10/0'],
+  14: ['5/1', '11/0', '13/1'],
+  15: ['1/1', '10/0', '14/1'],
+  16: ['9/0', '14/1', '15/1'],
+  17: ['8/0', '13/1', '14/1', '16/1'],
+  18: ['5/1', '10/1', '14/2', '16/2', '17/3'],
+  20: ['2/0', '14/1', '17/0', '18/2'],
+  21: ['2/0', '4/0', '6/0', '20/1'],
+  22: ['3/0', '7/0', '20/3', '21/3'],
+  23: ['20/1', '21/1', '22/0', '22/2'],
+  24: ['3/0', '22/1', '22/2', '23/3'],
+  25: ['18/2', '20/0', '21/2', '23/2', '24/2'],
+  26: ['5/0', '9/0', '18/1', '25/3'],
+  27: ['5/1', '11/0', '14/1', '16/2', '26/1'],
+  28: ['4/0', '7/0', '27/1', '27/2'],
+  29: ['11/0', '16/2', '28/0', '28/1', '28/2', '28/3'],
+  30: ['21/0', '21/3', '25/2', '28/2', '29/0', '29/3'],
+  31: ['3/0', '13/1', '14/1', '22/0', '24/3', '27/1', '28/1', '30/2'],
+  32: ['7/0', '11/0', '27/3', '28/3', '29/2', '29/4', '31/2'],
+  37: ['6/0', '9/2', '11/0', '16/0', '16/1', '32/1'],
+  38: ['6/1', '9/0', '13/0', '16/2', '27/1', '37/1'],
+  39: ['9/0', '16/1', '31/3', '37/2'],
+  40: ['16/1', '22/0', '37/4', '38/2', '39/1'],
+  41: ['16/1', '22/0', '38/2', '39/0', '40/1'],
 }
 export const reviewSections: Record<string, string[]> = {
   ...reviewed,

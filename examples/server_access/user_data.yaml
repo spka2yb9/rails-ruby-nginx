@@ -1,0 +1,20 @@
+#cloud-config
+#region web
+packages:
+  - nginx
+write_files:
+  - path: /etc/nginx/conf.d/events.conf
+    content: |
+      （nginx/events.conf の内容）
+runcmd:
+  - systemctl enable --now nginx
+#endregion
+#region users
+users:
+  - default
+  - name: deploy
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - （ssh/deploy_keys の1行目）
+      - （2行目からも同じように書く）
+#endregion

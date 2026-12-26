@@ -30,7 +30,8 @@ class ConfirmationJob < ApplicationJob
   queue_as :mailers
   retry_on Errno::ECONNREFUSED, Net::OpenTimeout, Net::SMTPServerBusy,
            wait: :polynomially_longer, attempts: 5 do |job, error|
-    Rails.logger.error("予約番号#{job.arguments.first}の確認メールを送信できません #{error.class}")
+    id = job.arguments.first
+    Rails.logger.error("予約番号#{id}の確認メールを送信できません #{error.class}")
   end
 
   def perform(reservation_id)

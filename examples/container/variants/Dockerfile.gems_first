@@ -1,0 +1,11 @@
+FROM ruby:3.4.13-slim
+WORKDIR /app
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      build-essential default-libmysqlclient-dev libyaml-dev pkg-config
+#region copy
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+COPY . .
+#endregion
+CMD ["bundle", "exec", "puma", "-C", "config/puma.rb"]

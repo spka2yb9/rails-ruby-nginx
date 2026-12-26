@@ -26,6 +26,21 @@ class RostersController < ActionController::Base
   end
 end
 
+# ログインの代わりに、記録用のヘッダーで会員だと判定する。
+class ApplicationController < ActionController::Base
+  before_action { head :unauthorized unless request.headers["X-Member"] }
+end
+#region photos
+class PhotosController < ApplicationController
+  def show
+    event = Event.find(params[:event_id])
+    response.headers["X-Accel-Redirect"] = "/private/photos/#{event.id}.zip"
+    response.headers["Content-Disposition"] = 'attachment; filename="photos.zip"'
+    head :ok, content_type: "application/zip"
+  end
+end
+#endregion
+
 # 約105MBのファイルを少しずつ返すレスポンス。Pumaのスレッドは、書き出しが終わるまでこのリクエストを処理し続ける。
 class Download
   LINE = ("0123456789" * 6553).freeze
@@ -41,6 +56,10 @@ EventsApp.routes.draw do
   get "/events/:id/photos.zip", to: lambda { |_|
     Marks.note("download")
     [200, { "content-length" => (Download::LINE.bytesize * 1600).to_s }, Download.new(1600)]
+  }
+  get "/events/:event_id/photos", to: lambda { |env|
+    Marks.note("download")
+    PhotosController.action(:show).call(env).tap { Marks.note("written") }
   }
   post "/events/:event_id/reservations", to: "reservations#create"
   post "/events/:event_id/rosters", to: "rosters#create"

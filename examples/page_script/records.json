@@ -1,0 +1,875 @@
+{
+  "cross_none": {
+    "read": {
+      "arrived": [
+        {
+          "method": "GET",
+          "path": "/events/7/seats",
+          "status": 200,
+          "origin": "https://kouza.example.org",
+          "cookie": false,
+          "csrf": false,
+          "bearer": false
+        }
+      ],
+      "headers": {
+        "GET": {}
+      },
+      "text": "",
+      "console": [
+        "Access to fetch at 'https://events.example.com/events/7/seats' from origin 'https://kouza.example.org' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Uncaught (in promise) TypeError: Failed to fetch\n    at HTMLButtonElement.showSeats (guide.js:5:26)"
+      ]
+    },
+    "write": {
+      "arrived": [
+        {
+          "method": "OPTIONS",
+          "path": "/api/v1/events/7/reservations",
+          "status": 404,
+          "origin": "https://kouza.example.org",
+          "cookie": false,
+          "csrf": false,
+          "bearer": false,
+          "ask_method": "POST",
+          "ask_headers": "authorization,content-type"
+        }
+      ],
+      "headers": {
+        "POST": {},
+        "OPTIONS": {}
+      },
+      "text": "",
+      "console": [
+        "Access to fetch at 'https://events.example.com/api/v1/events/7/reservations' from origin 'https://kouza.example.org' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Uncaught (in promise) TypeError: Failed to fetch\n    at HTMLButtonElement.book (guide.js:15:26)"
+      ]
+    }
+  },
+  "cross_read": {
+    "read": {
+      "arrived": [
+        {
+          "method": "GET",
+          "path": "/events/7/seats",
+          "status": 200,
+          "origin": "https://kouza.example.org",
+          "cookie": false,
+          "csrf": false,
+          "bearer": false
+        }
+      ],
+      "headers": {
+        "GET": {
+          "access-control-allow-methods": "GET",
+          "access-control-allow-origin": "https://kouza.example.org",
+          "access-control-max-age": "7200",
+          "vary": "Accept, Origin"
+        }
+      },
+      "text": "残り2人",
+      "console": []
+    },
+    "write": {
+      "arrived": [
+        {
+          "method": "OPTIONS",
+          "path": "/api/v1/events/7/reservations",
+          "status": 200,
+          "origin": "https://kouza.example.org",
+          "cookie": false,
+          "csrf": false,
+          "bearer": false,
+          "ask_method": "POST",
+          "ask_headers": "authorization,content-type"
+        }
+      ],
+      "headers": {
+        "POST": {},
+        "OPTIONS": {}
+      },
+      "text": "",
+      "console": [
+        "Access to fetch at 'https://events.example.com/api/v1/events/7/reservations' from origin 'https://kouza.example.org' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Uncaught (in promise) TypeError: Failed to fetch\n    at HTMLButtonElement.book (guide.js:15:26)"
+      ]
+    }
+  },
+  "cross_write": {
+    "read": {
+      "arrived": [
+        {
+          "method": "GET",
+          "path": "/events/7/seats",
+          "status": 200,
+          "origin": "https://kouza.example.org",
+          "cookie": false,
+          "csrf": false,
+          "bearer": false
+        }
+      ],
+      "headers": {
+        "GET": {
+          "access-control-allow-methods": "GET",
+          "access-control-allow-origin": "https://kouza.example.org",
+          "access-control-max-age": "7200",
+          "vary": "Accept, Origin"
+        }
+      },
+      "text": "残り2人",
+      "console": []
+    },
+    "write": {
+      "arrived": [
+        {
+          "method": "OPTIONS",
+          "path": "/api/v1/events/7/reservations",
+          "status": 200,
+          "origin": "https://kouza.example.org",
+          "cookie": false,
+          "csrf": false,
+          "bearer": false,
+          "ask_method": "POST",
+          "ask_headers": "authorization,content-type"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/events/7/reservations",
+          "status": 201,
+          "origin": "https://kouza.example.org",
+          "cookie": false,
+          "csrf": false,
+          "bearer": true
+        }
+      ],
+      "headers": {
+        "OPTIONS": {
+          "access-control-allow-headers": "authorization,content-type",
+          "access-control-allow-methods": "POST",
+          "access-control-allow-origin": "https://kouza.example.org",
+          "access-control-max-age": "7200"
+        },
+        "POST": {
+          "access-control-allow-methods": "POST",
+          "access-control-allow-origin": "https://kouza.example.org",
+          "access-control-max-age": "7200",
+          "vary": "Accept, Origin"
+        }
+      },
+      "text": "予約番号2で受け付けました",
+      "console": []
+    }
+  },
+  "curl": {
+    "body": "{\"seats_left\":2}",
+    "status": "200"
+  },
+  "html_full": {
+    "opened": {
+      "form": true,
+      "notice": false,
+      "message": "満席です"
+    },
+    "reloaded": {
+      "form": false,
+      "notice": true
+    }
+  },
+  "html_full_lines": [
+    {
+      "file": "app/views/events/show.html.erb",
+      "added": 8,
+      "removed": 4
+    }
+  ],
+  "html_place": {
+    "received": [
+      {
+        "path": "/events/7",
+        "type": "Document"
+      }
+    ],
+    "text": "夜の天体観測会\n\n2027年8月21日 19:00〜21:00\n\n集合場所　中央公園 東口\n\n残り2人\n\n名前  \n\nイベントの一覧",
+    "back": "/events/7",
+    "html": true,
+    "plain": {
+      "text": "夜の天体観測会\n\n2027年8月21日 19:00〜21:00\n\n集合場所　中央公園 東口\n\n残り2人\n\n名前  \n\nイベントの一覧",
+      "message": "受け付けました"
+    },
+    "missing": {
+      "text": "夜の天体観測会\n\n2027年8月21日 19:00〜21:00\n\n集合場所　中央公園 東口\n\n残り1人\n\n名前  \n\nイベントの一覧",
+      "failed": 0
+    }
+  },
+  "html_place_lines": [
+    {
+      "file": "app/views/events/show.html.erb",
+      "added": 1,
+      "removed": 0
+    }
+  ],
+  "loading": {
+    "chrome": "148.0.7778.178",
+    "ways": {
+      "plain": {
+        "head": [
+          "<script src=\"/assets/seats-3929b0ea.js\"></script>"
+        ],
+        "files": [
+          {
+            "path": "/events/7?way=plain",
+            "status": 200,
+            "type": "Document"
+          },
+          {
+            "path": "/assets/seats-3929b0ea.js",
+            "status": 200,
+            "type": "Script"
+          }
+        ],
+        "console": [
+          "Uncaught TypeError: Cannot read properties of null (reading 'dataset')\n    at seats-3929b0ea.js:2:19"
+        ],
+        "before": "残り2人",
+        "after": "残り2人"
+      },
+      "module": {
+        "head": [
+          "<script src=\"/assets/seats-3929b0ea.js\" type=\"module\"></script>"
+        ],
+        "files": [
+          {
+            "path": "/events/7?way=module",
+            "status": 200,
+            "type": "Document"
+          },
+          {
+            "path": "/assets/seats-3929b0ea.js",
+            "status": 200,
+            "type": "Script"
+          }
+        ],
+        "console": [],
+        "before": "残り2人",
+        "after": "残り1人"
+      },
+      "unpinned": {
+        "head": [
+          "<script type=\"importmap\" data-turbo-track=\"reload\">{",
+          "  \"imports\": {",
+          "    \"application\": \"/assets/application-634a4502.js\"",
+          "  }",
+          "}</script>",
+          "<link rel=\"modulepreload\" href=\"/assets/application-634a4502.js\">",
+          "<script type=\"module\">import \"application\"</script>"
+        ],
+        "files": [
+          {
+            "path": "/events/7?way=unpinned",
+            "status": 200,
+            "type": "Document"
+          },
+          {
+            "path": "/assets/application-634a4502.js",
+            "status": 200,
+            "type": "Script"
+          }
+        ],
+        "console": [
+          "Uncaught TypeError: Failed to resolve module specifier \"seats\". Relative references must start with either \"/\", \"./\", or \"../\"."
+        ],
+        "before": "残り2人",
+        "after": "残り2人"
+      },
+      "importmap": {
+        "head": [
+          "<script type=\"importmap\" data-turbo-track=\"reload\">{",
+          "  \"imports\": {",
+          "    \"application\": \"/assets/application-634a4502.js\",",
+          "    \"seats\": \"/assets/seats-3929b0ea.js\"",
+          "  }",
+          "}</script>",
+          "<link rel=\"modulepreload\" href=\"/assets/application-634a4502.js\">",
+          "<link rel=\"modulepreload\" href=\"/assets/seats-3929b0ea.js\">",
+          "<script type=\"module\">import \"application\"</script>"
+        ],
+        "files": [
+          {
+            "path": "/events/7?way=importmap",
+            "status": 200,
+            "type": "Document"
+          },
+          {
+            "path": "/assets/application-634a4502.js",
+            "status": 200,
+            "type": "Script"
+          },
+          {
+            "path": "/assets/seats-3929b0ea.js",
+            "status": 200,
+            "type": "Script"
+          }
+        ],
+        "console": [],
+        "before": "残り2人",
+        "after": "残り1人"
+      }
+    }
+  },
+  "names_html": {
+    "plain": {
+      "name": "青木 葵",
+      "html": "<li>青木 葵</li>",
+      "text": "青木 葵",
+      "title": "予約の名簿",
+      "console": []
+    },
+    "script": {
+      "name": "<script>document.title = '書き換えられた'</script>",
+      "html": "<li><script>document.title = '書き換えられた'</script></li>",
+      "text": "",
+      "title": "予約の名簿",
+      "console": []
+    },
+    "image": {
+      "name": "<img src=\"x\" onerror=\"document.title = '書き換えられた'\">",
+      "html": "<li><img src=\"x\" onerror=\"document.title = '書き換えられた'\"></li>",
+      "text": "",
+      "title": "書き換えられた",
+      "console": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    }
+  },
+  "names_text": {
+    "plain": {
+      "name": "青木 葵",
+      "html": "<li>青木 葵</li>",
+      "text": "青木 葵",
+      "title": "予約の名簿",
+      "console": []
+    },
+    "script": {
+      "name": "<script>document.title = '書き換えられた'</script>",
+      "html": "<li>&lt;script&gt;document.title = '書き換えられた'&lt;/script&gt;</li>",
+      "text": "<script>document.title = '書き換えられた'</script>",
+      "title": "予約の名簿",
+      "console": []
+    },
+    "image": {
+      "name": "<img src=\"x\" onerror=\"document.title = '書き換えられた'\">",
+      "html": "<li>&lt;img src=\"x\" onerror=\"document.title = '書き換えられた'\"&gt;</li>",
+      "text": "<img src=\"x\" onerror=\"document.title = '書き換えられた'\">",
+      "title": "予約の名簿",
+      "console": []
+    }
+  },
+  "pins_after": {
+    "imports": {
+      "application": "/assets/application-634a4502.js",
+      "seats": "/assets/seats-91feca19.js"
+    }
+  },
+  "pins_before": {
+    "imports": {
+      "application": "/assets/application-634a4502.js",
+      "seats": "/assets/seats-3929b0ea.js"
+    }
+  },
+  "script_full": {
+    "opened": {
+      "form": false,
+      "notice": true
+    },
+    "reloaded": {
+      "form": false,
+      "notice": true
+    }
+  },
+  "script_full_lines": [
+    {
+      "file": "app/javascript/seats.js",
+      "added": 2,
+      "removed": 0
+    },
+    {
+      "file": "app/views/events/show.html.erb",
+      "added": 3,
+      "removed": 1
+    }
+  ],
+  "script_place": {
+    "received": [
+      {
+        "path": "/events/7",
+        "type": "Document"
+      },
+      {
+        "path": "/assets/application.js",
+        "type": "Script"
+      },
+      {
+        "path": "/assets/seats.js",
+        "type": "Script"
+      }
+    ],
+    "text": "夜の天体観測会\n\n2027年8月21日 19:00〜21:00\n\n集合場所　中央公園 東口\n\n残り2人\n\n名前  \n\nイベントの一覧",
+    "back": "/events/7",
+    "html": true,
+    "plain": {
+      "text": "夜の天体観測会\n\n2027年8月21日 19:00〜21:00\n\n集合場所　中央公園 東口\n\n残り2人\n\n名前  \n\nイベントの一覧",
+      "message": "受け付けました"
+    },
+    "missing": {
+      "text": "夜の天体観測会\n\n2027年8月21日 19:00〜21:00\n\n集合場所　中央公園 東口\n\n残り1人\n\n名前  \n\nイベントの一覧",
+      "failed": 1
+    }
+  },
+  "script_place_lines": [
+    {
+      "file": "app/views/events/show.html.erb",
+      "added": 1,
+      "removed": 0
+    }
+  ],
+  "sending_final": {
+    "active": {
+      "arrived": [
+        {
+          "method": "POST",
+          "path": "/events/7/reservations",
+          "status": 201,
+          "origin": "https://events.example.com",
+          "cookie": true,
+          "csrf": true,
+          "bearer": false
+        }
+      ],
+      "received": {
+        "status": 201,
+        "mime": "application/json"
+      },
+      "message": "予約番号2で受け付けました",
+      "console": [],
+      "names": [
+        {
+          "name": "伊藤"
+        },
+        {
+          "name": "青木 葵"
+        }
+      ]
+    },
+    "expired": {
+      "arrived": [
+        {
+          "method": "POST",
+          "path": "/events/7/reservations",
+          "status": 401,
+          "origin": "https://events.example.com",
+          "cookie": true,
+          "csrf": true,
+          "bearer": false
+        }
+      ],
+      "received": {
+        "status": 401,
+        "mime": "application/json"
+      },
+      "message": "ログインし直してください",
+      "console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "names": [
+        {
+          "name": "伊藤"
+        }
+      ]
+    },
+    "full": {
+      "arrived": [
+        {
+          "method": "POST",
+          "path": "/events/7/reservations",
+          "status": 409,
+          "origin": "https://events.example.com",
+          "cookie": true,
+          "csrf": true,
+          "bearer": false
+        }
+      ],
+      "received": {
+        "status": 409,
+        "mime": "application/json"
+      },
+      "message": "満席です",
+      "console": [
+        "Failed to load resource: the server responded with a status of 409 (Conflict)"
+      ],
+      "names": [
+        {
+          "name": "伊藤"
+        },
+        {
+          "name": "森"
+        },
+        {
+          "name": "山田"
+        }
+      ]
+    },
+    "roster": {
+      "console": [],
+      "names": [
+        "伊藤"
+      ]
+    },
+    "plain": "予約番号2で受け付けました"
+  },
+  "sending_v1": {
+    "active": {
+      "arrived": [
+        {
+          "method": "POST",
+          "path": "/events/7/reservations",
+          "status": 422,
+          "origin": "https://events.example.com",
+          "cookie": true,
+          "csrf": false,
+          "bearer": false
+        }
+      ],
+      "received": {
+        "status": 422,
+        "mime": "text/html"
+      },
+      "message": "",
+      "console": [
+        "Failed to load resource: the server responded with a status of 422 (Unprocessable Content)",
+        "Uncaught (in promise) SyntaxError: Unexpected token '<', \"<!doctype \"... is not valid JSON"
+      ],
+      "names": [
+        {
+          "name": "伊藤"
+        }
+      ]
+    },
+    "expired": {
+      "arrived": [
+        {
+          "method": "POST",
+          "path": "/events/7/reservations",
+          "status": 422,
+          "origin": "https://events.example.com",
+          "cookie": true,
+          "csrf": false,
+          "bearer": false
+        }
+      ],
+      "received": {
+        "status": 422,
+        "mime": "text/html"
+      },
+      "message": "",
+      "console": [
+        "Failed to load resource: the server responded with a status of 422 (Unprocessable Content)",
+        "Uncaught (in promise) SyntaxError: Unexpected token '<', \"<!doctype \"... is not valid JSON"
+      ],
+      "names": [
+        {
+          "name": "伊藤"
+        }
+      ]
+    },
+    "full": {
+      "arrived": [
+        {
+          "method": "POST",
+          "path": "/events/7/reservations",
+          "status": 422,
+          "origin": "https://events.example.com",
+          "cookie": true,
+          "csrf": false,
+          "bearer": false
+        }
+      ],
+      "received": {
+        "status": 422,
+        "mime": "text/html"
+      },
+      "message": "",
+      "console": [
+        "Failed to load resource: the server responded with a status of 422 (Unprocessable Content)",
+        "Uncaught (in promise) SyntaxError: Unexpected token '<', \"<!doctype \"... is not valid JSON"
+      ],
+      "names": [
+        {
+          "name": "伊藤"
+        },
+        {
+          "name": "森"
+        },
+        {
+          "name": "山田"
+        }
+      ]
+    },
+    "roster": {
+      "console": [
+        "Uncaught TypeError: Cannot read properties of null (reading 'dataset')\n    at seats-3929b0ea.js:2:19"
+      ],
+      "names": []
+    },
+    "plain": "予約番号2で受け付けました"
+  },
+  "sending_v2": {
+    "active": {
+      "arrived": [
+        {
+          "method": "POST",
+          "path": "/events/7/reservations",
+          "status": 201,
+          "origin": "https://events.example.com",
+          "cookie": true,
+          "csrf": true,
+          "bearer": false
+        }
+      ],
+      "received": {
+        "status": 201,
+        "mime": "application/json"
+      },
+      "message": "予約番号2で受け付けました",
+      "console": [],
+      "names": [
+        {
+          "name": "伊藤"
+        },
+        {
+          "name": "青木 葵"
+        }
+      ]
+    },
+    "expired": {
+      "arrived": [
+        {
+          "method": "POST",
+          "path": "/events/7/reservations",
+          "status": 302,
+          "origin": "https://events.example.com",
+          "cookie": true,
+          "csrf": true,
+          "bearer": false
+        },
+        {
+          "method": "GET",
+          "path": "/login",
+          "status": 200,
+          "cookie": true,
+          "csrf": true,
+          "bearer": false
+        }
+      ],
+      "received": {
+        "status": 200,
+        "mime": "text/html"
+      },
+      "message": "",
+      "console": [
+        "Uncaught (in promise) SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+      ],
+      "names": [
+        {
+          "name": "伊藤"
+        }
+      ]
+    },
+    "full": {
+      "arrived": [
+        {
+          "method": "POST",
+          "path": "/events/7/reservations",
+          "status": 409,
+          "origin": "https://events.example.com",
+          "cookie": true,
+          "csrf": true,
+          "bearer": false
+        }
+      ],
+      "received": {
+        "status": 409,
+        "mime": "application/json"
+      },
+      "message": "予約番号undefinedで受け付けました",
+      "console": [
+        "Failed to load resource: the server responded with a status of 409 (Conflict)"
+      ],
+      "names": [
+        {
+          "name": "伊藤"
+        },
+        {
+          "name": "森"
+        },
+        {
+          "name": "山田"
+        }
+      ]
+    },
+    "roster": {
+      "console": [],
+      "names": [
+        "伊藤"
+      ]
+    },
+    "plain": "予約番号2で受け付けました"
+  },
+  "spa_full": {
+    "opened": {
+      "form": false,
+      "notice": true
+    },
+    "reloaded": {
+      "form": false,
+      "notice": true
+    }
+  },
+  "spa_full_lines": [
+    {
+      "file": "app/javascript/event_page.js",
+      "added": 9,
+      "removed": 1
+    }
+  ],
+  "spa_place": {
+    "received": [
+      {
+        "path": "/events/7",
+        "type": "Document"
+      },
+      {
+        "path": "/assets/application.js",
+        "type": "Script"
+      },
+      {
+        "path": "/assets/event_list.js",
+        "type": "Script"
+      },
+      {
+        "path": "/assets/event_page.js",
+        "type": "Script"
+      },
+      {
+        "path": "/assets/helpers.js",
+        "type": "Script"
+      },
+      {
+        "path": "/api/events/7",
+        "type": "Fetch"
+      }
+    ],
+    "text": "夜の天体観測会\n\n2027年8月21日 19:00〜21:00\n\n集合場所　中央公園 東口\n\n残り2人\n\n名前申し込む\nイベントの一覧",
+    "back": "/events/7",
+    "html": false,
+    "plain": {
+      "text": ""
+    },
+    "missing": {
+      "text": "",
+      "failed": 1
+    }
+  },
+  "spa_place_lines": [
+    {
+      "file": "app/controllers/api/events_controller.rb",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "file": "app/javascript/event_page.js",
+      "added": 1,
+      "removed": 0
+    }
+  ],
+  "updates": {
+    "poll": {
+      "shown": "残り1人",
+      "rows": [
+        {
+          "free": 2,
+          "waited": 21
+        },
+        {
+          "free": 2,
+          "waited": 13
+        },
+        {
+          "free": 2,
+          "waited": 9
+        }
+      ],
+      "minute": 4,
+      "closed": {
+        "free": 2,
+        "waited": 30
+      }
+    },
+    "stream": {
+      "shown": "残り1人",
+      "rows": [
+        {
+          "free": 2,
+          "waited": 15
+        },
+        {
+          "free": 1,
+          "waited": 10
+        },
+        {
+          "free": 0,
+          "waited": null
+        }
+      ],
+      "minute": 0,
+      "released": 3438,
+      "closed": {
+        "free": 1,
+        "waited": 9
+      }
+    },
+    "cable": {
+      "shown": "残り1人",
+      "rows": [
+        {
+          "free": 2,
+          "waited": 10
+        },
+        {
+          "free": 2,
+          "waited": 12
+        },
+        {
+          "free": 2,
+          "waited": 10
+        }
+      ],
+      "minute": 0,
+      "twenty": {
+        "free": 2,
+        "waited": 9
+      },
+      "closed": {
+        "free": 2,
+        "waited": 9
+      }
+    }
+  },
+  "versions": {
+    "ruby": "3.4.8",
+    "rails": "8.1.2",
+    "puma": "7.2.0"
+  }
+}

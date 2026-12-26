@@ -1,4 +1,4 @@
-# 第76章でマージしたコード。席が埋まっているときだけ申し込みを断り、承諾したときに予約の有無を調べない。
+# 第99章でマージしたコード。席が埋まっているときだけ申し込みを断り、承諾したときに予約の有無を調べない。
 class Event
   def check_seat_for!(account)
     raise Reservation::Conflict, "already_booked" if reservations.holding_seat.exists?(account:)

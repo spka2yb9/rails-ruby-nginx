@@ -1,0 +1,11 @@
+#region names
+ja:
+  activerecord:
+    attributes:
+      schedule_item:
+        starts_at: 開始時刻
+        title: 内容
+      event/schedule_items:
+        starts_at: 進行表の開始時刻
+        title: 進行表の内容
+#endregion

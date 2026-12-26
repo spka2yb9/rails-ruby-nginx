@@ -1,0 +1,6 @@
+<h1>クラブのアカウントの連携</h1>
+<%= form_with url: club_link_path do |form| %>
+  <%= form.label :password, "予約サービスのパスワード" %>
+  <%= form.password_field :password %>
+  <%= form.submit "連携する" %>
+<% end %>

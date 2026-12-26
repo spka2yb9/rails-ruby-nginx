@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>夜の天体観測会</title>
+    <link rel="stylesheet" href="/assets/application.css">
+  </head>
+  <body>
+    <header class="site"><a href="/">イベントの予約</a></header>
+    <main class="page">
+      <h1>夜の天体観測会</h1>
+      <%= image_tag "/assets/events/#{@photo}", @options if @photo %>
+      <p class="when">8月20日（金）19:00〜21:00　森の展望台</p>
+      <p>望遠鏡で月と土星を見ます。初めての方には、解説員が使い方を説明します。</p>
+      <a class="apply" href="/events/7/reservations/new">申し込む</a>
+      <a class="map" href="/events/7/map">会場までの地図を見る</a>
+      <h2>これから開くイベント</h2>
+      <ul class="others">
+        <% @others.each do |id, kind, place, date, seats| %>
+          <li class="other">
+            <a href="/events/<%= id %>"><%= kind %></a>
+            <span class="date"><time datetime="<%= date.iso8601 %>"><%= date.strftime("%-m月%-d日") %></time>　<%= place %></span>
+            <span class="seats">残り<%= seats %>席</span>
+          </li>
+        <% end %>
+      </ul>
+    </main>
+  </body>
+</html>

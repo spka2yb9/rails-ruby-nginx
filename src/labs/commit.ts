@@ -1,7 +1,8 @@
 import data from '../../examples/commit/records.json'
 import steps from '../../examples/commit/steps.json'
+import history from '../../examples/paper_trail/records.json'
 
-export { data as commitData, steps as commitSteps }
+export { data as commitData, history as historyData, steps as commitSteps }
 
 /* 節0: 処理を途中で中断したときに残る行 */
 export type Together = 'loose' | 'together'
@@ -98,4 +99,45 @@ export function describeNotice(timing: Timing, result: Outcome) {
   return result === 'down'
     ? { good: false, text: 'メールを送れなかっただけで、予約のキャンセルまで元に戻りました。' }
     : { good: true, text: '予約は予約中のままで、通知メールも送信されていません。' }
+}
+
+/* 節4: gemが残す変更履歴 */
+export type Trail = Exclude<keyof typeof history.ways, 'failed'>
+export const trails: readonly { value: Trail; label: string; result: string }[] = [
+  { value: 'screen', label: '画面で update!', result: '取り消した人のIDと、変更する前の値が残りました。' },
+  {
+    value: 'console',
+    label: 'コンソールで update!',
+    result: '変更する前の値は残りましたが、誰が取り消したかは分かりません。',
+  },
+  {
+    value: 'named',
+    label: 'コンソールで名前を指定',
+    result: '指定した名前と、変更する前の値が残りました。',
+  },
+  {
+    value: 'columns',
+    label: 'update_columns',
+    result: '取り消した履歴が残りません。updated_at も申し込んだ日時のままです。',
+  },
+  {
+    value: 'all',
+    label: 'update_all',
+    result: '取り消した履歴が残りません。updated_at も申し込んだ日時のままです。',
+  },
+  {
+    value: 'destroy',
+    label: '画面で destroy!',
+    result: '予約の行は削除されましたが、削除する前の値と、削除した人のIDが残りました。',
+  },
+  {
+    value: 'delete',
+    label: 'delete',
+    result: '予約の行が削除され、いつ誰が削除したかも分かりません。',
+  },
+]
+/** 取り消した後の予約の行、versions の行、取り消しが記録されたか。 */
+export function pickTrail(way: Trail) {
+  const { sql, row, versions } = history.ways[way]
+  return { sql, row, versions, kept: versions.length > 1 }
 }

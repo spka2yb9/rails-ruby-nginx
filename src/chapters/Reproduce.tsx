@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { useState } from 'react'
 import { Hint, Reading } from '../components/Lesson'
 import { Decision, Rows } from '../components/Workshop'
 import { CodeBlock } from '../components/code'
+import { Panel, usePanel } from '../components/Lab'
 import type { ChapterProps } from '../desk'
 import { failed, frames, initialQuery, repaired, requestFor } from '../labs/investigation'
 import { RequestLab, SmallLookup, start, type Position, type Stop } from './ReproduceLab'
@@ -17,37 +17,25 @@ const message = 'GET ' + failed.path
 
 export function Reproduce({ tab }: ChapterProps) {
   const [position, move] = useState<Position>(start)
-  const lab = useRef<HTMLDivElement>(null)
-  function inspect(stop: Stop, label: string, fixed = false, number: '2' | '2x' = '2') {
-    return (
-      <button
-        onClick={() => {
-          move({ query: { ...initialQuery, number, version: fixed ? 'after' : 'before' }, stop })
-          lab.current?.focus({ preventScroll: true })
-          lab.current?.scrollIntoView({ block: 'start' })
-        }}
-      >
-        {label}
-        <ChevronRight size={15} />
-      </button>
-    )
-  }
+  const { panel, show } = usePanel()
+  const inspect = (stop: Stop, label: string, fixed = false, number: '2' | '2x' = '2') =>
+    show(label, () => move({ query: { ...initialQuery, number, version: fixed ? 'after' : 'before' }, stop }))
   return (
     <>
-      <div className="server-panel" ref={lab} tabIndex={-1}>
+      <Panel ref={panel} shared>
         <RequestLab position={position} move={move} />
-      </div>
-      <Reading id="25" tab={tab}>
+      </Panel>
+      <Reading id="27" tab={tab}>
         <>
           <h2>問い合わせと同じ操作を試す</h2>
           <p>
-            第24章では、予約が保存されているのに完了画面が開かない問題を調べました。今度はステージングサーバーで名簿の番号検索を試した主催者から、次の問い合わせが届きました。
+            第26章では、予約が保存されているのに完了画面が開かない問題を調べました。今度はステージングサーバーで名簿の番号検索を試した主催者から、次の問い合わせが届きました。
           </p>
           <blockquote>
             天体観測会の名簿に伊藤さんの名前があります。受付で試しに予約番号の2を入力したら、エラーになりました。予約が消えたのでしょうか。
           </blockquote>
           <p>
-            まず、誰がどの画面をどの順番で開いたかを確認します。調査に使う名簿は、第15章で青木さんが申し込み直した直後と同じ状態です。1番の予約はキャンセル済みなので、当日参加するのは2番の伊藤さんと3番の青木さんです。
+            まず、誰がどの画面をどの順番で開いたかを確認します。調査に使う名簿は、第16章で青木さんが申し込み直した直後と同じ状態です。1番の予約はキャンセル済みなので、当日参加するのは2番の伊藤さんと3番の青木さんです。
           </p>
           <h3>条件を1つずつ変える</h3>
           <p>
@@ -84,7 +72,7 @@ export function Reproduce({ tab }: ChapterProps) {
               ],
               [
                 'ステージングサーバーの設定に誤りがある',
-                '可能性の1つですが、第24章と同じ原因かどうかは、まだ確認できていません。',
+                '可能性の1つですが、第26章と同じ原因かどうかは、まだ確認できていません。',
               ],
             ]}
           />
@@ -95,7 +83,7 @@ export function Reproduce({ tab }: ChapterProps) {
         <>
           <h2>例外が発生した場所を調べる</h2>
           <p>
-            500は、サーバーが処理を完了できなかったことを表すステータスコードです。Rubyの処理中に例外が発生し、先に進めなくなったときなどに返ります。今回はどの例外が発生したのでしょうか。
+            番号で検索すると、第26章の完了画面と同じ500が返りました。500は、Rubyの処理中に例外が発生し、先に進めなくなったときなどに返ります。今回はどの例外が発生したのでしょうか。
           </p>
           {inspect('response', '2番の検索で発生した例外を見る')}
           <CodeBlock
@@ -108,13 +96,14 @@ export function Reproduce({ tab }: ChapterProps) {
             <code>{"roster.rb:4:in 'Hash#fetch'"}</code>{' '}
             のように、ファイル名と行番号が先に出力されます。ここでは読み比べやすいように並べ替えました。
             <code>Roster#find_name</code> はRosterのインスタンスが持つ <code>find_name</code>{' '}
-            メソッドを表す書き方です。
+            メソッドを表す書き方です。メソッド名の前にクラス名が付くのはRuby 3.4からで、3.3までのログには{' '}
+            <code>{"in `fetch'"}</code> のようにメソッド名だけが出力されます。
           </p>
           <h3>メソッドが呼び出された順番</h3>
           <p>
-            この処理では予約番号から名前を取り出すためにハッシュ（<code>Hash</code>
-            ）を使っています。ハッシュはキーと値の組をまとめて持つRubyのオブジェクトです。今回は予約番号がキー、名前が値で、
-            <code>fetch</code> は指定したキーに対応する値を返します。
+            この処理では、予約番号をキー、名前を値にしたハッシュ（<code>Hash</code>
+            ）から名前を取り出しています。<code>fetch</code> は第21章の <code>ENV.fetch</code>{' '}
+            と同じように、指定したキーに対応する値を返します。
           </p>
           <p>バックトレースを下の行から読むと、メソッドが呼び出された順番が分かります。</p>
           <ol>
@@ -138,7 +127,7 @@ export function Reproduce({ tab }: ChapterProps) {
             <summary>呼び出し元のshowアクションを読む</summary>
             <CodeBlock lang="rb" code={action} title="roster_controller.rb（showアクション）" />
             <p>
-              最初に、第13章と同じ方法で、主催者が担当するイベントの中からIDが7のイベントを取得します。
+              最初に、第14章と同じ方法で、主催者が担当するイベントの中からIDが7のイベントを取得します。
               <code>confirmed</code> は予約中のレコードに絞り込む条件です。<code>order(:id)</code>{' '}
               で並べ替え、<code>pluck(:id, :name)</code> で予約番号と名前を取り出します。
             </p>
@@ -149,7 +138,7 @@ export function Reproduce({ tab }: ChapterProps) {
             </p>
           </details>
           <Hint>
-            上の実行記録を作るときは、Rubyの実行中の動きを調べられるTracePointを使いました。選んだ行を実行する直前の変数の値を取り出し、説明を付けています。ふだんのRailsのログに、変数の値がすべて出力されるわけではありません。実習では架空の名前だけを使います。
+            実習の実行記録を作るときは、Rubyの実行中の動きを調べられるTracePointを使いました。選んだ行を実行する直前の変数の値を取り出し、説明を付けています。ふだんのRailsのログに、変数の値がすべて出力されるわけではありません。実習では架空の名前だけを使います。
           </Hint>
         </>
         <>
@@ -175,7 +164,8 @@ export function Reproduce({ tab }: ChapterProps) {
           </p>
           <h3>fetchを呼ぶ直前の値と型</h3>
           <p>
-            Rubyの値がどのクラスのオブジェクトかは <code>.class</code> で分かります。この章ではこのクラスを型と呼びます。
+            Rubyの値がどのクラスのオブジェクトかは <code>.class</code>{' '}
+            で分かります。この章ではこのクラスを型と呼びます。
             <code>"2"</code> の型は文字列の <code>String</code>、<code>2</code> の型は整数の{' '}
             <code>Integer</code> です。ハッシュではこの2つが別のキーになります。
           </p>
@@ -191,15 +181,22 @@ export function Reproduce({ tab }: ChapterProps) {
           </p>
           <h3>開発環境でデバッガーを使う</h3>
           <p>
-            デバッガーは実行中のプログラムを一時停止し、変数の値などを調べるツールです。
-            <code>debug</code> gemを読み込んでいる環境では、調べたい行の直前に <code>binding.break</code>{' '}
-            と書くと、そこで処理が止まります。
+            デバッガーは実行中のプログラムを一時停止し、変数の値などを調べるツールです。Rails 7.0以降の{' '}
+            <code>rails new</code> で作ったアプリでは、開発環境とテスト環境で <code>debug</code>{' '}
+            gemを使えます。調べたい行の直前に <code>binding.break</code>{' '}
+            と書くと、そこで処理が止まります。Rails 6.1までの <code>rails new</code> では代わりに{' '}
+            <code>byebug</code> gemが入り、<code>byebug</code> と書いて処理を止めます。pry-byebugというgemを使うアプリで書くのは{' '}
+            <code>binding.pry</code> です。
           </p>
           <CodeBlock
             lang="rb"
             title="ローカル環境のコードに、一時的に binding.break を入れる"
             code={'index = rows.to_h\nbinding.break\nindex.fetch(number)'}
           />
+          <p>
+            この状態で番号を検索すると、<code>bin/rails server</code> を実行しているターミナルに{' '}
+            <code>(rdbg)</code> と表示されます。その後に続けて、調べたい式を入力します。
+          </p>
           <CodeBlock
             lang="txt"
             title="デバッガーで値と型を確認した結果"
@@ -208,8 +205,8 @@ export function Reproduce({ tab }: ChapterProps) {
             }
           />
           <p>
-            <code>p</code> の後に調べたい式を書くと、その値が表示されます。<code>bt</code>{' '}
-            はバックトレースを表示し、<code>continue</code>{' '}
+            <code>p</code> は、後に書いた式の値を表示します。<code>bt</code> はバックトレースを表示し、
+            <code>continue</code>{' '}
             は処理を再開します。停止している間はリクエストのレスポンスが返らないので、自分だけが使う環境で試してください。調べ終えたら{' '}
             <code>binding.break</code> の行を削除します。
           </p>
@@ -223,8 +220,11 @@ export function Reproduce({ tab }: ChapterProps) {
           <CodeBlock title="lookup_spec.rb" lang="rb" code={spec} />
           <p>
             <code>条件 ? A : B</code> は三項演算子で、条件を満たせばA、満たさなければBになります。環境変数{' '}
-            <code>LOOKUP</code> が <code>before</code> のときは修正前の <code>Roster</code>、それ以外は修正後の{' '}
-            <code>FixedRoster</code> をテストします。
+            <code>LOOKUP</code> が <code>before</code> のときは修正前の <code>Roster</code>
+            、それ以外は修正後の <code>FixedRoster</code> をテストします。
+            <code>LOOKUP=before bundle exec rspec lookup_spec.rb</code>{' '}
+            のようにコマンドの前に書くと、その1回の実行だけに環境変数を渡せます。修正後のコードを試すときは{' '}
+            <code>LOOKUP=after</code> にします。
           </p>
           <p>
             <code>described_class</code> は <code>RSpec.describe</code>{' '}
@@ -234,8 +234,8 @@ export function Reproduce({ tab }: ChapterProps) {
           <CodeBlock title="roster.rb（修正後）" lang="rb" code={after} />
           <p>
             今回はハッシュを作るときに <code>id.to_s</code> で予約番号を文字列に変換します。
-            <code>|id, name|</code> に入るのは予約番号と名前の1組で、ブロックが返す <code>[id.to_s, name]</code>{' '}
-            がハッシュのキーと値になります。
+            <code>|id, name|</code> に入るのは予約番号と名前の1組で、ブロックが返す{' '}
+            <code>[id.to_s, name]</code> がハッシュのキーと値になります。
             <code>{'fetch(number) { nil }'}</code> はキーがないときに例外を発生させず、<code>nil</code>{' '}
             を返します。
           </p>

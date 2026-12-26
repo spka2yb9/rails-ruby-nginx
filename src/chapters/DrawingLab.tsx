@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Database, FileSearch, ListOrdered, RotateCcw } from 'lucide-react'
+import { ChevronRight, Database, FileSearch, ListOrdered } from 'lucide-react'
+import { breakable } from '../components/breakable'
+import { StepNav } from '../components/Steps'
 import { Execute, Workshop } from '../components/Workshop'
 import { Check, Choice } from '../components/controls'
 import { useRunner } from '../labs/useRunner'
@@ -23,6 +25,10 @@ import {
 } from '../labs/drawing'
 import controller from '../../examples/drawing/roster_controller.rb?raw'
 import partial from '../../examples/drawing/views/_reservation.html.erb?raw'
+
+/** Rubyの式を、メソッド呼び出しの「.」の前で改行できるようにする。 */
+const chained = (line: string) =>
+  line.split(/(?=\.[a-z])/).flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]))
 
 export function SearchLab() {
   const runner = useRunner()
@@ -115,7 +121,7 @@ export function SearchLab() {
               </>
             ) : (
               <p>
-                まず to_a を呼び出さずに実行しましょう。次に回数を増やして、SQLの本数を比べます。データベースには接続せず、組み立てたSQLの文字列だけを記録します。
+                まず <code>to_a</code> を呼び出さずに実行しましょう。次に回数を増やして、SQLの本数を比べます。データベースには接続せず、組み立てたSQLの文字列だけを記録します。
               </p>
             )}
           </div>
@@ -148,8 +154,12 @@ function Listing({
             const here = current?.file === file && current.line === i + 1
             const sent = used.reduce((sum, s) => sum + s.sql.length, 0)
             return (
-              <li key={i} className={[used.length ? 'used' : '', here ? 'here' : ''].join(' ')}>
-                <code>{line || ' '}</code>
+              <li
+                key={i}
+                className={[used.length ? 'used' : '', here ? 'here' : ''].join(' ')}
+                aria-current={here ? 'step' : undefined}
+              >
+                <code>{chained(line || ' ')}</code>
                 {sent > 0 && <span>SQL {sent}本</span>}
               </li>
             )
@@ -217,22 +227,7 @@ export function PageLab({ view, select }: { view: PageView; select: (v: PageView
           <Listing file="partial" code={partial} steps={passed} current={finished ? undefined : current} />
         </div>
         <div className="journey-result">
-          <div className="journey-nav">
-            <button onClick={() => move(0)} disabled={at === 0}>
-              <RotateCcw size={14} />
-              最初から
-            </button>
-            <button aria-label="1つ前に戻る" disabled={at === 0} onClick={() => move(at - 1)}>
-              <ChevronLeft size={16} />
-            </button>
-            <button className="primary" disabled={finished} onClick={() => move(at + 1)}>
-              次へ
-              <ChevronRight size={16} />
-            </button>
-            <button disabled={finished} onClick={() => move(steps.length)}>
-              最後まで
-            </button>
-          </div>
+          <StepNav at={at} last={steps.length} move={move} />
           <p className="journey-now" role="status">
             {finished ? verdict(view) : describe(current)}
           </p>
@@ -362,7 +357,12 @@ export function TemplateLab({ view, select }: { view: TemplateView; select: (v: 
                 />
                 <small>
                   {label}
-                  {result.chosen === path.replace('app/views/', '') && '　このビューが使われました'}
+                  {result.chosen === path.replace('app/views/', '') && (
+                    <>
+                      {'　'}
+                      <span>このビューが使われました</span>
+                    </>
+                  )}
                 </small>
               </li>
             ))}
@@ -377,11 +377,11 @@ export function TemplateLab({ view, select }: { view: TemplateView; select: (v: 
             </div>
             <div>
               <dt>使われたビュー</dt>
-              <dd>{result.chosen ? 'app/views/' + result.chosen : 'なし'}</dd>
+              <dd>{result.chosen ? breakable('app/views/' + result.chosen) : 'なし'}</dd>
             </div>
             <div>
               <dt>発生した例外</dt>
-              <dd>{result.error ?? 'なし'}</dd>
+              <dd>{breakable(result.error ?? 'なし')}</dd>
             </div>
           </dl>
           <p>{templateMeaning(view)}</p>

@@ -313,5 +313,55 @@
     "sent": [
       "確認用　受付番号A004　変更は8月21日18時まで"
     ]
+  },
+  "screen": {
+    "lines": 347,
+    "times": 6,
+    "shown": [
+      "00:00 events:prepare",
+      "      01 bundle check",
+      "      01 The Gemfile's dependencies are satisfied",
+      "      01 The Gemfile's dependencies are satisfied",
+      "    ✔ 01 deploy@app02 0.144s",
+      "    ✔ 01 deploy@app01 0.144s",
+      "      01 The Gemfile's dependencies are satisfied",
+      "    ✔ 01 deploy@job01 0.150s",
+      "      01 The Gemfile's dependencies are satisfied",
+      "    ✔ 01 deploy@app03 0.156s",
+      "      02 bin/rails db:migrate",
+      "      02 bin/rails aborted!",
+      "      02 StandardError: An error has occurred, all later migrations canceled: (StandardError)",
+      "      02 ",
+      "      02 Mysql2::Error::TimeoutError: Lock wait timeout exceeded; try restarting transaction",
+      "      02 /srv/events/releases/…/db/migrate/20261201000002_add_place_to_events.rb:4:in 'AddPlaceToEvents#change'",
+      "      02 ",
+      "      02 Caused by:",
+      "      02 ActiveRecord::LockWaitTimeout: Mysql2::Error::TimeoutError: Lock wait timeout exceeded; try restarting transaction (ActiveRecord::LockWaitTimeout)",
+      "      02 /srv/events/releases/…/db/migrate/20261201000002_add_place_to_events.rb:4:in 'AddPlaceToEvents#change'",
+      "      02 ",
+      "      02 Caused by:",
+      "      02 Mysql2::Error::TimeoutError: Lock wait timeout exceeded; try restarting transaction (Mysql2::Error::TimeoutError)",
+      "      02 /srv/events/releases/…/db/migrate/20261201000002_add_place_to_events.rb:4:in 'AddPlaceToEvents#change'",
+      "      02 Tasks: TOP => db:migrate",
+      "      02 (See full trace by running task with --trace)",
+      "      02 == 20261201000001 AddEntryCodeToReservations: migrating =======================",
+      "      02 -- execute(\"SET lock_wait_timeout = 5\")",
+      "      02    -> 0.0005s",
+      "      02 -- add_column(:reservations, :entry_code, :string)",
+      "      02    -> 0.0036s",
+      "      02 == 20261201000001 AddEntryCodeToReservations: migrated (0.0042s) ==============",
+      "      02 ",
+      "      02 == 20261201000002 AddPlaceToEvents: migrating =================================",
+      "      02 -- execute(\"SET lock_wait_timeout = 5\")",
+      "      02    -> 0.0006s",
+      "      02 -- add_column(:events, :place, :string)"
+    ],
+    "aborted": [
+      "cap aborted!",
+      "SSHKit::Runner::ExecuteError: Exception while executing as deploy@app01: bin/rails exit status: 1 (SSHKit::Runner::ExecuteError)",
+      "Tasks: TOP => events:prepare",
+      "** DEPLOY FAILED",
+      "** Refer to log/capistrano.log for details. Here are the last 20 lines:"
+    ]
   }
 }

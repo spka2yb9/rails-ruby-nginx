@@ -1,0 +1,8 @@
+<h1>主催するイベント</h1>
+<ul>
+  <% @events.each do |event| %>
+    <li>
+      <%= event.starts_at.strftime("%-m月%-d日") %>　<%= event.title %>
+    </li>
+  <% end %>
+</ul>

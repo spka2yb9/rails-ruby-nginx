@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import Prism from 'prismjs'
 import 'prismjs/components/prism-typescript'
 import 'prismjs/components/prism-ruby'
@@ -6,6 +6,16 @@ import 'prismjs/components/prism-sql'
 import 'prismjs/components/prism-bash'
 import 'prismjs/components/prism-yaml'
 import 'prismjs/components/prism-json'
+import 'prismjs/components/prism-graphql'
+import 'prismjs/components/prism-markup-templating'
+import 'prismjs/components/prism-erb'
+import 'prismjs/components/prism-nginx'
+import 'prismjs/components/prism-systemd'
+import 'prismjs/components/prism-docker'
+import 'prismjs/components/prism-hcl'
+
+// 127.0.0.1 の「127.0」だけに色が付いて読みにくいので、シェルの数字には色を付けない。
+delete Prism.languages.bash.number
 
 /*
  * コード表示。言語を足すときは上の prismjs/components/prism-<言語> の import と LANGS に1行ずつ追加する。
@@ -27,22 +37,32 @@ interface LangInfo {
   label: string
 }
 
-const LANGS: Record<string, LangInfo> = {
+const LANGS = {
   ts: { prism: 'typescript', label: 'TypeScript' },
   rb: { prism: 'ruby', label: 'Ruby' },
   sql: { prism: 'sql', label: 'SQL' },
   sh: { prism: 'bash', label: 'シェル' },
   yml: { prism: 'yaml', label: 'YAML' },
   json: { prism: 'json', label: 'JSON' },
+  graphql: { prism: 'graphql', label: 'GraphQL' },
+  js: { prism: 'javascript', label: 'JavaScript' },
+  rbs: { prism: 'ruby', label: 'RBS' },
+  erb: { prism: 'erb', label: 'ERB' },
+  html: { prism: 'markup', label: 'HTML' },
+  nginx: { prism: 'nginx', label: 'Nginx' },
+  systemd: { prism: 'systemd', label: 'systemd' },
+  docker: { prism: 'docker', label: 'Dockerfile' },
+  tf: { prism: 'hcl', label: 'Terraform' },
   txt: { prism: 'plain', label: 'テキスト' },
-}
+} satisfies Record<string, LangInfo>
+export type Lang = keyof typeof LANGS
 
-function langOf(path: string): string {
+function langOf(path: string): Lang {
   const name = path.split('/').pop() ?? ''
   if (/^(Gemfile|Rakefile|config\.ru)$/.test(name)) return 'rb'
   const ext = name.includes('.') ? name.split('.').pop()! : ''
   if (ext === 'yaml') return 'yml'
-  return ext in LANGS ? ext : 'txt'
+  return ext in LANGS ? (ext as Lang) : 'txt'
 }
 
 const MARKER = /^\s*(?:\/\/|--)?\s*#(?:end)?region\b/
@@ -76,14 +96,14 @@ export function extractRegion(src: string, region?: string): string {
   return lines.map((l) => l.slice(Number.isFinite(indent) ? indent : 0)).join('\n')
 }
 
-function highlight(code: string, lang: string): string {
-  const { prism } = LANGS[lang] ?? LANGS.txt
+export function highlight(code: string, lang: Lang): string {
+  const { prism } = LANGS[lang]
   return Prism.highlight(code, Prism.languages[prism], prism)
 }
 
 interface BlockProps {
   code: string
-  lang: string
+  lang: Lang
   /** 見出しに出すファイルのパス */
   path?: string
   /** パスの代わりに出す見出し */
@@ -92,27 +112,14 @@ interface BlockProps {
   caption?: ReactNode
 }
 
-/** コードの枠。言語名、ファイルのパス、コピーボタン、色分けしたコード。 */
+/** コードの枠。言語名、ファイルのパス、色分けしたコード。 */
 export function CodeBlock({ code, lang, path, title, caption }: BlockProps) {
-  const [copied, setCopied] = useState(false)
-  const info = LANGS[lang] ?? LANGS.txt
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch {
-      // クリップボードが使えない環境では何もしない（コードは選択してコピーできる）
-    }
-  }
+  const info = LANGS[lang]
   return (
     <div className={`code-block code-${lang}`}>
       <div className="code-head">
         <span className="code-lang">{info.label}</span>
         <span className="code-path">{title ?? path}</span>
-        <button type="button" className="code-copy" onClick={copy} aria-label={`${title ?? path ?? info.label} のコードをコピー`}>
-          {copied ? 'コピーしました' : 'コピー'}
-        </button>
       </div>
       <pre className={`code-pre language-${info.prism}`} tabIndex={0}>
         <code dangerouslySetInnerHTML={{ __html: highlight(code, lang) }} />

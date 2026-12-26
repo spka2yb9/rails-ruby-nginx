@@ -7,20 +7,26 @@ import {
   X,
   RotateCcw,
   ExternalLink,
+  Check,
   ChevronDown,
   BookOpenText,
   Library,
+  ListChecks,
   Menu,
   ChevronRight,
   ChevronLeft,
   BookMarked,
 } from 'lucide-react'
-import { lessons, parts, readRoute, reviewSections } from './book'
-import { glossary } from './foundations'
+import { chapterName, lessons, parts, practice, readRoute, reviewSections } from './book'
 import type { LessonInfo } from './lesson'
 import { type ChapterProps, freshDesk } from './desk'
 import { chapterLoaders } from './chapters'
+import { Finder, Glossary } from './components/Finder'
+import { SkillList } from './components/SkillList'
+import { TermNotes } from './components/TermNotes'
 import { memberPart } from './members'
+import { clearRead, recall, useRead } from './progress'
+import { versions } from './versions'
 import memberRecords from '../examples/member_records.json'
 import foundationRecords from '../examples/records.json'
 import './course.css'
@@ -41,111 +47,181 @@ import './measure.css'
 import './incident.css'
 import './lead.css'
 
-type Mode = '教材を検索' | '目次' | '用語集' | '使い方'
+type Mode = '教材を検索' | '目次' | 'スキル一覧' | '用語集' | '使い方'
 type Lesson = LessonInfo
 
-function Contents({ current, close }: { current: string; close?: () => void }) {
+const pathsOf = (l: Lesson) => l.sections.map((_, j) => l.id + '/' + j)
+
+function Contents({ current, close }: { current: Lesson; close?: () => void }) {
   const here = useRef<HTMLAnchorElement>(null)
+  const read = useRead()
   useEffect(() => {
     const el = here.current
     const nav = el?.closest('nav')
-    if (
-      nav &&
-      el &&
-      (el.offsetTop + el.offsetHeight > nav.scrollTop + nav.clientHeight || el.offsetTop < nav.scrollTop)
-    )
-      nav.scrollTop = el.offsetTop - nav.clientHeight / 2
+    if (!nav || !el) return
+    const top = el.offsetTop - nav.scrollTop
+    if (top < 0 || top + el.offsetHeight > nav.clientHeight) nav.scrollTop = el.offsetTop - nav.clientHeight / 2
   }, [current])
+  const finished = (l: Lesson) => pathsOf(l).every((p) => read.has(p))
   return (
     <nav className="contents" aria-label="章を選ぶ">
-      {parts.map((part) => (
-        <section key={part.label}>
-          <div className="part-name">
-            <span>{part.label}</span>
-            {part.title}
-          </div>
-          {part.items.map((l) => (
-            <a
-              key={l.id}
-              href={'#/' + l.id}
-              ref={current === l.id ? here : null}
-              aria-current={current === l.id ? 'page' : undefined}
-              aria-label={'第' + l.id + '章 ' + l.title}
-              onClick={() => {
-                close?.()
-                if (current === l.id) window.scrollTo(0, 0)
-              }}
-            >
-              <span>{l.id.padStart(2, '0')}</span>
-              {l.nav}
-              {current === l.id && <ChevronRight size={16} />}
-            </a>
-          ))}
-        </section>
+      {parts.map((part) => {
+        const done = part.items.filter(finished).length
+        return (
+          <details key={part.label} open={part.items.includes(current)}>
+            <summary className="part-name">
+              <span>{part.label}</span>
+              <b>{part.title}</b>
+              {done > 0 && (
+                <small aria-label={`${part.items.length}章のうち${done}章を読了`}>
+                  {done}/{part.items.length}
+                </small>
+              )}
+            </summary>
+            {part.items.map((l) => (
+              <a
+                key={l.id}
+                href={'#/' + l.id}
+                ref={current === l ? here : null}
+                aria-current={current === l ? 'page' : undefined}
+                title={l.title}
+                onClick={() => {
+                  close?.()
+                  if (current === l) window.scrollTo(0, 0)
+                }}
+              >
+                <span>{/^\d/.test(l.id) ? l.id.padStart(2, '0') : '演習'}</span>
+                {l.nav}
+                {finished(l) && <Check size={15} aria-label="読了" />}
+              </a>
+            ))}
+          </details>
+        )
+      })}
+    </nav>
+  )
+}
+
+/** 節を選ぶタブ。読み終えた節には番号の代わりにチェックを付ける。 */
+function SectionTabs({ lesson, tab }: { lesson: Lesson; tab: number }) {
+  const read = useRead()
+  return (
+    <nav aria-label="節を選ぶ">
+      {lesson.sections.map((label, j) => (
+        <a
+          key={label}
+          href={'#/' + lesson.id + '/' + j}
+          aria-current={tab === j ? 'location' : undefined}
+          onClick={(e) => {
+            if (e.currentTarget.hash === location.hash) document.querySelector('#reading')!.scrollIntoView()
+          }}
+        >
+          {read.has(lesson.id + '/' + j) ? (
+            <span className="read">
+              <Check size={13} aria-label="読了" />
+            </span>
+          ) : (
+            <span aria-hidden>{j + 1}</span>
+          )}
+          {label}
+        </a>
       ))}
     </nav>
   )
 }
 
-function Dialog({ mode, current, close }: { mode: Mode; current: string; close: () => void }) {
+/** `で囲んだ部分をコードとして表示する。 */
+const withCode = (text: string) => text.split('`').map((s, i) => (i % 2 ? <code key={i}>{s}</code> : s))
+
+function Guide({ close }: { close: () => void }) {
+  const read = useRead()
+  const [cleared, clear] = useState(false)
+  return (
+    <>
+      <p>
+        イベントの主催者から相談を受けて募集ページと予約機能を作り、本番環境での運用や障害対応まで順に進めます。初めて読むときは、第1章から順に読んでください。
+      </p>
+      <h3>実習を動かしながら、解説を読む</h3>
+      <p>
+        本文のボタンを押すと、実習の条件が変わり、読んでいる場所の上に実習が固定されます。実習が画面の外にあるときは、画面の上に出る「実習を表示」を押してください。「実習を閉じる」か「Esc」キーで、元の表示に戻ります。
+      </p>
+      <p>
+        「シミュレーション」は、教材用に動作を再現したものです。「実行記録」は、RailsやMySQLなどを実際に動かした結果です。「ブラウザで実行」と書かれた実習では、RubyやSQLを編集して、このブラウザの中で実行できます。「架空の事例」は、教材用に作った依頼文、会話、記録です。
+      </p>
+      <h3>分からない用語を調べる</h3>
+      <p>
+        点線の付いた用語を指すと、意味が表示されます。各節の終わりにある「この節に出てくる用語」でも、まとめて確認できます。
+      </p>
+      <h3>演習で自分のコードや答えを書く</h3>
+      <p>
+        各部の最後に演習があります。書いた内容はこのブラウザにだけ保存され、「最初に戻す」を押すと消えます。解答例は、書く前でも読めます。
+      </p>
+      <h3>第8〜11章は同じ名簿を使う</h3>
+      <p>
+        第8章で送信した名前と、第9・10章で保存した予約は、このタブを開いている間だけ引き継がれます。入力には架空の名前を使ってください。「最初に戻す」を押すと、今の章を開いたときの状態に戻ります。ページを再読み込みすると、入力した内容と名簿は消えます。
+      </p>
+      <h3>第14章と第17章は、名簿の1人目の名前を使う</h3>
+      <p>
+        ログインと予約変更の実習には、名簿の1人目の名前が表示されます。実習で行った操作は、元の名簿には反映されません。実行記録には、いつも同じ架空の参加者が登場します。
+      </p>
+      <h3>途中の章から読む</h3>
+      <p>
+        第20章からは、途中の章だけを開いても実習を試せます。検索画面は「/」キーで開きます。依頼や症状の一覧から選ぶことも、エラーメッセージを貼り付けて探すこともできます。
+      </p>
+      <h3>業務のアプリのRailsが8.1より古いとき</h3>
+      <p>
+        この教材のコードはRails 8.1で動かしています。使えるようになったバージョンごとに、それより前のアプリでの書き方や動作をまとめました。業務のアプリより新しいバージョンの一覧を開いてください。
+      </p>
+      {versions.map(({ since, items }) => (
+        <details key={since} className="versions">
+          <summary>
+            Rails {since}から（{items.length}件）
+          </summary>
+          <dl>
+            {items.map(([name, before, path]) => (
+              <div key={name}>
+                <dt>
+                  <span>{withCode(name)}</span>
+                  <a href={'#/' + path} onClick={close}>
+                    第{path.split('/')[0]}章
+                  </a>
+                </dt>
+                <dd>{withCode(before)}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      ))}
+      <h3>ブラウザに保存する内容</h3>
+      <p>
+        読んだ節と位置、「スキル一覧」のチェック、演習に書いた回答を、このブラウザだけに保存します。外部には送信しません。
+      </p>
+      <button
+        disabled={!read.size}
+        onClick={() => {
+          clearRead()
+          clear(true)
+        }}
+      >
+        読了の記録を消す（{read.size}節）
+      </button>
+      <p role="status">{cleared && '読了の記録を消しました。'}</p>
+    </>
+  )
+}
+
+function Dialog({ mode, current, close }: { mode: Mode; current: Lesson; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const input = useRef<HTMLInputElement>(null)
-  const [text, setText] = useState('')
-  const [bodies, setBodies] = useState<string[][]>()
   useEffect(() => {
     const el = dialog.current!
     el.showModal()
-    input.current?.focus()
+    el.querySelector<HTMLElement>('input[type=search]')?.focus()
     return () => el.close()
   }, [])
-  // 全章の本文は約1MBあるので、検索を開いてから読み込む。読み込めないときは、題と検索語だけを調べる。
-  useEffect(() => {
-    if (mode === '教材を検索')
-      import('./search.json').then(
-        (m) => setBodies(m.default),
-        () => setBodies([]),
-      )
-  }, [mode])
-  const words = text.trim().toLowerCase().split(/\s+/)
-  const matches = (value: string) => words.every((q) => value.toLowerCase().includes(q))
-  const hits =
-    mode === '用語集'
-      ? glossary
-          .filter(([label, meaning]) => matches(label + ' ' + meaning))
-          .map(([label, meaning, path]) => (
-            <div className="word" key={label}>
-              <h3>{label}</h3>
-              <p>{meaning}</p>
-              <a onClick={close} href={'#/' + path}>
-                第{path.split('/')[0]}章で読む
-                <ArrowRight size={15} />
-              </a>
-            </div>
-          ))
-      : lessons.flatMap((lesson, i) =>
-          lesson.sections.flatMap((name, j) => {
-            const body = bodies?.[i]?.[j] ?? ''
-            const content = [lesson.title, lesson.intro, name, lesson.terms[j], body].join(' ')
-            if (!matches(content)) return []
-            const index = body ? body.toLowerCase().indexOf(words[0]) : -1
-            const start = Math.max(0, index - 18)
-            return [
-              <a className="hit" key={lesson.id + '/' + j} href={'#/' + lesson.id + '/' + j} onClick={close}>
-                <span>第{lesson.id}章</span>
-                <div>
-                  {name}
-                  <small>
-                    {index < 0 ? lesson.title : (start ? '…' : '') + body.slice(start, start + 68) + '…'}
-                  </small>
-                </div>
-                <ArrowRight size={15} />
-              </a>,
-            ]
-          }),
-        )
   return (
     <dialog
       ref={dialog}
+      className={mode === 'スキル一覧' || mode === '教材を検索' ? 'broad' : undefined}
       onCancel={close}
       onClick={(e) => {
         if (e.target === dialog.current) close()
@@ -162,50 +238,13 @@ function Dialog({ mode, current, close }: { mode: Mode; current: string; close: 
         {mode === '目次' ? (
           <Contents current={current} close={close} />
         ) : mode === '使い方' ? (
-          <>
-            <p>
-              イベントの主催者から相談を受けて募集ページと予約機能を作り、本番環境での運用や障害対応まで順に進めます。初めて読むときは、第1章から順に読んでください。
-            </p>
-            <h3>上の実習を動かしてから、下の解説を読む</h3>
-            <p>
-              「シミュレーション」は、教材用に動作を再現したものです。「実行記録」は、RailsやMySQLなどを実際に動かした結果です。「ブラウザで実行」と書かれた実習では、RubyやSQLを編集して、このブラウザの中で実行できます。「架空の事例」は、教材用に作った依頼文、会話、記録です。
-            </p>
-            <h3>第8〜11章は同じ名簿を使う</h3>
-            <p>
-              第8章で送信した名前と、第9・10章で保存した予約は、このタブを開いている間だけ引き継がれます。入力には架空の名前を使ってください。「最初に戻す」を押すと、今の章を開いたときの状態に戻ります。ページを再読み込みすると、入力した内容と名簿は消えます。
-            </p>
-            <h3>第12章と第15章は、名簿の1人目の名前を使う</h3>
-            <p>
-              ログインと予約変更の実習には、名簿の1人目の名前が表示されます。実習で行った操作は、元の名簿には反映されません。実行記録には、いつも同じ架空の参加者が登場します。
-            </p>
-            <p>
-              ブラウザに保存するのは、読んだ節の位置だけです。第1章の「前回の続き」から、最後に読んだ節に戻れます。検索画面は「/」キーで開き、「Esc」キーで閉じます。
-            </p>
-            <h3>途中の章から読む</h3>
-            <p>
-              第18章からは、途中の章だけを開いても実習を試せます。知らない用語は用語集で調べてください。
-            </p>
-          </>
+          <Guide close={close} />
+        ) : mode === 'スキル一覧' ? (
+          <SkillList close={close} />
+        ) : mode === '用語集' ? (
+          <Glossary close={close} />
         ) : (
-          <>
-            <input
-              ref={input}
-              type="search"
-              placeholder={mode === '用語集' ? '調べたい言葉' : '用語、症状、コマンドを検索'}
-              aria-label="検索語"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-            <div className={mode === '用語集' ? 'words' : 'hits'}>
-              {mode === '教材を検索' && !bodies ? (
-                <p role="status">本文を読み込んでいます。</p>
-              ) : hits.length ? (
-                hits
-              ) : (
-                <p>一致する項目がありません。別の言葉で検索してください。</p>
-              )}
-            </div>
-          </>
+          <Finder close={close} />
         )}
       </div>
     </dialog>
@@ -213,20 +252,14 @@ function Dialog({ mode, current, close }: { mode: Mode; current: string; close: 
 }
 
 function Resume() {
-  const [path] = useState(() => {
-    try {
-      return localStorage.getItem('rails-lab:last-section')
-    } catch {
-      return null
-    }
-  })
+  const [path] = useState(() => recall('last'))
   if (!path) return null
   const { lesson, tab } = readRoute('#/' + path)
   if (path !== lesson.id + '/' + tab) return null
   return (
     <a className="resume" href={'#/' + path}>
       <BookMarked size={16} />
-      前回の続き　第{lesson.id}章「{lesson.sections[tab]}」<ArrowRight size={16} />
+      前回の続き　{chapterName(lesson)}「{lesson.sections[tab]}」<ArrowRight size={16} />
     </a>
   )
 }
@@ -244,7 +277,7 @@ function Sources({ lesson }: { lesson: Lesson }) {
       </summary>
       <p>
         {environment}
-        {`参考資料の内容は${lesson.checked ?? (Number(lesson.id) > 22 ? '2026年12月22日' : '2026年12月21日')}に確認しました。`}
+        参考資料の内容は2026年12月に確認しました。
       </p>
       {lesson.sources.map(([label, url]) => (
         <a key={url} href={url} target="_blank" rel="noreferrer">
@@ -269,7 +302,7 @@ function Review({ lesson }: { lesson: Lesson }) {
         const { lesson: prior, tab } = readRoute('#/' + path)
         return (
           <a key={path} href={'#/' + path}>
-            第{prior.id}章　{prior.sections[tab]}
+            {chapterName(prior)}　{prior.sections[tab]}
           </a>
         )
       })}
@@ -297,7 +330,7 @@ function ReadingLinks({ lesson, tab }: { lesson: Lesson; tab: number }) {
           <a href={'#/' + previous.id + '/' + (previous.sections.length - 1)}>
             <ArrowLeft size={17} />
             <div>
-              <small>前の章　第{previous.id}章</small>
+              <small>前の章　{chapterName(previous)}</small>
               {previous.sections.at(-1)}
             </div>
           </a>
@@ -314,9 +347,7 @@ function ReadingLinks({ lesson, tab }: { lesson: Lesson; tab: number }) {
       ) : next ? (
         <a className="forward" href={'#/' + next.id}>
           <div>
-            <small>
-              次の章　第{next.id}章
-            </small>
+            <small>次の章　{chapterName(next)}</small>
             {next.title}
           </div>
           <ArrowRight size={17} />
@@ -406,6 +437,10 @@ export default function App() {
               <span>教材を検索</span>
               <kbd>/</kbd>
             </button>
+            <button onClick={() => setMode('スキル一覧')} aria-label="スキル一覧">
+              <ListChecks size={18} />
+              <span>スキル一覧</span>
+            </button>
             <button onClick={() => setMode('用語集')} aria-label="用語集">
               <Library size={18} />
               <span>用語集</span>
@@ -424,22 +459,24 @@ export default function App() {
               <BookOpenText size={18} />
               目次
             </div>
-            <Contents current={lesson.id} />
+            <Contents current={lesson} />
           </div>
         </aside>
         <main>
           <div className="intro">
             <div className="bar">
               <div className="kin">
-                <span>第{lesson.id}章</span>
+                <span>{chapterName(lesson)}</span>
                 <i />
                 {lesson.part}
               </div>
               <div className="chapter-actions">
-                <button className="reset" onClick={reset}>
-                  <RotateCcw size={15} />
-                  最初に戻す
-                </button>
+                {!practice(lesson) && (
+                  <button className="reset" onClick={reset}>
+                    <RotateCcw size={15} />
+                    最初に戻す
+                  </button>
+                )}
                 {previous && (
                   <a href={'#/' + previous.id} aria-label={'前の章　' + previous.title}>
                     <ChevronLeft size={18} />
@@ -456,17 +493,23 @@ export default function App() {
             <p>{lesson.intro}</p>
             {lesson.id === '1' && !tab && <Resume />}
           </div>
-          <div key={lesson.id + '-' + revision}>
-            <Suspense fallback={<p role="status">第{lesson.id}章を読み込んでいます。</p>}>
-              <Chapter tab={tab} desk={desk} update={update} />
-              <Review lesson={lesson} />
-              <Sources lesson={lesson} />
-            </Suspense>
-          </div>
+          <section id="reading" aria-label="解説と実習">
+            <SectionTabs lesson={lesson} tab={tab} />
+            <div className="lesson-body" key={lesson.id + '-' + revision}>
+              <Suspense fallback={<p role="status">{chapterName(lesson)}を読み込んでいます。</p>}>
+                <Chapter tab={tab} desk={desk} update={update} />
+                <div className="after">
+                  <TermNotes key={tab} path={lesson.id + '/' + tab} />
+                  <Review lesson={lesson} />
+                  <Sources lesson={lesson} />
+                </div>
+              </Suspense>
+            </div>
+          </section>
           <ReadingLinks lesson={lesson} tab={tab} />
         </main>
       </div>
-      {mode && <Dialog mode={mode} current={lesson.id} close={() => setMode(undefined)} />}
+      {mode && <Dialog mode={mode} current={lesson} close={() => setMode(undefined)} />}
     </>
   )
 }

@@ -1,0 +1,11 @@
+---
+engine: ruby
+ghsa: wpqw-5qxg-m68r
+url: https://github.com/ruby/ruby/security/advisories/GHSA-wpqw-5qxg-m68r
+title: "Out-of-bounds read in case-insensitive regular expression matching"
+date: 2026-11-18
+description: Matching against a crafted regular expression pattern may allow remote code execution in applications that use attacker-controlled patterns.
+patched_versions:
+- "~> 3.3.14"
+- "~> 3.4.13"
+- ">= 4.0.10"

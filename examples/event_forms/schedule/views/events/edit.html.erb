@@ -1,0 +1,13 @@
+<%= form_with model: @event do |form| %>
+  <%= form.fields_for :schedule_items do |row| %>
+    <div>
+      <%= row.datetime_field :starts_at, include_seconds: false %>
+      <%= row.text_field :title %>
+      <%= row.checkbox :_destroy %> 削除する
+      <% row.object.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+  <%= form.submit "更新する" %>
+<% end %>

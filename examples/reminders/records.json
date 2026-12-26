@@ -1,0 +1,372 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "servers": [
+    {
+      "way": "direct",
+      "count": 1,
+      "outputs": [
+        "2027-08-21 送信しました"
+      ],
+      "ended": [
+        0
+      ],
+      "rows": 0,
+      "mails": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 1,
+        "岡田": 0
+      }
+    },
+    {
+      "way": "direct",
+      "count": 2,
+      "outputs": [
+        "2027-08-21 送信しました",
+        "2027-08-21 送信しました"
+      ],
+      "ended": [
+        0,
+        0
+      ],
+      "rows": 0,
+      "mails": {
+        "伊藤": 2,
+        "青木 葵": 2,
+        "森": 2,
+        "岡田": 0
+      }
+    },
+    {
+      "way": "saved",
+      "count": 1,
+      "outputs": [
+        "2027-08-21 対象3人"
+      ],
+      "ended": [
+        0
+      ],
+      "rows": 3,
+      "mails": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 1,
+        "岡田": 0
+      }
+    },
+    {
+      "way": "saved",
+      "count": 2,
+      "outputs": [
+        "2027-08-21 対象3人",
+        "2027-08-21 対象3人"
+      ],
+      "ended": [
+        0,
+        0
+      ],
+      "rows": 3,
+      "mails": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 1,
+        "岡田": 0
+      }
+    }
+  ],
+  "reruns": [
+    {
+      "way": "direct",
+      "rerun": "evening",
+      "first": {
+        "output": "",
+        "ended": "SIGKILL"
+      },
+      "before": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 0,
+        "岡田": 0
+      },
+      "second": {
+        "output": "2027-08-21 送信しました",
+        "ended": 0
+      },
+      "after": {
+        "伊藤": 2,
+        "青木 葵": 2,
+        "森": 1,
+        "岡田": 0
+      }
+    },
+    {
+      "way": "direct",
+      "rerun": "morning",
+      "first": {
+        "output": "",
+        "ended": "SIGKILL"
+      },
+      "before": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 0,
+        "岡田": 0
+      },
+      "second": {
+        "output": "2027-08-22 送信しました",
+        "ended": 0
+      },
+      "after": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 0,
+        "岡田": 1
+      }
+    },
+    {
+      "way": "direct",
+      "rerun": "dated",
+      "first": {
+        "output": "",
+        "ended": "SIGKILL"
+      },
+      "before": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 0,
+        "岡田": 0
+      },
+      "second": {
+        "output": "2027-08-21 送信しました",
+        "ended": 0
+      },
+      "after": {
+        "伊藤": 2,
+        "青木 葵": 2,
+        "森": 1,
+        "岡田": 0
+      }
+    },
+    {
+      "way": "guarded",
+      "rerun": "evening",
+      "first": {
+        "output": "",
+        "ended": "SIGKILL"
+      },
+      "before": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 0,
+        "岡田": 0
+      },
+      "second": {
+        "output": "2027-08-21 は実行済みです",
+        "ended": 0
+      },
+      "after": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 0,
+        "岡田": 0
+      }
+    },
+    {
+      "way": "guarded",
+      "rerun": "morning",
+      "first": {
+        "output": "",
+        "ended": "SIGKILL"
+      },
+      "before": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 0,
+        "岡田": 0
+      },
+      "second": {
+        "output": "2027-08-22 送信しました",
+        "ended": 0
+      },
+      "after": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 0,
+        "岡田": 1
+      }
+    },
+    {
+      "way": "guarded",
+      "rerun": "dated",
+      "first": {
+        "output": "",
+        "ended": "SIGKILL"
+      },
+      "before": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 0,
+        "岡田": 0
+      },
+      "second": {
+        "output": "2027-08-21 は実行済みです",
+        "ended": 0
+      },
+      "after": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 0,
+        "岡田": 0
+      }
+    },
+    {
+      "way": "saved",
+      "rerun": "evening",
+      "first": {
+        "output": "",
+        "ended": "SIGKILL"
+      },
+      "before": {
+        "伊藤": 0,
+        "青木 葵": 0,
+        "森": 0,
+        "岡田": 0
+      },
+      "second": {
+        "output": "2027-08-21 対象3人",
+        "ended": 0
+      },
+      "after": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 1,
+        "岡田": 0
+      }
+    },
+    {
+      "way": "saved",
+      "rerun": "morning",
+      "first": {
+        "output": "",
+        "ended": "SIGKILL"
+      },
+      "before": {
+        "伊藤": 0,
+        "青木 葵": 0,
+        "森": 0,
+        "岡田": 0
+      },
+      "second": {
+        "output": "2027-08-22 対象1人",
+        "ended": 0
+      },
+      "after": {
+        "伊藤": 0,
+        "青木 葵": 0,
+        "森": 0,
+        "岡田": 1
+      }
+    },
+    {
+      "way": "saved",
+      "rerun": "dated",
+      "first": {
+        "output": "",
+        "ended": "SIGKILL"
+      },
+      "before": {
+        "伊藤": 0,
+        "青木 葵": 0,
+        "森": 0,
+        "岡田": 0
+      },
+      "second": {
+        "output": "2027-08-21 対象3人",
+        "ended": 0
+      },
+      "after": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 1,
+        "岡田": 0
+      }
+    }
+  ],
+  "others": {
+    "after_save": {
+      "rows": 3,
+      "mails": {
+        "伊藤": 1,
+        "青木 葵": 1,
+        "森": 1,
+        "岡田": 0
+      }
+    },
+    "cancelled": {
+      "rows": 3,
+      "mails": {
+        "伊藤": 1,
+        "青木 葵": 0,
+        "森": 1,
+        "岡田": 0
+      }
+    },
+    "started": {
+      "rows": 3,
+      "mails": {
+        "伊藤": 0,
+        "青木 葵": 0,
+        "森": 0,
+        "岡田": 0
+      }
+    },
+    "stopped": {
+      "rows": 3,
+      "mails": {
+        "伊藤": 1,
+        "青木 葵": 0,
+        "森": 1,
+        "岡田": 0
+      }
+    }
+  },
+  "bypass": {
+    "deliver_now": 0,
+    "delivery_service": 1
+  },
+  "sql": [
+    "INSERT INTO `outbound_messages` (`reservation_id`,`kind`,`created_at`,`updated_at`) VALUES (1, 'reminder', CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6)), (2, 'reminder', CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6)), (3, 'reminder', CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6)) AS `outbound_messages_values` ON DUPLICATE KEY UPDATE `reservation_id`=`outbound_messages`.`reservation_id`"
+  ],
+  "clock": {
+    "+00:00": {
+      "hours_ahead": 0,
+      "due": true,
+      "due_with_times": true
+    },
+    "+09:00": {
+      "hours_ahead": 9,
+      "due": false,
+      "due_with_times": true
+    }
+  },
+  "mail": {
+    "to": "ito@example.test",
+    "subject": "2027年8月21日（土）19:00　夜の天体観測会のご案内",
+    "text": "伊藤 様\n\n予約しているイベントの日時をお知らせします。\n\nイベント　夜の天体観測会\n開催日時　2027年8月21日（土）19:00（日本時間）\n予約番号　1\n\n予約の確認\nhttps://events.example.com/reservations/1\n"
+  },
+  "job": {
+    "rows": 3,
+    "runs": [
+      [
+        "2027-08-21",
+        3
+      ],
+      [
+        "2027-08-21",
+        3
+      ]
+    ]
+  }
+}

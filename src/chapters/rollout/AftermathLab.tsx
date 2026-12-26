@@ -40,7 +40,7 @@ function Machines({ servers }: { servers: Servers }) {
             </span>
             <span>{answers ? 'Pumaのワーカー' : 'Sidekiq'}</span>
             <div>
-              {/* 記録は起動した順なので、入れ替え中のワーカー（番号0）が後ろにある。第54・55章と同じ番号順に戻す。 */}
+              {/* 記録は起動した順なので、入れ替え中のワーカー（番号0）が後ろにある。第68・69章と同じ番号順に戻す。 */}
               {[...running].reverse().map((v, i) => (
                 <em key={i} className={v ?? 'down'}>
                   {v ?? '起動失敗'}
@@ -162,7 +162,7 @@ export function LetterLab({ view, select }: { view: LetterView; select: (v: Lett
     >
       <div className="letter" role="group" aria-label="連絡メール">
         <p className="small">送信する理由　{letter.why}</p>
-        <h4>{letter.subject}</h4>
+        <h3>{letter.subject}</h3>
         {parts.map((p) =>
           view.keys.includes(p.key) ? (
             <p key={p.key}>{letter[p.key]}</p>

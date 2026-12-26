@@ -1,4 +1,6 @@
 import records from '../../../examples/stale_seats/records.json'
+import stores from '../../../examples/cache_store/records.json'
+import forms from '../../../examples/shared_form/records.json'
 import type { Beat } from '../../components/Lab'
 
 export const staleData = records
@@ -7,12 +9,7 @@ export const seats = (n: number) => (n ? `残り${n}席` : '満員です')
 /** 実際の残席数 */
 export const actual = (n: number) => (n ? `残り${n}席` : '満員')
 
-/* ブラウザと共有キャッシュ */
-export const places = [
-  { value: 'browser', label: '1人のブラウザ' },
-  { value: 'shared', label: '全員で共有するNginx' },
-] as const
-export type Place = (typeof places)[number]['value']
+/* ブラウザのキャッシュ */
 export const pageWays = [
   { value: 'plain', label: '指定なし' },
   { value: 'by_event', label: 'イベントからETagを作る' },
@@ -59,6 +56,13 @@ export function describeVisits(way: PageWay, happening: Happening) {
   }
 }
 
+/* 共有キャッシュ */
+export const acts = [
+  { value: 'open', label: 'ページを開く' },
+  { value: 'send', label: 'フォームから申し込む' },
+] as const
+export type Act = (typeof acts)[number]['value']
+const served = (cache: string) => (cache === 'HIT' ? 'HIT（キャッシュを返した）' : 'MISS（Railsに転送した）')
 export const sharedPages = [
   { value: 'open', label: '募集ページ（public）' },
   { value: 'private', label: '自分の予約（private）' },
@@ -72,7 +76,7 @@ export const sharedRows = (page: SharedPage) => {
   const { saved, names } = sharedOf(page)
   return people.map((who, i) => [
     `${who}さん`,
-    saved[i] === 'HIT' ? 'HIT（キャッシュを返した）' : 'MISS（Railsに転送した）',
+    served(saved[i]),
     names[i] ? `${names[i]}さんの予約` : '募集ページ',
   ])
 }
@@ -82,6 +86,34 @@ export function describeShared(page: SharedPage) {
   return saved[1] === 'HIT'
     ? { ok: true, text: '青木 葵さんのリクエストには、Nginxが保存していたレスポンスを返しました。Railsは動いていません。' }
     : { ok: true, text: '2人のリクエストは、どちらもRailsが処理しました。Nginxはこのページを保存していません。' }
+}
+
+/* 申し込みフォームのあるページを共有キャッシュから返す */
+export const formWays = [
+  { value: 'default', label: 'Nginxのデフォルト' },
+  { value: 'cookie', label: 'Set-Cookieも保存' },
+  { value: 'page', label: 'Set-Cookieを除いて保存' },
+  { value: 'token', label: 'トークンのないページ' },
+] as const
+export type FormWay = (typeof formWays)[number]['value']
+export const formOf = (way: FormWay) => forms[way]
+export const formRows = (way: FormWay) =>
+  forms[way].opened.map(({ who, cache, account }, i) => {
+    const reply = forms[way].sent[i]
+    return [
+      `${who}さん`,
+      served(cache),
+      `${account}さん`,
+      reply.account ? `${reply.status}、${reply.account}さんの予約として保存` : `${reply.status}、保存しない`,
+    ]
+  })
+export function describeForm(way: FormWay) {
+  const { who, status, account } = forms[way].sent[1]
+  if (!account) return { ok: false, text: `${who}さんの申し込みだけが${status}になりました。` }
+  if (account !== who) return { ok: false, text: `${who}さんの申し込みが、${account}さんの予約として保存されました。` }
+  return forms[way].opened[1].cache === 'HIT'
+    ? { ok: true, text: `${who}さんには保存済みのページを返し、申し込みも${who}さんの予約として保存しました。` }
+    : { ok: true, text: '申し込みは正しく保存されましたが、共有キャッシュは使われませんでした。' }
 }
 
 /* Rails.cache のキーと有効期限 */
@@ -195,7 +227,6 @@ export const uses = [
   { value: 'page', label: '募集ページ' },
   { value: 'limit', label: 'レート制限' },
   { value: 'job', label: 'ジョブの追加' },
-  { value: 'memory', label: 'メモリの上限' },
 ] as const
 export type Use = (typeof uses)[number]['value']
 const outageNames = { running: '動作中', stopped: '停止', silent: '応答しない', short: '応答しない（タイムアウト0.2秒）' } as const
@@ -214,13 +245,15 @@ export const jobRows = (['running', 'stopped'] as const).map((key) => [
   outageNames[key],
   records.enqueue[key] === 'enqueued' ? 'キューに入った' : `${records.enqueue[key]} が発生`,
 ])
-export const memoryRows = (['allkeys-lru', 'noeviction'] as const).map((policy) => {
-  const { jobs, kept, refused } = records.evictions[policy]
-  return [policy, `${jobs}件`, kept ? 'すべて成功' : '途中から失敗', refused ? '途中からエラー' : '成功']
-})
 export const useResults: Record<Use, string> = {
   page: `どの状態でも200を返し、残席数も正しく表示しました。応答しない場合は、表示まで${outages.find((o) => o.key === 'silent')!.seconds}秒かかっています。`,
   limit: '停止中は回数を数えられないので、8件すべてを受け付けました。',
   job: '停止中はジョブを追加できず、例外が発生しました。',
-  memory: '長く使われていないキーから削除する設定では、待っていた10件のジョブが失われました。',
 }
+export const cacheStoreRows = (
+  [
+    ['redis', 'Redis'],
+    ['solid', 'Solid Cache'],
+    ['none', 'キャッシュを使わない'],
+  ] as const
+).map(([key, name]) => [name, `${stores.read[key].seats.toFixed(1)}ミリ秒`, `${stores.read[key].roster.toFixed(1)}ミリ秒`])

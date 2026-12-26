@@ -1,0 +1,361 @@
+{
+  "versions": [
+    "/usr/bin/cloud-init 26.2-0ubuntu1~24.04.3",
+    "Sudo version 1.9.15p5",
+    "OpenSSH_9.6p1 Ubuntu-3ubuntu13.20, OpenSSL 3.0.13 30 Jan 2024"
+  ],
+  "first_boot": {
+    "owner": "deploy",
+    "mode": "600",
+    "keys": {
+      "github-actions": "SHA256:nglfXT1eDMV2K5hSWkNmw3+mwXcjXGkxDH26VgENGsQ",
+      "kato": "SHA256:iLTHt2Cjm7mkPk99jMEwuB6AYLPToZR/OffRcbMo6Cw",
+      "matsumoto": "SHA256:Kb6MjQp4LXQ4NRsbkCpus1Chdd3XHGVC529GnuU2cws"
+    },
+    "nginx": [
+      "active",
+      "client_max_body_size 10m;"
+    ],
+    "ubuntu": [
+      "ubuntu ALL=(ALL) NOPASSWD:ALL"
+    ]
+  },
+  "keys": {
+    "kato": "SHA256:iLTHt2Cjm7mkPk99jMEwuB6AYLPToZR/OffRcbMo6Cw",
+    "matsumoto": "SHA256:Kb6MjQp4LXQ4NRsbkCpus1Chdd3XHGVC529GnuU2cws",
+    "github-actions": "SHA256:nglfXT1eDMV2K5hSWkNmw3+mwXcjXGkxDH26VgENGsQ"
+  },
+  "fingerprints": [
+    "256 SHA256:iLTHt2Cjm7mkPk99jMEwuB6AYLPToZR/OffRcbMo6Cw kato (ED25519)",
+    "256 SHA256:Kb6MjQp4LXQ4NRsbkCpus1Chdd3XHGVC529GnuU2cws matsumoto (ED25519)",
+    "256 SHA256:nglfXT1eDMV2K5hSWkNmw3+mwXcjXGkxDH26VgENGsQ github-actions (ED25519)"
+  ],
+  "scenes": {
+    "now_app03": {
+      "people": {
+        "kato": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        },
+        "matsumoto": {
+          "lines": [
+            "deploy@app03: Permission denied (publickey)."
+          ],
+          "code": 255
+        },
+        "ishii": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        },
+        "github-actions": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        }
+      },
+      "log": [
+        "Accepted publickey for deploy from 10.0.0.25 port 43811 ssh2: ED25519 SHA256:iLTHt2Cjm7mkPk99jMEwuB6AYLPToZR/OffRcbMo6Cw",
+        "Accepted publickey for deploy from 10.0.0.25 port 40049 ssh2: ED25519 SHA256:DRf4/oBM0WvxFQ3O41/xvRkuyZEUCQNpNgEQ2Y84P/4",
+        "Accepted publickey for deploy from 10.0.0.25 port 37855 ssh2: ED25519 SHA256:nglfXT1eDMV2K5hSWkNmw3+mwXcjXGkxDH26VgENGsQ"
+      ]
+    },
+    "now_app01": {
+      "people": {
+        "kato": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        },
+        "matsumoto": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        },
+        "ishii": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        },
+        "github-actions": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        }
+      },
+      "log": [
+        "Accepted publickey for deploy from 10.0.0.25 port 40333 ssh2: ED25519 SHA256:iLTHt2Cjm7mkPk99jMEwuB6AYLPToZR/OffRcbMo6Cw",
+        "Accepted publickey for deploy from 10.0.0.25 port 41695 ssh2: ED25519 SHA256:Kb6MjQp4LXQ4NRsbkCpus1Chdd3XHGVC529GnuU2cws",
+        "Accepted publickey for deploy from 10.0.0.25 port 55301 ssh2: ED25519 SHA256:DRf4/oBM0WvxFQ3O41/xvRkuyZEUCQNpNgEQ2Y84P/4",
+        "Accepted publickey for deploy from 10.0.0.25 port 57137 ssh2: ED25519 SHA256:nglfXT1eDMV2K5hSWkNmw3+mwXcjXGkxDH26VgENGsQ"
+      ]
+    },
+    "applied": {
+      "people": {
+        "kato": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        },
+        "matsumoto": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        },
+        "ishii": {
+          "lines": [
+            "deploy@app03: Permission denied (publickey)."
+          ],
+          "code": 255
+        },
+        "github-actions": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        }
+      },
+      "log": [
+        "Accepted publickey for deploy from 10.0.0.25 port 46571 ssh2: ED25519 SHA256:iLTHt2Cjm7mkPk99jMEwuB6AYLPToZR/OffRcbMo6Cw",
+        "Accepted publickey for deploy from 10.0.0.25 port 49653 ssh2: ED25519 SHA256:Kb6MjQp4LXQ4NRsbkCpus1Chdd3XHGVC529GnuU2cws",
+        "Accepted publickey for deploy from 10.0.0.25 port 58113 ssh2: ED25519 SHA256:nglfXT1eDMV2K5hSWkNmw3+mwXcjXGkxDH26VgENGsQ"
+      ]
+    },
+    "root_owner": {
+      "people": {
+        "kato": {
+          "lines": [
+            "deploy@app03: Permission denied (publickey)."
+          ],
+          "code": 255
+        },
+        "matsumoto": {
+          "lines": [
+            "deploy@app03: Permission denied (publickey)."
+          ],
+          "code": 255
+        },
+        "ishii": {
+          "lines": [
+            "deploy@app03: Permission denied (publickey)."
+          ],
+          "code": 255
+        },
+        "github-actions": {
+          "lines": [
+            "deploy@app03: Permission denied (publickey)."
+          ],
+          "code": 255
+        }
+      },
+      "log": [
+        "Could not open user 'deploy' authorized keys '/home/deploy/.ssh/authorized_keys': Permission denied",
+        "Could not open user 'deploy' authorized keys '/home/deploy/.ssh/authorized_keys': Permission denied",
+        "Could not open user 'deploy' authorized keys '/home/deploy/.ssh/authorized_keys': Permission denied",
+        "Could not open user 'deploy' authorized keys '/home/deploy/.ssh/authorized_keys': Permission denied"
+      ]
+    },
+    "group_writable": {
+      "people": {
+        "kato": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        },
+        "matsumoto": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        },
+        "ishii": {
+          "lines": [
+            "deploy@app03: Permission denied (publickey)."
+          ],
+          "code": 255
+        },
+        "github-actions": {
+          "lines": [
+            "deploy"
+          ],
+          "code": 0
+        }
+      },
+      "log": [
+        "Accepted publickey for deploy from 10.0.0.25 port 39611 ssh2: ED25519 SHA256:iLTHt2Cjm7mkPk99jMEwuB6AYLPToZR/OffRcbMo6Cw",
+        "Accepted publickey for deploy from 10.0.0.25 port 54279 ssh2: ED25519 SHA256:Kb6MjQp4LXQ4NRsbkCpus1Chdd3XHGVC529GnuU2cws",
+        "Accepted publickey for deploy from 10.0.0.25 port 47399 ssh2: ED25519 SHA256:nglfXT1eDMV2K5hSWkNmw3+mwXcjXGkxDH26VgENGsQ"
+      ]
+    },
+    "all_writable": {
+      "people": {
+        "kato": {
+          "lines": [
+            "deploy@app03: Permission denied (publickey)."
+          ],
+          "code": 255
+        },
+        "matsumoto": {
+          "lines": [
+            "deploy@app03: Permission denied (publickey)."
+          ],
+          "code": 255
+        },
+        "ishii": {
+          "lines": [
+            "deploy@app03: Permission denied (publickey)."
+          ],
+          "code": 255
+        },
+        "github-actions": {
+          "lines": [
+            "deploy@app03: Permission denied (publickey)."
+          ],
+          "code": 255
+        }
+      },
+      "log": [
+        "Authentication refused: bad ownership or modes for file /home/deploy/.ssh/authorized_keys",
+        "Authentication refused: bad ownership or modes for file /home/deploy/.ssh/authorized_keys",
+        "Authentication refused: bad ownership or modes for file /home/deploy/.ssh/authorized_keys",
+        "Authentication refused: bad ownership or modes for file /home/deploy/.ssh/authorized_keys"
+      ]
+    }
+  },
+  "session": {
+    "lines": [
+      "deploy"
+    ],
+    "code": 0
+  },
+  "forced": {
+    "lines": [
+      "集計を出力しました"
+    ],
+    "code": 0
+  },
+  "sudo": {
+    "none": {
+      "list": {
+        "lines": [
+          "sudo: a password is required"
+        ],
+        "code": 1
+      },
+      "restart": {
+        "lines": [
+          "sudo: a password is required"
+        ],
+        "code": 1
+      },
+      "stop": {
+        "lines": [
+          "sudo: a password is required"
+        ],
+        "code": 1
+      },
+      "nginx": "active"
+    },
+    "one": {
+      "list": {
+        "lines": [
+          "Matching Defaults entries for deploy on app03:",
+          "    env_reset, mail_badpass, secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin, use_pty",
+          "",
+          "User deploy may run the following commands on app03:",
+          "    (root) NOPASSWD: /usr/bin/systemctl restart puma.service"
+        ],
+        "code": 0
+      },
+      "restart": {
+        "lines": [],
+        "code": 0
+      },
+      "stop": {
+        "lines": [
+          "sudo: a password is required"
+        ],
+        "code": 1
+      },
+      "nginx": "active"
+    },
+    "typo": {
+      "list": {
+        "lines": [
+          "/etc/sudoers.d/deploy:1:67: syntax error",
+          "deploy ALL=(root) NOPASSWD /usr/bin/systemctl restart puma.service",
+          "                                                                  ^",
+          "sudo: a password is required"
+        ],
+        "code": 1
+      },
+      "restart": {
+        "lines": [
+          "/etc/sudoers.d/deploy:1:67: syntax error",
+          "deploy ALL=(root) NOPASSWD /usr/bin/systemctl restart puma.service",
+          "                                                                  ^",
+          "sudo: a password is required"
+        ],
+        "code": 1
+      },
+      "stop": {
+        "lines": [
+          "/etc/sudoers.d/deploy:1:67: syntax error",
+          "deploy ALL=(root) NOPASSWD /usr/bin/systemctl restart puma.service",
+          "                                                                  ^",
+          "sudo: a password is required"
+        ],
+        "code": 1
+      },
+      "nginx": "active"
+    },
+    "all": {
+      "list": {
+        "lines": [
+          "Matching Defaults entries for deploy on app03:",
+          "    env_reset, mail_badpass, secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin, use_pty",
+          "",
+          "User deploy may run the following commands on app03:",
+          "    (ALL) NOPASSWD: ALL"
+        ],
+        "code": 0
+      },
+      "restart": {
+        "lines": [],
+        "code": 0
+      },
+      "stop": {
+        "lines": [],
+        "code": 0
+      },
+      "nginx": "inactive"
+    }
+  },
+  "check": {
+    "right": {
+      "lines": [
+        "deploy_sudo: parsed OK"
+      ],
+      "code": 0
+    },
+    "typo": {
+      "lines": [
+        "deploy_sudo_typo:1:67: syntax error",
+        "deploy ALL=(root) NOPASSWD /usr/bin/systemctl restart puma.service",
+        "                                                                  ^"
+      ],
+      "code": 1
+    }
+  }
+}

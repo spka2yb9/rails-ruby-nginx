@@ -1,0 +1,11 @@
+<h1><%= @event.title %>の名簿</h1>
+<ol>
+  <% @reservations.each do |reservation| %>
+    <li><%= reservation.name %></li>
+  <% end %>
+</ol>
+
+<% if Feature.enabled?("survey", current_account) %>
+  <h2>アンケート</h2>
+  <%= button_to "参加者にアンケートを送る", host_event_survey_path(@event) %>
+<% end %>

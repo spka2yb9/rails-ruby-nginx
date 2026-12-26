@@ -1,0 +1,6 @@
+car_visit:
+  owner: 受付の担当
+  remove_by: 2027-08-31
+seat_map:
+  owner: 会場の担当
+  remove_by: 2027-10-15

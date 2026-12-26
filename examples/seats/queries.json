@@ -17,7 +17,7 @@
   {
     "tab": 0,
     "label": "予約のIDを数える",
-    "sql": "SELECT events.title, COUNT(reservations.id) AS booked\nFROM events\nLEFT JOIN reservations\n  ON reservations.event_id = events.id\nGROUP BY events.id\nORDER BY events.id;"
+    "sql": "SELECT events.title,\n  COUNT(reservations.id) AS booked\nFROM events\nLEFT JOIN reservations\n  ON reservations.event_id = events.id\nGROUP BY events.id\nORDER BY events.id;"
   },
   {
     "tab": 1,
@@ -42,7 +42,7 @@
   {
     "tab": 2,
     "label": "集計前の行を表示する",
-    "sql": "SELECT reservations.id, reservations.name,\n  booking_changes.action\nFROM reservations\nJOIN booking_changes\n  ON booking_changes.reservation_id\n    = reservations.id\nWHERE reservations.event_id = 7\n  AND reservations.status = 'confirmed'\nORDER BY booking_changes.id;"
+    "sql": "SELECT reservations.id,\n  reservations.name,\n  booking_changes.action\nFROM reservations\nJOIN booking_changes\n  ON booking_changes.reservation_id\n    = reservations.id\nWHERE reservations.event_id = 7\n  AND reservations.status = 'confirmed'\nORDER BY booking_changes.id;"
   },
   {
     "tab": 2,

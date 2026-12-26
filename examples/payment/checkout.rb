@@ -59,7 +59,7 @@ class Checkout
 end
 #endregion
 
-# 仮予約を使わない2つの順番。どちらも第36章までに作成した reserve! を使う。
+# 仮予約を使わない2つの順番。どちらも第42章までに作成した reserve! を使う。
 class ChargeFirst
   #region charge_first
   def self.call(event:, account:, name:, card:)

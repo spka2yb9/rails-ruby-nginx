@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDownWideNarrow, BookOpenText, Combine, HardDriveDownload, ScrollText } from 'lucide-react'
+import { ArrowDownWideNarrow, BookOpenText, Combine, HardDriveDownload, ScanSearch, ScrollText } from 'lucide-react'
 import { CodeBlock } from '../../components/code'
 import { Choice } from '../../components/controls'
 import { Bars, Lab } from '../../components/Lab'
@@ -9,11 +9,14 @@ import {
   analyzeText,
   choreCode,
   chores,
+  conditionOf,
+  conditions,
   countReads,
   dayLabel,
   describeLayout,
   describeMoving,
   describePlan,
+  describeRun,
   eraseOf,
   erasers,
   explainRows,
@@ -28,13 +31,16 @@ import {
   pageOf,
   pagers,
   planKeys,
+  planOf,
   planSetup,
+  rowsRead,
   searches,
   searchSql,
   tableSize,
   works,
   writeSets,
   type Chore,
+  type Condition,
   type Eraser,
   type Exporter,
   type Moving,
@@ -139,10 +145,52 @@ export function PlanLab({ view, select }: { view: PlanView; select: (v: PlanView
         ]}
       />
       {view.tool === 'explain' ? (
-        <Rows label="EXPLAINの結果" columns={['項目', '値', '意味']} rows={explainRows(view.index)} />
+        <Rows label="EXPLAINの結果" columns={['項目', '値', '意味']} rows={explainRows(planOf(view.index).explain)} />
       ) : (
         <CodeBlock title="EXPLAIN ANALYZE の結果（コストと時間を除く）" lang="txt" code={analyzeText(view.index)} />
       )}
+    </Lab>
+  )
+}
+
+export interface ConditionView {
+  search: Condition
+  way: 0 | 1
+}
+export function ConditionLab({ view, select }: { view: ConditionView; select: (v: ConditionView) => void }) {
+  const { by, ways } = conditionOf(view.search)
+  const { run } = ways[view.way]
+  return (
+    <Lab
+      title="10万件を検索したときに読んだ件数"
+      icon={ScanSearch}
+      badge="実行記録"
+      options={
+        <>
+          <Choice label="検索する内容" options={conditions} value={view.search} onChange={(search) => select({ ...view, search })} />
+          <Choice
+            label={by}
+            options={ways.map(({ label }, i) => ({ value: String(i), label }))}
+            value={String(view.way)}
+            onChange={(way) => select({ ...view, way: Number(way) as 0 | 1 })}
+          />
+        </>
+      }
+      result={describeRun(run)}
+    >
+      <CodeBlock title="MySQLで実行したSQL" lang="sql" code={run.sql} />
+      <Bars
+        label="読んだ件数"
+        unit="件"
+        rows={ways.map((w, i) => ({ label: w.label, parts: [{ name: '件数', value: rowsRead(w.run), tone: i === view.way ? 0 : 1 }] }))}
+      />
+      <Bars
+        label="検索にかかった時間（21回の中央値）"
+        unit="ミリ秒"
+        rows={ways.map((w, i) => ({ label: w.label, parts: [{ name: '時間', value: w.run.ms, tone: i === view.way ? 0 : 1 }] }))}
+      />
+      <Rows label="EXPLAINの結果" columns={['項目', '値', '意味']} rows={explainRows(run.explain)} />
+      {run.warnings.length > 0 && <CodeBlock title="SHOW WARNINGS の結果（1件目）" lang="txt" code={run.warnings[0].replace(' due to', '\ndue to')} />}
     </Lab>
   )
 }

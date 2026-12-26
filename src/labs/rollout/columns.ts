@@ -1,7 +1,10 @@
 import records from '../../../examples/columns/records.json'
+import stuckData from '../../../examples/stuck_ddl/records.json'
 import type { Beat, Command } from '../../components/Lab'
 
 export const columnsData = records
+/** 上限を付けないマイグレーションが待ち続けた状態と、止める方法ごとの結果 */
+export const stuck = Object.fromEntries(stuckData.tries.map((t) => [t.way, t]))
 const count = (n: number) => n.toLocaleString('ja-JP')
 
 /* 変更前の確認 */
@@ -235,6 +238,7 @@ const changeNames: Record<string, string> = {
   drop: 'カラムを削除する',
   index: 'インデックスを追加する',
   null: 'NOT NULLをNULLに変更する',
+  must: 'NULLをNOT NULLに変更する',
   longer: 'VARCHAR(255)をVARCHAR(500)に変更する',
   type: 'VARCHARをTEXTに変更する',
   check: 'CHECK制約を追加する',

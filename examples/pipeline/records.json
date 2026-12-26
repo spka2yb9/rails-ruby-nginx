@@ -1,0 +1,249 @@
+{
+  "deadline_audit": {
+    "output": "No vulnerabilities found\n",
+    "status": 0
+  },
+  "deadline_brakeman": {
+    "output": "\n== Brakeman Report ==\n\nRails Version: 8.1.2\nBrakeman Version: 8.0.2\n\n== Overview ==\n\nControllers: 3\nModels: 4\nTemplates: 0\nErrors: 0\nSecurity Warnings: 0\n\n== Warning Types ==\n\n\nNo warnings found\n\n",
+    "status": 0
+  },
+  "deadline_rspec": {
+    "output": "F.....\n\nFailures:\n\n  1) EntryCodeJob 変更の締め切りとして、前日の18時を案内する\n     Failure/Error: expect(text).to eq(\"変更は8月20日18時まで\")\n\n       expected: \"変更は8月20日18時まで\"\n            got: \"変更は8月21日18時まで\"\n\n       (compared using ==)\n     # ./spec/jobs/entry_code_job_spec.rb:11:in 'block (2 levels) in <top (required)>'\n\n6 examples, 1 failure\n\nFailed examples:\n\nrspec ./spec/jobs/entry_code_job_spec.rb:4 # EntryCodeJob 変更の締め切りとして、前日の18時を案内する\n\n",
+    "status": 1
+  },
+  "deadline_rubocop": {
+    "output": "Inspecting 19 files\n...................\n\n19 files inspected, no offenses detected\n",
+    "status": 0
+  },
+  "deploys": {
+    "checked": "#214",
+    "by_main": "#215",
+    "by_commit": "#214",
+    "overlap": {
+      "fast": "#215",
+      "slow": "#214"
+    },
+    "tag": {
+      "before": "#214",
+      "after": "#215"
+    }
+  },
+  "good_audit": {
+    "output": "No vulnerabilities found\n",
+    "status": 0
+  },
+  "good_brakeman": {
+    "output": "\n== Brakeman Report ==\n\nRails Version: 8.1.2\nBrakeman Version: 8.0.2\n\n== Overview ==\n\nControllers: 3\nModels: 4\nTemplates: 0\nErrors: 0\nSecurity Warnings: 0\n\n== Warning Types ==\n\n\nNo warnings found\n\n",
+    "status": 0
+  },
+  "good_rspec": {
+    "output": "......\n\n6 examples, 0 failures\n\n",
+    "status": 0
+  },
+  "good_rubocop": {
+    "output": "Inspecting 19 files\n...................\n\n19 files inspected, no offenses detected\n",
+    "status": 0
+  },
+  "metrics": {
+    "before": {
+      "changes": 12,
+      "calendar": [
+        {
+          "day": 2,
+          "changes": 3,
+          "failed": false
+        },
+        {
+          "day": 9,
+          "changes": 3,
+          "failed": true
+        },
+        {
+          "day": 16,
+          "changes": 3,
+          "failed": false
+        },
+        {
+          "day": 23,
+          "changes": 3,
+          "failed": true
+        }
+      ],
+      "ways": {
+        "plain": {
+          "deploys": 4,
+          "frequency": 1.0,
+          "lead_hours": 146.5,
+          "failed": 2,
+          "failure_rate": 0.5,
+          "recovery_minutes": 150
+        },
+        "padded": {
+          "deploys": 20,
+          "frequency": 5.0,
+          "lead_hours": 0.8,
+          "failed": 2,
+          "failure_rate": 0.1,
+          "recovery_minutes": 150
+        },
+        "hidden": {
+          "deploys": 4,
+          "frequency": 1.0,
+          "lead_hours": 146.5,
+          "failed": 2,
+          "failure_rate": 0.5,
+          "recovery_minutes": 150
+        }
+      },
+      "outage_minutes": 300,
+      "stages": [
+        22.4,
+        38.9,
+        5.3,
+        60.1
+      ]
+    },
+    "after": {
+      "changes": 12,
+      "calendar": [
+        {
+          "day": 1,
+          "changes": 1,
+          "failed": false
+        },
+        {
+          "day": 3,
+          "changes": 1,
+          "failed": false
+        },
+        {
+          "day": 4,
+          "changes": 1,
+          "failed": false
+        },
+        {
+          "day": 8,
+          "changes": 1,
+          "failed": false
+        },
+        {
+          "day": 9,
+          "changes": 1,
+          "failed": false
+        },
+        {
+          "day": 11,
+          "changes": 1,
+          "failed": true
+        },
+        {
+          "day": 16,
+          "changes": 1,
+          "failed": false
+        },
+        {
+          "day": 17,
+          "changes": 1,
+          "failed": false
+        },
+        {
+          "day": 18,
+          "changes": 1,
+          "failed": false
+        },
+        {
+          "day": 22,
+          "changes": 1,
+          "failed": true
+        },
+        {
+          "day": 24,
+          "changes": 1,
+          "failed": false
+        },
+        {
+          "day": 25,
+          "changes": 1,
+          "failed": false
+        }
+      ],
+      "ways": {
+        "plain": {
+          "deploys": 12,
+          "frequency": 3.0,
+          "lead_hours": 47.5,
+          "failed": 2,
+          "failure_rate": 0.17,
+          "recovery_minutes": 20
+        },
+        "padded": {
+          "deploys": 28,
+          "frequency": 7.0,
+          "lead_hours": 0.8,
+          "failed": 2,
+          "failure_rate": 0.07,
+          "recovery_minutes": 20
+        },
+        "hidden": {
+          "deploys": 12,
+          "frequency": 3.0,
+          "lead_hours": 47.5,
+          "failed": 0,
+          "failure_rate": 0.0,
+          "recovery_minutes": null
+        }
+      },
+      "outage_minutes": 40,
+      "stages": [
+        11.5,
+        26.8,
+        3.2,
+        0.7
+      ]
+    }
+  },
+  "peek": {
+    "output": "AWS_SECRET_ACCESS_KEY を読み取れました\nInspecting 20 files\n....................\n\n20 files inspected, no offenses detected\n",
+    "status": 0
+  },
+  "security_audit": {
+    "output": "No vulnerabilities found\n",
+    "status": 0
+  },
+  "security_brakeman": {
+    "output": "\n== Brakeman Report ==\n\nRails Version: 8.1.2\nBrakeman Version: 8.0.2\n\n== Overview ==\n\nControllers: 3\nModels: 4\nTemplates: 0\nErrors: 0\nSecurity Warnings: 1\n\n== Warning Types ==\n\nSQL Injection: 1\n\n== Warnings ==\n\nConfidence: High\nCategory: SQL Injection\nCheck: SQL\nMessage: Possible SQL injection\nCode: Event.where(\"name LIKE '%#{params[:q]}%'\")\nFile: app/controllers/events_controller.rb\nLine: 3\n\n",
+    "status": 3
+  },
+  "security_rspec": {
+    "output": "......\n\n6 examples, 0 failures\n\n",
+    "status": 0
+  },
+  "security_rubocop": {
+    "output": "Inspecting 19 files\n...................\n\n19 files inspected, no offenses detected\n",
+    "status": 0
+  },
+  "style_audit": {
+    "output": "No vulnerabilities found\n",
+    "status": 0
+  },
+  "style_brakeman": {
+    "output": "\n== Brakeman Report ==\n\nRails Version: 8.1.2\nBrakeman Version: 8.0.2\n\n== Overview ==\n\nControllers: 3\nModels: 4\nTemplates: 0\nErrors: 0\nSecurity Warnings: 0\n\n== Warning Types ==\n\n\nNo warnings found\n\n",
+    "status": 0
+  },
+  "style_rspec": {
+    "output": "......\n\n6 examples, 0 failures\n\n",
+    "status": 0
+  },
+  "style_rubocop": {
+    "output": "Inspecting 19 files\n........C..........\n\nOffenses:\n\napp/models/event.rb:5:22: C: [Correctable] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.\n  def label = name + '（満席）'\n                     ^^^^^^^^^^\n\n19 files inspected, 1 offense detected, 1 offense autocorrectable\n",
+    "status": 1
+  },
+  "versions": {
+    "ruby": "3.4.8",
+    "rails": "8.1.2",
+    "rubocop": "1.91.0",
+    "brakeman": "8.0.2",
+    "bundler_audit": "0.9.3",
+    "rspec": "3.13.7"
+  }
+}

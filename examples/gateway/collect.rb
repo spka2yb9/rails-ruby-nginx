@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 read = ->(file) { File.readlines(file, chomp: true).map { |l| t, name = l.split; [name, Float(t)] } }
-buffers = %w[on off].map do |mode|
+buffers = %w[on off accel].map do |mode|
   marks = read.("buffer.#{mode}")
   zero = marks.assoc("start").last
   { mode:, **marks.to_h { |name, t| [name.to_sym, ((t - zero) * 1000).round] } }
@@ -26,4 +26,4 @@ cases = %w[ok read closed app client refused connect].map do |name|
     rails: File.readlines("#{name}/rails.log", chomp: true).grep(/Started|Processing|Completed/).map(&tidy),
     puma: File.readlines("#{name}/puma", chomp: true).map { |l| l.sub(/\A\[\d+\] /, "").sub(/PID: \d+/, "PID: 4321") } }
 end
-puts JSON.pretty_generate({ ruby: RUBY_VERSION, rails: "8.1.2", puma: "7.2.0", nginx: "1.30.6", buffers:, sizes:, cases: })
+puts JSON.pretty_generate({ ruby: RUBY_VERSION, rails: "8.1.2", puma: "7.2.0", nginx: "1.30.6", buffers:, guard: File.readlines("guard").map(&:to_i), sizes:, cases: })

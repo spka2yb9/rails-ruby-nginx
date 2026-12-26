@@ -1,0 +1,16 @@
+require "capistrano/setup"
+require "capistrano/deploy"
+require "capistrano/scm/git"
+install_plugin Capistrano::SCM::Git
+# 記録では、--dry-run で実行するコマンドの一覧を作るときだけ使う。デプロイするアプリはMySQLを使わないので、マイグレーションのない Capfile を使う。
+#region plugins
+require "capistrano/rails"
+
+require "capistrano/puma"
+install_plugin Capistrano::Puma
+install_plugin Capistrano::Puma::Systemd
+
+require "capistrano/sidekiq"
+install_plugin Capistrano::Sidekiq
+install_plugin Capistrano::Sidekiq::Systemd
+#endregion

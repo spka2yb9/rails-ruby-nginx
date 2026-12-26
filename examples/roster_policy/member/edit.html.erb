@@ -1,0 +1,6 @@
+<h1>名前の変更</h1>
+<%= form_with url: reservation_path(@ticket), method: :patch, scope: :reservation do |f| %>
+  <%= f.label :name, "名前" %>
+  <%= f.text_field :name, value: @ticket.name %>
+  <%= f.submit "変更する" %>
+<% end %>

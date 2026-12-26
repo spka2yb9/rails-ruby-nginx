@@ -60,7 +60,7 @@ export const notes: Record<string, [string, string]> = {
   ],
   'ActionDispatch::Session::CookieStore': [
     'セッションを使えるようにする',
-    '第12章でセッションに保存したログイン記録のIDを、暗号化されたCookieから読み込めるようにします。',
+    '第13章でセッションに保存したログイン記録のIDを、暗号化されたCookieから読み込めるようにします。',
   ],
   router: ['一致するルートを探す', 'HTTPメソッドとパスに一致するルートを探し、コントローラーとアクションを決めます。'],
   verify_authenticity_token: [
@@ -69,7 +69,7 @@ export const notes: Record<string, [string, string]> = {
   ],
   require_account: [
     'ログインしているかを確認する',
-    '第13章で書いた処理です。ログインしていなければ、401のレスポンスを設定します。',
+    '第14章で書いた処理です。ログインしていなければ、401のレスポンスを設定します。',
   ],
   show: ['アクション', '担当するイベントを検索し、予約中の予約番号と名前を返します。'],
   update: ['アクション', '今回のリクエストはここまで届きませんでした。'],
@@ -196,5 +196,5 @@ export function routeMeaning({ params, path, verb }: ReturnType<typeof routeResu
   if (params.action === 'past') return '過去のイベントの一覧を返すアクションが呼び出されます。'
   return path === '/events/past'
     ? 'show が呼び出され、IDが "past" のイベントを検索します。一覧のアクションは呼び出されません。'
-    : 'show に文字列の "7" が渡ります。第25章で調べた予約番号も、同じように文字列で渡されていました。'
+    : 'show に文字列の "7" が渡ります。第27章で調べた予約番号も、同じように文字列で渡されていました。'
 }

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第37〜41章で実行する例の共通の準備。第15章までのアプリに、申し込み経路と受付停止のカラムを追加する。
+# 第47〜52章で実行する例の共通の準備。第16章までのアプリに、申し込み経路と受付停止のカラムを追加する。
 require_relative "../member_setup"
 ActiveRecord::Schema.define do
   add_column :reservations, :source, :string, null: false, default: "web"

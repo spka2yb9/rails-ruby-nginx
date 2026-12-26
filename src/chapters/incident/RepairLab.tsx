@@ -65,7 +65,7 @@ export function TraceLab({ id, select }: { id: number; select: (v: number) => vo
       }
       result={text}
     >
-      <div className="trace">
+      <div className="linked">
         <b>予約サービスの記録</b>
         <b>外部サービスの記録</b>
         {spots.map((s) => (
@@ -143,7 +143,7 @@ export function LetterLab({ view, select }: { view: LetterView; select: (v: Lett
     >
       <div className="notice-pair">
         <div className="letter" role="group" aria-label="メール">
-          <h4>流星群の観測会のお申し込みについて</h4>
+          <h3>流星群の観測会のお申し込みについて</h3>
           {body.map((line) => (
             <p key={line}>{line}</p>
           ))}

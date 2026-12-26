@@ -1,0 +1,50 @@
+import type { ChapterInfo } from '../../lesson'
+
+export const chapter: ChapterInfo = {
+  id: '53',
+  nav: '公開前のセキュリティ点検',
+  part: '予約の受付方法を増やす',
+  title: '公開前にセキュリティを点検する',
+  intro:
+    '公開の5営業日前に、点検を依頼した会社から7件の報告が届きました。1件ずつ自分たちで再現し、公開前に直すもの、公開した後に直すもの、直さないものに分けます。同じ種類の問題を、これからも自分たちで見つけられるようにします。',
+  sections: ['報告の再現と優先順位', 'リダイレクトとSSRF', 'レスポンスヘッダー', '自動の検査', '脅威の洗い出し'],
+  terms: [
+    '脆弱性診断 ペネトレーションテスト 深刻度 トリアージ 誤検知 再現 優先順位 直さない理由 rate_limit CSRF 連番',
+    'オープンリダイレクト open redirect return_to url_from allow_other_host allowed_redirect_hosts SSRF 169.254.169.254 メタデータ IPAddr Net::HTTP',
+    'CSP Content-Security-Policy nonce report-only report-uri X-Frame-Options frame-ancestors クリックジャッキング iframe HSTS force_ssl Strict-Transport-Security nosniff Referrer-Policy',
+    'Brakeman 静的解析 UnscopedFind brakeman.ignore ensure-ignore-notes 誤検知 git log -S APIキー 秘密情報 シークレットスキャン secret scanning Gitleaks Betterleaks fetch-depth push protection プッシュ保護 ReDoS 正規表現 後方参照 Regexp.timeout Regexp.linear_time? TimeoutError CPU',
+    '脅威モデリング 脅威分析 アクセス権の表 認可のテスト routes ルーティング 残存リスク 主催者への説明 ボット bot 自動投稿 自動登録 スパム 迷惑な登録 大量登録 CAPTCHA reCAPTCHA hCaptcha Turnstile 会員登録',
+  ],
+  sources: [
+    ['Railsガイド　セキュリティ', 'https://guides.rubyonrails.org/security.html'],
+    ['Railsのurl_fromとredirect_to', 'https://api.rubyonrails.org/classes/ActionController/Redirecting.html'],
+    ['OWASP　SSRFの対策', 'https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html'],
+    ['AWS　インスタンスメタデータ', 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html'],
+    ['MDN　CSP', 'https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/CSP'],
+    ['MDN　Strict-Transport-Security', 'https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security'],
+    ['Brakeman', 'https://brakemanscanner.org/docs/'],
+    ['Rubyの正規表現の処理時間とタイムアウト', 'https://docs.ruby-lang.org/en/3.4/Regexp.html#class-Regexp-label-Optimization'],
+    ['GitHub　プッシュ保護', 'https://docs.github.com/en/code-security/concepts/secret-security/push-protection'],
+    ['Betterleaks　Gitの履歴の検査', 'https://github.com/betterleaks/betterleaks/blob/v2.0.3/docs/scanning.md'],
+    ['OWASP　脅威モデリング', 'https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html'],
+    ['Cloudflare Turnstile　サーバーでの検証', 'https://developers.cloudflare.com/turnstile/get-started/server-side-validation/'],
+    ['W3C　CAPTCHAとアクセシビリティ', 'https://www.w3.org/TR/turingtest/'],
+  ],
+  review: ['14/1', '17/1', '17/2', '49/1', '50/1'],
+  environment:
+    'Ruby 3.4.8、Rails 8.1.2、Puma 7.2.0、MySQL 8.4、Brakeman 8.0.2、Betterleaks 2.0.3、rspec-rails 8.0.2、Chrome 148で実行した記録です。リクエストは、ローカルで起動したサーバーだけに送りました。CAPTCHAの問い合わせだけは、Cloudflareのテスト用の鍵を使って実際のサービスに送っています。写真の取得は外部につながらないネットワークの中で動かし、AWSの認証情報はダミーの値を使いました。見積もりの日数は、この教材で決めた値です。',
+  glossary: [
+    ['脆弱性', '攻撃に使われる、プログラムや設定の問題です。', '53/0'],
+    ['オープンリダイレクト', '外部のURLへのリダイレクトを、リンクを作った人が自由に指定できる問題です。', '53/1'],
+    ['SSRF', '外部の人が選んだ相手に、サーバーから接続させる攻撃です。サーバーサイドリクエストフォージェリの略です。', '53/1'],
+    ['CSP', '実行してよいJavaScriptや、表示してよい画像の取得先を、ブラウザに伝えるヘッダーです。', '53/2'],
+    ['nonce', 'レスポンスごとに作る値です。CSPのヘッダーとscriptタグの両方に書き、許可したJavaScriptを区別します。', '53/2'],
+    ['HSTS', '次からHTTPSだけで接続するように、ブラウザへ期間を付けて伝えるヘッダーです。', '53/2'],
+    ['クリックジャッキング', '別のサイトが、見えない画面を枠の中に重ね、気づかせずにボタンを押させる攻撃です。', '53/2'],
+    ['静的解析', 'プログラムを実行せずに、コードを読んで問題を探す方法です。', '36/3'],
+    ['ReDoS', '照合に長い時間がかかる文字列を正規表現に渡し、サーバーのCPUを使い続けさせる攻撃です。', '53/3'],
+    ['脅威モデリング', '守るデータと外から決められる値を書き出し、悪用されたときに何が起きるかを洗い出す作業です。', '53/4'],
+    ['CAPTCHA', '画面を操作しているのが人かプログラムかを判定する仕組みです。', '53/4'],
+  ],
+  load: () => import('./SecurityCheck').then((m) => m.SecurityCheck),
+}

@@ -4,8 +4,9 @@ import type { SpanRow } from '../../chapters/waiting/parts'
 export const gatewayData = records
 
 export const buffers = [
-  { value: 'on', label: 'on（有効）' },
-  { value: 'off', label: 'off（無効）' },
+  { value: 'off', label: 'バッファリングなし' },
+  { value: 'on', label: 'バッファリングあり' },
+  { value: 'accel', label: 'Nginxがファイルを送信' },
 ] as const
 export type Buffer = (typeof buffers)[number]['value']
 export function bufferPick(mode: Buffer) {
@@ -15,7 +16,12 @@ export function bufferPick(mode: Buffer) {
     {
       name: 'Pumaのスレッド',
       spans: [
-        { name: '写真の書き出し', from: r.download, to: r.written, tone: 2 },
+        {
+          name: mode === 'accel' ? 'ファイルの場所を返す' : '写真の書き出し',
+          from: r.download,
+          to: r.written,
+          tone: 2,
+        },
         { name: '募集ページ', from: r.page, to: r.served, tone: 1 },
       ],
     },

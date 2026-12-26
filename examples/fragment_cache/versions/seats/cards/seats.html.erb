@@ -1,0 +1,2 @@
+<% seats = @event.shown_seats %>
+<p class="seats"><%= seats[:left].zero? ? "満員です" : "残り#{seats[:left]}席" %>（<%= l seats[:at], format: "%H:%M" %>現在）</p>

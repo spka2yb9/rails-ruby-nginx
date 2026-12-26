@@ -1,4 +1,5 @@
 import records from '../../../examples/indexes/records.json'
+import unused from '../../../examples/unused_index/records.json'
 import source from '../../../examples/indexes/imported.rb?raw'
 import eraser from '../../../examples/indexes/erase.rb?raw'
 import { extractRegion } from '../../components/code'
@@ -61,12 +62,12 @@ export function describeLayout(order: Order, search: Search) {
     ? `インデックスの連続した${read}件のエントリを読み、条件に合ったのは${hit}件でした。`
     : `読む範囲を絞り込めないので、20件をすべて読んでから、条件に合う${hit}件を選びます。`
 }
-const conditions: Record<Search, string> = {
+const where: Record<Search, string> = {
   both: "source = 'csv' AND created_at >= '2027-06-26'",
   source: "source = 'csv'",
   time: "created_at >= '2027-06-26'",
 }
-export const searchSql = (search: Search) => `SELECT id, name FROM reservations\nWHERE ${conditions[search]}`
+export const searchSql = (search: Search) => `SELECT id, name FROM reservations\nWHERE ${where[search]}`
 export function planSetup(order: Order) {
   const { columns } = orders.find((o) => o.value === order)!
   return `CREATE TABLE reservations (id INTEGER PRIMARY KEY, name TEXT, source TEXT, created_at TEXT);
@@ -102,6 +103,7 @@ const types: Record<string, string> = {
   ALL: 'テーブルの行を最初から最後まで読む',
   ref: 'インデックスから、値が等しいエントリを読む',
   range: 'インデックスから、範囲に入るエントリを読む',
+  index_merge: '複数のインデックスを別々に読み、結果を合わせる',
 }
 const extras: Record<string, string> = {
   'Using where': '読んだ行から、条件に合うものを選ぶ',
@@ -110,15 +112,15 @@ const extras: Record<string, string> = {
   'Using index': 'インデックスの値だけで結果を返し、テーブルの行を読まない',
   'Backward index scan': 'インデックスを末尾から逆順に読む',
 }
-export function explainRows(key: PlanKey) {
-  const { explain } = planOf(key)
-  return [
-    ['type', explain.type, types[explain.type]],
-    ['key', explain.key ?? 'NULL', explain.key ? '使用するインデックスの名前' : 'インデックスを使用しない'],
-    ['rows', explain.rows.toLocaleString('ja-JP'), '読む行数の見積もり'],
-    ...explain.Extra.split('; ').map((e) => ['Extra', e, extras[e]]),
-  ]
-}
+export const explainRows = ({ type, key, rows, Extra }: { type: string; key?: string; rows: number; Extra?: string }) => [
+  ['type', type, types[type]],
+  ['key', key?.replaceAll(',', ', ') ?? 'NULL', key ? '使用するインデックスの名前' : 'インデックスを使用しない'],
+  ['rows', rows.toLocaleString('ja-JP'), '読む行数の見積もり'],
+  // Using union( の後には、key と同じインデックスの名前が続く。
+  ...(Extra?.split('; ') ?? []).map((e) =>
+    e.startsWith('Using union(') ? ['Extra', 'Using union(…)', '別々に読んだ結果のどちらかに含まれる行を返す'] : ['Extra', e, extras[e]],
+  ),
+]
 export const analyzeText = (key: PlanKey) =>
   planOf(key)
     .analyze.replace(/TIMESTAMP'2027-06-25 15:00:00'|'2027-06-25 15:00:00\.000000'/g, "'06-25 15:00'")
@@ -130,6 +132,35 @@ export const describePlan = (key: PlanKey) => {
   const { index, table } = countReads(key)
   const n = (v: number) => v.toLocaleString('ja-JP')
   return `300件を取得するために読んだのは、インデックスのエントリが${n(index)}件、テーブルの行が${n(table)}行です。${planOf(key).explain.Extra.includes('filesort') ? '読んだ後に並べ替えもしています。' : ''}`
+}
+
+/* インデックスが使われない条件 */
+export const unusedIndex = unused
+interface Run {
+  sql: string
+  returned: number
+  explain: { type: string; key?: string; rows: number; Extra?: string }
+  warnings: string[]
+  reads: { next?: number; rnd_next?: number }
+  ms: number
+}
+type Pair = [{ label: string; run: Run }, { label: string; run: Run }]
+export const conditions = [
+  { value: 'day', label: '7月2日の予約', by: '条件の書き方', ways: [{ label: 'DATE(created_at)', run: unused.day.date }, { label: '日時の範囲', run: unused.day.range }] as Pair },
+  { value: 'code', label: '会員コード', by: '条件の書き方', ways: [{ label: '引用符なし', run: unused.code.number }, { label: '引用符あり', run: unused.code.string }] as Pair },
+  { value: 'either', label: '会員コードかメールアドレス', by: 'インデックスのあるカラム', ways: [{ label: 'メールアドレスだけ', run: unused.either.one }, { label: '両方', run: unused.either.both }] as Pair },
+  { value: 'confirmed', label: '予約中', by: 'statusのインデックス', ways: [{ label: '使う', run: unused.confirmed.used }, { label: '使わない', run: unused.confirmed.without }] as Pair },
+  { value: 'cancelled', label: 'キャンセル済み', by: 'statusのインデックス', ways: [{ label: '使う', run: unused.cancelled.used }, { label: '使わない', run: unused.cancelled.without }] as Pair },
+] as const
+export type Condition = (typeof conditions)[number]['value']
+export const conditionOf = (value: Condition) => conditions.find((c) => c.value === value)!
+/** 検索結果を求めるために読んだ行数。全件を読むと、最後に「次の行はない」と返る1回が加わるので除く。 */
+export const rowsRead = ({ reads }: Run) => (reads.rnd_next ? reads.rnd_next - 1 : reads.next!)
+export function describeRun(run: Run) {
+  const n = (v: number) => v.toLocaleString('ja-JP')
+  return run.explain.key
+    ? `インデックスを使って${n(rowsRead(run))}件を読み、${n(run.returned)}件が見つかりました。`
+    : `${n(rowsRead(run))}件をすべて読み、${n(run.returned)}件が見つかりました。`
 }
 
 /* ページネーション */

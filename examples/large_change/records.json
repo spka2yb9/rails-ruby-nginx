@@ -1,0 +1,707 @@
+{
+  "versions": {
+    "ruby": "3.4.8",
+    "git": "2.56.1"
+  },
+  "arrived": {
+    "log": [
+      "254d67f テストを追加",
+      "c58ae64 名簿のボタンとメールを追加",
+      "9aafe18 アンケートを作成中"
+    ],
+    "stat": [
+      " app/controllers/host/surveys_controller.rb    | 18 +++++++++++++",
+      " app/controllers/survey_answers_controller.rb  | 27 +++++++++++++++++++",
+      " app/jobs/send_surveys_job.rb                  |  7 +++++",
+      " app/mailers/survey_mailer.rb                  |  6 +++++",
+      " app/models/event.rb                           |  5 ++++",
+      " app/models/reservation.rb                     |  1 +",
+      " app/models/survey_answer.rb                   | 12 +++++++++",
+      " app/views/host/rosters/show.html.erb          |  4 +++",
+      " app/views/host/surveys/show.html.erb          | 21 +++++++++++++++",
+      " app/views/layouts/mailer.html.erb             |  7 +++--",
+      " app/views/survey_answers/new.html.erb         | 21 +++++++++++++++",
+      " app/views/survey_answers/thanks.html.erb      |  2 ++",
+      " app/views/survey_mailer/invite.html.erb       |  3 +++",
+      " config/routes.rb                              |  4 +++",
+      " .../20270810090000_create_survey_answers.rb   | 10 +++++++",
+      " spec/jobs/send_surveys_job_spec.rb            | 10 +++++++",
+      " spec/mailers/survey_mailer_spec.rb            | 10 +++++++",
+      " spec/models/survey_answer_spec.rb             | 19 +++++++++++++",
+      " spec/requests/host_surveys_spec.rb            | 21 +++++++++++++++",
+      " spec/requests/survey_answers_spec.rb          | 21 +++++++++++++++",
+      " 20 files changed, 227 insertions(+), 2 deletions(-)"
+    ],
+    "files": [
+      {
+        "file": "app/controllers/host/surveys_controller.rb",
+        "added": 18,
+        "removed": 0
+      },
+      {
+        "file": "app/controllers/survey_answers_controller.rb",
+        "added": 27,
+        "removed": 0
+      },
+      {
+        "file": "app/jobs/send_surveys_job.rb",
+        "added": 7,
+        "removed": 0
+      },
+      {
+        "file": "app/mailers/survey_mailer.rb",
+        "added": 6,
+        "removed": 0
+      },
+      {
+        "file": "app/models/event.rb",
+        "added": 5,
+        "removed": 0
+      },
+      {
+        "file": "app/models/reservation.rb",
+        "added": 1,
+        "removed": 0
+      },
+      {
+        "file": "app/models/survey_answer.rb",
+        "added": 12,
+        "removed": 0
+      },
+      {
+        "file": "app/views/host/rosters/show.html.erb",
+        "added": 4,
+        "removed": 0
+      },
+      {
+        "file": "app/views/host/surveys/show.html.erb",
+        "added": 21,
+        "removed": 0
+      },
+      {
+        "file": "app/views/layouts/mailer.html.erb",
+        "added": 5,
+        "removed": 2
+      },
+      {
+        "file": "app/views/survey_answers/new.html.erb",
+        "added": 21,
+        "removed": 0
+      },
+      {
+        "file": "app/views/survey_answers/thanks.html.erb",
+        "added": 2,
+        "removed": 0
+      },
+      {
+        "file": "app/views/survey_mailer/invite.html.erb",
+        "added": 3,
+        "removed": 0
+      },
+      {
+        "file": "config/routes.rb",
+        "added": 4,
+        "removed": 0
+      },
+      {
+        "file": "db/migrate/20270810090000_create_survey_answers.rb",
+        "added": 10,
+        "removed": 0
+      },
+      {
+        "file": "spec/jobs/send_surveys_job_spec.rb",
+        "added": 10,
+        "removed": 0
+      },
+      {
+        "file": "spec/mailers/survey_mailer_spec.rb",
+        "added": 10,
+        "removed": 0
+      },
+      {
+        "file": "spec/models/survey_answer_spec.rb",
+        "added": 19,
+        "removed": 0
+      },
+      {
+        "file": "spec/requests/host_surveys_spec.rb",
+        "added": 21,
+        "removed": 0
+      },
+      {
+        "file": "spec/requests/survey_answers_spec.rb",
+        "added": 21,
+        "removed": 0
+      }
+    ],
+    "tests": [
+      "確定した予約にだけ送る",
+      "回答のURLを書いて送る",
+      "満足度を選ばないと保存できない",
+      "感想は500文字まで保存できる",
+      "イベントごとに平均を計算する",
+      "回答した人の名前、満足度、感想を表示する",
+      "回答がなければ、そのことを表示する",
+      "ボタンを押すと、送信のジョブを登録する",
+      "予約した人の名前を表示する",
+      "回答を保存する",
+      "満足度を選んでいなければ、画面に戻してメッセージを表示する"
+    ],
+    "checks": [
+      {
+        "name": "同じメールから2回回答しても、保存するのは1件だけ",
+        "passed": false,
+        "message": "expected: 1\n     got: 2\n\n(compared using ==)"
+      },
+      {
+        "name": "URLの番号を1つ増やしても、ほかの人の名前は表示されない",
+        "passed": false,
+        "message": "expected \"<!DOCTYPE html>\\n<html lang=\\\"ja\\\">\\n  <head>\\n    <title>イベントの予約</title>\\n    \\n  </head>\\n  <body>...=\\\"submit\\\" name=\\\"commit\\\" value=\\\"送信する\\\" data-disable-with=\\\"送信する\\\" />\\n</form></body>\\n</html>\\n\" not to include \"森\""
+      },
+      {
+        "name": "ほかの主催者は、回答を開けない",
+        "passed": false,
+        "message": "expected the response to have a not_found status code (404) but it was 200"
+      }
+    ],
+    "queries": [
+      "SELECT `logins`.* FROM `logins` WHERE `logins`.`id` = 1 LIMIT 1",
+      "SELECT `accounts`.* FROM `accounts` WHERE `accounts`.`id` = 1 LIMIT 1",
+      "SELECT `events`.* FROM `events` WHERE `events`.`id` = 1 LIMIT 1",
+      "SELECT AVG(`survey_answers`.`rating`) FROM `survey_answers` INNER JOIN `reservations` ON `survey_answers`.`reservation_id` = `reservations`.`id` WHERE `reservations`.`event_id` = 1",
+      "SELECT `survey_answers`.* FROM `survey_answers` INNER JOIN `reservations` ON `survey_answers`.`reservation_id` = `reservations`.`id` WHERE `reservations`.`event_id` = 1 ORDER BY `survey_answers`.`id` ASC",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 1 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 2 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 3 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 4 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 5 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 6 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 7 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 8 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 9 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 10 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 11 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 12 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 13 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 14 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 15 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 16 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 17 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 18 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 19 LIMIT 1",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` = 20 LIMIT 1"
+    ],
+    "revert": {
+      "files": 20,
+      "status": 404
+    }
+  },
+  "layers": [
+    {
+      "id": "models",
+      "title": "モデルを追加する",
+      "files": [
+        {
+          "file": "app/models/event.rb",
+          "added": 5,
+          "removed": 0
+        },
+        {
+          "file": "app/models/reservation.rb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "app/models/survey_answer.rb",
+          "added": 12,
+          "removed": 0
+        },
+        {
+          "file": "db/migrate/20270810090000_create_survey_answers.rb",
+          "added": 10,
+          "removed": 0
+        }
+      ],
+      "tests": 0
+    },
+    {
+      "id": "screens",
+      "title": "画面とメールを追加する",
+      "files": [
+        {
+          "file": "app/controllers/host/surveys_controller.rb",
+          "added": 18,
+          "removed": 0
+        },
+        {
+          "file": "app/controllers/survey_answers_controller.rb",
+          "added": 27,
+          "removed": 0
+        },
+        {
+          "file": "app/jobs/send_surveys_job.rb",
+          "added": 7,
+          "removed": 0
+        },
+        {
+          "file": "app/mailers/survey_mailer.rb",
+          "added": 6,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/rosters/show.html.erb",
+          "added": 4,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/surveys/show.html.erb",
+          "added": 21,
+          "removed": 0
+        },
+        {
+          "file": "app/views/layouts/mailer.html.erb",
+          "added": 5,
+          "removed": 2
+        },
+        {
+          "file": "app/views/survey_answers/new.html.erb",
+          "added": 21,
+          "removed": 0
+        },
+        {
+          "file": "app/views/survey_answers/thanks.html.erb",
+          "added": 2,
+          "removed": 0
+        },
+        {
+          "file": "app/views/survey_mailer/invite.html.erb",
+          "added": 3,
+          "removed": 0
+        },
+        {
+          "file": "config/routes.rb",
+          "added": 4,
+          "removed": 0
+        }
+      ],
+      "tests": 0,
+      "revert": {
+        "files": 11,
+        "status": 404
+      }
+    },
+    {
+      "id": "tests",
+      "title": "テストを追加する",
+      "files": [
+        {
+          "file": "spec/jobs/send_surveys_job_spec.rb",
+          "added": 10,
+          "removed": 0
+        },
+        {
+          "file": "spec/mailers/survey_mailer_spec.rb",
+          "added": 10,
+          "removed": 0
+        },
+        {
+          "file": "spec/models/survey_answer_spec.rb",
+          "added": 19,
+          "removed": 0
+        },
+        {
+          "file": "spec/requests/host_surveys_spec.rb",
+          "added": 21,
+          "removed": 0
+        },
+        {
+          "file": "spec/requests/survey_answers_spec.rb",
+          "added": 21,
+          "removed": 0
+        }
+      ],
+      "tests": 11
+    }
+  ],
+  "units": [
+    {
+      "id": "table",
+      "title": "回答を保存するテーブルを追加する",
+      "branch": "survey-table",
+      "base": "main",
+      "files": [
+        {
+          "file": "app/models/reservation.rb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "app/models/survey_answer.rb",
+          "added": 12,
+          "removed": 0
+        },
+        {
+          "file": "db/migrate/20270810090000_create_survey_answers.rb",
+          "added": 10,
+          "removed": 0
+        },
+        {
+          "file": "spec/models/survey_answer_spec.rb",
+          "added": 19,
+          "removed": 0
+        }
+      ],
+      "tests": 3
+    },
+    {
+      "id": "answer",
+      "title": "参加者が回答する画面を追加する",
+      "branch": "survey-answers",
+      "base": "survey-table",
+      "files": [
+        {
+          "file": "app/controllers/survey_answers_controller.rb",
+          "added": 28,
+          "removed": 0
+        },
+        {
+          "file": "app/models/reservation.rb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "app/views/survey_answers/new.html.erb",
+          "added": 21,
+          "removed": 0
+        },
+        {
+          "file": "app/views/survey_answers/thanks.html.erb",
+          "added": 2,
+          "removed": 0
+        },
+        {
+          "file": "config/routes.rb",
+          "added": 2,
+          "removed": 0
+        },
+        {
+          "file": "spec/requests/survey_answers_spec.rb",
+          "added": 29,
+          "removed": 0
+        }
+      ],
+      "tests": 4
+    },
+    {
+      "id": "mail",
+      "title": "アンケートのメールを送る",
+      "branch": "survey-mail",
+      "base": "survey-answers",
+      "files": [
+        {
+          "file": "app/controllers/host/surveys_controller.rb",
+          "added": 14,
+          "removed": 0
+        },
+        {
+          "file": "app/jobs/send_surveys_job.rb",
+          "added": 7,
+          "removed": 0
+        },
+        {
+          "file": "app/mailers/survey_mailer.rb",
+          "added": 6,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/rosters/show.html.erb",
+          "added": 5,
+          "removed": 0
+        },
+        {
+          "file": "app/views/survey_mailer/invite.html.erb",
+          "added": 3,
+          "removed": 0
+        },
+        {
+          "file": "config/routes.rb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/jobs/send_surveys_job_spec.rb",
+          "added": 10,
+          "removed": 0
+        },
+        {
+          "file": "spec/mailers/survey_mailer_spec.rb",
+          "added": 10,
+          "removed": 0
+        },
+        {
+          "file": "spec/requests/host_surveys_spec.rb",
+          "added": 25,
+          "removed": 0
+        }
+      ],
+      "tests": 5
+    },
+    {
+      "id": "summary",
+      "title": "主催者が回答を見る画面を追加する",
+      "branch": "survey-summary",
+      "base": "survey-mail",
+      "files": [
+        {
+          "file": "app/controllers/host/surveys_controller.rb",
+          "added": 4,
+          "removed": 0
+        },
+        {
+          "file": "app/models/event.rb",
+          "added": 5,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/rosters/show.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/surveys/show.html.erb",
+          "added": 21,
+          "removed": 0
+        },
+        {
+          "file": "config/routes.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "spec/requests/host_survey_results_spec.rb",
+          "added": 24,
+          "removed": 0
+        }
+      ],
+      "tests": 3
+    },
+    {
+      "id": "layout",
+      "title": "メールの共通レイアウトを変更する",
+      "branch": "mail-layout",
+      "base": "main",
+      "files": [
+        {
+          "file": "app/views/layouts/mailer.html.erb",
+          "added": 5,
+          "removed": 2
+        }
+      ],
+      "tests": 0
+    }
+  ],
+  "shown": {
+    "table": [
+      {
+        "cmd": "git switch -c survey-table main",
+        "out": [
+          "Switched to a new branch 'survey-table'"
+        ]
+      },
+      {
+        "cmd": "git restore --source=survey -- db/migrate app/models/survey_answer.rb app/models/reservation.rb spec/models/survey_answer_spec.rb",
+        "out": []
+      },
+      {
+        "cmd": "git status --short",
+        "out": [
+          " M app/models/reservation.rb",
+          "?? app/models/survey_answer.rb",
+          "?? db/migrate/20270810090000_create_survey_answers.rb",
+          "?? spec/models/"
+        ]
+      }
+    ],
+    "answer": [
+      {
+        "cmd": "git switch -c survey-answers survey-table",
+        "out": [
+          "Switched to a new branch 'survey-answers'"
+        ]
+      },
+      {
+        "cmd": "git restore --source=survey -- app/controllers/survey_answers_controller.rb app/views/survey_answers spec/requests/survey_answers_spec.rb",
+        "out": []
+      }
+    ],
+    "pick": [
+      {
+        "cmd": "git restore --source=survey -p config/routes.rb",
+        "out": [
+          "diff --git b/config/routes.rb a/config/routes.rb",
+          "index efe05ec..7193202 100644",
+          "--- b/config/routes.rb",
+          "+++ a/config/routes.rb",
+          "@@ -1,9 +1,13 @@",
+          " Rails.application.routes.draw do",
+          "   resources :logins, only: :create",
+          "+  resources :reservations, only: [] do",
+          "+    resource :survey_answer, only: %i[new create]",
+          "+  end",
+          " ",
+          "   namespace :host do",
+          "     resources :events, only: [] do",
+          "       resource :roster, only: :show",
+          "+      resource :survey, only: %i[show create]",
+          "     end",
+          "   end",
+          " end",
+          "(1/1) Apply this hunk to worktree [y,n,q,a,d,s,e,p,P,?]? s",
+          "Split into 2 hunks.",
+          "@@ -1,6 +1,9 @@",
+          " Rails.application.routes.draw do",
+          "   resources :logins, only: :create",
+          "+  resources :reservations, only: [] do",
+          "+    resource :survey_answer, only: %i[new create]",
+          "+  end",
+          " ",
+          "   namespace :host do",
+          "     resources :events, only: [] do",
+          "       resource :roster, only: :show",
+          "(1/2) Apply this hunk to worktree [y,n,q,a,d,k,K,j,J,g,/,e,p,P,?]? y",
+          "@@ -3,7 +6,8 @@",
+          " ",
+          "   namespace :host do",
+          "     resources :events, only: [] do",
+          "       resource :roster, only: :show",
+          "+      resource :survey, only: %i[show create]",
+          "     end",
+          "   end",
+          " end",
+          "(2/2) Apply this hunk to worktree [y,n,q,a,d,K,J,g,/,e,p,P,?]? n"
+        ]
+      }
+    ],
+    "mail": [
+      {
+        "cmd": "git switch -c survey-mail survey-answers",
+        "out": [
+          "Switched to a new branch 'survey-mail'"
+        ]
+      },
+      {
+        "cmd": "git restore --source=survey -- app/mailers/survey_mailer.rb app/views/survey_mailer app/jobs/send_surveys_job.rb app/controllers/host/surveys_controller.rb app/views/host/rosters/show.html.erb spec/mailers/survey_mailer_spec.rb spec/jobs/send_surveys_job_spec.rb spec/requests/host_surveys_spec.rb",
+        "out": []
+      }
+    ],
+    "summary": [
+      {
+        "cmd": "git switch -c survey-summary survey-mail",
+        "out": [
+          "Switched to a new branch 'survey-summary'"
+        ]
+      },
+      {
+        "cmd": "git restore --source=survey -- app/models/event.rb app/views/host/surveys",
+        "out": []
+      }
+    ],
+    "layout": [
+      {
+        "cmd": "git switch -c mail-layout main",
+        "out": [
+          "Switched to a new branch 'mail-layout'"
+        ]
+      },
+      {
+        "cmd": "git restore --source=survey -- app/views/layouts/mailer.html.erb",
+        "out": []
+      }
+    ]
+  },
+  "stack": [
+    {
+      "cmd": "git rebase --update-refs survey-table",
+      "out": [
+        "Successfully rebased and updated refs/heads/survey-mail.",
+        "Updated the following refs with --update-refs:",
+        "\trefs/heads/survey-answers"
+      ]
+    },
+    {
+      "cmd": "git log --oneline --decorate-refs=refs/heads main..survey-mail",
+      "out": [
+        "d1c5016 (survey-mail) アンケートのメールを送る",
+        "cbb4cd3 (survey-answers) 参加者が回答する画面を追加する",
+        "3ee822c (survey-table) レビューの指摘を直す",
+        "b34bca2 回答を保存するテーブルを追加する"
+      ]
+    }
+  ],
+  "squash": [
+    {
+      "cmd": "git log --oneline --no-decorate main..survey-answers",
+      "out": [
+        "f0eecd6 参加者が回答する画面を追加する",
+        "b34bca2 回答を保存するテーブルを追加する"
+      ]
+    },
+    {
+      "cmd": "git rebase --onto main survey-table survey-answers",
+      "out": [
+        "Successfully rebased and updated refs/heads/survey-answers."
+      ]
+    },
+    {
+      "cmd": "git log --oneline --no-decorate main..survey-answers",
+      "out": [
+        "67279fd 参加者が回答する画面を追加する"
+      ]
+    }
+  ],
+  "merged": {
+    "tests": 15,
+    "checks": [
+      {
+        "name": "同じメールから2回回答しても、保存するのは1件だけ",
+        "passed": true
+      },
+      {
+        "name": "URLの番号を1つ増やしても、ほかの人の名前は表示されない",
+        "passed": true
+      },
+      {
+        "name": "ほかの主催者は、回答を開けない",
+        "passed": true
+      }
+    ],
+    "queries": [
+      "SELECT `logins`.* FROM `logins` WHERE `logins`.`id` = 1 LIMIT 1",
+      "SELECT `accounts`.* FROM `accounts` WHERE `accounts`.`id` = 1 LIMIT 1",
+      "SELECT `events`.* FROM `events` WHERE `events`.`organizer_id` = 1 AND `events`.`id` = 1 LIMIT 1",
+      "SELECT AVG(`survey_answers`.`rating`) FROM `survey_answers` INNER JOIN `reservations` ON `survey_answers`.`reservation_id` = `reservations`.`id` WHERE `reservations`.`event_id` = 1",
+      "SELECT `survey_answers`.* FROM `survey_answers` INNER JOIN `reservations` ON `survey_answers`.`reservation_id` = `reservations`.`id` WHERE `reservations`.`event_id` = 1 ORDER BY `survey_answers`.`id` ASC",
+      "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`id` IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20)"
+    ],
+    "revert": {
+      "files": 6,
+      "status": 200
+    },
+    "left": [
+      " app/controllers/host/surveys_controller.rb    |  4 +--",
+      " app/controllers/survey_answers_controller.rb  |  9 +++----",
+      " app/models/reservation.rb                     |  3 +--",
+      " app/views/host/rosters/show.html.erb          |  8 +++---",
+      " app/views/survey_answers/new.html.erb         |  2 +-",
+      " app/views/survey_mailer/invite.html.erb       |  2 +-",
+      " config/routes.rb                              |  5 ++--",
+      " .../20270810090000_create_survey_answers.rb   |  2 +-",
+      " spec/mailers/survey_mailer_spec.rb            |  4 +--",
+      " spec/models/survey_answer_spec.rb             |  6 ++---",
+      " spec/requests/host_survey_results_spec.rb     | 24 -----------------",
+      " spec/requests/host_surveys_spec.rb            | 26 ++++++++-----------",
+      " spec/requests/survey_answers_spec.rb          | 18 ++++---------",
+      " 13 files changed, 37 insertions(+), 76 deletions(-)"
+    ]
+  }
+}

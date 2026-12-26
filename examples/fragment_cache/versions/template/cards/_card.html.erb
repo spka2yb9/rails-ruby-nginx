@@ -1,0 +1,4 @@
+<article class="card">
+  <h2><%= link_to event.title, event_path(event) %></h2>
+  <p><%= event_time(event) %>　解説員 <%= event.guides.map(&:name).join("、") %>　定員 <%= event.capacity %>人</p>
+</article>

@@ -1,0 +1,9 @@
+<%= @reservation.name %> 様
+
+<%= @event.title %>の予約を受け付けました。
+
+予約番号　<%= @reservation.id %>
+開催日時　<%= l @event.starts_at.in_time_zone("Tokyo"), format: :mail %>（日本時間）
+
+予約の確認と変更
+<%= reservation_url(@reservation) %>

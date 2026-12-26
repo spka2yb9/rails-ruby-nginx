@@ -144,7 +144,7 @@ deploy v1 deploy:check
 deploy v1 deploy
 [[ "$(cat events/current/REVISION)" = v1 && -L events/current/log ]]
 readlink -f events/current > initial.path
-# 第21章と同じ作業ディレクトリでは、Gemfile が見つからない。
+# 第23章と同じ作業ディレクトリでは、Gemfile が見つからない。
 if (cd events && bundle exec puma -C config/puma.rb) >wrong-cwd 2>&1; then exit 1; else [[ $? = 10 ]]; fi
 mkdir -p logs tmp
 sed 's@root public;@root events/current/public;@' "$examples/events.nginx.conf" > nginx.conf

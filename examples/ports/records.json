@@ -1,0 +1,28 @@
+{
+  "usual": [
+    32768,
+    60999
+  ],
+  "runs": [
+    {
+      "way": "each",
+      "done": 100,
+      "error": "Errno::EADDRNOTAVAIL: Cannot assign requested address - connect(2) for \"search\" port 9200",
+      "waiting": 101,
+      "range": [
+        40000,
+        40100
+      ]
+    },
+    {
+      "way": "reuse",
+      "done": 300,
+      "error": null,
+      "waiting": 1,
+      "range": [
+        40000,
+        40100
+      ]
+    }
+  ]
+}

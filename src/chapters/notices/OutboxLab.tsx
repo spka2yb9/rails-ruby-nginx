@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Clock3, OctagonPause, TableProperties } from 'lucide-react'
+import { Clock3, Database, OctagonPause, TableProperties } from 'lucide-react'
 import { Execute, Rows, Workshop } from '../../components/Workshop'
 import { Choice } from '../../components/controls'
 import { Journey, Lab } from '../../components/Lab'
@@ -13,10 +13,13 @@ import {
   haltResult,
   haltStops,
   pickCut,
+  pickStore,
   pickTiming,
   searchSetup,
   searchTables,
   searches,
+  storeOptions,
+  storeResult,
   timingBeats,
   timingResult,
   versionOptions,
@@ -25,6 +28,7 @@ import {
   type Cut,
   type Halt,
   type Happening,
+  type Store,
   type Version,
   type Way,
   type When,
@@ -92,18 +96,55 @@ export function CutLab({ view, select }: { view: CutView; select: (v: CutView) =
       tone={result.good ? 'good' : 'bad'}
       result={result.text}
     >
-      <ol className="cut-steps">
-        {cutSteps(view.when, view.cut).map((s) => (
-          <li key={s.name} className={(s.done ? 'done' : 'later') + (s.cut ? ' cut' : '')}>
-            {s.name}
-            <small>{s.done ? '完了' : s.cut ? 'この直前で終了' : '未実行'}</small>
-          </li>
-        ))}
-      </ol>
+      <CutSteps steps={cutSteps(view.when, view.cut)} />
       <Rows
         label="プロセスが終了した後のデータ"
         columns={['予約テーブル', '終了したときに残っていたジョブ', 'ワーカーを再起動した後のメール']}
         rows={[[`${seen.reservations}件`, `${seen.left}件`, `${seen.mails}通`]]}
+      />
+    </Lab>
+  )
+}
+
+function CutSteps({ steps }: { steps: ReturnType<typeof cutSteps> }) {
+  return (
+    <ol className="cut-steps">
+      {steps.map((s) => (
+        <li key={s.name} className={(s.done ? 'done' : 'later') + (s.cut ? ' cut' : '')}>
+          {s.name}
+          <small>{s.done ? '完了' : s.cut ? 'この直前で終了' : '未実行'}</small>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export interface StoreView {
+  store: Store
+  cut: Cut
+}
+export function StoreLab({ view, select }: { view: StoreView; select: (v: StoreView) => void }) {
+  const seen = pickStore(view.store, view.cut)
+  const result = storeResult(view.store, view.cut)
+  return (
+    <Lab
+      title="ジョブの保存先を変え、同じ位置で終了する"
+      icon={Database}
+      badge="実行記録"
+      options={
+        <>
+          <Choice label="ジョブの保存先" options={storeOptions} value={view.store} onChange={(store) => select({ ...view, store })} />
+          <Choice label="プロセスが終了した位置" options={cutOptions} value={view.cut} onChange={(cut) => select({ ...view, cut })} />
+        </>
+      }
+      tone={result.good ? 'good' : 'bad'}
+      result={result.text}
+    >
+      <CutSteps steps={cutSteps(view.store === 'mysql' ? 'mysql' : 'deferred', view.cut)} />
+      <Rows
+        label="保存先ごとの、プロセスが終了した後のデータ"
+        columns={['予約テーブル', '実行を待つジョブ', '失敗したジョブ', 'ワーカーを再起動した後のメール']}
+        rows={[[`${seen.reservations}件`, `${seen.left}件`, `${seen.failed}件`, `${seen.mails}通`]]}
       />
     </Lab>
   )

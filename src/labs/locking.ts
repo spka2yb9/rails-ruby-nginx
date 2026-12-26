@@ -175,7 +175,7 @@ export const choices: Record<Scene, Record<Method, { fit: string; again: string;
       fit: '向いている',
       again: '行をロックした直後',
       wait: '後からロックする処理が、先の処理のコミットを待つ',
-      note: '締め切りなど、ほかの条件も確認してから更新する場合に向いています。第15章で使った with_lock がこの方法です。',
+      note: '締め切りなど、ほかの条件も確認してから更新する場合に向いています。第16章で使った with_lock がこの方法です。',
     },
     version: {
       fit: '使える',
@@ -215,7 +215,7 @@ export const choices: Record<Scene, Record<Method, { fit: string; again: string;
       fit: '向いている',
       again: 'イベントの行をロックした直後',
       wait: '同じイベントへの申し込みが、先の処理のコミットを待つ',
-      note: '予約の行を数えて判定するので、数える前にイベントの行をロックします。第34章で使った方法です。',
+      note: '予約の行を数えて判定するので、数える前にイベントの行をロックします。第40章で使った方法です。',
     },
     version: {
       fit: '工夫が必要',

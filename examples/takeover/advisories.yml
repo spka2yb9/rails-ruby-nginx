@@ -1,0 +1,80 @@
+# 2026年12月26日の ruby-advisory-db から、Rails 8.0.5.2で修正された19件の番号と題名を取り出したもの。
+# description には、対象になる条件を短くまとめた。元の情報は https://github.com/rubysec/ruby-advisory-db
+- gem: actionmailbox
+  ghsa: 5957-c7qm-m469
+  title: "Possible signature replay in Action Mailbox Mailgun ingress"
+  description: Action Mailboxで、Mailgunからメールを受け取っている
+- gem: actionpack
+  ghsa: 2586-8ghr-69fj
+  title: "Possible restoration of destroyed sessions in Action Dispatch CacheStore"
+  description: セッションをCacheStoreに保存している
+- gem: actionpack
+  ghsa: gmj8-hvj3-49mw
+  title: "Missing SameSite attribute on session cookies from Action Pack session stores"
+  description: CookieStore以外のセッションの保存先を使っている
+- gem: actionpack
+  ghsa: r9jg-fmfx-2gv6
+  title: "Possible cache poisoning in Action Pack content negotiation"
+  description: publicを付けたレスポンスを、共有のキャッシュに保存している
+- gem: actionpack
+  ghsa: rwvh-fw6r-pwvp
+  title: "Possible DoS vulnerability in Action Controller Live streaming"
+  description: ActionController::Liveで、レスポンスを少しずつ送っている
+- gem: actionpack
+  ghsa: wm3x-v3qw-4jh3
+  title: "Possible Strong Parameters bypass in Parameters#each_key in Action Pack"
+  description: params.each_key の戻り値を、モデルの new や update に渡している
+- gem: actionpack
+  ghsa: x6mj-8jx9-qhqv
+  title: "Possible sensitive session information leak in Active Storage proxy mode"
+  description: Active Storageのファイルを、proxyのURLで配信している
+- gem: actionview
+  ghsa: 2p2f-4rq4-gjwc
+  title: "Possible XSS vulnerability in Action View text helpers"
+  description: 利用者が入力した文字列を、highlight か html_options付きの simple_format に渡している（Nokogiri 1.19.5以降なら対象外）
+- gem: actionview
+  ghsa: 68p9-83h6-5wpj
+  title: "Possible XSS vulnerability in Action View tag helpers"
+  description: HTMLの属性の名前を、利用者が指定できる
+- gem: actionview
+  ghsa: rq8q-p985-fjq7
+  title: "Possible XSS vulnerability in Action View strip_tags"
+  description: 利用者が入力した文字列を strip_tags に渡し、結果をHTMLの属性の値に使っている
+- gem: actionview
+  ghsa: v6rj-xm57-3p59
+  title: "Possible XSS vulnerability in Action View highlight helper"
+  description: highlight の highlighter で、一致した文字列をHTMLの属性の値に使っている
+- gem: activestorage
+  ghsa: 3f4q-8x5m-76v8
+  title: "Possible local file disclosure in Active Storage video previews and analysis"
+  description: Active Storageで受け取った動画や音声を、FFmpegで解析している
+- gem: activestorage
+  ghsa: 3w93-6hmw-whh4
+  title: "Unsigned Content-Type in Active Storage GCS direct uploads with cache_control"
+  description: Active Storageで、Google Cloud Storageに cache_control を付けて直接アップロードしている
+- gem: activestorage
+  ghsa: 4v2w-w6g6-f8f8
+  title: "Possible DoS vulnerability in Active Storage proxy mode via storage errors during streaming"
+  description: Active Storageで、S3などに保存したファイルを配信している
+  unaffected_versions: ["< 8.0.0"]
+- gem: activestorage
+  ghsa: f3w6-w445-fwh9
+  cve: 2026-122006
+  title: "Possible arbitrary file write and read in Active Storage image analysis"
+  description: Active Storageの画像の処理に、ImageMagickを使っている
+- gem: activestorage
+  ghsa: hfr4-8rjc-97m2
+  title: "Possible circumvention of file size limits in Active Storage direct uploads to Google Cloud Storage"
+  description: Active Storageで、Google Cloud Storageに直接アップロードしている
+- gem: activestorage
+  ghsa: p2pm-g2h6-7j5j
+  title: "Possible DoS vulnerability in Active Storage filename handling"
+  description: Active Storageでアップロードを受け付け、MySQLかSQLiteを使っている
+- gem: activestorage
+  ghsa: v924-7rp8-4mxh
+  title: "Possible arbitrary file read and remote code execution in Active Storage video previews, analysis and image processing"
+  description: Active Storageで受け取った動画、音声、画像を、FFmpegかImageMagickで処理している
+- gem: activesupport
+  ghsa: 8474-xrp6-wh69
+  title: "Possible DoS vulnerability in Active Support safe_constantize"
+  description: Action Cableの接続を受け付けている（デフォルト設定では /cable で受け付ける）

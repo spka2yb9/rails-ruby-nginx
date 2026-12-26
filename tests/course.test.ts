@@ -1,14 +1,21 @@
 import { describe, it, expect } from 'vitest'
-import { lessons, parts, readRoute, reviewSections } from '../src/book'
-import { glossary } from '../src/foundations'
+import { glossary, lessons, parts, readRoute, reviewSections } from '../src/book'
 import { freshDesk, saveGuest } from '../src/desk'
-import index from '../src/search.json'
+import { requests, skills } from '../src/skills'
+import search from '../src/search.json'
 import data from '../examples/records.json'
+
+const index: Record<string, string[]> = search
 
 describe('章の順序と参照先', () => {
   it('章を番号順に開く', () => {
     expect(parts.flatMap((p) => p.items)).toEqual(lessons)
-    expect(lessons.map((l) => l.id)).toEqual(Array.from({ length: 78 }, (_, i) => String(i + 1)))
+    expect(lessons.map((l) => Number(l.id)).filter(Boolean)).toEqual(Array.from({ length: 104 }, (_, i) => i + 1))
+    // 演習は、どの部でも最後に1つだけ置く。
+    for (const [i, { items }] of parts.entries()) {
+      expect(items.filter((l) => l.id.startsWith('e'))).toEqual([items.at(-1)])
+      expect(items.at(-1)!.id).toBe('e' + (i + 1))
+    }
     expect(readRoute('').lesson.id).toBe('1')
     expect(readRoute('#/999/1')).toEqual(readRoute('#/1/0'))
     expect(readRoute('#/9/500').tab).toBe(0)
@@ -16,15 +23,18 @@ describe('章の順序と参照先', () => {
   })
 
   it('各節に本文と検索語があり、各章の出典を表示できる', () => {
-    expect(index).toHaveLength(lessons.length)
-    for (const [i, lesson] of lessons.entries()) {
+    expect(Object.keys(index).sort()).toEqual(lessons.map((l) => l.id).sort())
+    for (const lesson of lessons) {
+      const bodies = index[lesson.id]
       expect(lesson.terms).toHaveLength(lesson.sections.length)
-      expect(index[i]).toHaveLength(lesson.sections.length)
-      expect(new Set(index[i]).size).toBe(lesson.sections.length)
-      for (const [tab, body] of index[i].entries()) {
+      expect(bodies).toHaveLength(lesson.sections.length)
+      expect(new Set(bodies).size).toBe(lesson.sections.length)
+      for (const [tab, body] of bodies.entries()) {
         expect(lesson.terms[tab].trim()).not.toBe('')
         expect(body.trim().length).toBeGreaterThan(70)
-        expect(body).not.toMatch(/undefined|\[object Object\]/)
+        expect(body).not.toContain('[object Object]')
+        // 「undefined method」は、Rubyの例外メッセージとして本文に出てくる。第50章は、JavaScriptの undefined を説明する。
+        if (lesson.id !== '50') expect(body).not.toMatch(/undefined(?! method| local variable)/)
         expect(readRoute('#/' + lesson.id + '/' + tab)).toEqual({ lesson, tab })
       }
       expect(lesson.sources.length).toBeGreaterThan(0)
@@ -35,8 +45,10 @@ describe('章の順序と参照先', () => {
     }
   })
 
-  it('「前の章を振り返る」のリンクは前の節を指し、用語集のリンク先の節はすべて存在する', () => {
+  it('「前の章を振り返る」のリンクは前の節を指し、用語集とスキル一覧のリンク先の節はすべて存在する', () => {
     const paths = lessons.flatMap((l) => l.sections.map((_, i) => l.id + '/' + i))
+    const linked = skills.flatMap((g) => g.items.flatMap((s) => [s.start, s.use, s.decide, s.practice ?? s.decide]))
+    for (const path of [...linked, ...requests.flatMap((g) => g.items.flatMap((r) => r.path))]) expect(paths).toContain(path)
     for (const { id } of lessons.slice(1)) {
       expect(reviewSections[id].length).toBeGreaterThan(0)
       for (const path of reviewSections[id]) {
@@ -68,8 +80,8 @@ describe('章をまたいだ予約データの引き継ぎ', () => {
   it('第1章の受け入れ条件と各章の実行記録が同じイベントを使っている', () => {
     const [event, other] = data.events
     expect([event.id, other.id]).toEqual([7, 8])
-    expect(index[0][1]).toContain(event.title)
-    expect(index[0][1]).toContain(event.schedule)
+    expect(index['1'][1]).toContain(event.title)
+    expect(index['1'][1]).toContain(event.schedule)
     expect(data.routes.map(({ path, status }) => [path, status])).toEqual([
       ['/events/7', 200],
       ['/event/7', 404],

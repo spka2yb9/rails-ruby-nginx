@@ -1,0 +1,53 @@
+import type { ChapterInfo } from '../../lesson'
+
+export const chapter: ChapterInfo = {
+  id: '59',
+  nav: '定期実行',
+  part: 'メール通知、決済、定期実行を組み込む',
+  title: 'リマインドメールを定期実行で送る',
+  intro:
+    'イベントの前日の19時に、参加者へリマインドメールを送ります。ターミナルで成功したコマンドがcronでは動かない原因を調べましょう。2台で同時に実行した場合、途中で止まった場合、実行されなかった場合にも対応し、定期実行の仕組みを選びます。最後に、予約したときに時刻を指定してジョブを入れておく方法と比べます。',
+  sections: ['Rakeタスク', 'cronでの実行', '複数のサーバー', '途中終了と再実行', '未実行の検知', '実行方法の選び方', '時刻を指定したジョブ'],
+  terms: [
+    'Rakeタスク rake namespace desc task :environment -T 引数 lib/tasks 終了ステータス abort raise rescue insert_all リマインド リマインダー 前日のメール バッチ処理',
+    'cron crontab 定期実行 PATH 作業ディレクトリ 環境変数 env -i シェルスクリプト set -a journalctl MTA タイムゾーン UTC timedatectl 夏時間 サマータイム DST ターミナルでは動く 祝日 営業日 holiday_jp on_weekday? 平日 土日',
+    '同時実行 重複 2通 複数台 ユニークインデックス insert_all insert_all! ON DUPLICATE KEY UPDATE CURRENT_TIMESTAMP 二重送信 GET_LOCK RELEASE_LOCK アドバイザリーロック 名前付きロック 排他 with_advisory_lock',
+    '再実行 リカバリ 強制終了 途中で止まった 冪等 日付の引数 Date.tomorrow キャンセル due? やり直し',
+    '監視 実行されなかった 通知が来ない 最後に成功した時刻 件数の照合 ヘルスチェック 503 ハートビート デッドマンスイッチ Healthchecks 実行時間 長くなる 終わらない 締め処理 月末',
+    'sidekiq-cron Solid Queue recurring systemd timer Persistent EventBridge Scheduler ECS AWS Batch whenever スケジューラー 比較 選び方 再起動',
+    'wait_until wait set perform_later deliver_later ScheduledSet perform_at perform_in 遅延実行 時刻指定 スケジュール 延期 開催日の変更 キャンセル Redisのデータの消失 仮予約 期限切れ リマインダー 予約送信 前日のメール',
+  ],
+  sources: [
+    ['Railsガイド　自作のRakeタスク', 'https://guides.rubyonrails.org/command_line.html'],
+    ['RakeのRakefileの書き方', 'https://github.com/ruby/rake/blob/master/doc/rakefile.rdoc'],
+    ['crontabの書き方と、コマンドを始める環境', 'https://manpages.ubuntu.com/manpages/noble/man5/crontab.5.html'],
+    ['cronの出力とログ', 'https://manpages.ubuntu.com/manpages/noble/man8/cron.8.html'],
+    ['Railsのinsert_all', 'https://api.rubyonrails.org/classes/ActiveRecord/Persistence/ClassMethods.html'],
+    ['MySQLのGET_LOCK', 'https://dev.mysql.com/doc/refman/8.4/en/locking-functions.html'],
+    ['sidekiq-cron', 'https://github.com/sidekiq-cron/sidekiq-cron'],
+    ['Solid Queueの定期実行', 'https://github.com/rails/solid_queue'],
+    ['systemdのtimer', 'https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html'],
+    ['EventBridge Scheduler', 'https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html'],
+    ['EventBridge Schedulerの夏時間の扱い', 'https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html'],
+    ['EventBridge SchedulerからECSのタスクを起動する', 'https://docs.aws.amazon.com/AmazonECS/latest/developerguide/tasks-scheduled-eventbridge-scheduler.html'],
+    ['AWS Batchのリトライ', 'https://docs.aws.amazon.com/batch/latest/userguide/job_retries.html'],
+    ['Active Jobの実行時刻の指定', 'https://guides.rubyonrails.org/active_job_basics.html'],
+    ['Sidekiqの時刻を指定したジョブ', 'https://github.com/sidekiq/sidekiq/wiki/Scheduled-Jobs'],
+    ['Healthchecks.ioの仕組み', 'https://healthchecks.io/docs/'],
+    ['whenever', 'https://github.com/javan/whenever'],
+  ],
+  review: ['20/3', '21/1', '38/1', '56/2', '57/2'],
+  environment:
+    'Ruby 3.4.8、Rails 8.1.2、MySQL 8.4.13、Sidekiq 7.3.10、sidekiq-cron 2.3.1、Solid Queue 1.7.2で実行した記録です。web01とapp01の代わりにUbuntu 24.04のコンテナを使い、日時を2027年8月20日19時に固定しました。cronは1分ごとの予定で実行し、画面のログの日時は19時に書き換えています。2台のサーバーの代わりに、2つのプロセスを同時に動かしました。sidekiq-cronとSolid Queueの停止は、停止した時間の前後の日時をgemの処理に渡して調べました。cronが停止していた場合は、起動した分の予定が実行されないことを確認し、その結果から求めています。監視サービスからのアクセスは、時刻を1分ずつ進めて再現しました。時刻を指定したジョブは、8月1日に予約してから28日まで日時を進め、時刻を過ぎたジョブをキューに移すSidekiqの処理を毎晩19時に呼び出して調べました。定期実行でRedisのデータが消えた場合は、その日のうちにsidekiq-cronの予定を登録し直しています。担当者への通知はファイルに保存し、外部には送信していません。systemdのtimerとAWSの説明は公式の資料によるもので、実行していません。',
+  glossary: [
+    ['Rakeタスク', 'Rubyで書いた処理に名前を付け、コマンドから実行できるようにしたものです。', '59/0'],
+    ['バッチ処理', '多くのデータをまとめて処理することです。夜間などの決めた時刻に実行する処理や、1,000件ずつに分けて進める処理を指します。', '59/0'],
+    ['cron', '決めた時刻にコマンドを実行する、Linuxのプログラムです。', '59/1'],
+    ['crontab', 'cronが実行する予定を書いたファイルです。時刻とコマンドを1行ずつ書きます。', '59/1'],
+    ['ハートビート監視', '処理が成功するたびに監視サービスへリクエストを送り、予定の時刻までに届かなければ担当者に通知する方法です。', '59/4'],
+    ['sidekiq-cron', '決めた時刻にジョブをエンキューする機能を、Sidekiqに追加するgemです。', '59/5'],
+    ['EventBridge Scheduler', '決めた時刻にほかのAWSサービスの処理を起動する、AWSのサービスです。', '59/5'],
+    ['AWS Batch', '処理をキューに入れ、空いている計算機で順に実行するAWSのサービスです。', '59/5'],
+  ],
+  load: () => import('./Reminders').then((m) => m.Reminders),
+}

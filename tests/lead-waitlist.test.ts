@@ -3,7 +3,7 @@ import { measure, ownBooking, playSeat, recover, report, rollOut, runOverlap, sp
 
 const mail = (order: 'keep' | 'before' | 'after') => waitlistData.outage.mails[order]
 
-describe('第77章のキャンセル待ち', () => {
+describe('第102章のキャンセル待ち', () => {
   it('待っている人がいる間は受け付けない条件だけが、3つの場面のすべてで正しい順番になる', () => {
     const good = (['merged', 'until_moved', 'waiting'] as const).map((rule) => (['expired', 'held', 'alone'] as const).map((scene) => playSeat(rule, scene).good))
     expect(good).toEqual([

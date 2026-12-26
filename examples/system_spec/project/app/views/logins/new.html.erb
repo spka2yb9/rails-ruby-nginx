@@ -1,0 +1,6 @@
+<p role="status"><%= notice %></p>
+<%= form_with url: login_path do |form| %>
+  <%= form.label :email, "メールアドレス" %>
+  <%= form.email_field :email %>
+  <%= form.submit "ログイン" %>
+<% end %>

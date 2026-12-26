@@ -1,0 +1,126 @@
+{
+  "cases": {
+    "login": {
+      "exit": 1,
+      "output": [
+        "00:00 git:wrapper",
+        "      01 mkdir -p /tmp"
+      ],
+      "aborted": [
+        "cap aborted!",
+        "SSHKit::Runner::ExecuteError: Exception while executing as deploy@web01: Authentication failed for user deploy@web01 (SSHKit::Runner::ExecuteError)"
+      ],
+      "tasks": "Tasks: TOP => deploy:check => git:check => git:wrapper"
+    },
+    "none": {
+      "exit": 1,
+      "output": [
+        "00:00 git:wrapper",
+        "      01 mkdir -p /tmp",
+        "    ✔ 01 deploy@web01 0.149s",
+        "      Uploading /tmp/git-ssh-events.sh 100.0%",
+        "      02 chmod 700 /tmp/git-ssh-events.sh",
+        "    ✔ 02 deploy@web01 0.056s",
+        "00:00 git:check",
+        "      01 git ls-remote git@git.example.com:events.git HEAD",
+        "      01 Warning: Permanently added 'git.example.com' (ED25519) to the list of known hosts.",
+        "      01 git@git.example.com: Permission denied (publickey).",
+        "      01 fatal: Could not read from remote repository.",
+        "      01 ",
+        "      01 Please make sure you have the correct access rights",
+        "      01 and the repository exists."
+      ],
+      "aborted": [
+        "cap aborted!",
+        "SSHKit::Runner::ExecuteError: Exception while executing as deploy@web01: git exit status: 128 (SSHKit::Runner::ExecuteError)"
+      ],
+      "tasks": "Tasks: TOP => deploy:check => git:check"
+    },
+    "empty": {
+      "exit": 1,
+      "output": [
+        "00:00 git:wrapper",
+        "      01 mkdir -p /tmp",
+        "    ✔ 01 deploy@web01 0.140s",
+        "      Uploading /tmp/git-ssh-events.sh 100.0%",
+        "      02 chmod 700 /tmp/git-ssh-events.sh",
+        "    ✔ 02 deploy@web01 0.052s",
+        "00:00 git:check",
+        "      01 git ls-remote git@git.example.com:events.git HEAD",
+        "      01 git@git.example.com: Permission denied (publickey).",
+        "      01 fatal: Could not read from remote repository.",
+        "      01 ",
+        "      01 Please make sure you have the correct access rights",
+        "      01 and the repository exists."
+      ],
+      "aborted": [
+        "cap aborted!",
+        "SSHKit::Runner::ExecuteError: Exception while executing as deploy@web01: git exit status: 128 (SSHKit::Runner::ExecuteError)"
+      ],
+      "tasks": "Tasks: TOP => deploy:check => git:check"
+    },
+    "agent": {
+      "exit": 0,
+      "output": [
+        "00:00 git:wrapper",
+        "      01 mkdir -p /tmp",
+        "    ✔ 01 deploy@web01 0.143s",
+        "      Uploading /tmp/git-ssh-events.sh 100.0%",
+        "      02 chmod 700 /tmp/git-ssh-events.sh",
+        "    ✔ 02 deploy@web01 0.052s",
+        "00:00 git:check",
+        "      01 git ls-remote git@git.example.com:events.git HEAD",
+        "      01 6ed297b6de56e1294815104b99e2302c0f3168fd\tHEAD",
+        "    ✔ 01 deploy@web01 0.219s",
+        "00:00 deploy:check:directories",
+        "      01 mkdir -p /srv/events/shared /srv/events/releases",
+        "    ✔ 01 deploy@web01 0.059s"
+      ]
+    },
+    "deploy_key": {
+      "exit": 0,
+      "output": [
+        "00:00 git:wrapper",
+        "      01 mkdir -p /tmp",
+        "    ✔ 01 deploy@web01 0.145s",
+        "      Uploading /tmp/git-ssh-events.sh 100.0%",
+        "      02 chmod 700 /tmp/git-ssh-events.sh",
+        "    ✔ 02 deploy@web01 0.052s",
+        "00:00 git:check",
+        "      01 git ls-remote git@git.example.com:events.git HEAD",
+        "      01 6ed297b6de56e1294815104b99e2302c0f3168fd\tHEAD",
+        "    ✔ 01 deploy@web01 0.243s",
+        "00:00 deploy:check:directories",
+        "      01 mkdir -p /srv/events/shared /srv/events/releases",
+        "    ✔ 01 deploy@web01 0.062s"
+      ]
+    },
+    "linked": {
+      "exit": 1,
+      "output": [
+        "00:00 git:wrapper",
+        "      01 mkdir -p /tmp",
+        "    ✔ 01 deploy@web01 0.139s",
+        "      Uploading /tmp/git-ssh-events.sh 100.0%",
+        "      02 chmod 700 /tmp/git-ssh-events.sh",
+        "    ✔ 02 deploy@web01 0.053s",
+        "00:00 git:check",
+        "      01 git ls-remote git@git.example.com:events.git HEAD",
+        "      01 6ed297b6de56e1294815104b99e2302c0f3168fd\tHEAD",
+        "    ✔ 01 deploy@web01 0.246s",
+        "00:00 deploy:check:directories",
+        "      01 mkdir -p /srv/events/shared /srv/events/releases",
+        "    ✔ 01 deploy@web01 0.053s",
+        "00:00 deploy:check:make_linked_dirs",
+        "      01 mkdir -p /srv/events/shared/config",
+        "    ✔ 01 deploy@web01 0.054s",
+        "00:00 deploy:check:linked_files",
+        "      ERROR linked file /srv/events/shared/config/master.key does not exist on web01"
+      ]
+    }
+  },
+  "agent": {
+    "agent_empty": "The agent has no identities.",
+    "agent_added": "256 SHA256:（省略） tanto (ED25519)"
+  }
+}

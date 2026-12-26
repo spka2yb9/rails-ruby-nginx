@@ -2,10 +2,18 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion, Shell } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { grepRows, scopeRows, tenantsData, type Guard, type Lookup, type Plan, type Route, type Staff } from '../../labs/lead/tenants'
+import type { Run, View } from '../../labs/lead/migration'
+import type { OldPage, Way } from '../../labs/lead/oldUrls'
 import { GuardLab, MoveLab, RosterLab, RouteLab } from './TenantsLab'
+import { Cutover, Migration } from './Migration'
+import { MigrationLab } from './MigrationLab'
+import { OldUrls } from './OldUrls'
+import { OldUrlsLab } from './OldUrlsLab'
+import { SearchResults } from './SearchResults'
+import { SearchResultsLab, type CardView } from './SearchResultsLab'
 import rosters from '../../../examples/tenants/rosters.rb?raw'
 import organization from '../../../examples/tenants/app/models/organization.rb?raw'
 import current from '../../../examples/tenants/current.rb?raw'
@@ -22,20 +30,32 @@ export function Tenants({ tab }: ChapterProps) {
   const [[route, fixed], setRoute] = useState<[Route, boolean]>(['digest', false])
   const [guard, setGuard] = useState<Guard>('where')
   const [plan, setPlan] = useState<Plan>('first')
+  const [[run, view], setRun] = useState<[Run, View]>(['first', 'numbers'])
+  const [[last, seen], setLast] = useState<[Run, View]>(['second', 'reasons'])
+  const [[way, page], setOld] = useState<[Way, OldPage]>(['notice', 'coming'])
+  const [card, setCard] = useState<CardView>({ head: 'untitled', place: 'search' })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <RosterLab who={who} how={how} select={(a, b) => setRoster([a, b])} />
         ) : tab === 1 ? (
           <RouteLab route={route} fixed={fixed} select={(a, b) => setRoute([a, b])} />
         ) : tab === 2 ? (
           <GuardLab value={guard} select={setGuard} />
-        ) : (
+        ) : tab === 3 ? (
           <MoveLab value={plan} select={setPlan} />
+        ) : tab === 4 ? (
+          <MigrationLab run={run} view={view} select={(a, b) => setRun([a, b])} />
+        ) : tab === 5 ? (
+          <MigrationLab cutover run={last} view={seen} select={(a, b) => setLast([a, b])} />
+        ) : tab === 6 ? (
+          <OldUrlsLab way={way} page={page} select={(a, b) => setOld([a, b])} />
+        ) : (
+          <SearchResultsLab view={card} select={setCard} />
         )}
-      </div>
-      <Reading id="72" tab={tab}>
+      </Panel>
+      <Reading id="92" tab={tab}>
         <>
           <h2>受付担当が名簿を開けなかった</h2>
           <p>
@@ -61,13 +81,15 @@ export function Tenants({ tab }: ChapterProps) {
           </p>
           {show('写真クラブの担当者が名簿を開く', () => setRoster(['photo', 'role']))}
           <p>
-            写真教室を主催する写真クラブの担当者にも、星空クラブの名簿を表示しました。このコードはログイン中の会員が担当者かどうかだけを調べ、イベントがどの団体のものかを調べていません。上の図では別の団体から読み取った行を赤で示しています。
+            写真教室を主催する写真クラブの担当者にも、星空クラブの名簿を表示しました。このコードはログイン中の会員が担当者かどうかだけを調べ、イベントがどの団体のものかを調べていません。実習の図では別の団体から読み取った行を赤で示しています。
           </p>
           <h3>団体と所属をテーブルに保存する</h3>
           <p>
             どの団体のイベントかを判定できるように、団体を <code>organizations</code>、誰がどの団体に所属しているかを <code>memberships</code>{' '}
             に保存し、<code>events</code> には <code>organization_id</code>{' '}
-            を追加します。1人が2つの団体に所属することもあるので、<code>accounts</code> に団体のIDを持たせる形にはしません。
+            を追加します。1人が2つの団体に所属することもあるので、<code>accounts</code>{' '}
+            に団体のIDを持たせる形にはしません。星空クラブでは主催者、写真クラブでは受付担当のように、団体によって役割が違う人もいます。役割を保存するときも、<code>memberships</code>{' '}
+            に <code>role</code> のようなカラムを追加し、開いたイベントの団体に所属する行の値で判定します。
           </p>
           <CodeBlock
             title="app/models/organization.rb、app/models/membership.rb"
@@ -75,7 +97,7 @@ export function Tenants({ tab }: ChapterProps) {
             code={extractRegion(organization, 'organization').replaceAll('ActiveRecord::Base', 'ApplicationRecord')}
           />
           <p>
-            <code>through:</code> は、間にあるテーブルを通して関連付ける指定です。<code>Account</code> にも{' '}
+            第43章の解説員と同じように、<code>through:</code> で中間テーブルを経由して関連付けました。<code>Account</code> にも{' '}
             <code>has_many :organizations, through: :memberships</code> を書き、会員が所属する団体を検索できるようにします。
           </p>
           <p>
@@ -135,7 +157,7 @@ export function Tenants({ tab }: ChapterProps) {
           {show('先に星空クラブが開いた後の一覧を見る', () => setRoute(['summary', false]))}
           <p>
             キャッシュに保存するときのSQLには、団体の条件が付いています。それでも星空クラブの予約数が表示されたのは、キャッシュのキーが <code>reservation_counts</code>{' '}
-            だけだからです。星空クラブの担当者が先に開いたときの値を、写真クラブの担当者にも返しました。第63章で会員をキーに含めたのと同じように、団体をキーに含めます。
+            だけだからです。星空クラブの担当者が先に開いたときの値を、写真クラブの担当者にも返しました。第82章で会員をキーに含めたのと同じように、団体をキーに含めます。
           </p>
           <h3>参加者の名前がない集計も対象にする</h3>
           <p>「人気のイベント」は予約が多い順に3件を表示する画面です。</p>
@@ -154,7 +176,7 @@ export function Tenants({ tab }: ChapterProps) {
           </p>
           <Rows label="見つかった行" columns={['ファイルと行番号', 'コード']} rows={grepRows} />
           <p>
-            4つとも修正した後に同じコマンドを実行すると、残るのはキャッシュの1行だけです。キーに団体を含めたかどうかは、前の行も読んで確認します。第39章のAPIのコードも同じように検索します。このコマンドでは、SQLを直接書いた行や、ほかのモデルから始まる検索は見つかりません。そのようなコードは、テーブル名やモデル名を変えて別に調べます。
+            4つとも修正した後に同じコマンドを実行すると、残るのはキャッシュの1行だけです。キーに団体を含めたかどうかは、前の行も読んで確認します。第49章のAPIのコードも同じように検索します。このコマンドでは、SQLを直接書いた行や、ほかのモデルから始まる検索は見つかりません。そのようなコードは、テーブル名やモデル名を変えて別に調べます。
           </p>
           <h3>2つの団体のデータでテストする</h3>
           <p>
@@ -208,7 +230,7 @@ export function Tenants({ tab }: ChapterProps) {
           </p>
           <h3>default_scopeで条件を自動的に付ける</h3>
           <p>
-            モデルに <code>default_scope</code> を書くと、そのモデルの検索に同じ条件が付きます。リクエストごとに値を保持する <code>Current</code>{' '}
+            第43章の <code>default_scope</code> を使うと、モデルのすべての検索に同じ条件を付けられます。リクエストごとに値を保持する <code>Current</code>{' '}
             に、絞り込む団体を設定しておきます。
           </p>
           <CodeBlock
@@ -245,7 +267,7 @@ export function Tenants({ tab }: ChapterProps) {
             は、バリデーションを実行せずに1行を追加するメソッドですが、外部キーがあれば、間違った行は保存されません。外部キーを追加しても検索の結果は変わらないので、ほかの方法と組み合わせて使います。
           </p>
           <p>
-            外部キーのカラムに1つでも <code>NULL</code> があると、MySQLはその行を調べません。この方法を使うときは、第56章のように変更を1つずつ別のマイグレーションに分けます。既存の予約の <code>organization_id</code>{' '}
+            外部キーのカラムに1つでも <code>NULL</code> があると、MySQLはその行を調べません。この方法を使うときは、第70章のように変更を1つずつ別のマイグレーションに分けます。既存の予約の <code>organization_id</code>{' '}
             にも値を入れ、最後に <code>NOT NULL</code> に変更します。
           </p>
           <Hint>
@@ -309,19 +331,19 @@ export function Tenants({ tab }: ChapterProps) {
           </p>
           <h3>名簿を開ける人の変化を確認する</h3>
           <p>
-            すべてのイベントに団体を割り当てても、権限が正しいとは限りません。会員IDによる判定から団体による判定へ切り替える前に、イベントごとに名簿を開ける人を書き出し、切り替えた後の一覧と比べます。上の実習では「名簿を開ける人」を切り替えて確認できます。
+            すべてのイベントに団体を割り当てても、権限が正しいとは限りません。会員IDによる判定から団体による判定へ切り替える前に、イベントごとに名簿を開ける人を書き出し、切り替えた後の一覧と比べます。実習では「名簿を開ける人」を切り替えて確認できます。
           </p>
           <p>
             天体観測会の名簿を受付担当が開けるようになるのは、今回の目的どおりです。春の観望会の名簿は、退会した主催者が切り替え前まで開ける状態になっていました。開ける人が増えるイベントと減るイベントを2つの団体に伝え、問題がないことを確認してから切り替えます。
           </p>
           <h3>変更を分けてデプロイする</h3>
-          <p>第56章と同じように、前のバージョンが動いていても問題が起きない順番に分けます。</p>
+          <p>第70章と同じように、前のバージョンが動いていても問題が起きない順番に分けます。</p>
           <Rows
             label="移行の段階"
             columns={['段階', '内容', '次へ進む条件']}
             rows={[
               ['1', 'テーブルと、NULLを許可したorganization_idを追加する', '名簿と申し込みがこれまでどおり動く'],
-              ['2', '新しいイベントに団体も保存する。権限は会員IDで判定する', 'すべてのサーバーが新しいバージョンになった'],
+              ['2', '新しいイベントに団体も保存する。権限は会員IDで判定する', 'どのサーバーも新しいバージョンになった'],
               ['3', '既存のイベントに団体を割り当てる', 'NULLが0件で、一覧を2つの団体が確認した'],
               ['4', '権限を団体で判定する', '名簿を開ける人が、確認した一覧と一致する'],
               ['5', 'organization_idをNOT NULLに変更する', '―'],
@@ -331,10 +353,11 @@ export function Tenants({ tab }: ChapterProps) {
             段階4で問題が見つかれば、会員IDで判定する前のバージョンにロールバックできます。<code>organizer_id</code>{' '}
             は作成した会員の記録として、切り替えた後も残しておきます。
           </p>
-          <p>
-            メールやCSVの修正も終えた頃、写真クラブから「自分たちのデータは、ほかの団体と別のデータベースに保存してほしい」という要望が届きました。次の章ではアプリやデータベースを分けた場合に、開発と運用で何が変わるかを比べます。
-          </p>
         </>
+        <Migration show={show} select={(a, b) => setRun([a, b])} />
+        <Cutover show={show} select={(a, b) => setLast([a, b])} />
+        <OldUrls show={show} select={(a, b) => setOld([a, b])} />
+        <SearchResults show={show} select={setCard} />
       </Reading>
     </>
   )

@@ -1,0 +1,10 @@
+default: &default
+  adapter: mysql2
+  host: 127.0.0.1
+  port: <%= ENV.fetch("LAB_PORT") %>
+  database: rails_lab_recording
+  username: recorder
+  password: <%= ENV.fetch("LAB_PASSWORD") %>
+
+development: *default
+test: *default

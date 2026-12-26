@@ -1,0 +1,301 @@
+{
+  "versions": {
+    "ruby": "3.4.8",
+    "rails": "8.1.2",
+    "icalendar": "2.14.0",
+    "mysql": "8.4.13"
+  },
+  "note": [
+    "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。",
+    "参加用のURLは、開始の15分前にメールで送ります。"
+  ],
+  "runs": {
+    "hand/first": {
+      "lines": 25,
+      "ics": [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//events.example.com//JA",
+        "BEGIN:VEVENT",
+        "UID:（出力するたびに変わる値）",
+        "DTSTAMP:20270727T100000",
+        "DTSTART:20270904T200000",
+        "DTEND:20270904T210000",
+        "SUMMARY:オンライン星空案内",
+        "DESCRIPTION:星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。",
+        "参加用のURLは、開始の15分前にメールで送ります。",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ],
+      "crlf": false,
+      "tokyo": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。",
+          "called_off": false
+        }
+      ],
+      "singapore": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。",
+          "called_off": false
+        }
+      ],
+      "longest": 99,
+      "moved": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。",
+          "called_off": false
+        },
+        {
+          "time": "9月4日 20:30〜21:30",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。",
+          "called_off": false
+        }
+      ],
+      "called_off": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。",
+          "called_off": false
+        },
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。",
+          "called_off": false
+        }
+      ]
+    },
+    "hand/fixed": {
+      "lines": 43,
+      "ics": [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//events.example.com//JA",
+        "BEGIN:VEVENT",
+        "UID:f589fb95-04ca-57fc-a1a1-9caf36393d37",
+        "SEQUENCE:0",
+        "STATUS:CONFIRMED",
+        "DTSTAMP:20270727T010000Z",
+        "DTSTART:20270904T110000Z",
+        "DTEND:20270904T120000Z",
+        "SUMMARY:オンライン星空案内",
+        "DESCRIPTION:星図のPDFを印刷し、懐中電灯と一緒に用意して",
+        " おいてください。\\n参加用のURLは、開始の15分前にメー",
+        " ルで送ります。",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ],
+      "crlf": true,
+      "tokyo": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        }
+      ],
+      "singapore": [
+        {
+          "time": "9月4日 19:00〜20:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        }
+      ],
+      "longest": 75,
+      "moved": [
+        {
+          "time": "9月4日 20:30〜21:30",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        }
+      ],
+      "called_off": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": true
+        }
+      ]
+    },
+    "gem/first": {
+      "lines": 15,
+      "ics": [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:icalendar-ruby",
+        "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        "DTSTAMP:20270727T010000Z",
+        "UID:（出力するたびに変わる値）",
+        "DTSTART:20270904T200000",
+        "DTEND:20270904T210000",
+        "DESCRIPTION:星図のPDFを印刷し、懐中電灯と一緒に用意して",
+        " おいてください。\\n参加用のURLは、開始の15分前にメー",
+        " ルで送ります。",
+        "SUMMARY:オンライン星空案内",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ],
+      "crlf": true,
+      "tokyo": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        }
+      ],
+      "singapore": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        }
+      ],
+      "longest": 75,
+      "moved": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        },
+        {
+          "time": "9月4日 20:30〜21:30",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        }
+      ],
+      "called_off": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        },
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        }
+      ]
+    },
+    "gem/fixed": {
+      "lines": 27,
+      "ics": [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:icalendar-ruby",
+        "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        "DTSTAMP:20270727T010000Z",
+        "UID:f589fb95-04ca-57fc-a1a1-9caf36393d37",
+        "DTSTART:20270904T110000Z",
+        "DTEND:20270904T120000Z",
+        "DESCRIPTION:星図のPDFを印刷し、懐中電灯と一緒に用意して",
+        " おいてください。\\n参加用のURLは、開始の15分前にメー",
+        " ルで送ります。",
+        "SEQUENCE:0",
+        "STATUS:CONFIRMED",
+        "SUMMARY:オンライン星空案内",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ],
+      "crlf": true,
+      "tokyo": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        }
+      ],
+      "singapore": [
+        {
+          "time": "9月4日 19:00〜20:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        }
+      ],
+      "longest": 75,
+      "moved": [
+        {
+          "time": "9月4日 20:30〜21:30",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": false
+        }
+      ],
+      "called_off": [
+        {
+          "time": "9月4日 20:00〜21:00",
+          "title": "オンライン星空案内",
+          "note": "星図のPDFを印刷し、懐中電灯と一緒に用意しておいてください。\n参加用のURLは、開始の15分前にメールで送ります。",
+          "called_off": true
+        }
+      ]
+    }
+  },
+  "spec": {
+    "hand/fixed": [
+      {
+        "name": "開始時刻をUTCで書く",
+        "ok": true
+      },
+      {
+        "name": "カンマと改行を、仕様の書き方に変える",
+        "ok": true
+      },
+      {
+        "name": "1行を75バイトまでにする",
+        "ok": true
+      },
+      {
+        "name": "時刻を変えると、同じUIDでSEQUENCEが増える",
+        "ok": true
+      },
+      {
+        "name": "中止にすると、STATUSがCANCELLEDになる",
+        "ok": true
+      }
+    ],
+    "gem/fixed": [
+      {
+        "name": "開始時刻をUTCで書く",
+        "ok": true
+      },
+      {
+        "name": "カンマと改行を、仕様の書き方に変える",
+        "ok": true
+      },
+      {
+        "name": "1行を75バイトまでにする",
+        "ok": true
+      },
+      {
+        "name": "時刻を変えると、同じUIDでSEQUENCEが増える",
+        "ok": true
+      },
+      {
+        "name": "中止にすると、STATUSがCANCELLEDになる",
+        "ok": true
+      }
+    ]
+  }
+}

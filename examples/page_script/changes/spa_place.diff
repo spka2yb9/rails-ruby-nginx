@@ -1,0 +1,16 @@
+diff --git a/app/controllers/api/events_controller.rb b/app/controllers/api/events_controller.rb
+index e14233e..f79d4f5 100644
+--- a/app/controllers/api/events_controller.rb
++++ b/app/controllers/api/events_controller.rb
+@@ -11,2 +11,3 @@ class Api::EventsController < ApplicationController
+       schedule: event.schedule,
++      place: event.place,
+       seats_left: event.seats_left
+diff --git a/app/javascript/event_page.js b/app/javascript/event_page.js
+index 87a18cd..db18298 100644
+--- a/app/javascript/event_page.js
++++ b/app/javascript/event_page.js
+@@ -15,2 +15,3 @@ export async function showEvent(app, id) {
+     element("p", event.schedule),
++    element("p", `集合場所　${event.place}`),
+     seats,

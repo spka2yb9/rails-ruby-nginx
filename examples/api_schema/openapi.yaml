@@ -1,0 +1,104 @@
+openapi: 3.1.0
+info:
+  title: 予約API
+  version: "1"
+paths:
+  #region path
+  /api/v1/events/{event_id}/reservations:
+    post:
+      summary: 会員の予約を登録する
+      parameters:
+        - $ref: "#/components/parameters/EventId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservationInput"
+      responses:
+        "201":
+          description: 予約を登録した
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reservation]
+                properties:
+                  reservation:
+                    $ref: "#/components/schemas/Reservation"
+        "409":
+          $ref: "#/components/responses/Error"
+  #endregion
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+components:
+  parameters:
+    EventId:
+      name: event_id
+      in: path
+      required: true
+      schema:
+        type: integer
+  responses:
+    Error:
+      description: 予約を登録しなかった
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                $ref: "#/components/schemas/Error"
+  schemas:
+    ReservationInput:
+      type: object
+      required: [reservation]
+      properties:
+        reservation:
+          type: object
+          required: [email, name]
+          properties:
+            email:
+              type: string
+            name:
+              type: string
+    #region schema
+    Reservation:
+      type: object
+      required: [id, event_id, name, status]
+      properties:
+        id:
+          type: integer
+        event_id:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+          enum: [confirmed, cancelled]
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - unauthorized
+            - not_found
+            - no_account
+            - blank_name
+            - closed
+            - already_booked
+            - full
+            - too_many_requests
+        message:
+          type: string
+          description: 画面に表示する文。変わることがあるので、判定には使わない
+    #endregion

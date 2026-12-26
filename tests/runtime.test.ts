@@ -10,7 +10,7 @@ import settings from '../examples/runtime/lab/config/initializers/roster.rb?raw'
 import development from '../examples/runtime/lab/config/environments/development.rb?raw'
 import production from '../examples/runtime/lab/config/environments/production.rb?raw'
 
-describe('第27章　Railsが定義するメソッドを読む', () => {
+describe('第29章　Railsが定義するメソッドを読む', () => {
   it('入力できるコードの形を、実行する前にチェックする', () => {
     for (const code of ['def heading', 'def self.heading']) {
       const req = { lang: 'Ruby', exercise: 'receiver', code } as const
@@ -89,7 +89,7 @@ describe('第27章　Railsが定義するメソッドを読む', () => {
   })
 })
 
-describe('第28章　起動時に読み込まれるファイルを調べる', () => {
+describe('第30章　起動時に読み込まれるファイルを調べる', () => {
   it('変更前のファイルと環境ごとの設定が、実習で使う実行記録と一致する', () => {
     expect(loading.cases).toHaveLength(changes.length)
     for (const { value } of changes) {

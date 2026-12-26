@@ -1,0 +1,123 @@
+diff --git a/app/commands/edit_announcement.rb b/app/commands/edit_announcement.rb
+index 1768039..66379e0 100644
+--- a/app/commands/edit_announcement.rb
++++ b/app/commands/edit_announcement.rb
+@@ -1 +1 @@
+-EditAnnouncement = Data.define(:event_id, :body)
++EditAnnouncement = Data.define(:event_id, :body, :ends_on)
+diff --git a/app/commands/edit_announcement_handler.rb b/app/commands/edit_announcement_handler.rb
+index e8f9dc1..e36e5fc 100644
+--- a/app/commands/edit_announcement_handler.rb
++++ b/app/commands/edit_announcement_handler.rb
+@@ -6,7 +6,8 @@ class EditAnnouncementHandler
+ 
+   def call(command)
+     announcement = @repository.find(command.event_id)
+-    announcement.edit(body: AnnouncementBody.new(command.body))
++    announcement.edit(body: AnnouncementBody.new(command.body),
++                      ends_on: command.ends_on)
+     @repository.save(announcement)
+     announcement.events.each { |event| @bus.publish(event) }
+   end
+diff --git a/app/controllers/host/announcements_controller.rb b/app/controllers/host/announcements_controller.rb
+index 57c3336..a383de2 100644
+--- a/app/controllers/host/announcements_controller.rb
++++ b/app/controllers/host/announcements_controller.rb
+@@ -4,7 +4,8 @@ class Host::AnnouncementsController < Host::BaseController
+   end
+ 
+   def update
+-    command = EditAnnouncement.new(event_id: @event.id, body: params[:body])
++    command = EditAnnouncement.new(event_id: @event.id, body: params[:body],
++                                   ends_on: params[:ends_on].presence&.to_date)
+     EditAnnouncementHandler.new.call(command)
+     redirect_to edit_host_event_announcement_path(@event), notice: "保存しました。"
+   rescue AnnouncementBody::Invalid
+diff --git a/app/domain/announcement.rb b/app/domain/announcement.rb
+index 340b378..c084419 100644
+--- a/app/domain/announcement.rb
++++ b/app/domain/announcement.rb
+@@ -1,14 +1,20 @@
+ class Announcement
+-  attr_reader :event_id, :body, :events
++  attr_reader :event_id, :body, :ends_on, :events
+ 
+-  def initialize(event_id:, body: nil)
++  def initialize(event_id:, body: nil, ends_on: nil)
+     @event_id = event_id
+     @body = body
++    @ends_on = ends_on
+     @events = []
+   end
+ 
+-  def edit(body:)
++  def edit(body:, ends_on:)
+     @body = body
+-    @events << AnnouncementEdited.new(event_id:, body: body.value)
++    @ends_on = ends_on
++    @events << AnnouncementEdited.new(event_id:, body: body.value, ends_on:)
++  end
++
++  def shown?
++    body && (ends_on.nil? || Date.current <= ends_on)
+   end
+ end
+diff --git a/app/domain/announcement_edited.rb b/app/domain/announcement_edited.rb
+index 0f4ac30..55b5f48 100644
+--- a/app/domain/announcement_edited.rb
++++ b/app/domain/announcement_edited.rb
+@@ -1 +1 @@
+-AnnouncementEdited = Data.define(:event_id, :body)
++AnnouncementEdited = Data.define(:event_id, :body, :ends_on)
+diff --git a/app/repositories/announcement_repository.rb b/app/repositories/announcement_repository.rb
+index 8e9eca8..bd662a2 100644
+--- a/app/repositories/announcement_repository.rb
++++ b/app/repositories/announcement_repository.rb
+@@ -2,11 +2,12 @@ class AnnouncementRepository
+   def find(event_id)
+     record = AnnouncementRecord.find_by(event_id:)
+     body = AnnouncementBody.new(record.body) if record
+-    Announcement.new(event_id:, body:)
++    Announcement.new(event_id:, body:, ends_on: record&.ends_on)
+   end
+ 
+   def save(announcement)
+     record = AnnouncementRecord.find_or_initialize_by(event_id: announcement.event_id)
+-    record.update!(body: announcement.body.value)
++    record.update!(body: announcement.body.value,
++                   ends_on: announcement.ends_on)
+   end
+ end
+diff --git a/app/views/events/show.html.erb b/app/views/events/show.html.erb
+index 67766b0..65f3e2d 100644
+--- a/app/views/events/show.html.erb
++++ b/app/views/events/show.html.erb
+@@ -1,4 +1,4 @@
+ <h1>親子の星空教室</h1>
+-<% if @announcement.body %>
++<% if @announcement.shown? %>
+   <p><%= @announcement.body.value %></p>
+ <% end %>
+diff --git a/app/views/host/announcements/edit.html.erb b/app/views/host/announcements/edit.html.erb
+index b6dc3fb..b854735 100644
+--- a/app/views/host/announcements/edit.html.erb
++++ b/app/views/host/announcements/edit.html.erb
+@@ -2,5 +2,7 @@
+ <%= form_with url: host_event_announcement_path(@event), method: :patch do |form| %>
+   <%= form.label :body, "募集ページに表示する文" %>
+   <%= form.text_area :body, value: @announcement.body&.value %>
++  <%= form.label :ends_on, "表示の終了日" %>
++  <%= form.date_field :ends_on, value: @announcement.ends_on %>
+   <%= form.submit "保存する" %>
+ <% end %>
+diff --git a/db/migrate/20270723000000_add_ends_on_to_announcements.rb b/db/migrate/20270723000000_add_ends_on_to_announcements.rb
+new file mode 100644
+index 0000000..91877f7
+--- /dev/null
++++ b/db/migrate/20270723000000_add_ends_on_to_announcements.rb
+@@ -0,0 +1,5 @@
++class AddEndsOnToAnnouncements < ActiveRecord::Migration[8.1]
++  def change
++    add_column :announcements, :ends_on, :date
++  end
++end

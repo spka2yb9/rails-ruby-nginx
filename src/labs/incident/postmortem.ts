@@ -212,7 +212,7 @@ export function replay(trouble: Trouble, plan: string) {
     was,
     now: minutes ? now : null,
     assume,
-    columns: ['', '気づいた時刻', '復旧した時刻', 'TTD', 'TTR', trouble === 'page' ? '500を受け取った人' : '定員を超えた人数'],
+    columns: ['対応', '気づいた時刻', '復旧した時刻', 'TTD', 'TTR', trouble === 'page' ? '500を受け取った人' : '定員を超えた人数'],
     rows: [row('実際', was), minutes ? row('変更後', now) : ['変更後', '―', '―', '―', '―', '0人']],
     bars: [bar('実際', before), minutes ? bar('変更後', after) : { label: '変更後', parts: [], note }],
     text: minutes

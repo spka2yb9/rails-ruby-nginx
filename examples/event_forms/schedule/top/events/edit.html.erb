@@ -1,0 +1,12 @@
+<% @event.errors.full_messages.each do |message| %>
+  <p><%= message %></p>
+<% end %>
+<%= form_with model: @event do |form| %>
+  <%= form.fields_for :schedule_items do |row| %>
+    <div>
+      <%= row.datetime_field :starts_at, include_seconds: false %>
+      <%= row.text_field :title %>
+    </div>
+  <% end %>
+  <%= form.submit "更新する" %>
+<% end %>

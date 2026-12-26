@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { useState } from 'react'
 import type { ChapterProps } from '../desk'
 import { Hint, Reading } from '../components/Lesson'
 import { CodeBlock, extractRegion } from '../components/code'
 import { Decision, Rows } from '../components/Workshop'
+import { Panel, usePanel } from '../components/Lab'
 import { playEdits, startEditing, type CancelWay } from '../labs/locking'
 import {
   CancelLab,
@@ -21,29 +21,15 @@ import cancel from '../../examples/locking/cancel.rb?raw'
 import spec from '../../examples/locking/record_spec.rb?raw'
 
 export function Locking({ tab }: ChapterProps) {
-  const lab = useRef<HTMLDivElement>(null)
+  const { panel, show } = usePanel()
   const [way, setWay] = useState<CancelWay>('read')
   const [edit, setEdit] = useState<EditView>({ sends: false, editing: startEditing() })
   const [read, setRead] = useState<ReadView>({ level: 'REPEATABLE READ', early: true })
   const [version, setVersion] = useState<VersionView>({ at: '1', lock: false, committed: true })
   const [choice, setChoice] = useState<ChooseView>({ scene: 'cancel', method: 'condition' })
-  function show(label: string, action?: () => void) {
-    return (
-      <button
-        onClick={() => {
-          action?.()
-          lab.current?.focus({ preventScroll: true })
-          lab.current?.scrollIntoView({ block: 'start' })
-        }}
-      >
-        {label}
-        <ChevronRight size={16} />
-      </button>
-    )
-  }
   return (
     <>
-      <div className="server-panel" ref={lab} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <CancelLab way={way} select={setWay} />
         ) : tab === 1 ? (
@@ -55,8 +41,8 @@ export function Locking({ tab }: ChapterProps) {
         ) : (
           <ChooseLab view={choice} select={setChoice} />
         )}
-      </div>
-      <Reading id="35" tab={tab}>
+      </Panel>
+      <Reading id="41" tab={tab}>
         <>
           <h2>1つの予約にキャンセルの履歴が2件ある</h2>
           <p>
@@ -67,19 +53,17 @@ export function Locking({ tab }: ChapterProps) {
           </p>
           <CodeBlock title="app/models/reservation.rb" lang="rb" code={extractRegion(cancel, 'read')} />
           <p>
-            <code>Conflict</code> はキャンセルできないことを呼び出し元に伝えるために定義した例外です。
+            <code>Conflict</code> は第16章で定義した例外です。
           </p>
           {show('先に読み込んだステータスで判断する', () => setWay('read'))}
           <p>
-            上の画面では、Aが青木さん、Bが主催者の処理です。Bの <code>UPDATE</code>{' '}
+            実習の画面では、Aが青木さん、Bが主催者の処理です。Bの <code>UPDATE</code>{' '}
             は途中で待っています。MySQLは更新する行をロックするので、Aがコミットするまで、Bは同じ行を更新できません。それでもBは待った後に2件目の履歴を追加しました。ステータスを確認したのは待つ前で、待った後には確認し直していないからです。
           </p>
           <h3>更新の条件にステータスを加える</h3>
           <CodeBlock title="app/models/reservation.rb" lang="rb" code={extractRegion(cancel, 'condition')} />
           <p>
-            <code>update_all</code>{' '}
-            は条件に合う行を1つの <code>UPDATE</code>{' '}
-            で更新し、更新した行数を返します。「予約中ならキャンセルする」という判断を、更新と同じSQLに含めました。
+            第39章で調べた <code>update_all</code> は更新した行数を返します。「予約中ならキャンセルする」という判断を、更新と同じSQLに含めました。
           </p>
           {show('条件付きのUPDATEでキャンセルする', () => setWay('condition'))}
           <p>
@@ -91,7 +75,7 @@ export function Locking({ tab }: ChapterProps) {
           <CodeBlock title="app/models/reservation.rb" lang="rb" code={extractRegion(cancel, 'lock')} />
           {show('ロックしてから読み直す', () => setWay('lock'))}
           <p>
-            第15章で使った <code>with_lock</code> はトランザクションを開始し、<code>FOR UPDATE</code>{' '}
+            第16章の <code>change!</code> で使った <code>with_lock</code> はトランザクションを開始し、<code>FOR UPDATE</code>{' '}
             を付けた <code>SELECT</code>{' '}
             で行を読み直します。Bが読み取れるのは、Aがコミットしてロックが解放された後です。このように、先に行をロックしてほかの処理を待たせる方法を悲観的ロックと呼びます。
           </p>
@@ -99,8 +83,8 @@ export function Locking({ tab }: ChapterProps) {
             3つの方法のどれでも、Bは待ちました。履歴が1件になったのは、待った後のステータスで判断した2つの方法だけです。
           </p>
           <Hint>
-            <code>update_all</code> はバリデーションとコールバックを実行せず、<code>updated_at</code>{' '}
-            も自動では更新しません。第33章で追加した通知メールも送信されません。必要な処理は更新した行数を確認した後に書きます。
+            <code>update_all</code> はコールバックを呼び出さないので、第39章で追加した通知メールは送信されず、
+            <code>updated_at</code> も変わりません。バリデーションも実行されません。必要な処理は更新した行数を確認した後に書きます。
           </Hint>
           <Decision
             label="ポイントの残高"
@@ -137,7 +121,7 @@ export function Locking({ tab }: ChapterProps) {
             という整数のカラムを追加すると、Railsは行を更新するたびに値を1増やします。画面を開いたときの値をフォームの隠しフィールドに入れ、保存するときに一緒に送信します。
           </p>
           <CodeBlock
-            title="app/controllers/guides_controller.rb"
+            title="app/controllers/events_controller.rb"
             lang="rb"
             code={extractRegion(cancel, 'guide')}
           />
@@ -154,7 +138,7 @@ export function Locking({ tab }: ChapterProps) {
           </p>
           <h3>カラムを追加するだけでは防げない</h3>
           <p>
-            上の画面を「送信しない」に戻し、どちらかの内容を変更して保存してください。この場合も、発行された <code>UPDATE</code> に{' '}
+            実習を「送信しない」に戻し、どちらかの内容を変更して保存してください。この場合も、発行された <code>UPDATE</code> に{' '}
             <code>lock_version</code>{' '}
             の条件が付いています。ただし、その値は保存の直前に読み取ったものです。画面を開いたときの値を送信しなければ、朝に開いた画面から届いた内容だとは分かりません。
           </p>
@@ -181,7 +165,7 @@ export function Locking({ tab }: ChapterProps) {
         <>
           <h2>数え直しても2件のままだった</h2>
           <p>
-            第34章では予約を数える前にイベントの行をロックしました。順番を逆にすると、なぜ正しく数えられないのでしょうか。Aが予約を何度か数え、その間にBが森さんの予約を1件追加する場合を調べます。
+            第40章では予約を数える前にイベントの行をロックしました。順番を逆にすると、なぜ正しく数えられないのでしょうか。Aが予約を何度か数え、その間にBが森さんの予約を1件追加する場合を調べます。
           </p>
           {show('Aが数えている間に、Bが予約を追加する', () => setRead({ level: 'REPEATABLE READ', early: true }))}
           <p>
@@ -206,7 +190,7 @@ export function Locking({ tab }: ChapterProps) {
           </p>
           <h3>分離レベルを変える</h3>
           <p>
-            同時に進むほかのトランザクションの変更を、どこまで読み取るかを決める設定が、第34章で紹介した分離レベルです。上の画面で切り替え、Aが数えた件数を比べてください。
+            同時に進むほかのトランザクションの変更を、どこまで読み取るかを決める設定が、第40章で紹介した分離レベルです。実習で切り替え、Aが数えた件数を比べてください。
           </p>
           <Rows
             label="分離レベルと、通常のSELECTが読み取る内容"
@@ -220,8 +204,14 @@ export function Locking({ tab }: ChapterProps) {
           />
           <p>
             <code>READ UNCOMMITTED</code>{' '}
-            では、Bがロールバックするかもしれない予約まで数えます。上の画面にはありませんが、<code>SERIALIZABLE</code>{' '}
+            では、Bがロールバックするかもしれない予約まで数えます。実習にはありませんが、<code>SERIALIZABLE</code>{' '}
             でも試すと、Aが数えてからコミットするまで、Bは予約を追加できませんでした。
+          </p>
+          <p>
+            読み取りの問題には名前が付いています。コミットされていない変更を読み取ることをダーティリード、読み直した行の値が変わることをノンリピータブルリード、同じ条件で検索し直したときに前はなかった行が見つかることをファントムリードと呼びます。
+            <code>READ COMMITTED</code>{' '}
+            でAが数えた件数に森さんの予約が加わったのは、ファントムリードです。MySQLの <code>REPEATABLE READ</code>{' '}
+            では、通常の <code>SELECT</code> だけを使っていれば、どれも起こりません。
           </p>
           <Hint>
             PostgreSQLのデフォルトは <code>READ COMMITTED</code>{' '}
@@ -229,11 +219,12 @@ export function Locking({ tab }: ChapterProps) {
           </Hint>
           <h3>ロックの前に会員を読み取ると予約が4件になる</h3>
           <p>
-            予約の受付処理で、イベントの行をロックする前に会員の行を読み取りました。会員と予約は別のテーブルなので、影響はなさそうに見えます。
+            予約の受付処理で、トランザクションを開始した後、イベントの行をロックする前に、会員の行を読み取りました。会員と予約は別のテーブルなので、影響はなさそうに見えます。
           </p>
           <OrderLab />
           <p>
-            最初に読み取る行を「会員」にすると、定員3人のイベントに予約が4件入りました。会員を読み取ったときのスナップショットが、予約を数えるときにも使われるからです。Bが予約を数えたのはロックを待った後ですが、読み取ったのは会員を読み取った時点の2件です。
+            最初に読み取る行を「会員」にすると、定員3人のイベントに予約が4件入りました。会員を読み取ったときのスナップショットが、予約を数えるときにも使われるからです。Bが予約を数えたのはロックを待った後ですが、読み取ったのは会員を読み取った時点の2件です。<code>before_action</code>{' '}
+            のように、トランザクションを開始する前に会員を読み取った場合は、この問題は起こりません。
           </p>
           <p>
             イベントを先にロックすると、最初の通常の <code>SELECT</code>{' '}
@@ -299,7 +290,7 @@ export function Locking({ tab }: ChapterProps) {
         <>
           <h2>場面に合わせて方法を選ぶ</h2>
           <p>
-            同じ予約のキャンセル、イベントの案内の編集、最後の1席への申し込みでは、更新するデータも、処理が重なる時間も違います。上の画面で場面と方法を組み合わせ、いつ確認し直し、どの処理が待つのかを比べてください。
+            同じ予約のキャンセル、イベントの案内の編集、最後の1席への申し込みでは、更新するデータも、処理が重なる時間も違います。実習で場面と方法を組み合わせ、いつ確認し直し、どの処理が待つのかを比べてください。
           </p>
           <div className="row">
             {show('最後の1席に、条件付きのUPDATEを使う', () =>
@@ -307,7 +298,7 @@ export function Locking({ tab }: ChapterProps) {
             )}
             {show('案内の編集に、行ロックを使う', () => setChoice({ scene: 'guide', method: 'lock' }))}
           </div>
-          <p>第32章で使ったユニーク制約も合わせて、競合を防ぐ方法を次の表にまとめました。</p>
+          <p>第38章で使ったユニーク制約も合わせて、競合を防ぐ方法を次の表にまとめました。</p>
           <Rows
             label="競合を防ぐ方法のまとめ"
             columns={['方法', '競合したときの結果', '向いている場面']}
@@ -330,7 +321,7 @@ export function Locking({ tab }: ChapterProps) {
           </p>
           <h3>RubyのMutexだけでは足りない</h3>
           <p>
-            Pumaは、1つのプロセスの中で複数のリクエストを同時に処理できます。リクエストを処理する実行の単位をスレッドと呼びます。Rubyの{' '}
+            Pumaは第35章で説明したスレッドを使い、1つのプロセスの中で複数のリクエストを同時に処理できます。Rubyの{' '}
             <code>Mutex</code>{' '}
             で処理を囲むと、その処理を同時に実行できるのは、1つのプロセスの中で1つのスレッドだけになります。しかし、Pumaのプロセスを増やしたり、サーバーを2台にしたりすると、<code>Mutex</code>{' '}
             はプロセスごとに別のオブジェクトになります。別のプロセスに届いたリクエストどうしは待ちません。データベースの行はどのプロセスからも同じものを参照するので、順番の制御にはデータベースを使います。
@@ -348,9 +339,6 @@ export function Locking({ tab }: ChapterProps) {
             はロックの解放を待つSQLに付けます。完了を待たずに次のSQLへ進むので、BがAのコミットを待つ状況を再現できます。<code>run</code>{' '}
             は、AとBの戻り値を配列で返します。例外が発生した場合は、その例外の名前が入ります。このテストでは、Bがエラーになることと、履歴が1件であることの両方を確認しています。
           </p>
-          <p>
-            この章の例では、相手の処理がコミットすると待ちが終わりました。2つの処理が互いに相手を待つと、どちらも先に進めません。その場合の調べ方は第36章で扱います。
-          </p>
           <Decision
             label="会議室の予約時間の重複"
             hint="同じ会議室では時間の重なる予約を受け付けません。10時から11時の予約と、10時半から11時半の予約が同時に届きました。どう防ぎますか。"
@@ -365,6 +353,9 @@ export function Locking({ tab }: ChapterProps) {
               ],
             ]}
           />
+          <p>
+            この章の例では、相手の処理がコミットすると待ちが終わりました。2つの処理が互いに相手を待つと、どちらも先に進めません。その場合の調べ方は第42章で扱います。
+          </p>
         </>
       </Reading>
     </>

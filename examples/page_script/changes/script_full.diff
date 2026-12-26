@@ -1,0 +1,23 @@
+diff --git a/app/javascript/seats.js b/app/javascript/seats.js
+index fc936c8..7bb5d88 100644
+--- a/app/javascript/seats.js
++++ b/app/javascript/seats.js
+@@ -7,2 +7,4 @@ async function updateSeats() {
+   seats.textContent = `残り${body.seats_left}人`
++  document.querySelector("#entry").hidden = body.seats_left === 0
++  document.querySelector("#full").hidden = body.seats_left > 0
+ }
+diff --git a/app/views/events/show.html.erb b/app/views/events/show.html.erb
+index 9fff49a..c29e426 100644
+--- a/app/views/events/show.html.erb
++++ b/app/views/events/show.html.erb
+@@ -4,3 +4,4 @@
+ <p data-seats-url="<%= event_seats_path(@event) %>">残り<%= @event.seats_left %>人</p>
+-<%= form_with url: event_reservations_path(@event), id: "entry" do |form| %>
++<%= form_with url: event_reservations_path(@event), id: "entry",
++              html: {hidden: @event.full?} do |form| %>
+   <%= form.label :name, "名前" %>
+@@ -9,2 +10,3 @@
+ <% end %>
++<%= tag.p "満席のため、申し込みを締め切りました。", id: "full", hidden: !@event.full? %>
+ <p><%= link_to "イベントの一覧", events_path %></p>

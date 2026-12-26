@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
-import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { CodeBlock, extractRegion, Shell } from '../../components/code'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { CostLab, EventLab, RoundLab, TraceLab, type RoundView } from './SpansLab'
+import { DisplayLab, type DisplayView } from './DisplayLab'
+import { displayData, kb, largestOf, sceneOf, seconds, type Opening, type Photo } from '../../labs/measure/display'
 import {
   breakdown,
   completed,
@@ -27,6 +29,10 @@ import roster from '../../../examples/spans/roster.rb?raw'
 import controllers from '../../../examples/spans/controllers.rb?raw'
 import requestTrace from '../../../examples/spans/request_trace.rb?raw'
 import sampler from '../../../examples/spans/sampler.rb?raw'
+import shrink from '../../../examples/page_speed/shrink.sh?raw'
+import photoTag from '../../../examples/page_speed/photo.erb?raw'
+import photoModel from '../../../examples/page_speed/event.rb?raw'
+import pageConf from '../../../examples/page_speed/nginx.conf?raw'
 
 const ms = (v: number) => `${Math.round(v)}ミリ秒`
 const count = (v: number) => v.toLocaleString('ja-JP')
@@ -36,6 +42,11 @@ const logged = [...completed(rosterAsk).matchAll(/(?:Views|ActiveRecord): ([\d.]
 const sampled = sampledLines()
 const tidyLine = Math.max(...sampled.lines.map((l) => l.count))
 const [before, after] = pickRounds('change', '300', 30).map(median)
+const { original, page, variant } = displayData.photo
+const plain = sceneOf('size', 'first')
+const packed = sceneOf('gzip', 'first')
+const jump = sceneOf('small', 'next').button
+const photoTagSized = '<%= image_tag "events/sky.webp", alt: "展望台から見た夜空", width: 1200, height: 900 %>'
 
 export function Spans({ tab }: ChapterProps) {
   const { panel, show } = usePanel()
@@ -43,24 +54,28 @@ export function Spans({ tab }: ChapterProps) {
   const [scope, setScope] = useState<Scope>('whole')
   const [measure, setMeasure] = useState<Measure>('time')
   const [round, setRound] = useState<RoundView>({ pair: 'same', size: '300', times: 1 })
+  const [display, setDisplay] = useState<DisplayView>({ photo: 'original', opening: 'first', step: 1 })
+  const open = (photo: Photo, opening: Opening, step = 9) => () => setDisplay({ photo, opening, step })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <TraceLab id={id} select={setId} />
         ) : tab === 1 ? (
           <EventLab scope={scope} select={setScope} />
         ) : tab === 2 ? (
           <CostLab measure={measure} select={setMeasure} />
-        ) : (
+        ) : tab === 3 ? (
           <RoundLab view={round} select={setRound} />
+        ) : (
+          <DisplayLab view={display} select={setDisplay} />
         )}
-      </div>
-      <Reading id="60" tab={tab}>
+      </Panel>
+      <Reading id="78" tab={tab}>
         <>
           <h2>同じ申し込みなのに、1件だけ{ms(tookOf(slowBooking))}かかった</h2>
           <p>
-            第59章で見つけた写真教室の遅いリクエストは、もう詳しく調べられません。アクセスログから分かる時間は、リクエスト全体のレスポンスタイムだけだからです。次に遅いリクエストが出たときに原因を調べられるように、リクエストの中で実行した処理も記録することにしました。上に表示しているのは、ローカル環境のRailsで7人が申し込み、最後に主催者が名簿を開いたときの記録です。
+            第77章で見つけた写真教室の遅いリクエストは、もう詳しく調べられません。アクセスログから分かる時間は、リクエスト全体のレスポンスタイムだけだからです。次に遅いリクエストが出たときに原因を調べられるように、リクエストの中で実行した処理も記録することにしました。実習に表示しているのは、ローカル環境のRailsで7人が申し込み、最後に主催者が名簿を開いたときの記録です。
           </p>
           <p>
             一番上の表はメトリクスです。メトリクスとは、多くのリクエストを集計した数値を指します。申し込みのp50は{metrics[0][2]}なのに、p95は{metrics[0][3]}
@@ -68,7 +83,7 @@ export function Spans({ tab }: ChapterProps) {
           </p>
           <h3>ログで遅いリクエストを探す</h3>
           <p>
-            ログにはリクエストごとの情報が残ります。各行の先頭にある8桁の英数字は、第47章で扱ったリクエストIDです。303を返した7行が申し込みで、200を返した最後の行が名簿を開いたリクエストです。申し込みの7行を見比べると、{slowBooking} だけ時間がかかっています。
+            ログにはリクエストごとの情報が残ります。各行の先頭にある8桁の英数字は、第61章で扱ったリクエストIDです。303を返した7行が申し込みで、200を返した最後の行が名簿を開いたリクエストです。申し込みの7行を見比べると、{slowBooking} だけ時間がかかっています。
           </p>
           {show('時間がかかった申し込みを選ぶ', () => setId(slowBooking))}
           <p>
@@ -77,11 +92,13 @@ export function Spans({ tab }: ChapterProps) {
           </p>
           <h3>トレースで処理の順番と時間を調べる</h3>
           <p>
-            一番下の図は、選んだリクエストの中で実行した処理を、開始した順に並べたものです。棒の左端が開始時刻、長さがかかった時間です。右の数字の単位はミリ秒です。
+            実習の一番下の図は、選んだリクエストの中で実行した処理を、開始した順に並べたものです。棒の左端が開始時刻、長さがかかった時間です。右の数字の単位はミリ秒です。
           </p>
           <p>
             「{lockSpan}」に{ms(spanOf(slowBooking, lockSpan))}
-            かかっています。この記録では、名簿の取り込みを想定した別のトランザクションが先に同じイベントの行をロックしていました。このSQLをチューニングしても、待ち時間は短くなりません。ロックを取得しているトランザクションがなぜ長くかかっているのかを調べます。
+            かかっています。この記録では、名簿の取り込みを想定した別のトランザクションが先に同じイベントの行をロックしていました。このSQLをチューニングしても、待ち時間は短くなりません。待っている間に第42章の{' '}
+            <code>sys.innodb_lock_waits</code>{' '}
+            でロックを取得しているトランザクションを探し、なぜ長くかかっているのかを調べます。
           </p>
           <p>
             この図のように、1つのリクエストで実行した処理を、開始時刻、かかった時間、親子関係と一緒に記録したものをトレースと呼びます。トレースの中の一つひとつの処理をスパンと呼びます。
@@ -117,6 +134,51 @@ export function Spans({ tab }: ChapterProps) {
             この図に出ているのは、1つのRailsアプリの中の処理だけです。ほかのサービスを呼び出した先まで追跡するには、OpenTelemetryなどのツールを使います。呼び出すときにトレースのIDを{' '}
             <code>traceparent</code> ヘッダーで渡し、受け取った側のスパンも同じトレースに記録します。
           </Hint>
+          <h3>最初に集めるメトリクス</h3>
+          <p>
+            メトリクスを集め始める前の値は、後から調べられません。まだ何も集めていないアプリでは次の4種類から始めます。GoogleのSREの資料ではこの4つをゴールデンシグナルと呼んでいます。
+          </p>
+          <Rows
+            label="4種類のメトリクスと、予約サービスで集める値"
+            columns={['種類', '分かること', '集める値']}
+            rows={[
+              ['レイテンシ', 'リクエストの処理にかかった時間', '画面ごとのp50とp95。エラーになったリクエストは分けて集計する'],
+              ['トラフィック', '届いたリクエストの量', '1分間のリクエスト数と、申し込みの件数'],
+              ['エラー', '失敗したリクエストの量', '500番台を返した件数と割合。ロードバランサーが返した分と、転送先のサーバーが返した分を分ける'],
+              [
+                'サチュレーション',
+                '上限まで、どのくらい余裕があるか',
+                'PumaのスレッドとDBコネクションが空くのを待った時間、Sidekiqのキューの待ち時間、メモリとディスクの使用率',
+              ],
+            ]}
+          />
+          <p>
+            AWSのロードバランサー（ALB）を使っていれば、レイテンシ、トラフィック、エラーはCloudWatchに最初から記録されています。レイテンシは <code>TargetResponseTime</code>、トラフィックは{' '}
+            <code>RequestCount</code>、エラーは <code>HTTPCode_ELB_5XX_Count</code>（ALBが返した分）と <code>HTTPCode_Target_5XX_Count</code>
+            （転送先のサーバーが返した分）です。転送先のサーバーが返した分には、Railsの500のほかに、Nginxが返す502や504も入ります。画面ごとの値と申し込みの件数は分からないので、Railsのログから集計します。
+          </p>
+          <p>
+            電話で知らせるのは、ユーザーに影響が出たことを表すレイテンシとエラーです。トラフィックは、ほかの値が変わった原因を調べるときに使います。サチュレーションは影響が出る前に増えるので、第90章のディスクの使用率のように、次の日に調べるためのタスクを作ります。ただし、数時間で上限に達する速さで増えているときは、電話で知らせます。
+          </p>
+          <h3>遅くなった原因が複数あるとき</h3>
+          <p>
+            「先週から全体に遅い」という連絡では、原因が1つとは限りません。メトリクスで遅くなり始めた日を調べ、その前後にあった変更を、日時の順に1つの表にまとめます。デプロイとマイグレーションのほかに、定期実行の追加、行数とアクセスの増加、AWSの設定の変更も書きます。
+          </p>
+          <p>
+            次に、遅くなる前と後のトレースを比べ、増えた時間を処理ごとに分けます。前のトレースが残っていなければ、ログに出ているSQLとビューの時間を比べます。たとえば、募集ページの時間が400ミリ秒から900ミリ秒に延びていたとします。
+          </p>
+          <Rows
+            label="増えた時間の内訳（計算の例）"
+            columns={['処理', '前', '後', '増えた時間', '同じころの変更']}
+            rows={[
+              ['イベントを検索するSQL', '100ミリ秒', '300ミリ秒', '200ミリ秒', '検索条件を追加したデプロイ'],
+              ['参加者数の集計', '150ミリ秒', '400ミリ秒', '250ミリ秒', '予約の行の増加'],
+              ['残りの処理', '150ミリ秒', '200ミリ秒', '50ミリ秒', 'まだ分からない'],
+            ]}
+          />
+          <p>
+            検索条件を前のバージョンに戻しても、短くなるのは200ミリ秒です。戻すと使えなくなる機能と一緒に説明し、戻すかどうかを、その機能を依頼した人と決めます。修正は1つずつデプロイし、そのたびに同じ曜日と時間帯のメトリクスを比べます。まとめてデプロイすると、どの変更で速くなったのかが分かりません。
+          </p>
           <Decision
             label="p95だけが悪化した出荷指示"
             hint="倉庫の出荷指示の画面で、p95だけが3秒に悪化しました。p50は0.2秒のままです。次に何を調べますか。"
@@ -143,7 +205,7 @@ export function Spans({ tab }: ChapterProps) {
           </p>
           <h3>Railsが発行する計測イベントを受け取る</h3>
           <p>
-            RailsはSQLの実行やビューの描画の開始時と終了時に、名前の付いたイベントを発行します。この仕組みがActiveSupport::Notificationsです。Railsは <code>Completed</code>{' '}
+            RailsはSQLの実行やビューの描画の開始時と終了時に、名前の付いたイベントを発行します。この仕組みがActiveSupport::Notificationsです。第77章の <code>Rails.event</code> が起きたことを1件ずつ記録するのに対し、こちらは処理にかかった時間を測れます。Railsは <code>Completed</code>{' '}
             の行も、このイベントを受け取って出力しています。自分のコードで受け取る（サブスクライブする）と、SQL1本ごとの時間も分かります。募集しているイベントと区別するため、この章では計測イベントと呼びます。
           </p>
           {show('SQLとビューの計測イベントを加える', () => setScope('rails'))}
@@ -178,7 +240,7 @@ export function Spans({ tab }: ChapterProps) {
             が申し込みのトレースに混ざりました。そこで、計測を始めたスレッドの計測イベントだけを残しています。
           </p>
           <p>
-            本番環境ではこのコードを自作せず、計測用のgemやAPM（アプリケーションの性能を監視するサービス）を使うのが一般的です。その場合も自分の処理に計測イベントを追加する作業は必要です。
+            本番環境ではこのコードを自作せず、計測用のgemや、New RelicやDatadogなどのAPM（アプリケーションの性能を監視するサービス）を使うのが一般的です。ローカル環境では、rack-mini-profilerというgemを追加すると、開いた画面の隅に処理時間とSQLの本数が表示されます。その場合も自分の処理に計測イベントを追加する作業は必要です。
           </p>
           <Hint>
             計測イベントにはSQLの文も含まれています。検索条件に氏名やメールアドレスが入ることがあるので、外部のAPMに送る前に、値をマスクする設定になっているかを確認します。
@@ -201,14 +263,14 @@ export function Spans({ tab }: ChapterProps) {
         <>
           <h2>どちらも約0.4秒かかるのに、原因が違う</h2>
           <p>
-            行ロックを待つ処理と、同姓同名の参加者を探す処理は、どちらも終わるまでに0.4秒ほどかかりました。上のグラフではその時間を、CPU時間と待ち時間に分けています。CPU時間は、CPUがその処理を実行していた時間です。3本目の「先に件数を集計する」は、この節の最後で説明する修正後の処理です。
+            行ロックを待つ処理と、同姓同名の参加者を探す処理は、どちらも終わるまでに0.4秒ほどかかりました。実習のグラフではその時間を、CPU時間と待ち時間に分けています。CPU時間は、CPUがその処理を実行していた時間です。3本目の「先に件数を集計する」は、この節の最後で説明する修正後の処理です。
           </p>
           <p>
             行ロックを待つ処理のCPU時間は、{ms(costs.lock.wall)}のうち{costs.lock.cpu}
             ミリ秒だけです。残りはMySQLのレスポンスを待っていました。待っている間は同じワーカーのほかのスレッドが動けます。
           </p>
           <p>
-            総当たりで比較する処理は、時間のほとんどがCPU時間です。第50章で見たように、1つのワーカーの中でRubyのコードを同時に実行できるスレッドは1つだけです。同じワーカーが処理しているほかのリクエストも、この処理のために遅くなります。スレッドを増やしても解決しません。
+            総当たりで比較する処理は、時間のほとんどがCPU時間です。第64章で見たように、1つのワーカーの中でRubyのコードを同時に実行できるスレッドは1つだけです。同じワーカーが処理しているほかのリクエストも、この処理のために遅くなります。スレッドを増やしても解決しません。
           </p>
           <h3>経過時間とCPU時間を計測する</h3>
           <p>
@@ -235,7 +297,7 @@ export function Spans({ tab }: ChapterProps) {
           </p>
           <h3>実行中の行をサンプリングする</h3>
           <p>
-            最後に、時間を使っている行を特定します。別のスレッドから短い間隔で「いま何行目を実行しているか」を調べ、行ごとに集計しました。
+            最後に、時間を使っている行を特定します。別のスレッドから短い間隔で「今、何行目を実行しているか」を調べ、行ごとに集計しました。
           </p>
           {show('実行中の行を集計する', () => setMeasure('lines'))}
           <p>
@@ -244,7 +306,7 @@ export function Spans({ tab }: ChapterProps) {
           </p>
           <CodeBlock title="lib/sampler.rb" lang="rb" code={extractRegion(sampler, 'sampler')} />
           <p>
-            これは仕組みを理解するための小さなコードです。実際の調査ではstackprofなどのgemを使います。stackprofもサンプリングで動くプロファイラーで、経過時間、CPU時間、オブジェクトの割り当てのどれを基準にサンプリングするかを選べます。この章ではstackprofは実行していません。
+            これは仕組みを理解するための小さなコードです。実際の調査ではstackprofなどのgemを使います。stackprofもサンプリングで動くプロファイラーで、経過時間、CPU時間、オブジェクトの割り当てのどれを基準にサンプリングするかを選べます。オブジェクトを割り当てた行と、残ったオブジェクトを作った行は、第65章で使ったmemory_profilerで一覧にできます。この章ではどちらも実行していません。
           </p>
           <h3>正規化する回数を減らす</h3>
           <p>
@@ -273,7 +335,7 @@ export function Spans({ tab }: ChapterProps) {
         <>
           <h2>同じ処理を計測しても、時間は毎回変わる</h2>
           <p>
-            修正の効果を確認するために、処理時間を計測して比べます。その前に、まったく同じ処理を2組に分けて計測してみました。上の図のAとBは、どちらも修正後のコードです。1回だけ計測すると、Aのほうが少し速いように見えます。
+            修正の効果を確認するために、処理時間を計測して比べます。その前に、まったく同じ処理を2組に分けて計測してみました。実習の図のAとBは、どちらも修正後のコードです。1回だけ計測すると、Aのほうが少し速いように見えます。
           </p>
           <p>
             「計測回数」のスライダーを右に動かしてください。5回ではAの中央値が10%短く、9回ではBの中央値のほうが短くなります。中央値は短い順に並べたときの真ん中の値です。
@@ -293,7 +355,7 @@ export function Spans({ tab }: ChapterProps) {
           <p>開発環境のデータは、本番環境より少ないことがよくあります。</p>
           {show('30人の名簿で比べる', () => setRound({ pair: 'change', size: '30', times: 30 }))}
           <p>
-            修正前のコードも2.5ミリ秒ほどで終わりました。人数が10分の1になると、総当たりで比較する回数は約100分の1になるからです。この時間なら、開発中に画面を開いても遅いとは気づきません。計測するときは本番環境で見込む件数のデータを用意します。
+            修正前のコードも2.5ミリ秒ほどで終わりました。人数が10分の1になると、総当たりで比較する回数は約100分の1になるからです。この時間なら、開発中に画面を開いても遅いとは気づきません。計測するときは本番環境で見込む件数のデータを用意します。本番環境からコピーするなら、第17章のように名前やメールアドレスを架空の値に変えてからにします。
           </p>
           <h3>最初の1回だけ遅い</h3>
           <p>Rubyを起動した直後に、修正後の処理を5回続けて計測しました。</p>
@@ -321,6 +383,14 @@ export function Spans({ tab }: ChapterProps) {
           <p>
             YJITは実行中のRubyのコードを機械語に変換して高速化するJITコンパイラです。Rails 8.1のデフォルトの設定ではproductionで有効になり、developmentとtestでは無効です。この章の記録はYJITを有効にして取りました。
           </p>
+          <p>
+            デフォルトで有効になるのはRails 7.2からで、Ruby 3.3以降が必要です。7.1までのアプリで使うときは、環境変数の{' '}
+            <code>RUBY_YJIT_ENABLE</code> を <code>1</code>{' '}
+            にしてPumaを起動します。機械語を保存する分だけメモリの使用量が増えるので、処理時間とメモリの両方を前後で比べてください。
+          </p>
+          <p>
+            YJITの次の世代として開発されているZJITは、Ruby 4.1から本番環境で使えるようになりました。YJITより速くなるかどうかは、アプリによって違います。Rubyを4.1に更新したら両方で計測し、速いほうを使います。
+          </p>
           <Hint>
             この章の時間はほかの作業も動いている1台のPCで計測したものです。同じ条件で計測した2つの処理を比べるためには使えますが、本番環境の処理時間は予測できません。
           </Hint>
@@ -339,7 +409,116 @@ export function Spans({ tab }: ChapterProps) {
             ]}
           />
           <p>
-            同姓同名のチェックは速くなりました。ところが、予約の変更履歴も表示する名簿では、人数が増えるほど発行するSQLの本数まで増えていきます。次の章では関連データの読み込み方を変えて、SQLの本数と取得した行数を比べます。
+            名簿を開く時間は短くなりました。ここまで計測したのは、サーバーの中の処理です。次の節ではレスポンスを受け取った後のブラウザで、画面が表示されるまでの時間を測ります。
+          </p>
+        </>
+        <>
+          <h2>サーバーはすぐに返したのに、写真の表示に{Math.round(largestOf('original', 'first') / 1000)}秒かかった</h2>
+          <p>
+            夜の天体観測会の募集ページに、主催者からメールで届いた写真を載せました。すると「写真がなかなか表示されない」という問い合わせが届きました。Railsのログを見ると、募集ページの処理は1ミリ秒もかからずに終わっています。
+          </p>
+          <CodeBlock title="log/production.log（募集ページを開いたときの行）" lang="txt" code={displayData.log} />
+          <p>
+            ログに残る時間は、Railsがレスポンスを作り終えるまでの時間です。ブラウザはHTMLを受け取ると、そこに書かれたCSSと写真もリクエストし、受信しながら画面に表示します。実習では混んだ電車の中で使うスマートフォンを想定して通信を遅くし、画面が変わった時刻を記録しました。
+          </p>
+          {show('元の写真のまま開いた結果を見る', open('original', 'first', 1))}
+          <p>
+            文字は{seconds(sceneOf('original', 'first').button[0][0])}後に表示されました。写真の表示が終わったのは{seconds(largestOf('original', 'first'))}後です。元の写真は{count(original.width)}×{count(original.height)}ピクセルで、大きさは{(original.bytes / 1e6).toFixed(1)}MBあります。待ち時間のほとんどはこの写真の受信にかかっていました。
+          </p>
+          <h3>表示の速さを3つの指標で確認する</h3>
+          <p>ブラウザでの表示を測る指標として、GoogleがCore Web Vitalsという3つの値を公開しています。</p>
+          <Rows
+            label="Core Web Vitalsの指標と目安"
+            columns={['指標', '測る内容', '良好とされる値']}
+            rows={[
+              ['LCP（Largest Contentful Paint）', '画面の中で一番大きい画像や文章が表示されるまでの時間', '2.5秒以内'],
+              ['INP（Interaction to Next Paint）', 'ボタンを押すなどの操作をしてから、画面が変わるまでの時間', '200ミリ秒以内'],
+              ['CLS（Cumulative Layout Shift）', '表示された文字やボタンの位置が、後からずれた度合い', '0.1以下'],
+            ]}
+          />
+          <p>
+            目安は、実際のユーザーが開いた回数の75%以上でこの値に収まることです。写真を載せると、LCPとCLSが変わります。INPはJavaScriptの処理が長いときに大きくなる指標です。
+          </p>
+          <h3>表示する大きさまで写真を縮小する</h3>
+          <p>
+            このスマートフォンでは写真を幅358ピクセルで表示しています。画面の1ピクセルを縦横3個ずつの点で表示する機種なので、横に1,074個の点があれば足ります。開発用のPCで横{count(page.width)}ピクセルに縮小し、WebPという形式で保存しました。
+          </p>
+          <Shell title="写真を縮小する（libvipsのコマンド）" code={shrink} />
+          <p>
+            <code>strip</code>{' '}
+            は写真に記録された撮影日時や緯度、経度を取り除く指定です。スマートフォンの写真には撮影した場所が残っていることがあります。自宅で撮った写真をそのまま公開すると、住所を知られるおそれがあります。
+          </p>
+          {show('縮小した写真に変える', open('small', 'first'))}
+          <p>
+            写真は{(original.bytes / 1e6).toFixed(1)}MBから{kb(page.bytes)}になり、LCPも{seconds(largestOf('small', 'first'))}に縮まりました。
+          </p>
+          <h3>幅と高さを書いて、画面のずれを防ぐ</h3>
+          <p>
+            別のイベントのページから移動した場合は、CSSがすでにブラウザに保存されています。CSSを待たずに表示できるので、写真が届くより先に文字が表示されます。
+          </p>
+          {show('別のページから移動した直後を見る', open('small', 'next', 1))}
+          <p>
+            「申し込む」は上から{jump[0][1]}ピクセルの位置に表示されました。「次へ」を押すと、{jump[1][1]}ピクセルの位置まで下に動きます。写真のデータが届き始め、縦横の大きさが分かったので、ブラウザが写真の場所を空けたからです。この記録では、文字が表示されてから{((jump[1][0] - jump[0][0]) / 1000).toFixed(2)}秒後に動きました。写真が届くのが遅いほど、動くのも後になります。押そうとした瞬間に動けば、別のボタンを押してしまいます。
+          </p>
+          <CodeBlock title="app/views/events/show.html.erb（一部）" lang="erb" code={photoTagSized} />
+          <p>
+            <code>width</code> と <code>height</code>{' '}
+            を書いておくと、ブラウザは縦横の比率を計算し、写真が届く前から場所を空けておきます。表示する大きさはCSSの <code>max-width: 100%</code> と <code>height: auto</code>{' '}
+            で決まるので、画面からはみ出すことはありません。
+          </p>
+          {show('幅と高さを書いた結果を見る', open('size', 'next', 1))}
+          <h3>HTMLとCSSを圧縮して送る</h3>
+          <p>
+            初めて開くときに文字の表示を遅らせていたのは、CSSの受信です。Nginxのgzipを有効にし、圧縮してから送るようにしました。
+          </p>
+          <CodeBlock title="/etc/nginx/nginx.conf（一部）" lang="nginx" code={extractRegion(pageConf, 'gzip')} />
+          {show('gzipを有効にした結果を見る', open('gzip', 'first'))}
+          <p>
+            CSSは{kb(plain.css.sent)}から{kb(packed.css.sent)}に、HTMLは{kb(plain.html.sent)}から{kb(packed.html.sent)}になり、最初の表示は{seconds(plain.paint)}から{seconds(packed.paint)}に縮まりました。<code>gzip_types</code>{' '}
+            を書かなければ、圧縮されるのはHTMLだけです。写真は保存するときにもう圧縮されているので、対象に加えても小さくなりません。
+          </p>
+          <h3>後から読み込むのは、画面の外にある写真だけにする</h3>
+          <p>
+            <code>loading=&quot;lazy&quot;</code>{' '}
+            を付けた画像は、画面に近づくまでリクエストされません。一覧の下のほうにある写真に付けると、見ない人に送るデータを減らせます。
+          </p>
+          {show('ページの先頭の写真に付けた結果を見る', open('lazy', 'first'))}
+          <p>
+            先頭の写真に付けると、LCPは{seconds(largestOf('lazy', 'first'))}に延びました。その写真が画面の中にあるかどうかは、CSSを受信して配置を決めるまで分かりません。写真のリクエストはそれを待ってから送られます。最初の画面に入る写真には付けないでください。
+          </p>
+          <h3>アップロードされた写真をサーバーで縮小する</h3>
+          <p>
+            主催者が自分で写真を登録するサービスでは、開発者が1枚ずつ縮小することはできません。Active Storageのvariantを使うと、元のファイルを残したまま、指定した大きさの画像を作れます。
+          </p>
+          <CodeBlock title="app/models/event.rb（一部）" lang="rb" code={extractRegion(photoModel, 'photo')} />
+          <CodeBlock title="app/views/events/show.html.erb（一部）" lang="erb" code={photoTag} />
+          <p>
+            <code>preprocessed: true</code>{' '}
+            を付けると、アップロードした後にジョブが画像を作ります。付けなければ、最初に表示した人のリクエストの中で作るので、その人だけが待たされます。同じ写真を縮小すると、1枚に{variant.seconds}秒かかりました。
+          </p>
+          <p>
+            サーバーには画像を処理するlibvipsのインストールも必要です。信頼できない人から画像を受け取るようになると、調べる脆弱性も増えます。第96章ではlibvipsを使うアプリだけが対象になる脆弱性を扱います。
+          </p>
+          <h3>実際のユーザーの値を集める</h3>
+          <p>
+            この記録は1つの条件で測った結果です。実際のユーザーは機種も回線もそれぞれ違います。本番の画面ではweb-vitalsというJavaScriptのライブラリなどで3つの値を集め、第77章のように目標を決めて確認します。サーバーのレスポンスタイムだけを監視していると、写真が原因の遅れには気づけません。
+          </p>
+          <Decision
+            label="写真が並ぶ一覧の表示が遅い"
+            hint="中古車の検索サイトで、一覧の表示が遅いという声が増えました。一覧には1枚3MBほどの写真が50枚並びます。Railsのログでは、一覧の処理は80ミリ秒で終わっています。どう対応しますか。"
+            options={[
+              [
+                'Railsのサーバーを2倍に増やす',
+                'Railsの処理はもともと短く、写真の受信にかかる時間は変わりません。料金だけが増えます。',
+              ],
+              [
+                '一覧に合わせて写真を縮小し、画面の外の写真だけを後から読み込む',
+                '一覧の写真は小さいので、1枚を数十KBにできます。最初に受信する枚数も減ります。幅と高さも書いておけば、写真が届いても位置はずれません。',
+              ],
+            ]}
+          />
+          <p>
+            募集ページの表示は速くなりました。一方、予約の変更履歴も表示する名簿では、人数が増えるほど、発行するSQLの本数まで増えていきます。次の章では関連データの読み込み方を変えて、SQLの本数と取得した行数を比べます。
           </p>
         </>
       </Reading>

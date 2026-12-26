@@ -2,7 +2,8 @@
   "ruby": "3.4.8",
   "rails": "8.1.2",
   "puma": "7.2.0",
-  "rspec": "3.13.6",
+  "rspec": "3.13.7",
+  "webmock": "6.0.0",
   "mysql": "8.4.13",
   "orders": [
     {
@@ -853,7 +854,7 @@
         }
       ],
       "differences": [
-        "payment-1"
+        "pay_1"
       ],
       "after": {
         "ours": {
@@ -874,6 +875,23 @@
           },
           {
             "name": "Checkout カードが拒否されたら、仮予約のまま残す",
+            "passed": true,
+            "error": null
+          }
+        ],
+        "http": [
+          {
+            "name": "Payment 冪等キーを付けて請求する",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Payment 接続できなければ、unknown にする",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Payment 503が返ったら、unknown にする",
             "passed": true,
             "error": null
           }
@@ -955,7 +973,7 @@
         }
       ],
       "differences": [
-        "payment-1"
+        "pay_1"
       ],
       "after": {
         "ours": {
@@ -978,6 +996,261 @@
             "name": "Checkout カードが拒否されたら、仮予約のまま残す",
             "passed": true,
             "error": null
+          }
+        ],
+        "http": [
+          {
+            "name": "Payment 冪等キーを付けて請求する",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Payment 接続できなければ、unknown にする",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Payment 503が返ったら、unknown にする",
+            "passed": true,
+            "error": null
+          }
+        ],
+        "contract": [
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": true,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "scene": "key",
+      "ours": [
+        {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "paid",
+          "seat": "confirmed"
+        },
+        {
+          "reference": "payment-2",
+          "name": "青木 葵",
+          "state": "paid",
+          "seat": "confirmed"
+        },
+        {
+          "reference": "payment-3",
+          "name": "森",
+          "state": "failed",
+          "seat": "held"
+        }
+      ],
+      "theirs": [
+        {
+          "id": "pay_1",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        },
+        {
+          "id": "pay_2",
+          "reference": "payment-1",
+          "amount": 500,
+          "status": "paid"
+        },
+        {
+          "id": "pay_3",
+          "reference": "payment-2",
+          "amount": 500,
+          "status": "paid"
+        },
+        {
+          "id": "pay_4",
+          "reference": "payment-3",
+          "amount": 500,
+          "status": "failed"
+        }
+      ],
+      "differences": [
+        "pay_1"
+      ],
+      "after": {
+        "ours": {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "paid",
+          "seat": "confirmed"
+        },
+        "theirs": "paid",
+        "left": 1
+      },
+      "tests": {
+        "stub": [
+          {
+            "name": "Checkout 支払いに成功したら、予約を確定する",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Checkout カードが拒否されたら、仮予約のまま残す",
+            "passed": true,
+            "error": null
+          }
+        ],
+        "http": [
+          {
+            "name": "Payment 冪等キーを付けて請求する",
+            "passed": false,
+            "error": "WebMock::NetConnectNotAllowedError: Real HTTP connections are disabled. Unregistered request: POST http://127.0.0.1:3001/v1/payments with body '{\"amount\":500,\"reference\":\"payment-3\",\"card\":\"card_ok\"}' with headers {'Accept'=>'*/*', 'Accept-Encoding'=>'gzip;q=1.0,deflate;q=0.6,identity;q=0.3', 'Authorization'=>'Bearer …', 'Content-Type'=>'application/json', 'User-Agent'=>'Ruby'}"
+          },
+          {
+            "name": "Payment 接続できなければ、unknown にする",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Payment 503が返ったら、unknown にする",
+            "passed": true,
+            "error": null
+          }
+        ],
+        "contract": [
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "スタブ behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 支払いに成功すると、paid を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス カードが拒否されると、failed を返す",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "ミナト決済のテスト環境 behaves like ミナト決済のレスポンス 同じキーなら1回だけ請求し、reference で検索できる",
+            "passed": false,
+            "error": "expected: \"pay_3\"　got: \"pay_4\""
+          }
+        ]
+      }
+    },
+    {
+      "scene": "down",
+      "ours": [
+        {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "processing",
+          "seat": "held"
+        },
+        {
+          "reference": "payment-2",
+          "name": "青木 葵",
+          "state": "paid",
+          "seat": "confirmed"
+        },
+        {
+          "reference": "payment-3",
+          "name": "森",
+          "state": "failed",
+          "seat": "held"
+        }
+      ],
+      "theirs": [
+        {
+          "id": "pay_1",
+          "reference": "payment-2",
+          "amount": 500,
+          "status": "paid"
+        },
+        {
+          "id": "pay_2",
+          "reference": "payment-3",
+          "amount": 500,
+          "status": "failed"
+        }
+      ],
+      "differences": [
+        "payment-1"
+      ],
+      "after": {
+        "ours": {
+          "reference": "payment-1",
+          "name": "伊藤",
+          "state": "failed",
+          "seat": "held"
+        },
+        "theirs": null,
+        "left": 0
+      },
+      "tests": {
+        "stub": [
+          {
+            "name": "Checkout 支払いに成功したら、予約を確定する",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Checkout カードが拒否されたら、仮予約のまま残す",
+            "passed": true,
+            "error": null
+          }
+        ],
+        "http": [
+          {
+            "name": "Payment 冪等キーを付けて請求する",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Payment 接続できなければ、unknown にする",
+            "passed": false,
+            "error": "Net::OpenTimeout: execution expired"
+          },
+          {
+            "name": "Payment 503が返ったら、unknown にする",
+            "passed": false,
+            "error": "Minato::Error: 503"
           }
         ],
         "contract": [
@@ -1057,8 +1330,8 @@
         }
       ],
       "differences": [
-        "payment-1",
-        "payment-2"
+        "pay_1",
+        "pay_2"
       ],
       "after": {
         "ours": {
@@ -1079,6 +1352,23 @@
           },
           {
             "name": "Checkout カードが拒否されたら、仮予約のまま残す",
+            "passed": true,
+            "error": null
+          }
+        ],
+        "http": [
+          {
+            "name": "Payment 冪等キーを付けて請求する",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Payment 接続できなければ、unknown にする",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Payment 503が返ったら、unknown にする",
             "passed": true,
             "error": null
           }
@@ -1182,6 +1472,23 @@
           },
           {
             "name": "Checkout カードが拒否されたら、仮予約のまま残す",
+            "passed": true,
+            "error": null
+          }
+        ],
+        "http": [
+          {
+            "name": "Payment 冪等キーを付けて請求する",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Payment 接続できなければ、unknown にする",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "Payment 503が返ったら、unknown にする",
             "passed": true,
             "error": null
           }

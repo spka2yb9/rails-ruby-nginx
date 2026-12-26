@@ -1,0 +1,5 @@
+<h1><%= @event.title %></h1>
+<p>予約　<%= @event.reservations.count %>件</p>
+<%= button_to "削除する", @event, method: :delete %>
+<%= button_to "中止にする", call_off_event_path(@event) %>
+<p><%= link_to "戻る", @event %></p>

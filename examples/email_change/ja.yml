@@ -1,0 +1,10 @@
+ja:
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      invalid: が正しくありません
+  activerecord:
+    attributes:
+      account:
+        new_email: 新しいメールアドレス
+        password_challenge: 今のパスワード

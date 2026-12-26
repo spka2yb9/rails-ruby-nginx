@@ -1,0 +1,1340 @@
+{
+  "versions": {
+    "ruby": "3.4.8",
+    "rails": "8.1.2",
+    "puma": "7.2.0",
+    "jwt": "3.1.2",
+    "rotp": "6.4.0"
+  },
+  "flows": {
+    "chrome": "148",
+    "flows": {
+      "password": {
+        "url": "https://events.example.com/events",
+        "heading": "担当するイベント",
+        "alert": "",
+        "requests": [
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/club_password/new",
+            "params": {},
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "POST",
+            "path": "/club_password",
+            "params": {
+              "email": "photo@example.test",
+              "password": "（パスワード）"
+            },
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 303,
+            "location": "https://events.example.com/events",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "tsudoi",
+            "method": "POST",
+            "path": "/photo/token",
+            "params": {
+              "grant_type": "password",
+              "username": "photo@example.test",
+              "password": "（パスワード）",
+              "scope": "openid email"
+            },
+            "cookies": [],
+            "basic": true,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "tsudoi",
+            "method": "GET",
+            "path": "/photo/jwks",
+            "params": {},
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/events",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          }
+        ]
+      },
+      "club": {
+        "url": "https://events.example.com/events",
+        "heading": "担当するイベント",
+        "alert": "",
+        "requests": [
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/login",
+            "params": {},
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "POST",
+            "path": "/club_login",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 303,
+            "location": "https://id.tsudoi.example/photo/authorize?client_id=events&code_challenge=H1&code_challenge_method=S256&nonce=N1&redirect_uri=https://events.example.com/club_login/callback&response_type=code&scope=openid email&state=S1",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "tsudoi",
+            "method": "GET",
+            "path": "/photo/authorize",
+            "params": {
+              "client_id": "events",
+              "code_challenge": "H1",
+              "code_challenge_method": "S256",
+              "nonce": "N1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "response_type": "code",
+              "scope": "openid email",
+              "state": "S1"
+            },
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "tsudoi",
+            "method": "POST",
+            "path": "/photo/login",
+            "params": {
+              "client_id": "events",
+              "code_challenge": "H1",
+              "code_challenge_method": "S256",
+              "nonce": "N1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "response_type": "code",
+              "scope": "openid email",
+              "state": "S1",
+              "email": "photo@example.test",
+              "password": "（パスワード）",
+              "choice": "login"
+            },
+            "cookies": [],
+            "basic": null,
+            "status": 302,
+            "location": "https://events.example.com/club_login/callback?code=C1&state=S1",
+            "set_cookie": [
+              "tsudoi"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/club_login/callback",
+            "params": {
+              "code": "C1",
+              "state": "S1"
+            },
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 302,
+            "location": "https://events.example.com/events",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "tsudoi",
+            "method": "POST",
+            "path": "/photo/token",
+            "params": {
+              "grant_type": "authorization_code",
+              "code": "C1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "code_verifier": "V1"
+            },
+            "cookies": [],
+            "basic": true,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "tsudoi",
+            "method": "GET",
+            "path": "/photo/jwks",
+            "params": {},
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/events",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          }
+        ]
+      },
+      "sso": {
+        "url": "https://events.example.com/events",
+        "heading": "担当するイベント",
+        "alert": "",
+        "requests": [
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/login",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "POST",
+            "path": "/club_login",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 303,
+            "location": "https://id.tsudoi.example/photo/authorize?client_id=events&code_challenge=H1&code_challenge_method=S256&nonce=N1&redirect_uri=https://events.example.com/club_login/callback&response_type=code&scope=openid email&state=S1",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "tsudoi",
+            "method": "GET",
+            "path": "/photo/authorize",
+            "params": {
+              "client_id": "events",
+              "code_challenge": "H1",
+              "code_challenge_method": "S256",
+              "nonce": "N1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "response_type": "code",
+              "scope": "openid email",
+              "state": "S1"
+            },
+            "cookies": [
+              "tsudoi"
+            ],
+            "basic": null,
+            "status": 302,
+            "location": "https://events.example.com/club_login/callback?code=C1&state=S1",
+            "set_cookie": null
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/club_login/callback",
+            "params": {
+              "code": "C1",
+              "state": "S1"
+            },
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 302,
+            "location": "https://events.example.com/events",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "tsudoi",
+            "method": "POST",
+            "path": "/photo/token",
+            "params": {
+              "grant_type": "authorization_code",
+              "code": "C1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "code_verifier": "V1"
+            },
+            "cookies": [],
+            "basic": true,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "tsudoi",
+            "method": "GET",
+            "path": "/photo/jwks",
+            "params": {},
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/events",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          }
+        ]
+      },
+      "cancel": {
+        "url": "https://events.example.com/login",
+        "heading": "予約サービスのログイン",
+        "alert": "ログインできませんでした。もう一度お試しください。",
+        "requests": [
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/login",
+            "params": {},
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "POST",
+            "path": "/club_login",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 303,
+            "location": "https://id.tsudoi.example/photo/authorize?client_id=events&code_challenge=H1&code_challenge_method=S256&nonce=N1&redirect_uri=https://events.example.com/club_login/callback&response_type=code&scope=openid email&state=S1",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "tsudoi",
+            "method": "GET",
+            "path": "/photo/authorize",
+            "params": {
+              "client_id": "events",
+              "code_challenge": "H1",
+              "code_challenge_method": "S256",
+              "nonce": "N1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "response_type": "code",
+              "scope": "openid email",
+              "state": "S1"
+            },
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "tsudoi",
+            "method": "POST",
+            "path": "/photo/login",
+            "params": {
+              "client_id": "events",
+              "code_challenge": "H1",
+              "code_challenge_method": "S256",
+              "nonce": "N1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "response_type": "code",
+              "scope": "openid email",
+              "state": "S1",
+              "email": "",
+              "password": "",
+              "choice": "cancel"
+            },
+            "cookies": [],
+            "basic": null,
+            "status": 302,
+            "location": "https://events.example.com/club_login/callback?error=access_denied&state=S1",
+            "set_cookie": null
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/club_login/callback",
+            "params": {
+              "error": "access_denied",
+              "state": "S1"
+            },
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 302,
+            "location": "https://events.example.com/login",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/login",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          }
+        ],
+        "reason": "access_denied"
+      },
+      "unregistered": {
+        "url": "https://id.tsudoi.example/photo/authorize",
+        "heading": "ログインを続けられません",
+        "alert": "",
+        "requests": [
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/login",
+            "params": {},
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "POST",
+            "path": "/club_login",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 303,
+            "location": "https://id.tsudoi.example/photo/authorize?client_id=events&code_challenge=H1&code_challenge_method=S256&nonce=N1&redirect_uri=https://events.example.com/club_login/callback&response_type=code&scope=openid email&state=S1",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "tsudoi",
+            "method": "GET",
+            "path": "/photo/authorize",
+            "params": {
+              "client_id": "events",
+              "code_challenge": "H1",
+              "code_challenge_method": "S256",
+              "nonce": "N1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "response_type": "code",
+              "scope": "openid email",
+              "state": "S1"
+            },
+            "cookies": [],
+            "basic": null,
+            "status": 400,
+            "location": null,
+            "set_cookie": null
+          }
+        ]
+      },
+      "strict": {
+        "url": "https://events.example.com/login",
+        "heading": "予約サービスのログイン",
+        "alert": "",
+        "requests": [
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/login",
+            "params": {},
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "POST",
+            "path": "/club_login",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 303,
+            "location": "https://id.tsudoi.example/photo/authorize?client_id=events&code_challenge=H1&code_challenge_method=S256&nonce=N1&redirect_uri=https://events.example.com/club_login/callback&response_type=code&scope=openid email&state=S1",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "tsudoi",
+            "method": "GET",
+            "path": "/photo/authorize",
+            "params": {
+              "client_id": "events",
+              "code_challenge": "H1",
+              "code_challenge_method": "S256",
+              "nonce": "N1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "response_type": "code",
+              "scope": "openid email",
+              "state": "S1"
+            },
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "tsudoi",
+            "method": "POST",
+            "path": "/photo/login",
+            "params": {
+              "client_id": "events",
+              "code_challenge": "H1",
+              "code_challenge_method": "S256",
+              "nonce": "N1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "response_type": "code",
+              "scope": "openid email",
+              "state": "S1",
+              "email": "photo@example.test",
+              "password": "（パスワード）",
+              "choice": "login"
+            },
+            "cookies": [],
+            "basic": null,
+            "status": 302,
+            "location": "https://events.example.com/club_login/callback?code=C1&state=S1",
+            "set_cookie": [
+              "tsudoi"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/club_login/callback",
+            "params": {
+              "code": "C1",
+              "state": "S1"
+            },
+            "cookies": [],
+            "basic": null,
+            "status": 302,
+            "location": "https://events.example.com/login",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/login",
+            "params": {},
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          }
+        ],
+        "reason": "state"
+      },
+      "link": {
+        "url": "https://events.example.com/events",
+        "heading": "担当するイベント",
+        "alert": "",
+        "requests": [
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/login",
+            "params": {},
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "POST",
+            "path": "/login",
+            "params": {
+              "email": "photo@example.test",
+              "password": "（パスワード）"
+            },
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 303,
+            "location": "https://events.example.com/events",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/events",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/club_link",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "POST",
+            "path": "/club_link",
+            "params": {
+              "password": "（パスワード）"
+            },
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 303,
+            "location": "https://id.tsudoi.example/photo/authorize?client_id=events&code_challenge=H1&code_challenge_method=S256&nonce=N1&redirect_uri=https://events.example.com/club_login/callback&response_type=code&scope=openid email&state=S1",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "tsudoi",
+            "method": "GET",
+            "path": "/photo/authorize",
+            "params": {
+              "client_id": "events",
+              "code_challenge": "H1",
+              "code_challenge_method": "S256",
+              "nonce": "N1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "response_type": "code",
+              "scope": "openid email",
+              "state": "S1"
+            },
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "tsudoi",
+            "method": "POST",
+            "path": "/photo/login",
+            "params": {
+              "client_id": "events",
+              "code_challenge": "H1",
+              "code_challenge_method": "S256",
+              "nonce": "N1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "response_type": "code",
+              "scope": "openid email",
+              "state": "S1",
+              "email": "photo@example.test",
+              "password": "（パスワード）",
+              "choice": "login"
+            },
+            "cookies": [],
+            "basic": null,
+            "status": 302,
+            "location": "https://events.example.com/club_login/callback?code=C1&state=S1",
+            "set_cookie": [
+              "tsudoi"
+            ]
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/club_login/callback",
+            "params": {
+              "code": "C1",
+              "state": "S1"
+            },
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 302,
+            "location": "https://events.example.com/events",
+            "set_cookie": [
+              "_booking"
+            ]
+          },
+          {
+            "server": "tsudoi",
+            "method": "POST",
+            "path": "/photo/token",
+            "params": {
+              "grant_type": "authorization_code",
+              "code": "C1",
+              "redirect_uri": "https://events.example.com/club_login/callback",
+              "code_verifier": "V1"
+            },
+            "cookies": [],
+            "basic": true,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "tsudoi",
+            "method": "GET",
+            "path": "/photo/jwks",
+            "params": {},
+            "cookies": [],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": null
+          },
+          {
+            "server": "events",
+            "method": "GET",
+            "path": "/events",
+            "params": {},
+            "cookies": [
+              "_booking"
+            ],
+            "basic": null,
+            "status": 200,
+            "location": null,
+            "set_cookie": [
+              "_booking"
+            ]
+          }
+        ]
+      }
+    },
+    "linked": [
+      [
+        "https://id.tsudoi.example/photo",
+        "5"
+      ]
+    ],
+    "passkey": {
+      "client": {
+        "type": "webauthn.get",
+        "challenge": "R1",
+        "origin": "https://events.example.com"
+      },
+      "signature": true,
+      "site": true,
+      "fake": {
+        "name": "SecurityError",
+        "message": "The relying party ID is not a registrable domain suffix of, nor equal to the current domain. Subsequently, an attempt to fetch the .well-known/webauthn resource of the claimed RP ID failed."
+      }
+    },
+    "token": {
+      "parts": {
+        "header": "eyJraWQiOi",
+        "payload": "eyJpc3MiOi",
+        "signature": 342,
+        "whole": 617
+      },
+      "header": {
+        "kid": "K1",
+        "alg": "RS256"
+      },
+      "payload": {
+        "iss": "https://id.tsudoi.example/photo",
+        "sub": "5",
+        "aud": "events",
+        "iat": 1816045200,
+        "exp": 1816045800,
+        "nonce": "N1",
+        "email": "photo@example.test",
+        "email_verified": true
+      },
+      "issued": "7月20日 10:00"
+    }
+  },
+  "exchange": {
+    "first": {
+      "method": "POST",
+      "path": "/photo/token",
+      "params": {
+        "grant_type": "authorization_code",
+        "code": "C1",
+        "redirect_uri": "https://events.example.com/club_login/callback",
+        "code_verifier": "V1"
+      },
+      "basic": true,
+      "status": 200
+    },
+    "again": {
+      "method": "POST",
+      "path": "/photo/token",
+      "params": {
+        "grant_type": "authorization_code",
+        "code": "C1",
+        "redirect_uri": "https://events.example.com/club_login/callback",
+        "code_verifier": "V1"
+      },
+      "basic": true,
+      "status": 400,
+      "error": "invalid_grant"
+    },
+    "late": {
+      "method": "POST",
+      "path": "/photo/token",
+      "params": {
+        "grant_type": "authorization_code",
+        "code": "C1",
+        "redirect_uri": "https://events.example.com/club_login/callback",
+        "code_verifier": "V1"
+      },
+      "basic": true,
+      "status": 400,
+      "error": "invalid_grant"
+    },
+    "stranger": {
+      "method": "POST",
+      "path": "/photo/token",
+      "params": {
+        "grant_type": "authorization_code",
+        "code": "C1",
+        "redirect_uri": "https://events.example.com/club_login/callback",
+        "code_verifier": "V1"
+      },
+      "basic": true,
+      "status": 401,
+      "error": "invalid_client"
+    }
+  },
+  "checks": {
+    "names": [
+      "state",
+      "pkce",
+      "nonce",
+      "signature",
+      "iss",
+      "aud",
+      "exp"
+    ],
+    "trials": {
+      "owner": "5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5",
+      "swap": "9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state 9 state code state nonce state code state",
+      "code": "5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code 5 5 code code nonce nonce code code",
+      "forged": "5 5 5 5 5 5 5 5 VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError 5 5 5 5 5 5 5 5 VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError 5 5 5 5 5 5 5 5 VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError 5 5 5 5 5 5 5 5 VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError 5 5 5 5 5 5 5 5 VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError 5 5 5 5 5 5 5 5 VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError 5 5 5 5 5 5 5 5 VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError 5 5 5 5 5 5 5 5 VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError VerificationError",
+      "other_service": "5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError InvalidAudError",
+      "other_club": "5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError InvalidIssuerError",
+      "old": "5 5 5 5 nonce nonce nonce nonce 5 5 5 5 nonce nonce nonce nonce 5 5 5 5 nonce nonce nonce nonce 5 5 5 5 nonce nonce nonce nonce 5 5 5 5 nonce nonce nonce nonce 5 5 5 5 nonce nonce nonce nonce 5 5 5 5 nonce nonce nonce nonce 5 5 5 5 nonce nonce nonce nonce ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature ExpiredSignature"
+    }
+  },
+  "mistakes": {
+    "tabs": [
+      {
+        "reason": "state"
+      },
+      {
+        "reason": "state"
+      }
+    ],
+    "clock": {
+      "540": "ok",
+      "600": "JWT::ExpiredSignature",
+      "660": "JWT::ExpiredSignature"
+    },
+    "rotation": [
+      {
+        "rotated": false,
+        "account": 5,
+        "fetched": 1
+      },
+      {
+        "rotated": false,
+        "account": 5,
+        "fetched": 0
+      },
+      {
+        "rotated": true,
+        "account": 5,
+        "fetched": 1
+      },
+      {
+        "rotated": false,
+        "account": 5,
+        "fetched": 0
+      }
+    ],
+    "notices": {
+      "logout": 200,
+      "id_token": 400,
+      "text": 400
+    }
+  },
+  "links": {
+    "ways": {
+      "email": {
+        "first": {
+          "account": 5,
+          "organizations": [
+            "写真クラブ"
+          ]
+        },
+        "changed": {},
+        "claimed": {
+          "account": 4,
+          "organizations": [
+            "星空クラブ"
+          ]
+        },
+        "reused": {
+          "account": 8,
+          "organizations": [
+            "写真クラブ"
+          ]
+        },
+        "registered": {
+          "account": 4,
+          "organizations": [
+            "星空クラブ"
+          ]
+        }
+      },
+      "verified": {
+        "first": {
+          "account": 5,
+          "organizations": [
+            "写真クラブ"
+          ]
+        },
+        "changed": {},
+        "claimed": {},
+        "reused": {
+          "account": 8,
+          "organizations": [
+            "写真クラブ"
+          ]
+        },
+        "registered": {
+          "account": 4,
+          "organizations": [
+            "星空クラブ"
+          ]
+        }
+      },
+      "pair": {
+        "first": {},
+        "changed": {
+          "account": 5,
+          "organizations": [
+            "写真クラブ"
+          ]
+        },
+        "claimed": {
+          "account": 9,
+          "organizations": []
+        },
+        "reused": {},
+        "registered": {}
+      }
+    },
+    "collations": {
+      "utf8mb4_0900_ai_ci": {
+        "Ab9X": 1,
+        "aB9x": 1
+      },
+      "utf8mb4_bin": {
+        "Ab9X": 1,
+        "aB9x": 0
+      }
+    }
+  },
+  "stops": {
+    "names": [
+      "required",
+      "short",
+      "removed",
+      "notified"
+    ],
+    "times": [
+      "10:01",
+      "10:10",
+      "11:40",
+      "12:30",
+      "next"
+    ],
+    "results": [
+      "opened opened opened password password",
+      "opened opened opened refused refused",
+      "opened password opened password password",
+      "opened refused refused refused refused",
+      "opened not_found not_found not_found not_found",
+      "opened not_found not_found not_found not_found",
+      "opened not_found not_found not_found not_found",
+      "opened not_found not_found not_found not_found",
+      "password opened opened password password",
+      "refused refused refused refused refused",
+      "password opened opened password password",
+      "refused refused refused refused refused",
+      "password not_found not_found not_found not_found",
+      "refused not_found not_found not_found not_found",
+      "password not_found not_found not_found not_found",
+      "refused not_found not_found not_found not_found"
+    ]
+  },
+  "codes": {
+    "rfc": [
+      {
+        "seconds": 59,
+        "step": 1,
+        "code": "94287082"
+      },
+      {
+        "seconds": 1111111109,
+        "step": 37037036,
+        "code": "07081804"
+      },
+      {
+        "seconds": 1111111111,
+        "step": 37037037,
+        "code": "14050471"
+      },
+      {
+        "seconds": 1234567890,
+        "step": 41152263,
+        "code": "89005924"
+      },
+      {
+        "seconds": 2000000000,
+        "step": 66666666,
+        "code": "69279037"
+      },
+      {
+        "seconds": 20000000000,
+        "step": 666666666,
+        "code": "65353130"
+      }
+    ],
+    "windows": {
+      "0": {
+        "-90": {
+          "code": "421971",
+          "accepted": false
+        },
+        "-75": {
+          "code": "887846",
+          "accepted": false
+        },
+        "-60": {
+          "code": "887846",
+          "accepted": false
+        },
+        "-45": {
+          "code": "938667",
+          "accepted": false
+        },
+        "-30": {
+          "code": "938667",
+          "accepted": false
+        },
+        "-15": {
+          "code": "983619",
+          "accepted": true
+        },
+        "0": {
+          "code": "983619",
+          "accepted": true
+        },
+        "15": {
+          "code": "324234",
+          "accepted": false
+        },
+        "30": {
+          "code": "324234",
+          "accepted": false
+        },
+        "45": {
+          "code": "254333",
+          "accepted": false
+        },
+        "60": {
+          "code": "254333",
+          "accepted": false
+        },
+        "75": {
+          "code": "328593",
+          "accepted": false
+        },
+        "90": {
+          "code": "328593",
+          "accepted": false
+        }
+      },
+      "1": {
+        "-90": {
+          "code": "421971",
+          "accepted": false
+        },
+        "-75": {
+          "code": "887846",
+          "accepted": false
+        },
+        "-60": {
+          "code": "887846",
+          "accepted": false
+        },
+        "-45": {
+          "code": "938667",
+          "accepted": true
+        },
+        "-30": {
+          "code": "938667",
+          "accepted": true
+        },
+        "-15": {
+          "code": "983619",
+          "accepted": true
+        },
+        "0": {
+          "code": "983619",
+          "accepted": true
+        },
+        "15": {
+          "code": "324234",
+          "accepted": true
+        },
+        "30": {
+          "code": "324234",
+          "accepted": true
+        },
+        "45": {
+          "code": "254333",
+          "accepted": false
+        },
+        "60": {
+          "code": "254333",
+          "accepted": false
+        },
+        "75": {
+          "code": "328593",
+          "accepted": false
+        },
+        "90": {
+          "code": "328593",
+          "accepted": false
+        }
+      },
+      "2": {
+        "-90": {
+          "code": "421971",
+          "accepted": false
+        },
+        "-75": {
+          "code": "887846",
+          "accepted": true
+        },
+        "-60": {
+          "code": "887846",
+          "accepted": true
+        },
+        "-45": {
+          "code": "938667",
+          "accepted": true
+        },
+        "-30": {
+          "code": "938667",
+          "accepted": true
+        },
+        "-15": {
+          "code": "983619",
+          "accepted": true
+        },
+        "0": {
+          "code": "983619",
+          "accepted": true
+        },
+        "15": {
+          "code": "324234",
+          "accepted": true
+        },
+        "30": {
+          "code": "324234",
+          "accepted": true
+        },
+        "45": {
+          "code": "254333",
+          "accepted": true
+        },
+        "60": {
+          "code": "254333",
+          "accepted": true
+        },
+        "75": {
+          "code": "328593",
+          "accepted": false
+        },
+        "90": {
+          "code": "328593",
+          "accepted": false
+        }
+      }
+    },
+    "reuse": {
+      "true": [
+        {
+          "after_password": 302,
+          "code": 303,
+          "roster": 200
+        },
+        {
+          "after_password": 302,
+          "code": 422,
+          "roster": 302
+        }
+      ],
+      "false": [
+        {
+          "after_password": 302,
+          "code": 303,
+          "roster": 200
+        },
+        {
+          "after_password": 302,
+          "code": 303,
+          "roster": 200
+        }
+      ]
+    },
+    "race": {
+      "1": 10
+    },
+    "relayed": {
+      "password": 200,
+      "totp": 200
+    },
+    "recovery": [
+      {
+        "after_password": 302,
+        "code": 303,
+        "roster": 200
+      },
+      {
+        "after_password": 302,
+        "code": 422,
+        "roster": 302
+      }
+    ],
+    "guesses": [
+      422,
+      422,
+      422,
+      422,
+      422,
+      429,
+      429
+    ]
+  }
+}

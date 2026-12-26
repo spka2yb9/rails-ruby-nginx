@@ -1,0 +1,99 @@
+{
+  "versions": {
+    "ruby": "3.4.8",
+    "rails": "7.2.4",
+    "mysql": "8.0.39"
+  },
+  "days": {
+    "3": [
+      {
+        "cmd": "openssl s_client -connect courses.example.com:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate",
+        "output": "notAfter=Aug 19 23:59:59 2027 GMT"
+      },
+      {
+        "cmd": "git grep -n vendor.example",
+        "output": "README.md:12:動かないときは support@vendor.example に問い合わせる。\nconfig/environments/production.rb:9:  config.x.error_mail_to = \"alerts@vendor.example\"\ndocs/deploy.md:8:証明書は、期限が切れる前に certs@vendor.example が新しいファイルを置く。"
+      }
+    ],
+    "4": [
+      {
+        "cmd": "cat .ruby-version",
+        "output": "3.3.12"
+      },
+      {
+        "cmd": "grep '^    rails (' Gemfile.lock",
+        "output": "    rails (7.2.4)"
+      },
+      {
+        "cmd": "bundle-audit check | grep '^Solution:' | sort | uniq -c",
+        "output": "     18 Solution: update to '~> 8.0.5, >= 8.0.5.2', '>= 8.1.4.1'"
+      }
+    ],
+    "5": [
+      {
+        "cmd": "grep 'unique: true' db/schema.rb",
+        "output": "    t.index [\"email\"], name: \"index_members_on_email\", unique: true"
+      },
+      {
+        "cmd": "bin/rails runner 'puts Enrollment.group(:member_id, :course_code).having(\"COUNT(*) > 1\").count.size'",
+        "output": "41"
+      }
+    ],
+    "6": [
+      {
+        "cmd": "git log --since=1.year --name-only --pretty=format: | grep . | sort | uniq -c | sort -rn | head -n 5",
+        "output": "     23 app/models/selection.rb\n     19 config/locales/ja.yml\n     11 app/views/enrollments/new.html.erb\n      8 app/models/enrollment.rb\n      3 Gemfile.lock"
+      },
+      {
+        "cmd": "git log --since=1.year --format=%s -- app/models/selection.rb | head -n 4",
+        "output": "定員より1人多く選んでいたのを直す\n同じ時刻の申し込みは番号の順に選ぶ\n去年の受講者を後にする条件を外す\n書類を出した人を先にする"
+      },
+      {
+        "cmd": "git ls-files spec",
+        "output": "spec/models/course_spec.rb\nspec/models/enrollment_spec.rb\nspec/models/member_spec.rb\nspec/spec_helper.rb"
+      }
+    ],
+    "7": [
+      {
+        "cmd": "cat /etc/cron.d/courses",
+        "output": "0 3 * * * courses cd /var/www/courses && bin/rails enrollments:purge\n0 6 * * * vendor01 /home/vendor01/bin/send_roster.sh"
+      },
+      {
+        "cmd": "git grep -n send_roster",
+        "output": ""
+      }
+    ],
+    "8": [
+      {
+        "cmd": "bin/rails runner 'p [Member, Enrollment, Document].map(&:count)'",
+        "output": "[3120, 9214, 1862]"
+      },
+      {
+        "cmd": "bin/rails runner 'p Document.all.count { |d| File.exist?(d.path) }'",
+        "output": "0"
+      }
+    ],
+    "9": [
+      {
+        "cmd": "bundle exec rspec | tail -n 7",
+        "output": "14 examples, 2 failures\n\nFailed examples:\n\nrspec ./spec/models/course_spec.rb:2 # Course 受付期間中は申し込める\nrspec ./spec/models/course_spec.rb:7 # Course 講座ごとに受付期間を調べる\n"
+      },
+      {
+        "cmd": "git ls-files .github",
+        "output": ""
+      },
+      {
+        "cmd": "cat docs/deploy.md",
+        "output": "# デプロイの手順\n\n1. サーバーに入り、/var/www/courses で git pull を実行する\n2. bundle install と bin/rails db:migrate を実行する\n3. sudo systemctl restart puma を実行する\n4. トップページが表示されることを確認する\n\n証明書は、期限が切れる前に certs@vendor.example が新しいファイルを置く。"
+      }
+    ]
+  },
+  "production": {
+    "rows": "[3120, 9214, 1862]",
+    "files": 1862
+  },
+  "cable": {
+    "default": "HTTP/1.1 101 Switching Protocols",
+    "disabled": "HTTP/1.1 404 Not Found"
+  }
+}

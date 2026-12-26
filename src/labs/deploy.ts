@@ -91,9 +91,9 @@ export function blocked(s: DeployState, method: Method) {
   if (!s.master || s.failed) return 'この演習では、起動に失敗した後はsystemdでサービス全体を再起動します。'
   if (method !== 'phased') return ''
   if (s.scenario === 'preload')
-    return 'preload_app! が有効なので、アプリはマスタープロセスが読み込みます。マスタープロセスも起動し直す hot restart を選んでください。'
+    return 'preload_app! が有効なので、アプリはマスタープロセスが読み込みます。マスタープロセスも起動し直すhot restartを選んでください。'
   if (s.scenario === 'gem')
-    return 'マスタープロセスが読み込んだPuma本体も更新するので、hot restart か systemd を選んでください。'
+    return 'マスタープロセスが読み込んだPuma本体も更新するので、hot restartかsystemdを選んでください。'
   return ''
 }
 export function restart(s: DeployState, method: Method) {

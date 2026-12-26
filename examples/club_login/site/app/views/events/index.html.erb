@@ -1,0 +1,6 @@
+<h1>担当するイベント</h1>
+<ul>
+  <% @events.each do |event| %>
+    <li><%= link_to event.title, event_roster_path(event.organization_id, event) %></li>
+  <% end %>
+</ul>

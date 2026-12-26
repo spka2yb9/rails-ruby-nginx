@@ -1,0 +1,1106 @@
+{
+  "versions": {
+    "ruby": "3.4.8",
+    "rails": "8.1.2",
+    "mysql": "8.4.13"
+  },
+  "words": {
+    "rows": [
+      {
+        "id": 1,
+        "name": "伊藤",
+        "status": "confirmed",
+        "payment": "paid"
+      },
+      {
+        "id": 2,
+        "name": "青木 葵",
+        "status": "confirmed",
+        "payment": null
+      },
+      {
+        "id": 3,
+        "name": "森",
+        "status": "cancelled",
+        "payment": "refunded"
+      },
+      {
+        "id": 4,
+        "name": "参加者4",
+        "status": "confirmed",
+        "payment": "paid"
+      },
+      {
+        "id": 5,
+        "name": "参加者5",
+        "status": "confirmed",
+        "payment": "paid"
+      },
+      {
+        "id": 6,
+        "name": "参加者6",
+        "status": "confirmed",
+        "payment": null
+      },
+      {
+        "id": 7,
+        "name": "参加者7",
+        "status": "cancelled",
+        "payment": "refund_pending"
+      },
+      {
+        "id": 8,
+        "name": "参加者8",
+        "status": "confirmed",
+        "payment": "paid"
+      },
+      {
+        "id": 9,
+        "name": "参加者9",
+        "status": "confirmed",
+        "payment": "paid"
+      },
+      {
+        "id": 10,
+        "name": "参加者10",
+        "status": "held",
+        "payment": "processing"
+      },
+      {
+        "id": 11,
+        "name": "参加者11",
+        "status": "held",
+        "payment": "processing"
+      }
+    ],
+    "counted": {
+      "seats": {
+        "ids": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ],
+        "count": 9,
+        "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 15 AND (reservations.status = 'confirmed' OR reservations.status = 'held' AND reservations.held_until >= '2027-07-22 05:00:00')"
+      },
+      "money": {
+        "ids": [
+          1,
+          4,
+          5,
+          7,
+          8,
+          9
+        ],
+        "count": 6,
+        "sql": "SELECT COUNT(*) FROM payments WHERE payments.reservation_id IN (SELECT reservations.id FROM reservations WHERE reservations.event_id = 15) AND payments.state IN ('paid', 'refund_pending')",
+        "amount": 3000
+      },
+      "people": {
+        "ids": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "count": 7,
+        "sql": "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 15 AND reservations.status = 'confirmed'"
+      }
+    }
+  },
+  "scopes": {
+    "runs": [
+      {
+        "way": "one",
+        "operation": "arrive",
+        "results": {
+          "desk": "ActiveRecord::RecordInvalid: Validation failed: Receipt name can't be blank"
+        },
+        "seats": 9,
+        "receipt_name": null,
+        "team": 1,
+        "arrived": null
+      },
+      {
+        "way": "one",
+        "operation": "overlap",
+        "results": {
+          "guide": "ok",
+          "accountant": "ActiveRecord::StaleObjectError"
+        },
+        "seats": 9,
+        "receipt_name": "伊藤",
+        "team": 2,
+        "arrived": null
+      },
+      {
+        "way": "one",
+        "operation": "last_seat",
+        "results": {
+          "first": "ok",
+          "second": "Reservation::Conflict"
+        },
+        "seats": 10,
+        "receipt_name": null,
+        "team": 1,
+        "arrived": null
+      },
+      {
+        "way": "seats",
+        "operation": "arrive",
+        "results": {
+          "desk": "ok"
+        },
+        "seats": 9,
+        "receipt_name": null,
+        "team": 1,
+        "arrived": "18:40"
+      },
+      {
+        "way": "seats",
+        "operation": "overlap",
+        "results": {
+          "guide": "ok",
+          "accountant": "ok"
+        },
+        "seats": 9,
+        "receipt_name": "伊藤商店",
+        "team": 2,
+        "arrived": null
+      },
+      {
+        "way": "seats",
+        "operation": "last_seat",
+        "results": {
+          "first": "ok",
+          "second": "Reservation::Conflict"
+        },
+        "seats": 10,
+        "receipt_name": null,
+        "team": 1,
+        "arrived": null
+      },
+      {
+        "way": "each",
+        "operation": "arrive",
+        "results": {
+          "desk": "ok"
+        },
+        "seats": 9,
+        "receipt_name": null,
+        "team": 1,
+        "arrived": "18:40"
+      },
+      {
+        "way": "each",
+        "operation": "overlap",
+        "results": {
+          "guide": "ok",
+          "accountant": "ok"
+        },
+        "seats": 9,
+        "receipt_name": "伊藤商店",
+        "team": 2,
+        "arrived": null
+      },
+      {
+        "way": "each",
+        "operation": "last_seat",
+        "results": {
+          "first": "ok",
+          "second": "ok"
+        },
+        "seats": 11,
+        "receipt_name": null,
+        "team": 1,
+        "arrived": null
+      }
+    ],
+    "limited": {
+      "arrive": "ok",
+      "receipt": "ActiveRecord::RecordInvalid: Validation failed: Receipt name can't be blank"
+    },
+    "touched": {
+      "before": 0,
+      "after": 1,
+      "save": "ActiveRecord::StaleObjectError"
+    }
+  },
+  "notify": {
+    "runs": [
+      {
+        "way": "direct",
+        "trouble": "none",
+        "steps": [
+          {
+            "result": "ok",
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [],
+            "waiting": []
+          }
+        ]
+      },
+      {
+        "way": "direct",
+        "trouble": "error",
+        "steps": [
+          {
+            "result": "ZeroDivisionError: divided by 0",
+            "reservation": "held",
+            "payment": "processing",
+            "receipt": 0,
+            "attendance": 0,
+            "mail": 0,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [
+              "ZeroDivisionError: divided by 0"
+            ],
+            "reservation": "held",
+            "payment": "processing",
+            "receipt": 0,
+            "attendance": 0,
+            "mail": 0,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [],
+            "waiting": []
+          }
+        ]
+      },
+      {
+        "way": "direct",
+        "trouble": "stop",
+        "steps": [
+          {
+            "result": "SIGKILL",
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [],
+            "waiting": []
+          }
+        ]
+      },
+      {
+        "way": "after",
+        "trouble": "none",
+        "steps": [
+          {
+            "result": "ok",
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [],
+            "waiting": []
+          }
+        ]
+      },
+      {
+        "way": "after",
+        "trouble": "error",
+        "steps": [
+          {
+            "result": "ZeroDivisionError: divided by 0",
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 0,
+            "mail": 0,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 0,
+            "mail": 0,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 0,
+            "mail": 0,
+            "done": [],
+            "waiting": []
+          }
+        ]
+      },
+      {
+        "way": "after",
+        "trouble": "stop",
+        "steps": [
+          {
+            "result": "SIGKILL",
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 0,
+            "attendance": 0,
+            "mail": 0,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 0,
+            "attendance": 0,
+            "mail": 0,
+            "done": [],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 0,
+            "attendance": 0,
+            "mail": 0,
+            "done": [],
+            "waiting": []
+          }
+        ]
+      },
+      {
+        "way": "saved",
+        "trouble": "none",
+        "steps": [
+          {
+            "result": "ok",
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 0,
+            "attendance": 0,
+            "mail": 0,
+            "done": [],
+            "waiting": [
+              "IssueReceipt",
+              "AddAttendance",
+              "SendConfirmation"
+            ]
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [
+              "IssueReceipt",
+              "AddAttendance",
+              "SendConfirmation"
+            ],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [
+              "IssueReceipt",
+              "AddAttendance",
+              "SendConfirmation"
+            ],
+            "waiting": []
+          }
+        ]
+      },
+      {
+        "way": "saved",
+        "trouble": "error",
+        "steps": [
+          {
+            "result": "ok",
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 0,
+            "attendance": 0,
+            "mail": 0,
+            "done": [],
+            "waiting": [
+              "IssueReceipt",
+              "AddAttendance",
+              "SendConfirmation"
+            ]
+          },
+          {
+            "errors": [
+              "ZeroDivisionError: divided by 0"
+            ],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 0,
+            "mail": 1,
+            "done": [
+              "IssueReceipt",
+              "SendConfirmation"
+            ],
+            "waiting": [
+              "AddAttendance"
+            ]
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [
+              "IssueReceipt",
+              "AddAttendance",
+              "SendConfirmation"
+            ],
+            "waiting": []
+          }
+        ]
+      },
+      {
+        "way": "saved",
+        "trouble": "stop",
+        "steps": [
+          {
+            "result": "SIGKILL",
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 0,
+            "attendance": 0,
+            "mail": 0,
+            "done": [],
+            "waiting": [
+              "IssueReceipt",
+              "AddAttendance",
+              "SendConfirmation"
+            ]
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [
+              "IssueReceipt",
+              "AddAttendance",
+              "SendConfirmation"
+            ],
+            "waiting": []
+          },
+          {
+            "errors": [],
+            "reservation": "confirmed",
+            "payment": "paid",
+            "receipt": 1,
+            "attendance": 1,
+            "mail": 1,
+            "done": [
+              "IssueReceipt",
+              "AddAttendance",
+              "SendConfirmation"
+            ],
+            "waiting": []
+          }
+        ]
+      }
+    ],
+    "repeated": "ActiveRecord::RecordNotUnique",
+    "added": {
+      "before": [
+        2
+      ],
+      "after": [
+        1,
+        2
+      ]
+    }
+  },
+  "transfers": [
+    {
+      "way": "early",
+      "trouble": "none",
+      "steps": [
+        {
+          "result": "ok",
+          "from": "cancelled",
+          "to": "confirmed",
+          "payment": "paid",
+          "charged": "paid",
+          "step": null,
+          "mail": [
+            "confirmed"
+          ]
+        },
+        {
+          "from": "cancelled",
+          "to": "confirmed",
+          "payment": "paid",
+          "charged": "paid",
+          "step": null,
+          "mail": [
+            "confirmed"
+          ]
+        }
+      ]
+    },
+    {
+      "way": "early",
+      "trouble": "declined",
+      "steps": [
+        {
+          "result": "Reservation::Conflict: full",
+          "from": "cancelled",
+          "to": "held",
+          "payment": "failed",
+          "charged": "failed",
+          "step": null,
+          "mail": []
+        },
+        {
+          "from": "cancelled",
+          "to": "held",
+          "payment": "failed",
+          "charged": "failed",
+          "step": null,
+          "mail": []
+        }
+      ]
+    },
+    {
+      "way": "early",
+      "trouble": "stop",
+      "steps": [
+        {
+          "result": "SIGKILL",
+          "from": "cancelled",
+          "to": "held",
+          "payment": "processing",
+          "charged": "paid",
+          "step": null,
+          "mail": []
+        },
+        {
+          "from": "cancelled",
+          "to": "confirmed",
+          "payment": "paid",
+          "charged": "paid",
+          "step": null,
+          "mail": [
+            "confirmed"
+          ]
+        }
+      ]
+    },
+    {
+      "way": "early",
+      "trouble": "lost",
+      "steps": [
+        {
+          "result": "SIGKILL",
+          "from": "cancelled",
+          "to": "held",
+          "payment": "processing",
+          "charged": "paid",
+          "step": null,
+          "mail": []
+        },
+        {
+          "from": "cancelled",
+          "to": "cancelled",
+          "payment": "refunded",
+          "charged": "refunded",
+          "step": null,
+          "mail": []
+        }
+      ]
+    },
+    {
+      "way": "late",
+      "trouble": "none",
+      "steps": [
+        {
+          "result": "ok",
+          "from": "cancelled",
+          "to": "confirmed",
+          "payment": "paid",
+          "charged": "paid",
+          "step": null,
+          "mail": [
+            "confirmed",
+            "transferred"
+          ]
+        },
+        {
+          "from": "cancelled",
+          "to": "confirmed",
+          "payment": "paid",
+          "charged": "paid",
+          "step": null,
+          "mail": [
+            "confirmed",
+            "transferred"
+          ]
+        }
+      ]
+    },
+    {
+      "way": "late",
+      "trouble": "declined",
+      "steps": [
+        {
+          "result": "ok",
+          "from": "confirmed",
+          "to": "held",
+          "payment": "failed",
+          "charged": "failed",
+          "step": null,
+          "mail": []
+        },
+        {
+          "from": "confirmed",
+          "to": "held",
+          "payment": "failed",
+          "charged": "failed",
+          "step": null,
+          "mail": []
+        }
+      ]
+    },
+    {
+      "way": "late",
+      "trouble": "stop",
+      "steps": [
+        {
+          "result": "SIGKILL",
+          "from": "confirmed",
+          "to": "held",
+          "payment": "processing",
+          "charged": "paid",
+          "step": null,
+          "mail": []
+        },
+        {
+          "from": "confirmed",
+          "to": "confirmed",
+          "payment": "paid",
+          "charged": "paid",
+          "step": null,
+          "mail": [
+            "confirmed"
+          ]
+        }
+      ]
+    },
+    {
+      "way": "late",
+      "trouble": "lost",
+      "steps": [
+        {
+          "result": "SIGKILL",
+          "from": "confirmed",
+          "to": "held",
+          "payment": "processing",
+          "charged": "paid",
+          "step": null,
+          "mail": []
+        },
+        {
+          "from": "confirmed",
+          "to": "cancelled",
+          "payment": "refunded",
+          "charged": "refunded",
+          "step": null,
+          "mail": []
+        }
+      ]
+    },
+    {
+      "way": "saved",
+      "trouble": "none",
+      "steps": [
+        {
+          "result": "ok",
+          "from": "cancelled",
+          "to": "confirmed",
+          "payment": "paid",
+          "charged": "paid",
+          "step": "done",
+          "mail": [
+            "confirmed",
+            "transferred"
+          ]
+        },
+        {
+          "from": "cancelled",
+          "to": "confirmed",
+          "payment": "paid",
+          "charged": "paid",
+          "step": "done",
+          "mail": [
+            "confirmed",
+            "transferred"
+          ]
+        }
+      ]
+    },
+    {
+      "way": "saved",
+      "trouble": "declined",
+      "steps": [
+        {
+          "result": "ok",
+          "from": "confirmed",
+          "to": "cancelled",
+          "payment": "failed",
+          "charged": "failed",
+          "step": "undone",
+          "mail": []
+        },
+        {
+          "from": "confirmed",
+          "to": "cancelled",
+          "payment": "failed",
+          "charged": "failed",
+          "step": "undone",
+          "mail": []
+        }
+      ]
+    },
+    {
+      "way": "saved",
+      "trouble": "stop",
+      "steps": [
+        {
+          "result": "SIGKILL",
+          "from": "confirmed",
+          "to": "held",
+          "payment": "processing",
+          "charged": "paid",
+          "step": "charging",
+          "mail": []
+        },
+        {
+          "from": "cancelled",
+          "to": "confirmed",
+          "payment": "paid",
+          "charged": "paid",
+          "step": "done",
+          "mail": [
+            "confirmed",
+            "transferred"
+          ]
+        }
+      ]
+    },
+    {
+      "way": "saved",
+      "trouble": "lost",
+      "steps": [
+        {
+          "result": "SIGKILL",
+          "from": "confirmed",
+          "to": "held",
+          "payment": "processing",
+          "charged": "paid",
+          "step": "charging",
+          "mail": []
+        },
+        {
+          "from": "confirmed",
+          "to": "cancelled",
+          "payment": "refunded",
+          "charged": "refunded",
+          "step": "undone",
+          "mail": []
+        }
+      ]
+    }
+  ],
+  "notes": {
+    "plain": {
+      "files": [
+        {
+          "file": "app/controllers/host/announcements_controller.rb",
+          "lines": 23
+        },
+        {
+          "file": "app/models/announcement.rb",
+          "lines": 4
+        },
+        {
+          "file": "app/views/events/show.html.erb",
+          "lines": 4
+        },
+        {
+          "file": "app/views/host/announcements/edit.html.erb",
+          "lines": 6
+        }
+      ],
+      "change": [
+        {
+          "file": "app/controllers/host/announcements_controller.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "app/models/announcement.rb",
+          "added": 4,
+          "removed": 0
+        },
+        {
+          "file": "app/views/events/show.html.erb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "app/views/host/announcements/edit.html.erb",
+          "added": 2,
+          "removed": 0
+        },
+        {
+          "file": "db/migrate/20270723000000_add_ends_on_to_announcements.rb",
+          "added": 5,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "保存した文を、募集ページに表示する",
+          "passed": true
+        },
+        {
+          "name": "200字を超える文は保存しない",
+          "passed": true
+        },
+        {
+          "name": "エラーのときも、入力した文を編集画面に残す",
+          "passed": true
+        },
+        {
+          "name": "終了日の翌日からは表示しない",
+          "passed": true
+        },
+        {
+          "name": "終了日を空欄にすると、ずっと表示する",
+          "passed": true
+        }
+      ]
+    },
+    "layered": {
+      "files": [
+        {
+          "file": "app/commands/edit_announcement.rb",
+          "lines": 1
+        },
+        {
+          "file": "app/commands/edit_announcement_handler.rb",
+          "lines": 13
+        },
+        {
+          "file": "app/commands/event_bus.rb",
+          "lines": 7
+        },
+        {
+          "file": "app/controllers/host/announcements_controller.rb",
+          "lines": 14
+        },
+        {
+          "file": "app/domain/announcement.rb",
+          "lines": 14
+        },
+        {
+          "file": "app/domain/announcement_body.rb",
+          "lines": 9
+        },
+        {
+          "file": "app/domain/announcement_edited.rb",
+          "lines": 1
+        },
+        {
+          "file": "app/models/announcement_record.rb",
+          "lines": 3
+        },
+        {
+          "file": "app/repositories/announcement_repository.rb",
+          "lines": 12
+        },
+        {
+          "file": "app/views/events/show.html.erb",
+          "lines": 4
+        },
+        {
+          "file": "app/views/host/announcements/edit.html.erb",
+          "lines": 6
+        }
+      ],
+      "change": [
+        {
+          "file": "app/commands/edit_announcement.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "app/commands/edit_announcement_handler.rb",
+          "added": 2,
+          "removed": 1
+        },
+        {
+          "file": "app/controllers/host/announcements_controller.rb",
+          "added": 2,
+          "removed": 1
+        },
+        {
+          "file": "app/domain/announcement.rb",
+          "added": 10,
+          "removed": 4
+        },
+        {
+          "file": "app/domain/announcement_edited.rb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "app/repositories/announcement_repository.rb",
+          "added": 3,
+          "removed": 2
+        },
+        {
+          "file": "app/views/events/show.html.erb",
+          "added": 1,
+          "removed": 1
+        },
+        {
+          "file": "app/views/host/announcements/edit.html.erb",
+          "added": 2,
+          "removed": 0
+        },
+        {
+          "file": "db/migrate/20270723000000_add_ends_on_to_announcements.rb",
+          "added": 5,
+          "removed": 0
+        }
+      ],
+      "examples": [
+        {
+          "name": "保存した文を、募集ページに表示する",
+          "passed": true
+        },
+        {
+          "name": "200字を超える文は保存しない",
+          "passed": true
+        },
+        {
+          "name": "エラーのときも、入力した文を編集画面に残す",
+          "passed": false
+        },
+        {
+          "name": "終了日の翌日からは表示しない",
+          "passed": true
+        },
+        {
+          "name": "終了日を空欄にすると、ずっと表示する",
+          "passed": true
+        }
+      ]
+    }
+  }
+}

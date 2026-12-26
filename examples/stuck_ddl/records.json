@@ -1,0 +1,170 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql2": "0.5.7",
+  "mysql": "8.4.13",
+  "tries": [
+    {
+      "way": "interrupt",
+      "before": [
+        {
+          "id": 41,
+          "command": "Sleep",
+          "time": 4,
+          "state": "",
+          "info": null
+        },
+        {
+          "id": 58,
+          "command": "Query",
+          "time": 2,
+          "state": "Waiting for table metadata lock",
+          "info": "ALTER TABLE `reservations` ADD `loan_item` varchar(20)"
+        },
+        {
+          "id": 63,
+          "command": "Query",
+          "time": 2,
+          "state": "Waiting for table metadata lock",
+          "info": "SELECT * FROM reservations WHERE event_id = 7"
+        }
+      ],
+      "blocker": [
+        {
+          "waiting_pid": 58,
+          "blocking_pid": 41
+        }
+      ],
+      "row_locks": 0,
+      "shown": false,
+      "seconds": 3.0,
+      "after": [
+        {
+          "id": 41,
+          "command": "Sleep",
+          "time": 8,
+          "state": "",
+          "info": null
+        },
+        {
+          "id": 58,
+          "command": "Query",
+          "time": 6,
+          "state": "Waiting for table metadata lock",
+          "info": "ALTER TABLE `reservations` ADD `loan_item` varchar(20)"
+        },
+        {
+          "id": 63,
+          "command": "Query",
+          "time": 6,
+          "state": "Waiting for table metadata lock",
+          "info": "SELECT * FROM reservations WHERE event_id = 7"
+        }
+      ],
+      "exit": "SIGINT",
+      "error": "Interrupt",
+      "added": true
+    },
+    {
+      "way": "kill_change",
+      "before": [
+        {
+          "id": 41,
+          "command": "Sleep",
+          "time": 3,
+          "state": "",
+          "info": null
+        },
+        {
+          "id": 58,
+          "command": "Query",
+          "time": 2,
+          "state": "Waiting for table metadata lock",
+          "info": "ALTER TABLE `reservations` ADD `loan_item` varchar(20)"
+        },
+        {
+          "id": 63,
+          "command": "Query",
+          "time": 2,
+          "state": "Waiting for table metadata lock",
+          "info": "SELECT * FROM reservations WHERE event_id = 7"
+        }
+      ],
+      "blocker": [
+        {
+          "waiting_pid": 58,
+          "blocking_pid": 41
+        }
+      ],
+      "row_locks": 0,
+      "shown": true,
+      "seconds": 0.0,
+      "after": [
+        {
+          "id": 41,
+          "command": "Sleep",
+          "time": 3,
+          "state": "",
+          "info": null
+        },
+        {
+          "id": 63,
+          "command": "Sleep",
+          "time": 2,
+          "state": "",
+          "info": null
+        }
+      ],
+      "exit": 1,
+      "error": "ActiveRecord::ConnectionFailed",
+      "added": false
+    },
+    {
+      "way": "kill_report",
+      "before": [
+        {
+          "id": 41,
+          "command": "Sleep",
+          "time": 3,
+          "state": "",
+          "info": null
+        },
+        {
+          "id": 58,
+          "command": "Query",
+          "time": 2,
+          "state": "Waiting for table metadata lock",
+          "info": "ALTER TABLE `reservations` ADD `loan_item` varchar(20)"
+        },
+        {
+          "id": 63,
+          "command": "Query",
+          "time": 2,
+          "state": "Waiting for table metadata lock",
+          "info": "SELECT * FROM reservations WHERE event_id = 7"
+        }
+      ],
+      "blocker": [
+        {
+          "waiting_pid": 58,
+          "blocking_pid": 41
+        }
+      ],
+      "row_locks": 0,
+      "shown": true,
+      "seconds": 0.0,
+      "after": [
+        {
+          "id": 63,
+          "command": "Sleep",
+          "time": 2,
+          "state": "",
+          "info": null
+        }
+      ],
+      "exit": 0,
+      "error": null,
+      "added": true
+    }
+  ]
+}

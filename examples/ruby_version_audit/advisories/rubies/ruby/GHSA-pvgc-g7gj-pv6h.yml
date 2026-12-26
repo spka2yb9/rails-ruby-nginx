@@ -1,0 +1,11 @@
+---
+engine: ruby
+ghsa: pvgc-g7gj-pv6h
+url: https://github.com/ruby/ruby/security/advisories/GHSA-pvgc-g7gj-pv6h
+title: "Out-of-bounds read in case-insensitive backreference matching"
+date: 2026-11-18
+description: Matching a crafted string with a case-insensitive backreference may disclose memory contents or crash the process.
+patched_versions:
+- "~> 3.3.14"
+- "~> 3.4.13"
+- ">= 4.0.10"

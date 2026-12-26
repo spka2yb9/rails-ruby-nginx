@@ -31,7 +31,7 @@ import {
 
 const secret = /i_wada|\/tmp\/|password|authenticity_token=|_session=|Bearer /i
 
-describe('第29章　リクエストがアクションに届くまでを追う', () => {
+describe('第31章　リクエストがアクションに届くまでを追う', () => {
   it('Rackの式は、2つのミドルウェアを組み合わせる形だけを受け付ける', () => {
     for (const [, code] of rackPresets)
       expect(rubyExercise({ lang: 'Ruby', exercise: 'rack', code, host: 'other.test' })).toContain('app = ' + code)
@@ -84,7 +84,7 @@ describe('第29章　リクエストがアクションに届くまでを追う',
   })
 })
 
-describe('第30章　名簿を表示するまでのSQLを追う', () => {
+describe('第32章　名簿を表示するまでのSQLを追う', () => {
   it('検索の式は、whereを3つまで続ける形だけを受け付ける', () => {
     const input = { lang: 'Ruby', exercise: 'search', calls: '2', remember: false } as const
     for (const code of searchPresets) {

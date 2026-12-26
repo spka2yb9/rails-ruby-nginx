@@ -1,0 +1,11 @@
+<h1>受付の名簿</h1>
+<ul>
+  <% @tickets.each do |ticket| %>
+    <li>
+      <%= ticket.name %>
+      <% if @event.organizer == @account %>
+        <%= link_to "名前を変更", edit_reservation_path(ticket) %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

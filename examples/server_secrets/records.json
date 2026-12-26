@@ -1,0 +1,77 @@
+{
+  "aws_cli": "2.13.38",
+  "scenes": {
+    "started": {
+      "manager": "before",
+      "file": "before",
+      "puma": "before",
+      "active": "active"
+    },
+    "changed": {
+      "manager": "after",
+      "file": "before",
+      "puma": "before",
+      "active": "active"
+    },
+    "phased": {
+      "manager": "after",
+      "file": "before",
+      "puma": "before",
+      "active": "active"
+    },
+    "offline": {
+      "manager": "after",
+      "file": "before",
+      "puma": "before",
+      "active": "active"
+    },
+    "restarted": {
+      "manager": "after",
+      "file": "after",
+      "puma": "after",
+      "active": "active"
+    },
+    "rebooted": {
+      "manager": "after",
+      "file": "after",
+      "puma": "after",
+      "active": "active"
+    },
+    "blocked": {
+      "manager": "after",
+      "file": "none",
+      "puma": "none",
+      "active": "activating"
+    },
+    "recovered": {
+      "manager": "after",
+      "file": "after",
+      "puma": "after",
+      "active": "active"
+    }
+  },
+  "mode": "root deploy 640",
+  "filesystem": "tmpfs",
+  "quote": {
+    "status": 5,
+    "file": "after",
+    "message": "jq: error (at <stdin>:1): DB_PASSWORD に一重引用符か改行があります"
+  },
+  "user_manager": "deploy",
+  "unlimited_log": "puma.service: start-pre operation timed out. Terminating.",
+  "seconds": {
+    "offline": 18.5,
+    "unlimited": 90.4,
+    "restarted": 1.8,
+    "recovered": 2.3
+  },
+  "offline_log": "Connect timeout on endpoint URL: \"https://secretsmanager.ap-northeast-1.amazonaws.com/\"",
+  "blocked_log": [
+    "Starting puma.service - Events Puma...",
+    "Connect timeout on endpoint URL: \"https://secretsmanager.ap-northeast-1.amazonaws.com/\"",
+    "puma.service: Control process exited, code=exited, status=1/FAILURE",
+    "puma.service: Failed with result 'exit-code'.",
+    "Failed to start puma.service - Events Puma.",
+    "puma.service: Scheduled restart job, restart counter is at 1."
+  ]
+}

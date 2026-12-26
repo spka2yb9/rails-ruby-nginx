@@ -1,0 +1,16 @@
+diff --git a/event.rb b/event.rb
+index 2cc4df7..9651d3c 100644
+--- a/event.rb
++++ b/event.rb
+@@ -9,7 +9,10 @@ class Event < ApplicationRecord
+ 
+   #region way
+   def how_to_join
+-    venue_detail ? "会場（#{venue_detail.place}）" : "オンライン"
++    ways = []
++    ways << "会場（#{venue_detail.place}）" if venue_detail
++    ways << "オンライン" if stream_detail
++    ways.join("と")
+   end
+   #endregion
+ end

@@ -1,0 +1,15 @@
+production:
+  adapter: mysql2
+  host: 127.0.0.1
+  port: <%= ENV["DATABASE_PORT"] %>
+  database: rails_lab_recording
+  username: recorder
+  password: <%= ENV["LAB_PASSWORD"] %>
+  max_connections: 5
+  <% if ENV["LAB_LIMITS"] %>
+  #region limits
+  connect_timeout: 3
+  read_timeout: 5
+  max_age: 5
+  #endregion
+  <% end %>

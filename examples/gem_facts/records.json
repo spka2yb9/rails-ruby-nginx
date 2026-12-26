@@ -1,0 +1,225 @@
+{
+  "checked": "2026-12-25",
+  "candidates": [
+    {
+      "name": "icalendar",
+      "version": "2.14.0",
+      "released": "2026-11-21",
+      "versions": 72,
+      "years": {
+        "2005": 6,
+        "2006": 1,
+        "2007": 4,
+        "2009": 1,
+        "2010": 5,
+        "2011": 1,
+        "2012": 3,
+        "2013": 11,
+        "2014": 12,
+        "2015": 1,
+        "2016": 2,
+        "2018": 3,
+        "2019": 3,
+        "2020": 1,
+        "2021": 1,
+        "2022": 1,
+        "2023": 3,
+        "2024": 2,
+        "2025": 5,
+        "2026": 6
+      },
+      "downloads": 84939646,
+      "dependencies": [
+        "base64 >= 0",
+        "ice_cube ~> 0.16",
+        "logger >= 0"
+      ],
+      "licenses": [
+        "BSD-2-Clause",
+        "GPL-3.0-only",
+        "icalendar"
+      ],
+      "owners": 2,
+      "mfa_required": false
+    },
+    {
+      "name": "ri_cal",
+      "version": "0.8.8",
+      "released": "2011-02-13",
+      "versions": 24,
+      "years": {
+        "2009": 21,
+        "2010": 2,
+        "2011": 1
+      },
+      "downloads": 2548865,
+      "dependencies": [],
+      "licenses": [],
+      "owners": 1,
+      "mfa_required": false
+    },
+    {
+      "name": "vpim",
+      "version": "24.2.20",
+      "released": "2024-02-21",
+      "versions": 13,
+      "years": {
+        "2006": 5,
+        "2008": 5,
+        "2009": 1,
+        "2013": 1,
+        "2024": 1
+      },
+      "downloads": 4163513,
+      "dependencies": [],
+      "licenses": [],
+      "owners": 1,
+      "mfa_required": false
+    },
+    {
+      "name": "ice_cube",
+      "version": "0.18.0",
+      "released": "2026-12-05",
+      "versions": 97,
+      "years": {
+        "2010": 48,
+        "2011": 16,
+        "2012": 11,
+        "2013": 5,
+        "2014": 4,
+        "2015": 3,
+        "2016": 2,
+        "2017": 4,
+        "2018": 1,
+        "2021": 1,
+        "2024": 1,
+        "2026": 1
+      },
+      "downloads": 96935238,
+      "dependencies": [],
+      "licenses": [
+        "MIT"
+      ],
+      "owners": 3,
+      "mfa_required": false
+    }
+  ],
+  "size": [
+    {
+      "name": "icalendar",
+      "files": 45,
+      "lines": 2978
+    },
+    {
+      "name": "ice_cube",
+      "files": 56,
+      "lines": 4381
+    }
+  ],
+  "licenses": [
+    {
+      "names": [
+        "MIT"
+      ],
+      "count": 45
+    },
+    {
+      "names": [
+        "Ruby",
+        "BSD-2-Clause"
+      ],
+      "count": 19
+    },
+    {
+      "names": [
+        "Apache-2.0"
+      ],
+      "count": 2
+    },
+    {
+      "names": [
+        "Ruby"
+      ],
+      "count": 2
+    },
+    {
+      "names": [
+        "BSD-2-Clause",
+        "Ruby"
+      ],
+      "count": 1
+    },
+    {
+      "names": [
+        "MIT",
+        "Apache-2.0"
+      ],
+      "count": 1
+    },
+    {
+      "names": [
+        "MIT",
+        "Artistic-1.0-Perl",
+        "GPL-2.0-or-later"
+      ],
+      "count": 1
+    },
+    {
+      "names": [
+        "MIT",
+        "BSD-2-Clause"
+      ],
+      "count": 1
+    },
+    {
+      "names": [
+        "Ruby",
+        "GPL-2.0-only"
+      ],
+      "count": 1
+    }
+  ],
+  "check": {
+    "now": {
+      "added": [],
+      "changed": [],
+      "output": [
+        "73個のgemは、すべて一覧にあるライセンスです。"
+      ],
+      "ok": true
+    },
+    "icalendar": {
+      "added": [
+        "icalendar 2.14.0",
+        "ice_cube 0.18.0"
+      ],
+      "changed": [],
+      "output": [
+        "75個のgemは、すべて一覧にあるライセンスです。"
+      ],
+      "ok": true
+    },
+    "event_badge": {
+      "added": [
+        "event_badge 0.3.0"
+      ],
+      "changed": [],
+      "output": [
+        "event_badge 0.3.0　AGPL-3.0-only",
+        "一覧にないライセンスのgemが1個あります。"
+      ],
+      "ok": false
+    },
+    "event_feed": {
+      "added": [
+        "event_feed 1.0.2"
+      ],
+      "changed": [],
+      "output": [
+        "event_feed 1.0.2　書かれていない",
+        "一覧にないライセンスのgemが1個あります。"
+      ],
+      "ok": false
+    }
+  }
+}

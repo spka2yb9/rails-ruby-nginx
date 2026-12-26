@@ -249,7 +249,7 @@ export function NoticeLab({ view, select }: { view: NoticeView; select: (v: Noti
     >
       <div className="notice-pair">
         <div className="letter" role="group" aria-label="お知らせ">
-          <h4>予約完了画面のエラーについて</h4>
+          <h3>予約完了画面のエラーについて</h3>
           <p className="small">7月10日 {clock(view.time)}</p>
           {items
             .filter((p) => view.keys.includes(p.key))

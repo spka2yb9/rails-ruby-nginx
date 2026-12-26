@@ -2,10 +2,10 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
-import { cutOptions, missingFixed, outboxData, pickCut, searches, type Cut, type When } from '../../labs/notices/outbox'
-import { CutLab, HaltLab, SearchLab, TimingLab, type CutView, type HaltView, type TimingView } from './OutboxLab'
+import { cutOptions, missingFixed, outboxData, pickCut, searches, storeData, type Cut, type When } from '../../labs/notices/outbox'
+import { CutLab, HaltLab, SearchLab, StoreLab, TimingLab, type CutView, type HaltView, type StoreView, type TimingView } from './OutboxLab'
 import after from '../../../examples/outbox/after.rb?raw'
 import claimFirst from '../../../examples/outbox/claim_first.rb?raw'
 import deferred from '../../../examples/outbox/deferred.rb?raw'
@@ -20,26 +20,33 @@ const cutRow = (when: When, cut: Cut, seen: string) => {
   return [when === 'inside' ? 'コミットの前' : 'コミットの後', label, `${reservations}件`, `${left}件`, `${mails}通`, seen]
 }
 
+const retry = `failed = SolidQueue::FailedExecution.last
+failed.exception_class # => "${storeData.stops.find((s) => s.stop === 'fetched')!.error!.class}"
+failed.retry`
+
 export function MessageOutbox({ tab }: ChapterProps) {
   const { panel, show } = usePanel()
   const [timing, setTiming] = useState<TimingView>({ version: 'inside', event: 'race' })
   const [cut, setCut] = useState<CutView>({ when: 'deferred', cut: 'after_commit' })
   const [halt, setHalt] = useState<HaltView>({ way: 'send_first', halt: 'after_commit' })
+  const [store, setStore] = useState<StoreView>({ store: 'mysql', cut: 'after_commit' })
   const [code, setCode] = useState<string>(searches[0].sql)
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <TimingLab view={timing} select={setTiming} />
         ) : tab === 1 ? (
           <CutLab view={cut} select={setCut} />
         ) : tab === 2 ? (
           <HaltLab view={halt} select={setHalt} />
+        ) : tab === 3 ? (
+          <StoreLab view={store} select={setStore} />
         ) : (
           <SearchLab code={code} change={setCode} />
         )}
-      </div>
-      <Reading id="44" tab={tab}>
+      </Panel>
+      <Reading id="56" tab={tab}>
         <>
           <h2>存在しない予約のジョブが、失敗を繰り返していた</h2>
           <p>
@@ -49,22 +56,22 @@ export function MessageOutbox({ tab }: ChapterProps) {
           </p>
           <CodeBlock title="app/models/booking_intake.rb（修正前）" lang="rb" code={extractRegion(inside, 'intake')} />
           <p>
-            第37章で <code>BookingIntake</code> に書いた確認と保存は、ここでは <code>event.reserve!</code>{' '}
+            第47章で <code>BookingIntake</code> に書いた確認と保存は、ここでは <code>event.reserve!</code>{' '}
             の1行にまとめ、<code>source</code> の保存を省略しています。予約の保存とジョブのエンキューが、1つの <code>transaction</code>{' '}
             ブロックに入っています。両方が一緒にコミットされるように見えますが、実際にはワーカーがジョブを実行するタイミングによって結果が変わりました。
           </p>
           {show('コミットの前に、ワーカーが実行した場合を見る', () => setTiming({ version: 'inside', event: 'race' }))}
           <p>
-            「最初から」を押し、「次へ」で順に進めてください。ジョブをエンキューした時点では、予約はまだコミットされていません。ワーカーは別のコネクションでMySQLから予約を読み込むので、第33章で見たように、コミットされていない行は取得できません。その結果、
+            「最初から」を押し、「次へ」で順に進めてください。ジョブをエンキューした時点では、予約はまだコミットされていません。ワーカーは別のコネクションでMySQLから予約を読み込むので、第39章で見たように、コミットされていない行は取得できません。その結果、
             <code>RecordNotFound</code> が発生しました。
           </p>
           <p>
-            時間を置いてリトライしたときには、予約がコミットされていました。第43章の <code>discard_on</code>{' '}
+            時間を置いてリトライしたときには、予約がコミットされていました。第55章の <code>discard_on</code>{' '}
             を設定していたら、1回目の失敗でジョブが破棄され、メールは送信されませんでした。
           </p>
           <h3>ロールバックしても残るジョブ</h3>
           <p>
-            ログで失敗を繰り返していたのは、名簿のインポートでエンキューされたジョブでした。第38章では、1行でも誤りがあれば全員の予約をロールバックする方法を試しました。この方法では、誤りのある行が見つかる前に、先に予約した人のジョブがエンキューされます。
+            ログで失敗を繰り返していたのは、名簿のインポートでエンキューされたジョブでした。第48章では、1行でも誤りがあれば全員の予約をロールバックする方法を試しました。この方法では、誤りのある行が見つかる前に、先に予約した人のジョブがエンキューされます。
           </p>
           {show('名簿のインポートをロールバックした場合を見る', () => setTiming({ version: 'inside', event: 'rollback' }))}
           <p>
@@ -87,11 +94,19 @@ export function MessageOutbox({ tab }: ChapterProps) {
             <code>perform_later</code>{' '}
             をブロックの中で呼び出しても、Railsは一番外側のトランザクションがコミットされるまでエンキューしません。ロールバックされた場合は、エンキューせずに終わります。「試す状況」の残りの2つにも切り替えて、コミットの後にエンキューされることを確認してください。
           </p>
+          <p>
+            第55章で見たSidekiqのクラスの <code>perform_async</code> には、この設定は使われません。
+            <code>config/initializers/sidekiq.rb</code> に <code>Sidekiq.transactional_push!</code> と書くと、<code>perform_async</code>{' '}
+            もコミットの後にエンキューします。Rails 7.1までのアプリでは <code>after_commit_everywhere</code>{' '}
+            というgemもインストールします。
+          </p>
           <Hint>
             実行記録に使ったRails 8.1.2では、この設定のデフォルトは <code>{String(outboxData.default)}</code>{' '}
             でした。デフォルトはRailsのバージョンによって違うため、アプリで{' '}
             <code>bin/rails runner "puts ApplicationJob.enqueue_after_transaction_commit"</code>{' '}
-            を実行して確認します。開発中の8.2で新しく作成するアプリでは、デフォルトが <code>true</code> に変わります。
+            を実行して確認します。開発中の8.2で新しく作成するアプリでは、デフォルトが <code>true</code>{' '}
+            に変わります。この設定が追加されたのはRails 7.2です。7.2では <code>true</code> の代わりに <code>:always</code>{' '}
+            と書きます。
           </Hint>
           <Decision
             label="出荷指示の通知"
@@ -133,7 +148,7 @@ export function MessageOutbox({ tab }: ChapterProps) {
           </p>
           <p>
             <code>KILL</code> はプロセスを強制終了するシグナルで、<code>kill -9</code>{' '}
-            というコマンドで送信できます。受け取ったプロセスは、ジョブをキューに戻すような終了処理を実行できません。メモリが足りなくなったときに、Linuxがプロセスに送信することもあります。
+            というコマンドで送信できます。受け取ったプロセスはジョブをキューに戻すような終了処理を実行できません。メモリが足りなくなったときに、Linuxがプロセスに送信することもあります。
           </p>
           <h3>ワーカーの停止による通知の重複</h3>
           <p>
@@ -184,11 +199,11 @@ export function MessageOutbox({ tab }: ChapterProps) {
           <p>
             予約からメッセージを追加できるように、<code>Reservation</code> に <code>has_many :outbound_messages</code>{' '}
             も書きました。<code>state</code> は送信の状態、<code>attempts</code> は送信を試みた回数です。<code>provider_id</code>{' '}
-            は第45章で使います。予約番号と種類（<code>kind</code>
+            は第57章で使います。予約番号と種類（<code>kind</code>
             ）の組にユニークインデックスを設定したので、同じ予約に同じ種類のメッセージは2行保存できません。このように、送信するメッセージを業務データと同じトランザクションで保存し、別の処理で後から送信する設計をアウトボックスパターンと呼びます。
           </p>
           <p>
-            第40章では、通知の処理を <code>BookingIntake</code>{' '}
+            第51章では通知の処理を <code>BookingIntake</code>{' '}
             に書かないと決めました。ここで保存するのは、確認メールを送信する必要があるという記録だけです。文面は <code>ReservationMailer</code>{' '}
             に書いたままなので、変更しても受付処理を修正する必要はありません。上のコードでは省略していますが、案内サイトが通知するAPIからの申し込みでは、
             <code>source</code> を確認してメッセージを保存しないようにします。
@@ -199,7 +214,8 @@ export function MessageOutbox({ tab }: ChapterProps) {
           </p>
           <CodeBlock title="app/jobs/dispatch_messages_job.rb（送信してから記録する）" lang="rb" code={extractRegion(sendFirst, 'job')} />
           <p>
-            このジョブは、決めた時刻や間隔でコマンドを実行するcronなどを使って、1分ごとにエンキューします。ある回のジョブが失われても、次の回のジョブが同じ行を見つけて送信します。
+            このジョブは、決めた時刻や間隔でコマンドを実行するcronなどを使って、1分ごとにエンキューします。ある回のジョブが失われても、次の回のジョブが同じ行を見つけて送信します。定期実行の設定は第59章で扱います。第55章で{' '}
+            <code>ConfirmationJob</code> に書いた、予約のステータスの確認も、ここでは省略しました。第59章で、送信する条件に加えます。
           </p>
           {show('コミットの直後に強制終了した場合を見る', () => setHalt({ way: 'send_first', halt: 'after_commit' }))}
           <p>
@@ -220,7 +236,7 @@ export function MessageOutbox({ tab }: ChapterProps) {
           <p>
             <code>claim</code> は <code>pending</code> の行を <code>unknown</code> に更新し、<code>attempts</code>{' '}
             を1増やします。<code>update_all</code>{' '}
-            は更新した行数を返すので、1行を更新できたワーカーだけがメールを送信します。第35章の条件付きのUPDATEと同じ書き方です。
+            は更新した行数を返すので、1行を更新できたワーカーだけがメールを送信します。第41章の条件付きのUPDATEと同じ書き方です。
           </p>
           {show('2つのワーカーが同時に実行した場合を見る', () => setHalt({ way: 'claim_first', halt: 'together' }))}
           <p>送信したメールは1通だけでした。では、送信の直前と直後に強制終了します。</p>
@@ -230,8 +246,8 @@ export function MessageOutbox({ tab }: ChapterProps) {
             が残りますが、片方は送信しておらず、もう片方は送信しています。Railsの記録だけでは区別できないため、自動では再送しません。
           </p>
           <p>
-            <code>state</code> の値は、次の4つになりました。<code>failed</code>{' '}
-            は、第45章で配信サービスのエラーを処理するときに設定します。
+            <code>state</code> の値は次の4つになりました。<code>failed</code>{' '}
+            は第57章で配信サービスのエラーを処理するときに設定します。
           </p>
           <Rows
             label="メッセージの状態"
@@ -246,9 +262,6 @@ export function MessageOutbox({ tab }: ChapterProps) {
           <p>
             メールの送信とMySQLへの記録も、1つのトランザクションにはまとめられません。間でプロセスが終了したときに、通知が重複するか、確認の作業が残るかのどちらかを選びます。予約確認メールは、2通届いても参加者はあまり困りません。料金の請求なら、確認してから進めます。結果が分からない通知の調べ方も学ぶため、この後は、記録してから送信するコードを使います。
           </p>
-          <Hint>
-            ジョブをデータベースに保存するソフトウェアもあります。Solid Queueはその1つで、アプリと同じデータベースを使い、コミットの後にエンキューする設定を無効にすると、予約とジョブを1つのトランザクションでコミットできます。デフォルトでは別のデータベースに保存するので、使う前に設定を確認します。エンキュー漏れは防げますが、送信と記録の間でプロセスが終了する問題は残ります。
-          </Hint>
           <Decision
             label="発注書のメール"
             hint="倉庫から取引先に、発注書をメールで送信します。同じ発注書が2通届くと、取引先は2回の注文だと判断します。送信と記録を、どちらの順番で実行しますか。"
@@ -265,10 +278,93 @@ export function MessageOutbox({ tab }: ChapterProps) {
           />
         </>
         <>
+          <h2>ジョブもMySQLに保存すれば、通知は漏れないのか</h2>
+          <p>
+            アウトボックスパターンの変更をレビューに出すと、「ジョブをMySQLに保存すれば、<code>outbound_messages</code>{' '}
+            は要らないのではありませんか」と質問されました。
+          </p>
+          <p>
+            ジョブをデータベースのテーブルに保存するソフトウェアに、Solid Queueがあります。Rails 8で新しく作成するアプリでは、本番環境のデフォルトです。以前からあるDelayed Jobというgemも、ジョブをテーブルに保存します。Active Jobから使うので、ジョブのクラスを書き換える必要はなく、エンキューする先の設定だけを変えます。
+          </p>
+          <CodeBlock title="config/environments/production.rb" lang="rb" code="config.active_job.queue_adapter = :solid_queue" />
+          <p>
+            予約と同じデータベースに保存するように設定し、最初の節で追加した <code>enqueue_after_transaction_commit</code>{' '}
+            の行を外します。最初の節の <code>BookingIntake</code> で1件予約すると、次のSQLが実行されました。
+          </p>
+          <CodeBlock title="予約とエンキューのSQL（一部）" lang="sql" code={storeData.enqueued.join('\n')} />
+          <p>
+            予約とジョブが1つのトランザクションに入りました。Redisに保存する場合は、エンキューの順番をどちらにしても、片方だけが残る位置がありました。どちらもMySQLに保存すれば、両方がコミットされるか、両方がロールバックされるかのどちらかです。
+          </p>
+          {show('MySQLに保存し、コミットの直後に強制終了した場合を見る', () => setStore({ store: 'mysql', cut: 'after_commit' }))}
+          <p>
+            ワーカーを起動すると、残っていたジョブがメールを送信しました。Solid Queueのワーカーは <code>bin/jobs</code>{' '}
+            で起動します。保存先を「Redis（Sidekiq）」に切り替えると、同じ位置で通知が漏れます。
+          </p>
+          <h3>実行中に強制終了したジョブ</h3>
+          <p>Solid Queueのワーカーはデフォルトでは0.1秒ごとに次のSQLを実行し、実行を待つジョブを探します。</p>
+          <CodeBlock title="ワーカーがジョブを探すSQL" lang="sql" code={storeData.fetch.replace(/ (FROM|WHERE|ORDER BY|LIMIT|FOR UPDATE)/g, '\n$1')} />
+          <p>
+            <code>SKIP LOCKED</code>{' '}
+            は、ほかのワーカーがロックしている行を待たずに飛ばす指定です。ワーカーを増やしても、それぞれが別のジョブを取り出せます。取り出したジョブは終わるまで <code>solid_queue_claimed_executions</code>{' '}
+            テーブルに記録されます。
+          </p>
+          {show('MySQLに保存し、ジョブを取り出した直後に強制終了した場合を見る', () => setStore({ store: 'mysql', cut: 'fetched' }))}
+          <p>
+            ワーカーと一緒に失われたRedisのジョブと違い、失敗したジョブとして残りました。ただし、自動では再実行されません。ジョブがメモリを使いすぎてプロセスが終了していた場合、再実行すると次のワーカーも終了してしまうからです。担当者が原因を調べ、必要なら再実行します。
+          </p>
+          <CodeBlock title="失敗したジョブを調べ、再実行する（Railsコンソール）" lang="rb" code={retry} />
+          <p>
+            例外が発生したジョブも、失敗したジョブとして残ります。Sidekiqは時間を置いて自動でリトライしますが、Solid Queueにこの機能はありません。リトライする例外と回数は、第57章で使う <code>retry_on</code>{' '}
+            でジョブのクラスに書きます。
+          </p>
+          <h3>送信の状態の記録</h3>
+          {show('MySQLに保存し、SMTPサーバーが受け付けた直後に停止した場合を見る', () => setStore({ store: 'mysql', cut: 'replied' }))}
+          <p>
+            停止を指示してから{storeData.shutdown_timeout}秒たっても終わらないジョブは、実行を待つジョブに戻ります。次に起動したワーカーが最初から実行し、同じメールを2通送信しました。ジョブをMySQLに保存しても、メールの送信とは1つのトランザクションにまとめられません。
+          </p>
+          <p>
+            ジョブのテーブルから分かるのは、ジョブが終わったかどうかです。<code>outbound_messages</code>{' '}
+            には「送信を始めたが、結果を確認していない」という状態もあり、SMTPサーバーのログと照合する対象を選べます。質問には「エンキュー漏れはなくせます。送信した結果を照合するために、<code>outbound_messages</code>{' '}
+            は残します」と答えました。
+          </p>
+          <h3>保存先の比較</h3>
+          <Rows
+            label="ジョブの保存先による違い"
+            columns={['比べる点', 'Redis（Sidekiq）', 'MySQL（Solid Queue）']}
+            rows={[
+              ['予約と同じトランザクション', '入れられない', '同じデータベースに保存すれば入る'],
+              ['実行中に強制終了したジョブ', '失われる（オープンソース版）', '失敗したジョブとして残る'],
+              ['例外が発生したジョブ', '自動でリトライする', 'retry_on に書いた場合だけリトライする'],
+              ['追加で運用するサーバー', 'Redis', 'なし'],
+              ['1件のジョブで増えるMySQLへの書き込み', 'なし', `${storeData.writes.enqueue.length + storeData.writes.perform.length}回`],
+            ]}
+          />
+          <p>
+            SidekiqとRedisを問題なく運用しているサービスなら、急いで変更する理由はありません。MySQLへの書き込みがすでに多いサービスでは、ジョブの分だけ負荷が増えます。新しく作る小さなサービスなら、運用するサーバーを増やさずに済むことが利点です。
+          </p>
+          <Hint>
+            Solid Queueのデフォルトの設定では、ジョブを予約とは別のデータベースに保存します。その場合は1つのトランザクションに入らないので、コミットの後にエンキューする設定に戻します。同じデータベースに保存することを前提にしたコードは、後から保存先を分けると通知が漏れるようになります。前提を設計の記録に残してください。
+          </Hint>
+          <Decision
+            label="備品の申請システム"
+            hint="社内の備品を申請するシステムを、Rails 8で新しく作ります。サーバーは1台で、データはMySQLに保存します。承認の依頼などを通知するジョブは、1日に200件ほどです。ジョブの保存先をどちらにしますか。"
+            options={[
+              [
+                'Redis（Sidekiq）にする',
+                'ほかのサービスでSidekiqを使っていれば、監視や障害対応の手順をそのまま使えます。初めて使うなら、Redisの更新、監視、データの保存方法も決めておく必要があります。',
+              ],
+              [
+                'MySQL（Solid Queue）にする',
+                '1日200件なら、MySQLへの書き込みはほとんど増えません。バックアップの対象も増えずに済みます。失敗したジョブを毎日確認する人と、リトライする例外を決めておきます。',
+              ],
+            ]}
+          />
+        </>
+        <>
           <h2>これまでの予約から、通知漏れを探す</h2>
           <p>
             <code>outbound_messages</code>{' '}
-            テーブルを作成したので、問い合わせが来る前に通知漏れを探せます。上の画面のSQLはブラウザの中のSQLiteで実際に実行されます。テーブルのデータは教材用で、現在の日時は2027年6月3日12時とします。
+            テーブルを作成したので、問い合わせが来る前に通知漏れを探せます。実習のSQLはブラウザの中のSQLiteで実際に実行されます。テーブルのデータは教材用で、現在の日時は2027年6月3日12時とします。
           </p>
           <h3>メッセージのない予約</h3>
           <p>
@@ -284,7 +380,7 @@ export function MessageOutbox({ tab }: ChapterProps) {
           <p>
             もう一度「SQLを実行」を押すと、残るのは予約番号5だけです。この予約は、担当者がRailsコンソールから <code>event.reserve!</code>{' '}
             を直接呼び出して追加していました。<code>BookingIntake</code>{' '}
-            を使わなければ、メッセージは保存されません。テーブルを用意しても、別の経路で予約を追加すると通知は漏れます。Railsでは、関連する行がないレコードを <code>where.missing</code> で検索できます。
+            を使わなければ、メッセージは保存されません。テーブルを用意しても、別の経路で予約を追加すると通知は漏れます。Railsでは第46章の <code>where.missing</code> で同じ予約を検索できます。
           </p>
           <CodeBlock title="Railsでの書き方" lang="rb" code="Reservation.confirmed.where.missing(:outbound_messages)" />
           <h3>送信されないまま残っているメッセージ</h3>
@@ -302,14 +398,10 @@ export function MessageOutbox({ tab }: ChapterProps) {
           </p>
           {show('送信結果が不明なメッセージを検索するSQLを表示する', () => setCode(searches[2].sql))}
           <p>
-            「SQLを実行」を押すと、青木さんの行が表示されます。第42章の手順で、SMTPサーバーのログに同じ宛先と時刻のメールがあるかを調べます。受け付けた記録があれば <code>sent</code>{' '}
+            「SQLを実行」を押すと、青木さんの行が表示されます。第54章の手順で、SMTPサーバーのログに同じ宛先と時刻のメールがあるかを調べます。受け付けた記録があれば <code>sent</code>{' '}
             に、なければ <code>pending</code> に変更します。変更した人と理由も記録します。
           </p>
           <p>「状態ごとの件数」も実行してみてください。毎朝この件数を確認すれば、送信が停止していることや、結果の確認が残っていることに気づけます。</p>
-          <p>
-            これで、漏れた通知を見つけて再送できます。ただし、<code>unknown</code>{' '}
-            の行を再送すると、2通目になるかもしれません。再送しても重複させない方法は次の章で調べます。
-          </p>
           <Decision
             label="過去の予約"
             hint="outbound_messages テーブルを作成する前の予約が3,000件あります。先ほどのSQLを本番環境で実行すると、すべて「メッセージのない予約」として表示されました。どうしますか。"
@@ -324,6 +416,10 @@ export function MessageOutbox({ tab }: ChapterProps) {
               ],
             ]}
           />
+          <p>
+            漏れた通知を見つけて再送できるようになりました。ただし、<code>unknown</code>{' '}
+            の行を再送すると、2通目になるかもしれません。再送しても重複させない方法は次の章で調べます。
+          </p>
         </>
       </Reading>
     </>

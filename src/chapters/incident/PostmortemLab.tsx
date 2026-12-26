@@ -39,7 +39,7 @@ export function CutLab({ cut, select }: { cut: Cut; select: (v: Cut) => void }) 
       options={<Choice label="表示する時間" options={cuts} value={cut} onChange={select} />}
       result={
         cut === 'all'
-          ? 'いちばん長いのは認証情報のインシデントです。どの作業に時間がかかったかは、まだ分かりません。'
+          ? '一番長いのは認証情報のインシデントです。どの作業に時間がかかったかは、まだ分かりません。'
           : '完了画面と認証情報は気づくまでの時間が長く、予約データは気づいた後の作業時間が長くなっています。'
       }
     >

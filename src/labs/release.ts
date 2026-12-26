@@ -21,7 +21,7 @@ export const stages = [
     title: '接続先とユーザーを確認する',
     place: 'ローカルの設定を確認',
     code: 'server "web01", user: "deploy", roles: %w[app web db]\nset :deploy_to, "/srv/events"',
-    note: 'staging のデプロイ先は、ステージングサーバーの web01 です。第18章と同じ deploy ユーザーで接続します。',
+    note: 'staging のデプロイ先は、ステージングサーバーの web01 です。第20章と同じ deploy ユーザーで接続します。',
     next: 'デプロイ先の準備を確認する',
   },
   {
@@ -71,8 +71,8 @@ export const stages = [
     title: 'CSSは200、募集ページは502',
     place: 'Nginx経由のレスポンス',
     code: record.asset + '\n\n' + getEvent + '\n' + record.before.status,
-    note: 'NginxはCSSを返しました。募集ページは転送先のPumaがまだ起動していないので、502になりました。次に、第21章の作業ディレクトリのまま起動できるかを確認します。',
-    next: '第21章の作業ディレクトリで起動する',
+    note: 'NginxはCSSを返しました。募集ページは転送先のPumaがまだ起動していないので、502になりました。次に、第23章の作業ディレクトリのまま起動できるかを確認します。',
+    next: '第23章の作業ディレクトリで起動する',
   },
   {
     title: 'Gemfileが見つからず起動に失敗する',

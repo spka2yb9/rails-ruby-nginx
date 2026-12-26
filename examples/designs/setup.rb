@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第40章の記録用。第39章までのアプリに、集合場所のカラムと、通知を記録する送信先を追加する。
+# 第51章の記録用。第49章までのアプリに、集合場所のカラムと、通知を記録する送信先を追加する。
 require_relative "../intake/setup"
 ActiveRecord::Migration.verbose = false
 ActiveRecord::Schema.define do

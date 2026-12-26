@@ -1,0 +1,110 @@
+{
+  "mysql": "8.4.13",
+  "others": 100000,
+  "runs": [
+    {
+      "count": 1400,
+      "way": "none",
+      "same": true,
+      "sql": "SELECT * FROM reservations WHERE event_id = 501 ORDER BY created_at DESC LIMIT 20",
+      "explain": {
+        "type": "ref",
+        "key": "index_reservations_on_event_id",
+        "rows": 1400,
+        "Extra": "Using filesort"
+      },
+      "reads": {
+        "key": 1,
+        "next": 1400
+      },
+      "ms": 1.7
+    },
+    {
+      "count": 1400,
+      "way": "hint",
+      "same": true,
+      "sql": "SELECT /*+ NO_INDEX(reservations index_reservations_on_created_at) */ * FROM reservations WHERE event_id = 501 ORDER BY created_at DESC LIMIT 20",
+      "explain": {
+        "type": "ref",
+        "key": "index_reservations_on_event_id",
+        "rows": 1400,
+        "Extra": "Using filesort"
+      },
+      "reads": {
+        "key": 1,
+        "next": 1400
+      },
+      "ms": 1.8
+    },
+    {
+      "count": 1600,
+      "way": "none",
+      "same": true,
+      "sql": "SELECT * FROM reservations WHERE event_id = 501 ORDER BY created_at DESC LIMIT 20",
+      "explain": {
+        "type": "index",
+        "key": "index_reservations_on_created_at",
+        "rows": 1270,
+        "Extra": "Using where; Backward index scan"
+      },
+      "reads": {
+        "key": 1,
+        "last": 1,
+        "prev": 96417
+      },
+      "ms": 70.3
+    },
+    {
+      "count": 1600,
+      "way": "hint",
+      "same": true,
+      "sql": "SELECT /*+ NO_INDEX(reservations index_reservations_on_created_at) */ * FROM reservations WHERE event_id = 501 ORDER BY created_at DESC LIMIT 20",
+      "explain": {
+        "type": "ref",
+        "key": "index_reservations_on_event_id",
+        "rows": 1600,
+        "Extra": "Using filesort"
+      },
+      "reads": {
+        "key": 1,
+        "next": 1600
+      },
+      "ms": 1.8
+    },
+    {
+      "count": 1600,
+      "way": "index",
+      "same": true,
+      "sql": "SELECT * FROM reservations WHERE event_id = 501 ORDER BY created_at DESC LIMIT 20",
+      "explain": {
+        "type": "ref",
+        "key": "index_reservations_on_event_id_and_created_at",
+        "rows": 1600,
+        "Extra": "Backward index scan"
+      },
+      "reads": {
+        "key": 1,
+        "prev": 19
+      },
+      "ms": 0.5
+    },
+    {
+      "count": 1400,
+      "way": "index",
+      "same": true,
+      "sql": "SELECT * FROM reservations WHERE event_id = 501 ORDER BY created_at DESC LIMIT 20",
+      "explain": {
+        "type": "ref",
+        "key": "index_reservations_on_event_id_and_created_at",
+        "rows": 1400,
+        "Extra": "Backward index scan"
+      },
+      "reads": {
+        "key": 1,
+        "prev": 19
+      },
+      "ms": 0.5
+    }
+  ],
+  "estimate": "-> Limit: 20 row(s)  (rows=20) (actual time=70.5..70.5 rows=20 loops=1)\n    -> Filter: (reservations.event_id = 501)  (rows=20) (actual time=70.5..70.5 rows=20 loops=1)\n        -> Index scan on reservations using index_reservations_on_created_at (reverse)  (rows=1270) (actual time=0.049..67.8 rows=96418 loops=1)\n"
+}

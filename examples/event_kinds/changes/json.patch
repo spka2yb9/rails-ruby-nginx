@@ -1,0 +1,41 @@
+diff --git a/db/2_allow_both_kind.rb b/db/2_allow_both_kind.rb
+new file mode 100644
+index 0000000..e577e91
+--- /dev/null
++++ b/db/2_allow_both_kind.rb
+@@ -0,0 +1,8 @@
++# frozen_string_literal: true
++
++class AllowBothKind < ActiveRecord::Migration[8.1]
++  def up
++    remove_check_constraint :events, name: "events_kind"
++    add_check_constraint :events, "kind IN ('venue', 'online', 'both')", name: "events_kind"
++  end
++end
+diff --git a/event.rb b/event.rb
+index d9b6180..7cb0203 100644
+--- a/event.rb
++++ b/event.rb
+@@ -1,14 +1,17 @@
+ # frozen_string_literal: true
+ 
+ class Event < ApplicationRecord
+-  enum :kind, { venue: "venue", online: "online" }, validate: true
++  enum :kind, { venue: "venue", online: "online", both: "both" }, validate: true
+   store_accessor :details, :place, :rain_contact, :join_url, :recording_until
+-  scope :joinable_online, -> { online }
++  scope :joinable_online, -> { where(kind: %w[online both]) }
+ 
+-  validates :place, :rain_contact, presence: true, if: :venue?
+-  validates :join_url, :recording_until, presence: true, if: :online?
++  validates :place, :rain_contact, presence: true, unless: :online?
++  validates :join_url, :recording_until, presence: true, unless: :venue?
+ 
+   def how_to_join
+-    online? ? "オンライン" : "会場（#{place}）"
++    ways = []
++    ways << "会場（#{place}）" unless online?
++    ways << "オンライン" unless venue?
++    ways.join("と")
+   end
+ end

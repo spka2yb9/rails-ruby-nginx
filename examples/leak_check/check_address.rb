@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第39章のAPIの親クラスに、送信元のIPアドレスの確認を追加する。
+# 第49章のAPIの親クラスに、送信元のIPアドレスの確認を追加する。
 class Api::V1::BaseController
   #region address
   before_action :check_address

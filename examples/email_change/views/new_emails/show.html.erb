@@ -1,0 +1,3 @@
+<h1>メールアドレスの変更</h1>
+<p><%= @account.new_email %> に変更します。</p>
+<%= button_to "このメールアドレスに変更する", new_email_path(token: params[:token]) %>

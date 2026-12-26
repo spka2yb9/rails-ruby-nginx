@@ -1,0 +1,614 @@
+{
+  "access_after": {
+    "output": "\nGETで開くページのアクセス権\n  /up\n  /login\n  /events\n  /events/:id\n  /reservations/:id\n  /reservations/:id/cancel\n  /host/events/:event_id/reservations\n  /host/events/:event_id/roster_imports/:id\n  表に書いていないページがない\n\n9 examples, 0 failures\n\n",
+    "status": 0
+  },
+  "access_before": {
+    "output": "\nGETで開くページのアクセス権\n  /up\n  /login\n  /events\n  /events/:id\n  /reservations/:id\n  /reservations/:id/cancel\n  /host/events/:event_id/reservations\n  /host/events/:event_id/roster_imports/:id (FAILED - 1)\n  表に書いていないページがない\n\nFailures:\n\n  1) GETで開くページのアクセス権 /host/events/:event_id/roster_imports/:id\n     Failure/Error: expect(statuses(path)).to eq expected\n\n       expected: [302, 404, 200, 404]\n            got: [302, 200, 200, 200]\n\n       (compared using ==)\n     # ./spec/requests/access_spec.rb:18:in 'block (3 levels) in <top (required)>'\n\n9 examples, 1 failure\n\nFailed examples:\n\nrspec ./spec/requests/access_spec.rb[1:8] # GETで開くページのアクセス権 /host/events/:event_id/roster_imports/:id\n\n",
+    "status": 1
+  },
+  "access_unlisted": {
+    "output": "\nGETで開くページのアクセス権\n  /up\n  /login\n  /events\n  /events/:id\n  /reservations/:id\n  /reservations/:id/cancel\n  /host/events/:event_id/reservations\n  /host/events/:event_id/roster_imports/:id\n  表に書いていないページがない (FAILED - 1)\n\nFailures:\n\n  1) GETで開くページのアクセス権 表に書いていないページがない\n     Failure/Error: expect(app_paths - ACCESS.keys).to be_empty\n       expected `[\"/host/events/:event_id/photo_list\"].empty?` to be truthy, got false\n     # ./spec/requests/access_spec.rb:23:in 'block (2 levels) in <top (required)>'\n\n9 examples, 1 failure\n\nFailed examples:\n\nrspec ./spec/requests/access_spec.rb:22 # GETで開くページのアクセス権 表に書いていないページがない\n\n",
+    "status": 1
+  },
+  "csp_nonce": {
+    "header": {
+      "name": "content-security-policy",
+      "value": "default-src 'self'; script-src 'self' 'nonce-（毎回変わる値）'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp_reports"
+    },
+    "head": [
+      "<script type=\"importmap\" data-turbo-track=\"reload\" nonce=\"（毎回変わる値）\">{",
+      "<script type=\"module\" nonce=\"（毎回変わる値）\">import \"application\"</script>"
+    ],
+    "names": [
+      "青木 葵",
+      "伊藤"
+    ],
+    "items": 3,
+    "title": "予約の名簿",
+    "console": [
+      "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self' 'nonce-（毎回変わる値）''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked."
+    ],
+    "reports": [
+      {
+        "directive": "script-src-attr",
+        "blocked": "inline",
+        "line": 1,
+        "disposition": "enforce"
+      }
+    ]
+  },
+  "csp_none": {
+    "header": null,
+    "head": [
+      "<script type=\"importmap\" data-turbo-track=\"reload\">{",
+      "<script type=\"module\">import \"application\"</script>"
+    ],
+    "names": [
+      "青木 葵",
+      "伊藤"
+    ],
+    "items": 3,
+    "title": "書き換えられた",
+    "console": [],
+    "reports": []
+  },
+  "csp_report": {
+    "header": {
+      "name": "content-security-policy-report-only",
+      "value": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp_reports"
+    },
+    "head": [
+      "<script type=\"importmap\" data-turbo-track=\"reload\">{",
+      "<script type=\"module\">import \"application\"</script>"
+    ],
+    "names": [
+      "青木 葵",
+      "伊藤"
+    ],
+    "items": 3,
+    "title": "書き換えられた",
+    "console": [
+      "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-YvJjmmC/pxBizL28XPo55dFfwyofoBSi/Mcd25fTCNg='), or a nonce ('nonce-...') is required to enable inline execution. The policy is report-only, so the violation has been logged but no further action has been taken.",
+      "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-Bk2Ki1XPeMQgcV8U6q5OUXYdrX/47R4L1F0tatGpT7w='), or a nonce ('nonce-...') is required to enable inline execution. The policy is report-only, so the violation has been logged but no further action has been taken.",
+      "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The policy is report-only, so the violation has been logged but no further action has been taken."
+    ],
+    "reports": [
+      {
+        "directive": "script-src-attr",
+        "blocked": "inline",
+        "line": 1,
+        "disposition": "report"
+      },
+      {
+        "directive": "script-src-elem",
+        "blocked": "inline",
+        "line": 8,
+        "disposition": "report"
+      },
+      {
+        "directive": "script-src-elem",
+        "blocked": "inline",
+        "line": 16,
+        "disposition": "report"
+      }
+    ]
+  },
+  "csp_strict": {
+    "header": {
+      "name": "content-security-policy",
+      "value": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp_reports"
+    },
+    "head": [
+      "<script type=\"importmap\" data-turbo-track=\"reload\">{",
+      "<script type=\"module\">import \"application\"</script>"
+    ],
+    "names": [],
+    "items": 0,
+    "title": "予約の名簿",
+    "console": [
+      "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-YvJjmmC/pxBizL28XPo55dFfwyofoBSi/Mcd25fTCNg='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+      "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-Bk2Ki1XPeMQgcV8U6q5OUXYdrX/47R4L1F0tatGpT7w='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+    ],
+    "reports": [
+      {
+        "directive": "script-src-elem",
+        "blocked": "inline",
+        "line": 8,
+        "disposition": "enforce"
+      },
+      {
+        "directive": "script-src-elem",
+        "blocked": "inline",
+        "line": 16,
+        "disposition": "enforce"
+      }
+    ]
+  },
+  "fetch": {
+    "none": {
+      "public": {
+        "url": "https://photos.example.org/observatory.jpg",
+        "body": "（JPEGの画像）",
+        "hits": [
+          {
+            "name": "公開サイト",
+            "path": "/observatory.jpg"
+          }
+        ]
+      },
+      "metadata": {
+        "url": "http://169.254.169.254/latest/meta-data/iam/security-credentials/booking",
+        "body": "{\n  \"AccessKeyId\" : \"（ダミー）\",\n  \"SecretAccessKey\" : \"（ダミー）\",\n  \"Token\" : \"（ダミー）\"\n}",
+        "hits": [
+          {
+            "name": "メタデータ",
+            "path": "/latest/meta-data/iam/security-credentials/booking"
+          }
+        ]
+      },
+      "name": {
+        "url": "http://photo.attacker.example.net/",
+        "body": "<h1>会員の管理</h1>\n<p>検索　停止　パスワードの再設定</p>",
+        "hits": [
+          {
+            "name": "社内の管理画面",
+            "path": "/"
+          }
+        ]
+      },
+      "moved": {
+        "url": "http://attacker.example.net/photo.jpg",
+        "body": "{\n  \"AccessKeyId\" : \"（ダミー）\",\n  \"SecretAccessKey\" : \"（ダミー）\",\n  \"Token\" : \"（ダミー）\"\n}",
+        "hits": [
+          {
+            "name": "攻撃者のサイト",
+            "path": "/photo.jpg"
+          },
+          {
+            "name": "メタデータ",
+            "path": "/latest/meta-data/iam/security-credentials/booking"
+          }
+        ]
+      }
+    },
+    "text": {
+      "public": {
+        "url": "https://photos.example.org/observatory.jpg",
+        "body": "（JPEGの画像）",
+        "hits": [
+          {
+            "name": "公開サイト",
+            "path": "/observatory.jpg"
+          }
+        ]
+      },
+      "metadata": {
+        "url": "http://169.254.169.254/latest/meta-data/iam/security-credentials/booking",
+        "refused": "このURLからは取得できません",
+        "hits": []
+      },
+      "name": {
+        "url": "http://photo.attacker.example.net/",
+        "body": "<h1>会員の管理</h1>\n<p>検索　停止　パスワードの再設定</p>",
+        "hits": [
+          {
+            "name": "社内の管理画面",
+            "path": "/"
+          }
+        ]
+      },
+      "moved": {
+        "url": "http://attacker.example.net/photo.jpg",
+        "body": "{\n  \"AccessKeyId\" : \"（ダミー）\",\n  \"SecretAccessKey\" : \"（ダミー）\",\n  \"Token\" : \"（ダミー）\"\n}",
+        "hits": [
+          {
+            "name": "攻撃者のサイト",
+            "path": "/photo.jpg"
+          },
+          {
+            "name": "メタデータ",
+            "path": "/latest/meta-data/iam/security-credentials/booking"
+          }
+        ]
+      }
+    },
+    "address": {
+      "public": {
+        "url": "https://photos.example.org/observatory.jpg",
+        "body": "（JPEGの画像）",
+        "hits": [
+          {
+            "name": "公開サイト",
+            "path": "/observatory.jpg"
+          }
+        ]
+      },
+      "metadata": {
+        "url": "http://169.254.169.254/latest/meta-data/iam/security-credentials/booking",
+        "refused": "このURLからは取得できません",
+        "hits": []
+      },
+      "name": {
+        "url": "http://photo.attacker.example.net/",
+        "refused": "このURLからは取得できません",
+        "hits": []
+      },
+      "moved": {
+        "url": "http://attacker.example.net/photo.jpg",
+        "body": "{\n  \"AccessKeyId\" : \"（ダミー）\",\n  \"SecretAccessKey\" : \"（ダミー）\",\n  \"Token\" : \"（ダミー）\"\n}",
+        "hits": [
+          {
+            "name": "攻撃者のサイト",
+            "path": "/photo.jpg"
+          },
+          {
+            "name": "メタデータ",
+            "path": "/latest/meta-data/iam/security-credentials/booking"
+          }
+        ]
+      }
+    },
+    "every": {
+      "public": {
+        "url": "https://photos.example.org/observatory.jpg",
+        "body": "（JPEGの画像）",
+        "hits": [
+          {
+            "name": "公開サイト",
+            "path": "/observatory.jpg"
+          }
+        ]
+      },
+      "metadata": {
+        "url": "http://169.254.169.254/latest/meta-data/iam/security-credentials/booking",
+        "refused": "このURLからは取得できません",
+        "hits": []
+      },
+      "name": {
+        "url": "http://photo.attacker.example.net/",
+        "refused": "このURLからは取得できません",
+        "hits": []
+      },
+      "moved": {
+        "url": "http://attacker.example.net/photo.jpg",
+        "refused": "このURLからは取得できません",
+        "hits": [
+          {
+            "name": "攻撃者のサイト",
+            "path": "/photo.jpg"
+          }
+        ]
+      }
+    }
+  },
+  "frame_default": {
+    "event": {
+      "heading": "events.example.com is blocked",
+      "console": [
+        "Refused to display 'https://events.example.com/' in a frame because it set 'X-Frame-Options' to 'sameorigin'."
+      ]
+    },
+    "cancel": {
+      "heading": "events.example.com is blocked",
+      "console": [
+        "Refused to display 'https://events.example.com/' in a frame because it set 'X-Frame-Options' to 'sameorigin'."
+      ]
+    }
+  },
+  "frame_none": {
+    "event": {
+      "heading": "夜の天体観測会",
+      "console": []
+    },
+    "cancel": {
+      "heading": "予約を取り消しますか",
+      "console": []
+    }
+  },
+  "frame_partner": {
+    "event": {
+      "heading": "夜の天体観測会",
+      "console": []
+    },
+    "cancel": {
+      "heading": "events.example.com is blocked",
+      "console": [
+        "Refused to display 'https://events.example.com/' in a frame because it set 'X-Frame-Options' to 'sameorigin'."
+      ]
+    }
+  },
+  "frame_removed": {
+    "event": {
+      "heading": "夜の天体観測会",
+      "console": []
+    },
+    "cancel": {
+      "heading": "ログイン",
+      "console": []
+    }
+  },
+  "history": {
+    "now": "",
+    "log": "2b7e986 APIキーを環境変数から読み込む\n514a9aa 地図サービスの呼び出しを追加",
+    "first": "514a9aa",
+    "show": "514a9aa 地図サービスの呼び出しを追加\n\ndiff --git a/app/models/map_service.rb b/app/models/map_service.rb\nnew file mode 100644\nindex 0000000..142b656\n--- /dev/null\n+++ b/app/models/map_service.rb\n@@ -0,0 +1,3 @@\n+class MapService\n+  API_KEY = \"dummy-map-key\"\n+end"
+  },
+  "redirect_allow": {
+    "path": {
+      "value": "/reservations/1",
+      "status": 303,
+      "url": "https://events.example.com/reservations/1",
+      "heading": "予約の詳細"
+    },
+    "partner": {
+      "value": "https://kouza.example.org/courses/3",
+      "status": 303,
+      "url": "https://kouza.example.org/courses/3",
+      "heading": "市民講座の案内サイト"
+    },
+    "outside": {
+      "value": "https://attacker.example.net/login",
+      "status": 303,
+      "url": "https://attacker.example.net/login",
+      "heading": "偽のログイン画面"
+    },
+    "slashes": {
+      "value": "//attacker.example.net/login",
+      "status": 303,
+      "url": "https://attacker.example.net/login",
+      "heading": "偽のログイン画面"
+    }
+  },
+  "redirect_prefix": {
+    "path": {
+      "value": "/reservations/1",
+      "status": 303,
+      "url": "https://events.example.com/reservations/1",
+      "heading": "予約の詳細"
+    },
+    "partner": {
+      "value": "https://kouza.example.org/courses/3",
+      "status": 303,
+      "url": "https://events.example.com/events",
+      "heading": "イベントの一覧"
+    },
+    "outside": {
+      "value": "https://attacker.example.net/login",
+      "status": 303,
+      "url": "https://events.example.com/events",
+      "heading": "イベントの一覧"
+    },
+    "slashes": {
+      "value": "//attacker.example.net/login",
+      "status": 303,
+      "url": "https://attacker.example.net/login",
+      "heading": "偽のログイン画面"
+    }
+  },
+  "redirect_url_from": {
+    "path": {
+      "value": "/reservations/1",
+      "status": 303,
+      "url": "https://events.example.com/reservations/1",
+      "heading": "予約の詳細"
+    },
+    "partner": {
+      "value": "https://kouza.example.org/courses/3",
+      "status": 303,
+      "url": "https://kouza.example.org/courses/3",
+      "heading": "市民講座の案内サイト"
+    },
+    "outside": {
+      "value": "https://attacker.example.net/login",
+      "status": 303,
+      "url": "https://events.example.com/events",
+      "heading": "イベントの一覧"
+    },
+    "slashes": {
+      "value": "//attacker.example.net/login",
+      "status": 303,
+      "url": "https://events.example.com/events",
+      "heading": "イベントの一覧"
+    }
+  },
+  "reports_after": {
+    "api": {
+      "cookie": 401,
+      "bearer": 201
+    },
+    "headers": {
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "strict-transport-security": "max-age=63072000; includeSubDomains",
+      "content-security-policy": null,
+      "set-cookie": "path=/; secure; httponly; samesite=lax"
+    },
+    "redirect": {
+      "status": 303,
+      "location": "https://events.example.com/events"
+    },
+    "import": {
+      "other": {
+        "status": 200,
+        "rows": [
+          [
+            "2",
+            "guest1@example.test",
+            "高橋",
+            "booked"
+          ],
+          [
+            "3",
+            "guest2@example.test",
+            "小林",
+            "booked"
+          ],
+          [
+            "4",
+            "guest3@example.test",
+            "森",
+            "booked"
+          ],
+          [
+            "5",
+            "guest4@example.test",
+            "伊藤",
+            "booked"
+          ],
+          [
+            "6",
+            "guest5@example.test",
+            "青木",
+            "booked"
+          ]
+        ]
+      },
+      "host": {
+        "status": 404,
+        "rows": []
+      }
+    },
+    "guesses": {
+      "422": 10,
+      "429": 90
+    },
+    "numbers": {
+      "own": 200,
+      "other": 404,
+      "missing": 404
+    }
+  },
+  "reports_before": {
+    "api": {
+      "cookie": 401,
+      "bearer": 201
+    },
+    "headers": {
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "strict-transport-security": "max-age=63072000; includeSubDomains",
+      "content-security-policy": null,
+      "set-cookie": "path=/; secure; httponly; samesite=lax"
+    },
+    "redirect": {
+      "status": 303,
+      "location": "https://attacker.example.net/login"
+    },
+    "import": {
+      "other": {
+        "status": 200,
+        "rows": [
+          [
+            "2",
+            "guest1@example.test",
+            "高橋",
+            "booked"
+          ],
+          [
+            "3",
+            "guest2@example.test",
+            "小林",
+            "booked"
+          ],
+          [
+            "4",
+            "guest3@example.test",
+            "森",
+            "booked"
+          ],
+          [
+            "5",
+            "guest4@example.test",
+            "伊藤",
+            "booked"
+          ],
+          [
+            "6",
+            "guest5@example.test",
+            "青木",
+            "booked"
+          ]
+        ]
+      },
+      "host": {
+        "status": 200,
+        "rows": [
+          [
+            "2",
+            "guest1@example.test",
+            "高橋",
+            "booked"
+          ],
+          [
+            "3",
+            "guest2@example.test",
+            "小林",
+            "booked"
+          ],
+          [
+            "4",
+            "guest3@example.test",
+            "森",
+            "booked"
+          ],
+          [
+            "5",
+            "guest4@example.test",
+            "伊藤",
+            "booked"
+          ],
+          [
+            "6",
+            "guest5@example.test",
+            "青木",
+            "booked"
+          ]
+        ]
+      }
+    },
+    "guesses": {
+      "422": 100
+    },
+    "numbers": {
+      "own": 200,
+      "other": 404,
+      "missing": 404
+    }
+  },
+  "reports_csrf": {
+    "api": {
+      "cookie": 422,
+      "bearer": 422
+    }
+  },
+  "scan_after": {
+    "output": "\n== Brakeman Report ==\n\nRails Version: 8.1.2\nBrakeman Version: 8.0.2\n\n== Overview ==\n\nControllers: 9\nModels: 9\nTemplates: 8\nErrors: 0\nSecurity Warnings: 1\n\n== Warning Types ==\n\nUnscoped Find: 1\n\n== Warnings ==\n\nConfidence: Weak\nCategory: Unscoped Find\nCheck: UnscopedFind\nMessage: Unscoped call to `Event#find`\nCode: Event.find(params[:id])\nFile: app/controllers/events_controller.rb\nLine: 9\n\n",
+    "status": 3
+  },
+  "scan_before": {
+    "output": "\n== Brakeman Report ==\n\nRails Version: 8.1.2\nBrakeman Version: 8.0.2\n\n== Overview ==\n\nControllers: 9\nModels: 9\nTemplates: 8\nErrors: 0\nSecurity Warnings: 1\n\n== Warning Types ==\n\nRedirect: 1\n\n== Warnings ==\n\nConfidence: Weak\nCategory: Redirect\nCheck: Redirect\nMessage: Possible unprotected redirect\nCode: redirect_to((params[:return_to] or events_path), :allow_other_host => true, :status => :see_other)\nFile: app/controllers/logins_controller.rb\nLine: 12\n\n",
+    "status": 3
+  },
+  "scan_ignored": {
+    "output": "\n== Brakeman Report ==\n\nRails Version: 8.1.2\nBrakeman Version: 8.0.2\n\n== Overview ==\n\nControllers: 9\nModels: 9\nTemplates: 8\nErrors: 0\nSecurity Warnings: 0\nIgnored Warnings: 1\n\n== Warning Types ==\n\n\nNo warnings found\n\n",
+    "status": 0
+  },
+  "scan_no_note": {
+    "output": "[Error] Notes required for all ignored warnings when --ensure-ignore-notes is set. No notes provided for these warnings: \n53ec8929dce4d9204119097f886e0f87e97d7c5395d7b55cc75da7a3f2e588b1\n\n== Brakeman Report ==\n\nRails Version: 8.1.2\nBrakeman Version: 8.0.2\n\n== Overview ==\n\nControllers: 9\nModels: 9\nTemplates: 8\nErrors: 0\nSecurity Warnings: 0\nIgnored Warnings: 1\n\n== Warning Types ==\n\n\nNo warnings found\n\n",
+    "status": 8
+  },
+  "scan_scope": {
+    "output": "\n== Brakeman Report ==\n\nRails Version: 8.1.2\nBrakeman Version: 8.0.2\n\n== Overview ==\n\nControllers: 9\nModels: 9\nTemplates: 8\nErrors: 0\nSecurity Warnings: 3\n\n== Warning Types ==\n\nRedirect: 1\nUnscoped Find: 2\n\n== Warnings ==\n\nConfidence: Weak\nCategory: Redirect\nCheck: Redirect\nMessage: Possible unprotected redirect\nCode: redirect_to((params[:return_to] or events_path), :allow_other_host => true, :status => :see_other)\nFile: app/controllers/logins_controller.rb\nLine: 12\n\nConfidence: Weak\nCategory: Unscoped Find\nCheck: UnscopedFind\nMessage: Unscoped call to `Event#find`\nCode: Event.find(params[:id])\nFile: app/controllers/events_controller.rb\nLine: 9\n\nConfidence: Weak\nCategory: Unscoped Find\nCheck: UnscopedFind\nMessage: Unscoped call to `RosterImport#find`\nCode: RosterImport.find(params[:id])\nFile: app/controllers/host/roster_imports_controller.rb\nLine: 3\n\n",
+    "status": 3
+  },
+  "versions": {
+    "ruby": "3.4.8",
+    "rails": "8.1.2",
+    "puma": "7.2.0",
+    "brakeman": "8.0.2",
+    "rspec_rails": "8.0.2"
+  }
+}

@@ -2,13 +2,14 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion, Shell } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import {
   columnsData,
   ddlError,
   ddlRows,
   shown,
+  stuck,
   type LockWay,
   type Plan,
   type Way,
@@ -18,8 +19,9 @@ import v4 from '../../../examples/columns/versions/v4.rb?raw'
 import v6 from '../../../examples/columns/versions/v6.rb?raw'
 import migrations from '../../../examples/columns/migrations.rb?raw'
 import backfill from '../../../examples/columns/backfill.rb?raw'
+import blocker from '../../../examples/stuck_ddl/blocker.sql?raw'
 
-const { half, restore } = columnsData
+const { half, left, restore } = columnsData
 const message = (text: string) => text.split('　')[1]
 const kinds = ['v3', 'v4', 'v5', 'v6']
 
@@ -31,7 +33,7 @@ export function Columns({ tab }: ChapterProps) {
   const [lock, setLock] = useState<LockWay>('wait')
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <CheckLab />
         ) : tab === 1 ? (
@@ -43,21 +45,26 @@ export function Columns({ tab }: ChapterProps) {
         ) : (
           <QueueLab way={lock} select={setLock} />
         )}
-      </div>
-      <Reading id="56" tab={tab}>
+      </Panel>
+      <Reading id="70" tab={tab}>
         <>
           <h2>自由記述の欄を選択式に変更する</h2>
           <p>
             天体観測会の申し込みフォームには、第10章で追加したメモ欄があります。借りたい物などを自由に入力する欄で、入力した内容は{' '}
-            <code>note</code> カラムに保存します。主催者は名簿を読んで双眼鏡の数を数えていますが、書き方がばらばらで、用意する数を間違えました。
+            <code>note</code>{' '}
+            カラムに保存します。第17章で決めたとおり、メモは受付の名簿に載せず、貸し出し担当が使う名簿だけに表示しています。担当者はこの名簿を読んで双眼鏡の数を数えていますが、書き方がばらばらで、用意する数を間違えました。
           </p>
           <p>
             そこで、選択した値を保存する <code>loan_item</code> カラムに置き換えます。双眼鏡を借りる人は{' '}
-            <code>binoculars</code>、借りない人は <code>NULL</code>{' '}
+            <code>binoculars</code> という値、借りない人は <code>NULL</code>{' '}
             にします。テーブルを変更している間も予約は届くので、先に今の状態を調べておきます。
           </p>
           <p>
-            上のターミナルで「例を実行」を押し、4つの結果を順番に読んでください。3つ目と4つ目の結果は、最後の節で扱うロック待ちに関係します。
+            実習のターミナルで「例を実行」を押し、4つの結果を順番に読んでください。3つ目と4つ目の結果は、最後の節で扱うロック待ちに関係します。
+          </p>
+          <p>
+            第17章ではメモを暗号化しましたが、この章の記録はSQLの結果を読めるように平文のまま保存したテーブルで取りました。暗号化したメモは同じ内容でも別々の暗号文になるので、2つ目のSQLでは数えられません。その場合は{' '}
+            <code>Reservation.pluck(:note).tally</code> のように、復号した値をRubyで数えます。
           </p>
           <h3>自動で変換できない値を見つける</h3>
           <p>
@@ -70,10 +77,10 @@ export function Columns({ tab }: ChapterProps) {
           <CodeBlock title="lib/loan_item_backfill.rb（一部）" lang="rb" code={extractRegion(backfill, 'words')} />
           <h3>バックアップから復元できることを確認する</h3>
           <p>
-            カラムを削除すると、デプロイをロールバックしても値は元に戻りません。第24章と同じ方法で作成したバックアップを別のDBに復元し、元のテーブルと比較しました。行数はどちらも
+            カラムを削除すると、デプロイをロールバックしても値は元に戻りません。第26章と同じ方法で作成したバックアップを別のDBに復元し、元のテーブルと比較しました。行数はどちらも
             {restore.rows[1].toLocaleString('ja-JP')}で、<code>CHECKSUM TABLE</code>{' '}
             がテーブルの内容から計算した値（チェックサム）も
-            {restore.same ? '同じ' : '違うもの'}です。
+            {restore.same ? '同じ' : '違うもの'}です。この記録では比べ終わるまで予約を受け付けていません。本番環境ではその間も予約が増えるので、復元したDBにある最後の予約番号までの行数を比べます。
           </p>
           <p>
             復元したDBはリハーサルにも使います。本番環境と同じ行数のテーブルで変更を試すと、かかる時間と、使える変更方法が分かります。この章の最後の節に載せた変更の種類ごとの結果は、このDBで調べたものです。
@@ -109,7 +116,7 @@ export function Columns({ tab }: ChapterProps) {
             <code>note</code> を使うので、再起動しても直りません。
           </p>
           <p>
-            第55章のデプロイでは、<code>db:migrate</code> の後に <code>current</code>{' '}
+            第69章のデプロイでは <code>db:migrate</code> の後に <code>current</code>{' '}
             を切り替えました。その間、前のバージョンのPumaは変更後のテーブルを使います。では、<code>loan_item</code>{' '}
             だけを読み書きするv6に先に切り替えるとどうなるでしょうか。今度は、v6が変更前のテーブルを使うことになります。
           </p>
@@ -194,7 +201,7 @@ export function Columns({ tab }: ChapterProps) {
           {show('6段階に分ける', () => setPlan('steps'))}
           <p>
             「最初から」を押し、1段階ずつ進めてください。緑の帯はテーブルにあるカラム、青の帯は動いているバージョンです。段階3のバックフィルは、追加したカラムに既存の行の値を入れる作業です。このように、カラムの追加、バックフィル、読み込むカラムの切り替え、カラムの削除を別々に行う進め方を、expand
-            and contract パターンと呼びます。
+            and contractパターンと呼びます。
           </p>
           <h3>バックフィルを飛ばすと、エラーが出ないまま間違える</h3>
           <p>v4からすぐにv5へ進む場合と比べます。</p>
@@ -212,7 +219,7 @@ export function Columns({ tab }: ChapterProps) {
           <p>
             <code>note</code>{' '}
             を削除した後は、v5にもロールバックできません。カラムをもう一度追加しても、値は <code>NULL</code>{' '}
-            です。段階5と6の間は、主催者が名簿をひととおり使い終わるまで日を空けます。
+            です。段階5と6の間は、貸し出し担当が8月21日の天体観測会で名簿を使い終わるまで日を空けます。
           </p>
           <h3>次へ進む条件を手順書に書く</h3>
           <p>作業する人が変わっても同じ判断ができるように、手順書には動いてよいバージョンと、次へ進む条件を書きます。</p>
@@ -260,7 +267,7 @@ export function Columns({ tab }: ChapterProps) {
           </p>
           <p>
             <code>note</code>{' '}
-            にはインデックスがないので、MySQLはテーブルの行を先頭から読み、条件に合うかを調べました。第35章で扱ったトランザクション分離レベルがデフォルトの{' '}
+            にはインデックスがないので、MySQLはテーブルの行を先頭から読み、条件に合うかを調べました。第41章で扱ったトランザクション分離レベルがデフォルトの{' '}
             <code>REPEATABLE READ</code>{' '}
             なら、条件に合わなかった行のロックもコミットするまで残ります。
           </p>
@@ -287,6 +294,11 @@ export function Columns({ tab }: ChapterProps) {
             <code>in_batches</code> の <code>update_all</code> は、<code>note</code> の条件も <code>UPDATE</code>{' '}
             に含めて発行します。同じ順番で試すと、MySQLは更新する時点の <code>note</code>{' '}
             を見て、青木さんの行を更新しませんでした。
+          </p>
+          <p>
+            第17章のようにメモを暗号化していると、<code>UPDATE</code>{' '}
+            の条件に「双眼鏡」と書いても、どの行にも一致しません。そのときは予約を1件ずつ <code>with_lock</code>{' '}
+            でロックし、読み直したメモで判定してから更新します。ロックを取得した後に読み直すので、取り消しを上書きしません。
           </p>
           <Hint>
             バックフィルは <code>db:migrate</code>{' '}
@@ -327,8 +339,14 @@ export function Columns({ tab }: ChapterProps) {
           <h3>ロック待ちのタイムアウトを短くする</h3>
           <p>
             最初の節のターミナルで見たとおり、<code>lock_wait_timeout</code>{' '}
-            のデフォルトは1年です。マイグレーションの中で5秒に変更します。<code>SET SESSION</code>{' '}
+            のデフォルトは1年です。第42章の <code>innodb_lock_wait_timeout</code>{' '}
+            は行ロックを待つ時間の上限なので、メタデータロックの待ちには使われません。そこで、マイグレーションの中で{' '}
+            <code>lock_wait_timeout</code> を5秒に変更します。<code>SET SESSION</code>{' '}
             で変更した値が使われるのは、マイグレーションを実行するコネクションだけです。
+          </p>
+          <p>
+            <code>execute</code> でSQLを直接書くと、Railsは取り消す方法を決められません。そこで <code>change</code>{' '}
+            の代わりに、適用するときの処理を <code>up</code>、取り消すときの処理を <code>down</code> に書きます。実行するSQLは第46章と同じようにヒアドキュメントで書きました。
           </p>
           <CodeBlock title="db/migrate/…_add_loan_item_to_reservations.rb" lang="rb" code={extractRegion(migrations, 'add')} />
           {show('5秒でタイムアウトさせる', () => setLock('limit'))}
@@ -336,6 +354,38 @@ export function Columns({ tab }: ChapterProps) {
             5秒で <code>ALTER TABLE</code>{' '}
             がタイムアウトしたので、待っていたリクエストは処理されました。例外が発生したデプロイは <code>db:migrate</code>{' '}
             で止まり、v3が受付を続けます。集計が終わるのを待つか、止めてよいかを主催者に確認してから、もう一度実行します。
+          </p>
+          <h3>止まったマイグレーションを中止する</h3>
+          <p>
+            上限を付け忘れたマイグレーションで受付が止まったときは、ターミナルで Ctrl+C を押しても直りません。同じ変更を別のプロセスのRailsで実行し、待っている途中で Ctrl+C と同じシグナルを送りました。Railsのプロセスは終わりましたが、MySQLの中では{' '}
+            <code>ALTER TABLE</code>{' '}
+            が待ち続け、募集ページも待ったままです。その後で集計が終わると、<code>ALTER TABLE</code>{' '}
+            が実行されてカラムが追加されました。Railsには完了したマイグレーションとして記録されないので、次の <code>db:migrate</code>{' '}
+            は同じカラムを追加しようとしてエラーになります。
+          </p>
+          <p>
+            止めるときは、MySQLに接続して <code>ALTER TABLE</code> のコネクションを切断します。待っているコネクションは <code>SHOW FULL PROCESSLIST</code>{' '}
+            で調べます。
+          </p>
+          <Rows
+            label="SHOW FULL PROCESSLIST の結果（一部）"
+            columns={['Id', 'Command', 'State', 'Info']}
+            rows={stuck.interrupt.before.map((c) => [c.id, c.command, c.state || '（空）', c.info ? <code>{c.info.replaceAll('`', '')}</code> : 'NULL'])}
+          />
+          <p>
+            <code>KILL 58</code> を実行すると、待っていた募集ページはすぐに表示されました。カラムは追加されていません。RDSとAuroraでは、<code>KILL</code>{' '}
+            の代わりに <code>CALL mysql.rds_kill(58);</code> を使います。
+          </p>
+          <p>
+            <code>ALTER TABLE</code> を待たせていたのは41ですが、<code>Sleep</code>{' '}
+            なので、この一覧では分かりません。58を切断する前に、次のSQLで調べておきます。
+          </p>
+          <CodeBlock title="ALTER TABLE を待たせているコネクションを調べる" lang="sql" code={blocker} />
+          <p>
+            <code>blocking_pid</code> は41でした。第42章の <code>sys.innodb_lock_waits</code>{' '}
+            は行ロックの待ちだけを表示するので、この待ちは見つかりません。MySQLの <code>performance_schema</code>{' '}
+            を無効にしていると、このSQLの結果も空になります。その場合は最初の節と同じ <code>innodb_trx</code>{' '}
+            で、開始が最も早いトランザクションを探します。
           </p>
           <h3>変更中も書き込めるか</h3>
           <p>
@@ -348,10 +398,16 @@ export function Columns({ tab }: ChapterProps) {
             は別のテーブルに全行をコピーし、その間の書き込みを待たせます。テーブルの定義を変更するSQLをDDLと呼び、読み書きを受け付けながら変更することをオンラインDDLと呼びます。
           </p>
           <p>
+            <code>NULL</code>{' '}
+            を許可するかどうかの変更は読み書きを受け付けますが、テーブルの全行を作り直します。行数が多いほど時間がかかり、元のテーブルと同じくらいのディスクの空きも必要です。
+            <code>NOT NULL</code> に変更するときは、<code>NULL</code> の行が1つでも残っていると「{message(left)}
+            」というエラーになるので、先にバックフィルで値を入れます。
+          </p>
+          <p>
             アルゴリズムを指定しないと、MySQLが使えるものを選びます。<code>COPY</code>{' '}
             が選ばれても、実行前に警告は出ません。指定しておけば、使えないときはテーブルを変更せずにエラーになります。
           </p>
-          <Shell lang="txt" title="INPLACEを指定して型を変更した結果" code={ddlError('type', 'ALGORITHM=INPLACE, LOCK=NONE')} />
+          <Shell lang="txt" title="INPLACEを指定して型を変更した結果" code={ddlError('type', 'ALGORITHM=INPLACE, LOCK=NONE').replaceAll('. ', '.\n')} />
           <p>
             <code>INSTANT</code> でも、定義を変更するときにはメタデータロックが必要です。アルゴリズムとタイムアウトは、両方とも指定します。
           </p>
@@ -362,6 +418,17 @@ export function Columns({ tab }: ChapterProps) {
             はトランザクションでロールバックできません。1つ目のカラムは{half.column ? '残りました' : '残りませんでした'}
             。Railsは完了したマイグレーションだけを記録します。そのため、カラム名を修正してもう一度実行しても、今度は1つ目で「
             {message(half.again)}」というエラーになります。
+          </p>
+          <h3>注意が必要な変更を自動で見つける</h3>
+          <p>
+            この章で調べた注意点を、マイグレーションを書くたびに全員が思い出せるとは限りません。gemの{' '}
+            <code>strong_migrations</code> を追加しておくと、カラムの削除や名前の変更、<code>COPY</code>{' '}
+            を指定した変更などは実行する前にエラーになり、安全な手順が表示されます。この章のように <code>execute</code>{' '}
+            で書いたSQLは、内容を調べられないのですべてエラーになります。内容を確認した変更は <code>safety_assured</code>{' '}
+            のブロックに入れると実行できます。
+          </p>
+          <p>
+            このgemはテーブルの行数や、実行中の長いトランザクションまでは調べません。エラーが出なくても、復元したDBで試す手順は省かないでください。
           </p>
           <h3>中止する条件を先に決める</h3>
           <p>作業を始めてから迷わないように、確認する値と中止する条件を手順書に書きます。次の数字は一例です。</p>

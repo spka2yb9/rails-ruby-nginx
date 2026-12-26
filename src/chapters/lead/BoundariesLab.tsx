@@ -151,7 +151,7 @@ export function AdrLab({ known, select }: { known: readonly Fact[]; select: (kno
           <code>docs/adr/0012-billing-and-tenant-data.md</code>
         </p>
         <h3>決済のコードと団体のデータを、どこに置くか</h3>
-        <p>2027年7月23日　承認済み</p>
+        <p>2027年7月26日　承認済み</p>
         {got.sections.map(([title, items]) => (
           <section key={title}>
             <h4>{title}</h4>

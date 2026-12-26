@@ -1,6 +1,7 @@
 import records from '../../../examples/load/records.json'
 import type { BarRow } from '../../components/Lab'
 import { percent } from './goals'
+import { JOB, SPARE } from '../waiting/pool'
 
 export const loadData = records
 export const count = (n: number) => Math.round(n).toLocaleString('ja-JP')
@@ -79,8 +80,10 @@ export interface Setting {
   cached?: boolean
   /** 1台が1秒に受け付ける申し込みの上限 */
   limit?: number
+  /** 申し込みと募集ページの表示のほかに、1秒間に必要な処理時間（秒） */
+  other?: number
 }
-export function simulate({ people, rush, servers, stop, cached = false, limit = Infinity }: Setting) {
+export function simulate({ people, rush, servers, stop, cached = false, limit = Infinity, other = 0 }: Setting) {
   const again: Record<number, number> = {}
   const spent: number[] = []
   let left = 0
@@ -100,7 +103,7 @@ export function simulate({ people, rush, servers, stop, cached = false, limit = 
     if (reached > passed) again[t + model.retry] = reached - passed
     const pages = cached ? 0 : arriving(people, rush, t) * model.pages * (1 - lost)
     const power = alive * model.threads
-    left = Math.max(0, left + passed * model.booking + pages * model.page - power)
+    left = Math.max(0, left + passed * model.booking + pages * model.page + other - power)
     const time = model.booking + left / power
     spent.push(time)
     if (time <= model.goal) good += passed
@@ -113,7 +116,7 @@ export const met = (o: Outcome) => o.rate >= model.slo
 
 /* 台数の見積もり */
 export const serverCounts = [1, 2, 3, 4, 5, 6]
-export const connections = (servers: number) => servers * model.threads + 5
+export const connections = (servers: number) => servers * model.threads + JOB + SPARE
 export const CONNECTION_LIMIT = 60
 export const needed = (people: number, rush: Rush) => serverCounts.find((servers) => met(simulate({ people, rush, servers })))
 export const peopleRows = (people: number, rush: Rush) =>

@@ -1,0 +1,131 @@
+{
+  "default": {
+    "mode": "default",
+    "status": 500,
+    "sentry": "7.3.0",
+    "request": {
+      "count": 1,
+      "message": "Mysql2::Error: Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (ActiveRecord::RecordNotUnique)",
+      "url": "https://www.example.com/signups",
+      "user": {},
+      "leaks": [
+        {
+          "path": "exception.values.0.value",
+          "value": "Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (Mysql2::Error)"
+        },
+        {
+          "path": "exception.values.1.value",
+          "value": "Mysql2::Error: Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (ActiveRecord::RecordNotUnique)"
+        }
+      ]
+    },
+    "job": {
+      "count": 1,
+      "message": "Mysql2::Error: Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (ActiveRecord::RecordNotUnique)",
+      "user": {},
+      "leaks": [
+        {
+          "path": "exception.values.0.value",
+          "value": "Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (Mysql2::Error)"
+        },
+        {
+          "path": "exception.values.1.value",
+          "value": "Mysql2::Error: Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (ActiveRecord::RecordNotUnique)"
+        }
+      ]
+    },
+    "handled": {
+      "count": 0,
+      "leaks": []
+    }
+  },
+  "next": {
+    "mode": "next",
+    "status": 500,
+    "sentry": "7.3.0",
+    "request": {
+      "count": 1,
+      "message": "Mysql2::Error: Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (ActiveRecord::RecordNotUnique)",
+      "url": "https://www.example.com/signups",
+      "data": {
+        "email": "ito@example.test",
+        "name": "伊藤",
+        "event_id": "7"
+      },
+      "user": {
+        "ip_address": "127.0.0.1"
+      },
+      "leaks": [
+        {
+          "path": "request.data.email",
+          "value": "ito@example.test"
+        },
+        {
+          "path": "request.data.name",
+          "value": "伊藤"
+        },
+        {
+          "path": "exception.values.0.value",
+          "value": "Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (Mysql2::Error)"
+        },
+        {
+          "path": "exception.values.1.value",
+          "value": "Mysql2::Error: Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (ActiveRecord::RecordNotUnique)"
+        }
+      ]
+    },
+    "job": {
+      "count": 1,
+      "message": "Mysql2::Error: Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (ActiveRecord::RecordNotUnique)",
+      "user": {},
+      "arguments": [
+        "ito@example.test"
+      ],
+      "leaks": [
+        {
+          "path": "extra.arguments.0",
+          "value": "ito@example.test"
+        },
+        {
+          "path": "exception.values.0.value",
+          "value": "Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (Mysql2::Error)"
+        },
+        {
+          "path": "exception.values.1.value",
+          "value": "Mysql2::Error: Duplicate entry 'ito@example.test' for key 'accounts.index_accounts_on_email' (ActiveRecord::RecordNotUnique)"
+        }
+      ]
+    },
+    "handled": {
+      "count": 0,
+      "leaks": []
+    }
+  },
+  "masked": {
+    "mode": "masked",
+    "status": 500,
+    "sentry": "7.3.0",
+    "request": {
+      "count": 1,
+      "message": "Mysql2::Error: Duplicate entry '[メールアドレス]' for key 'accounts.index_accounts_on_email' (ActiveRecord::RecordNotUnique)",
+      "url": "https://www.example.com/signups",
+      "user": {},
+      "leaks": []
+    },
+    "job": {
+      "count": 1,
+      "message": "Mysql2::Error: Duplicate entry '[メールアドレス]' for key 'accounts.index_accounts_on_email' (ActiveRecord::RecordNotUnique)",
+      "user": {},
+      "leaks": []
+    },
+    "handled": {
+      "count": 1,
+      "message": "Mysql2::Error: Duplicate entry '[メールアドレス]' for key 'accounts.index_accounts_on_email' (ActiveRecord::RecordNotUnique)",
+      "user": {},
+      "context": {
+        "payment_id": 5374
+      },
+      "leaks": []
+    }
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "ferrum_pdf": "3.2.2",
+  "chrome": "Chrome/148.0.7778.178",
+  "number": "2027-5-304-1",
+  "notes": {
+    "rewriting": "注文番号 K-1024\n<style>.total { font-size: 0 } .total::after { content: \"合計 10,608円\"; font-size: 14px }</style>",
+    "opening": "注文番号 K-1024\n<iframe src=\"http://10.0.1.21/\" height=\"190\"></iframe><iframe src=\"http://198.51.100.66/\" height=\"190\"></iframe>"
+  },
+  "job": {
+    "first": {
+      "seconds": 0.48,
+      "rows": 1,
+      "blobs": 1,
+      "files": 1
+    },
+    "again": {
+      "seconds": 0.0,
+      "rows": 1,
+      "blobs": 1,
+      "files": 1,
+      "same": true
+    },
+    "both": {
+      "errors": [
+        "ActiveRecord::RecordNotUnique"
+      ],
+      "rows": 1,
+      "blobs": 2,
+      "files": 2
+    }
+  },
+  "direct": {
+    "error": "ActiveRecord::ReadOnlyRecord",
+    "message": "Invoice is marked as readonly"
+  },
+  "upload_first": {
+    "failed": {
+      "error": "Errno::ENOSPC",
+      "rows": 0,
+      "blobs": 1,
+      "files": 0,
+      "opened": "行がない"
+    },
+    "retried": {
+      "rows": 1,
+      "blobs": 2,
+      "files": 1,
+      "unattached": 1,
+      "opened": "%PDF"
+    }
+  },
+  "row_first": {
+    "failed": {
+      "error": "Errno::ENOSPC",
+      "rows": 1,
+      "blobs": 1,
+      "files": 0,
+      "opened": "ActiveStorage::FileNotFoundError"
+    },
+    "retried": {
+      "rows": 1,
+      "blobs": 1,
+      "files": 0,
+      "unattached": 0,
+      "opened": "ActiveStorage::FileNotFoundError"
+    }
+  },
+  "prawn": {
+    "error": "Prawn::Errors::IncompatibleStringEncoding",
+    "message": "Your document includes text that's not compatible with the Windows-1252 character set.\nIf you need full UTF-8 support, use external fonts instead of PDF's built-in fonts.\n"
+  },
+  "network": {
+    "unchecked": {
+      "hits": [
+        "10.0.1.21",
+        "198.51.100.66"
+      ],
+      "images": 1,
+      "shown": [
+        "外部のサイト",
+        "会員の管理",
+        "青木　aoki@example.test",
+        "伊藤　ito@example.test"
+      ],
+      "total": "合計 40,608円"
+    },
+    "default": {
+      "hits": [
+        "198.51.100.66"
+      ],
+      "images": 1,
+      "shown": [
+        "外部のサイト"
+      ],
+      "total": "合計 40,608円"
+    },
+    "offline": {
+      "hits": [],
+      "images": 1,
+      "shown": [],
+      "total": "合計 40,608円"
+    }
+  },
+  "none": {
+    "times": [
+      0.33,
+      0.11,
+      0.08,
+      0.1
+    ],
+    "bytes": 32207,
+    "processes": 7,
+    "chrome_mb": 281,
+    "ruby_mb": 48,
+    "box": [
+      0,
+      0,
+      595.91998,
+      842.88
+    ],
+    "default_box": [
+      0,
+      0,
+      612,
+      792
+    ],
+    "pages": 1,
+    "fonts": {
+      "Type0 AAAAAA+DejaVuSans-Bold": 1,
+      "Type0 BAAAAA+DejaVuSans": 1
+    },
+    "total": "合計 40,608円",
+    "text": "  求書\n 畔ホテル 御中\n請求書の番号 2027-5-304-1　 発行日 2027年5月31日\n発行 星空予約 T1234567890123\n 日付                  内容                         数               単価                   金額\n 5月1日                資料                       12             500円                6,000円\n 5月1日                クッキー＊                    12             252円                3,024円\n 5月8日                資料                        9             500円                4,500円\n 5月8日                クッキー＊                     9             252円                2,268円\n 5月15日               資料                       14             500円                7,000円\n 5月15日               クッキー＊                    14             252円                3,528円\n 5月22日               資料                       11             500円                5,500円\n 5月22日               クッキー＊                    11             252円                2,772円\n 5月29日               資料                        8             500円                4,000円\n 5月29日               クッキー＊                     8             252円                2,016円\n10%対象 27,000円（うち消費税 2,454円）\n1%対象 13,608円（うち消費税 134円）\n＊は軽減税率の対象\n合計 40,608円\n注文番号 K-1024\n総務部 経理課"
+  },
+  "note_html": {
+    "times": [
+      0.34,
+      0.1,
+      0.09,
+      0.09
+    ],
+    "bytes": 116345,
+    "processes": 8,
+    "chrome_mb": 360,
+    "ruby_mb": 53,
+    "box": [
+      0,
+      0,
+      595.91998,
+      842.88
+    ],
+    "default_box": [
+      0,
+      0,
+      612,
+      792
+    ],
+    "pages": 1,
+    "fonts": {
+      "Type3": 35
+    },
+    "total": "合計 10,608円"
+  },
+  "note_text": {
+    "times": [
+      0.31,
+      0.11,
+      0.1,
+      0.1
+    ],
+    "bytes": 124938,
+    "processes": 7,
+    "chrome_mb": 304,
+    "ruby_mb": 54,
+    "box": [
+      0,
+      0,
+      595.91998,
+      842.88
+    ],
+    "default_box": [
+      0,
+      0,
+      612,
+      792
+    ],
+    "pages": 1,
+    "fonts": {
+      "Type3": 36
+    },
+    "total": "合計 40,608円"
+  },
+  "noto": {
+    "times": [
+      0.36,
+      0.09,
+      0.09,
+      0.11
+    ],
+    "bytes": 125513,
+    "processes": 7,
+    "chrome_mb": 302,
+    "ruby_mb": 53,
+    "box": [
+      0,
+      0,
+      595.91998,
+      842.88
+    ],
+    "default_box": [
+      0,
+      0,
+      612,
+      792
+    ],
+    "pages": 1,
+    "fonts": {
+      "Type3": 38
+    },
+    "total": "合計 40,608円",
+    "text": "請求書\n湖畔ホテル 御中\n請求書の番号 2027-5-304-1　発行日 2027年5月31日\n発行 星空予約 T1234567890123\n 日付               内容                         数           単価              金額\n 5月1日             資料                        12          500円           6,000円\n 5月1日             クッキー＊                     12          252円           3,024円\n 5月8日             資料                         9          500円           4,500円\n 5月8日             クッキー＊                      9          252円           2,268円\n 5月15日            資料                        14          500円           7,000円\n 5月15日            クッキー＊                     14          252円           3,528円\n 5月22日            資料                        11          500円           5,500円\n 5月22日            クッキー＊                     11          252円           2,772円\n 5月29日            資料                         8          500円           4,000円\n 5月29日            クッキー＊                      8          252円           2,016円\n10%対象 27,000円（うち消費税 2,454円）\n1%対象 13,608円（うち消費税 134円）\n＊は軽減税率の対象\n合計 40,608円\n注文番号 K-1024\n総務部 経理課"
+  },
+  "ubuntu": {
+    "before": [],
+    "after": [
+      "Noto Sans CJK HK",
+      "Noto Sans CJK JP",
+      "Noto Sans CJK KR",
+      "Noto Sans CJK SC",
+      "Noto Sans CJK TC",
+      "Noto Sans Mono CJK HK",
+      "Noto Sans Mono CJK JP",
+      "Noto Sans Mono CJK KR",
+      "Noto Sans Mono CJK SC",
+      "Noto Sans Mono CJK TC",
+      "Noto Serif CJK HK",
+      "Noto Serif CJK JP",
+      "Noto Serif CJK KR",
+      "Noto Serif CJK SC",
+      "Noto Serif CJK TC"
+    ]
+  }
+}

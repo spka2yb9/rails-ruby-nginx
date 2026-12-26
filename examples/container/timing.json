@@ -1,0 +1,82 @@
+{
+  "builds": {
+    "all_first.gem": [
+      0,
+      0,
+      0,
+      46
+    ],
+    "all_first.none": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "all_first.view": [
+      0,
+      0,
+      0,
+      39
+    ],
+    "gems_first.gem": [
+      0,
+      0,
+      0,
+      59,
+      0
+    ],
+    "gems_first.none": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "gems_first.view": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "two_stages.gem": [
+      0,
+      0,
+      0,
+      0,
+      34,
+      0,
+      0,
+      1,
+      0
+    ],
+    "two_stages.none": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "two_stages.view": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "stops": {
+    "exec_form": 4.5,
+    "script": 10.5,
+    "script_exec": 4.5,
+    "shell_form": 10.6
+  }
+}

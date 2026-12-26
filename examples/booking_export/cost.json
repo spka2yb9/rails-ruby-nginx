@@ -1,0 +1,120 @@
+{
+  "rows": [
+    {
+      "way": "all",
+      "count": 1000,
+      "first": 0.09,
+      "last": 0.09,
+      "bytes": 105218,
+      "before": 130,
+      "peak": 132,
+      "sql": 5
+    },
+    {
+      "way": "all",
+      "count": 10000,
+      "first": 0.42,
+      "last": 0.42,
+      "bytes": 1051505,
+      "before": 130,
+      "peak": 152,
+      "sql": 5
+    },
+    {
+      "way": "all",
+      "count": 100000,
+      "first": 2.88,
+      "last": 2.88,
+      "bytes": 10406377,
+      "before": 130,
+      "peak": 389,
+      "sql": 5
+    },
+    {
+      "way": "batches",
+      "count": 1000,
+      "first": 0.1,
+      "last": 0.1,
+      "bytes": 105218,
+      "before": 130,
+      "peak": 133,
+      "sql": 6
+    },
+    {
+      "way": "batches",
+      "count": 10000,
+      "first": 0.36,
+      "last": 0.36,
+      "bytes": 1051505,
+      "before": 130,
+      "peak": 139,
+      "sql": 24
+    },
+    {
+      "way": "batches",
+      "count": 100000,
+      "first": 3.22,
+      "last": 3.23,
+      "bytes": 10406377,
+      "before": 130,
+      "peak": 150,
+      "sql": 204
+    },
+    {
+      "way": "stream",
+      "count": 1000,
+      "first": 0.11,
+      "last": 0.13,
+      "bytes": 105218,
+      "before": 130,
+      "peak": 132,
+      "sql": 6
+    },
+    {
+      "way": "stream",
+      "count": 10000,
+      "first": 0.11,
+      "last": 0.66,
+      "bytes": 1051505,
+      "before": 130,
+      "peak": 137,
+      "sql": 24
+    },
+    {
+      "way": "stream",
+      "count": 100000,
+      "first": 0.04,
+      "last": 4.32,
+      "bytes": 10406377,
+      "before": 130,
+      "peak": 139,
+      "sql": 204
+    },
+    {
+      "way": "chunks",
+      "count": 100000,
+      "first": 0.09,
+      "last": 2.92,
+      "bytes": 10406377,
+      "before": 130,
+      "peak": 138,
+      "sql": 204
+    },
+    {
+      "way": "subquery",
+      "count": 100000,
+      "first": 12.72,
+      "last": 12.72,
+      "bytes": 10406377,
+      "before": 131,
+      "peak": 150,
+      "sql": 203
+    }
+  ],
+  "crowd": {
+    "way": "batches",
+    "people": 5,
+    "last": 29.14,
+    "other": 28.05
+  }
+}

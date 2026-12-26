@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+bin/rails db:migrate
+exec bundle exec puma -C config/puma.rb

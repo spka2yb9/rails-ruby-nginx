@@ -1,0 +1,26 @@
+{
+  "redis": "8.10.3",
+  "info": "used_memory_human:64.00M\nmaxmemory_human:64.00M\nmaxmemory_policy:allkeys-lru\nevicted_keys:6774\n",
+  "memkeys": "Biggest   list found \"queue:mailers\" has 1013955 bytes\nBiggest string found \"rosters/3\" has 10485788 bytes\n",
+  "keys": 1000000,
+  "lists": {
+    "keys": {
+      "seconds": 0.2,
+      "wait_ms": 50
+    },
+    "scan": {
+      "seconds": 4.7,
+      "wait_ms": 7
+    }
+  },
+  "clears": {
+    "plain": {
+      "seats": null,
+      "jobs": 0
+    },
+    "namespace": {
+      "seats": null,
+      "jobs": 1
+    }
+  }
+}

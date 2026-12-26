@@ -1,0 +1,119 @@
+/* 第13章 3つの認証の実装を比べる表 */
+.auth-compare {
+  min-width: 720px;
+  table-layout: fixed;
+}
+.auth-compare thead th:first-child {
+  width: 7em;
+}
+.auth-compare th,
+.auth-compare td {
+  padding: 8px 12px;
+  vertical-align: top;
+}
+.auth-compare tbody th {
+  white-space: normal;
+}
+.auth-compare td {
+  line-height: 1.5;
+}
+.auth-compare ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.auth-compare code {
+  padding: 0;
+  background: none;
+  font: 12px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+/* 第14章 人ごとの権限の表 */
+.permission-table {
+  min-width: 720px;
+}
+.permission-table + .permission-table {
+  margin-top: 12px;
+}
+.permission-table th,
+.permission-table td {
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+.permission-table code {
+  padding: 0;
+  background: none;
+  font: 12.5px/1.6 var(--mono);
+}
+.permission-table .leak {
+  background: #fdeeea;
+}
+.permission-table .leak td:nth-last-child(-n + 3) {
+  color: #a23623;
+  font-weight: 600;
+}
+
+/* 第17章 メモの見え方と、移行の途中で読める値の表 */
+.note-table {
+  min-width: 720px;
+  table-layout: fixed;
+}
+.note-table + .note-table {
+  margin-top: 12px;
+}
+.note-table th,
+.note-table td {
+  padding: 6px 12px;
+  line-height: 1.5;
+}
+.note-table th:nth-child(1) {
+  width: 13em;
+}
+.note-table th:nth-child(2) {
+  width: 19em;
+}
+.note-table th:nth-child(4) {
+  width: 6em;
+}
+.note-searches th:nth-child(1) {
+  width: 32em;
+}
+.note-searches th:nth-child(2) {
+  width: auto;
+}
+.note-migration th:nth-child(1) {
+  width: 6em;
+}
+.note-migration th:nth-child(2) {
+  width: 45%;
+}
+.note-requests th:nth-child(1) {
+  width: 17em;
+}
+.note-requests th:nth-child(2) {
+  width: auto;
+}
+.note-requests th:nth-child(3) {
+  width: 18em;
+}
+.note-table code {
+  padding: 0;
+  background: none;
+  font: 12.5px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.note-table .readable td:last-child,
+.note-table .broken td:last-child code {
+  color: #a23623;
+  font-weight: 600;
+}
+.git-output {
+  margin: 18px 0 24px;
+}
+.git-output .proposal span {
+  padding: 0 14px;
+  line-height: 1.7;
+}

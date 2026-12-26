@@ -1,0 +1,240 @@
+{
+  "ruby": "3.4.8",
+  "rails": {
+    "column": {
+      "sql": "SELECT * FROM accounts WHERE member_code = '40200'",
+      "returned": 0,
+      "explain": {
+        "type": "ref",
+        "key": "by_member_code",
+        "rows": 1,
+        "filtered": 100.0
+      }
+    },
+    "placeholder": {
+      "sql": "SELECT * FROM accounts WHERE (member_code = '40200')",
+      "returned": 0,
+      "explain": {
+        "type": "ref",
+        "key": "by_member_code",
+        "rows": 1,
+        "filtered": 100.0
+      }
+    }
+  },
+  "mysql": "8.4.13",
+  "total": 100000,
+  "day": {
+    "date": {
+      "sql": "SELECT * FROM reservations WHERE (DATE(created_at) = '2027-07-02')",
+      "returned": 312,
+      "explain": {
+        "type": "ALL",
+        "rows": 100000,
+        "filtered": 100.0,
+        "Extra": "Using where"
+      },
+      "warnings": [],
+      "reads": {
+        "first": 1,
+        "key": 1,
+        "rnd_next": 100001
+      },
+      "ms": 32.2
+    },
+    "range": {
+      "sql": "SELECT * FROM reservations WHERE created_at BETWEEN '2027-07-01 15:00:00' AND '2027-07-02 14:59:59.999999'",
+      "returned": 500,
+      "explain": {
+        "type": "range",
+        "key": "by_created_at",
+        "rows": 500,
+        "filtered": 100.0,
+        "Extra": "Using index condition"
+      },
+      "warnings": [],
+      "reads": {
+        "key": 1,
+        "next": 500
+      },
+      "ms": 3.3
+    },
+    "both": 312
+  },
+  "first": {
+    "date": "7月2日 9:01",
+    "range": "7月2日 0:00"
+  },
+  "last": {
+    "date": "7月2日 23:57",
+    "range": "7月2日 23:57"
+  },
+  "either": {
+    "one": {
+      "sql": "SELECT * FROM accounts WHERE (member_code = '00040200' OR email = '00040200')",
+      "returned": 1,
+      "explain": {
+        "type": "ALL",
+        "rows": 100000,
+        "filtered": 10.0,
+        "Extra": "Using where"
+      },
+      "warnings": [],
+      "reads": {
+        "first": 1,
+        "key": 1,
+        "rnd_next": 100001
+      },
+      "ms": 22.9
+    },
+    "both": {
+      "sql": "SELECT * FROM accounts WHERE (member_code = '00040200' OR email = '00040200')",
+      "returned": 1,
+      "explain": {
+        "type": "index_merge",
+        "key": "by_member_code,index_accounts_on_email",
+        "rows": 2,
+        "filtered": 100.0,
+        "Extra": "Using union(by_member_code,index_accounts_on_email); Using where"
+      },
+      "warnings": [],
+      "reads": {
+        "key": 3,
+        "next": 1,
+        "rnd": 1
+      },
+      "ms": 1.9
+    }
+  },
+  "code": {
+    "number": {
+      "sql": "SELECT * FROM accounts WHERE member_code = 40200",
+      "returned": 2,
+      "explain": {
+        "type": "ALL",
+        "rows": 100000,
+        "filtered": 10.0,
+        "Extra": "Using where"
+      },
+      "warnings": [
+        "Cannot use ref access on index 'by_member_code' due to type or collation conversion on field 'member_code'",
+        "Cannot use range access on index 'by_member_code' due to type or collation conversion on field 'member_code'"
+      ],
+      "reads": {
+        "first": 1,
+        "key": 1,
+        "rnd_next": 100001
+      },
+      "ms": 36.5,
+      "codes": [
+        "00040200",
+        "00040200-2"
+      ]
+    },
+    "string": {
+      "sql": "SELECT * FROM accounts WHERE member_code = '00040200'",
+      "returned": 1,
+      "explain": {
+        "type": "ref",
+        "key": "by_member_code",
+        "rows": 1,
+        "filtered": 100.0
+      },
+      "warnings": [],
+      "reads": {
+        "key": 1,
+        "next": 1
+      },
+      "ms": 1.3,
+      "codes": [
+        "00040200"
+      ]
+    }
+  },
+  "confirmed": {
+    "used": {
+      "sql": "SELECT * FROM reservations WHERE status = 'confirmed'",
+      "returned": 99000,
+      "explain": {
+        "type": "ref",
+        "key": "by_status",
+        "rows": 50000,
+        "filtered": 100.0
+      },
+      "warnings": [],
+      "reads": {
+        "key": 1,
+        "next": 99000
+      },
+      "ms": 371.3
+    },
+    "without": {
+      "sql": "SELECT /*+ NO_INDEX(reservations by_status) */ reservations.* FROM reservations WHERE status = 'confirmed'",
+      "returned": 99000,
+      "explain": {
+        "type": "ALL",
+        "rows": 100000,
+        "filtered": 50.0,
+        "Extra": "Using where"
+      },
+      "warnings": [],
+      "reads": {
+        "first": 1,
+        "key": 1,
+        "rnd_next": 100001
+      },
+      "ms": 258.6
+    }
+  },
+  "cancelled": {
+    "used": {
+      "sql": "SELECT * FROM reservations WHERE status = 'cancelled'",
+      "returned": 1000,
+      "explain": {
+        "type": "ref",
+        "key": "by_status",
+        "rows": 1000,
+        "filtered": 100.0
+      },
+      "warnings": [],
+      "reads": {
+        "key": 1,
+        "next": 1000
+      },
+      "ms": 4.8
+    },
+    "without": {
+      "sql": "SELECT /*+ NO_INDEX(reservations by_status) */ reservations.* FROM reservations WHERE status = 'cancelled'",
+      "returned": 1000,
+      "explain": {
+        "type": "ALL",
+        "rows": 100000,
+        "filtered": 50.0,
+        "Extra": "Using where"
+      },
+      "warnings": [],
+      "reads": {
+        "first": 1,
+        "key": 1,
+        "rnd_next": 100001
+      },
+      "ms": 32.2
+    }
+  },
+  "functional": {
+    "sql": "SELECT * FROM reservations WHERE (DATE(created_at) = '2027-07-02')",
+    "returned": 312,
+    "explain": {
+      "type": "ref",
+      "key": "by_created_date",
+      "rows": 312,
+      "filtered": 100.0
+    },
+    "warnings": [],
+    "reads": {
+      "key": 1,
+      "next": 312
+    },
+    "ms": 1.8
+  }
+}

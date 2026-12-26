@@ -1,4 +1,4 @@
-import { Gauge, KeyRound, Stethoscope, Terminal } from 'lucide-react'
+import { CloudSun, Gauge, KeyRound, Stethoscope, Terminal } from 'lucide-react'
 import { Choice } from '../../components/controls'
 import { CodeBlock, extractRegion } from '../../components/code'
 import { Bars, Console, Lab } from '../../components/Lab'
@@ -24,6 +24,8 @@ import {
   type Moment,
   type Permission,
 } from '../../labs/waiting/status'
+import { callModes, pickCall, weatherData, type CallMode } from '../../labs/waiting/weather'
+import { Spans } from './parts'
 import config from '../../../examples/status/puma.rb?raw'
 
 const settings = extractRegion(config, 'control').split('\n')
@@ -147,7 +149,7 @@ export function LoadLab({ view, select }: { view: LoadView; select: (v: LoadView
       />
       <Rows
         label="ワーカーごとの last_status"
-        columns={['', 'busy_threads', 'backlog', 'pool_capacity', 'max_threads']}
+        columns={['ワーカー', 'busy_threads', 'backlog', 'pool_capacity', 'max_threads']}
         rows={r.workers.map((w, i) => [
           `ワーカー${i}`,
           ...[w.busy_threads, w.backlog, w.pool_capacity, w.max_threads].map(String),
@@ -192,6 +194,42 @@ export function CaseLab({ view, select }: { view: CaseView; select: (v: CaseView
         prompt="deploy@app01$"
         commands={caseCommands(view.name)}
         label="app01のターミナル"
+      />
+    </Lab>
+  )
+}
+
+const n = (v: number) => v.toLocaleString('ja-JP')
+const seconds = (v: number) => (v / 1000).toFixed(1) + '秒'
+export function WeatherLab({ mode, select }: { mode: CallMode; select: (v: CallMode) => void }) {
+  const { page, booking, lanes, called } = pickCall(mode)
+  return (
+    <Lab
+      title="天気予報を待つ募集ページと、申し込み"
+      icon={CloudSun}
+      badge="実行記録"
+      options={<Choice label="天気予報の呼び出し方" options={callModes} value={mode} onChange={select} />}
+      tone={mode === 'breaker' ? 'good' : 'bad'}
+      result={
+        booking.got < booking.sent
+          ? `10秒以内にレスポンスが返った申し込みは、${booking.sent}件のうち${booking.got}件だけです。`
+          : `申し込みは${booking.sent}件とも返りました。最も長く待った人は${seconds(booking.longest)}待ちました。`
+      }
+    >
+      <Spans label="スレッド5本が処理していたリクエスト" rows={lanes} end={weatherData.limit} brief />
+      <p className="spans-key">
+        <i className="tone-4" />
+        募集ページ
+        <i className="tone-1" />
+        申し込み
+      </p>
+      <Rows
+        label="送ったリクエストの結果"
+        columns={['リクエスト', '送った数', '10秒以内に返った数', '最も長い待ち時間', '天気予報サービスの呼び出し']}
+        rows={[
+          ['募集ページ', `${page.sent}件`, `${page.got}件`, n(page.longest) + 'ミリ秒', `${called}回`],
+          ['申し込み', `${booking.sent}件`, `${booking.got}件`, n(booking.longest) + 'ミリ秒', 'なし'],
+        ]}
       />
     </Lab>
   )

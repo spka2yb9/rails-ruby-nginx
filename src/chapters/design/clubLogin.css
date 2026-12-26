@@ -1,0 +1,60 @@
+/* 第93章　送った値の種類、名簿を開けた時刻、確認コード */
+.club-by {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--fg-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.club-times,
+.club-codes ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.club-times li {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.club-times .open {
+  background: #fdeeea;
+  color: #a23623;
+}
+.club-times .shut,
+.club-codes .hit {
+  background: #edf8f5;
+  color: #15594f;
+}
+.club-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.club-codes h3 {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.club-code {
+  font: 600 32px var(--mono);
+  letter-spacing: 0.1em;
+}
+.club-codes li {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.club-codes li code {
+  background: none;
+  color: inherit;
+}

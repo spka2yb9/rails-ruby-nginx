@@ -63,9 +63,9 @@ export function SaveTrace() {
         に注目しましょう。
       </p>
       <p>
-        下の図は、上のSQLと同じリクエストで呼び出された <code>Reservation</code> の <code>save</code>{' '}
+        下の図は上のSQLと同じリクエストで呼び出された <code>Reservation</code> の <code>save</code>{' '}
         だけを抜き出した記録です。Rubyの <code>TracePoint</code>{' '}
-        を使い、どのメソッドが呼び出され、どんな値を返したかを調べました。メソッドが呼び出し元に返す値を戻り値と呼びます。
+        を使い、どのメソッドが呼び出され、どんな値を返したかを調べました。
       </p>
       <div className="trace-compare">
         <div className="bar">
@@ -116,8 +116,7 @@ export function SaveTrace() {
           <ChevronDown size={16} />
         </summary>
         <p>
-          同じメソッドでも、Railsのバージョンやアプリ側の変更によって定義場所が変わることがあります。開発環境でRailsコンソール（アプリのコードを読み込んでRubyの式を実行できるツール）を <code>bin/rails console</code>{' '}
-          で起動し、次の式を実行すると、最初の定義の場所が分かります。
+          同じメソッドでも、Railsのバージョンやアプリ側の変更によって定義場所が変わることがあります。第7章で使ったRailsコンソールを開発環境で起動し、次の式を実行すると、最初の定義の場所が分かります。
         </p>
         <CodeBlock
           title="最初の定義のファイルと行番号を調べる"

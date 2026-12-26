@@ -1,0 +1,28 @@
+/* 第81章　イベント名ごとに、インデックスへ登録された語を並べる */
+.word-titles td:first-child,
+.word-titles td:last-child {
+  white-space: nowrap;
+}
+.word-titles i {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: #eef1f7;
+  color: #3b4a63;
+  font: 12.5px/1.6 var(--mono);
+}
+.word-titles i.used {
+  background: #dbe4ff;
+  color: #22409f;
+  font-weight: 600;
+}
+.word-titles tbody td {
+  padding-block: 2px;
+}
+.word-query {
+  margin: 0 0 9px;
+}
+.word-query code {
+  font-size: 13px;
+}

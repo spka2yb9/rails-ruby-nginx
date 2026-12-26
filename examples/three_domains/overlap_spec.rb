@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第78章の本文に載せるテスト。record.rb が、変更案のコードと、条件を1つずつ変えた場合の結果を確認する。
+# 第104章の本文に載せるテスト。record.rb が、変更案のコードと、条件を1つずつ変えた場合の結果を確認する。
 #region spec
 require "rails_helper"
 

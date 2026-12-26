@@ -1,0 +1,14 @@
+<%= form_with url: events_path, method: :get do |form| %>
+  <%= form.search_field :q, value: params[:q] %>
+  <% kinds = { "会場" => "venue", "オンライン" => "online" } %>
+  <%= form.select :kind, options_for_select(kinds, params[:kind]),
+                  include_blank: "すべて" %>
+  <%= form.date_field :from, value: params[:from] %>
+  <%= form.date_field :to, value: params[:to] %>
+  <%= form.submit "検索", name: nil %>
+<% end %>
+<ul>
+  <% @events.each do |event| %>
+    <li id="<%= dom_id event %>"><%= event.title %></li>
+  <% end %>
+</ul>

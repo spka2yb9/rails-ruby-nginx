@@ -168,7 +168,7 @@ export const plans = [
   { value: 'clubs', label: '団体ごとにデータベースサーバー' },
 ] as const
 export type Plan = (typeof plans)[number]['value']
-/** 第59章の目標。28日間の0.5% */
+/** 第77章の目標。28日間の0.5% */
 export const allowed = 28 * 24 * 60 * 0.005
 /** データベースサーバー1台の、1時間の料金（架空） */
 export const DB_PRICE = 240

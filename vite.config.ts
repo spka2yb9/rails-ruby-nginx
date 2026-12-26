@@ -20,6 +20,6 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   server: { port: 5187 },
   worker: { format: 'es' },
-  // 検索用のデータは約1.1MB。検索を開いたときにだけ読み込む。
-  build: { chunkSizeWarningLimit: 1200, license: true },
+  // 検索用のデータは約2.5MB（gzipで約0.7MB）。検索を開いたときにだけ読み込む。
+  build: { chunkSizeWarningLimit: 2700, license: true },
 })

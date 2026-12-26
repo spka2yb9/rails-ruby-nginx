@@ -16,8 +16,9 @@ it('和訳した用語を使わない', () => {
   ])
   const found = files.flatMap((file) => {
     const text = readFileSync(file, 'utf8')
-      .replace(/\bterms: \[[^\]]*\]/g, '')
+      .replace(/\bterms: (\[[^\]]*\]|'[^']*')/g, '')
       .replaceAll('巻末にある索引', '') // 本の索引の話
+      .replaceAll('「再試行」', '') // Sidekiqの管理画面の表示
     return words
       .filter(([word]) => text.includes(word))
       .map(([word, use]) => `${file}　${word}（${text.split(word).length - 1}）→ ${use}`)

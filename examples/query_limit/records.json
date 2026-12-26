@@ -1,0 +1,33 @@
+{
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "limit": {
+    "seconds": 1.0,
+    "error": {
+      "name": "ActiveRecord::StatementTimeout",
+      "message": "Mysql2::Error: Query execution was interrupted, maximum statement execution time exceeded"
+    }
+  },
+  "hint": {
+    "seconds": 3.0,
+    "error": {
+      "name": "ActiveRecord::StatementTimeout",
+      "message": "Mysql2::Error: Query execution was interrupted, maximum statement execution time exceeded"
+    }
+  },
+  "update": {
+    "seconds": 2.0,
+    "error": null
+  },
+  "read_timeout": {
+    "seconds": 1.0,
+    "error": {
+      "name": "ActiveRecord::AdapterTimeout",
+      "message": "Mysql2::Error::TimeoutError: Timeout waiting for a response from the last query. (waited 1 seconds)"
+    },
+    "running": {
+      "Command": "Query",
+      "Time": 3
+    }
+  }
+}

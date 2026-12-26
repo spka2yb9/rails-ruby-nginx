@@ -1,0 +1,12 @@
+<h1>受付の名簿</h1>
+<table>
+  <% @rows.each do |id, name, email| %>
+    <tr>
+      <td><%= id %></td>
+      <td><%= name %></td>
+      <% if @event.organizer == @account %>
+        <td><%= email %></td>
+      <% end %>
+    </tr>
+  <% end %>
+</table>

@@ -1,0 +1,17 @@
+diff --git a/app/views/events/_entry.html.erb b/app/views/events/_entry.html.erb
+--- a/app/views/events/_entry.html.erb
++++ b/app/views/events/_entry.html.erb
+@@ -1,6 +1,5 @@
+ <%= form_with url: event_reservations_path(event), id: "entry" do |form| %>
+-  <%= form.label :name, "名前" %>
+-  <%= form.text_field :name, required: true %>
+-  <%= form.submit "申し込む" %>
++  <%= form.text_field :name, required: true, placeholder: "名前" %>
++  <%= form.submit "申し込む", class: "primary" %>
+ <% end %>
+ <p id="entry-message" role="status"><%= notice || alert %></p>
+diff --git a/app/assets/stylesheets/application.css b/app/assets/stylesheets/application.css
+--- a/app/assets/stylesheets/application.css
++++ b/app/assets/stylesheets/application.css
+@@ -0,0 +1 @@
++.primary { color: white; background: orange; }

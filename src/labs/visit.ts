@@ -5,7 +5,7 @@ import type { PumaStatus } from './pumaGuide'
 import type { ServiceState, ServiceAction, ServicePoint } from './serviceGuide'
 import records from '../../examples/member_records.json'
 
-// ステータスコードは第13章の実行記録から取る。時刻、リクエストID、行の順番は教材用の例。
+// ステータスコードは第14章の実行記録から取る。時刻、リクエストID、行の順番は教材用の例。
 function rosterStatus(role: string) {
   return records.access.find((row) => row.role === role)!.status[1]
 }

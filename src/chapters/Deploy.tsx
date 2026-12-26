@@ -1,6 +1,8 @@
+import { Panel } from '../components/Lab'
 import { useEffect, useRef, useState } from 'react'
 import { Terminal, Server, ArrowRight, Activity, Square, TriangleAlert, Check } from 'lucide-react'
 import { Hint, Reading } from '../components/Lesson'
+import { Decision } from '../components/Workshop'
 import { Choice } from '../components/controls'
 import {
   blocked,
@@ -350,38 +352,41 @@ export default function Deploy({ tab }: { tab: number }) {
   const [run, setRun] = useState(0)
   return (
     <>
-      <section className="surface deploy">
-        <div className="bar panel-head">
-          <h2 className="panel-title">
-            <Terminal />
-            デプロイとPumaの再起動を試す
-          </h2>
-          <span className="badge">シミュレーション</span>
-        </div>
-        <div className="scenario">
-          <label>
-            試す条件
-            <select value={scenario} onChange={(e) => setScenario(e.target.value as Scenario)}>
-              {Object.entries(scenarios).map(([key, label]) => (
-                <option value={key} key={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <span>条件を変えると、仮想Linuxを初期化します。実際のサーバーには接続しません。</span>
-        </div>
-        <TerminalLab key={scenario + run} scenario={scenario} reset={() => setRun((r) => r + 1)} />
-      </section>
-      <Reading id="54" tab={tab}>
+      <Panel shared>
+        <section className="surface deploy">
+          <div className="bar panel-head">
+            <h2 className="panel-title">
+              <Terminal />
+              デプロイとPumaの再起動を試す
+            </h2>
+            <span className="badge">シミュレーション</span>
+          </div>
+          <div className="scenario">
+            <label>
+              試す条件
+              <select value={scenario} onChange={(e) => setScenario(e.target.value as Scenario)}>
+                {Object.entries(scenarios).map(([key, label]) => (
+                  <option value={key} key={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <span>条件を変えると、仮想Linuxを初期化します。実際のサーバーには接続しません。</span>
+          </div>
+          <TerminalLab key={scenario + run} scenario={scenario} reset={() => setRun((r) => r + 1)} />
+        </section>
+      </Panel>
+      <Reading id="68" tab={tab}>
         <>
           <h2>デプロイしたコードと実際に動いているコード</h2>
           <p>
-            ブラウザで募集ページを開くと、Nginxがリクエストを受け取ってPumaに転送します。Railsのコードを実行するのは、Pumaのマスタープロセスが管理する2つの子プロセス（ワーカー）です。画面に表示されるPIDは、OSがプロセスを識別するための番号です。
+            第67章で修正したコードや設定は、稼働中のPumaが読み込み直すまで使われません。本番環境の前に、ステージング環境で新しいバージョンのv2をデプロイし、Pumaを再起動する手順を試しましょう。サーバーは <code>web01</code>{' '}
+            の1台で、本番環境と同じように、Pumaのマスタープロセスが2つのワーカーを管理しています。
           </p>
           <h3>1　デプロイ先を調べる</h3>
           <p>
-            ステージング環境のサーバーは1台です。Pumaは起動するときに <code>current</code>{' '}
+            Pumaは起動するときに <code>current</code>{' '}
             のリンク先からアプリを読み込みます。<code>readlink -f current</code> でリンク先を、
             <code>cat current/config/puma.rb</code> でPumaの設定とワーカー数を確認できます。
           </p>
@@ -394,13 +399,13 @@ export default function Deploy({ tab }: { tab: number }) {
             はまだ <code>v1</code> です。
           </p>
           <p>
-            <code>curl</code> に指定する <code>localhost</code> は、第20章の <code>127.0.0.1</code>{' '}
+            <code>curl</code> に指定する <code>localhost</code> は、第22章の <code>127.0.0.1</code>{' '}
             と同じく、コマンドを実行したマシン自身を指します。<code>http://localhost/events/7</code>{' '}
             のようにポート番号を省略すると、Nginxが待ち受ける80番ポートに接続します。
           </p>
           <h3>3　Pumaを再起動してレスポンスを確認する</h3>
           <p>
-            Pumaが再起動の指示を受け取った時点では、再起動はまだ終わっていません。第53章で使った{' '}
+            Pumaが再起動の指示を受け取った時点では、再起動はまだ終わっていません。第67章で使った{' '}
             <code>pumactl</code> の <code>stats</code> の結果で、起動済みのワーカー数（
             <code>booted_workers</code>
             ）が2、再起動前から残っているワーカー数（<code>old_workers</code>
@@ -416,8 +421,7 @@ export default function Deploy({ tab }: { tab: number }) {
           <h2>何を読み込み直すかで再起動の方法を選ぶ</h2>
           <p>
             次の3つのコマンドはデプロイ先で実行します。<code>-S</code>{' '}
-            には、この環境でPumaが出力するstateファイルの場所を指定します。stateファイルにはPumaのPIDや{' '}
-            <code>pumactl</code> の接続先が書かれています。
+            には、第67章で調べたstateファイルの場所を指定します。
           </p>
           <h3>ワーカーを1つずつ再起動する（phased restart）</h3>
           <pre>{commands.phased}</pre>
@@ -425,13 +429,17 @@ export default function Deploy({ tab }: { tab: number }) {
             マスタープロセスを残したまま、古いワーカーを1つ停止します。新しいワーカーが起動したら、次のワーカーも同じように入れ替えます。その間は新旧のコードが同時に動くので、どちらのコードでも予約データを読み込める必要があります。
           </p>
           <p>
-            この方法でアプリを更新するには、ワーカーを使う構成（クラスタモード）で <code>prune_bundler</code>{' '}
-            を有効にし、<code>preload_app!</code> によるプリロードを無効にします。<code>prune_bundler</code>{' '}
+            この方法でアプリを更新するには、ワーカーを使う構成（クラスタモード）で、<code>config/puma.rb</code> に{' '}
+            <code>preload_app! false</code> と <code>prune_bundler</code> を書きます。<code>preload_app! false</code>{' '}
+            は第65章のプリロードを無効にする指定です。<code>prune_bundler</code>{' '}
             は、マスタープロセスをBundlerの環境から切り離し、ワーカーが起動するたびに新しいリリースのgemを読み込めるようにする設定です。
           </p>
           <p>
-            <code>preload_app!</code> が有効なまま <code>phased-restart</code>{' '}
-            を指示すると、Pumaは次に説明する hot restart に切り替えます。この演習では、実行する前に止めて理由を表示します。
+            第65章では、本番環境でプリロードを有効にすると説明しました。無効にすると、ワーカーごとにアプリを読み込むので、メモリの使用量が増えます。メモリに余裕があり、再起動の間もレスポンスを返し続けたいなら、無効にしてphased restartを選びます。予約サービスの本番環境でも、第69章からphased restartを使います。
+          </p>
+          <p>
+            プリロードが有効なまま <code>phased-restart</code>{' '}
+            を指示すると、Pumaは次に説明するhot restartに切り替えます。この演習では、実行する前に止めて理由を表示します。
           </p>
           <p>
             <code>directory</code> に <code>current</code>{' '}
@@ -451,20 +459,37 @@ export default function Deploy({ tab }: { tab: number }) {
           <h3>サービスを停止してから起動する（systemd）</h3>
           <pre>{commands.systemd}</pre>
           <p>
-            この構成でソケットを管理しているのはPumaです。Pumaが停止すると転送先がなくなり、Nginxは502を返します。systemdのソケットユニットで待ち受ける構成なら、Pumaの停止中も接続を受け付けられます。
+            この構成でソケットを管理しているのはPumaです。Pumaが停止すると転送先がなくなり、Nginxは502を返します。systemdのソケットユニットで待ち受ける構成なら、Pumaの停止中も接続を受け付けられます。第69章で試します。
           </p>
           <Hint>
-            シグナルで指示する場合は、hot restart に <code>SIGUSR2</code>、phased restart に{' '}
+            シグナルで指示する場合は、hot restartに <code>SIGUSR2</code>、phased restartに{' '}
             <code>SIGUSR1</code> を使います。<code>pumactl</code> の引数は <code>phased-restart</code> です。
             <code>puma:phased_restart</code>{' '}
             のようなCapistranoのタスク名は、使っているプラグインや独自に定義したタスクを確認してください。
           </Hint>
+          <Decision
+            label="Puma本体を更新するときの再起動"
+            hint="病院の予約アプリで、Puma本体を新しいバージョンに更新します。診療時間中に再起動しても、予約の画面でエラーを出したくありません。どの方法を選びますか。"
+            options={[
+              [
+                'phased restart',
+                'マスタープロセスは再起動しないので、マスタープロセスが読み込んだPuma本体は古いままです。アプリのコードだけを更新するときに向いています。',
+              ],
+              [
+                'hot restart',
+                'Puma本体も新しくなり、再起動の間に届いた接続も待たせて処理できます。待つ時間はワーカーの起動にかかる時間で決まるので、先にステージング環境で測ります。',
+              ],
+              [
+                'systemctl restart',
+                'サービスが停止してから起動するまでの間は、Nginxが502を返します。診療時間外に行うなら選べる方法です。',
+              ],
+            ]}
+          />
         </>
         <>
           <h2>v2の起動に失敗したら再起動を中断する</h2>
           <p>
-            実習の条件を「v2の起動に失敗する」に変えます。phased restart
-            では、v2の起動に失敗しても、残っているv1のワーカーが200を返すことがあります。ステータスコードだけでなく、どのバージョンがレスポンスを返したかと、ワーカーがいくつ起動しているかも確認してください。
+            実習の条件を「v2の起動に失敗する」に変えます。phased restartでは、v2の起動に失敗しても、残っているv1のワーカーが200を返すことがあります。ステータスコードだけでなく、どのバージョンがレスポンスを返したかと、ワーカーがいくつ起動しているかも確認してください。
           </p>
           <p>
             <code>journalctl -u puma.service</code>{' '}
@@ -478,6 +503,9 @@ export default function Deploy({ tab }: { tab: number }) {
           </p>
           <p>
             実際の運用では申し込みに成功した件数、二重予約の有無、通知の送信履歴も調べます。リンク先をv1に戻しても、データベースの変更や送信済みの通知は元に戻りません。
+          </p>
+          <p>
+            次の章では、本番環境の3台にデプロイします。この章で手動で実行した再起動とレスポンスの確認も、Capistranoのタスクに加えます。
           </p>
         </>
       </Reading>

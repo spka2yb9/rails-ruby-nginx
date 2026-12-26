@@ -1,0 +1,6 @@
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+Lint/UselessAssignment:
+  Enabled: true
+Style/FrozenStringLiteralComment:
+  Enabled: true

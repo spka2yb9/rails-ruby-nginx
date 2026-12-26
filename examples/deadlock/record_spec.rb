@@ -31,8 +31,8 @@ RSpec.describe "デッドロックとロック待ちの原因を調べる", orde
   #region clean
   before do
     [Login, BookingChange, Reservation, Event].each(&:delete_all)
-    Event.create!(id: 7, capacity: 3, booked_count: 1, organizer_id: 4, closes_at: 1.year.from_now)
-    Event.create!(id: 8, capacity: 3, booked_count: 1, organizer_id: 4, closes_at: 1.year.from_now)
+    open = {capacity: 3, booked_count: 1, organizer_id: 4, closes_at: 1.year.from_now}
+    [7, 8].each { |id| Event.create!(id:, **open) }
     Reservation.create!(id: 1, event_id: 7, account_id: 1, name: "伊藤")
     Reservation.create!(id: 3, event_id: 8, account_id: 3, name: "森")
   end

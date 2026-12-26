@@ -12,7 +12,7 @@ import {
 } from '../src/labs/pumaGuide'
 import records from '../examples/server_records.json'
 
-describe('第19章　Railsが起動する環境を整える', () => {
+describe('第21章　Railsが起動する環境を整える', () => {
   it('接続先が違う間はテーブルを作らず、直した後で db:prepare に進む', () => {
     let setup = initial
     for (const [index, line] of [
@@ -41,7 +41,7 @@ describe('第19章　Railsが起動する環境を整える', () => {
     )
   })
 })
-describe('第20章　手動で起動したPuma', () => {
+describe('第22章　手動で起動したPuma', () => {
   it('ターミナルAで起動したPumaのPIDがターミナルBでも一致し、停止した後は古いPIDを使えない', async () => {
     const lab = await createPuma()
     expect((await lab.run(socket)).entry).toMatchObject({ stdout: '', code: 1 })

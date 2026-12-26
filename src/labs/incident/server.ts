@@ -118,7 +118,7 @@ Jul 10 12:20:41 app02 env[2417]: log writing failed. No space left on device @ r
       ]
         .map(([n, name]) => `${n}\t/srv/events/shared${name}`)
         .join('\n'),
-      note: `du は、ディレクトリごとの使用量を表示します。--max-depth=1 は1つ下のディレクトリまでに絞る指定で、sort -h は小さい順に並べます。log が${size(logSize(host))}Bで、いちばん多く使っています。`,
+      note: `du は、ディレクトリごとの使用量を表示します。--max-depth=1 は1つ下のディレクトリまでに絞る指定で、sort -h は小さい順に並べます。log が${size(logSize(host))}Bで、一番多く使っています。`,
     },
     {
       cmd: 'ls -lht /srv/events/shared/log | head -n 6',
@@ -235,7 +235,7 @@ export function readCheck(cause: Cause, check: Cause): { ok: boolean; text: stri
             text: {
               6: 'curl の (6) は、ホスト名のIPアドレスが見つからなかったことを表します。接続までは進んでいません。',
               7: 'curl の (7) は、接続できなかったことを表します。IPアドレスは分かりましたが、443番ポートで待ち受けているサーバーがありません。',
-              60: 'curl の (60) は、接続した相手の証明書を確認できなかったことを表します。理由は、証明書の期限切れです。',
+              60: 'curl の (60) は接続した相手の証明書を確認できなかったことを表します。理由は、証明書の期限切れです。',
             }[exit as 6 | 7 | 60],
           }
     default:

@@ -1,0 +1,1837 @@
+{
+  "server": {
+    "kernel": "6.8.0-155-generic",
+    "systemd": "systemd 255 (255.4-1ubuntu8.19)",
+    "nginx": "nginx version: nginx/1.24.0 (Ubuntu)",
+    "cpu": 2,
+    "swap": 0,
+    "policy": "stop"
+  },
+  "rows": 300000,
+  "scenes": [
+    {
+      "name": "stop",
+      "policy": "stop",
+      "limit": null,
+      "restarts": 1,
+      "total": 1967,
+      "before": 1626,
+      "lowest": 0,
+      "available": [
+        [
+          0,
+          1604
+        ],
+        [
+          1,
+          1594
+        ],
+        [
+          2,
+          1523
+        ],
+        [
+          3,
+          1428
+        ],
+        [
+          4,
+          1284
+        ],
+        [
+          5,
+          1136
+        ],
+        [
+          6,
+          1015
+        ],
+        [
+          7,
+          900
+        ],
+        [
+          9,
+          770
+        ],
+        [
+          10,
+          695
+        ],
+        [
+          12,
+          493
+        ],
+        [
+          13,
+          343
+        ],
+        [
+          15,
+          212
+        ],
+        [
+          16,
+          78
+        ],
+        [
+          17,
+          5
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          21,
+          3
+        ],
+        [
+          27,
+          1573
+        ],
+        [
+          28,
+          1573
+        ],
+        [
+          29,
+          1566
+        ],
+        [
+          30,
+          1579
+        ],
+        [
+          31,
+          1579
+        ],
+        [
+          32,
+          1571
+        ],
+        [
+          33,
+          1558
+        ],
+        [
+          34,
+          1550
+        ],
+        [
+          36,
+          1543
+        ],
+        [
+          37,
+          1484
+        ],
+        [
+          38,
+          1478
+        ],
+        [
+          39,
+          1573
+        ],
+        [
+          40,
+          1577
+        ],
+        [
+          41,
+          1576
+        ],
+        [
+          42,
+          1574
+        ],
+        [
+          43,
+          1574
+        ],
+        [
+          44,
+          1573
+        ]
+      ],
+      "pages": {
+        "fast": 132,
+        "late": 3,
+        "failed": 90,
+        "total": 225,
+        "slowest": 8.8
+      },
+      "exports": [
+        {
+          "from": 2.0,
+          "to": 26.6,
+          "status": "200"
+        },
+        {
+          "from": 2.7,
+          "to": 26.6,
+          "status": "502"
+        },
+        {
+          "from": 3.4,
+          "to": 20.1,
+          "status": "502"
+        },
+        {
+          "from": 4.1,
+          "to": 20.1,
+          "status": "502"
+        }
+      ],
+      "unfinished": 3,
+      "processes": [
+        {
+          "pid": 1234,
+          "role": "master",
+          "from": 0.0,
+          "to": 22.0,
+          "highest": 66,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 1259,
+          "role": "0",
+          "from": 0.0,
+          "to": 22.0,
+          "highest": 801,
+          "starts": [
+            2.0
+          ],
+          "finishes": [
+            21.3
+          ]
+        },
+        {
+          "pid": 1263,
+          "role": "1",
+          "from": 0.0,
+          "to": 18.7,
+          "highest": 642,
+          "starts": [
+            3.4,
+            4.1
+          ],
+          "finishes": []
+        },
+        {
+          "pid": 1266,
+          "role": "2",
+          "from": 0.0,
+          "to": 22.0,
+          "highest": 662,
+          "starts": [
+            2.7
+          ],
+          "finishes": []
+        },
+        {
+          "pid": 1271,
+          "role": "3",
+          "from": 0.0,
+          "to": 20.5,
+          "highest": 69,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 1476,
+          "role": "master",
+          "from": 31.5,
+          "to": 45.0,
+          "highest": 66,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 1513,
+          "role": "0",
+          "from": 36.8,
+          "to": 45.0,
+          "highest": 63,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 1517,
+          "role": "1",
+          "from": 36.8,
+          "to": 45.0,
+          "highest": 62,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 1520,
+          "role": "2",
+          "from": 36.8,
+          "to": 45.0,
+          "highest": 63,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 1524,
+          "role": "3",
+          "from": 36.8,
+          "to": 45.0,
+          "highest": 63,
+          "starts": [],
+          "finishes": []
+        }
+      ],
+      "kills": [
+        {
+          "at": 20.1,
+          "pid": 1263,
+          "role": "1",
+          "rss": 637,
+          "text": "Out of memory: Killed process 1263 (ruby) total-vm:1892520kB, anon-rss:652764kB, file-rss:128kB, shmem-rss:0kB, UID:999 pgtables:1524kB oom_score_adj:0"
+        },
+        {
+          "at": 26.5,
+          "pid": 1259,
+          "role": "0",
+          "rss": 796,
+          "text": "Out of memory: Killed process 1259 (ruby) total-vm:2038024kB, anon-rss:815580kB, file-rss:0kB, shmem-rss:0kB, UID:999 pgtables:1824kB oom_score_adj:0"
+        }
+      ],
+      "journal": [
+        {
+          "at": 20.0,
+          "from": "systemd",
+          "text": "puma.service: A process of this unit has been killed by the OOM killer."
+        },
+        {
+          "at": 20.1,
+          "from": "env",
+          "text": "[1234] === puma shutdown: 2026-12-24 03:03:46 +0000 ==="
+        },
+        {
+          "at": 20.1,
+          "from": "env",
+          "text": "[1234] - Goodbye!"
+        },
+        {
+          "at": 20.1,
+          "from": "env",
+          "text": "[1234] - Gracefully shutting down workers..."
+        },
+        {
+          "at": 26.4,
+          "from": "systemd",
+          "text": "puma.service: A process of this unit has been killed by the OOM killer."
+        },
+        {
+          "at": 26.4,
+          "from": "systemd",
+          "text": "puma.service: Killing process 1234 (ruby) with signal SIGKILL."
+        },
+        {
+          "at": 26.4,
+          "from": "systemd",
+          "text": "puma.service: Killing process 1266 (ruby) with signal SIGKILL."
+        },
+        {
+          "at": 26.4,
+          "from": "systemd",
+          "text": "puma.service: Failed to kill control group /system.slice/puma.service, ignoring: Invalid argument"
+        },
+        {
+          "at": 26.5,
+          "from": "systemd",
+          "text": "puma.service: Main process exited, code=killed, status=9/KILL"
+        },
+        {
+          "at": 26.5,
+          "from": "systemd",
+          "text": "puma.service: Failed to kill control group /system.slice/puma.service, ignoring: Invalid argument"
+        },
+        {
+          "at": 26.5,
+          "from": "systemd",
+          "text": "puma.service: Failed with result 'oom-kill'."
+        },
+        {
+          "at": 26.5,
+          "from": "systemd",
+          "text": "puma.service: Consumed 33.428s CPU time, 1.7G memory peak, 0B memory swap peak."
+        },
+        {
+          "at": 29.6,
+          "from": "systemd",
+          "text": "puma.service: Scheduled restart job, restart counter is at 1."
+        },
+        {
+          "at": 29.7,
+          "from": "systemd",
+          "text": "Starting puma.service - Events Puma..."
+        },
+        {
+          "at": 30.0,
+          "from": "systemd",
+          "text": "Started puma.service - Events Puma."
+        },
+        {
+          "at": 31.5,
+          "from": "env",
+          "text": "[1476] Puma starting in cluster mode..."
+        },
+        {
+          "at": 31.5,
+          "from": "env",
+          "text": "[1476] * Puma version: 7.2.0 (\"On The Corner\")"
+        },
+        {
+          "at": 31.5,
+          "from": "env",
+          "text": "[1476] * Ruby version: ruby 3.4.8 (2025-12-17 revision 995b59f666) +PRISM [x86_64-linux]"
+        },
+        {
+          "at": 31.5,
+          "from": "env",
+          "text": "[1476] *  Min threads: 5"
+        },
+        {
+          "at": 31.5,
+          "from": "env",
+          "text": "[1476] *  Max threads: 5"
+        },
+        {
+          "at": 31.5,
+          "from": "env",
+          "text": "[1476] *  Environment: production"
+        },
+        {
+          "at": 31.5,
+          "from": "env",
+          "text": "[1476] *   Master PID: 1476"
+        },
+        {
+          "at": 31.5,
+          "from": "env",
+          "text": "[1476] *      Workers: 4"
+        },
+        {
+          "at": 31.5,
+          "from": "env",
+          "text": "[1476] *     Restarts: (✔) hot (✖) phased (✖) refork"
+        },
+        {
+          "at": 31.5,
+          "from": "env",
+          "text": "[1476] * Preloading application"
+        },
+        {
+          "at": 36.7,
+          "from": "env",
+          "text": "[1476] * Listening on http://127.0.0.1:9292"
+        },
+        {
+          "at": 36.7,
+          "from": "env",
+          "text": "[1476] Use Ctrl-C to stop"
+        },
+        {
+          "at": 36.8,
+          "from": "env",
+          "text": "[1476] - Worker 0 (PID: 1513) booted in 0.04s, phase: 0"
+        },
+        {
+          "at": 36.8,
+          "from": "env",
+          "text": "[1476] - Worker 1 (PID: 1517) booted in 0.04s, phase: 0"
+        },
+        {
+          "at": 36.8,
+          "from": "env",
+          "text": "[1476] - Worker 3 (PID: 1524) booted in 0.04s, phase: 0"
+        },
+        {
+          "at": 36.8,
+          "from": "env",
+          "text": "[1476] - Worker 2 (PID: 1520) booted in 0.04s, phase: 0"
+        }
+      ],
+      "reads": [
+        5796,
+        2180,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13712,
+        307432,
+        19260,
+        216,
+        148556,
+        324420,
+        317748,
+        8116,
+        0,
+        0,
+        11332,
+        5064,
+        7560,
+        3208,
+        4844,
+        2068,
+        1616,
+        1032,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1788,
+        0
+      ]
+    },
+    {
+      "name": "continue",
+      "policy": "continue",
+      "limit": null,
+      "restarts": 0,
+      "total": 1967,
+      "before": 1673,
+      "lowest": 0,
+      "available": [
+        [
+          0,
+          1629
+        ],
+        [
+          1,
+          1628
+        ],
+        [
+          2,
+          1579
+        ],
+        [
+          3,
+          1476
+        ],
+        [
+          4,
+          1338
+        ],
+        [
+          5,
+          1212
+        ],
+        [
+          6,
+          1083
+        ],
+        [
+          8,
+          937
+        ],
+        [
+          9,
+          788
+        ],
+        [
+          10,
+          649
+        ],
+        [
+          11,
+          411
+        ],
+        [
+          12,
+          181
+        ],
+        [
+          13,
+          3
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          29,
+          291
+        ],
+        [
+          30,
+          96
+        ],
+        [
+          31,
+          0
+        ],
+        [
+          33,
+          330
+        ],
+        [
+          34,
+          38
+        ],
+        [
+          37,
+          30
+        ],
+        [
+          38,
+          659
+        ],
+        [
+          40,
+          706
+        ],
+        [
+          41,
+          706
+        ],
+        [
+          42,
+          705
+        ],
+        [
+          43,
+          705
+        ],
+        [
+          44,
+          704
+        ]
+      ],
+      "pages": {
+        "fast": 146,
+        "late": 74,
+        "failed": 5,
+        "total": 225,
+        "slowest": 16.8
+      },
+      "exports": [
+        {
+          "from": 2.0,
+          "to": 27.9,
+          "status": "502"
+        },
+        {
+          "from": 2.7,
+          "to": 32.8,
+          "status": "502"
+        },
+        {
+          "from": 3.4,
+          "to": 36.6,
+          "status": "200"
+        },
+        {
+          "from": 4.1,
+          "to": 39.2,
+          "status": "200"
+        }
+      ],
+      "unfinished": 2,
+      "processes": [
+        {
+          "pid": 1650,
+          "role": "master",
+          "from": 0.0,
+          "to": 45.0,
+          "highest": 66,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 1674,
+          "role": "0",
+          "from": 0.0,
+          "to": 45.0,
+          "highest": 799,
+          "starts": [
+            4.1
+          ],
+          "finishes": [
+            37.6
+          ]
+        },
+        {
+          "pid": 1678,
+          "role": "1",
+          "from": 0.0,
+          "to": 31.7,
+          "highest": 655,
+          "starts": [
+            2.7
+          ],
+          "finishes": []
+        },
+        {
+          "pid": 1682,
+          "role": "2",
+          "from": 0.0,
+          "to": 14.6,
+          "highest": 514,
+          "starts": [
+            2.0
+          ],
+          "finishes": []
+        },
+        {
+          "pid": 1685,
+          "role": "3",
+          "from": 0.0,
+          "to": 36.9,
+          "highest": 803,
+          "starts": [
+            3.4
+          ],
+          "finishes": [
+            33.8
+          ]
+        },
+        {
+          "pid": 1880,
+          "role": "2",
+          "from": 27.9,
+          "to": 45.0,
+          "highest": 68,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 1919,
+          "role": "1",
+          "from": 32.9,
+          "to": 45.0,
+          "highest": 64,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 1955,
+          "role": "3",
+          "from": 37.5,
+          "to": 45.0,
+          "highest": 63,
+          "starts": [],
+          "finishes": []
+        }
+      ],
+      "kills": [
+        {
+          "at": 27.8,
+          "pid": 1682,
+          "role": "2",
+          "rss": 514,
+          "text": "Out of memory: Killed process 1682 (ruby) total-vm:1752536kB, anon-rss:526424kB, file-rss:0kB, shmem-rss:0kB, UID:999 pgtables:1256kB oom_score_adj:0"
+        },
+        {
+          "at": 32.7,
+          "pid": 1678,
+          "role": "1",
+          "rss": 657,
+          "text": "Out of memory: Killed process 1678 (ruby) total-vm:1911856kB, anon-rss:672856kB, file-rss:128kB, shmem-rss:0kB, UID:999 pgtables:1544kB oom_score_adj:0"
+        },
+        {
+          "at": 37.4,
+          "pid": 1685,
+          "role": "3",
+          "rss": 797,
+          "text": "Out of memory: Killed process 1685 (ruby) total-vm:2037960kB, anon-rss:816472kB, file-rss:0kB, shmem-rss:0kB, UID:999 pgtables:1816kB oom_score_adj:0"
+        }
+      ],
+      "journal": [
+        {
+          "at": 27.7,
+          "from": "systemd",
+          "text": "puma.service: A process of this unit has been killed by the OOM killer."
+        },
+        {
+          "at": 27.9,
+          "from": "env",
+          "text": "[1650] - Worker 2 (PID: 1880) booted in 0.03s, phase: 0"
+        },
+        {
+          "at": 32.8,
+          "from": "systemd",
+          "text": "puma.service: A process of this unit has been killed by the OOM killer."
+        },
+        {
+          "at": 32.8,
+          "from": "env",
+          "text": "[1650] - Worker 1 (PID: 1919) booted in 0.03s, phase: 0"
+        },
+        {
+          "at": 37.4,
+          "from": "systemd",
+          "text": "puma.service: A process of this unit has been killed by the OOM killer."
+        },
+        {
+          "at": 37.5,
+          "from": "env",
+          "text": "[1650] - Worker 3 (PID: 1955) booted in 0.05s, phase: 0"
+        }
+      ],
+      "reads": [
+        13982,
+        3768,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        453428,
+        217208,
+        280392,
+        269180,
+        320616,
+        282500,
+        13096,
+        708,
+        0,
+        29616,
+        125136,
+        8104,
+        0,
+        0,
+        0,
+        49380,
+        48,
+        0,
+        0,
+        616,
+        0,
+        0,
+        0,
+        1304,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "lines",
+      "policy": "stop",
+      "limit": null,
+      "restarts": 0,
+      "total": 1967,
+      "before": 1669,
+      "lowest": 1034,
+      "available": [
+        [
+          0,
+          1645
+        ],
+        [
+          1,
+          1625
+        ],
+        [
+          2,
+          1569
+        ],
+        [
+          3,
+          1514
+        ],
+        [
+          4,
+          1466
+        ],
+        [
+          6,
+          1430
+        ],
+        [
+          7,
+          1388
+        ],
+        [
+          8,
+          1346
+        ],
+        [
+          9,
+          1301
+        ],
+        [
+          10,
+          1266
+        ],
+        [
+          11,
+          1229
+        ],
+        [
+          12,
+          1191
+        ],
+        [
+          13,
+          1147
+        ],
+        [
+          14,
+          1103
+        ],
+        [
+          15,
+          1069
+        ],
+        [
+          17,
+          1048
+        ],
+        [
+          18,
+          1038
+        ],
+        [
+          19,
+          1037
+        ],
+        [
+          20,
+          1036
+        ],
+        [
+          21,
+          1036
+        ],
+        [
+          22,
+          1035
+        ],
+        [
+          23,
+          1035
+        ],
+        [
+          24,
+          1034
+        ],
+        [
+          25,
+          1137
+        ],
+        [
+          26,
+          1503
+        ],
+        [
+          27,
+          1502
+        ],
+        [
+          28,
+          1496
+        ],
+        [
+          33,
+          1496
+        ],
+        [
+          34,
+          1496
+        ],
+        [
+          35,
+          1495
+        ],
+        [
+          36,
+          1495
+        ],
+        [
+          37,
+          1495
+        ],
+        [
+          38,
+          1495
+        ],
+        [
+          39,
+          1492
+        ],
+        [
+          40,
+          1492
+        ],
+        [
+          41,
+          1492
+        ],
+        [
+          42,
+          1491
+        ],
+        [
+          43,
+          1491
+        ],
+        [
+          44,
+          1491
+        ]
+      ],
+      "pages": {
+        "fast": 215,
+        "late": 10,
+        "failed": 0,
+        "total": 225,
+        "slowest": 3.8
+      },
+      "exports": [
+        {
+          "from": 2.0,
+          "to": 14.6,
+          "status": "200"
+        },
+        {
+          "from": 2.7,
+          "to": 15.4,
+          "status": "200"
+        },
+        {
+          "from": 3.4,
+          "to": 17.4,
+          "status": "200"
+        },
+        {
+          "from": 4.1,
+          "to": 18.2,
+          "status": "200"
+        }
+      ],
+      "unfinished": 0,
+      "processes": [
+        {
+          "pid": 2049,
+          "role": "master",
+          "from": 0.0,
+          "to": 44.9,
+          "highest": 66,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 2090,
+          "role": "0",
+          "from": 0.0,
+          "to": 44.9,
+          "highest": 74,
+          "starts": [
+            2.1
+          ],
+          "finishes": [
+            14.6
+          ]
+        },
+        {
+          "pid": 2093,
+          "role": "1",
+          "from": 0.0,
+          "to": 44.9,
+          "highest": 75,
+          "starts": [
+            3.4,
+            4.1
+          ],
+          "finishes": [
+            17.4,
+            18.2
+          ]
+        },
+        {
+          "pid": 2098,
+          "role": "2",
+          "from": 0.0,
+          "to": 44.9,
+          "highest": 69,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 2102,
+          "role": "3",
+          "from": 0.0,
+          "to": 44.9,
+          "highest": 74,
+          "starts": [
+            2.7
+          ],
+          "finishes": [
+            15.4
+          ]
+        }
+      ],
+      "kills": [],
+      "journal": [],
+      "reads": [
+        20944,
+        3976,
+        16,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        64,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "limit",
+      "policy": "continue",
+      "limit": 1200,
+      "restarts": 0,
+      "total": 1967,
+      "before": 1658,
+      "lowest": 510,
+      "available": [
+        [
+          0,
+          1618
+        ],
+        [
+          1,
+          1615
+        ],
+        [
+          2,
+          1555
+        ],
+        [
+          3,
+          1461
+        ],
+        [
+          4,
+          1334
+        ],
+        [
+          6,
+          1207
+        ],
+        [
+          10,
+          1091
+        ],
+        [
+          11,
+          977
+        ],
+        [
+          12,
+          840
+        ],
+        [
+          13,
+          704
+        ],
+        [
+          15,
+          529
+        ],
+        [
+          16,
+          647
+        ],
+        [
+          17,
+          510
+        ],
+        [
+          18,
+          733
+        ],
+        [
+          19,
+          522
+        ],
+        [
+          20,
+          770
+        ],
+        [
+          21,
+          686
+        ],
+        [
+          22,
+          685
+        ],
+        [
+          23,
+          684
+        ],
+        [
+          24,
+          681
+        ],
+        [
+          25,
+          681
+        ],
+        [
+          26,
+          679
+        ],
+        [
+          27,
+          675
+        ],
+        [
+          28,
+          674
+        ],
+        [
+          29,
+          673
+        ],
+        [
+          31,
+          672
+        ],
+        [
+          32,
+          672
+        ],
+        [
+          33,
+          669
+        ],
+        [
+          34,
+          668
+        ],
+        [
+          35,
+          668
+        ],
+        [
+          36,
+          769
+        ],
+        [
+          37,
+          768
+        ],
+        [
+          38,
+          768
+        ],
+        [
+          39,
+          768
+        ],
+        [
+          40,
+          768
+        ],
+        [
+          41,
+          767
+        ],
+        [
+          44,
+          767
+        ],
+        [
+          45,
+          767
+        ]
+      ],
+      "pages": {
+        "fast": 211,
+        "late": 13,
+        "failed": 1,
+        "total": 225,
+        "slowest": 3.3
+      },
+      "exports": [
+        {
+          "from": 2.0,
+          "to": 15.2,
+          "status": "502"
+        },
+        {
+          "from": 2.7,
+          "to": 17.3,
+          "status": "502"
+        },
+        {
+          "from": 3.4,
+          "to": 19.8,
+          "status": "502"
+        },
+        {
+          "from": 4.1,
+          "to": 21.8,
+          "status": "200"
+        }
+      ],
+      "unfinished": 3,
+      "processes": [
+        {
+          "pid": 2425,
+          "role": "master",
+          "from": 0.0,
+          "to": 45.0,
+          "highest": 66,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 2476,
+          "role": "0",
+          "from": 0.0,
+          "to": 45.0,
+          "highest": 799,
+          "starts": [
+            4.1
+          ],
+          "finishes": [
+            20.7
+          ]
+        },
+        {
+          "pid": 2480,
+          "role": "1",
+          "from": 0.0,
+          "to": 15.1,
+          "highest": 396,
+          "starts": [
+            2.0
+          ],
+          "finishes": []
+        },
+        {
+          "pid": 2484,
+          "role": "2",
+          "from": 0.0,
+          "to": 19.7,
+          "highest": 600,
+          "starts": [
+            3.5
+          ],
+          "finishes": []
+        },
+        {
+          "pid": 2489,
+          "role": "3",
+          "from": 0.0,
+          "to": 17.2,
+          "highest": 465,
+          "starts": [
+            2.7
+          ],
+          "finishes": []
+        },
+        {
+          "pid": 2619,
+          "role": "1",
+          "from": 15.4,
+          "to": 45.0,
+          "highest": 68,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 2642,
+          "role": "3",
+          "from": 17.4,
+          "to": 45.0,
+          "highest": 68,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 2668,
+          "role": "2",
+          "from": 19.9,
+          "to": 45.0,
+          "highest": 68,
+          "starts": [],
+          "finishes": []
+        }
+      ],
+      "kills": [
+        {
+          "at": 15.2,
+          "pid": 2480,
+          "role": "1",
+          "rss": 394,
+          "text": "Memory cgroup out of memory: Killed process 2480 (ruby) total-vm:1642900kB, anon-rss:403672kB, file-rss:8192kB, shmem-rss:0kB, UID:999 pgtables:1020kB oom_score_adj:0"
+        },
+        {
+          "at": 17.2,
+          "pid": 2489,
+          "role": "3",
+          "rss": 457,
+          "text": "Memory cgroup out of memory: Killed process 2489 (ruby) total-vm:1693588kB, anon-rss:468696kB, file-rss:8064kB, shmem-rss:0kB, UID:999 pgtables:1144kB oom_score_adj:0"
+        },
+        {
+          "at": 19.8,
+          "pid": 2484,
+          "role": "2",
+          "rss": 597,
+          "text": "Memory cgroup out of memory: Killed process 2484 (ruby) total-vm:1904172kB, anon-rss:611416kB, file-rss:8064kB, shmem-rss:0kB, UID:999 pgtables:1420kB oom_score_adj:0"
+        }
+      ],
+      "journal": [
+        {
+          "at": 15.2,
+          "from": "systemd",
+          "text": "puma.service: A process of this unit has been killed by the OOM killer."
+        },
+        {
+          "at": 15.3,
+          "from": "env",
+          "text": "[2425] - Worker 1 (PID: 2619) booted in 0.01s, phase: 0"
+        },
+        {
+          "at": 17.2,
+          "from": "systemd",
+          "text": "puma.service: A process of this unit has been killed by the OOM killer."
+        },
+        {
+          "at": 17.3,
+          "from": "env",
+          "text": "[2425] - Worker 3 (PID: 2642) booted in 0.01s, phase: 0"
+        },
+        {
+          "at": 19.8,
+          "from": "systemd",
+          "text": "puma.service: A process of this unit has been killed by the OOM killer."
+        },
+        {
+          "at": 19.9,
+          "from": "env",
+          "text": "[2425] - Worker 2 (PID: 2668) booted in 0.01s, phase: 0"
+        }
+      ],
+      "reads": [
+        15892,
+        4144,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1784,
+        12,
+        1744,
+        44,
+        0,
+        1796,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        28,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "two",
+      "policy": "stop",
+      "limit": null,
+      "restarts": 0,
+      "total": 1967,
+      "before": 1684,
+      "lowest": 0,
+      "available": [
+        [
+          0,
+          1662
+        ],
+        [
+          1,
+          1658
+        ],
+        [
+          2,
+          1604
+        ],
+        [
+          3,
+          1512
+        ],
+        [
+          4,
+          1473
+        ],
+        [
+          7,
+          1334
+        ],
+        [
+          8,
+          1219
+        ],
+        [
+          9,
+          1068
+        ],
+        [
+          10,
+          924
+        ],
+        [
+          11,
+          737
+        ],
+        [
+          12,
+          503
+        ],
+        [
+          13,
+          203
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          18,
+          663
+        ],
+        [
+          19,
+          673
+        ],
+        [
+          20,
+          514
+        ],
+        [
+          21,
+          502
+        ],
+        [
+          22,
+          377
+        ],
+        [
+          23,
+          305
+        ],
+        [
+          24,
+          349
+        ],
+        [
+          25,
+          349
+        ],
+        [
+          26,
+          351
+        ],
+        [
+          27,
+          360
+        ],
+        [
+          28,
+          361
+        ],
+        [
+          30,
+          360
+        ],
+        [
+          31,
+          360
+        ],
+        [
+          32,
+          360
+        ],
+        [
+          33,
+          360
+        ],
+        [
+          34,
+          360
+        ],
+        [
+          35,
+          360
+        ],
+        [
+          36,
+          360
+        ],
+        [
+          37,
+          360
+        ],
+        [
+          38,
+          481
+        ],
+        [
+          39,
+          481
+        ],
+        [
+          40,
+          481
+        ],
+        [
+          41,
+          481
+        ],
+        [
+          42,
+          481
+        ],
+        [
+          43,
+          481
+        ],
+        [
+          44,
+          481
+        ]
+      ],
+      "pages": {
+        "fast": 201,
+        "late": 19,
+        "failed": 5,
+        "total": 225,
+        "slowest": 7.7
+      },
+      "exports": [
+        {
+          "from": 2.0,
+          "to": 17.5,
+          "status": "502"
+        },
+        {
+          "from": 2.7,
+          "to": 20.8,
+          "status": "200"
+        },
+        {
+          "from": 3.4,
+          "to": 17.5,
+          "status": "502"
+        },
+        {
+          "from": 4.1,
+          "to": 23.5,
+          "status": "200"
+        }
+      ],
+      "unfinished": 2,
+      "processes": [
+        {
+          "pid": 2850,
+          "role": "master",
+          "from": 0.0,
+          "to": 44.9,
+          "highest": 66,
+          "starts": [],
+          "finishes": []
+        },
+        {
+          "pid": 2881,
+          "role": "0",
+          "from": 0.0,
+          "to": 44.9,
+          "highest": 1156,
+          "starts": [
+            2.7,
+            6.5
+          ],
+          "finishes": [
+            18.9,
+            22.4
+          ]
+        },
+        {
+          "pid": 2885,
+          "role": "1",
+          "from": 0.0,
+          "to": 14.9,
+          "highest": 877,
+          "starts": [
+            2.0,
+            3.4
+          ],
+          "finishes": []
+        },
+        {
+          "pid": 3010,
+          "role": "1",
+          "from": 17.5,
+          "to": 44.9,
+          "highest": 69,
+          "starts": [],
+          "finishes": []
+        }
+      ],
+      "kills": [
+        {
+          "at": 17.4,
+          "pid": 2885,
+          "role": "1",
+          "rss": 885,
+          "text": "Out of memory: Killed process 2885 (ruby) total-vm:2141144kB, anon-rss:906348kB, file-rss:0kB, shmem-rss:0kB, UID:999 pgtables:2004kB oom_score_adj:0"
+        }
+      ],
+      "journal": [
+        {
+          "at": 17.5,
+          "from": "env",
+          "text": "[2850] - Worker 1 (PID: 3010) booted in 0.01s, phase: 0"
+        }
+      ],
+      "reads": [
+        13041,
+        4172,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5768,
+        532536,
+        16080,
+        4,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        192,
+        0,
+        1304
+      ]
+    }
+  ]
+}

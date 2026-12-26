@@ -27,7 +27,7 @@ MINATO = WebServer.run(SERVICE)
 LINE = Relay.new(MINATO)
 NOON = Time.utc(2027, 6, 20, 3)
 
-data = {ruby: RUBY_VERSION, rails: Rails.version, puma: Puma::Const::PUMA_VERSION, rspec: RSpec::Core::Version::STRING,
+data = {ruby: RUBY_VERSION, rails: Rails.version, puma: Puma::Const::PUMA_VERSION, rspec: RSpec::Core::Version::STRING, webmock: Gem.loaded_specs["webmock"].version.to_s,
         mysql: ActiveRecord::Base.lease_connection.select_value("SELECT VERSION()"),
         orders: [], lost: [], signatures: [], arrivals: [], changes: []}
 
@@ -231,51 +231,78 @@ RSpec.describe "決済サービスと連携する", order: :defined do
     expect([payment.reload.state, ito.status, Reservation.confirmed.count]).to eq(["refund_pending", "cancelled", 1])
   end
 
-  def rspec(file)
-    env = {"MINATO_PORT" => MINATO.to_s}
+  def rspec(file, code)
+    env = {"MINATO_PORT" => MINATO.to_s, "MINATO_CODE" => code}
     out, = Open3.capture2(env, "bundle", "exec", "rspec", "payment/#{file}", "--format", "json", "--order", "defined", chdir: File.dirname(__dir__))
     JSON.parse(out[/\{"version".*\}/])["examples"].map do |e|
-      {name: e["full_description"], passed: e["status"] == "passed", error: e.dig("exception", "message")&.lines&.map(&:strip)&.grep(/\Aexpected/)&.first&.sub(/contract-[\h-]+/, "contract-…")}
+      {name: e["full_description"], passed: e["status"] == "passed", error: e["exception"] && reason(e["exception"])}
     end
   end
 
+  # 期待した値と違うときは、その行だけを残す。例外のときは、種類とメッセージの1行目を残す。
+  def reason(exception)
+    lines = exception["message"].lines.map(&:strip)
+    expected = lines.grep(/\A(expected|got)/)
+    text = expected.any? ? expected.join("　") : "#{exception["class"]}: #{lines.find(&:present?)}"
+    text.sub(/contract-[\h-]+/, "contract-…").sub(/'Authorization'=>'[^']*'/, "'Authorization'=>'Bearer …'")
+  end
+
   it "決済の不整合を、照合で見つける" do
-    %w[lost refund renamed added].each do |scene|
+    date = Date.new(2027, 6, 20)
+    %w[lost refund key down renamed added].each do |scene|
       empty(capacity: 3)
       travel_to(NOON)
       SERVICE.paid = "succeeded" if scene == "renamed"
       SERVICE.extra = {"fee" => 18} if scene == "added"
-      payment = pay(scene == "lost" ? "card_check" : "card_ok")
+      load File.join(__dir__, "forgotten.rb") if scene == "key"
+      LINE.cut = :after if scene == "key"
+      SERVICE.down = scene == "down"
+      begin
+        pay(scene == "lost" ? "card_check" : "card_ok")
+      rescue Minato::Error => error
+        expect([scene, error.message]).to eq(%w[down 503])
+      end
+      payment = Payment.sole
+      LINE.cut, SERVICE.down = nil, false
+      payment.charge("card_ok") if scene == "key"
       pay("card_ok", id: 2, name: "青木 葵")
       pay("card_declined", id: 3, name: "森")
       SERVICE.finish("pay_1", "paid") if scene == "lost"
       ito.cancel_and_refund!(actor: Account.find(1)) if scene == "refund"
-      theirs = Minato.list(date: "2027-06-20")
-      differences = Reconciliation.call(Date.new(2027, 6, 20)).map { |our, _| our.reference }
+
+      travel_to(NOON + 21.hours) # 翌朝の9時
+      theirs = Minato.list(date: date.iso8601)
+      differences = Reconciliation.call(date).map { |our, their| their ? their["id"] : our.reference }
       row = ->(p) { {reference: p.reference, name: p.reservation.name, state: p.state, seat: p.reservation.status} }
       ours = Payment.order(:id).map(&row)
       scene == "refund" ? RefundPaymentsJob.perform_now : payment.reload.inquire
-      after = {ours: row[payment.reload], theirs: SERVICE.charges.first["status"], left: Reconciliation.call(Date.new(2027, 6, 20)).size}
+      after = {ours: row[payment.reload], theirs: Minato.find(payment.reference)&.fetch("status"), left: Reconciliation.call(date).size}
       travel_back
+      load File.join(__dir__, "minato.rb") if scene == "key"
       data[:changes] << {scene:, ours:, theirs:, differences:, after:}
     end
     expect(data[:changes].map { |c| [c[:scene], c[:differences], c[:after][:ours][:state], c[:after][:left]] }).to eq(
-      [["lost", ["payment-1"], "paid", 0], ["refund", ["payment-1"], "refunded", 0],
-       ["renamed", ["payment-1", "payment-2"], "unknown", 2], ["added", [], "paid", 0]]
+      [["lost", ["pay_1"], "paid", 0], ["refund", ["pay_1"], "refunded", 0], ["key", ["pay_1"], "paid", 1],
+       ["down", ["payment-1"], "failed", 0], ["renamed", %w[pay_1 pay_2], "unknown", 2], ["added", [], "paid", 0]]
     )
   end
 
-  it "状況ごとに、スタブを使うテストと契約テストを実行する" do
+  it "状況ごとに、決済サービスのテストを実行する" do
+    codes = {"key" => "unavailable,forgotten", "down" => ""}
     data[:changes].each do |change|
       empty(capacity: 3)
       SERVICE.paid = "succeeded" if change[:scene] == "renamed"
       SERVICE.extra = {"fee" => 18} if change[:scene] == "added"
-      stub, contract = %w[checkout_spec.rb contract_spec.rb].map { |file| Thread.new { rspec(file) } }.map(&:value)
-      change[:tests] = {stub:, contract:}
+      code = codes.fetch(change[:scene], "unavailable")
+      contract = Thread.new { rspec("contract_spec.rb", code) }
+      # この2つは同じデータベースを使うので、順番に実行する。
+      stub, http = rspec("checkout_spec.rb", code), rspec("webmock_spec.rb", code)
+      change[:tests] = {stub:, http:, contract: contract.value}
     end
-    failed = data[:changes].to_h { |c| [c[:scene], c[:tests].transform_values { |t| [t.size, t.count { |e| !e[:passed] }] }] }
-    expect(failed).to eq("lost" => {stub: [2, 0], contract: [6, 0]}, "refund" => {stub: [2, 0], contract: [6, 0]},
-                         "renamed" => {stub: [2, 0], contract: [6, 1]}, "added" => {stub: [2, 0], contract: [6, 0]})
+    failed = data[:changes].to_h { |c| [c[:scene], c[:tests].values.map { |t| [t.size, t.count { |e| !e[:passed] }] }] }
+    expect(failed).to eq("lost" => [[2, 0], [3, 0], [6, 0]], "refund" => [[2, 0], [3, 0], [6, 0]],
+                         "key" => [[2, 0], [3, 1], [6, 1]], "down" => [[2, 0], [3, 2], [6, 0]],
+                         "renamed" => [[2, 0], [3, 0], [6, 1]], "added" => [[2, 0], [3, 0], [6, 0]])
   end
 
   after(:all) do

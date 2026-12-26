@@ -1,0 +1,9 @@
+# give: 本人に渡すか
+# erase: 消すように頼まれたときの処理（replace 書き換える、clear 空にする、keep 残す）
+accounts.email:           { give: true,  erase: replace }
+accounts.password_digest: { give: false, erase: replace }
+events.title:             { give: true,  erase: keep }
+reservations.name:        { give: true,  erase: replace }
+reservations.note:        { give: true,  erase: clear }
+reservations.status:      { give: true,  erase: keep }
+booking_changes.action:   { give: true,  erase: keep }

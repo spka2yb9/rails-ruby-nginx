@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第32章で実行する申し込み処理。バリデーションだけの実装と、ユニーク制約を使う実装を比べる。
+# 第38章で実行する申し込み処理。バリデーションだけの実装と、ユニーク制約を使う実装を比べる。
 class Event
   #region book
   def book!(account, name)

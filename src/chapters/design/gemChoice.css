@@ -1,0 +1,198 @@
+/* 第97章　カレンダーの予定、年ごとの公開数、2つのバージョン、写しが届く先、問い合わせの文、検索の結果 */
+.agenda {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.agenda section {
+  padding: 8px 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.agenda .off {
+  border-color: #e9b9ad;
+  background: #fdeeea;
+}
+.agenda h3 {
+  margin: 0 0 6px;
+  color: var(--fg-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.agenda ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agenda li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  padding: 4px 10px;
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+  background: #eef1fb;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.agenda b {
+  font: 600 13px/1.6 var(--mono);
+}
+.agenda em,
+.gem-versions em {
+  color: #a23623;
+  font-style: normal;
+  font-weight: 600;
+}
+.agenda small {
+  flex-basis: 100%;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+.yearly {
+  margin: 0 0 12px;
+}
+.yearly figcaption {
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.yearly ol {
+  display: grid;
+  grid-template-columns: repeat(22, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  height: 142px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.yearly li {
+  display: grid;
+  justify-items: center;
+  font: 12px/1.5 var(--mono);
+}
+.yearly b {
+  font-weight: 500;
+}
+.yearly i {
+  width: 70%;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+.yearly li > span {
+  width: 100%;
+  border-top: 1px solid var(--line-strong);
+  color: var(--fg-muted);
+  text-align: center;
+}
+.yearly + .scroll :is(th, td),
+.duties :is(th, td) {
+  padding: 4px 12px;
+}
+.gem-versions,
+.copies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.gem-versions li {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.gem-versions b {
+  font: 600 16px/1.5 var(--mono);
+}
+.gem-versions .chosen {
+  border-color: var(--accent);
+  background: #eef1fb;
+}
+.gem-versions em {
+  color: var(--accent);
+}
+.copies li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.copies small {
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.copies li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 12px;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+}
+.copies b {
+  font-weight: 600;
+}
+.copies span {
+  padding: 1px 10px;
+  border-radius: 6px;
+  background: #eef1fb;
+}
+.duties {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.duties :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.duties td:nth-child(2) {
+  white-space: nowrap;
+}
+.duties .on td {
+  background: #fff6dc;
+  color: #6d4d00;
+}
+.inquiry-text {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.inquiry-text > div {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.inquiry-text dt {
+  margin-bottom: 2px;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.inquiry-text dd {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+/* 5行の表と結果の文が、固定した実習の高さに収まるようにする。 */
+.inquiry-text + .verdicts :is(th, td) {
+  padding-block: 7px;
+}
+/* 実習が本文の横に並ぶ幅でも、長い行の右端まで読めるように折り返す。 */
+.found-lines .code-block {
+  margin: 12px 0 0;
+}
+.found-lines pre code {
+  white-space: pre-wrap;
+}

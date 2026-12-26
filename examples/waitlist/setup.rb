@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第77章で実行する例の準備。第76章までの予約アプリに、メールの送信とキャンセル待ちのテーブルを追加する。
+# 第102章で実行する例の準備。第99章までの予約アプリに、メールの送信とキャンセル待ちのテーブルを追加する。
 require_relative "../booking_app/setup"
 require "active_job"
 require "action_mailer"

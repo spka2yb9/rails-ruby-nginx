@@ -1,0 +1,69 @@
+{
+  "chrome": "148.0.7778.178",
+  "nginx": "1.30.6",
+  "results": {
+    "none_denied": {
+      "css": true,
+      "image": true,
+      "font": false,
+      "module": false,
+      "plain": true,
+      "errors": [
+        "Access to script at 'https://cdn.example.net/assets/entry.js' from origin 'https://events.example.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Access to font at 'https://cdn.example.net/assets/title.ttf' from origin 'https://events.example.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+      ]
+    },
+    "none_allowed": {
+      "css": true,
+      "image": true,
+      "font": true,
+      "module": true,
+      "plain": true,
+      "errors": []
+    },
+    "self_denied": {
+      "css": false,
+      "image": false,
+      "font": false,
+      "module": false,
+      "plain": false,
+      "errors": [
+        "Loading the stylesheet 'https://cdn.example.net/assets/app.css' violates the following Content Security Policy directive: \"default-src 'self'\". Note that 'style-src-elem' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+        "Loading the image 'https://cdn.example.net/assets/stars.svg' violates the following Content Security Policy directive: \"default-src 'self'\". Note that 'img-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://cdn.example.net/assets/count.js' violates the following Content Security Policy directive: \"script-src 'self' 'nonce-n1'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Access to script at 'https://cdn.example.net/assets/entry.js' from origin 'https://events.example.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+      ]
+    },
+    "self_allowed": {
+      "css": false,
+      "image": false,
+      "font": false,
+      "module": true,
+      "plain": false,
+      "errors": [
+        "Loading the stylesheet 'https://cdn.example.net/assets/app.css' violates the following Content Security Policy directive: \"default-src 'self'\". Note that 'style-src-elem' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+        "Loading the image 'https://cdn.example.net/assets/stars.svg' violates the following Content Security Policy directive: \"default-src 'self'\". Note that 'img-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://cdn.example.net/assets/count.js' violates the following Content Security Policy directive: \"script-src 'self' 'nonce-n1'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+      ]
+    },
+    "cdn_denied": {
+      "css": true,
+      "image": true,
+      "font": false,
+      "module": false,
+      "plain": true,
+      "errors": [
+        "Access to script at 'https://cdn.example.net/assets/entry.js' from origin 'https://events.example.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Access to font at 'https://cdn.example.net/assets/title.ttf' from origin 'https://events.example.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+      ]
+    },
+    "cdn_allowed": {
+      "css": true,
+      "image": true,
+      "font": true,
+      "module": true,
+      "plain": true,
+      "errors": []
+    }
+  }
+}

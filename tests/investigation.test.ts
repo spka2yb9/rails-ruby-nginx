@@ -13,7 +13,7 @@ import {
 } from '../src/labs/investigation'
 import { rubyExercise, titleSource, titleResult, baseTitle } from '../src/labs/investigateRuby'
 
-describe('第25章　不具合を再現する', () => {
+describe('第27章　不具合を再現する', () => {
   it('2種類のコード、2人の主催者、6種類の入力に対応する記録が1件ずつある', () => {
     expect(data.cases).toHaveLength(24)
     const used = new Set()
@@ -105,7 +105,7 @@ describe('第25章　不具合を再現する', () => {
   })
 })
 
-describe('第26章　呼び出されたメソッドの定義を探す', () => {
+describe('第28章　呼び出されたメソッドの定義を探す', () => {
   it('画面に表示するコードと、実行するRubyの行番号が一致する', () => {
     for (const mixin of ['', 'include Count', 'prepend Count']) {
       const source = titleSource(mixin, baseTitle)

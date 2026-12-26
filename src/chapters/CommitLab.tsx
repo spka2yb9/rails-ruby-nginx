@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { BellRing, CalendarX2, Mail, MailX, OctagonX, RotateCcw } from 'lucide-react'
+import { BellRing, CalendarX2, History, Mail, MailX, OctagonX, RotateCcw } from 'lucide-react'
 import { Execute, Rows, Workshop } from '../components/Workshop'
 import { Choice } from '../components/controls'
-import { CodeBlock } from '../components/code'
+import { CodeBlock, extractRegion } from '../components/code'
 import { StepNav, useStep } from '../components/Steps'
 import { useRunner } from '../labs/useRunner'
 import { tidy } from '../labs/timeline'
@@ -16,7 +16,9 @@ import {
   pickNotice,
   pickScope,
   pickStop,
+  pickTrail,
   pickWay,
+  trails,
   txPresets,
   txViews,
   unexplained,
@@ -25,8 +27,11 @@ import {
   type Scope,
   type Timing,
   type Together,
+  type Trail,
   type Way,
 } from '../labs/commit'
+import club from '../../examples/paper_trail/setup.rb?raw'
+import clubWays from '../../examples/paper_trail/ways.rb?raw'
 
 const start = { status: 'confirmed', changes: [] as (string | number)[][] }
 function Held({ title, held, label }: { title: string; held: typeof start; label: string }) {
@@ -411,6 +416,75 @@ export function NoticeLab({ view, select }: { view: NoticeView; select: (v: Noti
           ) : (
             <p>「次へ」で最後まで進めると、予約とメールの結果を確認できます。</p>
           )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const people: Record<string, string> = { 3: '3（小林さん）', 9: '9（事務局）' }
+export function HistoryLab({ way, select }: { way: Trail; select: (way: Trail) => void }) {
+  const { sql, row, versions, kept } = pickTrail(way)
+  const web = way === 'screen' || way === 'destroy'
+  return (
+    <section className="surface request-lab" aria-label="予約の取り消し方と、versions に残る行を比べる">
+      <div className="panel-head bar">
+        <h2 className="panel-title">
+          <History />
+          予約番号3の取り消し方を変える
+        </h2>
+        <span className="badge">Railsの実行記録</span>
+      </div>
+      <div className="draw-options">
+        <Choice label="取り消し方" options={trails} value={way} onChange={select} />
+      </div>
+      <div className="journey">
+        <div>
+          <CodeBlock
+            title={web ? 'reservations_controller.rb' : 'bin/rails console'}
+            lang="rb"
+            code={extractRegion(web ? club : clubWays, way)}
+          />
+          <h3>発行されたSQL</h3>
+          <ol className="sent-steps">
+            {sql.map((s, i) => (
+              <li key={i} className={s.endsWith('versions') ? 'saved' : ''}>
+                <code>{s}</code>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="journey-result" role="status">
+          <div className="held">
+            <h3>versions の行</h3>
+            <Rows
+              label="versions の行"
+              columns={['event', 'whodunnit', 'object の status']}
+              rows={versions.map((v) => [
+                v.event,
+                v.whodunnit ? (people[v.whodunnit] ?? v.whodunnit) : 'NULL',
+                v.object?.status ?? 'NULL',
+              ])}
+            />
+          </div>
+          <div className="held">
+            <h3>予約の行</h3>
+            {row ? (
+              <dl className="facts">
+                <div>
+                  <dt>status</dt>
+                  <dd>{row.status}</dd>
+                </div>
+                <div>
+                  <dt>updated_at</dt>
+                  <dd>{row.touched ? '取り消した日時' : '申し込んだ日時のまま'}</dd>
+                </div>
+              </dl>
+            ) : (
+              <p>予約番号3の行はありません。</p>
+            )}
+          </div>
+          <p className={kept ? 'good' : 'bad'}>{trails.find((t) => t.value === way)!.result}</p>
         </div>
       </div>
     </section>

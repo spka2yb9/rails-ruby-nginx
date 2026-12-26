@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第38章で実行する例の準備。第37章のアプリにActive Storageを追加する。
+# 第48章で実行する例の準備。第47章のアプリにActive Storageを追加する。
 require "rails"
 ENV["DATABASE_URL"] = "mysql2://recorder:#{ENV.fetch("LAB_PASSWORD")}@127.0.0.1:#{ENV.fetch("LAB_PORT")}/rails_lab_recording"
 require "active_job/railtie"

@@ -1,0 +1,26 @@
+{
+  "ruby": "3.4.8",
+  "linear": [
+    false,
+    true
+  ],
+  "slow": [
+    {
+      "length": 16,
+      "seconds": 0.0032
+    },
+    {
+      "length": 20,
+      "seconds": 0.0467
+    },
+    {
+      "length": 24,
+      "seconds": 0.7082
+    }
+  ],
+  "fast": {
+    "length": 50000,
+    "seconds": 0.0071
+  },
+  "error": "Regexp::TimeoutError: regexp match timeout"
+}

@@ -14,8 +14,8 @@ require_relative "duo"
 MemberApp.routes.draw do
   get "/form", to: "logins#form"
   post "/login", to: "logins#create"
-  get "/events/:id/edit", to: "guides#edit"
-  patch "/events/:id", to: "guides#update"
+  get "/events/:id/edit", to: "events#edit"
+  patch "/events/:id", to: "events#update"
 end
 
 PASSWORD = SecureRandom.hex(20)

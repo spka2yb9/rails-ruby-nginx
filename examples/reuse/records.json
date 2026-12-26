@@ -1,0 +1,186 @@
+{
+  "nginx": "1.30.6",
+  "puma": "7.2.0",
+  "reuse": [
+    {
+      "timeout": "5s",
+      "margin": 0.05,
+      "rows": [
+        {
+          "seconds": 3,
+          "first": 200,
+          "reused": true,
+          "second": 200
+        },
+        {
+          "seconds": 5,
+          "first": 200,
+          "reused": true,
+          "second": null
+        },
+        {
+          "seconds": 8,
+          "first": 200,
+          "reused": false,
+          "second": 200
+        }
+      ],
+      "closed": 5.0,
+      "log": [
+        {
+          "after": "idle",
+          "connection": 1,
+          "nth": 1,
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "after": "3",
+          "connection": 2,
+          "nth": 1,
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "after": "5",
+          "connection": 3,
+          "nth": 1,
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "after": "8",
+          "connection": 4,
+          "nth": 1,
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "after": "3",
+          "connection": 2,
+          "nth": 2,
+          "method": "POST",
+          "status": 200
+        },
+        {
+          "after": "8",
+          "connection": 10,
+          "nth": 1,
+          "method": "POST",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "timeout": "75s",
+      "margin": 0.05,
+      "rows": [
+        {
+          "seconds": 3,
+          "first": 200,
+          "reused": true,
+          "second": 200
+        },
+        {
+          "seconds": 5,
+          "first": 200,
+          "reused": true,
+          "second": 200
+        },
+        {
+          "seconds": 8,
+          "first": 200,
+          "reused": true,
+          "second": 200
+        }
+      ],
+      "closed": null,
+      "log": [
+        {
+          "after": "idle",
+          "connection": 1,
+          "nth": 1,
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "after": "3",
+          "connection": 2,
+          "nth": 1,
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "after": "5",
+          "connection": 3,
+          "nth": 1,
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "after": "8",
+          "connection": 4,
+          "nth": 1,
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "after": "3",
+          "connection": 2,
+          "nth": 2,
+          "method": "POST",
+          "status": 200
+        },
+        {
+          "after": "5",
+          "connection": 3,
+          "nth": 2,
+          "method": "POST",
+          "status": 200
+        },
+        {
+          "after": "8",
+          "connection": 4,
+          "nth": 2,
+          "method": "POST",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "burst": [
+    {
+      "limit": 20,
+      "count": 5,
+      "200": 5,
+      "errors": {}
+    },
+    {
+      "limit": 20,
+      "count": 20,
+      "closed": 11,
+      "200": 9,
+      "errors": {
+        "[warn] 20 worker_connections are not enough, reusing connections": 1,
+        "[alert] 20 worker_connections are not enough": 11
+      }
+    },
+    {
+      "limit": 1024,
+      "count": 5,
+      "200": 5,
+      "errors": {}
+    },
+    {
+      "limit": 1024,
+      "count": 20,
+      "200": 20,
+      "errors": {}
+    }
+  ],
+  "limited": {
+    "lines": 119339,
+    "message": "Listen loop: #<Errno::EMFILE: Too many open files - accept(2)>"
+  },
+  "warning": "[warn] 4096 worker_connections exceed open file resource limit: 1024"
+}

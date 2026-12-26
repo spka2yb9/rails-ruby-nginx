@@ -1,0 +1,54 @@
+diff --git a/both_detail.rb b/both_detail.rb
+new file mode 100644
+index 0000000..1d1f56a
+--- /dev/null
++++ b/both_detail.rb
+@@ -0,0 +1,10 @@
++# frozen_string_literal: true
++
++class BothDetail < ApplicationRecord
++  has_one :event, as: :detail
++  validates :place, :rain_contact, :join_url, :recording_until, presence: true
++
++  def how_to_join
++    "会場（#{place}）とオンライン"
++  end
++end
+diff --git a/db/2_create_both_details.rb b/db/2_create_both_details.rb
+new file mode 100644
+index 0000000..1ed3f99
+--- /dev/null
++++ b/db/2_create_both_details.rb
+@@ -0,0 +1,16 @@
++# frozen_string_literal: true
++
++class CreateBothDetails < ActiveRecord::Migration[8.1]
++  def up
++    create_table :both_details do |t|
++      t.string :place, null: false
++      t.string :rain_contact, null: false
++      t.string :join_url, null: false
++      t.date :recording_until, null: false
++    end
++    remove_check_constraint :events, name: "events_detail_type"
++    add_check_constraint :events, <<~SQL.squish, name: "events_detail_type"
++      detail_type IN ('VenueDetail', 'StreamDetail', 'BothDetail')
++    SQL
++  end
++end
+diff --git a/event.rb b/event.rb
+index a261293..8cb661f 100644
+--- a/event.rb
++++ b/event.rb
+@@ -2,9 +2,9 @@
+ 
+ class Event < ApplicationRecord
+   #region relations
+-  delegated_type :detail, types: %w[VenueDetail StreamDetail], dependent: :destroy
++  delegated_type :detail, types: %w[VenueDetail StreamDetail BothDetail], dependent: :destroy
+   #endregion
+-  scope :joinable_online, -> { stream_details }
++  scope :joinable_online, -> { where(detail_type: %w[StreamDetail BothDetail]) }
+ 
+   #region way
+   def how_to_join

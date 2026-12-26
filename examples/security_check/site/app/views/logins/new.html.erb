@@ -1,0 +1,10 @@
+<% content_for :title, "ログイン" %>
+<h1>ログイン</h1>
+<%= form_with url: login_path do |form| %>
+  <%= hidden_field_tag :return_to, params[:return_to] %>
+  <%= form.label :email, "メールアドレス" %>
+  <%= form.email_field :email %>
+  <%= form.label :password, "パスワード" %>
+  <%= form.password_field :password %>
+  <%= form.submit "ログインする" %>
+<% end %>

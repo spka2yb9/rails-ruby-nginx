@@ -1,0 +1,729 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "march": {
+    "overwritten": {
+      "number": "2027-3-304-1",
+      "issued_on": "2027-06-21",
+      "customer": "湖畔ホテル",
+      "issuer": "星空予約 T1234567890123",
+      "lines": [
+        {
+          "used_on": "2027-03-06",
+          "item": "資料",
+          "quantity": 10,
+          "unit_price": 500,
+          "tax_rate": 10,
+          "reduced": false,
+          "amount": 5000
+        },
+        {
+          "used_on": "2027-03-06",
+          "item": "クッキー",
+          "quantity": 10,
+          "unit_price": 252,
+          "tax_rate": 1,
+          "reduced": true,
+          "amount": 2520
+        },
+        {
+          "used_on": "2027-03-13",
+          "item": "資料",
+          "quantity": 13,
+          "unit_price": 500,
+          "tax_rate": 10,
+          "reduced": false,
+          "amount": 6500
+        },
+        {
+          "used_on": "2027-03-13",
+          "item": "クッキー",
+          "quantity": 13,
+          "unit_price": 252,
+          "tax_rate": 1,
+          "reduced": true,
+          "amount": 3276
+        },
+        {
+          "used_on": "2027-03-20",
+          "item": "資料",
+          "quantity": 7,
+          "unit_price": 500,
+          "tax_rate": 10,
+          "reduced": false,
+          "amount": 3500
+        },
+        {
+          "used_on": "2027-03-20",
+          "item": "クッキー",
+          "quantity": 7,
+          "unit_price": 252,
+          "tax_rate": 1,
+          "reduced": true,
+          "amount": 1764
+        },
+        {
+          "used_on": "2027-03-27",
+          "item": "資料",
+          "quantity": 12,
+          "unit_price": 500,
+          "tax_rate": 10,
+          "reduced": false,
+          "amount": 6000
+        },
+        {
+          "used_on": "2027-03-27",
+          "item": "クッキー",
+          "quantity": 12,
+          "unit_price": 252,
+          "tax_rate": 1,
+          "reduced": true,
+          "amount": 3024
+        }
+      ],
+      "totals": [
+        {
+          "rate": 10,
+          "amount": 21000,
+          "tax": 1909
+        },
+        {
+          "rate": 1,
+          "amount": 10584,
+          "tax": 104
+        }
+      ]
+    },
+    "dated": {
+      "number": "2027-3-304-1",
+      "issued_on": "2027-06-21",
+      "customer": "湖畔ホテル",
+      "issuer": "星空予約 T1234567890123",
+      "lines": [
+        {
+          "used_on": "2027-03-06",
+          "item": "資料",
+          "quantity": 10,
+          "unit_price": 500,
+          "tax_rate": 10,
+          "reduced": false,
+          "amount": 5000
+        },
+        {
+          "used_on": "2027-03-06",
+          "item": "クッキー",
+          "quantity": 10,
+          "unit_price": 270,
+          "tax_rate": 8,
+          "reduced": true,
+          "amount": 2700
+        },
+        {
+          "used_on": "2027-03-13",
+          "item": "資料",
+          "quantity": 13,
+          "unit_price": 500,
+          "tax_rate": 10,
+          "reduced": false,
+          "amount": 6500
+        },
+        {
+          "used_on": "2027-03-13",
+          "item": "クッキー",
+          "quantity": 13,
+          "unit_price": 270,
+          "tax_rate": 8,
+          "reduced": true,
+          "amount": 3510
+        },
+        {
+          "used_on": "2027-03-20",
+          "item": "資料",
+          "quantity": 7,
+          "unit_price": 500,
+          "tax_rate": 10,
+          "reduced": false,
+          "amount": 3500
+        },
+        {
+          "used_on": "2027-03-20",
+          "item": "クッキー",
+          "quantity": 7,
+          "unit_price": 270,
+          "tax_rate": 8,
+          "reduced": true,
+          "amount": 1890
+        },
+        {
+          "used_on": "2027-03-27",
+          "item": "資料",
+          "quantity": 12,
+          "unit_price": 500,
+          "tax_rate": 10,
+          "reduced": false,
+          "amount": 6000
+        },
+        {
+          "used_on": "2027-03-27",
+          "item": "クッキー",
+          "quantity": 12,
+          "unit_price": 270,
+          "tax_rate": 8,
+          "reduced": true,
+          "amount": 3240
+        }
+      ],
+      "totals": [
+        {
+          "rate": 10,
+          "amount": 21000,
+          "tax": 1909
+        },
+        {
+          "rate": 8,
+          "amount": 11340,
+          "tax": 840
+        }
+      ]
+    }
+  },
+  "may": {
+    "number": "2027-5-304-1",
+    "issued_on": "2027-05-31",
+    "customer": "湖畔ホテル",
+    "issuer": "星空予約 T1234567890123",
+    "lines": [
+      {
+        "used_on": "2027-05-01",
+        "item": "資料",
+        "quantity": 12,
+        "unit_price": 500,
+        "tax_rate": 10,
+        "reduced": false,
+        "amount": 6000
+      },
+      {
+        "used_on": "2027-05-01",
+        "item": "クッキー",
+        "quantity": 12,
+        "unit_price": 252,
+        "tax_rate": 1,
+        "reduced": true,
+        "amount": 3024
+      },
+      {
+        "used_on": "2027-05-08",
+        "item": "資料",
+        "quantity": 9,
+        "unit_price": 500,
+        "tax_rate": 10,
+        "reduced": false,
+        "amount": 4500
+      },
+      {
+        "used_on": "2027-05-08",
+        "item": "クッキー",
+        "quantity": 9,
+        "unit_price": 252,
+        "tax_rate": 1,
+        "reduced": true,
+        "amount": 2268
+      },
+      {
+        "used_on": "2027-05-15",
+        "item": "資料",
+        "quantity": 14,
+        "unit_price": 500,
+        "tax_rate": 10,
+        "reduced": false,
+        "amount": 7000
+      },
+      {
+        "used_on": "2027-05-15",
+        "item": "クッキー",
+        "quantity": 14,
+        "unit_price": 252,
+        "tax_rate": 1,
+        "reduced": true,
+        "amount": 3528
+      },
+      {
+        "used_on": "2027-05-22",
+        "item": "資料",
+        "quantity": 11,
+        "unit_price": 500,
+        "tax_rate": 10,
+        "reduced": false,
+        "amount": 5500
+      },
+      {
+        "used_on": "2027-05-22",
+        "item": "クッキー",
+        "quantity": 11,
+        "unit_price": 252,
+        "tax_rate": 1,
+        "reduced": true,
+        "amount": 2772
+      },
+      {
+        "used_on": "2027-05-29",
+        "item": "資料",
+        "quantity": 8,
+        "unit_price": 500,
+        "tax_rate": 10,
+        "reduced": false,
+        "amount": 4000
+      },
+      {
+        "used_on": "2027-05-29",
+        "item": "クッキー",
+        "quantity": 8,
+        "unit_price": 252,
+        "tax_rate": 1,
+        "reduced": true,
+        "amount": 2016
+      }
+    ],
+    "totals": [
+      {
+        "rate": 10,
+        "amount": 27000,
+        "tax": 2454
+      },
+      {
+        "rate": 1,
+        "amount": 13608,
+        "tax": 134
+      }
+    ]
+  },
+  "taxes": [
+    {
+      "unit": 540,
+      "line": 545
+    },
+    {
+      "unit": 24,
+      "line": 29
+    },
+    {
+      "unit": 405,
+      "line": 409
+    },
+    {
+      "unit": 18,
+      "line": 22
+    },
+    {
+      "unit": 630,
+      "line": 636
+    },
+    {
+      "unit": 28,
+      "line": 34
+    },
+    {
+      "unit": 495,
+      "line": 500
+    },
+    {
+      "unit": 22,
+      "line": 27
+    },
+    {
+      "unit": 360,
+      "line": 363
+    },
+    {
+      "unit": 16,
+      "line": 19
+    }
+  ],
+  "per_unit": 2538,
+  "fix": {
+    "rewritten": [
+      {
+        "number": "2027-5-304-1",
+        "issued_on": "2027-05-31",
+        "customer": "湖畔ホテル",
+        "issuer": "星空予約 T1234567890123",
+        "lines": [
+          {
+            "used_on": "2027-05-01",
+            "item": "資料",
+            "quantity": 12,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 6000
+          },
+          {
+            "used_on": "2027-05-01",
+            "item": "クッキー",
+            "quantity": 12,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 3024
+          },
+          {
+            "used_on": "2027-05-08",
+            "item": "資料",
+            "quantity": 9,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 4500
+          },
+          {
+            "used_on": "2027-05-08",
+            "item": "クッキー",
+            "quantity": 9,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 2268
+          },
+          {
+            "used_on": "2027-05-15",
+            "item": "資料",
+            "quantity": 12,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 6000
+          },
+          {
+            "used_on": "2027-05-15",
+            "item": "クッキー",
+            "quantity": 12,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 3024
+          },
+          {
+            "used_on": "2027-05-22",
+            "item": "資料",
+            "quantity": 11,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 5500
+          },
+          {
+            "used_on": "2027-05-22",
+            "item": "クッキー",
+            "quantity": 11,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 2772
+          },
+          {
+            "used_on": "2027-05-29",
+            "item": "資料",
+            "quantity": 8,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 4000
+          },
+          {
+            "used_on": "2027-05-29",
+            "item": "クッキー",
+            "quantity": 8,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 2016
+          }
+        ],
+        "totals": [
+          {
+            "rate": 10,
+            "amount": 26000,
+            "tax": 2363
+          },
+          {
+            "rate": 1,
+            "amount": 13104,
+            "tax": 129
+          }
+        ]
+      }
+    ],
+    "added": [
+      {
+        "number": "2027-5-304-1",
+        "issued_on": "2027-05-31",
+        "customer": "湖畔ホテル",
+        "issuer": "星空予約 T1234567890123",
+        "lines": [
+          {
+            "used_on": "2027-05-01",
+            "item": "資料",
+            "quantity": 12,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 6000
+          },
+          {
+            "used_on": "2027-05-01",
+            "item": "クッキー",
+            "quantity": 12,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 3024
+          },
+          {
+            "used_on": "2027-05-08",
+            "item": "資料",
+            "quantity": 9,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 4500
+          },
+          {
+            "used_on": "2027-05-08",
+            "item": "クッキー",
+            "quantity": 9,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 2268
+          },
+          {
+            "used_on": "2027-05-15",
+            "item": "資料",
+            "quantity": 14,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 7000
+          },
+          {
+            "used_on": "2027-05-15",
+            "item": "クッキー",
+            "quantity": 14,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 3528
+          },
+          {
+            "used_on": "2027-05-22",
+            "item": "資料",
+            "quantity": 11,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 5500
+          },
+          {
+            "used_on": "2027-05-22",
+            "item": "クッキー",
+            "quantity": 11,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 2772
+          },
+          {
+            "used_on": "2027-05-29",
+            "item": "資料",
+            "quantity": 8,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 4000
+          },
+          {
+            "used_on": "2027-05-29",
+            "item": "クッキー",
+            "quantity": 8,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 2016
+          }
+        ],
+        "totals": [
+          {
+            "rate": 10,
+            "amount": 27000,
+            "tax": 2454
+          },
+          {
+            "rate": 1,
+            "amount": 13608,
+            "tax": 134
+          }
+        ]
+      },
+      {
+        "number": "2027-5-304-2",
+        "issued_on": "2027-06-21",
+        "customer": "湖畔ホテル",
+        "issuer": "星空予約 T1234567890123",
+        "lines": [
+          {
+            "used_on": "2027-05-01",
+            "item": "資料",
+            "quantity": 12,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 6000
+          },
+          {
+            "used_on": "2027-05-01",
+            "item": "クッキー",
+            "quantity": 12,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 3024
+          },
+          {
+            "used_on": "2027-05-08",
+            "item": "資料",
+            "quantity": 9,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 4500
+          },
+          {
+            "used_on": "2027-05-08",
+            "item": "クッキー",
+            "quantity": 9,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 2268
+          },
+          {
+            "used_on": "2027-05-15",
+            "item": "資料",
+            "quantity": 12,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 6000
+          },
+          {
+            "used_on": "2027-05-15",
+            "item": "クッキー",
+            "quantity": 12,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 3024
+          },
+          {
+            "used_on": "2027-05-22",
+            "item": "資料",
+            "quantity": 11,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 5500
+          },
+          {
+            "used_on": "2027-05-22",
+            "item": "クッキー",
+            "quantity": 11,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 2772
+          },
+          {
+            "used_on": "2027-05-29",
+            "item": "資料",
+            "quantity": 8,
+            "unit_price": 500,
+            "tax_rate": 10,
+            "reduced": false,
+            "amount": 4000
+          },
+          {
+            "used_on": "2027-05-29",
+            "item": "クッキー",
+            "quantity": 8,
+            "unit_price": 252,
+            "tax_rate": 1,
+            "reduced": true,
+            "amount": 2016
+          }
+        ],
+        "totals": [
+          {
+            "rate": 10,
+            "amount": 26000,
+            "tax": 2363
+          },
+          {
+            "rate": 1,
+            "amount": 13104,
+            "tax": 129
+          }
+        ]
+      }
+    ]
+  },
+  "errors": {
+    "readonly": {
+      "class": "ActiveRecord::ReadOnlyRecord",
+      "message": "InvoiceLine is marked as readonly"
+    },
+    "twice": {
+      "class": "ActiveRecord::RecordNotUnique",
+      "message": "Mysql2::Error: Duplicate entry '304-2027-05-01-1' for key 'invoices.index_invoices_on_customer_id_and_month_and_version'"
+    }
+  },
+  "boundary": [
+    [
+      "2027-03-31",
+      270,
+      8
+    ],
+    [
+      "2027-04-01",
+      252,
+      1
+    ],
+    [
+      "2029-03-31",
+      252,
+      1
+    ],
+    [
+      "2029-04-01",
+      270,
+      8
+    ]
+  ],
+  "tests": {
+    "fixed": {
+      "summary": "2 examples, 0 failures",
+      "diff": []
+    },
+    "per_line": {
+      "summary": "2 examples, 2 failures",
+      "diff": [
+        "-10 => {amount: 21000, tax: 1909},",
+        "+10 => {amount: 21000, tax: 1907},",
+        "-1 => {amount: 13608, tax: 134},",
+        "-10 => {amount: 27000, tax: 2454},",
+        "+1 => {amount: 13608, tax: 131},",
+        "+10 => {amount: 27000, tax: 2453},"
+      ]
+    }
+  }
+}

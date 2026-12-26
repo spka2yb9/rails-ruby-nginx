@@ -1,0 +1,6 @@
+<h1><%= @event.title %>の名簿</h1>
+<ul>
+  <% @event.reservations.confirmed.order(:id).each do |reservation| %>
+    <li><%= reservation.id %>　<%= reservation.name %></li>
+  <% end %>
+</ul>

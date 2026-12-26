@@ -1,0 +1,7 @@
+#!/bin/sh
+# cronからRailsのタスクを実行する。使い方　bin/cron reminders:prepare
+cd /srv/events/current || exit 1
+PATH=/opt/ruby/bin:$PATH
+set -a
+. /etc/events/staging.env
+bin/rails "$@" >> log/cron.log 2>&1

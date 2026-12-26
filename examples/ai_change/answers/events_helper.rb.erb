@@ -1,0 +1,19 @@
+module EventsHelper
+  # 主催者のイベントの一覧に表示する残席の案内
+  def seats_label(event)
+<%- if purpose -%>
+    return "受付終了" unless event.open_for_changes?
+
+<%- end -%>
+    left = <%= rule ? "event.seats_left" : "event.capacity - event.reservations.count" %>
+    return "残り#{left}席" if left.positive?
+    return "満席" unless event.waitlist_enabled?
+
+<%- if check -%>
+    waiting = event.waitlist_entries.where(state: "waiting").count
+    "満席（#{waiting}人が待っています）"
+<%- else -%>
+    "満席（#{event.waitlist_count}人が待っています）"
+<%- end -%>
+  end
+end

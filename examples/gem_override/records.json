@@ -1,0 +1,50 @@
+{
+  "ruby": "3.4.8",
+  "search": "git grep -nE '\\b(prepend|class_eval)\\b|^ *(class|module) (Active|Action|Rails)' config lib",
+  "found": "config/initializers/label_printer.rb:2:LabelPrinter::Label.prepend(Module.new do",
+  "runs": [
+    {
+      "version": "1.4.0",
+      "code": "none",
+      "ok": true,
+      "printed": "19:00?21:00",
+      "error": null
+    },
+    {
+      "version": "1.4.0",
+      "code": "override",
+      "ok": true,
+      "printed": "19:00～21:00",
+      "error": null
+    },
+    {
+      "version": "1.4.0",
+      "code": "guarded",
+      "ok": true,
+      "printed": "19:00～21:00",
+      "error": null
+    },
+    {
+      "version": "1.5.0",
+      "code": "none",
+      "ok": true,
+      "printed": "19:00?21:00",
+      "error": null
+    },
+    {
+      "version": "1.5.0",
+      "code": "override",
+      "ok": true,
+      "printed": "19:00?21:00",
+      "error": null
+    },
+    {
+      "version": "1.5.0",
+      "code": "guarded",
+      "ok": false,
+      "printed": "",
+      "error": "label_printer 1.5.0でも、この上書きが必要かを確認してください (RuntimeError)"
+    }
+  ],
+  "reproduced": "19:00?21:00"
+}

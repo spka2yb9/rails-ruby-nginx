@@ -3,7 +3,7 @@ import data from '../examples/release_records.json'
 import { current, folders, linkHistory, stages } from '../src/labs/release'
 import { decide, evidence, inspect, startInspection, trials, type Inspection } from '../src/labs/inspection'
 
-describe('第23章　Capistranoで初めてデプロイする', () => {
+describe('第25章　Capistranoで初めてデプロイする', () => {
   it('deploy:updating の時点ではcurrentは前のバージョンを指し、deploy:publishing で切り替わる', () => {
     expect(data.firstDir).toMatch(/^\d{14}$/)
     expect(data.secondDir).toMatch(/^\d{14}$/)
@@ -54,7 +54,7 @@ function choose(s: Inspection, label: string) {
   return decide(s, item)
 }
 
-describe('第24章　デプロイしたアプリをチームで確認する', () => {
+describe('第26章　デプロイしたアプリをチームで確認する', () => {
   it('記録Aでは完了画面が開き、復元先にはデプロイ前の予約だけがある', () => {
     const saved = choose(startInspection('A'), '予約を1件申し込む')
     expect(evidence(saved).log).toContain('303 See Other\nLocation: /reservations/2')

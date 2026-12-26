@@ -1,0 +1,23 @@
+diff --git a/app/javascript/event_page.js b/app/javascript/event_page.js
+index 87a18cd..5b2b48c 100644
+--- a/app/javascript/event_page.js
++++ b/app/javascript/event_page.js
+@@ -10,2 +10,9 @@ export async function showEvent(app, id) {
+   const form = entryForm(id, message)
++  const full = element("p", "満席のため、申し込みを締め切りました。")
++  const update = (seatsLeft) => {
++    seats.textContent = `残り${seatsLeft}人`
++    form.hidden = seatsLeft === 0
++    full.hidden = seatsLeft > 0
++  }
++  update(event.seats_left)
+   document.title = event.title
+@@ -17,2 +24,3 @@ export async function showEvent(app, id) {
+     form,
++    full,
+     element("a", "イベントの一覧", { href: "/events" }),
+@@ -21,3 +29,3 @@ export async function showEvent(app, id) {
+     const latest = await getJson(`/api/events/${id}`)
+-    seats.textContent = `残り${latest.seats_left}人`
++    update(latest.seats_left)
+   }, 30_000)

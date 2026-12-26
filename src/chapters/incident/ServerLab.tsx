@@ -1,7 +1,8 @@
-import { FileClock, HardDrive, ListChecks, SearchCode, SquareTerminal } from 'lucide-react'
+import { FileClock, Gauge, HardDrive, ListChecks, SearchCode, SquareTerminal } from 'lucide-react'
 import { Choice } from '../../components/controls'
 import { Console, Lab } from '../../components/Lab'
 import { Rows } from '../../components/Workshop'
+import { pickState, states, type State } from '../../labs/incident/load'
 import {
   cases,
   causes,
@@ -27,6 +28,7 @@ import {
   type Scene,
   type Step,
 } from '../../labs/incident/server'
+import { Verdicts } from '../waiting/parts'
 
 export function ConsoleLab({ host, select }: { host: Host; select: (v: Host) => void }) {
   return (
@@ -71,6 +73,24 @@ const Screen = ({ command, output }: { command: string; output: string }) => (
     </div>
   </div>
 )
+
+export function LoadLab({ state, select }: { state: State; select: (v: State) => void }) {
+  const r = pickState(state)
+  return (
+    <Lab
+      title="vmstatで、何を待っているかを調べる"
+      icon={Gauge}
+      badge="実行記録"
+      options={<Choice label="サーバーの状態" options={states} value={state} onChange={select} />}
+      tone={r.ok ? 'good' : 'bad'}
+      result={r.result}
+    >
+      <Screen command="vmstat 1 6" output={r.vmstat} />
+      <Verdicts label="2行目から6行目までの平均" columns={['列', '値', '意味']} rows={r.rows} />
+      <Screen command="ps -eo state,args | grep '^[RD]'" output={r.processes || '（待っているプロセスも、計算中のプロセスもありません）'} />
+    </Lab>
+  )
+}
 
 export interface CauseView {
   cause: Cause

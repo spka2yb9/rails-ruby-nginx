@@ -1,0 +1,135 @@
+/* 第60章　読み直した値、表計算ソフトの画面、ジョブが書いた範囲 */
+.exp-read th,
+.exp-read td {
+  padding: 6px 8px;
+  font-size: 12.5px;
+  white-space: pre-line;
+}
+.exp-read .wrong {
+  background: #fdeeea;
+  color: #a23623;
+}
+.exp-sheet {
+  width: 100%;
+  margin: 8px 0 6px;
+  background: #fff;
+  font-size: 13px;
+}
+.exp-sheet th,
+.exp-sheet td {
+  padding: 5px 9px;
+  border: 1px solid var(--line-strong);
+  overflow-wrap: anywhere;
+}
+.exp-sheet th,
+.exp-sheet thead td {
+  width: 2.2em;
+  background: #edf0f6;
+  color: var(--fg-muted);
+  font-weight: 500;
+  text-align: center;
+}
+.exp-sheet thead th {
+  width: auto;
+}
+.exp-sheet .number {
+  text-align: right;
+}
+.exp-sheet .link {
+  color: #1f4fc4;
+  text-decoration: underline;
+}
+.exp-values {
+  display: grid;
+  gap: 7px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.exp-values li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: baseline;
+}
+.exp-values code {
+  overflow-wrap: anywhere;
+}
+.exp-values mark {
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #fff0c2;
+  font: 500 11.5px/1.5 var(--mono);
+}
+.exp-values small {
+  flex: none;
+}
+.exp-values .good {
+  color: #15594f;
+}
+.exp-values .bad {
+  color: #a23623;
+  font-weight: 600;
+}
+.exp-now {
+  margin-top: 16px;
+}
+/* 作成中と失敗のときはボタンがないので、高さをそろえる。 */
+.exp-now .site-screen {
+  min-height: 99px;
+}
+.exp-now .site-screen button {
+  margin-top: 10px;
+}
+.exp-runs {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.exp-runs figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  font-size: 13px;
+}
+.exp-runs figcaption span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.exp-runs figcaption i {
+  width: 22px;
+  height: 14px;
+  border-radius: 3px;
+}
+.exp-blocks {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  align-items: center;
+}
+.exp-blocks ol {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.exp-blocks li {
+  height: 34px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 4px;
+}
+.exp-runs .kept {
+  border: 0;
+  background: #1f7a6c;
+}
+.exp-runs .lost {
+  border: 0;
+  background: repeating-linear-gradient(135deg, #e0927f 0 6px, #f6cfc4 6px 12px);
+}
+.exp-bars {
+  display: grid;
+  gap: 22px;
+}

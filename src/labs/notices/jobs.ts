@@ -1,7 +1,12 @@
 import records from '../../../examples/confirmation_job/records.json'
+import web from '../../../examples/sidekiq_web/records.json'
 import type { BarRow, Beat } from '../../components/Lab'
 
 export const jobData = records
+export const webData = web
+
+const visitors: Record<string, string> = { none: 'ログインしていない人', member: '参加者の伊藤さん', operator: '運営の担当者' }
+export const webVisits = web.visits.map((v) => [visitors[v.who], ...[v.open, v.guarded].map((s) => (s === 200 ? '200 開ける' : `${s} 開けない`))])
 
 export const whereOptions = [
   { value: 'now', label: 'リクエストの処理中に送信' },
@@ -129,6 +134,22 @@ export function changeStops(kind: Kind, change: Change) {
 }
 export const argumentsOf = (kind: keyof typeof records.arguments) =>
   records.arguments[kind].map((v) => JSON.stringify(v).replaceAll('":"', '": "')).join(', ')
+/** 同じ値を、Active JobとSidekiqのクラスのジョブに渡した結果 */
+const given = {
+  number: '予約番号',
+  object: '予約のオブジェクト',
+  symbol: 'シンボル',
+  date: '日付',
+  symbol_key: 'キーがシンボルのハッシュ',
+  string_key: 'キーが文字列のハッシュ',
+}
+const { native } = records
+export const nativeRows = (Object.keys(given) as (keyof typeof given)[]).map((key) => [
+  given[key],
+  native.active_job[key] ? '渡せる' : 'エラー',
+  native.refused[key] ? 'エラー' : '渡せる',
+  JSON.stringify(key === 'number' ? native.job.args[0] : native.loose[key]).replace('0x0000', '0x…').replace('":', '": '),
+])
 export function changeResult(kind: Kind, change: Change): { good: boolean; text: string } {
   const { mails, error } = pickChange(kind, change)
   if (error) return { good: false, text: 'ジョブが失敗しました。Sidekiqは時間を置いてリトライしますが、削除した行は元に戻りません。' }

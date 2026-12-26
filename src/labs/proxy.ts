@@ -1,5 +1,6 @@
 import log from '../../examples/proxy_records.json'
 import server from '../../examples/server_records.json'
+import renewal from '../../examples/certificate_renewal/records.json'
 
 export const targets = [
   ['event', 'イベント7の募集ページ', '/events/7'],
@@ -12,6 +13,7 @@ export const conditions = [
   ['dns', '名前解決に失敗'],
   ['connection', '8443番ポートの待ち受けを停止'],
   ['certificate', '証明書と違うホスト名で開く'],
+  ['expired', '有効期限の切れた証明書を使う'],
   ['forward', '9293番ポートに転送'],
 ] as const
 export type Target = (typeof targets)[number][0]
@@ -34,7 +36,8 @@ export function trace(target: Target, condition: Condition): Trace {
   const host = condition === 'certificate' ? 'other.test' : 'events.test'
   const url = 'https://' + host + ':8443' + path
   const direct = target === 'event' ? server.ok : target === 'absent' ? server.notFound : undefined
-  const early = condition === 'dns' || condition === 'connection' || condition === 'certificate'
+  const early =
+    condition === 'dns' || condition === 'connection' || condition === 'certificate' || condition === 'expired'
   const wrongPort = condition === 'forward' && !!direct
   const steps = [
     ['名前解決', '127.0.0.1'],
@@ -45,18 +48,25 @@ export function trace(target: Target, condition: Condition): Trace {
   ]
   const base = { url, path, direct, steps }
   if (early) {
-    const failedAt = { dns: 0, connection: 1, certificate: 2 }[condition]
-    steps[failedAt][1] = ['失敗', '接続を拒否', 'ホスト名が不一致'][failedAt]
+    const [failedAt, reason, error] = {
+      dns: [0, '失敗', 'curl: (6) Could not resolve host: events.test'] as const,
+      connection: [1, '接続を拒否', log.connection] as const,
+      certificate: [2, 'ホスト名が不一致', log.certificate] as const,
+      expired: [2, '有効期限切れ', renewal.expired] as const,
+    }[condition]
+    steps[failedAt][1] = reason
     return {
       ...base,
       failedAt,
-      error: condition === 'dns' ? 'curl: (6) Could not resolve host: events.test' : log[condition],
+      error,
       note: {
         dns: '接続先のIPアドレスが分からず、TCPで接続する前に失敗しました。まずURLのホスト名を確認します。',
         connection:
           'IPアドレスは分かりましたが、8443番ポートへの接続を拒否されました。サーバーで待ち受けているポートを調べます。',
         certificate:
           '8443番ポートには接続できました。証明書のホスト名 events.test が、URLの other.test と一致しないので、HTTPのリクエストを送る前に失敗しました。',
+        expired:
+          '8443番ポートには接続できました。証明書のホスト名はURLと一致していますが、有効期限が切れているので、HTTPのリクエストを送る前に失敗しました。',
       }[condition],
       comparison:
         'Pumaには直接接続できます。直接送る場合は、名前解決、8443番ポートへの接続、証明書の検証を行いません。',

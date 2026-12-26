@@ -1,0 +1,30 @@
+/* 第75章　Dockerfileの行ごとに、前の結果を使ったかを並べる */
+.layer-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.layer-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 5px 11px;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-muted);
+}
+.layer-list b {
+  flex: 0 0 5em;
+}
+.layer-list code {
+  flex: 1 1 20em;
+  background: none;
+  color: inherit;
+}
+.layer-list .ran {
+  background: #fff4e2;
+  color: #6d4305;
+  font-weight: 600;
+}

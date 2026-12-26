@@ -1,0 +1,355 @@
+{
+  "rails": "8.1.2",
+  "ruby": "3.4.8",
+  "parameters": "Parameters: {\"reservation\" => {\"id\" => \"12\", \"account_id\" => \"107\", \"name\" => \"[FILTERED]\", \"note\" => \"[FILTERED]\"}, \"event_id\" => \"7\"}",
+  "before": {
+    "columns": [
+      "accounts 107 email",
+      "reservations 12 name",
+      "reservations 8 name",
+      "reservations 9 note"
+    ],
+    "log": [
+      "予約を受け付けました 予約番号=8 名前=佐々木 遥",
+      "予約を受け付けました 予約番号=12 名前=佐々木 遥"
+    ],
+    "backup": {
+      "accounts": 1,
+      "reservations": 2
+    },
+    "changes": [
+      [
+        8,
+        "booked",
+        107
+      ],
+      [
+        8,
+        "cancelled",
+        103
+      ],
+      [
+        12,
+        "booked",
+        107
+      ],
+      [
+        12,
+        "cancelled",
+        107
+      ]
+    ],
+    "reservations": [
+      [
+        8,
+        "佐々木 遥",
+        "cancelled"
+      ],
+      [
+        12,
+        "佐々木 遥",
+        "cancelled"
+      ]
+    ],
+    "email": "sasaki@example.test"
+  },
+  "error": {
+    "class": "ActiveRecord::InvalidForeignKey",
+    "message": "Mysql2::Error: Cannot delete or update a parent row: a foreign key constraint fails (`rails_lab_recording`.`booking_changes`, CONSTRAINT `fk_rails_9bbe78131d` FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`))"
+  },
+  "ways": {
+    "row": {
+      "columns": [
+        "accounts 107 email",
+        "reservations 8 name",
+        "reservations 9 note"
+      ],
+      "log": [
+        "予約を受け付けました 予約番号=8 名前=佐々木 遥",
+        "予約を受け付けました 予約番号=12 名前=佐々木 遥"
+      ],
+      "backup": {
+        "accounts": 1,
+        "reservations": 2
+      },
+      "changes": [
+        [
+          8,
+          "booked",
+          107
+        ],
+        [
+          8,
+          "cancelled",
+          103
+        ]
+      ],
+      "reservations": [
+        [
+          8,
+          "佐々木 遥",
+          "cancelled"
+        ]
+      ],
+      "email": "sasaki@example.test"
+    },
+    "account": {
+      "columns": [
+        "reservations 9 note"
+      ],
+      "log": [
+        "予約を受け付けました 予約番号=8 名前=佐々木 遥",
+        "予約を受け付けました 予約番号=12 名前=佐々木 遥"
+      ],
+      "backup": {
+        "accounts": 1,
+        "reservations": 2
+      },
+      "changes": [],
+      "reservations": [],
+      "email": null
+    },
+    "list": {
+      "columns": [
+        "reservations 9 note"
+      ],
+      "log": [
+        "予約を受け付けました 予約番号=8 名前=佐々木 遥",
+        "予約を受け付けました 予約番号=12 名前=佐々木 遥"
+      ],
+      "backup": {
+        "accounts": 1,
+        "reservations": 2
+      },
+      "changes": [
+        [
+          8,
+          "booked",
+          107
+        ],
+        [
+          8,
+          "cancelled",
+          103
+        ],
+        [
+          12,
+          "booked",
+          107
+        ],
+        [
+          12,
+          "cancelled",
+          107
+        ]
+      ],
+      "reservations": [
+        [
+          8,
+          "削除済み",
+          "cancelled"
+        ],
+        [
+          12,
+          "削除済み",
+          "cancelled"
+        ]
+      ],
+      "email": "deleted-107@example.invalid"
+    }
+  },
+  "restored": [
+    "accounts 107 email",
+    "reservations 12 name",
+    "reservations 8 name",
+    "reservations 9 note"
+  ],
+  "again": [
+    "reservations 9 note"
+  ],
+  "files": {
+    "raw": [
+      {
+        "table": "accounts",
+        "id": 107,
+        "email": "sasaki@example.test",
+        "password_digest": "$2a$12$…"
+      },
+      {
+        "table": "reservations",
+        "id": 8,
+        "event_id": 7,
+        "account_id": 107,
+        "name": "佐々木 遥",
+        "note": "林さんと2人で参加します",
+        "status": "cancelled"
+      },
+      {
+        "table": "reservations",
+        "id": 9,
+        "event_id": 7,
+        "account_id": 108,
+        "name": "林",
+        "note": "佐々木さんと同じ班を希望します",
+        "status": "confirmed"
+      },
+      {
+        "table": "reservations",
+        "id": 12,
+        "event_id": 7,
+        "account_id": 107,
+        "name": "佐々木 遥",
+        "note": "双眼鏡を借りたい",
+        "status": "cancelled"
+      },
+      {
+        "table": "booking_changes",
+        "id": 3,
+        "reservation_id": 8,
+        "actor_id": 107,
+        "action": "booked"
+      },
+      {
+        "table": "booking_changes",
+        "id": 4,
+        "reservation_id": 8,
+        "actor_id": 103,
+        "action": "cancelled"
+      },
+      {
+        "table": "booking_changes",
+        "id": 6,
+        "reservation_id": 12,
+        "actor_id": 107,
+        "action": "booked"
+      },
+      {
+        "table": "booking_changes",
+        "id": 7,
+        "reservation_id": 12,
+        "actor_id": 107,
+        "action": "cancelled"
+      }
+    ],
+    "chosen": {
+      "メールアドレス": "sasaki@example.test",
+      "予約": [
+        {
+          "予約番号": 8,
+          "イベント": "夜の天体観測会",
+          "名前": "佐々木 遥",
+          "貸し出しメモ": "林さんと2人で参加します",
+          "状態": "キャンセル済み",
+          "変更": [
+            "申し込み（本人）",
+            "キャンセル（主催者）"
+          ]
+        },
+        {
+          "予約番号": 12,
+          "イベント": "夜の天体観測会",
+          "名前": "佐々木 遥",
+          "貸し出しメモ": "双眼鏡を借りたい",
+          "状態": "キャンセル済み",
+          "変更": [
+            "申し込み（本人）",
+            "キャンセル（本人）"
+          ]
+        }
+      ]
+    }
+  },
+  "same_word": {
+    "class": "ActiveRecord::RecordNotUnique",
+    "message": "Mysql2::Error: Duplicate entry '削除済み' for key 'accounts.index_accounts_on_email'"
+  },
+  "copy": {
+    "names": [
+      "reservations 9 note"
+    ],
+    "stopped": "events では実行できません",
+    "untouched": [
+      "accounts 107 email",
+      "reservations 12 name",
+      "reservations 8 name",
+      "reservations 9 note"
+    ],
+    "all": [],
+    "accounts": [
+      [
+        101,
+        "member-101@example.invalid"
+      ],
+      [
+        102,
+        "member-102@example.invalid"
+      ],
+      [
+        103,
+        "member-103@example.invalid"
+      ],
+      [
+        105,
+        "member-105@example.invalid"
+      ],
+      [
+        107,
+        "member-107@example.invalid"
+      ],
+      [
+        108,
+        "member-108@example.invalid"
+      ]
+    ],
+    "reservations": [
+      [
+        1,
+        "参加者1",
+        null,
+        "confirmed"
+      ],
+      [
+        2,
+        "参加者2",
+        null,
+        "confirmed"
+      ],
+      [
+        8,
+        "参加者8",
+        null,
+        "cancelled"
+      ],
+      [
+        9,
+        "参加者9",
+        null,
+        "confirmed"
+      ],
+      [
+        12,
+        "参加者12",
+        null,
+        "cancelled"
+      ]
+    ],
+    "logins": 0,
+    "login_ok": true
+  },
+  "failure": [
+    "expect(listed).to include(\"#{model.table_name}.#{column.name}\")",
+    "expected [\"accounts.email\", \"accounts.password_digest\", \"events.title\", \"reservations.name\", \"reservations.note\", \"reservations.status\", \"booking_changes.action\"] to include \"reservations.phone\""
+  ],
+  "log_test": {
+    "written": {
+      "logged": [
+        "+予約を受け付けました 予約番号=13 名前=佐々木 遥"
+      ],
+      "summary": "1 example, 1 failure"
+    },
+    "fixed": {
+      "logged": [],
+      "summary": "1 example, 0 failures"
+    }
+  }
+}

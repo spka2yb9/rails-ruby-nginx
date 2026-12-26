@@ -2,16 +2,26 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { apiData, type Limit, type Scene } from '../../labs/windows/api'
-import { AccessLab, AnswerLab, ChangeLab, LimitLab, type AccessView, type ChangeView } from './ApiLab'
+import { graphData, pickQuery, type FetchWay } from '../../labs/windows/apiSpecs'
+import { AccessLab, AnswerLab, ChangeLab, FetchLab, LimitLab, SpecLab, type AccessView, type ChangeView, type SpecView } from './ApiLab'
 import controller from '../../../examples/public_api/api_reservations_controller.rb?raw'
 import base from '../../../examples/public_api/base_controller.rb?raw'
 import client from '../../../examples/public_api/api_client.rb?raw'
 import limited from '../../../examples/public_api/limited_controller.rb?raw'
 import site from '../../../examples/public_api/guide_site.rb?raw'
 import record from '../../../examples/public_api/record.rb?raw'
+import openapi from '../../../examples/api_schema/openapi.yaml?raw'
+import apiSpec from '../../../examples/api_schema/reservations_spec.rb?raw'
+import graphTypes from '../../../examples/graph_api/schema.rb?raw'
+import batched from '../../../examples/graph_api/batched.rb?raw'
+import hostApi from '../../../examples/graph_api/controllers.rb?raw'
+
+const [wrong] = JSON.parse(pickQuery('typo').body).errors
+const typo = JSON.stringify({ errors: [{ message: wrong.message, path: wrong.path }] }, null, 2)
+const tooDeep: string = JSON.parse(pickQuery('deep').body).errors[0].message
 
 export function Api({ tab }: ChapterProps) {
   const { panel, show } = usePanel()
@@ -19,27 +29,33 @@ export function Api({ tab }: ChapterProps) {
   const [access, setAccess] = useState<AccessView>({ token: 'fresh', event: '7' })
   const [by, setBy] = useState<Limit>('address')
   const [change, setChange] = useState<ChangeView>({ change: 'none', reader: 'by_code' })
+  const [spec, setSpec] = useState<SpecView>({ change: 'none', check: 'status' })
+  const [way, setWay] = useState<FetchWay>('resources')
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <AnswerLab scene={scene} select={setScene} />
         ) : tab === 1 ? (
           <AccessLab view={access} select={setAccess} />
         ) : tab === 2 ? (
           <LimitLab by={by} select={setBy} />
-        ) : (
+        ) : tab === 3 ? (
           <ChangeLab view={change} select={setChange} />
+        ) : tab === 4 ? (
+          <SpecLab view={spec} select={setSpec} />
+        ) : (
+          <FetchLab way={way} select={setWay} />
         )}
-      </div>
-      <Reading id="39" tab={tab}>
+      </Panel>
+      <Reading id="49" tab={tab}>
         <>
           <h2>案内サイトから天体観測会に申し込みたい</h2>
           <p>
             市民講座の案内サイトから、天体観測会の申し込みを自分たちの画面で受け付けたいと相談が来ました。参加者は案内サイトの画面に名前とメールアドレスを入力します。その内容を予約アプリに送信するのは、案内サイトのプログラムです。
           </p>
           <p>
-            プログラムから呼び出すために決めた、リクエストとレスポンスの仕様をAPIと呼びます。レスポンスを受け取るのはプログラムなので、画面のHTMLを返しても、次に何をすればよいか判断できません。そこで、第13章の名簿と同じようにJSONで返します。JSONは、項目の名前と値を組にして書くデータ形式です。
+            プログラムから呼び出すために決めた、リクエストとレスポンスの仕様をAPIと呼びます。レスポンスを受け取るのはプログラムなので、画面のHTMLを返しても、次に何をすればよいか判断できません。そこで、第14章の名簿と同じようにJSONで返します。JSONは、項目の名前と値を組にして書くデータ形式です。
           </p>
           {show('空席があるときに申し込む', () => setScene('open'))}
           <p>
@@ -52,7 +68,7 @@ export function Api({ tab }: ChapterProps) {
             code={extractRegion(controller, 'create')}
           />
           <p>
-            予約の登録には第37章の <code>BookingIntake.call</code>{' '}
+            予約の登録には第47章の <code>BookingIntake.call</code>{' '}
             を使います。このコントローラーは、イベントと会員を検索して受付処理に渡し、登録した予約をJSONに変換します。
             <code>@client</code> はリクエストを送信した案内サイトを表すレコードで、次の節で取得します。
           </p>
@@ -65,6 +81,11 @@ export function Api({ tab }: ChapterProps) {
             <code>as_json</code> はレコードの値をハッシュに変換するメソッドで、レスポンスに含める項目を{' '}
             <code>only:</code> で指定しました。指定しないと、後からテーブルに追加したカラムまで外部に公開されます。
           </p>
+          <Hint>
+            JSONもビューで作るアプリがあります。<code>show.json.jbuilder</code> のように、名前が <code>.json.jbuilder</code>{' '}
+            で終わるファイルです。このファイルに書いた項目だけを、JbuilderというgemがJSONに変換します。<code>--minimal</code>{' '}
+            を付けずに作ったRailsアプリには最初から入っています。項目が入れ子になっているときや、条件によって返す項目が変わるときは、コントローラーでハッシュを作るより読みやすく書けます。
+          </Hint>
           <h3>エラーの理由をエラーコードで返す</h3>
           <p>満席の場合を比べます。</p>
           {show('満席のときに申し込む', () => setScene('full'))}
@@ -97,7 +118,10 @@ export function Api({ tab }: ChapterProps) {
           {show('同じ申し込みをもう一度送る', () => setScene('again'))}
           <p>
             予約は1件のままですが、レスポンスは <code>already_booked</code>{' '}
-            です。案内サイトは、直前に送ったリクエストが成功していたのか、森さんが前から本人の画面で申し込んでいたのかを区別できません。同じリクエストの再送かどうかを判定し、最初と同じレスポンスを返す方法は第45章で扱います。
+            です。案内サイトは、直前に送ったリクエストが成功していたのか、森さんが前から本人の画面で申し込んでいたのかを区別できません。同じリクエストの再送かどうかを判定し、最初と同じレスポンスを返す方法は第57章で扱います。
+          </p>
+          <p>
+            本人の画面にも409を返しています。第47章で触れた、予約の画面へのリダイレクトをまだ入れていないためです。
           </p>
           <Decision
             label="在庫が足りない注文"
@@ -129,9 +153,13 @@ export function Api({ tab }: ChapterProps) {
             を付けると、式が1つだけのメソッドを1行で書けます。
           </p>
           <Hint>
-            パスワードには第12章の <code>has_secure_password</code>{' '}
+            パスワードには第13章の <code>has_secure_password</code>{' '}
             を使いました。人が決めたパスワードは短くて推測されやすいので、計算に時間がかかる方法でハッシュ化します。このトークンは乱数で生成した十分に長い値なので、SHA-256で十分です。同じ値からは必ず同じハッシュ値ができるので、テーブルの検索にも使えます。
           </Hint>
+          <p>
+            モデルに <code>has_secure_token</code>{' '}
+            と書くだけでも、推測できない値を作れます。ただし、カラムには元の値がそのまま保存されるので、テーブルの内容が漏れるとトークンも使われてしまいます。引き継いだアプリのAPIで使っていたら、ハッシュ値だけを保存する方法に変えてください。
+          </p>
           <h3>リクエストのトークンを確認する</h3>
           <p>APIのコントローラーでは、リクエストを処理する前にトークンを確認します。</p>
           <CodeBlock title="app/controllers/api/v1/base_controller.rb" lang="rb" code={extractRegion(base, 'authenticate')} />
@@ -139,13 +167,18 @@ export function Api({ tab }: ChapterProps) {
             案内サイトは <code>Authorization: Bearer （トークン）</code> というヘッダーを付けます。
             <code>authenticate_with_http_token</code>{' '}
             はこのヘッダーからトークンを取り出してブロックに渡し、ブロックの戻り値を返すRailsのメソッドです。ブロックの中では届いたトークンのハッシュ値を計算し、同じハッシュ値を持つ案内サイトを{' '}
-            <code>api_clients</code> テーブルから検索します。
+            <code>api_clients</code> テーブルから検索します。<code>private def</code> は第12章の <code>private</code>{' '}
+            を1つのメソッドだけに付ける書き方です。
           </p>
           <p>
             このコントローラーは、APIに必要な機能だけを読み込む <code>ActionController::API</code>{' '}
             を継承しています。<code>authenticate_with_http_token</code> は含まれていないので、
             <code>ActionController::HttpAuthentication::Token::ControllerMethods</code> を <code>include</code>{' '}
             して使えるようにしました。
+          </p>
+          <p>
+            画面のない、APIだけのアプリを新しく作るなら、<code>rails new</code> に <code>--api</code> を付けます。
+            <code>config/application.rb</code> に <code>config.api_only = true</code> が書かれ、Cookieやセッションのようにブラウザの画面で使う機能を除いた構成になります。画面と同じモデルを使う予約サービスでは、1つのアプリの中にAPIのコントローラーを追加しました。
           </p>
           {show('1文字違うトークンを送る', () => setAccess({ token: 'wrong', event: '7' }))}
           <p>
@@ -161,7 +194,7 @@ export function Api({ tab }: ChapterProps) {
           </p>
           {show('写真教室に申し込む', () => setAccess({ token: 'fresh', event: '8' }))}
           <p>
-            写真教室は実在しますが、ステータスコードは404です。第13章の名簿と同じように、担当していないイベントがあることも伝えません。
+            写真教室は実在しますが、ステータスコードは404です。第14章の名簿と同じように、担当していないイベントがあることも伝えません。
           </p>
           <h3>トークンを再発行する</h3>
           <p>
@@ -174,16 +207,23 @@ export function Api({ tab }: ChapterProps) {
           </p>
           <h3>トークンをURLに書かない</h3>
           <p>
-            トークンをURLのクエリパラメータで受け取る仕様にすることもできます。2通りの方法でトークンを送り、Nginxのアクセスログを比べました。
+            トークンをURLのクエリパラメータで受け取る仕様にすることもできます。2通りの方法でトークンを送り、Nginxのアクセスログを比べました。各行から、リクエストとステータスコードの部分を抜き出します。
             <code>SAMPLE-TOKEN</code> はダミーの文字列です。
           </p>
-          <CodeBlock title="Nginxのアクセスログ（時刻を除く）" lang="txt" code={apiData.log.join('\n')} />
+          <CodeBlock title="Nginxのアクセスログ（一部）" lang="txt" code={apiData.log.map((l) => l.match(/"POST.+?" \d+/)![0]).join('\n')} />
           <p>
-            どちらの行にも、送信元のIPアドレス、時刻、リクエスト、ステータスコードなどが並んでいます。1行目はヘッダー、2行目はURLでトークンを送った記録です。NginxはリクエストのURLをログに出力するので、2行目ではトークンも読めます。ログを見る人や、ログを保存する別のサービスにもトークンが渡ることになります。そこで、トークンはヘッダーで送る仕様にし、Railsのログにも値を出力しません。
+            1行目はヘッダー、2行目はURLでトークンを送った記録です。NginxはリクエストのURLをログに出力するので、2行目ではトークンも読めます。ログを見る人や、ログを保存する別のサービスにもトークンが渡ることになります。そこで、トークンはヘッダーで送る仕様にし、Railsのログにも値を出力しません。
           </p>
           <Hint>
             CSRF対策は、ブラウザがCookieを自動で送信することを悪用した操作を防ぐものです。このAPIではCookieを使わず、案内サイトのプログラムが自分でヘッダーを付けます。別のサイトのページを開いただけでトークンが送信されることはないので、CSRFトークンは求めません。
           </Hint>
+          <h3>会員の予約を外部のアプリに渡す場合</h3>
+          <p>
+            ここまでのトークンで認証したのは、案内サイトを運営する会社です。予定を管理するスマートフォンのアプリから「会員の予約を読み込みたい」と頼まれた場合は、1つのトークンですべての会員の予約を渡すことはできません。会員が許可したアプリに、その会員の予約だけを渡します。
+          </p>
+          <p>
+            会員の許可を得てトークンを発行する手順は、第93章で扱うOAuth 2.0という仕様で決められています。Railsのアプリがトークンを発行する側になるなら、許可を求める画面やトークンのテーブルを用意するDoorkeeperというgemも使えます。
+          </p>
           <Decision
             label="病院の予約を受け付けるサイト"
             hint="地域の案内サイトが、3つの病院の予約をまとめて受け付けます。各病院の受付システムは、案内サイトのAPIから予約の一覧を取得します。案内サイトが病院に渡すトークンを、どのように用意しますか。"
@@ -202,7 +242,7 @@ export function Api({ tab }: ChapterProps) {
         <>
           <h2>1つのサイトのリクエストが、ほかの人を待たせる</h2>
           <p>
-            案内サイトの不具合で、同じ申し込みが何度も繰り返し送られてきました。予約は増えませんが、予約アプリはリクエストのたびにイベントの行をロックします。第16章で確認画面に設定したレート制限を、APIにも設定します。
+            案内サイトの不具合で、同じ申し込みが何度も繰り返し送られてきました。予約は増えませんが、予約アプリはリクエストのたびにイベントの行をロックします。第17章で確認画面に設定したレート制限を、APIにも設定します。
           </p>
           <p>
             この実習では、上限を1分間に2回まで下げています。サーバーを共有している2つの案内サイトから、4回のリクエストを送ります。
@@ -213,8 +253,8 @@ export function Api({ tab }: ChapterProps) {
             code={extractRegion(limited, 'address')}
           />
           <p>
-            第16章では、会員IDを返すラムダを <code>by:</code>{' '}
-            に渡しました。省略すると、送信元のIPアドレスごとに数えます。<code>STORE</code> は回数の保存先で、第16章と同じ{' '}
+            第17章では、会員IDを返すラムダを <code>by:</code>{' '}
+            に渡しました。省略すると、送信元のIPアドレスごとに数えます。<code>STORE</code> は回数の保存先で、第17章と同じ{' '}
             <code>MemoryStore</code> です。
           </p>
           {show('IPアドレスごとに数える', () => setBy('address'))}
@@ -247,7 +287,8 @@ export function Api({ tab }: ChapterProps) {
           <h3>トークンが正しくないリクエストも数える</h3>
           <p>
             案内サイトごとの上限は、401になるリクエストを数えていません。トークンを次々に変えて試す相手がいるなら、トークンを確認する前にIPアドレスごとの上限も設定します。2つの上限は防ぐ問題が違うので、両方を設定してかまいません。1つのコントローラーに{' '}
-            <code>rate_limit</code> を2つ書くときは、<code>name:</code> でそれぞれに名前を付けます。
+            <code>rate_limit</code> を2つ書くときは、<code>name:</code> でそれぞれに名前を付けます。<code>name:</code>{' '}
+            はRails 8.0から使えます。
           </p>
           <Decision
             label="在庫を調べるAPI"
@@ -273,9 +314,9 @@ export function Api({ tab }: ChapterProps) {
           <CodeBlock title="案内サイト　全体が同じ形だと決めて読む" lang="rb" code={extractRegion(site, 'strict')} />
           <p>
             どちらのコードも、レスポンスのJSONを変換したハッシュを <code>body</code>{' '}
-            で受け取ります。2つ目のコードは、<code>deep_symbolize_keys</code> でハッシュのキーをシンボルに変換してから、<code>in</code>{' '}
-            に書いた形と比べます。<code>case</code> と <code>in</code>{' '}
-            を使うこのRubyの書き方を、パターンマッチと呼びます。
+            で受け取ります。2つ目のコードは、<code>deep_symbolize_keys</code>{' '}
+            でハッシュのキーをシンボルに変換してから、第35章のパターンマッチで <code>in</code>{' '}
+            に書いた形と比べます。
           </p>
           <p>
             <code>Integer =&gt; id</code> は、値が整数なら <code>id</code> という変数に代入する書き方です。<code>_</code>{' '}
@@ -331,7 +372,7 @@ export function Api({ tab }: ChapterProps) {
           </p>
           <p>
             知らない <code>code</code> の場合の表示を用意してもらえば、エラーコードも <code>v1</code>{' '}
-            のまま追加できます。第37章で追加した受付の停止は、<code>paused</code>{' '}
+            のまま追加できます。第47章で追加した受付の停止は、<code>paused</code>{' '}
             という新しいエラーコードで返します。
           </p>
           {show('エラーコードを増やす', () => setChange({ change: 'newcode', reader: 'by_code' }))}
@@ -339,12 +380,40 @@ export function Api({ tab }: ChapterProps) {
             <code>paused</code> は案内サイトが知らないエラーコードでした。それでも <code>else</code>{' '}
             に書いた「申し込めませんでした」を表示できています。
           </p>
+          <h3>前のバージョンを停止する</h3>
+          <p>
+            <code>v2</code> を公開しても、<code>v1</code> を使うプログラムが残っている間は <code>v1</code>{' '}
+            を停止できません。次の順に進めます。
+          </p>
+          <ol>
+            <li>
+              <code>v1</code> へのリクエストを、案内サイトごとに毎日数える。どのサイトから届いたかはトークンで分かる
+            </li>
+            <li>
+              停止する日と移行の手順を、使っているサイトの担当者に連絡する。<code>v1</code> のレスポンスにも{' '}
+              <code>Sunset</code> ヘッダーで停止する日時を付ける
+            </li>
+            <li>
+              日時を知らせたうえで、停止する日より前に <code>v1</code>{' '}
+              を10分間だけ止める。連絡に気づいていなかった担当者も、エラーを見て準備を始められる
+            </li>
+            <li>リクエストが届かなくなったことを確認して停止する。その後に届いたリクエストには410と、移行の手順のURLを返す</li>
+          </ol>
+          <p>
+            410はそのURLを今後も使えないことを表すステータスコードです。停止する日が近づいてもリクエストが減らないサイトには、担当者に直接連絡して理由を聞きます。
+          </p>
           <h3>公開する前に合意すること</h3>
           <p>
             成功と失敗のレスポンスの例、<code>code</code>{' '}
             の一覧、レート制限の値、項目が増える場合の読み方、変更を通知する時期を仕様書にまとめ、案内サイトの担当者に確認してもらいます。会員のいないメールアドレスには{' '}
             <code>no_account</code>{' '}
             を返すので、案内サイトは「そのメールアドレスの会員がいるか」を知ることになります。この情報を渡してよいかも、公開する前に主催者と相談してください。
+          </p>
+          <p>
+            エラーの形には、RFC 9457で決められたProblem Detailsという標準もあります。<code>Content-Type</code> を{' '}
+            <code>application/problem+json</code> にして、<code>type</code>、<code>title</code>、<code>status</code>、
+            <code>detail</code> という名前の項目で理由を伝えます。<code>code</code>{' '}
+            のような独自の項目も追加できます。使う相手を限定せずに公開するAPIなら、独自の形を決める前にこの標準を検討します。
           </p>
           <Decision
             label="図書館の貸し出し状況"
@@ -360,8 +429,228 @@ export function Api({ tab }: ChapterProps) {
               ],
             ]}
           />
+        </>
+        <>
+          <h2>仕様書にないエラーコードが返ってきた</h2>
           <p>
-            本人の画面、主催者の代理入力、CSVのインポート、APIの4つの経路から申し込めるようになりました。受け付けた後に通知する相手と文面は、経路ごとに違います。次の章では通知の処理を3通りの設計で書き、機能を追加したときに修正する場所を比べます。
+            案内サイトの担当者から「仕様書にない <code>paused</code>{' '}
+            というエラーコードが返ってきました」と連絡がありました。受付を停止する機能を追加したときに、仕様書を直し忘れていたためです。案内サイトの画面には「申し込めませんでした」とだけ表示され、後でもう一度申し込めることが参加者に伝わりませんでした。
+          </p>
+          <p>
+            文章で書いた仕様書では、アプリのレスポンスと違っていてもテストで気づけません。そこで、プログラムでも読める形式で仕様書を書き直し、レスポンスが仕様書のとおりかをテストで確認します。
+          </p>
+          <h3>OpenAPIで仕様書を書く</h3>
+          <p>
+            OpenAPIはHTTPで呼び出すAPIのリクエストとレスポンスを、YAMLやJSONで書くための形式です。予約アプリのリポジトリに <code>docs/openapi.yaml</code>{' '}
+            を追加し、URL、HTTPメソッド、ステータスコードの順に書きました。
+          </p>
+          <CodeBlock title="docs/openapi.yaml（予約を登録するURL）" lang="yml" code={extractRegion(openapi, 'path')} />
+          <p>
+            <code>{'{event_id}'}</code> はURLの中で値が変わる部分です。<code>$ref</code>{' '}
+            は別の場所に書いた定義を使う指定です。<code>#/components/schemas/Reservation</code>{' '}
+            と書くと、同じファイルにある次の定義を読み込みます。
+          </p>
+          <CodeBlock title="docs/openapi.yaml（返す値の定義）" lang="yml" code={extractRegion(openapi, 'schema')} />
+          <p>
+            <code>properties</code> には項目ごとの値の型を、<code>required</code> には必ず返す項目を書きます。<code>enum</code>{' '}
+            は、値がこの一覧のどれかになることを表します。<code>code</code>{' '}
+            の一覧もここにまとめたので、案内サイトの担当者はどの理由で申し込めないことがあるかを、このファイルで確認できます。
+          </p>
+          <h3>レスポンスを仕様書と照合する</h3>
+          <p>
+            committee-railsというgemを使うと、リクエストスペックで受け取ったレスポンスを <code>openapi.yaml</code> と照合できます。
+          </p>
+          <CodeBlock title="spec/requests/reservations_spec.rb" lang="rb" code={extractRegion(apiSpec, 'spec')} />
+          <p>
+            <code>apply</code> は森さんの申し込みを送るメソッドです。3つのテストでは、空席がある場合、満席の場合、受付を停止している場合のレスポンスを調べています。
+            <code>assert_response_schema_confirm(201)</code>{' '}
+            は、ステータスコードが201で、レスポンスの本文が仕様書のとおりなら成功します。
+          </p>
+          <p>
+            予約アプリのレスポンスを変えて、このテストを実行しました。まず <code>id</code> の名前を変え、ステータスコードだけを確認します。
+          </p>
+          {show('idの名前を変え、ステータスコードだけを確認する', () => setSpec({ change: 'rename', check: 'status' }))}
+          <p>
+            3件とも成功しました。前の節で試したように、案内サイトでは予約番号が空になる変更です。201が返ることしか調べていないので、テストでは気づけません。
+          </p>
+          {show('idの名前を変え、仕様書と照合する', () => setSpec({ change: 'rename', check: 'schema' }))}
+          <p>
+            「予約を登録する」が失敗しました。<code>missing required parameters: id</code>{' '}
+            は必ず返すと決めた <code>id</code> がなかったという意味です。最後の <code>docs/openapi.yaml:71</code>{' '}
+            は、レスポンスと違っていた定義が仕様書の何行目にあるかを表します。
+          </p>
+          {show('pausedを追加し、仕様書と照合する', () => setSpec({ change: 'newcode', check: 'schema' }))}
+          <p>
+            仕様書に書き忘れた <code>paused</code> も見つかりました。<code>enum</code> に <code>paused</code>{' '}
+            を追加すれば、テストは成功します。仕様書の変更はプルリクエストの差分にも表示されるので、レビュアーは案内サイトの担当者に連絡が必要な変更だと気づけます。
+          </p>
+          <h3>照合では見つからない違い</h3>
+          <p>
+            次は申し込み経路の <code>source</code> をレスポンスに追加し、仕様書は変えません。
+          </p>
+          {show('sourceを追加し、仕様書と照合する', () => setSpec({ change: 'add', check: 'schema' }))}
+          <p>
+            仕様書にない <code>source</code> を返しても、テストは成功しました。OpenAPIでは、書いていない項目が含まれていてもよい扱いがデフォルトだからです。
+            <code>additionalProperties: false</code> を書けば失敗させられます。
+          </p>
+          <p>
+            ただし、仕様書を読む人には「項目は今後も増えない」と伝わります。項目が増えることがあるという前の節の約束と合わないので、予約アプリでは使いません。代わりに、レスポンスを変えるプルリクエストに <code>openapi.yaml</code>{' '}
+            の変更も入っているかをレビューで確認します。
+          </p>
+          <p>
+            照合できるのは、テストで受け取ったレスポンスだけです。値の意味までは調べないので、キャンセルした予約に <code>confirmed</code>{' '}
+            を返しても成功します。違いの種類ごとに、見つける方法を分けます。
+          </p>
+          <Rows
+            label="仕様書との違いを見つける方法"
+            columns={['違い', '見つける方法']}
+            rows={[
+              ['項目の名前、値の型、エラーコード', '仕様書との照合'],
+              ['仕様書にない項目', 'レスポンスを変えるプルリクエストのレビュー'],
+              ['テストで返していないステータスコード', '仕様書に書いたステータスコードごとにテストを1件用意する'],
+              ['値の意味', '予約のステータスなどの値を確認するテスト'],
+            ]}
+          />
+          <h3>仕様書とコードのどちらを先に書くか</h3>
+          <p>
+            外部のチームと同時に作り始めるときは、仕様書を先に書いて合意します。OpenAPIのファイルがあれば、Swagger UIやRedocで読みやすいWebページを表示し、Prismで仕様書のとおりのレスポンスを返す仮のサーバーを起動できます。案内サイトの担当者は予約アプリの完成を待たずに画面を作り始められます。
+          </p>
+          <p>
+            すでに動いているAPIに仕様書を付けるときは、今のレスポンスから書き始めます。rspec-openapiというgemは、リクエストスペックで受け取ったレスポンスから仕様書の下書きを生成します。下書きに入るのは、テストで返った値だけです。値がない場合の扱いやエラーコードの一覧は、コードを読んで書き足します。
+          </p>
+          <Decision
+            label="仕様書のないAPIを使う学校が増える"
+            hint="図書館のAPIを使う学校が3校から20校に増えます。URLは40個あり、仕様書はありません。レスポンスを確認するテストもありません。何から始めますか。"
+            options={[
+              [
+                '40個のURLの仕様書を書き終えてから、20校に公開する',
+                '書いている間も図書館のアプリは変更されます。照合するテストがないので、書き終えた仕様書も少しずつ実際のレスポンスと違っていきます。',
+              ],
+              [
+                '使われているURLから仕様書を書き、1つずつ照合するテストを加える',
+                'アクセスログで呼び出しの多いURLを調べ、使っている学校に必要な項目を確認します。書いたURLから順に、意図しない変更を見つけられます。使われていないURLは公開しない判断もできます。',
+              ],
+            ]}
+          />
+        </>
+        <>
+          <h2>1つの画面を表示するために、APIを4回呼び出していた</h2>
+          <p>
+            別のチームが主催者向けのスマートフォンアプリを試作しています。最初の画面には担当するイベントの名前と、予約している人の名前を並べます。試作したチームから「1つの画面のためにAPIを4回呼び出しています。会場の電波が弱いと、表示に時間がかかります」と相談がありました。
+          </p>
+          <p>
+            実習の1回目のリクエストではイベントを3件受け取り、続けてイベントごとに予約を取得しています。レスポンスには締め切りや定員など、この画面で使わない項目も入っています。イベントや予約といったデータごとにURLを決め、
+            <code>GET</code> や <code>POST</code> で操作を表す形のAPIを、RESTと呼びます。この章で作った予約APIもRESTです。
+          </p>
+          <h3>画面専用のURLを用意する</h3>
+          <p>1つ目の方法は、画面で使う項目だけを返すURLの追加です。</p>
+          {show('画面専用のURLから取得する', () => setWay('screen'))}
+          <p>
+            リクエストは1回になりました。予約はイベント3件の分をまとめて検索し、SQLも2本で済んでいます。
+          </p>
+          <CodeBlock title="app/controllers/api/v1/host/events_controller.rb（一部）" lang="rb" code={extractRegion(hostApi, 'screen')} />
+          <p>
+            検索した予約を <code>group_by</code> でイベントごとに分け、イベントの名前と並べて返します。<code>fetch(event.id, [])</code>{' '}
+            は、予約が1件もないイベントでは空の配列を返します。
+          </p>
+          <p>
+            この方法では画面に開始時刻も表示したくなったときに、予約アプリにも項目を追加してデプロイします。試作の間に画面が何度も変わると、そのたびに依頼と待ち時間が発生します。
+          </p>
+          <h3>GraphQLで必要な項目を指定する</h3>
+          <p>
+            GraphQLは、データを受け取る側が必要な項目を書いて送る形のAPIです。送る内容をクエリと呼びます。URLは1つで、どのクエリも <code>POST /graphql</code> に送ります。
+          </p>
+          <CodeBlock title="スマートフォンアプリが送るクエリ" lang="graphql" code={graphData.screen.trimEnd()} />
+          {show('GraphQLで取得する', () => setWay('graphql'))}
+          <p>
+            レスポンスの <code>data</code> の中はクエリと同じ形になりました。開始時刻も表示したくなったら、クエリに <code>startsAt</code>{' '}
+            を書き足します。予約アプリの変更は必要ありません。
+          </p>
+          <p>
+            予約アプリでは <code>graphql</code> というgemを使い、返せる項目をクラスごとに書きます。
+          </p>
+          <CodeBlock title="app/graphql/types/event.rb" lang="rb" code={extractRegion(graphTypes, 'event')} />
+          <p>
+            <code>field</code> には、項目の名前、値の型、<code>nil</code> を返すことがあるかを書きます。同じ名前のメソッドを定義した項目は、そのメソッドの戻り値になります。<code>object</code>{' '}
+            は値を取り出すイベントのレコードです。
+          </p>
+          <h3>関連するデータをまとめて検索する</h3>
+          <p>
+            実習のSQLを見ると、イベントを検索した後に、予約を3回検索しています。イベントごとに <code>reservations</code>{' '}
+            メソッドを呼び出すので、第37章で見たN+1クエリになりました。どの関連を読むかはクエリによって変わり、コントローラーで決めた関連を先に読み込んでおく方法だけでは足りません。
+          </p>
+          <CodeBlock title="app/graphql/types/event.rb（変更後）" lang="rb" code={extractRegion(batched, 'batched')} />
+          {show('予約をまとめて検索する', () => setWay('batched'))}
+          <p>
+            <code>dataload_association</code> は同じ関連を読む処理を集めてから、1本のSQLで検索します。SQLは4本から2本に減りました。
+          </p>
+          <h3>エラーの数え方と、受け付けるクエリの上限を決める</h3>
+          <p>
+            <code>name</code> を <code>nickname</code> と間違えたクエリを送ると、次のレスポンスが返りました。ステータスコードは200です。
+          </p>
+          <CodeBlock title="項目の名前を間違えたときのレスポンス（一部）" lang="json" code={typo} />
+          <p>
+            200になったのは、結果にかかわらずコントローラーで <code>render json: result</code>{' '}
+            を実行しているためです。GraphQLをHTTPで送受信するときの仕様の草案では、データを返せない場合に4xxか5xxを返すことになっています。
+            <code>data</code> がないときのステータスコードをコントローラーで決めておけば、ステータスコードを数える監視でも気づけます。
+          </p>
+          <p>
+            一部の項目だけが失敗したときは、<code>data</code> と <code>errors</code>{' '}
+            の両方が返ります。アクセスログに残るURLはどのクエリでも <code>/graphql</code> なので、クエリの名前と <code>errors</code>{' '}
+            の内容をアプリのログに書いておきます。
+          </p>
+          <p>
+            1回のリクエストで返すデータの量も、クエリによって変わります。予約の中にイベントを、その中にまた予約を指定すると、入れ子にした分だけレスポンスが大きくなります。
+          </p>
+          <Rows
+            label="予約とイベントを入れ子にした回数と、レスポンスの大きさ"
+            columns={['入れ子にした回数', 'レスポンスの大きさ']}
+            rows={graphData.nested.map((n) => [`${n.level}回`, `${n.bytes.toLocaleString('ja-JP')}バイト`])}
+          />
+          <p>
+            予約が6件しかないデータでも、1回増やすたびに3倍近くになります。リクエストの回数を数えるレート制限だけでは防げないので、クエリそのものに上限を付けます。
+          </p>
+          <CodeBlock title="app/graphql/host_schema.rb" lang="rb" code={extractRegion(graphTypes, 'schema')} />
+          <p>
+            <code>max_depth</code> はクエリの深さ、<code>max_complexity</code> は1回のクエリに書いた項目の数などから計算する複雑さの上限です。<code>query</code>{' '}
+            にはクエリの一番外側に書ける <code>events</code> を定義したクラスを指定し、<code>use GraphQL::Dataloader</code> で{' '}
+            <code>dataload_association</code> を使えるようにしています。
+          </p>
+          <p>
+            深さが6のクエリを送ると、<code>{tooDeep}</code> というエラーが返り、SQLは1本も発行されませんでした。
+          </p>
+          <p>
+            権限も項目ごとに確認します。予約の型に連絡先の項目を追加すると、予約を読める人は全員、連絡先も取得できるようになるからです。
+          </p>
+          <h3>3つの方法を比べて選ぶ</h3>
+          <Rows
+            label="APIの形の選び方"
+            columns={['方法', '向いている場面', '引き受ける作業']}
+            rows={[
+              ['データごとのURL（REST）', '外部のチームが、決まった用途で使う', '画面が増えたときに、呼び出しの回数を調べて減らす'],
+              ['画面専用のURL', '画面が少なく、両方のコードを同じチームが直せる', '画面を変えるたびに予約アプリも変更する'],
+              ['GraphQL', '複数のチームが、違う画面を頻繁に変える', '上限、権限、ログ、まとめて検索する処理を項目ごとに用意する'],
+            ]}
+          />
+          <p>
+            主催者向けのアプリは、当面の画面が3つと分かりました。予約アプリでは画面専用のURLを3つ追加し、GraphQLは見送ります。使うチームが増え、項目を追加する依頼を待たせるようになったら、もう一度検討します。
+          </p>
+          <Decision
+            label="会議室の予約アプリの作り方"
+            hint="会議室の予約システムに、iPhoneとAndroidのアプリを追加します。開発するのはRailsのアプリと同じ4人のチームで、画面は5つです。GraphQLを導入しますか。"
+            options={[
+              [
+                '導入する。iPhoneとAndroidで必要な項目が違うかもしれないから',
+                '違いがあっても、画面専用のURLに項目を足せば対応できます。4人で上限、権限、ログの仕組みまで用意して運用する負担のほうが大きくなります。',
+              ],
+              [
+                '導入せず、画面専用のURLから始める',
+                '同じチームが両方を直すので、項目を追加するときに待つ人がいません。別のチームが画面を作り始めたら、依頼の数と待ち時間を調べて、もう一度考えます。',
+              ],
+            ]}
+          />
+          <p>
+            案内サイトや主催者向けのアプリでは、予約アプリの外で動くプログラムがAPIを呼び出しました。次の章で呼び出すのは、参加者のブラウザで動くJavaScriptです。募集ページを開いたままの人に、最新の残席数を見せる方法から始めます。
           </p>
         </>
       </Reading>

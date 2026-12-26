@@ -1,0 +1,22 @@
+/* 第74章　会員100人のうち、チェックボックスを表示した会員 */
+.audience-grid {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 4px;
+}
+.audience-grid i {
+  height: 26px;
+  border-radius: 5px;
+  background: #f1f4fa;
+  color: var(--fg-muted);
+  font: 500 12px/26px var(--mono);
+  text-align: center;
+}
+.audience-grid .on {
+  background: #7a4bb5;
+  color: #fff;
+}
+.audience-grid .first {
+  outline: 2px solid #1d2536;
+  outline-offset: 0;
+}

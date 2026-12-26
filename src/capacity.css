@@ -1,4 +1,4 @@
-/* 第31章　空席数の数え方 */
+/* 第37章　空席数の数え方 */
 .seat-lab select {
   padding: 3px 6px;
   font: 12.5px/1.5 var(--mono);
@@ -60,7 +60,7 @@
   background: #fdeeea;
   color: #a23623;
 }
-/* 第32章　二重予約を防ぐ */
+/* 第38章　二重予約を防ぐ */
 .receipts,
 .lookup,
 .race-body {
@@ -126,7 +126,7 @@ tr.mismatch td,
   gap: 6px 14px;
 }
 .race-names {
-  margin: 12px 0 7px;
+  padding: 4px 0 7px;
   font-weight: 600;
 }
 .race-steps {
@@ -154,9 +154,11 @@ tr.mismatch td,
   background: #fdeeea;
   color: #a23623;
 }
+/* 本文の中に置いた実習でも、長いSQLを枠の中で改行する。 */
 .race-steps code {
   display: block;
   font: 12px/1.6 var(--mono);
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 .race-steps small {
@@ -218,7 +220,42 @@ tr.mismatch td,
 .repair-reset {
   margin-top: 10px;
 }
-/* 第33章　トランザクション */
+/* 第42章　インデックスに並ぶ行と、ロックされた間 */
+.index-order {
+  margin-top: 14px;
+}
+.index-order h3 {
+  margin-bottom: 7px;
+  font-size: 14px;
+}
+.index-order ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.index-order li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 0 14px;
+  padding: 5px 11px;
+  border-radius: 7px;
+  background: #f1f5fb;
+}
+.index-order li.gap {
+  border: 1.5px dashed #c8a23a;
+  background: #fff6dc;
+  color: #6d4d00;
+}
+.index-order li.new {
+  background: #edf8f5;
+  color: #15594f;
+}
+.index-order small {
+  font-size: 13px;
+}
+/* 第39章　トランザクション */
 .held + .held {
   margin-top: 16px;
 }
@@ -306,19 +343,21 @@ tr.mismatch td,
 }
 .facts {
   display: grid;
-  gap: 5px;
+  grid-template-columns: fit-content(15em) minmax(min-content, 1fr);
+  gap: 5px 18px;
+  align-items: baseline;
   margin: 0 0 11px;
 }
 .facts > div {
-  display: grid;
-  grid-template-columns: minmax(0, 15em) minmax(0, 1fr);
-  gap: 12px;
-  align-items: baseline;
+  display: contents;
+}
+.facts dd {
+  overflow-wrap: break-word;
 }
 article .ways-lab {
   margin: 14px 0 18px;
 }
-/* 第35章　競合を防ぐ方法 */
+/* 第41章　競合を防ぐ方法 */
 .edit-screens {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

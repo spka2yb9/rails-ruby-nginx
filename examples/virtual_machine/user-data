@@ -1,0 +1,4 @@
+#cloud-config
+ssh_pwauth: false
+runcmd:
+  - [bash, -c, "tar -xf /dev/vdc -C / && bash /lab/inside.sh; tar -cf /dev/vdd -C /srv out; sync; poweroff"]

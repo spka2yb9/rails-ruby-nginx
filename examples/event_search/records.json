@@ -1,0 +1,1262 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "events": [
+    {
+      "id": 3,
+      "title": "昨年の天体観測会",
+      "kind": "venue",
+      "starts_at": "2026-08-22 19:00",
+      "capacity": 20,
+      "other": false
+    },
+    {
+      "id": 12,
+      "title": "流星群の観測会",
+      "kind": "venue",
+      "starts_at": "2027-08-12 20:00",
+      "capacity": 300,
+      "other": false
+    },
+    {
+      "id": 7,
+      "title": "夜の天体観測会",
+      "kind": "venue",
+      "starts_at": "2027-08-21 19:00",
+      "capacity": 3,
+      "other": false
+    },
+    {
+      "id": 9,
+      "title": "星図を読む会",
+      "kind": "venue",
+      "starts_at": "2027-08-22 18:00",
+      "capacity": 10,
+      "other": false
+    },
+    {
+      "id": 26,
+      "title": "夜明け前の木星を見る会",
+      "kind": "venue",
+      "starts_at": "2027-08-23 04:00",
+      "capacity": 10,
+      "other": false
+    },
+    {
+      "id": 21,
+      "title": "オンライン星空案内",
+      "kind": "online",
+      "starts_at": "2027-09-04 20:00",
+      "capacity": 50,
+      "other": false
+    },
+    {
+      "id": 25,
+      "title": "90分で学ぶ秋の星座",
+      "kind": "online",
+      "starts_at": "2027-09-11 20:00",
+      "capacity": 50,
+      "other": false
+    },
+    {
+      "id": 24,
+      "title": "晴天率90%の高原で星を見る",
+      "kind": "venue",
+      "starts_at": "2027-10-02 18:00",
+      "capacity": 20,
+      "other": false
+    },
+    {
+      "id": 8,
+      "title": "写真教室",
+      "kind": "venue",
+      "starts_at": "2027-08-28 13:00",
+      "capacity": 5,
+      "other": true
+    }
+  ],
+  "guides": [
+    {
+      "id": 1,
+      "name": "西川"
+    },
+    {
+      "id": 2,
+      "name": "岡田"
+    },
+    {
+      "id": 3,
+      "name": "三浦"
+    },
+    {
+      "id": 4,
+      "name": "藤田"
+    }
+  ],
+  "assigned": {
+    "7": [
+      "西川",
+      "岡田",
+      "三浦"
+    ],
+    "8": [
+      "三浦"
+    ],
+    "9": [
+      "西川"
+    ],
+    "12": [
+      "藤田"
+    ]
+  },
+  "conditions": {
+    "inputs": {
+      "kind": {
+        "q": "星",
+        "kind": "",
+        "from": "",
+        "to": ""
+      },
+      "to": {
+        "q": "",
+        "kind": "",
+        "from": "2027-08-01",
+        "to": "2027-08-22"
+      },
+      "percent": {
+        "q": "90%",
+        "kind": "",
+        "from": "",
+        "to": ""
+      }
+    },
+    "wanted": {
+      "kind": [
+        12,
+        9,
+        26,
+        21,
+        25,
+        24
+      ],
+      "to": [
+        12,
+        7,
+        9
+      ],
+      "percent": [
+        24
+      ]
+    },
+    "runs": {
+      "raw": {
+        "kind": {
+          "status": 200,
+          "shown": [],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND (title LIKE '%星%') AND events.kind = '' AND events.starts_at = NULL ORDER BY events.starts_at ASC"
+        },
+        "to": {
+          "status": 200,
+          "shown": [],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND (title LIKE '%%') AND events.kind = '' AND events.starts_at BETWEEN '2027-08-01 09:00' AND '2027-08-22 09:00' ORDER BY events.starts_at ASC"
+        },
+        "percent": {
+          "status": 200,
+          "shown": [],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND (title LIKE '%90%%') AND events.kind = '' AND events.starts_at = NULL ORDER BY events.starts_at ASC"
+        }
+      },
+      "present": {
+        "kind": {
+          "status": 200,
+          "shown": [
+            12,
+            9,
+            26,
+            21,
+            25,
+            24
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND (title LIKE '%星%') ORDER BY events.starts_at ASC"
+        },
+        "to": {
+          "status": 200,
+          "shown": [
+            12,
+            7
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND events.starts_at >= '2027-08-01 09:00' AND events.starts_at <= '2027-08-22 09:00' ORDER BY events.starts_at ASC"
+        },
+        "percent": {
+          "status": 200,
+          "shown": [
+            25,
+            24
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND (title LIKE '%90%%') ORDER BY events.starts_at ASC"
+        }
+      },
+      "next_day": {
+        "kind": {
+          "status": 200,
+          "shown": [
+            12,
+            9,
+            26,
+            21,
+            25,
+            24
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND (title LIKE '%星%') ORDER BY events.starts_at ASC"
+        },
+        "to": {
+          "status": 200,
+          "shown": [
+            12,
+            7,
+            9,
+            26
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND events.starts_at >= '2027-08-01 09:00' AND events.starts_at < '2027-08-23 09:00' ORDER BY events.starts_at ASC"
+        },
+        "percent": {
+          "status": 200,
+          "shown": [
+            25,
+            24
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND (title LIKE '%90%%') ORDER BY events.starts_at ASC"
+        }
+      },
+      "zoned": {
+        "kind": {
+          "status": 200,
+          "shown": [
+            12,
+            9,
+            26,
+            21,
+            25,
+            24
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND (title LIKE '%星%') ORDER BY events.starts_at ASC"
+        },
+        "to": {
+          "status": 200,
+          "shown": [
+            12,
+            7,
+            9
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND events.starts_at >= '2027-08-01 00:00' AND events.starts_at < '2027-08-23 00:00' ORDER BY events.starts_at ASC"
+        },
+        "percent": {
+          "status": 200,
+          "shown": [
+            25,
+            24
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND (title LIKE '%90%%') ORDER BY events.starts_at ASC"
+        }
+      },
+      "escaped": {
+        "kind": {
+          "status": 200,
+          "shown": [
+            12,
+            9,
+            26,
+            21,
+            25,
+            24
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND (title LIKE '%星%') ORDER BY events.starts_at ASC"
+        },
+        "to": {
+          "status": 200,
+          "shown": [
+            12,
+            7,
+            9
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND events.starts_at >= '2027-08-01 00:00' AND events.starts_at < '2027-08-23 00:00' ORDER BY events.starts_at ASC"
+        },
+        "percent": {
+          "status": 200,
+          "shown": [
+            24
+          ],
+          "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND (title LIKE '%90\\\\%%') ORDER BY events.starts_at ASC"
+        }
+      }
+    },
+    "form": {
+      "method": "get",
+      "url": "/events?q=%E6%98%9F&kind=&from=&to=",
+      "token": 0
+    },
+    "dates": {
+      "2027-02-30": {
+        "zoned": "2027-03-02 00:00:00 +0900",
+        "screen": 200,
+        "cast": null
+      },
+      "あした": {
+        "zoned": null,
+        "screen": {
+          "class": "NoMethodError",
+          "message": "undefined method 'next_day' for nil"
+        },
+        "cast": null
+      }
+    }
+  },
+  "sorts": {
+    "total": 8,
+    "raw": {
+      "starts_at desc": {
+        "shown": [
+          24,
+          25,
+          21,
+          26,
+          9,
+          7,
+          12,
+          3
+        ],
+        "waited": false
+      },
+      "organizer_id": {
+        "shown": [
+          3,
+          7,
+          9,
+          12,
+          21,
+          24,
+          25,
+          26
+        ],
+        "waited": false
+      },
+      "prefecture": {
+        "error": {
+          "class": "ActiveRecord::StatementInvalid",
+          "message": "Mysql2::Error: Unknown column 'prefecture' in 'order clause'"
+        }
+      },
+      "SLEEP(0.1)": {
+        "shown": [
+          3,
+          7,
+          9,
+          12,
+          21,
+          24,
+          25,
+          26
+        ],
+        "waited": true
+      },
+      "IF(1=1, title, id)": {
+        "error": {
+          "class": "ActiveRecord::UnknownAttributeReference",
+          "message": "Dangerous query method (method whose arguments are used as raw SQL) called with non-attribute argument(s): \"IF(1=1, title, id)\".This method should not be called with user-provided values, such as request parameters or model attributes. Known-safe values can be passed by wrapping them in Arel.sql()."
+        }
+      }
+    },
+    "listed": {
+      "late": {
+        "shown": [
+          24,
+          25,
+          21,
+          26,
+          9,
+          7,
+          12,
+          3
+        ],
+        "waited": false
+      },
+      "starts_at desc": {
+        "shown": [
+          3,
+          12,
+          7,
+          9,
+          26,
+          21,
+          25,
+          24
+        ],
+        "waited": false
+      },
+      "organizer_id": {
+        "shown": [
+          3,
+          12,
+          7,
+          9,
+          26,
+          21,
+          25,
+          24
+        ],
+        "waited": false
+      },
+      "prefecture": {
+        "shown": [
+          3,
+          12,
+          7,
+          9,
+          26,
+          21,
+          25,
+          24
+        ],
+        "waited": false
+      },
+      "SLEEP(0.1)": {
+        "shown": [
+          3,
+          12,
+          7,
+          9,
+          26,
+          21,
+          25,
+          24
+        ],
+        "waited": false
+      },
+      "IF(1=1, title, id)": {
+        "shown": [
+          3,
+          12,
+          7,
+          9,
+          26,
+          21,
+          25,
+          24
+        ],
+        "waited": false
+      }
+    }
+  },
+  "guided": {
+    "wanted": {
+      "天体": [
+        3,
+        7
+      ],
+      "三浦": [
+        7
+      ]
+    },
+    "runs": {
+      "joined": {
+        "天体": {
+          "shown": [
+            7,
+            7,
+            7
+          ],
+          "sql": "SELECT events.id FROM events INNER JOIN guide_assignments ON guide_assignments.event_id = events.id INNER JOIN guides ON guides.id = guide_assignments.guide_id WHERE events.organizer_id = 4 AND (events.title LIKE '%天体%' OR guides.name LIKE '%天体%') ORDER BY events.id ASC"
+        },
+        "三浦": {
+          "shown": [
+            7
+          ],
+          "sql": "SELECT events.id FROM events INNER JOIN guide_assignments ON guide_assignments.event_id = events.id INNER JOIN guides ON guides.id = guide_assignments.guide_id WHERE events.organizer_id = 4 AND (events.title LIKE '%三浦%' OR guides.name LIKE '%三浦%') ORDER BY events.id ASC"
+        }
+      },
+      "incompatible": {
+        "天体": {
+          "error": {
+            "class": "ArgumentError",
+            "message": "Relation passed to #or must be structurally compatible. Incompatible values: [:joins]"
+          }
+        },
+        "三浦": {
+          "error": {
+            "class": "ArgumentError",
+            "message": "Relation passed to #or must be structurally compatible. Incompatible values: [:joins]"
+          }
+        }
+      },
+      "everyone": {
+        "天体": {
+          "shown": [
+            3,
+            7
+          ],
+          "sql": "SELECT events.id FROM events WHERE (events.organizer_id = 4 AND (title LIKE '%天体%') OR events.id IN (SELECT guide_assignments.event_id FROM guide_assignments INNER JOIN guides ON guides.id = guide_assignments.guide_id WHERE (guides.name LIKE '%天体%'))) ORDER BY events.id ASC"
+        },
+        "三浦": {
+          "shown": [
+            7,
+            8
+          ],
+          "sql": "SELECT events.id FROM events WHERE (events.organizer_id = 4 AND (title LIKE '%三浦%') OR events.id IN (SELECT guide_assignments.event_id FROM guide_assignments INNER JOIN guides ON guides.id = guide_assignments.guide_id WHERE (guides.name LIKE '%三浦%'))) ORDER BY events.id ASC"
+        }
+      },
+      "own": {
+        "天体": {
+          "shown": [
+            3,
+            7
+          ],
+          "sql": "SELECT events.id FROM events WHERE events.organizer_id = 4 AND ((title LIKE '%天体%') OR events.id IN (SELECT guide_assignments.event_id FROM guide_assignments INNER JOIN guides ON guides.id = guide_assignments.guide_id WHERE (guides.name LIKE '%天体%'))) ORDER BY events.id ASC"
+        },
+        "三浦": {
+          "shown": [
+            7
+          ],
+          "sql": "SELECT events.id FROM events WHERE events.organizer_id = 4 AND ((title LIKE '%三浦%') OR events.id IN (SELECT guide_assignments.event_id FROM guide_assignments INNER JOIN guides ON guides.id = guide_assignments.guide_id WHERE (guides.name LIKE '%三浦%'))) ORDER BY events.id ASC"
+        }
+      }
+    },
+    "distinct": {
+      "shown": [
+        3,
+        7
+      ],
+      "by_guide": {
+        "class": "ActiveRecord::StatementInvalid",
+        "message": "Mysql2::Error: Expression #1 of ORDER BY clause is not in SELECT list, references column 'rails_lab_recording.guides.name' which is not in SELECT list; this is incompatible with DISTINCT"
+      }
+    }
+  },
+  "missing": {
+    "guides": {
+      "undecided": {
+        "items": [
+          [
+            "受付と説明",
+            null
+          ],
+          [
+            "月の観察",
+            "岡田"
+          ],
+          [
+            "星座の話",
+            "西川"
+          ]
+        ],
+        "ways": {
+          "Guide.where.not(id: ScheduleItem.select(:guide_id))": {
+            "found": [],
+            "sql": "SELECT guides.* FROM guides WHERE guides.id NOT IN (SELECT schedule_items.guide_id FROM schedule_items) ORDER BY guides.id ASC"
+          },
+          "Guide.where.missing(:schedule_items)": {
+            "found": [
+              "三浦",
+              "藤田"
+            ],
+            "sql": "SELECT guides.* FROM guides LEFT OUTER JOIN schedule_items ON schedule_items.guide_id = guides.id WHERE schedule_items.id IS NULL ORDER BY guides.id ASC"
+          },
+          "Guide.where(\"NOT EXISTS (SELECT 1 FROM schedule_items WHERE schedule_items.guide_id = guides.id)\")": {
+            "found": [
+              "三浦",
+              "藤田"
+            ],
+            "sql": "SELECT guides.* FROM guides WHERE (NOT EXISTS (SELECT 1 FROM schedule_items WHERE schedule_items.guide_id = guides.id)) ORDER BY guides.id ASC"
+          }
+        }
+      },
+      "decided": {
+        "items": [
+          [
+            "受付と説明",
+            "三浦"
+          ],
+          [
+            "月の観察",
+            "岡田"
+          ],
+          [
+            "星座の話",
+            "西川"
+          ]
+        ],
+        "ways": {
+          "Guide.where.not(id: ScheduleItem.select(:guide_id))": {
+            "found": [
+              "藤田"
+            ],
+            "sql": "SELECT guides.* FROM guides WHERE guides.id NOT IN (SELECT schedule_items.guide_id FROM schedule_items) ORDER BY guides.id ASC"
+          },
+          "Guide.where.missing(:schedule_items)": {
+            "found": [
+              "藤田"
+            ],
+            "sql": "SELECT guides.* FROM guides LEFT OUTER JOIN schedule_items ON schedule_items.guide_id = guides.id WHERE schedule_items.id IS NULL ORDER BY guides.id ASC"
+          },
+          "Guide.where(\"NOT EXISTS (SELECT 1 FROM schedule_items WHERE schedule_items.guide_id = guides.id)\")": {
+            "found": [
+              "藤田"
+            ],
+            "sql": "SELECT guides.* FROM guides WHERE (NOT EXISTS (SELECT 1 FROM schedule_items WHERE schedule_items.guide_id = guides.id)) ORDER BY guides.id ASC"
+          }
+        }
+      }
+    },
+    "events": {
+      "cancelled": {
+        "reservations": [
+          [
+            7,
+            "伊藤",
+            "confirmed"
+          ],
+          [
+            7,
+            "青木 葵",
+            "confirmed"
+          ],
+          [
+            9,
+            "森",
+            "cancelled"
+          ]
+        ],
+        "ways": {
+          "Event.where.missing(:reservations)": {
+            "found": [
+              21
+            ],
+            "sql": "SELECT events.* FROM events LEFT OUTER JOIN reservations ON reservations.event_id = events.id WHERE reservations.id IS NULL ORDER BY events.id ASC"
+          },
+          "Event.where.missing(:confirmed_reservations)": {
+            "found": [
+              9,
+              21
+            ],
+            "sql": "SELECT events.* FROM events LEFT OUTER JOIN reservations confirmed_reservations ON confirmed_reservations.status = 'confirmed' AND confirmed_reservations.event_id = events.id WHERE confirmed_reservations.id IS NULL ORDER BY events.id ASC"
+          },
+          "Event.where(\"NOT EXISTS (SELECT 1 FROM reservations WHERE reservations.event_id = events.id AND reservations.status = 'confirmed')\")": {
+            "found": [
+              9,
+              21
+            ],
+            "sql": "SELECT events.* FROM events WHERE (NOT EXISTS (SELECT 1 FROM reservations WHERE reservations.event_id = events.id AND reservations.status = 'confirmed')) ORDER BY events.id ASC"
+          }
+        }
+      },
+      "never": {
+        "reservations": [
+          [
+            7,
+            "伊藤",
+            "confirmed"
+          ],
+          [
+            7,
+            "青木 葵",
+            "confirmed"
+          ]
+        ],
+        "ways": {
+          "Event.where.missing(:reservations)": {
+            "found": [
+              9,
+              21
+            ],
+            "sql": "SELECT events.* FROM events LEFT OUTER JOIN reservations ON reservations.event_id = events.id WHERE reservations.id IS NULL ORDER BY events.id ASC"
+          },
+          "Event.where.missing(:confirmed_reservations)": {
+            "found": [
+              9,
+              21
+            ],
+            "sql": "SELECT events.* FROM events LEFT OUTER JOIN reservations confirmed_reservations ON confirmed_reservations.status = 'confirmed' AND confirmed_reservations.event_id = events.id WHERE confirmed_reservations.id IS NULL ORDER BY events.id ASC"
+          },
+          "Event.where(\"NOT EXISTS (SELECT 1 FROM reservations WHERE reservations.event_id = events.id AND reservations.status = 'confirmed')\")": {
+            "found": [
+              9,
+              21
+            ],
+            "sql": "SELECT events.* FROM events WHERE (NOT EXISTS (SELECT 1 FROM reservations WHERE reservations.event_id = events.id AND reservations.status = 'confirmed')) ORDER BY events.id ASC"
+          }
+        }
+      }
+    },
+    "plucked": {
+      "found": [
+        "三浦",
+        "藤田"
+      ],
+      "sql": [
+        "SELECT schedule_items.guide_id FROM schedule_items",
+        "SELECT guides.* FROM guides WHERE NOT ((guides.id IN (1, 2) OR guides.id IS NULL)) ORDER BY guides.id ASC"
+      ]
+    }
+  },
+  "nulls": {
+    "3 IN (1, 2)": 0,
+    "3 NOT IN (1, 2)": 1,
+    "3 = NULL": null,
+    "3 IN (1, 2, NULL)": null,
+    "3 NOT IN (1, 2, NULL)": null,
+    "1 NOT IN (1, 2, NULL)": 0
+  },
+  "associated": {
+    "joined": [
+      7,
+      7,
+      7,
+      9,
+      12
+    ],
+    "once": [
+      7,
+      9,
+      12
+    ]
+  },
+  "vacancies": {
+    "events": 60,
+    "reservations": 90,
+    "vacant": 45,
+    "runs": {
+      "ruby": {
+        "count": {
+          "value": 45,
+          "sql": [
+            {
+              "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4",
+              "rows": 60
+            },
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.status = 'confirmed' AND reservations.event_id IN (101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160)",
+              "rows": 90
+            }
+          ]
+        },
+        "limit(20)": {
+          "error": {
+            "class": "NoMethodError",
+            "message": "undefined method 'limit' for an instance of Array"
+          },
+          "sql": [
+            {
+              "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4",
+              "rows": 60
+            },
+            {
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.status = 'confirmed' AND reservations.event_id IN (101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160)",
+              "rows": 90
+            }
+          ]
+        }
+      },
+      "having": {
+        "count": {
+          "error": {
+            "class": "ActiveRecord::StatementInvalid",
+            "message": "Mysql2::Error: Unknown column 'capacity' in 'having clause'"
+          },
+          "sql": [
+            {
+              "sql": "SELECT COUNT(*) AS count_all, events.id AS events_id FROM events LEFT OUTER JOIN reservations ON reservations.status = 'confirmed' AND reservations.event_id = events.id WHERE events.organizer_id = 4 GROUP BY events.id HAVING (COUNT(reservations.id) < capacity)",
+              "rows": 0
+            }
+          ]
+        },
+        "limit(20)": {
+          "value": 20,
+          "sql": [
+            {
+              "sql": "SELECT events.* FROM events LEFT OUTER JOIN reservations ON reservations.status = 'confirmed' AND reservations.event_id = events.id WHERE events.organizer_id = 4 GROUP BY events.id HAVING (COUNT(reservations.id) < capacity) LIMIT 20",
+              "rows": 20
+            }
+          ]
+        }
+      },
+      "subquery": {
+        "count": {
+          "value": 45,
+          "sql": [
+            {
+              "sql": "SELECT COUNT(*) FROM events WHERE events.organizer_id = 4 AND ((SELECT COUNT(*) FROM reservations WHERE reservations.event_id = events.id AND reservations.status = 'confirmed' ) < events.capacity )",
+              "rows": 1
+            }
+          ]
+        },
+        "limit(20)": {
+          "value": 20,
+          "sql": [
+            {
+              "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND ((SELECT COUNT(*) FROM reservations WHERE reservations.event_id = events.id AND reservations.status = 'confirmed' ) < events.capacity ) LIMIT 20",
+              "rows": 20
+            }
+          ]
+        }
+      }
+    },
+    "grouped": {
+      "101": 1,
+      "102": 2,
+      "104": 1
+    }
+  },
+  "screen": {
+    "first": {
+      "status": 200,
+      "shown": [
+        3,
+        12,
+        7,
+        9,
+        26,
+        21,
+        25,
+        24
+      ]
+    },
+    "shown": [
+      7
+    ],
+    "sql": [
+      "SELECT COUNT(*) FROM events WHERE events.organizer_id = 4 AND events.kind = 'venue' AND events.starts_at >= '2027-08-01 00:00' AND events.starts_at < '2027-09-01 00:00' AND ((title LIKE '%三浦%') OR events.id IN (SELECT guide_assignments.event_id FROM guide_assignments INNER JOIN guides ON guides.id = guide_assignments.guide_id WHERE (guides.name LIKE '%三浦%')))",
+      "SELECT events.* FROM events WHERE events.organizer_id = 4 AND events.kind = 'venue' AND events.starts_at >= '2027-08-01 00:00' AND events.starts_at < '2027-09-01 00:00' AND ((title LIKE '%三浦%') OR events.id IN (SELECT guide_assignments.event_id FROM guide_assignments INNER JOIN guides ON guides.id = guide_assignments.guide_id WHERE (guides.name LIKE '%三浦%'))) ORDER BY events.starts_at DESC, events.id ASC"
+    ],
+    "fields": [
+      [
+        "q",
+        "三浦"
+      ],
+      [
+        "kind",
+        "会場"
+      ],
+      [
+        "from",
+        "2027-08-01"
+      ],
+      [
+        "to",
+        "2027-08-31"
+      ],
+      [
+        "vacant",
+        "0"
+      ],
+      [
+        "vacant",
+        "1"
+      ]
+    ],
+    "strict": "ActionController::ParameterMissing",
+    "bad_date": null,
+    "date": {
+      "date": "2027-08-01",
+      "zoned": "2027-07-31 15:00:00"
+    },
+    "vacant": [
+      3,
+      12,
+      9,
+      26,
+      21,
+      25,
+      24
+    ]
+  },
+  "mutations": {
+    "lines": {
+      "kind": "events = events.where(kind:) if kind.present?",
+      "to": "events = events.where(starts_at: ...to.next_day.in_time_zone) if to",
+      "vacant": "events = events.vacant if vacant"
+    },
+    "runs": {
+      "matches_only_spec.rb": {
+        "none": [
+          {
+            "name": "終了日のイベントを表示する",
+            "passed": true
+          },
+          {
+            "name": "選んだ開催方法のイベントを表示する",
+            "passed": true
+          },
+          {
+            "name": "残席のあるイベントを表示する",
+            "passed": true
+          }
+        ],
+        "kind": [
+          {
+            "name": "終了日のイベントを表示する",
+            "passed": true
+          },
+          {
+            "name": "選んだ開催方法のイベントを表示する",
+            "passed": true
+          },
+          {
+            "name": "残席のあるイベントを表示する",
+            "passed": true
+          }
+        ],
+        "to": [
+          {
+            "name": "終了日のイベントを表示する",
+            "passed": true
+          },
+          {
+            "name": "選んだ開催方法のイベントを表示する",
+            "passed": true
+          },
+          {
+            "name": "残席のあるイベントを表示する",
+            "passed": true
+          }
+        ],
+        "vacant": [
+          {
+            "name": "終了日のイベントを表示する",
+            "passed": true
+          },
+          {
+            "name": "選んだ開催方法のイベントを表示する",
+            "passed": true
+          },
+          {
+            "name": "残席のあるイベントを表示する",
+            "passed": true
+          }
+        ]
+      },
+      "event_search_spec.rb": {
+        "none": [
+          {
+            "name": "終了日のイベントを表示し、翌日のイベントは表示しない",
+            "passed": true
+          },
+          {
+            "name": "選んだ開催方法のイベントだけを表示する",
+            "passed": true
+          },
+          {
+            "name": "残席のあるイベントだけを表示する",
+            "passed": true
+          },
+          {
+            "name": "ほかの主催者のイベントを表示しない",
+            "passed": true
+          },
+          {
+            "name": "結果に、件数や並びの指定を続けられる",
+            "passed": true
+          }
+        ],
+        "kind": [
+          {
+            "name": "終了日のイベントを表示し、翌日のイベントは表示しない",
+            "passed": true
+          },
+          {
+            "name": "選んだ開催方法のイベントだけを表示する",
+            "passed": false
+          },
+          {
+            "name": "残席のあるイベントだけを表示する",
+            "passed": true
+          },
+          {
+            "name": "ほかの主催者のイベントを表示しない",
+            "passed": true
+          },
+          {
+            "name": "結果に、件数や並びの指定を続けられる",
+            "passed": true
+          }
+        ],
+        "to": [
+          {
+            "name": "終了日のイベントを表示し、翌日のイベントは表示しない",
+            "passed": false
+          },
+          {
+            "name": "選んだ開催方法のイベントだけを表示する",
+            "passed": true
+          },
+          {
+            "name": "残席のあるイベントだけを表示する",
+            "passed": true
+          },
+          {
+            "name": "ほかの主催者のイベントを表示しない",
+            "passed": true
+          },
+          {
+            "name": "結果に、件数や並びの指定を続けられる",
+            "passed": true
+          }
+        ],
+        "vacant": [
+          {
+            "name": "終了日のイベントを表示し、翌日のイベントは表示しない",
+            "passed": true
+          },
+          {
+            "name": "選んだ開催方法のイベントだけを表示する",
+            "passed": true
+          },
+          {
+            "name": "残席のあるイベントだけを表示する",
+            "passed": false
+          },
+          {
+            "name": "ほかの主催者のイベントを表示しない",
+            "passed": true
+          },
+          {
+            "name": "結果に、件数や並びの指定を続けられる",
+            "passed": true
+          }
+        ]
+      }
+    }
+  },
+  "reports": {
+    "reservations": [
+      [
+        1,
+        7,
+        "伊藤",
+        "2027-07-05 03:05:00"
+      ],
+      [
+        2,
+        12,
+        "森",
+        "2027-07-05 12:40:00"
+      ],
+      [
+        3,
+        7,
+        "青木 葵",
+        "2027-07-05 23:20:00"
+      ],
+      [
+        4,
+        9,
+        "伊藤",
+        "2027-07-06 04:00:00"
+      ],
+      [
+        5,
+        12,
+        "青木 葵",
+        "2027-07-06 10:10:00"
+      ],
+      [
+        6,
+        7,
+        "森",
+        "2027-07-08 02:30:00"
+      ],
+      [
+        7,
+        9,
+        "青木 葵",
+        "2027-07-08 02:30:00"
+      ],
+      [
+        8,
+        9,
+        "森",
+        "2027-07-08 02:30:00"
+      ]
+    ],
+    "utc": [
+      [
+        "2027-07-05",
+        3
+      ],
+      [
+        "2027-07-06",
+        2
+      ],
+      [
+        "2027-07-08",
+        3
+      ]
+    ],
+    "daily": [
+      [
+        "2027-07-05",
+        2
+      ],
+      [
+        "2027-07-06",
+        3
+      ],
+      [
+        "2027-07-08",
+        3
+      ]
+    ],
+    "running": [
+      [
+        "2027-07-05",
+        2,
+        2
+      ],
+      [
+        "2027-07-06",
+        3,
+        5
+      ],
+      [
+        "2027-07-08",
+        3,
+        8
+      ]
+    ],
+    "latest": [
+      [
+        7,
+        "森",
+        "2027-07-08 02:30:00"
+      ],
+      [
+        9,
+        "森",
+        "2027-07-08 02:30:00"
+      ],
+      [
+        12,
+        "青木 葵",
+        "2027-07-06 10:10:00"
+      ]
+    ],
+    "filled": [
+      [
+        "2027-07-05",
+        2
+      ],
+      [
+        "2027-07-06",
+        3
+      ],
+      [
+        "2027-07-07",
+        0
+      ],
+      [
+        "2027-07-08",
+        3
+      ]
+    ],
+    "numbered": [
+      [
+        7,
+        "森",
+        "2027-07-08 02:30:00",
+        1
+      ],
+      [
+        7,
+        "青木 葵",
+        "2027-07-05 23:20:00",
+        2
+      ],
+      [
+        7,
+        "伊藤",
+        "2027-07-05 03:05:00",
+        3
+      ],
+      [
+        9,
+        "森",
+        "2027-07-08 02:30:00",
+        1
+      ],
+      [
+        9,
+        "青木 葵",
+        "2027-07-08 02:30:00",
+        2
+      ],
+      [
+        9,
+        "伊藤",
+        "2027-07-06 04:00:00",
+        3
+      ],
+      [
+        12,
+        "青木 葵",
+        "2027-07-06 10:10:00",
+        1
+      ],
+      [
+        12,
+        "森",
+        "2027-07-05 12:40:00",
+        2
+      ]
+    ],
+    "sql": {
+      "daily": "SELECT COUNT(*) AS count_all, DATE(CONVERT_TZ(created_at, '+00:00', '+09:00')) AS date_convert_tz_created_at_00_00_09_00 FROM reservations GROUP BY DATE(CONVERT_TZ(created_at, '+00:00', '+09:00')) ORDER BY DATE(CONVERT_TZ(created_at, '+00:00', '+09:00'))",
+      "running": "WITH daily AS (SELECT DATE(CONVERT_TZ(created_at, '+00:00', '+09:00')) AS day, COUNT(*) AS total FROM reservations GROUP BY day) SELECT day, total, SUM(total) OVER (ORDER BY day) AS running FROM daily ORDER BY day ASC",
+      "latest": "WITH ranked AS (SELECT reservations.id, reservations.event_id, reservations.name, reservations.created_at, ROW_NUMBER() OVER ( PARTITION BY event_id ORDER BY created_at DESC, id DESC ) AS position FROM reservations) SELECT reservations.* FROM ranked AS reservations WHERE (position = 1) ORDER BY reservations.event_id ASC"
+    },
+    "where": {
+      "class": "ActiveRecord::StatementInvalid",
+      "message": "Mysql2::Error: You cannot use the window function 'row_number' in this context.'"
+    },
+    "grouped": {
+      "class": "ActiveRecord::StatementInvalid",
+      "message": "Mysql2::Error: Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'rails_lab_recording.reservations.name' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by"
+    },
+    "loose": [
+      [
+        7,
+        "伊藤",
+        "2027-07-08 02:30:00"
+      ],
+      [
+        9,
+        "伊藤",
+        "2027-07-08 02:30:00"
+      ],
+      [
+        12,
+        "森",
+        "2027-07-06 10:10:00"
+      ]
+    ]
+  },
+  "preload": {
+    "reservations": 308,
+    "names": [
+      "森",
+      "森",
+      "青木 葵"
+    ],
+    "sql": [
+      {
+        "sql": "SELECT events.* FROM events ORDER BY events.id ASC",
+        "rows": 3
+      },
+      {
+        "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id IN (7, 9, 12) ORDER BY reservations.created_at DESC, reservations.id DESC",
+        "rows": 308
+      }
+    ],
+    "latest": {
+      "rows": 3
+    }
+  }
+}

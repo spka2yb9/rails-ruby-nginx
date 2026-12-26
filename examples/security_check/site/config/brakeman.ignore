@@ -1,0 +1,28 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Unscoped Find",
+      "warning_code": 82,
+      "fingerprint": "53ec8929dce4d9204119097f886e0f87e97d7c5395d7b55cc75da7a3f2e588b1",
+      "check_name": "UnscopedFind",
+      "message": "Unscoped call to `Event#find`",
+      "file": "app/controllers/events_controller.rb",
+      "line": 9,
+      "link": "https://brakemanscanner.org/docs/warning_types/unscoped_find/",
+      "code": "Event.find(params[:id])",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "EventsController",
+        "method": "show"
+      },
+      "user_input": "params[:id]",
+      "confidence": "Weak",
+      "cwe_id": [
+        285
+      ],
+      "note": "募集ページは、ログインしていない人にも公開する。"
+    }
+  ],
+  "brakeman_version": "8.0.2"
+}

@@ -1,0 +1,11 @@
+---
+engine: ruby
+ghsa: 7whj-cfh7-xgm4
+url: https://github.com/ruby/ruby/security/advisories/GHSA-7whj-cfh7-xgm4
+title: "Heap buffer overflow in Regexp#to_s"
+date: 2026-11-18
+description: Converting a crafted regular expression to a string may allow information disclosure or remote code execution in applications that compile attacker-controlled patterns.
+patched_versions:
+- "~> 3.3.14"
+- "~> 3.4.13"
+- ">= 4.0.10"

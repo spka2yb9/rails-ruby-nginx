@@ -19,7 +19,11 @@ export function Editor({ lang, names, active }: { lang: 'Ruby' | 'SQL'; names: s
       {ruby ? (
         <>
           <p>
-            <code>strip</code> は、文字列の前後にある半角スペースなどを取り除きます。<code>empty?</code>{' '}
+            前の節では、名前が空欄の予約はバリデーションで保存されませんでした。名前を受け付けてよいときに true
+            を返すメソッド <code>accepted?</code> を実行し、空白だけの名前をどう判定するかを確認しましょう。
+          </p>
+          <p>
+            <code>strip</code> は文字列の前後にある半角スペースなどを取り除きます。<code>empty?</code>{' '}
             は空文字列なら true を返し、先頭の <code>!</code> はその結果を反転します。
           </p>
           <label className="field">
@@ -37,9 +41,10 @@ export function Editor({ lang, names, active }: { lang: 'Ruby' | 'SQL'; names: s
         </>
       ) : (
         <p>
-          実行するたびに、ブラウザ内のSQLiteに
+          主催者の名簿には1つのイベントの予約だけを表示します。<code>WHERE event_id = 7</code>{' '}
+          を付けて、イベントIDが7の予約だけを取り出しましょう。実行するたびに、ブラウザ内のSQLiteに
           {names.length
-            ? '上の名簿のコピーを作成します。'
+            ? '実習の名簿のコピーを作成します。'
             : '練習用の予約（青木 葵、イベントID 7）を1件作成します。'}
           <code>7</code> を <code>8</code> に変えると、検索結果は何件になるでしょうか。
         </p>
@@ -141,7 +146,7 @@ export function Editor({ lang, names, active }: { lang: 'Ruby' | 'SQL'; names: s
       <Hint>
         {ruby
           ? '全角スペースだけの名前でも試してください。strip は全角スペースを取り除かないので、この条件式では空白だけの名前だと判定できません。Railsの presence バリデーションは、全角スペースだけの値も空欄として扱います。'
-          : 'ここで実行したSQLは、上の名簿には反映されません。MySQLで2人が同時に申し込んだときの動作は、第34章の実行記録で確認できます。'}
+          : 'ここで実行したSQLは実習の名簿に反映されません。MySQLで2人が同時に申し込んだときの動作は、第40章の実行記録で確認できます。'}
       </Hint>
     </>
   )

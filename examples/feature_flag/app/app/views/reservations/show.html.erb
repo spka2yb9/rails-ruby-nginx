@@ -1,0 +1,5 @@
+<h1>予約番号<%= @reservation.id %></h1>
+<p>名前　<%= @reservation.name %></p>
+<% if @reservation.car_visit? %>
+  <p>車で来場する　駐車場の地図をメールで送ります。</p>
+<% end %>

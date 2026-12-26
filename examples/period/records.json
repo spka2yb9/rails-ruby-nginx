@@ -1,0 +1,111 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "events": [
+    {
+      "id": 20,
+      "title": "星図の教室",
+      "from": 10,
+      "to": 12
+    },
+    {
+      "id": 21,
+      "title": "天文の写真展",
+      "from": 13,
+      "to": 20
+    },
+    {
+      "id": 22,
+      "title": "星の絵本の会",
+      "from": 19.5,
+      "to": 20
+    },
+    {
+      "id": 23,
+      "title": "月を撮る会",
+      "from": 21,
+      "to": 22
+    }
+  ],
+  "finds": {
+    "closed": {
+      "code": "Event.where(starts_at: a..b)",
+      "sql": "SELECT events.* FROM events WHERE events.starts_at BETWEEN '2027-08-21 10:00:00' AND '2027-08-21 12:00:00'",
+      "ids": [
+        22,
+        23
+      ]
+    },
+    "open": {
+      "code": "Event.where(starts_at: a...b)",
+      "sql": "SELECT events.* FROM events WHERE events.starts_at >= '2027-08-21 10:00:00' AND events.starts_at < '2027-08-21 12:00:00'",
+      "ids": [
+        22
+      ]
+    },
+    "overlap": {
+      "code": "Event.overlapping(Period.new(a, b))",
+      "sql": "SELECT events.* FROM events WHERE (starts_at < '2027-08-21 12:00:00' AND ends_at > '2027-08-21 10:00:00')",
+      "ids": [
+        21,
+        22
+      ]
+    }
+  },
+  "compare": [
+    [
+      "Event.find(7) == Event.find(7)",
+      true
+    ],
+    [
+      "Event.find(7).equal?(Event.find(7))",
+      false
+    ],
+    [
+      "Event.find(7) == Event.find(24)",
+      false
+    ],
+    [
+      "Event.find(7).period == Event.find(24).period",
+      true
+    ],
+    [
+      "Event.new == Event.new",
+      false
+    ]
+  ],
+  "hours": 2.0,
+  "inputs": [
+    {
+      "name": "終了が空欄",
+      "valid": false,
+      "errors": [
+        [
+          "ends_at",
+          "blank"
+        ]
+      ],
+      "period": "NoMethodError: undefined method '<=' for nil"
+    },
+    {
+      "name": "開始と終了が逆",
+      "valid": false,
+      "errors": [
+        [
+          "ends_at",
+          "greater_than"
+        ]
+      ],
+      "period": "ArgumentError: 終了が開始以前です"
+    }
+  ],
+  "composed": {
+    "ids": [
+      7,
+      24
+    ],
+    "hours": 2.0
+  },
+  "warning": "options.rb:2: warning: literal string will be frozen in the future (run with --debug-frozen-string-literal for more information)"
+}

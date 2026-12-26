@@ -1,0 +1,16 @@
+{
+  "version": "8.4.13",
+  "before": {
+    "old": "ok",
+    "new": "ERROR 1045 (28000): Access denied for user 'events'@'app01' (using password: YES)"
+  },
+  "retained": {
+    "old": "ok",
+    "new": "ok"
+  },
+  "discarded": {
+    "old": "ERROR 1045 (28000): Access denied for user 'events'@'app01' (using password: YES)",
+    "new": "ok"
+  },
+  "connected": "ok"
+}

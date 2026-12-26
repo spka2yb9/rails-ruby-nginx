@@ -1,0 +1,223 @@
+{
+  "sidekiq": "7.3.10",
+  "rails": "8.1.2",
+  "poll": 5,
+  "runs": [
+    {
+      "way": "mail",
+      "change": "none",
+      "event": 21,
+      "waiting": [
+        {
+          "at": "8/20 19:00",
+          "job": "ReservationMailer#reminder"
+        }
+      ],
+      "mails": [
+        {
+          "day": 20,
+          "time": "19:00",
+          "subject": "2027年8月21日（土）19:00　夜の天体観測会のご案内"
+        }
+      ]
+    },
+    {
+      "way": "mail",
+      "change": "cancelled",
+      "event": 21,
+      "waiting": [
+        {
+          "at": "8/20 19:00",
+          "job": "ReservationMailer#reminder"
+        }
+      ],
+      "mails": [
+        {
+          "day": 20,
+          "time": "19:00",
+          "subject": "2027年8月21日（土）19:00　夜の天体観測会のご案内"
+        }
+      ]
+    },
+    {
+      "way": "mail",
+      "change": "later",
+      "event": 28,
+      "waiting": [
+        {
+          "at": "8/20 19:00",
+          "job": "ReservationMailer#reminder"
+        }
+      ],
+      "mails": [
+        {
+          "day": 20,
+          "time": "19:00",
+          "subject": "2027年8月28日（土）19:00　夜の天体観測会のご案内"
+        }
+      ]
+    },
+    {
+      "way": "mail",
+      "change": "earlier",
+      "event": 14,
+      "waiting": [
+        {
+          "at": "8/20 19:00",
+          "job": "ReservationMailer#reminder"
+        }
+      ],
+      "mails": [
+        {
+          "day": 20,
+          "time": "19:00",
+          "subject": "2027年8月14日（土）19:00　夜の天体観測会のご案内"
+        }
+      ]
+    },
+    {
+      "way": "mail",
+      "change": "lost",
+      "event": 21,
+      "waiting": [
+        {
+          "at": "8/20 19:00",
+          "job": "ReservationMailer#reminder"
+        }
+      ],
+      "mails": []
+    },
+    {
+      "way": "checked",
+      "change": "none",
+      "event": 21,
+      "waiting": [
+        {
+          "at": "8/20 19:00",
+          "job": "ReminderJob"
+        }
+      ],
+      "mails": [
+        {
+          "day": 20,
+          "time": "19:00",
+          "subject": "2027年8月21日（土）19:00　夜の天体観測会のご案内"
+        }
+      ]
+    },
+    {
+      "way": "checked",
+      "change": "cancelled",
+      "event": 21,
+      "waiting": [
+        {
+          "at": "8/20 19:00",
+          "job": "ReminderJob"
+        }
+      ],
+      "mails": []
+    },
+    {
+      "way": "checked",
+      "change": "later",
+      "event": 28,
+      "waiting": [
+        {
+          "at": "8/20 19:00",
+          "job": "ReminderJob"
+        }
+      ],
+      "mails": [
+        {
+          "day": 27,
+          "time": "19:00",
+          "subject": "2027年8月28日（土）19:00　夜の天体観測会のご案内"
+        }
+      ]
+    },
+    {
+      "way": "checked",
+      "change": "earlier",
+      "event": 14,
+      "waiting": [
+        {
+          "at": "8/20 19:00",
+          "job": "ReminderJob"
+        }
+      ],
+      "mails": []
+    },
+    {
+      "way": "checked",
+      "change": "lost",
+      "event": 21,
+      "waiting": [
+        {
+          "at": "8/20 19:00",
+          "job": "ReminderJob"
+        }
+      ],
+      "mails": []
+    },
+    {
+      "way": "scan",
+      "change": "none",
+      "event": 21,
+      "waiting": [],
+      "mails": [
+        {
+          "day": 20,
+          "time": "19:00",
+          "subject": "2027年8月21日（土）19:00　夜の天体観測会のご案内"
+        }
+      ]
+    },
+    {
+      "way": "scan",
+      "change": "cancelled",
+      "event": 21,
+      "waiting": [],
+      "mails": []
+    },
+    {
+      "way": "scan",
+      "change": "later",
+      "event": 28,
+      "waiting": [],
+      "mails": [
+        {
+          "day": 27,
+          "time": "19:00",
+          "subject": "2027年8月28日（土）19:00　夜の天体観測会のご案内"
+        }
+      ]
+    },
+    {
+      "way": "scan",
+      "change": "earlier",
+      "event": 14,
+      "waiting": [],
+      "mails": [
+        {
+          "day": 13,
+          "time": "19:00",
+          "subject": "2027年8月14日（土）19:00　夜の天体観測会のご案内"
+        }
+      ]
+    },
+    {
+      "way": "scan",
+      "change": "lost",
+      "event": 21,
+      "waiting": [],
+      "mails": [
+        {
+          "day": 20,
+          "time": "19:00",
+          "subject": "2027年8月21日（土）19:00　夜の天体観測会のご案内"
+        }
+      ]
+    }
+  ],
+  "not_restarted": []
+}

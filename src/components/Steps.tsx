@@ -1,6 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import type { Moment } from '../labs/timeline'
+import { breakable } from './breakable'
 
 /** 条件を変えるたびに、最後の手順まで進めた状態から始める。 */
 export function useStep(key: unknown, last: number) {
@@ -9,20 +11,27 @@ export function useStep(key: unknown, last: number) {
 }
 
 export function StepNav({ at, last, move }: { at: number; last: number; move: (to: number) => void }) {
+  const nav = useRef<HTMLDivElement>(null)
+  /** 進めたステップが枠や画面の外にあれば、見える所までスクロールする。最後まで進めたら、図の下の結果も見せる。 */
+  function go(to: number) {
+    flushSync(() => move(to))
+    if (to === last) nav.current!.parentElement!.lastElementChild!.scrollIntoView({ block: 'nearest' })
+    nav.current!.closest('section')?.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'nearest' })
+  }
   return (
-    <div className="journey-nav">
-      <button onClick={() => move(0)} disabled={at === 0}>
+    <div className="journey-nav" ref={nav}>
+      <button onClick={() => go(0)} disabled={at === 0}>
         <RotateCcw size={14} />
         最初から
       </button>
-      <button aria-label="1つ前へ" disabled={at === 0} onClick={() => move(at - 1)}>
+      <button aria-label="1つ前へ" disabled={at === 0} onClick={() => go(at - 1)}>
         <ChevronLeft size={16} />
       </button>
-      <button className="primary" disabled={at === last} onClick={() => move(at + 1)}>
+      <button className="primary" disabled={at === last} onClick={() => go(at + 1)}>
         次へ
         <ChevronRight size={16} />
       </button>
-      <button disabled={at === last} onClick={() => move(last)}>
+      <button disabled={at === last} onClick={() => go(last)}>
         最後まで
       </button>
     </div>
@@ -52,8 +61,13 @@ export function DuoSteps({
       {at === 0 && <p>{start}</p>}
       <ol className="race-steps">
         {moments.slice(0, at).map((m, i) => (
-          <li key={i} style={{ gridRow: i + 1 }} className={`${m.who === 'B' ? 'second' : ''} ${m.state}`}>
-            <code>{m.sql}</code>
+          <li
+            key={i}
+            style={{ gridRow: i + 1 }}
+            className={`${m.who === 'B' ? 'second' : ''} ${m.state}`}
+            aria-current={i + 1 === at ? 'step' : undefined}
+          >
+            <code>{breakable(m.sql)}</code>
             <small>
               {m.who + '　'}
               {describe(m, i)}

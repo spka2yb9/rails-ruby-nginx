@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第43章のテスト。環境変数 BROKEN に名前を指定すると、バグのあるコードに差し替えて実行する。
+# 第55章のテスト。環境変数 BROKEN に名前を指定すると、バグのあるコードに差し替えて実行する。
 ENV.delete("REDIS_URL")
 require_relative "../notices/boot"
 require_relative "job"

@@ -2,13 +2,19 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, Shell, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
-import { argumentsOf, jobData, payload, pickChange, type Broken, type WorkerView } from '../../labs/notices/jobs'
+import { argumentsOf, jobData, nativeRows, payload, pickChange, webData, webVisits, type Broken, type WorkerView } from '../../labs/notices/jobs'
+import { firstPile, type Pile } from '../../labs/notices/backlog'
+import { Backlog } from './Backlog'
+import { BacklogLab } from './BacklogLab'
 import { AnswerLab, ArgumentLab, QueueLab, SpecLab, type AnswerView, type ArgumentView } from './JobLab'
 import job from '../../../examples/confirmation_job/job.rb?raw'
 import spec from '../../../examples/confirmation_job/job_spec.rb?raw'
+import native from '../../../examples/confirmation_job/sidekiq_class.rb?raw'
 import unit from '../../../examples/confirmation_job/sidekiq.service?raw'
+import webRoutes from '../../../examples/sidekiq_web/routes.rb?raw'
+import waiting from '../../../examples/sidekiq_web/waiting.rb?raw'
 
 export function MailJobs({ tab }: ChapterProps) {
   const { panel, show } = usePanel()
@@ -16,24 +22,27 @@ export function MailJobs({ tab }: ChapterProps) {
   const [worker, setWorker] = useState<WorkerView>('stopped')
   const [argument, setArgument] = useState<ArgumentView>({ kind: 'copied', change: 'renamed' })
   const [broken, setBroken] = useState<Broken>('none')
+  const [pile, setPile] = useState<Pile>(firstPile)
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <AnswerLab view={answer} select={setAnswer} />
         ) : tab === 1 ? (
           <QueueLab view={worker} select={setWorker} />
         ) : tab === 2 ? (
           <ArgumentLab view={argument} select={setArgument} />
-        ) : (
+        ) : tab === 3 ? (
           <SpecLab broken={broken} select={setBroken} />
+        ) : (
+          <BacklogLab pile={pile} select={setPile} />
         )}
-      </div>
-      <Reading id="43" tab={tab}>
+      </Panel>
+      <Reading id="55" tab={tab}>
         <>
           <h2>メールの送信が終わるまで、完了画面が表示されなかった</h2>
           <p>
-            SMTPサーバーのレスポンスが遅い日に、伊藤さんから「ボタンを押しても画面が変わらない」と連絡がありました。第42章で使った{' '}
+            配信サービスのSMTPサーバーのレスポンスが遅い日に、伊藤さんから「ボタンを押しても画面が変わらない」と連絡がありました。第54章で使った{' '}
             <code>deliver_now</code>{' '}
             は、SMTPサーバーがメールを受け付けるまで次の行に進みません。受け付けに3秒かかると、完了画面が表示されるのも3秒以上遅れます。
           </p>
@@ -59,7 +68,7 @@ export function MailJobs({ tab }: ChapterProps) {
           <p>
             メールを送信するだけなら、ジョブを定義せずに{' '}
             <code>ReservationMailer.confirmed(reservation).deliver_later</code>{' '}
-            と書いてもエンキューできます。Action Mailerに用意されているジョブが、後でメールを作成して送信します。この教材では、送信する直前に予約のステータスを確認するので、自分でジョブを定義します。
+            と書いてもエンキューできます。Action Mailerに用意されているジョブが、後でメールを作成して送信します。この教材では送信する直前に予約のステータスを確認するので、自分でジョブを定義します。
           </p>
           {show('ジョブで送信し、3秒かかる場合を見る', () => setAnswer({ where: 'later', speed: 'slow' }))}
           <p>
@@ -71,7 +80,7 @@ export function MailJobs({ tab }: ChapterProps) {
           <p>SMTPサーバーに接続できない場合も試します。</p>
           {show('ジョブで送信し、SMTPサーバーに接続できない場合を見る', () => setAnswer({ where: 'later', speed: 'closed' }))}
           <p>
-            第42章ではメールの送信に失敗すると500が返りましたが、今度は完了画面が表示されました。失敗したのはジョブで、時間を置いてリトライするために残っています。リトライの回数と間隔は第45章で決めます。
+            第54章ではメールの送信に失敗すると500が返りましたが、今度は完了画面が表示されました。失敗したのはジョブで、時間を置いてリトライするために残っています。リトライの回数と間隔は第57章で決めます。
           </p>
           <p>レスポンスを見ただけでは、メールを送信できたかどうかは分かりません。何を確認すると何が分かるかをまとめます。</p>
           <Rows
@@ -115,8 +124,12 @@ export function MailJobs({ tab }: ChapterProps) {
           </p>
           <h3>Redisに保存されるキュー</h3>
           <p>
-            SidekiqはキューをRedisに保存します。Redisはキーと値の組をメモリ上に保存して読み書きするサーバーです。Railsがジョブを追加し、Sidekiqが取り出します。Sidekiqが停止していた間のキューを、Redisにコマンドを送信する{' '}
-            <code>redis-cli</code> で調べました。<code>mailers</code> キューのジョブは、<code>queue:mailers</code>{' '}
+            SidekiqはキューをRedisに保存します。Redisはキーと値の組をメモリ上に保存して読み書きするサーバーです。Railsがジョブを追加し、Sidekiqが取り出します。どちらのプロセスにも、接続するRedisのURLを環境変数{' '}
+            <code>REDIS_URL</code> で指定しました。
+          </p>
+          <p>
+            Sidekiqが停止していた間のキューを、Redisにコマンドを送信する{' '}
+            <code>redis-cli</code> で調べました。<code>mailers</code> キューのジョブは <code>queue:mailers</code>{' '}
             というキーのリストに入っています。<code>LLEN</code> はリストに入っている要素の数を返すコマンドです。
           </p>
           <Shell lang="txt" title="キューにあるジョブの件数" code={`$ redis-cli LLEN queue:mailers\n${jobData.length}`} />
@@ -144,24 +157,67 @@ export function MailJobs({ tab }: ChapterProps) {
             はジョブごとのID、<code>elapsed</code> は実行にかかった秒数です。
           </p>
           <Shell lang="txt" title="Sidekiqのログ（一部。時刻とIDは教材用の値）" code={jobData.log.join('\n').replace(/ tid=\w+/g, '')} />
+          <h3>管理画面を開ける人を限る</h3>
+          <p>
+            Sidekiqには、キューに残っているジョブやリトライを待っているジョブをブラウザで確認できる管理画面が付属しています。使うにはルートで管理画面のURLを決めます。
+          </p>
+          <CodeBlock title="config/routes.rb（一部）" lang="rb" code={extractRegion(webRoutes, 'guard')} />
+          <p>
+            <code>mount</code> は別のRackアプリをURLに割り当てるメソッドです。<code>Sidekiq::Web</code>{' '}
+            は第31章で調べた <code>call</code> を持っているので、コントローラーを書かなくても、<code>/sidekiq</code>{' '}
+            から始まるリクエストを受け取って画面を返せます。
+          </p>
+          <p>
+            第31章では <code>constraints</code>{' '}
+            に正規表現を書きました。ここでは処理を渡し、結果が真のときだけルートが一致するようにしています。<code>operator?</code>{' '}
+            は、運営の担当者のアカウントなら真を返すメソッドです。アカウントのテーブルに真偽値のカラム <code>operator</code>{' '}
+            を追加すると、Railsが定義します。
+          </p>
+          <p>
+            管理画面へのリクエストは <code>ApplicationController</code>{' '}
+            を通らず、<code>before_action</code> に書いたログインの確認が実行されないので、ルートで確認します。
+          </p>
+          <p>
+            <code>mount</code> だけを書いた場合と、開いた結果を比べました。
+          </p>
+          <Rows label="管理画面を開いた結果" columns={['開いた人', 'mountだけを書く', 'ルートで確認する']} rows={webVisits} />
+          <p>
+            <code>mount</code>{' '}
+            だけを書くと、URLを知っている人は誰でも開けました。ジョブに渡した引数を読めるだけではありません。ログインしていない人が削除のリクエストを送ると、キューに残っていた3件のジョブは{webData.left.open}
+            件になりました。ルートで確認すると404が返り、{webData.left.guarded}
+            件とも残ります。デプロイした後は、ログインしていないブラウザで <code>/sidekiq</code>{' '}
+            を開き、404になることを確かめます。
+          </p>
+          <h3>最も古いジョブの待ち時間</h3>
+          <p>管理画面の「キュー」を開くと、「レイテンシ」の列に、最も古いジョブが待っている秒数が表示されます。同じ値はコードでも調べられます。</p>
+          <CodeBlock title="最も古いジョブの待ち時間を調べる" lang="rb" code={extractRegion(waiting, 'waiting')} />
+          <Shell lang="txt" title="ワーカーが停止した翌朝9時の結果" code={webData.waiting} />
+          <p>
+            <code>latency</code>{' '}
+            は、最も古いジョブがエンキューされてからの秒数を返します。1,000件あっても次々に実行されていれば、メールはほとんど遅れません。反対に、1件しかなくても1時間待っていれば、その人のメールは1時間遅れています。そこで、件数ではなく待ち時間を監視し、確認メールなら5分を超えたときに担当者へ通知します。通知する仕組みは第59章で作ります。
+          </p>
           <h3>systemdでの起動と、デプロイ時の再起動</h3>
           <p>
-            Sidekiqが停止したままにならないように、第21章のPumaと同じくsystemdで起動します。ユニットファイルは <code>puma.service</code>{' '}
+            Sidekiqが停止したままにならないように、第23章のPumaと同じくsystemdで起動します。ユニットファイルは <code>puma.service</code>{' '}
             とほとんど同じですが、起動するコマンドのほかに <code>Type</code> と <code>Restart</code> の指定が違います。
           </p>
-          <CodeBlock title="/etc/systemd/system/sidekiq.service" lang="txt" code={unit.trim()} />
+          <CodeBlock title="/etc/systemd/system/sidekiq.service" lang="systemd" code={unit.trim()} />
           <p>
             <code>Type=notify</code>{' '}
             のサービスでは、Sidekiqから起動完了の通知を受け取った時点で、systemdが起動に成功したと判断します。<code>Restart=always</code>{' '}
-            は、正常に終了した場合も再起動する指定です。<code>-c</code> にはジョブを実行するスレッドの数、<code>-q</code>{' '}
+            は正常に終了した場合も再起動する指定です。<code>-c</code> にはジョブを実行するスレッドの数、<code>-q</code>{' '}
             には処理するキューを優先する順に指定します。
           </p>
           <p>
+            <code>-c</code>{' '}
+            を増やすと、一度に実行できるジョブが増えます。その分だけMySQLへのコネクションと、メールの送信や決済に使うサービスへのリクエストも増えるので、先に両方の上限を調べます。コネクションの数え方は第66章で扱います。
+          </p>
+          <p>
             Sidekiqも起動時に読み込んだコードを使い続けます。新しいコードをデプロイしたら、Pumaだけでなく <code>sidekiq.service</code>{' '}
-            も再起動します。2つを再起動する順番と、実行中のジョブが終わるのを待つ方法は、第55章で扱います。
+            も再起動します。2つを再起動する順番と、実行中のジョブが終わるのを待つ方法は、第69章で扱います。
           </p>
           <Hint>
-            Redisのデータが失われることもあります。データをディスクに書き出す設定と間隔によっては、Redisが異常終了したときに、最後にエンキューしたジョブが残りません。ジョブだけに頼らず、送信するメールの情報をMySQLにも保存する方法を第44章で扱います。
+            Redisのデータが失われることもあります。データをディスクに書き出す設定と間隔によっては、Redisが異常終了したときに、最後にエンキューしたジョブが残りません。ジョブだけに頼らず、送信するメールの情報をMySQLにも保存する方法を第56章で扱います。ジョブをMySQLに保存するSolid Queueとの違いも、第56章で調べます。
           </Hint>
           <Decision
             label="停止していたワーカー"
@@ -182,7 +238,7 @@ export function MailJobs({ tab }: ChapterProps) {
           <h2>名前を変更した後に、変更前の名前でメールが届いた</h2>
           <p>
             伊藤さんは申し込んですぐに、名前を「伊藤 光」に変更しました。ところが、届いたメールの宛名は「伊藤 様」でした。最初に作成したジョブは名前とメールアドレスを引数で受け取り、<code>CopiedMailer</code>{' '}
-            というメーラーにそのまま渡していました。このメーラーは、予約テーブルを調べずに、受け取った値だけでメールを作成します。
+            というメーラーにそのまま渡していました。このメーラーは予約テーブルを調べずに、受け取った値だけでメールを作成します。
           </p>
           <CodeBlock title="app/jobs/copied_job.rb" lang="rb" code={extractRegion(job, 'copied')} />
           {show('名前とメールアドレスを渡し、後から名前を変更する', () => setArgument({ kind: 'copied', change: 'renamed' }))}
@@ -201,7 +257,7 @@ export function MailJobs({ tab }: ChapterProps) {
           <p>ジョブを実行するまでに変わるのは、名前だけではありません。</p>
           {show('予約番号を渡し、後から予約をキャンセルする', () => setArgument({ kind: 'unchecked', change: 'cancelled' }))}
           <p>
-            キャンセルした人に「予約を受け付けました」というメールが届きました。第42章では予約が確定した直後に送信していたので、起こらなかった問題です。
+            キャンセルした人に「予約を受け付けました」というメールが届きました。第54章では予約が確定した直後に送信していたので、起こらなかった問題です。
           </p>
           {show('ステータスも確認し、後から予約をキャンセルする', () => setArgument({ kind: 'checked', change: 'cancelled' }))}
           <p>
@@ -241,6 +297,42 @@ export function MailJobs({ tab }: ChapterProps) {
             <code>{pickChange('object', 'deleted').error}</code>{' '}
             が発生します。何をエンキューし、いつデータベースから読み込むかがコードから分かるように、この教材では予約番号を渡します。
           </p>
+          <h3>Sidekiqのクラスで書いたジョブ</h3>
+          <p>
+            Active Jobを使わずに、Sidekiqのクラスでジョブを書いているアプリもあります。<code>ConfirmationJob</code>{' '}
+            を書き換えると、次のようになります。
+          </p>
+          <CodeBlock
+            title="app/sidekiq/confirmation_job.rb（Sidekiqのクラスで書いた場合）"
+            lang="rb"
+            code={extractRegion(native, 'class')}
+          />
+          <p>
+            エンキューするときは <code>ConfirmationJob.perform_async(reservation.id)</code> と書きます。<code>retry: 5</code>{' '}
+            は失敗したときにリトライする回数の上限です。<code>app/workers</code> に置かれ、<code>include Sidekiq::Worker</code>{' '}
+            と書かれたコードも意味は同じです。Sidekiq 6.3で名前が変わる前の書き方が残っています。
+          </p>
+          <p>
+            先ほどの <code>discard_on</code> や、第57章で使う <code>retry_on</code>{' '}
+            はActive Jobの書き方なので、このクラスには書けません。削除された予約のジョブをリトライしたくなければ、<code>find</code> を{' '}
+            <code>find_by(id: reservation_id)</code> に変え、見つからなければ <code>return</code> します。
+          </p>
+          <p>
+            渡せる値も違います。Active Jobは予約のオブジェクトや日付を変換して保存し、実行するときに元に戻します。Sidekiqのクラスに渡せるのは、文字列、数値、<code>true</code>、<code>false</code>、<code>nil</code>{' '}
+            と、それらを入れた配列やハッシュだけです。同じ値を渡して比べました。
+          </p>
+          <Rows
+            label="Active JobとSidekiqのクラスに同じ値を渡した結果"
+            columns={['渡した値', 'Active Job', 'Sidekiqのクラス', '確認しない設定で保存される値']}
+            rows={nativeRows.map(([name, active, checked, saved]) => [name, active, checked, <code key="saved">{saved}</code>])}
+          />
+          <p>
+            Sidekiq 7では、渡せない値を渡すとエンキューするときに <code>ArgumentError</code>{' '}
+            が発生します。6までのアプリや、<code>Sidekiq.strict_args!(false)</code>{' '}
+            を設定したアプリではエラーにならず、右端の値が保存されます。予約のオブジェクトを渡しても <code>perform</code>{' '}
+            に届くのは文字列なので、ジョブは予約を読み込めません。
+          </p>
+          <p>新しいジョブはアプリで使われている書き方に合わせます。予約番号のような数値か文字列を渡せば、どちらの書き方でも同じように動きます。</p>
           <Hint>
             エンキューした時点の値をメールに載せたい場合もあります。たとえば参加費は、後で料金が変わっても、申し込んだときの金額を載せます。その金額を予約の行に保存しておけば、予約番号を渡すだけで読み込めます。
           </Hint>
@@ -266,9 +358,14 @@ export function MailJobs({ tab }: ChapterProps) {
             の行を消してしまっても、画面は正しく動きます。気づくのは、メールが届かないという問い合わせを受けた後です。その前にテストで見つけられるようにします。
           </p>
           <p>
-            テストではSidekiqもRedisも使いません。<code>ActiveJob::Base.queue_adapter</code> に <code>:test</code>{' '}
-            を設定すると、エンキューしたジョブは配列に追加されるだけで、実行されません。
+            テストではSidekiqもRedisも使いません。<code>config/environments/test.rb</code> に{' '}
+            <code>config.active_job.queue_adapter = :test</code> と書くと、エンキューしたジョブは配列に追加されるだけで、実行されません。
           </p>
+          <Hint>
+            この設定はActive Jobのものなので、前の節で見たSidekiqのクラスには効きません。Sidekiq 7を使うアプリでは、<code>rails_helper.rb</code> に{' '}
+            <code>{'require "sidekiq/testing"'}</code> と書くとRedisに保存しなくなり、<code>ConfirmationJob.jobs</code>{' '}
+            でエンキューしたジョブを調べられます。Sidekiq 8.1.1からは、この行の代わりに <code>Sidekiq.testing!(:fake)</code> と書きます。
+          </Hint>
           <CodeBlock title="spec/requests/confirmation_job_spec.rb" lang="rb" code={extractRegion(spec, 'enqueued')} />
           <p>
             <code>have_enqueued_job</code>{' '}
@@ -277,7 +374,7 @@ export function MailJobs({ tab }: ChapterProps) {
             は申し込みのリクエストを送信するために、このテストで定義したメソッドです。
           </p>
           {show('エンキューする行を書き忘れる', () => setBroken('forgotten'))}
-          <p>1番と2番のテストが失敗しました。1番の結果から、ジョブがエンキューされていないことが分かります。2番から4番は、この後で追加するテストです。</p>
+          <p>1番と2番のテストが失敗しました。1番の結果から、ジョブがエンキューされていないことが分かります。2番から4番はこの後で追加するテストです。</p>
           <h3>ジョブを実行するテスト</h3>
           <p>
             エンキューされたことを確認するテストでは、<code>perform</code>{' '}
@@ -311,7 +408,7 @@ export function MailJobs({ tab }: ChapterProps) {
             <li>テスト用のメールアドレスに、日本時間の開催日時を書いたメールが届く</li>
           </ol>
           <p>
-            これで、Railsが返したレスポンスとジョブの終了を別々に確認できます。残る問題は、予約が確定したのにジョブがエンキューされない場合です。次の章で、処理の途中でプロセスを終了させて調べます。
+            これで、Railsが返したレスポンスとジョブの終了を別々に確認できます。
           </p>
           <Decision
             label="配送を依頼するジョブ"
@@ -327,7 +424,11 @@ export function MailJobs({ tab }: ChapterProps) {
               ],
             ]}
           />
+          <p>
+            1件ずつの動作は、これで確認できるようになりました。次の節では、大量のジョブを一度にエンキューしたときに、ほかのメールがどれだけ遅れるかを調べます。
+          </p>
         </>
+        <Backlog show={show} select={setPile} />
       </Reading>
     </>
   )

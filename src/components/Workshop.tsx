@@ -98,7 +98,7 @@ export function Rows({
 }: {
   label: string
   columns: string[]
-  rows: string[][]
+  rows: ReactNode[][]
   empty?: string
 }) {
   return (

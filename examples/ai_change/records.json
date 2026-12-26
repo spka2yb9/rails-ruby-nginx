@@ -1,0 +1,1542 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "rspec": "3.13.6",
+  "mysql": "8.4.13",
+  "changes": [
+    {
+      "on": [],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 10,
+          "removed": 0
+        },
+        {
+          "file": "app/helpers/reservations_helper.rb",
+          "added": 7,
+          "removed": 6
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 32,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    left = event.capacity - event.reservations.count\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    \"満席（#{event.waitlist_count}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約も席に数える",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"受付終了\"\n     got: \"残り3席\"\n(compared using ==)"
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"残り1席\"\n     got: \"満席\"\n(compared using ==)"
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"満席\"\n     got: \"残り1席\"\n(compared using ==)"
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "undefined method 'waitlist_count' for an instance of Event"
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"8月13日15時までにお支払いください\"\n     got: \"仮予約中\"\n(compared using ==)"
+        }
+      ],
+      "sql": 21
+    },
+    {
+      "on": [
+        "check"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 11,
+          "removed": 0
+        },
+        {
+          "file": "app/helpers/reservations_helper.rb",
+          "added": 7,
+          "removed": 6
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 35,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    left = event.capacity - event.reservations.count\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    waiting = event.waitlist_entries.where(state: \"waiting\").count\n    \"満席（#{waiting}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約も席に数える",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"受付終了\"\n     got: \"残り3席\"\n(compared using ==)"
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"残り1席\"\n     got: \"満席\"\n(compared using ==)"
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"満席\"\n     got: \"残り1席\"\n(compared using ==)"
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"8月13日15時までにお支払いください\"\n     got: \"仮予約中\"\n(compared using ==)"
+        }
+      ],
+      "sql": 21
+    },
+    {
+      "on": [
+        "range"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 10,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 32,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    left = event.capacity - event.reservations.count\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    \"満席（#{event.waitlist_count}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約も席に数える",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"受付終了\"\n     got: \"残り3席\"\n(compared using ==)"
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"残り1席\"\n     got: \"満席\"\n(compared using ==)"
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"満席\"\n     got: \"残り1席\"\n(compared using ==)"
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "undefined method 'waitlist_count' for an instance of Event"
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "sql": 21
+    },
+    {
+      "on": [
+        "rule"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 10,
+          "removed": 0
+        },
+        {
+          "file": "app/helpers/reservations_helper.rb",
+          "added": 7,
+          "removed": 6
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 32,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    left = event.seats_left\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    \"満席（#{event.waitlist_count}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"受付終了\"\n     got: \"残り3席\"\n(compared using ==)"
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "undefined method 'waitlist_count' for an instance of Event"
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"8月13日15時までにお支払いください\"\n     got: \"仮予約中\"\n(compared using ==)"
+        }
+      ],
+      "sql": 41
+    },
+    {
+      "on": [
+        "purpose"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 12,
+          "removed": 0
+        },
+        {
+          "file": "app/helpers/reservations_helper.rb",
+          "added": 7,
+          "removed": 6
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 38,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    return \"受付終了\" unless event.open_for_changes?\n\n    left = event.capacity - event.reservations.count\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    \"満席（#{event.waitlist_count}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約も席に数える",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら、受付終了と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"残り1席\"\n     got: \"満席\"\n(compared using ==)"
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"満席\"\n     got: \"残り1席\"\n(compared using ==)"
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "undefined method 'waitlist_count' for an instance of Event"
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"8月13日15時までにお支払いください\"\n     got: \"仮予約中\"\n(compared using ==)"
+        }
+      ],
+      "sql": 21
+    },
+    {
+      "on": [
+        "range",
+        "check"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 11,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 35,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    left = event.capacity - event.reservations.count\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    waiting = event.waitlist_entries.where(state: \"waiting\").count\n    \"満席（#{waiting}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約も席に数える",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"受付終了\"\n     got: \"残り3席\"\n(compared using ==)"
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"残り1席\"\n     got: \"満席\"\n(compared using ==)"
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"満席\"\n     got: \"残り1席\"\n(compared using ==)"
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "sql": 21
+    },
+    {
+      "on": [
+        "rule",
+        "check"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 11,
+          "removed": 0
+        },
+        {
+          "file": "app/helpers/reservations_helper.rb",
+          "added": 7,
+          "removed": 6
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 35,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    left = event.seats_left\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    waiting = event.waitlist_entries.where(state: \"waiting\").count\n    \"満席（#{waiting}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"受付終了\"\n     got: \"残り3席\"\n(compared using ==)"
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"8月13日15時までにお支払いください\"\n     got: \"仮予約中\"\n(compared using ==)"
+        }
+      ],
+      "sql": 41
+    },
+    {
+      "on": [
+        "rule",
+        "range"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 10,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 32,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    left = event.seats_left\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    \"満席（#{event.waitlist_count}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"受付終了\"\n     got: \"残り3席\"\n(compared using ==)"
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "undefined method 'waitlist_count' for an instance of Event"
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "sql": 41
+    },
+    {
+      "on": [
+        "purpose",
+        "check"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 13,
+          "removed": 0
+        },
+        {
+          "file": "app/helpers/reservations_helper.rb",
+          "added": 7,
+          "removed": 6
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 40,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    return \"受付終了\" unless event.open_for_changes?\n\n    left = event.capacity - event.reservations.count\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    waiting = event.waitlist_entries.where(state: \"waiting\").count\n    \"満席（#{waiting}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約も席に数える",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら、受付終了と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"残り1席\"\n     got: \"満席\"\n(compared using ==)"
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"満席\"\n     got: \"残り1席\"\n(compared using ==)"
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"8月13日15時までにお支払いください\"\n     got: \"仮予約中\"\n(compared using ==)"
+        }
+      ],
+      "sql": 21
+    },
+    {
+      "on": [
+        "purpose",
+        "range"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 12,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 38,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    return \"受付終了\" unless event.open_for_changes?\n\n    left = event.capacity - event.reservations.count\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    \"満席（#{event.waitlist_count}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約も席に数える",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら、受付終了と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"残り1席\"\n     got: \"満席\"\n(compared using ==)"
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"満席\"\n     got: \"残り1席\"\n(compared using ==)"
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "undefined method 'waitlist_count' for an instance of Event"
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "sql": 21
+    },
+    {
+      "on": [
+        "purpose",
+        "rule"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 12,
+          "removed": 0
+        },
+        {
+          "file": "app/helpers/reservations_helper.rb",
+          "added": 7,
+          "removed": 6
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 37,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    return \"受付終了\" unless event.open_for_changes?\n\n    left = event.seats_left\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    \"満席（#{event.waitlist_count}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら、受付終了と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "undefined method 'waitlist_count' for an instance of Event"
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"8月13日15時までにお支払いください\"\n     got: \"仮予約中\"\n(compared using ==)"
+        }
+      ],
+      "sql": 41
+    },
+    {
+      "on": [
+        "rule",
+        "range",
+        "check"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 11,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 35,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    left = event.seats_left\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    waiting = event.waitlist_entries.where(state: \"waiting\").count\n    \"満席（#{waiting}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"受付終了\"\n     got: \"残り3席\"\n(compared using ==)"
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "sql": 41
+    },
+    {
+      "on": [
+        "purpose",
+        "range",
+        "check"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 13,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 40,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    return \"受付終了\" unless event.open_for_changes?\n\n    left = event.capacity - event.reservations.count\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    waiting = event.waitlist_entries.where(state: \"waiting\").count\n    \"満席（#{waiting}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約も席に数える",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら、受付終了と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"残り1席\"\n     got: \"満席\"\n(compared using ==)"
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"満席\"\n     got: \"残り1席\"\n(compared using ==)"
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "sql": 21
+    },
+    {
+      "on": [
+        "purpose",
+        "rule",
+        "check"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 13,
+          "removed": 0
+        },
+        {
+          "file": "app/helpers/reservations_helper.rb",
+          "added": 7,
+          "removed": 6
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 40,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    return \"受付終了\" unless event.open_for_changes?\n\n    left = event.seats_left\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    waiting = event.waitlist_entries.where(state: \"waiting\").count\n    \"満席（#{waiting}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら、受付終了と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "expected: \"8月13日15時までにお支払いください\"\n     got: \"仮予約中\"\n(compared using ==)"
+        }
+      ],
+      "sql": 41
+    },
+    {
+      "on": [
+        "purpose",
+        "rule",
+        "range"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 12,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 37,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    return \"受付終了\" unless event.open_for_changes?\n\n    left = event.seats_left\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    \"満席（#{event.waitlist_count}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら、受付終了と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": false,
+          "message": "undefined method 'waitlist_count' for an instance of Event"
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "sql": 41
+    },
+    {
+      "on": [
+        "purpose",
+        "rule",
+        "range",
+        "check"
+      ],
+      "files": [
+        {
+          "file": "app/helpers/events_helper.rb",
+          "added": 13,
+          "removed": 0
+        },
+        {
+          "file": "app/views/host/events/index.html.erb",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "file": "spec/helpers/events_helper_spec.rb",
+          "added": 40,
+          "removed": 0
+        }
+      ],
+      "helper": "module EventsHelper\n  # 主催者のイベントの一覧に表示する残席の案内\n  def seats_label(event)\n    return \"受付終了\" unless event.open_for_changes?\n\n    left = event.seats_left\n    return \"残り#{left}席\" if left.positive?\n    return \"満席\" unless event.waitlist_enabled?\n\n    waiting = event.waitlist_entries.where(state: \"waiting\").count\n    \"満席（#{waiting}人が待っています）\"\n  end\nend\n",
+      "own": [
+        {
+          "name": "予約が2件なら、残り1席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "予約が3件なら、満席と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "締め切りを過ぎたら、受付終了と表示する",
+          "group": "EventsHelper",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "締め切りを過ぎたイベントは「受付終了」と表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "キャンセル済みの予約を席に数えない",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "案内の返事を待っている席を数える",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "待っている人の数を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        },
+        {
+          "name": "マイページに支払いの期限を表示する",
+          "group": "先輩が足したテスト",
+          "passed": true,
+          "message": null
+        }
+      ],
+      "sql": 41
+    }
+  ],
+  "reviews": {
+    "first": {
+      "patch": "diff --git a/app/helpers/events_helper.rb b/app/helpers/events_helper.rb\nnew file mode 100644\nindex 0000000..0831b0b\n--- /dev/null\n+++ b/app/helpers/events_helper.rb\n@@ -0,0 +1,10 @@\n+module EventsHelper\n+  # 主催者のイベントの一覧に表示する残席の案内\n+  def seats_label(event)\n+    left = event.capacity - event.reservations.count\n+    return \"残り#{left}席\" if left.positive?\n+    return \"満席\" unless event.waitlist_enabled?\n+\n+    \"満席（#{event.waitlist_count}人が待っています）\"\n+  end\n+end\ndiff --git a/app/helpers/reservations_helper.rb b/app/helpers/reservations_helper.rb\nindex 789a736..8fe6a2d 100644\n--- a/app/helpers/reservations_helper.rb\n+++ b/app/helpers/reservations_helper.rb\n@@ -1,11 +1,12 @@\n module ReservationsHelper\n+  STATUS_LABELS = {\n+    \"confirmed\" => \"予約済み\",\n+    \"cancelled\" => \"キャンセル済み\",\n+    \"held\" => \"仮予約中\"\n+  }.freeze\n+\n   # マイページに表示する予約のステータス\n   def status_label(reservation)\n-    case reservation.status\n-    when \"confirmed\" then \"予約済み\"\n-    when \"cancelled\" then \"キャンセル済み\"\n-    when \"held\"\n-      \"#{reservation.held_until.strftime(\"%-m月%-d日%-H時\")}までにお支払いください\"\n-    end\n+    STATUS_LABELS[reservation.status]\n   end\n end\ndiff --git a/app/views/host/events/index.html.erb b/app/views/host/events/index.html.erb\nindex c09114c..3036ffe 100644\n--- a/app/views/host/events/index.html.erb\n+++ b/app/views/host/events/index.html.erb\n@@ -3,6 +3,7 @@\n   <% @events.each do |event| %>\n     <li>\n       <%= event.starts_at.strftime(\"%-m月%-d日\") %>　<%= event.title %>\n+      <strong><%= seats_label(event) %></strong>\n     </li>\n   <% end %>\n </ul>\ndiff --git a/spec/helpers/events_helper_spec.rb b/spec/helpers/events_helper_spec.rb\nnew file mode 100644\nindex 0000000..214f094\n--- /dev/null\n+++ b/spec/helpers/events_helper_spec.rb\n@@ -0,0 +1,32 @@\n+RSpec.describe EventsHelper do\n+  include EventsHelper\n+  let(:event) do\n+    Event.create!(organizer_id: 4, capacity: 3, closes_at: 1.week.from_now)\n+  end\n+\n+  def book(account_id, status: \"confirmed\")\n+    event.reservations.create!(account_id:, status:, name: \"参加者#{account_id}\")\n+  end\n+\n+  it \"予約が2件なら、残り1席と表示する\" do\n+    [1, 2].each { |id| book(id) }\n+    expect(seats_label(event)).to eq(\"残り1席\")\n+  end\n+\n+  it \"予約が3件なら、満席と表示する\" do\n+    [1, 2, 3].each { |id| book(id) }\n+    expect(seats_label(event)).to eq(\"満席\")\n+  end\n+\n+  it \"キャンセル済みの予約も席に数える\" do\n+    [1, 2].each { |id| book(id) }\n+    book(3, status: \"cancelled\")\n+    expect(seats_label(event)).to eq(\"満席\")\n+  end\n+\n+  it \"待っている人の数を表示する\" do\n+    event = double(capacity: 3, reservations: [1, 2, 3],\n+                   waitlist_enabled?: true, waitlist_count: 2)\n+    expect(seats_label(event)).to eq(\"満席（2人が待っています）\")\n+  end\n+end\n",
+      "pages": {
+        "13": {
+          "rows": [
+            [
+              "8月12日",
+              "流星群の観測会",
+              "残り2席"
+            ],
+            [
+              "8月21日",
+              "夜の天体観測会",
+              "満席"
+            ],
+            [
+              "9月18日",
+              "月の観測会",
+              "満席"
+            ]
+          ],
+          "sql": 4
+        },
+        "16": {
+          "error": "NoMethodError: undefined method 'waitlist_count' for an instance of Event"
+        }
+      },
+      "labels": {
+        "before": "8月13日15時までにお支払いください",
+        "after": "仮予約中"
+      },
+      "grep": "app/helpers/events_helper.rb:8:    \"満席（#{event.waitlist_count}人が待っています）\"\nspec/helpers/events_helper_spec.rb:29:                   waitlist_enabled?: true, waitlist_count: 2)\n",
+      "methods": {
+        "capacity": true,
+        "reservations": true,
+        "waitlist_enabled?": true,
+        "waitlist_count": false
+      }
+    },
+    "last": {
+      "patch": "diff --git a/app/helpers/events_helper.rb b/app/helpers/events_helper.rb\nnew file mode 100644\nindex 0000000..d362e88\n--- /dev/null\n+++ b/app/helpers/events_helper.rb\n@@ -0,0 +1,13 @@\n+module EventsHelper\n+  # 主催者のイベントの一覧に表示する残席の案内\n+  def seats_label(event)\n+    return \"受付終了\" unless event.open_for_changes?\n+\n+    left = event.seats_left\n+    return \"残り#{left}席\" if left.positive?\n+    return \"満席\" unless event.waitlist_enabled?\n+\n+    waiting = event.waitlist_entries.where(state: \"waiting\").count\n+    \"満席（#{waiting}人が待っています）\"\n+  end\n+end\ndiff --git a/app/views/host/events/index.html.erb b/app/views/host/events/index.html.erb\nindex c09114c..3036ffe 100644\n--- a/app/views/host/events/index.html.erb\n+++ b/app/views/host/events/index.html.erb\n@@ -3,6 +3,7 @@\n   <% @events.each do |event| %>\n     <li>\n       <%= event.starts_at.strftime(\"%-m月%-d日\") %>　<%= event.title %>\n+      <strong><%= seats_label(event) %></strong>\n     </li>\n   <% end %>\n </ul>\ndiff --git a/spec/helpers/events_helper_spec.rb b/spec/helpers/events_helper_spec.rb\nnew file mode 100644\nindex 0000000..04174dc\n--- /dev/null\n+++ b/spec/helpers/events_helper_spec.rb\n@@ -0,0 +1,40 @@\n+RSpec.describe EventsHelper do\n+  include EventsHelper\n+  let(:event) do\n+    Event.create!(organizer_id: 4, capacity: 3, closes_at: 1.week.from_now)\n+  end\n+\n+  def book(account_id, status: \"confirmed\")\n+    event.reservations.create!(account_id:, status:, name: \"参加者#{account_id}\")\n+  end\n+\n+  it \"予約が2件なら、残り1席と表示する\" do\n+    [1, 2].each { |id| book(id) }\n+    expect(seats_label(event)).to eq(\"残り1席\")\n+  end\n+\n+  it \"予約が3件なら、満席と表示する\" do\n+    [1, 2, 3].each { |id| book(id) }\n+    expect(seats_label(event)).to eq(\"満席\")\n+  end\n+\n+  it \"キャンセル済みの予約を席に数えない\" do\n+    [1, 2].each { |id| book(id) }\n+    book(3, status: \"cancelled\")\n+    expect(seats_label(event)).to eq(\"残り1席\")\n+  end\n+\n+  it \"待っている人の数を表示する\" do\n+    event.update!(waitlist_enabled: true)\n+    [1, 2, 3].each { |id| book(id) }\n+    [5, 6].each do |id|\n+      event.waitlist_entries.create!(account_id: id, name: \"参加者#{id}\")\n+    end\n+    expect(seats_label(event)).to eq(\"満席（2人が待っています）\")\n+  end\n+\n+  it \"締め切りを過ぎたら、受付終了と表示する\" do\n+    event.update!(closes_at: 1.minute.ago)\n+    expect(seats_label(event)).to eq(\"受付終了\")\n+  end\n+end\n",
+      "pages": {
+        "13": {
+          "rows": [
+            [
+              "8月12日",
+              "流星群の観測会",
+              "受付終了"
+            ],
+            [
+              "8月21日",
+              "夜の天体観測会",
+              "満席"
+            ],
+            [
+              "9月18日",
+              "月の観測会",
+              "残り1席"
+            ]
+          ],
+          "sql": 5
+        },
+        "16": {
+          "rows": [
+            [
+              "8月12日",
+              "流星群の観測会",
+              "受付終了"
+            ],
+            [
+              "8月21日",
+              "夜の天体観測会",
+              "満席（2人が待っています）"
+            ],
+            [
+              "9月18日",
+              "月の観測会",
+              "残り1席"
+            ]
+          ],
+          "sql": 6
+        }
+      },
+      "labels": {
+        "before": "8月13日15時までにお支払いください",
+        "after": "8月13日15時までにお支払いください"
+      },
+      "grep": "",
+      "methods": {
+        "capacity": true,
+        "reservations": true,
+        "waitlist_enabled?": true,
+        "waitlist_count": false
+      }
+    }
+  },
+  "strict": "the Event class does not implement the instance method: waitlist_count",
+  "claims": {
+    "over": "満席",
+    "callers": "app/helpers/events_helper.rb:3:  def seats_label(event)\napp/views/host/events/index.html.erb:6:      <strong><%= seats_label(event) %></strong>\n",
+    "absent": "undefined method 'capacity' for nil",
+    "safe": "満席",
+    "style": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "gems": {
+    "rails-seat-badge": "",
+    "rspec-rails": "rspec-rails (8.1.2)"
+  }
+}

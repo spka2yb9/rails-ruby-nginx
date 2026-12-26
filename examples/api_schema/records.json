@@ -1,0 +1,250 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "rspec": "3.13.7",
+  "committee": "5.7.0",
+  "committee_rails": "0.10.1",
+  "runs": [
+    {
+      "change": "none",
+      "check": "status",
+      "results": [
+        {
+          "name": "予約を登録する",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"reservation\": {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}"
+        },
+        {
+          "name": "満席なら409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+        },
+        {
+          "name": "受付を停止していれば409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"paused\",\n    \"message\": \"受付を停止しています\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "change": "none",
+      "check": "schema",
+      "results": [
+        {
+          "name": "予約を登録する",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"reservation\": {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}"
+        },
+        {
+          "name": "満席なら409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+        },
+        {
+          "name": "受付を停止していれば409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"paused\",\n    \"message\": \"受付を停止しています\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "change": "rename",
+      "check": "status",
+      "results": [
+        {
+          "name": "予約を登録する",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"reservation\": {\n    \"reservation_id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}"
+        },
+        {
+          "name": "満席なら409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+        },
+        {
+          "name": "受付を停止していれば409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"paused\",\n    \"message\": \"受付を停止しています\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "change": "rename",
+      "check": "schema",
+      "results": [
+        {
+          "name": "予約を登録する",
+          "error": "Committee::InvalidResponse",
+          "message": "#/components/schemas/Reservation missing required parameters: id (docs/openapi.yaml:71)",
+          "body": "{\n  \"reservation\": {\n    \"reservation_id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}"
+        },
+        {
+          "name": "満席なら409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+        },
+        {
+          "name": "受付を停止していれば409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"paused\",\n    \"message\": \"受付を停止しています\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "change": "type",
+      "check": "status",
+      "results": [
+        {
+          "name": "予約を登録する",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"reservation\": {\n    \"id\": \"2\",\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}"
+        },
+        {
+          "name": "満席なら409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+        },
+        {
+          "name": "受付を停止していれば409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"paused\",\n    \"message\": \"受付を停止しています\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "change": "type",
+      "check": "schema",
+      "results": [
+        {
+          "name": "予約を登録する",
+          "error": "Committee::InvalidResponse",
+          "message": "#/components/schemas/Reservation/properties/id expected integer, but received String: \"2\" (docs/openapi.yaml:75)",
+          "body": "{\n  \"reservation\": {\n    \"id\": \"2\",\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}"
+        },
+        {
+          "name": "満席なら409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+        },
+        {
+          "name": "受付を停止していれば409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"paused\",\n    \"message\": \"受付を停止しています\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "change": "newcode",
+      "check": "status",
+      "results": [
+        {
+          "name": "予約を登録する",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"reservation\": {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}"
+        },
+        {
+          "name": "満席なら409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+        },
+        {
+          "name": "受付を停止していれば409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"paused\",\n    \"message\": \"受付を停止しています\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "change": "newcode",
+      "check": "schema",
+      "results": [
+        {
+          "name": "予約を登録する",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"reservation\": {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\"\n  }\n}"
+        },
+        {
+          "name": "満席なら409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+        },
+        {
+          "name": "受付を停止していれば409を返す",
+          "error": "Committee::InvalidResponse",
+          "message": "\"paused\" isn't part of the enum in #/components/schemas/Error/properties/code (docs/openapi.yaml:88)",
+          "body": "{\n  \"error\": {\n    \"code\": \"paused\",\n    \"message\": \"受付を停止しています\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "change": "add",
+      "check": "status",
+      "results": [
+        {
+          "name": "予約を登録する",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"reservation\": {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\",\n    \"source\": \"api\"\n  }\n}"
+        },
+        {
+          "name": "満席なら409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+        },
+        {
+          "name": "受付を停止していれば409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"paused\",\n    \"message\": \"受付を停止しています\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "change": "add",
+      "check": "schema",
+      "results": [
+        {
+          "name": "予約を登録する",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"reservation\": {\n    \"id\": 2,\n    \"event_id\": 7,\n    \"name\": \"森\",\n    \"status\": \"confirmed\",\n    \"source\": \"api\"\n  }\n}"
+        },
+        {
+          "name": "満席なら409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"full\",\n    \"message\": \"満席です\"\n  }\n}"
+        },
+        {
+          "name": "受付を停止していれば409を返す",
+          "error": null,
+          "message": null,
+          "body": "{\n  \"error\": {\n    \"code\": \"paused\",\n    \"message\": \"受付を停止しています\"\n  }\n}"
+        }
+      ]
+    }
+  ]
+}

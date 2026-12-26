@@ -1,0 +1,11 @@
+---
+engine: ruby
+ghsa: 87fm-7w84-j2px
+url: https://github.com/ruby/ruby/security/advisories/GHSA-87fm-7w84-j2px
+title: "Integer overflow in case conversion of strings"
+date: 2026-11-18
+description: Changing the case of a string whose converted result exceeds 4 GiB may allow remote code execution.
+patched_versions:
+- "~> 3.3.14"
+- "~> 3.4.13"
+- ">= 4.0.10"

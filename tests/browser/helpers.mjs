@@ -25,9 +25,10 @@ export function tools(page, base, errors) {
     await view
       .locator('aside .contents [aria-current][href="#/' + chapter + '"]')
       .waitFor({ state: 'attached' })
-    if (chapter === '54') await view.locator('.job button').waitFor()
+    if (chapter === '68') await view.locator('.job button').waitFor()
     const section = path.includes('/') ? path : path + '/0'
     await view.locator('#reading [aria-current][href="#/' + section + '"]').waitFor()
+    await view.locator('.articles > article:not([hidden])').waitFor()
   }
   const text = async (sel, expected) => {
     await page.locator(sel).filter({ hasText: expected }).first().waitFor()

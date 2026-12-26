@@ -1,0 +1,337 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "runs": [
+    {
+      "size": 10,
+      "count": {
+        "group": {
+          "sqls": [
+            {
+              "name": "Reservation Count",
+              "sql": "SELECT COUNT(*) AS count_all, reservations.note AS reservations_note FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' GROUP BY reservations.note",
+              "rows": 4
+            }
+          ],
+          "models": 0,
+          "bytes": 223
+        },
+        "load": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+              "rows": 10
+            }
+          ],
+          "models": 10,
+          "bytes": 947
+        },
+        "pluck": {
+          "sqls": [
+            {
+              "name": "Reservation Pluck",
+              "sql": "SELECT reservations.note FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+              "rows": 10
+            }
+          ],
+          "models": 0,
+          "bytes": 269
+        }
+      },
+      "list": {
+        "group": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+              "rows": 10
+            },
+            {
+              "name": "Reservation Count",
+              "sql": "SELECT COUNT(*) AS count_all, reservations.note AS reservations_note FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed' GROUP BY reservations.note",
+              "rows": 4
+            }
+          ],
+          "models": 10,
+          "bytes": 1170
+        },
+        "load": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+              "rows": 10
+            }
+          ],
+          "models": 10,
+          "bytes": 947
+        },
+        "pluck": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+              "rows": 10
+            },
+            {
+              "name": "Reservation Pluck",
+              "sql": "SELECT reservations.note FROM reservations WHERE reservations.event_id = 7 AND reservations.status = 'confirmed'",
+              "rows": 10
+            }
+          ],
+          "models": 10,
+          "bytes": 1216
+        }
+      },
+      "value": [
+        [
+          "双眼鏡を借りたい",
+          4
+        ],
+        [
+          null,
+          4
+        ],
+        [
+          "双眼鏡",
+          1
+        ],
+        [
+          "三脚を借りたい",
+          1
+        ]
+      ]
+    },
+    {
+      "size": 300,
+      "count": {
+        "group": {
+          "sqls": [
+            {
+              "name": "Reservation Count",
+              "sql": "SELECT COUNT(*) AS count_all, reservations.note AS reservations_note FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed' GROUP BY reservations.note",
+              "rows": 4
+            }
+          ],
+          "models": 0,
+          "bytes": 229
+        },
+        "load": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+              "rows": 300
+            }
+          ],
+          "models": 300,
+          "bytes": 15673
+        },
+        "pluck": {
+          "sqls": [
+            {
+              "name": "Reservation Pluck",
+              "sql": "SELECT reservations.note FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+              "rows": 300
+            }
+          ],
+          "models": 0,
+          "bytes": 5373
+        }
+      },
+      "list": {
+        "group": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+              "rows": 300
+            },
+            {
+              "name": "Reservation Count",
+              "sql": "SELECT COUNT(*) AS count_all, reservations.note AS reservations_note FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed' GROUP BY reservations.note",
+              "rows": 4
+            }
+          ],
+          "models": 300,
+          "bytes": 15902
+        },
+        "load": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+              "rows": 300
+            }
+          ],
+          "models": 300,
+          "bytes": 15673
+        },
+        "pluck": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+              "rows": 300
+            },
+            {
+              "name": "Reservation Pluck",
+              "sql": "SELECT reservations.note FROM reservations WHERE reservations.event_id = 12 AND reservations.status = 'confirmed'",
+              "rows": 300
+            }
+          ],
+          "models": 300,
+          "bytes": 21046
+        }
+      },
+      "value": [
+        [
+          "双眼鏡を借りたい",
+          120
+        ],
+        [
+          null,
+          120
+        ],
+        [
+          "双眼鏡",
+          30
+        ],
+        [
+          "三脚を借りたい",
+          30
+        ]
+      ]
+    },
+    {
+      "size": 5000,
+      "count": {
+        "group": {
+          "sqls": [
+            {
+              "name": "Reservation Count",
+              "sql": "SELECT COUNT(*) AS count_all, reservations.note AS reservations_note FROM reservations WHERE reservations.event_id = 30 AND reservations.status = 'confirmed' GROUP BY reservations.note",
+              "rows": 4
+            }
+          ],
+          "models": 0,
+          "bytes": 233
+        },
+        "load": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 30 AND reservations.status = 'confirmed'",
+              "rows": 5000
+            }
+          ],
+          "models": 5000,
+          "bytes": 270595
+        },
+        "pluck": {
+          "sqls": [
+            {
+              "name": "Reservation Pluck",
+              "sql": "SELECT reservations.note FROM reservations WHERE reservations.event_id = 30 AND reservations.status = 'confirmed'",
+              "rows": 5000
+            }
+          ],
+          "models": 0,
+          "bytes": 88093
+        }
+      },
+      "list": {
+        "group": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 30 AND reservations.status = 'confirmed'",
+              "rows": 5000
+            },
+            {
+              "name": "Reservation Count",
+              "sql": "SELECT COUNT(*) AS count_all, reservations.note AS reservations_note FROM reservations WHERE reservations.event_id = 30 AND reservations.status = 'confirmed' GROUP BY reservations.note",
+              "rows": 4
+            }
+          ],
+          "models": 5000,
+          "bytes": 270828
+        },
+        "load": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 30 AND reservations.status = 'confirmed'",
+              "rows": 5000
+            }
+          ],
+          "models": 5000,
+          "bytes": 270595
+        },
+        "pluck": {
+          "sqls": [
+            {
+              "name": "Reservation Load",
+              "sql": "SELECT reservations.* FROM reservations WHERE reservations.event_id = 30 AND reservations.status = 'confirmed'",
+              "rows": 5000
+            },
+            {
+              "name": "Reservation Pluck",
+              "sql": "SELECT reservations.note FROM reservations WHERE reservations.event_id = 30 AND reservations.status = 'confirmed'",
+              "rows": 5000
+            }
+          ],
+          "models": 5000,
+          "bytes": 358688
+        }
+      },
+      "value": [
+        [
+          "双眼鏡を借りたい",
+          2000
+        ],
+        [
+          null,
+          2000
+        ],
+        [
+          "双眼鏡",
+          500
+        ],
+        [
+          "三脚を借りたい",
+          500
+        ]
+      ]
+    }
+  ],
+  "collation": {
+    "name": "utf8mb4_0900_ai_ci",
+    "group": [
+      [
+        "カメラを持参",
+        2
+      ],
+      [
+        "カメラを持参 ",
+        1
+      ]
+    ],
+    "load": [
+      [
+        "カメラを持参",
+        1
+      ],
+      [
+        "かめらを持参",
+        1
+      ],
+      [
+        "カメラを持参 ",
+        1
+      ]
+    ]
+  }
+}

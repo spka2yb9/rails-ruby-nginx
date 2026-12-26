@@ -1,0 +1,224 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "scenes": [
+    {
+      "scene": "ok",
+      "status": 0,
+      "output": "2027-08-21 対象3人",
+      "notice": null,
+      "late": null,
+      "missing": null,
+      "runs": [
+        [
+          "2027-08-20",
+          2
+        ],
+        [
+          "2027-08-21",
+          3
+        ]
+      ],
+      "rows": 3,
+      "health": [
+        [
+          "19:00",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:14",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:15",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:16",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:40",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ]
+      ]
+    },
+    {
+      "scene": "error",
+      "status": 1,
+      "output": "bin/rails aborted!\nActiveRecord::DatabaseConnectionError: There is an issue connecting to your database with your username/password, username: recorder. (ActiveRecord::DatabaseConnectionError)",
+      "notice": "reminders:prepare が終了ステータス 1 で終わりました",
+      "late": "19:16",
+      "missing": "19:15",
+      "runs": [
+        [
+          "2027-08-20",
+          2
+        ]
+      ],
+      "rows": 0,
+      "health": [
+        [
+          "19:00",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:14",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:15",
+          503,
+          "{\"late\":[],\"missing\":3}"
+        ],
+        [
+          "19:16",
+          503,
+          "{\"late\":[\"reminders:prepare\"],\"missing\":3}"
+        ],
+        [
+          "19:40",
+          503,
+          "{\"late\":[\"reminders:prepare\"],\"missing\":3}"
+        ]
+      ]
+    },
+    {
+      "scene": "absent",
+      "status": null,
+      "output": "",
+      "notice": null,
+      "late": "19:16",
+      "missing": "19:15",
+      "runs": [
+        [
+          "2027-08-20",
+          2
+        ]
+      ],
+      "rows": 0,
+      "health": [
+        [
+          "19:00",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:14",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:15",
+          503,
+          "{\"late\":[],\"missing\":3}"
+        ],
+        [
+          "19:16",
+          503,
+          "{\"late\":[\"reminders:prepare\"],\"missing\":3}"
+        ],
+        [
+          "19:40",
+          503,
+          "{\"late\":[\"reminders:prepare\"],\"missing\":3}"
+        ]
+      ]
+    },
+    {
+      "scene": "halted",
+      "status": null,
+      "output": "",
+      "notice": null,
+      "late": "19:16",
+      "missing": "19:15",
+      "runs": [
+        [
+          "2027-08-20",
+          2
+        ]
+      ],
+      "rows": 0,
+      "health": [
+        [
+          "19:00",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:14",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:15",
+          503,
+          "{\"late\":[],\"missing\":3}"
+        ],
+        [
+          "19:16",
+          503,
+          "{\"late\":[\"reminders:prepare\"],\"missing\":3}"
+        ],
+        [
+          "19:40",
+          503,
+          "{\"late\":[\"reminders:prepare\"],\"missing\":3}"
+        ]
+      ]
+    },
+    {
+      "scene": "zero",
+      "status": 0,
+      "output": "2027-08-21 対象0人",
+      "notice": null,
+      "late": null,
+      "missing": "19:15",
+      "runs": [
+        [
+          "2027-08-20",
+          2
+        ],
+        [
+          "2027-08-21",
+          0
+        ]
+      ],
+      "rows": 0,
+      "health": [
+        [
+          "19:00",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:14",
+          200,
+          "{\"late\":[],\"missing\":0}"
+        ],
+        [
+          "19:15",
+          503,
+          "{\"late\":[],\"missing\":3}"
+        ],
+        [
+          "19:16",
+          503,
+          "{\"late\":[],\"missing\":3}"
+        ],
+        [
+          "19:40",
+          503,
+          "{\"late\":[],\"missing\":3}"
+        ]
+      ]
+    }
+  ]
+}

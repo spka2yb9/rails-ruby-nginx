@@ -1,0 +1,824 @@
+{
+  "lists": {
+    "plain": {
+      "none": {
+        "sql": 3,
+        "reads": 0,
+        "milliseconds": 14.1,
+        "drawn": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60
+        ],
+        "shown": "写真教室",
+        "actual": "写真教室",
+        "later": [
+          "写真教室"
+        ]
+      },
+      "title": {
+        "sql": 3,
+        "reads": 0,
+        "milliseconds": 12.2,
+        "drawn": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60
+        ],
+        "shown": "夏の星を見る会",
+        "actual": "夏の星を見る会",
+        "later": [
+          "夏の星を見る会"
+        ]
+      },
+      "guide": {
+        "sql": 3,
+        "reads": 0,
+        "milliseconds": 14.0,
+        "drawn": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60
+        ],
+        "shown": "藤田、渡邊",
+        "actual": "藤田、渡邊",
+        "later": [
+          "藤田、渡邊"
+        ]
+      },
+      "deadline": {
+        "sql": 3,
+        "reads": 0,
+        "milliseconds": 13.9,
+        "drawn": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60
+        ],
+        "shown": "受付終了",
+        "actual": "受付終了",
+        "later": [
+          "受付終了"
+        ]
+      }
+    },
+    "each": {
+      "none": {
+        "sql": 3,
+        "reads": 60,
+        "milliseconds": 40.5,
+        "drawn": [],
+        "shown": "写真教室",
+        "actual": "写真教室",
+        "later": [
+          "写真教室"
+        ]
+      },
+      "title": {
+        "sql": 3,
+        "reads": 60,
+        "milliseconds": 49.5,
+        "drawn": [
+          7
+        ],
+        "shown": "夏の星を見る会",
+        "actual": "夏の星を見る会",
+        "later": [
+          "夏の星を見る会"
+        ]
+      },
+      "guide": {
+        "sql": 3,
+        "reads": 60,
+        "milliseconds": 51.2,
+        "drawn": [],
+        "shown": "藤田、渡辺",
+        "actual": "藤田、渡邊",
+        "later": [
+          "藤田、渡辺",
+          "藤田、渡邊"
+        ]
+      },
+      "deadline": {
+        "sql": 3,
+        "reads": 60,
+        "milliseconds": 42.3,
+        "drawn": [],
+        "shown": "受付中",
+        "actual": "受付終了",
+        "later": [
+          "受付中",
+          "受付終了"
+        ]
+      }
+    },
+    "together": {
+      "none": {
+        "sql": 1,
+        "reads": 1,
+        "milliseconds": 5.3,
+        "drawn": [],
+        "shown": "写真教室",
+        "actual": "写真教室",
+        "later": [
+          "写真教室"
+        ]
+      },
+      "title": {
+        "sql": 3,
+        "reads": 1,
+        "milliseconds": 8.3,
+        "drawn": [
+          7
+        ],
+        "shown": "夏の星を見る会",
+        "actual": "夏の星を見る会",
+        "later": [
+          "夏の星を見る会"
+        ]
+      },
+      "guide": {
+        "sql": 1,
+        "reads": 1,
+        "milliseconds": 5.8,
+        "drawn": [],
+        "shown": "藤田、渡辺",
+        "actual": "藤田、渡邊",
+        "later": [
+          "藤田、渡辺",
+          "藤田、渡邊"
+        ]
+      },
+      "deadline": {
+        "sql": 1,
+        "reads": 1,
+        "milliseconds": 5.0,
+        "drawn": [],
+        "shown": "受付中",
+        "actual": "受付終了",
+        "later": [
+          "受付中",
+          "受付終了"
+        ]
+      }
+    },
+    "whole": {
+      "none": {
+        "sql": 1,
+        "reads": 1,
+        "milliseconds": 2.4,
+        "drawn": [],
+        "shown": "写真教室",
+        "actual": "写真教室",
+        "later": [
+          "写真教室"
+        ]
+      },
+      "title": {
+        "sql": 4,
+        "reads": 2,
+        "milliseconds": 12.4,
+        "drawn": [
+          7
+        ],
+        "shown": "夏の星を見る会",
+        "actual": "夏の星を見る会",
+        "later": [
+          "夏の星を見る会"
+        ]
+      },
+      "guide": {
+        "sql": 1,
+        "reads": 1,
+        "milliseconds": 2.2,
+        "drawn": [],
+        "shown": "藤田、渡辺",
+        "actual": "藤田、渡邊",
+        "later": [
+          "藤田、渡辺",
+          "藤田、渡邊"
+        ]
+      },
+      "deadline": {
+        "sql": 1,
+        "reads": 1,
+        "milliseconds": 2.5,
+        "drawn": [],
+        "shown": "受付中",
+        "actual": "受付終了",
+        "later": [
+          "受付中",
+          "受付終了"
+        ]
+      }
+    },
+    "final": {
+      "none": {
+        "sql": 1,
+        "reads": 1,
+        "milliseconds": 2.1,
+        "drawn": [],
+        "shown": "写真教室",
+        "actual": "写真教室",
+        "later": [
+          "写真教室"
+        ]
+      },
+      "title": {
+        "sql": 4,
+        "reads": 2,
+        "milliseconds": 12.1,
+        "drawn": [
+          7
+        ],
+        "shown": "夏の星を見る会",
+        "actual": "夏の星を見る会",
+        "later": [
+          "夏の星を見る会"
+        ]
+      },
+      "guide": {
+        "sql": 4,
+        "reads": 2,
+        "milliseconds": 13.1,
+        "drawn": [
+          3,
+          13,
+          23,
+          33,
+          43,
+          53
+        ],
+        "shown": "藤田、渡邊",
+        "actual": "藤田、渡邊",
+        "later": [
+          "藤田、渡邊"
+        ]
+      },
+      "deadline": {
+        "sql": 1,
+        "reads": 1,
+        "milliseconds": 2.3,
+        "drawn": [],
+        "shown": "受付中",
+        "actual": "受付終了",
+        "later": [
+          "受付終了"
+        ]
+      }
+    }
+  },
+  "key": {
+    "digest": "25981bf601817c783de5fb27e28bf76d",
+    "version": "20270701030000000000"
+  },
+  "relation_keys": {
+    "now": [
+      "events/query-4b7b6f221ef5d143344604b5ae3cf35c",
+      "events/query-0214a119ff7749b6cd1dcb9f7d9f4e51"
+    ],
+    "day": [
+      "events/query-a13a481023162cd975f3c0d648d27cae",
+      "events/query-a13a481023162cd975f3c0d648d27cae"
+    ]
+  },
+  "uncacheable": {
+    "inside": "ActionView::Helpers::CacheHelper::UncacheableFragmentError: can't be fragment cached",
+    "outside": null
+  },
+  "versions": {
+    "shape": [
+      {
+        "at": 0,
+        "server": "app02",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 2,
+        "shown": [
+          "残り1席"
+        ]
+      },
+      {
+        "at": 10,
+        "server": "app01",
+        "status": 500,
+        "error": [
+          "ActionView::Template::Error",
+          "no implicit conversion of Symbol into Integer"
+        ],
+        "drawn": 0,
+        "sql": 1,
+        "shown": null
+      },
+      {
+        "at": 70,
+        "server": "app01",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 2,
+        "shown": [
+          "残り1席（12:01現在）"
+        ]
+      },
+      {
+        "at": 80,
+        "server": "app02",
+        "status": 500,
+        "error": [
+          "ActionView::Template::Error",
+          "undefined method 'zero?' for an instance of Hash"
+        ],
+        "drawn": 0,
+        "sql": 1,
+        "shown": null
+      }
+    ],
+    "versioned": [
+      {
+        "at": 0,
+        "server": "app02",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 2,
+        "shown": [
+          "残り1席"
+        ]
+      },
+      {
+        "at": 10,
+        "server": "app01",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 2,
+        "shown": [
+          "残り1席（12:00現在）"
+        ]
+      },
+      {
+        "at": 70,
+        "server": "app01",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 2,
+        "shown": [
+          "残り1席（12:01現在）"
+        ]
+      },
+      {
+        "at": 80,
+        "server": "app02",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 2,
+        "shown": [
+          "残り1席"
+        ]
+      }
+    ],
+    "template": [
+      {
+        "at": 0,
+        "server": "app02",
+        "status": 200,
+        "error": null,
+        "drawn": 60,
+        "sql": 3,
+        "shown": [
+          "写真教室",
+          "7月11日 19:00　解説員 岡田、三浦",
+          "星図を読む会"
+        ]
+      },
+      {
+        "at": 10,
+        "server": "app01",
+        "status": 200,
+        "error": null,
+        "drawn": 60,
+        "sql": 3,
+        "shown": [
+          "写真教室",
+          "7月11日 19:00　解説員 岡田、三浦　定員 300人",
+          "星図を読む会"
+        ]
+      },
+      {
+        "at": 70,
+        "server": "app01",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 1,
+        "shown": [
+          "写真教室",
+          "7月11日 19:00　解説員 岡田、三浦　定員 300人",
+          "星図を読む会"
+        ]
+      },
+      {
+        "at": 80,
+        "server": "app02",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 1,
+        "shown": [
+          "写真教室",
+          "7月11日 19:00　解説員 岡田、三浦",
+          "星図を読む会"
+        ]
+      }
+    ],
+    "helper": [
+      {
+        "at": 0,
+        "server": "app02",
+        "status": 200,
+        "error": null,
+        "drawn": 60,
+        "sql": 3,
+        "shown": [
+          "写真教室",
+          "7月11日 19:00　解説員 岡田、三浦",
+          "星図を読む会"
+        ]
+      },
+      {
+        "at": 10,
+        "server": "app01",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 1,
+        "shown": [
+          "写真教室",
+          "7月11日 19:00　解説員 岡田、三浦",
+          "星図を読む会"
+        ]
+      },
+      {
+        "at": 70,
+        "server": "app01",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 1,
+        "shown": [
+          "写真教室",
+          "7月11日 19:00　解説員 岡田、三浦",
+          "星図を読む会"
+        ]
+      },
+      {
+        "at": 80,
+        "server": "app02",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 1,
+        "shown": [
+          "写真教室",
+          "7月11日 19:00　解説員 岡田、三浦",
+          "星図を読む会"
+        ]
+      }
+    ],
+    "noted": [
+      {
+        "at": 0,
+        "server": "app02",
+        "status": 200,
+        "error": null,
+        "drawn": 60,
+        "sql": 3,
+        "shown": [
+          "写真教室",
+          "7月11日 19:00　解説員 岡田、三浦",
+          "星図を読む会"
+        ]
+      },
+      {
+        "at": 10,
+        "server": "app01",
+        "status": 200,
+        "error": null,
+        "drawn": 60,
+        "sql": 3,
+        "shown": [
+          "写真教室",
+          "7月11日（日）19:00　解説員 岡田、三浦",
+          "星図を読む会"
+        ]
+      },
+      {
+        "at": 70,
+        "server": "app01",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 1,
+        "shown": [
+          "写真教室",
+          "7月11日（日）19:00　解説員 岡田、三浦",
+          "星図を読む会"
+        ]
+      },
+      {
+        "at": 80,
+        "server": "app02",
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 1,
+        "shown": [
+          "写真教室",
+          "7月11日 19:00　解説員 岡田、三浦",
+          "星図を読む会"
+        ]
+      }
+    ]
+  },
+  "objects": {
+    "Records": {
+      "before": {
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 1,
+        "shown": [
+          "写真教室",
+          "星図を読む会",
+          "子ども工作教室"
+        ]
+      },
+      "after": {
+        "status": 500,
+        "error": [
+          "ActionView::Template::Error",
+          "missing attribute 'venue' for Event"
+        ],
+        "drawn": 0,
+        "sql": 0,
+        "shown": null
+      }
+    },
+    "Ids": {
+      "before": {
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 2,
+        "shown": [
+          "写真教室",
+          "星図を読む会",
+          "子ども工作教室"
+        ]
+      },
+      "after": {
+        "status": 200,
+        "error": null,
+        "drawn": 0,
+        "sql": 1,
+        "shown": [
+          "写真教室（多目的広場）",
+          "星図を読む会（多目的広場）",
+          "子ども工作教室（多目的広場）"
+        ]
+      }
+    }
+  }
+}

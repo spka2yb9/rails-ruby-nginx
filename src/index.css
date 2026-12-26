@@ -40,6 +40,8 @@ fieldset {
 }
 body {
   min-width: 320px;
+  /* 「ー」や小さい「っ」を行の先頭に置かない。 */
+  line-break: strict;
 }
 button,
 input,
@@ -197,13 +199,82 @@ kbd {
   font-size: 0.94em;
 }
 p,
-td,
 code,
 li,
 h1,
 h2,
 h3 {
   overflow-wrap: anywhere;
+}
+/* 最後の行に1文字か2文字だけが残らないように、改行の位置を調整する。 */
+p,
+li,
+dt,
+dd,
+th,
+td,
+button,
+blockquote {
+  text-wrap: pretty;
+}
+/* テーブルの関係の図（ER図） */
+.er {
+  display: block;
+  width: 100%;
+  max-width: 726px;
+  height: auto;
+  margin: 18px auto 24px;
+  font-size: 13px;
+}
+.er path {
+  fill: none;
+  stroke: var(--fg-muted);
+  stroke-width: 1.4;
+}
+.er circle,
+.er rect {
+  fill: var(--bg-elev);
+  stroke: var(--fg-muted);
+  stroke-width: 1.4;
+}
+.er rect,
+.er rect + path {
+  stroke: var(--line-strong);
+}
+.er text {
+  fill: var(--fg);
+  font-family: var(--mono);
+}
+.er .er-name {
+  font-weight: 700;
+}
+.er tspan {
+  fill: var(--fg-muted);
+  font-size: 11.5px;
+}
+/* 上から順に進むやり取りの図（シーケンス図）。文字の後ろを通る縦の線は隠す */
+.seq text {
+  paint-order: stroke;
+  stroke: #f6f8fc;
+  stroke-width: 6px;
+  font-family: inherit;
+  text-anchor: middle;
+}
+.seq path {
+  stroke: var(--line-strong);
+}
+.seq .send,
+.seq .reply {
+  stroke: var(--fg-muted);
+}
+.seq .reply {
+  stroke-dasharray: 5 4;
+}
+/* 表では、列の幅を1語より狭くせず、日本語も語の途中ではなく文節の切れ目で改行する。 */
+td,
+td code {
+  overflow-wrap: break-word;
+  word-break: auto-phrase;
 }
 p {
   color: #3f4c64;
@@ -654,7 +725,19 @@ article p code,
   border-radius: 4px;
   padding: 2px 4px;
   font-size: 0.92em;
+  line-height: 1.3;
   color: #25375b;
+}
+/* 「--wait」が「--」と「wait」に分かれないように、本文のコードは途中で改行しない。
+   inline-block にすると、直後の「、」が行の先頭に来ることがある。 */
+article :is(p, li) > code,
+.hint code {
+  white-space: nowrap;
+}
+/* 表の列は狭いので、1行に収まらないコードだけを途中で改行する。 */
+article td > code {
+  display: inline-block;
+  max-width: 100%;
 }
 article pre:not(.code-pre) {
   overflow: auto;
@@ -713,16 +796,14 @@ footer a {
   font-weight: 550;
   font-size: 14px;
 }
-footer a[href='#/34']:only-child,
-footer a:last-child:not(:first-child) {
-  margin-left: auto;
-}
 dialog {
   border: none;
   border-radius: 16px;
   padding: 0;
   width: min(510px, 92%);
-  max-height: 80dvh;
+  max-height: 84dvh;
+  /* 検索結果の数が変わっても、位置を動かさない。 */
+  margin-top: 7dvh;
   color: var(--fg);
   box-shadow: 0 32px 96px #12193229;
 }
@@ -1151,6 +1232,10 @@ dialog::backdrop {
   }
   .seg label {
     padding: 7px 12px;
+  }
+  th,
+  td {
+    padding-inline: 9px;
   }
 }
 @media (max-width: 940px) {

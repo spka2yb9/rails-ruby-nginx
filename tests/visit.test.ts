@@ -13,7 +13,7 @@ import {
 } from '../src/labs/visitGuide'
 import samples from '../examples/member_records.json'
 
-describe('第18章の仮想Linux', () => {
+describe('第20章の仮想Linux', () => {
   it('ローカルとステージングサーバーで、ユーザー、ファイル、作業ディレクトリが分かれている', async () => {
     const lab = await createVisit(() => {})
     const initial = lab.snapshot()

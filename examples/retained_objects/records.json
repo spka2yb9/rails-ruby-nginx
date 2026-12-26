@@ -1,0 +1,51 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "memory_profiler": "1.1.0",
+  "blocked": 403,
+  "opened": 200,
+  "runs": {
+    "100": [
+      [
+        "app/models/search_history.rb:5",
+        100
+      ],
+      [
+        "actionpack-8.1.2/lib/action_dispatch/middleware/static.rb:146",
+        9
+      ],
+      [
+        "ruby/lib/monitor.rb:237",
+        4
+      ]
+    ],
+    "200": [
+      [
+        "app/models/search_history.rb:5",
+        200
+      ],
+      [
+        "actionpack-8.1.2/lib/action_dispatch/middleware/static.rb:146",
+        9
+      ],
+      [
+        "ruby/lib/monitor.rb:237",
+        4
+      ]
+    ]
+  },
+  "as_is": [
+    [
+      "uri-1.1.4/lib/uri/common.rb:465",
+      100
+    ],
+    [
+      "actionpack-8.1.2/lib/action_dispatch/middleware/static.rb:146",
+      9
+    ],
+    [
+      "ruby/lib/monitor.rb:237",
+      4
+    ]
+  ]
+}

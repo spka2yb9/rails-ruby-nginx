@@ -1,0 +1,67 @@
+/* 第100・101章　依頼文と、その結果を横に並べる */
+.ask-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+.ask-pair > * {
+  min-width: 0;
+}
+.ask-pair .adr h3 {
+  margin-top: 0;
+  font-size: 15px;
+}
+.ask-pair .adr p {
+  margin: 0;
+}
+/* 第100章　コードは1行が長いので、依頼文より広くする */
+@media (min-width: 1200px) and (max-width: 1899px) {
+  .ask-code {
+    grid-template-columns: 2fr 3fr;
+  }
+}
+.found,
+.ask-code ~ p {
+  margin-top: 12px;
+}
+.verdicts + .interview-notes {
+  margin-top: 16px;
+}
+.found .hit td {
+  background: #fdf5df;
+}
+/* 第101章　印刷会社が名前として読み取る、CSVの左から4列目 */
+.fourth-column :is(th, td):nth-child(4) {
+  background: #fdf5df;
+}
+/* 第101章　面接官ごとの評価と根拠 */
+.interview-notes p {
+  margin: 0;
+  font-size: 13px;
+}
+.interview-notes p + p {
+  margin-top: 4px;
+}
+.interview-notes td:first-child {
+  width: 26%;
+}
+/* 第103章　候補の一覧と、作業が終わる月 */
+.race-body > .bars + .month-plan,
+.race-body > .bars + .scroll {
+  margin-top: 14px;
+}
+.race-body > .found + details {
+  margin-top: 10px;
+}
+:is(.month-plan, .found) td:first-child {
+  white-space: nowrap;
+}
+/* 第103章　4月以降に移す作業を選ぶ */
+.move-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 2px 16px;
+  width: 100%;
+}

@@ -60,6 +60,22 @@ export function pointRows(point: Point) {
   ]
 }
 
+/* 止まったデプロイの出力。長い行を折り返し、行末に続く = は省く。 */
+const { screen } = migrate
+const told = /events:prepare|01 bundle check|✔|02 bin\/rails|StandardError|migrated|AddPlaceToEvents: migrating/
+const reason = screen.shown.find((line) => line.includes('02 Mysql2::Error::TimeoutError'))!
+export const stopped = {
+  lines: screen.lines,
+  times: screen.times,
+  text: [
+    ...screen.shown
+      .filter((line) => told.test(line) || line === reason)
+      .map((line) => line.replace(/ =+$/, '').replace('later migrations', 'later\n         migrations').replace('exceeded; ', 'exceeded;\n         ')),
+    '（中略）',
+    ...screen.aborted.map((line) => line.replace('deploy@app01: ', 'deploy@app01:\n')),
+  ].join('\n'),
+}
+
 /* deploy:rollback */
 export const times = [
   { value: '0', label: '実行する前' },

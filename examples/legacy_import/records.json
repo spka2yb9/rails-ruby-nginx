@@ -1,0 +1,398 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "rspec": "3.13.6",
+  "csv": {
+    "events": 78,
+    "members": 412,
+    "bookings": 1248
+  },
+  "patterns": {
+    "入金額": {
+      "9": 762,
+      "9,9円": 318,
+      "9円": 168
+    },
+    "開催日": {
+      "9/9/9": 72,
+      "令和9年9月9日": 5,
+      "未定": 1
+    },
+    "状態": {
+      "出席": 1026,
+      "取消": 78,
+      "欠席": 51,
+      "受付": 91,
+      "保留": 2
+    }
+  },
+  "runs": {
+    "first": {
+      "seconds": 10.7,
+      "numbers": {
+        "events": {
+          "old": 78,
+          "moved": 78,
+          "refused": 0,
+          "gap": 0
+        },
+        "upcoming": {
+          "old": 6,
+          "moved": 10,
+          "refused": 0,
+          "gap": 4
+        },
+        "members": {
+          "old": 412,
+          "moved": 391,
+          "refused": 21,
+          "gap": 0
+        },
+        "active": {
+          "old": 1168,
+          "moved": 1112,
+          "refused": 58,
+          "gap": 2
+        },
+        "cancelled": {
+          "old": 78,
+          "moved": 76,
+          "refused": 2,
+          "gap": 0
+        },
+        "held": {
+          "old": 2,
+          "moved": 0,
+          "refused": 0,
+          "gap": -2
+        },
+        "paid": {
+          "old": 1146000,
+          "moved": 719300,
+          "refused": 36518,
+          "gap": -390182
+        }
+      },
+      "wrong": {
+        "day": {
+          "count": 5,
+          "sample": [
+            "E38",
+            "令和6年4月20日",
+            "2027-08-20"
+          ]
+        },
+        "undecided": {
+          "count": 1,
+          "sample": [
+            "E72",
+            "未定",
+            "2027-08-03"
+          ]
+        },
+        "paid": {
+          "count": 300,
+          "sample": [
+            "R0763",
+            "1,000円",
+            1
+          ]
+        },
+        "status": {
+          "count": 2,
+          "sample": [
+            "R1174",
+            "保留",
+            "confirmed"
+          ]
+        }
+      },
+      "reasons": [
+        {
+          "kind": "member",
+          "reason": "メールアドレスがない",
+          "count": 18,
+          "sample": "M201"
+        },
+        {
+          "kind": "member",
+          "reason": "同じメールアドレスで名前が違う",
+          "count": 3,
+          "sample": "M408"
+        },
+        {
+          "kind": "booking",
+          "reason": "会員を移していない（メールアドレスがない）",
+          "count": 45,
+          "sample": "R0003"
+        },
+        {
+          "kind": "booking",
+          "reason": "会員がCSVにない",
+          "count": 5,
+          "sample": "R0165"
+        },
+        {
+          "kind": "booking",
+          "reason": "会員を移していない（同じメールアドレスで名前が違う）",
+          "count": 8,
+          "sample": "R0965"
+        },
+        {
+          "kind": "booking",
+          "reason": "同じ会員の予約が、同じ観察会にある",
+          "count": 2,
+          "sample": "R1030"
+        }
+      ]
+    },
+    "second": {
+      "seconds": 107.6,
+      "numbers": {
+        "events": {
+          "old": 78,
+          "moved": 77,
+          "refused": 1,
+          "gap": 0
+        },
+        "upcoming": {
+          "old": 6,
+          "moved": 6,
+          "refused": 0,
+          "gap": 0
+        },
+        "members": {
+          "old": 412,
+          "moved": 391,
+          "refused": 21,
+          "gap": 0
+        },
+        "active": {
+          "old": 1168,
+          "moved": 1110,
+          "refused": 58,
+          "gap": 0
+        },
+        "cancelled": {
+          "old": 78,
+          "moved": 76,
+          "refused": 2,
+          "gap": 0
+        },
+        "held": {
+          "old": 2,
+          "moved": 0,
+          "refused": 2,
+          "gap": 0
+        },
+        "paid": {
+          "old": 1146000,
+          "moved": 1087000,
+          "refused": 59000,
+          "gap": 0
+        }
+      },
+      "wrong": {},
+      "reasons": [
+        {
+          "kind": "event",
+          "reason": "開催日を読み取れない",
+          "count": 1,
+          "sample": "E72"
+        },
+        {
+          "kind": "member",
+          "reason": "メールアドレスがない",
+          "count": 18,
+          "sample": "M201"
+        },
+        {
+          "kind": "member",
+          "reason": "同じメールアドレスで名前が違う",
+          "count": 3,
+          "sample": "M408"
+        },
+        {
+          "kind": "booking",
+          "reason": "会員を移していない（メールアドレスがない）",
+          "count": 45,
+          "sample": "R0003"
+        },
+        {
+          "kind": "booking",
+          "reason": "会員がCSVにない",
+          "count": 5,
+          "sample": "R0165"
+        },
+        {
+          "kind": "booking",
+          "reason": "会員を移していない（同じメールアドレスで名前が違う）",
+          "count": 8,
+          "sample": "R0965"
+        },
+        {
+          "kind": "booking",
+          "reason": "同じ会員の予約が、同じ観察会にある",
+          "count": 2,
+          "sample": "R1030"
+        },
+        {
+          "kind": "booking",
+          "reason": "状態「保留」が対応表にない",
+          "count": 2,
+          "sample": "R1174"
+        }
+      ]
+    },
+    "twice": {
+      "seconds": 1.7,
+      "numbers": {
+        "events": {
+          "old": 78,
+          "moved": 77,
+          "refused": 1,
+          "gap": 0
+        },
+        "upcoming": {
+          "old": 6,
+          "moved": 6,
+          "refused": 0,
+          "gap": 0
+        },
+        "members": {
+          "old": 412,
+          "moved": 391,
+          "refused": 21,
+          "gap": 0
+        },
+        "active": {
+          "old": 1179,
+          "moved": 1124,
+          "refused": 58,
+          "gap": 3
+        },
+        "cancelled": {
+          "old": 81,
+          "moved": 76,
+          "refused": 2,
+          "gap": -3
+        },
+        "held": {
+          "old": 2,
+          "moved": 0,
+          "refused": 2,
+          "gap": 0
+        },
+        "paid": {
+          "old": 1160500,
+          "moved": 1099500,
+          "refused": 59000,
+          "gap": -2000
+        }
+      },
+      "wrong": {
+        "paid": {
+          "count": 7,
+          "sample": [
+            "R1222",
+            "1,000円",
+            0
+          ]
+        },
+        "status": {
+          "count": 3,
+          "sample": [
+            "R1245",
+            "取消",
+            "confirmed"
+          ]
+        }
+      },
+      "reasons": [
+        {
+          "kind": "event",
+          "reason": "開催日を読み取れない",
+          "count": 1,
+          "sample": "E72"
+        },
+        {
+          "kind": "member",
+          "reason": "メールアドレスがない",
+          "count": 18,
+          "sample": "M201"
+        },
+        {
+          "kind": "member",
+          "reason": "同じメールアドレスで名前が違う",
+          "count": 3,
+          "sample": "M408"
+        },
+        {
+          "kind": "booking",
+          "reason": "会員を移していない（メールアドレスがない）",
+          "count": 45,
+          "sample": "R0003"
+        },
+        {
+          "kind": "booking",
+          "reason": "会員がCSVにない",
+          "count": 5,
+          "sample": "R0165"
+        },
+        {
+          "kind": "booking",
+          "reason": "会員を移していない（同じメールアドレスで名前が違う）",
+          "count": 8,
+          "sample": "R0965"
+        },
+        {
+          "kind": "booking",
+          "reason": "同じ会員の予約が、同じ観察会にある",
+          "count": 2,
+          "sample": "R1030"
+        },
+        {
+          "kind": "booking",
+          "reason": "状態「保留」が対応表にない",
+          "count": 2,
+          "sample": "R1174"
+        }
+      ]
+    }
+  },
+  "undo": {
+    "imported": {
+      "events": 80,
+      "accounts": 389,
+      "reservations": 1192,
+      "legacy_rows": 1738
+    },
+    "again": {
+      "events": 80,
+      "accounts": 389,
+      "reservations": 1192,
+      "legacy_rows": 1738
+    },
+    "undone": {
+      "events": 3,
+      "accounts": 10,
+      "reservations": 6,
+      "legacy_rows": 0
+    },
+    "others_kept": true
+  },
+  "people": {
+    "accounts": 381,
+    "added": 379,
+    "known": 2,
+    "mails": 0,
+    "notes": {
+      "csv": 100,
+      "past": 0,
+      "loans": 2,
+      "others": 5
+    },
+    "candidates": 4
+  }
+}

@@ -8,7 +8,7 @@ const requests = ['race', 'edited', 'later', 'overdue'] as const
 const guards = ['none', 'lock', 'version'] as const
 const { stock, approval, checks, overlap } = domainsData
 
-describe('第78章の在庫と承認', () => {
+describe('第104章の在庫と承認', () => {
   it('予約サービスと同じ方法で販売できるのは、残り1個に注文が2件届いた場合だけ', () => {
     expect(ways.map((way) => orders.map((scene) => order(way, scene).good))).toEqual([
       [true, false, false, false, false],

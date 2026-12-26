@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
-import { Hint, Reading } from '../../components/Lesson'
+import { Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import {
   cutoverData,
@@ -12,6 +12,8 @@ import {
   type Signal,
 } from '../../labs/rollout/cutover'
 import { AssetLab, KeepLab, LogLab, RestartLab, SignalLab, type AssetView, type LogView } from './CutoverLab'
+import { DeployGems, GemService } from './DeployGems'
+import { DeployGemsLab, type GemView } from './DeployGemsLab'
 import deploy from '../../../examples/rollout/capistrano/config/deploy.rb?raw'
 import production from '../../../examples/rollout/capistrano/config/deploy/production.rb?raw'
 import assets from '../../../examples/release_dirs/record.rb?raw'
@@ -34,9 +36,11 @@ export function Cutover({ tab }: ChapterProps) {
   const [ending, setEnding] = useState<Ending>('notice')
   const [signal, setSignal] = useState<Signal>('term')
   const [keep, setKeep] = useState<Keep>('3')
+  const [gems, setGems] = useState<GemView>({ setup: 'restart', app: 'starts' })
+  const [service, setService] = useState<GemView>({ setup: 'socket', app: 'starts' })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <LogLab view={log} select={setLog} />
         ) : tab === 1 ? (
@@ -45,21 +49,30 @@ export function Cutover({ tab }: ChapterProps) {
           <RestartLab ending={ending} select={setEnding} />
         ) : tab === 3 ? (
           <SignalLab way={signal} select={setSignal} />
-        ) : (
+        ) : tab === 4 ? (
           <KeepLab keep={keep} select={setKeep} />
+        ) : tab === 5 ? (
+          <DeployGemsLab view={gems} select={setGems} />
+        ) : (
+          <DeployGemsLab view={service} select={setService} />
         )}
-      </div>
-      <Reading id="55" tab={tab}>
+      </Panel>
+      <Reading id="69" tab={tab}>
         <>
           <h2>1回のコマンドで3台にデプロイする</h2>
           <p>
-            第54章ではステージング環境の1台に新しいバージョンを配置し、Pumaの再起動コマンドを手動で実行しました。本番環境のサーバーは3台です。app01とapp02が画面を返し、job01がジョブを実行します。担当者がローカルで{' '}
+            第68章ではステージング環境の1台に新しいバージョンを配置し、Pumaの再起動コマンドを手動で実行しました。本番環境のサーバーは3台です。app01とapp02が画面を返し、job01がジョブを実行します。担当者がローカルで{' '}
             <code>bundle exec cap production deploy</code>{' '}
             を1回実行すると、Capistranoが3台にSSHで接続し、決められた順番でタスクを実行します。
           </p>
+          <p>
+            3台は第61章のプライベートサブネットにあり、インターネットから直接は接続できません。踏み台サーバーを経由するように、ローカルの{' '}
+            <code>~/.ssh/config</code> に <code>ProxyJump</code> の行を書きます。<code>ssh</code>{' '}
+            コマンドだけでなく、Capistranoもこの設定を使います。
+          </p>
           {show('リリースを作成するログを見る', () => setLog({ stage: 'create', host: 'all' }))}
           <p>
-            上のログでは、1つの枠がサーバーで実行した1つのコマンドを表します。青いラベルはそのコマンドを実行したサーバーです。ローカルで動いているのはCapistranoだけで、デプロイ先のコマンドは{' '}
+            実習のログでは、1つの枠がサーバーで実行した1つのコマンドを表します。青いラベルはそのコマンドを実行したサーバーです。ローカルで動いているのはCapistranoだけで、デプロイ先のコマンドは{' '}
             <code>deploy</code> ユーザーで実行されます。<code>REVISION</code>{' '}
             に書き込むコミットのハッシュは、見分けやすいように <code>v3</code> と表示しています。
           </p>
@@ -83,7 +96,7 @@ export function Cutover({ tab }: ChapterProps) {
           </p>
           <CodeBlock title="config/deploy.rb" lang="rb" code={extractRegion(deploy, 'prepare')} />
           <p>
-            最後の行は第23章で使ったフックで、<code>deploy:updated</code> が終わったら{' '}
+            最後の行は第25章で使ったフックで、<code>deploy:updated</code> が終わったら{' '}
             <code>events:prepare</code>{' '}
             も実行します。どの標準のタスクの後に追加するかによって、実行するときのサーバーの状態が変わります。
           </p>
@@ -125,7 +138,7 @@ export function Cutover({ tab }: ChapterProps) {
           <p>
             本番環境向けにプリコンパイルしたCSSのファイル名には、内容から計算したダイジェストという文字列が付きます。v2とv3では内容が違うので、ファイル名も違います。画面を返したPumaはまだv2なので、HTMLにはv2のCSSのファイル名が書かれています。
           </p>
-          <CodeBlock title="Nginxの設定（一部）" lang="txt" code={extractRegion(assets, 'server')} />
+          <CodeBlock title="Nginxの設定（一部）" lang="nginx" code={extractRegion(assets, 'server')} />
           <p>
             CSSはPumaを経由せず、Nginxが <code>current</code> の中から直接返します。<code>current</code>{' '}
             を切り替えると、Nginxは次のリクエストからv3のリリースの中を探しますが、そこにv2のCSSはありません。
@@ -218,7 +231,7 @@ export function Cutover({ tab }: ChapterProps) {
           <p>
             上限の回数を超えたので例外を発生させ、デプロイを失敗させました。後に続くSidekiqの再起動は実行されていません。しかし{' '}
             <code>current</code>{' '}
-            は新しいバージョンを指したままで、app02にも再起動の指示が届いています。デプロイが失敗しても、サーバーは元の状態に戻りません。残った状態を調べる方法とロールバックの手順は、第58章で扱います。
+            は新しいバージョンを指したままで、app02にも再起動の指示が届いています。デプロイが失敗しても、サーバーは元の状態に戻りません。残った状態を調べる方法とロールバックの手順は、第72章で扱います。
           </p>
           <Decision
             label="デプロイを完了とする条件"
@@ -257,14 +270,15 @@ export function Cutover({ tab }: ChapterProps) {
           </p>
           <p>
             本番環境では、停止したSidekiqをサーバーのsystemdが起動し直します。<code>TERM</code>{' '}
-            を受け取ったSidekiqは正常に終了するので、第21章の <code>Restart=on-failure</code>{' '}
-            では起動し直しません。第43章のユニットファイルには、正常に終了した場合も起動し直す{' '}
+            を受け取ったSidekiqは正常に終了するので、第23章の <code>Restart=on-failure</code>{' '}
+            では起動し直しません。第55章のユニットファイルには、正常に終了した場合も起動し直す{' '}
             <code>Restart=always</code> を書きました。
           </p>
           <h3>先に新しいジョブの取得だけを止める</h3>
           <p>
             <code>TSTP</code>{' '}
-            シグナルを受け取ったSidekiqは実行中のジョブを続け、新しいジョブを取得しません。デプロイの最初に送っておくと、デプロイの作業が進む間に実行中のジョブが終わります。
+            シグナルを受け取ったSidekiqは実行中のジョブを続け、新しいジョブを取得しません。デプロイの最初に送っておくと、デプロイの作業が進む間に実行中のジョブが終わります。送るタスクは、最初に実行される標準のタスク{' '}
+            <code>deploy:starting</code> の後に追加します。
           </p>
           {show('TSTPを先に送る場合を見る', () => setSignal('tstp'))}
           <p>
@@ -272,18 +286,21 @@ export function Cutover({ tab }: ChapterProps) {
           </p>
           <p>
             <code>TSTP</code>{' '}
-            だけではSidekiqは終了せず、ジョブの取得を再開させるシグナルもありません。デプロイが途中で失敗したら、Sidekiqを再起動するまでジョブがキューにたまり続けます。
+            だけではSidekiqは終了せず、ジョブの取得を再開させるシグナルもありません。デプロイが途中で失敗したら、Sidekiqを再起動するまでジョブがキューにたまり続けます。失敗したときに実行される{' '}
+            <code>deploy:failed</code> の後にも、Sidekiqを再起動するタスクを追加しておきます。
           </p>
           <h3>途中で止まってもよい大きさにジョブを分割する</h3>
           <p>
             それでも、設定した秒数を超える長いジョブは途中で中断されます。そこで、1人分ずつのジョブに分割してみます。
-            <code>perform_all_later</code> は、複数のジョブをまとめてエンキューするメソッドです。
+            <code>perform_all_later</code>{' '}
+            は、複数のジョブをまとめてエンキューするメソッドです。Rails 7.1で追加されたので、7.0までのアプリでは{' '}
+            <code>perform_later</code> を1件ずつ呼び出します。
           </p>
           <CodeBlock title="app/jobs/announce_all_job.rb" lang="rb" code={extractRegion(announceAll, 'split')} />
           <CodeBlock title="app/jobs/announce_one_job.rb" lang="rb" code={extractRegion(announceOne, 'one')} />
           {show('1人分ずつのジョブで試す', () => setSignal('split'))}
           <p>
-            青木さんの分は終わっているので、Redisに戻ったのは処理中だった伊藤さんの分だけです。森さんの分は、まだキューから取り出していませんでした。ただし、送信した直後に止まれば、その1人には2通届きます。第45章の{' '}
+            青木さんの分は終わっているので、Redisに戻ったのは処理中だった伊藤さんの分だけです。森さんの分は、まだキューから取り出していませんでした。ただし、送信した直後に止まれば、その1人には2通届きます。第57章の{' '}
             <code>Idempotency-Key</code> を付け、同じメールを2回送信しないようにしておきます。
           </p>
           <p>
@@ -313,7 +330,7 @@ export function Cutover({ tab }: ChapterProps) {
               ],
               [
                 '1日分ずつのジョブに分割する',
-                '1つのジョブが短くなり、設定した秒数の中で終わりやすくなります。中断されても、やり直すのは1日分だけです。すべての日の集計が終わったことを確認する処理は、別に必要です。',
+                '1つのジョブが短くなり、設定した秒数の中で終わりやすくなります。中断されても、やり直すのは1日分だけです。集計が終わった日を1行ずつ保存し、その月の日数と同じ行数になったら、次の処理を始めます。2つのジョブが同時に数えることもあるので、次の処理は第57章のように1回だけ実行します。',
               ],
             ]}
           />
@@ -338,7 +355,7 @@ export function Cutover({ tab }: ChapterProps) {
             ])}
           />
           <p>
-            Pumaは読み込んだコードをメモリに保持しているので、開いたことのある画面はそのまま返せました。まだ開いていない画面のテンプレートは、リクエストが届いてから読み込みます。ファイルはすでに削除されているので、第30章でビューのファイルがなかったときと同じように、Railsは406を返しました。
+            Pumaは読み込んだコードをメモリに保持しているので、開いたことのある画面はそのまま返せました。まだ開いていない画面のテンプレートは、リクエストが届いてから読み込みます。ファイルはすでに削除されているので、第32章でビューのファイルがなかったときと同じように、Railsは406を返しました。
           </p>
           <h3>使用中のプロセスがないことを確認する</h3>
           <p>
@@ -369,10 +386,6 @@ export function Cutover({ tab }: ChapterProps) {
             残したリリースはロールバックで戻す先にもなります。1つしかなければ、<code>deploy:rollback</code>{' '}
             は戻す先がなく失敗します。さかのぼってロールバックしたい期間のデプロイの回数より多く残し、その分のディスクの空き容量があるかを確認しておきます。
           </p>
-          <Hint>
-            次の章で扱うのは、デプロイの途中で実行した <code>db:migrate</code>{' '}
-            です。この時点では、前のバージョンのPumaがまだ予約を受け付けています。先にテーブルの定義が変わっても、前のバージョンは動くのでしょうか。
-          </Hint>
           <Decision
             label="1日に10回デプロイするアプリ"
             hint="倉庫のアプリは1日に10回ほどデプロイします。残すリリースの数は5です。昨日のバージョンにロールバックする手順を考えています。残す数を変えますか。"
@@ -388,6 +401,8 @@ export function Cutover({ tab }: ChapterProps) {
             ]}
           />
         </>
+        <DeployGems show={show} select={setGems} />
+        <GemService show={show} select={setService} />
       </Reading>
     </>
   )

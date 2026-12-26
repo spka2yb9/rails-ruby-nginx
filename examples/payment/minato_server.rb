@@ -5,18 +5,20 @@ class FakeMinato
   SECRET = "whsec_#{Base64.strict_encode64(SecureRandom.bytes(24))}".freeze
   attr_reader :charges
   # during: 請求する直前に1回だけ実行する処理　paid: 支払いに成功したときのステータス　extra: レスポンスに追加する項目
-  attr_accessor :during, :paid, :extra
+  # down: true の間は、請求と返金に503を返す
+  attr_accessor :during, :paid, :extra, :down
 
   def initialize = reset
 
   def reset
-    @lock, @charges, @answers, @notices, @during = Mutex.new, [], {}, 0, nil
+    @lock, @charges, @answers, @notices, @during, @down = Mutex.new, [], {}, 0, nil, false
     @paid, @extra = "paid", {}
   end
 
   def call(env)
     request = Rack::Request.new(env)
     return json(200, payments: list(request.params)) if request.get?
+    return json(503, error: "メンテナンス中です") if @down
     body = JSON.parse(request.body.read)
     before, @during = @during, nil
     before&.call
@@ -48,7 +50,8 @@ class FakeMinato
     {"id" => "pay_#{@charges.size + 1}", **body.slice("reference", "amount"), "status" => status, **@extra}.tap { |c| @charges << c }
   end
 
-  def once(key) = @lock.synchronize { json(201, @answers[key] ||= yield) }
+  # キーがなければ、別の請求として処理する。
+  def once(key) = @lock.synchronize { json(201, key ? @answers[key] ||= yield : yield) }
   def list(params) = params["reference"] ? @charges.select { |c| c["reference"] == params["reference"] } : @charges
   def json(status, body) = [status, {"content-type" => "application/json"}, [JSON.generate(body)]]
 end

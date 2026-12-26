@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** 第9部の実習で共通に使う、ログの表示。on の行だけを濃く表示する。 */
+/** 第11部の実習で共通に使う、ログの表示。on の行だけを濃く表示する。 */
 export function Logs({ name, lines }: { name: string; lines: { text: string; on: boolean }[] }) {
   return (
     <div className="log-block">
@@ -30,6 +30,9 @@ export function Verdicts({
   columns: string[]
   rows: { cells: ReactNode[]; fit: boolean }[]
 }) {
+  // fit の行で緑にする列。3列以上の表の「結果」の列で、なければ3列の表の最後の列。
+  const outcome = columns.findLastIndex((c) => c.endsWith('結果'))
+  const mark = columns.length < 3 ? -1 : outcome < 0 && columns.length === 3 ? 2 : outcome
   return (
     <table className="verdicts" aria-label={label}>
       <thead>
@@ -43,7 +46,9 @@ export function Verdicts({
         {rows.map((r, n) => (
           <tr key={n} className={r.fit ? 'fit' : 'unfit'}>
             {r.cells.map((c, i) => (
-              <td key={i}>{c}</td>
+              <td key={i} className={i === mark ? 'mark' : undefined}>
+                {c}
+              </td>
             ))}
           </tr>
         ))}
@@ -56,7 +61,7 @@ export interface Span {
   name: string
   from: number
   to: number
-  tone: 0 | 1 | 2 | 3 | 4
+  tone: 0 | 1 | 2 | 3 | 4 | 5
 }
 export interface SpanRow {
   name: string

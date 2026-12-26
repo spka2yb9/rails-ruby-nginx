@@ -1,0 +1,251 @@
+{
+  "mysql": "8.4.13",
+  "ruby": "3.4.8",
+  "default": "utf8mb4_0900_ai_ci",
+  "pairs": [
+    [
+      "ばら",
+      "バラ",
+      "バラの手入れ講習",
+      true
+    ],
+    [
+      "カメラ",
+      "ｶﾒﾗ",
+      "ｶﾒﾗの使い方講習",
+      true
+    ],
+    [
+      "ガイド",
+      "ｶﾞｲﾄﾞ",
+      "町歩きｶﾞｲﾄﾞ養成講座",
+      true
+    ],
+    [
+      "AI",
+      "ＡＩ",
+      "ＡＩ入門",
+      true
+    ],
+    [
+      "rails",
+      "Rails",
+      "Rails勉強会",
+      true
+    ],
+    [
+      "パン",
+      "ハン",
+      "ハンドベル演奏会",
+      false
+    ],
+    [
+      "びょういん",
+      "びよういん",
+      "びよういんの仕事体験",
+      false
+    ]
+  ],
+  "results": {
+    "utf8mb4_0900_ai_ci": {
+      "equal": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "like": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "match": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "utf8mb4_ja_0900_as_cs": {
+      "equal": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "like": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "match": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    "utf8mb4_bin": {
+      "equal": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "like": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "match": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    "normalized": {
+      "equal": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "like": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "match": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ]
+    }
+  },
+  "normalized": {
+    "ばら": "ばら",
+    "バラ": "ばら",
+    "バラの手入れ講習": "ばらの手入れ講習",
+    "カメラ": "かめら",
+    "ｶﾒﾗ": "かめら",
+    "ｶﾒﾗの使い方講習": "かめらの使い方講習",
+    "ガイド": "がいど",
+    "ｶﾞｲﾄﾞ": "がいど",
+    "町歩きｶﾞｲﾄﾞ養成講座": "町歩きがいど養成講座",
+    "AI": "ai",
+    "ＡＩ": "ai",
+    "ＡＩ入門": "ai入門",
+    "rails": "rails",
+    "Rails": "rails",
+    "Rails勉強会": "rails勉強会",
+    "パン": "ぱん",
+    "ハン": "はん",
+    "ハンドベル演奏会": "はんどべる演奏会",
+    "びょういん": "びょういん",
+    "びよういん": "びよういん",
+    "びよういんの仕事体験": "びよういんの仕事体験"
+  },
+  "changed": {
+    "㈱": "(株)",
+    "①": "1",
+    "㍍": "めーとる",
+    "カメラー": "かめらー",
+    "髙橋": "髙橋",
+    "ヴァイオリン": "ゔぁいおりん"
+  },
+  "missing": [
+    7,
+    8,
+    12
+  ],
+  "found": {
+    "星": [
+      "夜の天体観測会",
+      "流星群の観測会",
+      "星座の早見盤を作る会"
+    ],
+    "天文": [
+      "夜の天体観測会",
+      "星座の早見盤を作る会"
+    ],
+    "カメラ": [
+      "写真教室",
+      "ｶﾒﾗの使い方講習"
+    ],
+    "パン": [
+      "パン作り"
+    ],
+    "ﾊﾟﾝ": [
+      "パン作り"
+    ],
+    "天文　望遠鏡": [
+      "夜の天体観測会"
+    ],
+    "\"": [
+      "夜の天体観測会",
+      "写真教室",
+      "流星群の観測会",
+      "ｶﾒﾗの使い方講習",
+      "ハンドベル演奏会",
+      "パン作り",
+      "星座の早見盤を作る会"
+    ],
+    "天体)": [
+      "夜の天体観測会"
+    ],
+    "天文 ": [
+      "夜の天体観測会",
+      "星座の早見盤を作る会"
+    ]
+  },
+  "sql": "WHERE (MATCH(search_text) AGAINST('+(\\\"天文\\\" \\\"天体\\\" \\\"星座\\\") +(\\\"望遠鏡\\\")' IN BOOLEAN MODE))",
+  "saved": "かめらの使い方講習 道具は会場で貸し出します。",
+  "bypassed": {
+    "昼の": [],
+    "夜の": [
+      "昼の天体観測会"
+    ]
+  }
+}

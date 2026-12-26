@@ -1,0 +1,131 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "sidekiq": "7.3.10",
+  "redis": "8.10.3",
+  "mysql": "8.4.13",
+  "people": 600,
+  "seconds": 0.2,
+  "cases": [
+    {
+      "key": "same",
+      "confirmed": [
+        32.0,
+        32.3,
+        32.3
+      ],
+      "news": {
+        "first": 0.5,
+        "last": 32.0,
+        "count": 600
+      },
+      "rejected": 0,
+      "elapsed": 0.261
+    },
+    {
+      "key": "threads",
+      "confirmed": [
+        16.1,
+        16.1,
+        16.1
+      ],
+      "news": {
+        "first": 0.5,
+        "last": 16.1,
+        "count": 600
+      },
+      "rejected": 0,
+      "elapsed": 0.259
+    },
+    {
+      "key": "limited",
+      "confirmed": [
+        16.3,
+        16.3,
+        16.4
+      ],
+      "news": {
+        "first": 0.5,
+        "last": 72.0,
+        "count": 600
+      },
+      "rejected": 158,
+      "elapsed": 0.266
+    },
+    {
+      "key": "moved",
+      "confirmed": [
+        3.3,
+        3.3,
+        3.3
+      ],
+      "news": {
+        "first": 0.5,
+        "last": 31.3,
+        "count": 600
+      },
+      "rejected": 0,
+      "elapsed": 0.259,
+      "look": [
+        552,
+        3,
+        {
+          "ConfirmationJob": 3,
+          "NewsJob": 549
+        }
+      ],
+      "moved": 3,
+      "moved_at": 2.9
+    },
+    {
+      "key": "split",
+      "confirmed": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "news": {
+        "first": 0.5,
+        "last": 31.9,
+        "count": 600
+      },
+      "rejected": 0,
+      "elapsed": 0.26
+    },
+    {
+      "key": "batch",
+      "confirmed": [
+        31.3,
+        31.3,
+        31.4
+      ],
+      "news": {
+        "first": 0.5,
+        "last": 31.2,
+        "count": 600
+      },
+      "rejected": 0,
+      "elapsed": null
+    },
+    {
+      "key": "apart",
+      "confirmed": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "news": {
+        "first": 0.6,
+        "last": 31.0,
+        "count": 600
+      },
+      "rejected": 0,
+      "elapsed": null
+    }
+  ],
+  "memory": {
+    "jobs": 300000,
+    "megabytes": 158,
+    "all_seconds": 8.4
+  }
+}

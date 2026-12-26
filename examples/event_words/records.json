@@ -1,0 +1,842 @@
+{
+  "mysql": "8.4.13",
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "total": 50000,
+  "upcoming": 4385,
+  "pages": {
+    "name": {
+      "土星": {
+        "sql": "SELECT events.* FROM events WHERE (title LIKE '%土星%') ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 0,
+        "seventh": false,
+        "rows": 50000,
+        "by": "Index scan",
+        "key": "index_events_on_starts_at",
+        "ms": 83.9
+      },
+      "会場": {
+        "sql": "SELECT events.* FROM events WHERE (title LIKE '%会場%') ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 0,
+        "seventh": false,
+        "rows": 50000,
+        "by": "Index scan",
+        "key": "index_events_on_starts_at",
+        "ms": 91.2
+      },
+      "天文": {
+        "sql": "SELECT events.* FROM events WHERE (title LIKE '%天文%') ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 0,
+        "seventh": false,
+        "rows": 50000,
+        "by": "Index scan",
+        "key": "index_events_on_starts_at",
+        "ms": 105.6
+      }
+    },
+    "both": {
+      "土星": {
+        "sql": "SELECT events.* FROM events WHERE (title LIKE '%土星%' OR description LIKE '%土星%') ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 373,
+        "seventh": true,
+        "rows": 2836,
+        "by": "Index scan",
+        "key": "index_events_on_starts_at",
+        "ms": 10.6
+      },
+      "会場": {
+        "sql": "SELECT events.* FROM events WHERE (title LIKE '%会場%' OR description LIKE '%会場%') ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 23127,
+        "seventh": true,
+        "rows": 47,
+        "by": "Index scan",
+        "key": "index_events_on_starts_at",
+        "ms": 1.1
+      },
+      "天文": {
+        "sql": "SELECT events.* FROM events WHERE (title LIKE '%天文%' OR description LIKE '%天文%') ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 0,
+        "seventh": false,
+        "rows": 50000,
+        "by": "Index scan",
+        "key": "index_events_on_starts_at",
+        "ms": 127.3
+      }
+    },
+    "words": {
+      "土星": {
+        "sql": "SELECT events.* FROM events WHERE (MATCH(title, description) AGAINST('\\\"土星\\\"' IN BOOLEAN MODE)) ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 373,
+        "seventh": true,
+        "rows": 373,
+        "by": "Full-text index search",
+        "key": "index_events_on_words",
+        "ms": 2.8
+      },
+      "会場": {
+        "sql": "SELECT events.* FROM events WHERE (MATCH(title, description) AGAINST('\\\"会場\\\"' IN BOOLEAN MODE)) ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 23127,
+        "seventh": true,
+        "rows": 23127,
+        "by": "Full-text index search",
+        "key": "index_events_on_words",
+        "ms": 82.9
+      },
+      "天文": {
+        "sql": "SELECT events.* FROM events WHERE (MATCH(title, description) AGAINST('\\\"天文\\\"' IN BOOLEAN MODE)) ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 0,
+        "seventh": false,
+        "rows": 0,
+        "by": "Full-text index search",
+        "key": "index_events_on_words",
+        "ms": 1.0
+      }
+    }
+  },
+  "patterns": {
+    "天体%": {
+      "type": "range",
+      "key": "index_events_on_title",
+      "rows": 97,
+      "found": 97
+    },
+    "%天体%": {
+      "type": "ALL",
+      "key": null,
+      "rows": 50000,
+      "found": 373
+    },
+    "%観測会": {
+      "type": "ALL",
+      "key": null,
+      "rows": 50000,
+      "found": 643
+    }
+  },
+  "build": {
+    "ms": 4521.1,
+    "read": 115.9,
+    "lock": 4027.1,
+    "write": 4026.5,
+    "refused": "LOCK=NONE is not supported. Reason: Fulltext index creation requires a lock. Try LOCK=SHARED."
+  },
+  "mismatch": "Can't find FULLTEXT index matching the column list",
+  "like_one": {
+    "sql": "SELECT events.* FROM events WHERE (title LIKE '%星%' OR description LIKE '%星%') ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+    "found": 1141,
+    "seventh": true,
+    "rows": 810,
+    "by": "Index scan",
+    "key": "index_events_on_starts_at",
+    "ms": 3.2
+  },
+  "title_first": {
+    "found": 201,
+    "titled": 41,
+    "shown": 20,
+    "sql": "SELECT events.* FROM events WHERE (title LIKE '%カメラ%' OR description LIKE '%カメラ%') AND events.starts_at >= '2027-06-20 00:00:00' ORDER BY title LIKE '%カメラ%' DESC, events.starts_at ASC, events.id ASC LIMIT 20",
+    "rows": 4385,
+    "by": "Index range scan",
+    "key": "index_events_on_starts_at",
+    "ms": 11.4
+  },
+  "either": {
+    "type": "ALL",
+    "key": null,
+    "found": 1,
+    "rows": 50000,
+    "by": "Index scan",
+    "key": "index_events_on_starts_at",
+    "ms": 86.3
+  },
+  "uncommitted": {
+    "match": 0,
+    "like": 1
+  },
+  "committed": {
+    "match": 1,
+    "like": 1
+  },
+  "schema": [
+    "t.index [\"title\", \"description\"], name: \"index_events_on_words\", type: :fulltext"
+  ],
+  "structure": [
+    "FULLTEXT KEY `index_events_on_words` (`title`,`description`) /*!50100 WITH PARSER `ngram` */"
+  ],
+  "copies": {
+    "schema": 0,
+    "structure": 1
+  },
+  "inserts": {
+    "with": {
+      "one": 2597.9,
+      "all": 135.0
+    },
+    "without": {
+      "one": 3376.3,
+      "all": 73.9
+    }
+  },
+  "titles": [
+    "夜の天体観測会",
+    "写真教室",
+    "流星群の観測会",
+    "星空観察会",
+    "夏の流れ星",
+    "AI入門",
+    "Rails勉強会",
+    "Bells演奏会",
+    "C++勉強会",
+    "東京都の歴史を歩く"
+  ],
+  "small": {
+    "default": {
+      "size": 2,
+      "tokens": {
+        "夜の天体観測会": [
+          "夜の",
+          "の天",
+          "天体",
+          "体観",
+          "観測",
+          "測会"
+        ],
+        "写真教室": [
+          "写真",
+          "真教",
+          "教室"
+        ],
+        "流星群の観測会": [
+          "流星",
+          "星群",
+          "群の",
+          "の観",
+          "観測",
+          "測会"
+        ],
+        "星空観察会": [
+          "星空",
+          "空観",
+          "観察",
+          "察会"
+        ],
+        "夏の流れ星": [
+          "夏の",
+          "の流",
+          "流れ",
+          "れ星"
+        ],
+        "AI入門": [
+          "入門"
+        ],
+        "Rails勉強会": [
+          "ls",
+          "s勉",
+          "勉強",
+          "強会"
+        ],
+        "Bells演奏会": [
+          "el",
+          "ll",
+          "ls",
+          "s演",
+          "演奏",
+          "奏会"
+        ],
+        "C++勉強会": [
+          "勉強",
+          "強会"
+        ],
+        "東京都の歴史を歩く": [
+          "東京",
+          "京都",
+          "都の",
+          "の歴",
+          "歴史",
+          "史を",
+          "を歩",
+          "歩く"
+        ]
+      },
+      "found": {
+        "天体観測会": {
+          "natural": [
+            "夜の天体観測会",
+            "流星群の観測会"
+          ],
+          "plain": [
+            "夜の天体観測会"
+          ],
+          "quoted": [
+            "夜の天体観測会"
+          ],
+          "star": [
+            "夜の天体観測会"
+          ]
+        },
+        "星": {
+          "natural": [],
+          "plain": [],
+          "quoted": [],
+          "star": [
+            "流星群の観測会",
+            "星空観察会"
+          ]
+        },
+        "AI": {
+          "natural": [],
+          "plain": [],
+          "quoted": [],
+          "star": []
+        },
+        "Rails": {
+          "natural": [
+            "Rails勉強会",
+            "Bells演奏会"
+          ],
+          "plain": [
+            "Rails勉強会",
+            "Bells演奏会"
+          ],
+          "quoted": [
+            "Rails勉強会",
+            "Bells演奏会"
+          ],
+          "star": [
+            "Rails勉強会",
+            "Bells演奏会"
+          ]
+        },
+        "C++": {
+          "natural": [],
+          "plain": [],
+          "quoted": [],
+          "star": []
+        },
+        "京都": {
+          "natural": [
+            "東京都の歴史を歩く"
+          ],
+          "plain": [
+            "東京都の歴史を歩く"
+          ],
+          "quoted": [
+            "東京都の歴史を歩く"
+          ],
+          "star": [
+            "東京都の歴史を歩く"
+          ]
+        },
+        "(天体": {
+          "natural": [
+            "夜の天体観測会"
+          ],
+          "plain": [],
+          "quoted": [
+            "夜の天体観測会"
+          ],
+          "star": []
+        }
+      }
+    },
+    "all": {
+      "size": 2,
+      "tokens": {
+        "夜の天体観測会": [
+          "夜の",
+          "の天",
+          "天体",
+          "体観",
+          "観測",
+          "測会"
+        ],
+        "写真教室": [
+          "写真",
+          "真教",
+          "教室"
+        ],
+        "流星群の観測会": [
+          "流星",
+          "星群",
+          "群の",
+          "の観",
+          "観測",
+          "測会"
+        ],
+        "星空観察会": [
+          "星空",
+          "空観",
+          "観察",
+          "察会"
+        ],
+        "夏の流れ星": [
+          "夏の",
+          "の流",
+          "流れ",
+          "れ星"
+        ],
+        "AI入門": [
+          "ai",
+          "i入",
+          "入門"
+        ],
+        "Rails勉強会": [
+          "ra",
+          "ai",
+          "il",
+          "ls",
+          "s勉",
+          "勉強",
+          "強会"
+        ],
+        "Bells演奏会": [
+          "be",
+          "el",
+          "ll",
+          "ls",
+          "s演",
+          "演奏",
+          "奏会"
+        ],
+        "C++勉強会": [
+          "勉強",
+          "強会"
+        ],
+        "東京都の歴史を歩く": [
+          "東京",
+          "京都",
+          "都の",
+          "の歴",
+          "歴史",
+          "史を",
+          "を歩",
+          "歩く"
+        ]
+      },
+      "found": {
+        "天体観測会": {
+          "natural": [
+            "夜の天体観測会",
+            "流星群の観測会"
+          ],
+          "plain": [
+            "夜の天体観測会"
+          ],
+          "quoted": [
+            "夜の天体観測会"
+          ],
+          "star": [
+            "夜の天体観測会"
+          ]
+        },
+        "星": {
+          "natural": [],
+          "plain": [],
+          "quoted": [],
+          "star": [
+            "流星群の観測会",
+            "星空観察会"
+          ]
+        },
+        "AI": {
+          "natural": [
+            "AI入門",
+            "Rails勉強会"
+          ],
+          "plain": [
+            "AI入門",
+            "Rails勉強会"
+          ],
+          "quoted": [
+            "AI入門",
+            "Rails勉強会"
+          ],
+          "star": [
+            "AI入門",
+            "Rails勉強会"
+          ]
+        },
+        "Rails": {
+          "natural": [
+            "AI入門",
+            "Rails勉強会",
+            "Bells演奏会"
+          ],
+          "plain": [
+            "Rails勉強会"
+          ],
+          "quoted": [
+            "Rails勉強会"
+          ],
+          "star": [
+            "Rails勉強会"
+          ]
+        },
+        "C++": {
+          "natural": [],
+          "plain": [],
+          "quoted": [],
+          "star": []
+        },
+        "京都": {
+          "natural": [
+            "東京都の歴史を歩く"
+          ],
+          "plain": [
+            "東京都の歴史を歩く"
+          ],
+          "quoted": [
+            "東京都の歴史を歩く"
+          ],
+          "star": [
+            "東京都の歴史を歩く"
+          ]
+        },
+        "(天体": {
+          "natural": [
+            "夜の天体観測会"
+          ],
+          "plain": [],
+          "quoted": [
+            "夜の天体観測会"
+          ],
+          "star": []
+        }
+      }
+    },
+    "single": {
+      "size": 1,
+      "tokens": {
+        "夜の天体観測会": [
+          "夜",
+          "の",
+          "天",
+          "体",
+          "観",
+          "測",
+          "会"
+        ],
+        "写真教室": [
+          "写",
+          "真",
+          "教",
+          "室"
+        ],
+        "流星群の観測会": [
+          "流",
+          "星",
+          "群",
+          "の",
+          "観",
+          "測",
+          "会"
+        ],
+        "星空観察会": [
+          "星",
+          "空",
+          "観",
+          "察",
+          "会"
+        ],
+        "夏の流れ星": [
+          "夏",
+          "の",
+          "流",
+          "れ",
+          "星"
+        ],
+        "AI入門": [
+          "a",
+          "i",
+          "入",
+          "門"
+        ],
+        "Rails勉強会": [
+          "r",
+          "a",
+          "i",
+          "l",
+          "s",
+          "勉",
+          "強",
+          "会"
+        ],
+        "Bells演奏会": [
+          "b",
+          "e",
+          "l",
+          "l",
+          "s",
+          "演",
+          "奏",
+          "会"
+        ],
+        "C++勉強会": [
+          "c",
+          "勉",
+          "強",
+          "会"
+        ],
+        "東京都の歴史を歩く": [
+          "東",
+          "京",
+          "都",
+          "の",
+          "歴",
+          "史",
+          "を",
+          "歩",
+          "く"
+        ]
+      },
+      "found": {
+        "天体観測会": {
+          "natural": [
+            "夜の天体観測会",
+            "流星群の観測会",
+            "星空観察会",
+            "Rails勉強会",
+            "Bells演奏会",
+            "C++勉強会"
+          ],
+          "plain": [
+            "夜の天体観測会"
+          ],
+          "quoted": [
+            "夜の天体観測会"
+          ],
+          "star": [
+            "夜の天体観測会"
+          ]
+        },
+        "星": {
+          "natural": [
+            "流星群の観測会",
+            "星空観察会",
+            "夏の流れ星"
+          ],
+          "plain": [
+            "流星群の観測会",
+            "星空観察会",
+            "夏の流れ星"
+          ],
+          "quoted": [
+            "流星群の観測会",
+            "星空観察会",
+            "夏の流れ星"
+          ],
+          "star": [
+            "流星群の観測会",
+            "星空観察会",
+            "夏の流れ星"
+          ]
+        },
+        "AI": {
+          "natural": [
+            "AI入門",
+            "Rails勉強会"
+          ],
+          "plain": [
+            "AI入門",
+            "Rails勉強会"
+          ],
+          "quoted": [
+            "AI入門",
+            "Rails勉強会"
+          ],
+          "star": [
+            "AI入門",
+            "Rails勉強会"
+          ]
+        },
+        "Rails": {
+          "natural": [
+            "AI入門",
+            "Rails勉強会",
+            "Bells演奏会"
+          ],
+          "plain": [
+            "Rails勉強会"
+          ],
+          "quoted": [
+            "Rails勉強会"
+          ],
+          "star": [
+            "Rails勉強会"
+          ]
+        },
+        "C++": {
+          "natural": [
+            "C++勉強会"
+          ],
+          "plain": [
+            "C++勉強会"
+          ],
+          "quoted": [
+            "C++勉強会"
+          ],
+          "star": [
+            "C++勉強会"
+          ]
+        },
+        "京都": {
+          "natural": [
+            "東京都の歴史を歩く"
+          ],
+          "plain": [
+            "東京都の歴史を歩く"
+          ],
+          "quoted": [
+            "東京都の歴史を歩く"
+          ],
+          "star": [
+            "東京都の歴史を歩く"
+          ]
+        },
+        "(天体": {
+          "natural": [
+            "夜の天体観測会"
+          ],
+          "plain": [],
+          "quoted": [
+            "夜の天体観測会"
+          ],
+          "star": []
+        }
+      }
+    }
+  },
+  "stopword": {
+    "default": {
+      "now": "OFF",
+      "found": []
+    },
+    "all": {
+      "now": "ON",
+      "found": [
+        "AI入門",
+        "Rails勉強会",
+        "AI相談会"
+      ]
+    },
+    "same_definition": true
+  },
+  "stopwords": [
+    "a",
+    "an",
+    "as",
+    "at",
+    "be",
+    "by",
+    "de",
+    "en",
+    "i",
+    "in",
+    "is",
+    "it",
+    "la",
+    "of",
+    "on",
+    "or",
+    "to"
+  ],
+  "matching": {
+    "天体観測会": [
+      "夜の天体観測会"
+    ],
+    "星": [
+      "流星群の観測会",
+      "星空観察会",
+      "夏の流れ星"
+    ],
+    "AI": [
+      "AI入門",
+      "Rails勉強会"
+    ],
+    "Rails": [
+      "Rails勉強会"
+    ],
+    "C++": [
+      "C++勉強会"
+    ],
+    "京都": [
+      "東京都の歴史を歩く"
+    ],
+    "(天体": [
+      "夜の天体観測会"
+    ],
+    "星　観察": [
+      "星空観察会"
+    ],
+    "\"": [
+      "夜の天体観測会",
+      "写真教室",
+      "流星群の観測会",
+      "星空観察会",
+      "夏の流れ星",
+      "AI入門",
+      "Rails勉強会",
+      "Bells演奏会",
+      "C++勉強会",
+      "東京都の歴史を歩く"
+    ]
+  },
+  "matching_sql": "WHERE (MATCH(title, description) AGAINST('+\\\"天体観測会\\\"' IN BOOLEAN MODE)) AND (title LIKE '%星%' OR description LIKE '%星%')",
+  "resized": {
+    "before": {
+      "size": 2,
+      "one": 0,
+      "two": 1
+    },
+    "restarted": {
+      "size": 1,
+      "one": 0,
+      "two": 0
+    },
+    "rebuilt": {
+      "size": 1,
+      "one": 3,
+      "two": 1
+    }
+  },
+  "single": {
+    "pages": {
+      "星": {
+        "sql": "SELECT events.* FROM events WHERE (MATCH(title, description) AGAINST('\\\"星\\\"' IN BOOLEAN MODE)) ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 1141,
+        "seventh": true,
+        "rows": 1141,
+        "by": "Full-text index search",
+        "key": "index_events_on_words",
+        "ms": 6.5
+      },
+      "土星": {
+        "sql": "SELECT events.* FROM events WHERE (MATCH(title, description) AGAINST('\\\"土星\\\"' IN BOOLEAN MODE)) ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 373,
+        "seventh": true,
+        "rows": 373,
+        "by": "Full-text index search",
+        "key": "index_events_on_words",
+        "ms": 6.6
+      },
+      "会場": {
+        "sql": "SELECT events.* FROM events WHERE (MATCH(title, description) AGAINST('\\\"会場\\\"' IN BOOLEAN MODE)) ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 23127,
+        "seventh": true,
+        "rows": 23127,
+        "by": "Full-text index search",
+        "key": "index_events_on_words",
+        "ms": 263.5
+      },
+      "天文": {
+        "sql": "SELECT events.* FROM events WHERE (MATCH(title, description) AGAINST('\\\"天文\\\"' IN BOOLEAN MODE)) ORDER BY events.starts_at DESC, events.id DESC LIMIT 20",
+        "found": 0,
+        "seventh": false,
+        "rows": 0,
+        "by": "Full-text index search",
+        "key": "index_events_on_words",
+        "ms": 1.1
+      }
+    }
+  }
+}

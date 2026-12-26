@@ -1,0 +1,519 @@
+{
+  "versions": {
+    "rails": "8.1.2",
+    "devise": "5.0.4",
+    "pwned": "2.4.1"
+  },
+  "attacks": {
+    "now": {
+      "rows": {
+        "青木": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "in"
+          }
+        },
+        "伊藤": {
+          "refused": false,
+          "guess": {
+            "tried": 18,
+            "result": "in"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "in"
+          }
+        },
+        "小林": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "in"
+          }
+        },
+        "佐藤": {
+          "refused": false,
+          "guess": {
+            "tried": 12,
+            "result": "in"
+          },
+          "owner": "in"
+        },
+        "田中": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "refused"
+          }
+        }
+      }
+    },
+    "length": {
+      "rows": {
+        "青木": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "in"
+          }
+        },
+        "伊藤": {
+          "refused": true,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "refused"
+          }
+        },
+        "小林": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "in"
+          }
+        },
+        "佐藤": {
+          "refused": true,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in"
+        },
+        "田中": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "refused"
+          }
+        }
+      }
+    },
+    "lock": {
+      "rows": {
+        "青木": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "locked"
+          },
+          "owner": "locked",
+          "list": {
+            "tried": 1,
+            "result": "in"
+          }
+        },
+        "伊藤": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "locked"
+          },
+          "owner": "locked",
+          "list": {
+            "tried": 1,
+            "result": "in"
+          }
+        },
+        "小林": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "locked"
+          },
+          "owner": "locked",
+          "list": {
+            "tried": 1,
+            "result": "in"
+          }
+        },
+        "佐藤": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "locked"
+          },
+          "owner": "locked"
+        },
+        "田中": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "locked"
+          },
+          "owner": "locked",
+          "list": {
+            "tried": 1,
+            "result": "refused"
+          }
+        }
+      },
+      "lock": {
+        "maximum": 5,
+        "hours": 1
+      }
+    },
+    "leaked": {
+      "rows": {
+        "青木": {
+          "refused": true,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "refused"
+          }
+        },
+        "伊藤": {
+          "refused": true,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "refused"
+          }
+        },
+        "小林": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "in"
+          }
+        },
+        "佐藤": {
+          "refused": true,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in"
+        },
+        "田中": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "refused"
+          }
+        }
+      },
+      "lookups": {
+        "ilovephotography": {
+          "digest": "23311F53A0C408302A2F287CDEC2C67A5F81EDC3",
+          "host": "api.pwnedpasswords.com",
+          "path": "/range/23311",
+          "lines": 1948,
+          "count": 1473,
+          "near": [
+            "F5355E52368E51E45C329D5BFC84B356E7C:4",
+            "F53A0C408302A2F287CDEC2C67A5F81EDC3:1473",
+            "F54BCF8B0FD92C549250F47CC65AC7025DC:6"
+          ]
+        },
+        "photo2019": {
+          "digest": "A58F5400493B0A3B8E58715E9102B5BD5FCD9576",
+          "host": "api.pwnedpasswords.com",
+          "path": "/range/A58F5",
+          "lines": 2007,
+          "count": 857,
+          "near": [
+            "3FF247E12899DAE407B55C8475B0A9F4AA7:1",
+            "400493B0A3B8E58715E9102B5BD5FCD9576:857",
+            "4038460D4404F16A226714E23EE823047FF:2"
+          ]
+        },
+        "asagiri-kogen-0815": {
+          "digest": "420684BA89BD418B2E53C485BA3DC4641B4D1A35",
+          "host": "api.pwnedpasswords.com",
+          "path": "/range/42068",
+          "lines": 1920,
+          "count": 0,
+          "near": []
+        },
+        "camera123": {
+          "digest": "E558B0563C67ABB6C04143BE2B678DF275EA78CF",
+          "host": "api.pwnedpasswords.com",
+          "path": "/range/E558B",
+          "lines": 1950,
+          "count": 34293,
+          "near": [
+            "0553CB59925931E7D1E6E3013FA56074003:1",
+            "0563C67ABB6C04143BE2B678DF275EA78CF:34293",
+            "05797935DA993E7190412AD1DC81515C9C3:8"
+          ]
+        },
+        "sorairo-tegami-to-kasa": {
+          "digest": "4264974CB42B4D9F8F039BACA657F4C4046BC453",
+          "host": "api.pwnedpasswords.com",
+          "path": "/range/42649",
+          "lines": 1945,
+          "count": 0,
+          "near": []
+        }
+      },
+      "silent": {
+        "status": 303,
+        "seconds": 1.0,
+        "saved": true
+      }
+    },
+    "login": {
+      "rows": {
+        "青木": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "mailed",
+          "list": {
+            "tried": 1,
+            "result": "mailed"
+          }
+        },
+        "伊藤": {
+          "refused": false,
+          "guess": {
+            "tried": 18,
+            "result": "mailed"
+          },
+          "owner": "mailed",
+          "list": {
+            "tried": 1,
+            "result": "mailed"
+          }
+        },
+        "小林": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "in"
+          }
+        },
+        "佐藤": {
+          "refused": false,
+          "guess": {
+            "tried": 12,
+            "result": "mailed"
+          },
+          "owner": "mailed"
+        },
+        "田中": {
+          "refused": false,
+          "guess": {
+            "tried": 20,
+            "result": "refused"
+          },
+          "owner": "in",
+          "list": {
+            "tried": 1,
+            "result": "refused"
+          }
+        }
+      },
+      "notice": {
+        "path": "/users/sign_in",
+        "flash": {
+          "alert": "届いたメールから、パスワードを変更してください"
+        },
+        "to": [
+          "aoki@example.com"
+        ],
+        "subject": "Reset password instructions"
+      }
+    }
+  },
+  "requests": {
+    "now": {
+      "landing": {
+        "direct": {
+          "status": 303,
+          "location": "/"
+        },
+        "asked": {
+          "status": 303,
+          "location": "/reservations/1"
+        }
+      },
+      "timeout": {
+        "plain": [
+          "/reservations",
+          "/reservations"
+        ],
+        "remember": [
+          "/reservations",
+          "/reservations"
+        ]
+      },
+      "name": {
+        "status": 303,
+        "saved": null,
+        "log": "Unpermitted parameter: :name"
+      }
+    },
+    "timeout": {
+      "landing": {
+        "direct": {
+          "status": 303,
+          "location": "/"
+        },
+        "asked": {
+          "status": 303,
+          "location": "/reservations/1"
+        }
+      },
+      "timeout": {
+        "plain": [
+          "/reservations",
+          "/users/sign_in"
+        ],
+        "remember": [
+          "/reservations",
+          "/reservations"
+        ]
+      },
+      "name": {
+        "status": 303,
+        "saved": null,
+        "log": "Unpermitted parameter: :name"
+      }
+    },
+    "landing": {
+      "landing": {
+        "direct": {
+          "status": 303,
+          "location": "/reservations"
+        },
+        "asked": {
+          "status": 303,
+          "location": "/reservations/1"
+        }
+      },
+      "timeout": {
+        "plain": [
+          "/reservations",
+          "/reservations"
+        ],
+        "remember": [
+          "/reservations",
+          "/reservations"
+        ]
+      },
+      "name": {
+        "status": 303,
+        "saved": null,
+        "log": "Unpermitted parameter: :name"
+      }
+    },
+    "landing_only": {
+      "landing": {
+        "direct": {
+          "status": 303,
+          "location": "/reservations"
+        },
+        "asked": {
+          "status": 303,
+          "location": "/reservations"
+        }
+      },
+      "timeout": {
+        "plain": [
+          "/reservations",
+          "/reservations"
+        ],
+        "remember": [
+          "/reservations",
+          "/reservations"
+        ]
+      },
+      "name": {
+        "status": 303,
+        "saved": null,
+        "log": "Unpermitted parameter: :name"
+      }
+    },
+    "name": {
+      "landing": {
+        "direct": {
+          "status": 303,
+          "location": "/"
+        },
+        "asked": {
+          "status": 303,
+          "location": "/reservations/1"
+        }
+      },
+      "timeout": {
+        "plain": [
+          "/reservations",
+          "/reservations"
+        ],
+        "remember": [
+          "/reservations",
+          "/reservations"
+        ]
+      },
+      "name": {
+        "status": 303,
+        "saved": "森 光",
+        "log": null
+      }
+    }
+  }
+}

@@ -85,6 +85,7 @@
 }
 .trail b {
   font-weight: 600;
+  word-break: auto-phrase;
 }
 .trail span {
   overflow-wrap: anywhere;
@@ -149,9 +150,11 @@
 .search-table .scroll {
   max-height: none;
 }
+.held-pair:has(.search-table) {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
 .search-table :is(th, td) {
   padding-inline: 8px;
-  white-space: nowrap;
 }
 .pace-plot {
   margin: 0 0 14px;
@@ -262,4 +265,47 @@
 }
 .crossing svg circle {
   fill: #3f5fc4;
+}
+/* 第58章　請求書 */
+.bill-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 18px;
+  margin: 0 0 9px;
+  font-size: 13.5px;
+}
+.bill-head b {
+  flex: 1;
+}
+.bill :is(th, td):nth-child(n + 2) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bill td {
+  padding-block: 6px;
+}
+.bill .sum td {
+  border-top: 2px solid var(--line-strong);
+  font-weight: 600;
+}
+.bill .sent td {
+  background: #f3f6ff;
+}
+.bill .off {
+  background: #fdeeea;
+  color: #a23623;
+  font-weight: 600;
+}
+/* 第58章　請求書のPDF。用紙のうち、比べる部分だけを見せる */
+.pdf-page {
+  display: block;
+  width: 100%;
+  aspect-ratio: 910 / 382;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  object-fit: cover;
+  object-position: 0 5.5%;
+}
+.pdf-page.note {
+  object-position: 0 51.4%;
 }

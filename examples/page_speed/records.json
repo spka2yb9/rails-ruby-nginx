@@ -1,0 +1,489 @@
+{
+  "chrome": "148.0.7778.178",
+  "log": "Completed 200 OK in 0ms (Views: 0.3ms)",
+  "photo": {
+    "original": {
+      "width": 4032,
+      "height": 3024,
+      "bytes": 3929998,
+      "latitude": "35, 42,  0"
+    },
+    "page": {
+      "width": 1200,
+      "height": 900,
+      "bytes": 45474,
+      "latitude": null
+    },
+    "variant": {
+      "width": 1200,
+      "height": 900,
+      "bytes": 56320,
+      "latitude": null,
+      "seconds": 0.32,
+      "jobs": [
+        "ActiveStorage::AnalyzeJob",
+        "ActiveStorage::TransformJob"
+      ]
+    },
+    "html": "<img alt=\"展望台から見た夜空\" width=\"1200\" height=\"900\" src=\"https://events.example.com/rails/active_storage/representations/redirect/…/sky.jpg\" />",
+    "vips": "8.16.1"
+  },
+  "scenes": {
+    "original": {
+      "first": {
+        "html": {
+          "from": 0,
+          "to": 220,
+          "sent": 12891,
+          "size": 12891
+        },
+        "css": {
+          "from": 170,
+          "to": 791,
+          "sent": 47485,
+          "size": 47485
+        },
+        "photo": {
+          "from": 171,
+          "to": 20230,
+          "sent": 3929998,
+          "size": 3929998
+        },
+        "paint": 984,
+        "largest": [
+          [
+            984,
+            "P"
+          ],
+          [
+            20252,
+            "IMG"
+          ]
+        ],
+        "shift": 0,
+        "button": [
+          [
+            970,
+            466
+          ]
+        ],
+        "runs": [
+          20240,
+          20252,
+          20292
+        ]
+      },
+      "next": {
+        "html": {
+          "from": 0,
+          "to": 220,
+          "sent": 12891,
+          "size": 12891
+        },
+        "css": {
+          "from": 168,
+          "to": 168,
+          "sent": 0,
+          "size": 47485
+        },
+        "photo": {
+          "from": 168,
+          "to": 19990,
+          "sent": 3929998,
+          "size": 3929998
+        },
+        "paint": 352,
+        "largest": [
+          [
+            352,
+            "P"
+          ],
+          [
+            19996,
+            "IMG"
+          ]
+        ],
+        "shift": 0.238,
+        "button": [
+          [
+            344,
+            197
+          ],
+          [
+            350,
+            466
+          ]
+        ],
+        "runs": [
+          19992,
+          19996,
+          20004
+        ]
+      }
+    },
+    "small": {
+      "first": {
+        "html": {
+          "from": 0,
+          "to": 216,
+          "sent": 12892,
+          "size": 12892
+        },
+        "css": {
+          "from": 164,
+          "to": 786,
+          "sent": 47485,
+          "size": 47485
+        },
+        "photo": {
+          "from": 164,
+          "to": 779,
+          "sent": 45474,
+          "size": 45474
+        },
+        "paint": 988,
+        "largest": [
+          [
+            988,
+            "IMG"
+          ]
+        ],
+        "shift": 0,
+        "button": [
+          [
+            958,
+            466
+          ]
+        ],
+        "runs": [
+          980,
+          988,
+          988,
+          992,
+          1004
+        ]
+      },
+      "next": {
+        "html": {
+          "from": 0,
+          "to": 214,
+          "sent": 12892,
+          "size": 12892
+        },
+        "css": {
+          "from": 162,
+          "to": 162,
+          "sent": 0,
+          "size": 47485
+        },
+        "photo": {
+          "from": 162,
+          "to": 560,
+          "sent": 45474,
+          "size": 45474
+        },
+        "paint": 344,
+        "largest": [
+          [
+            344,
+            "P"
+          ],
+          [
+            588,
+            "IMG"
+          ]
+        ],
+        "shift": 0.238,
+        "button": [
+          [
+            339,
+            197
+          ],
+          [
+            357,
+            466
+          ]
+        ],
+        "runs": [
+          584,
+          584,
+          588,
+          592,
+          596
+        ]
+      }
+    },
+    "size": {
+      "first": {
+        "html": {
+          "from": 0,
+          "to": 218,
+          "sent": 12918,
+          "size": 12918
+        },
+        "css": {
+          "from": 167,
+          "to": 789,
+          "sent": 47485,
+          "size": 47485
+        },
+        "photo": {
+          "from": 167,
+          "to": 781,
+          "sent": 45474,
+          "size": 45474
+        },
+        "paint": 1000,
+        "largest": [
+          [
+            1000,
+            "IMG"
+          ]
+        ],
+        "shift": 0,
+        "button": [
+          [
+            959,
+            466
+          ]
+        ],
+        "runs": [
+          980,
+          980,
+          1000,
+          1000,
+          1008
+        ]
+      },
+      "next": {
+        "html": {
+          "from": 0,
+          "to": 220,
+          "sent": 12918,
+          "size": 12918
+        },
+        "css": {
+          "from": 176,
+          "to": 176,
+          "sent": 0,
+          "size": 47485
+        },
+        "photo": {
+          "from": 176,
+          "to": 572,
+          "sent": 45474,
+          "size": 45474
+        },
+        "paint": 360,
+        "largest": [
+          [
+            360,
+            "P"
+          ],
+          [
+            596,
+            "IMG"
+          ]
+        ],
+        "shift": 0,
+        "button": [
+          [
+            352,
+            466
+          ]
+        ],
+        "runs": [
+          576,
+          592,
+          596,
+          600,
+          608
+        ]
+      }
+    },
+    "gzip": {
+      "first": {
+        "html": {
+          "from": 0,
+          "to": 168,
+          "sent": 1719,
+          "size": 12918
+        },
+        "css": {
+          "from": 178,
+          "to": 468,
+          "sent": 13925,
+          "size": 47485
+        },
+        "photo": {
+          "from": 178,
+          "to": 648,
+          "sent": 45474,
+          "size": 45474
+        },
+        "paint": 700,
+        "largest": [
+          [
+            700,
+            "P"
+          ],
+          [
+            712,
+            "IMG"
+          ]
+        ],
+        "shift": 0,
+        "button": [
+          [
+            651,
+            466
+          ]
+        ],
+        "runs": [
+          704,
+          708,
+          712,
+          720,
+          732
+        ]
+      },
+      "next": {
+        "html": {
+          "from": 0,
+          "to": 166,
+          "sent": 1719,
+          "size": 12918
+        },
+        "css": {
+          "from": 169,
+          "to": 169,
+          "sent": 0,
+          "size": 47485
+        },
+        "photo": {
+          "from": 169,
+          "to": 563,
+          "sent": 45474,
+          "size": 45474
+        },
+        "paint": 352,
+        "largest": [
+          [
+            352,
+            "P"
+          ],
+          [
+            600,
+            "IMG"
+          ]
+        ],
+        "shift": 0,
+        "button": [
+          [
+            343,
+            466
+          ]
+        ],
+        "runs": [
+          592,
+          596,
+          600,
+          604,
+          608
+        ]
+      }
+    },
+    "lazy": {
+      "first": {
+        "html": {
+          "from": 0,
+          "to": 167,
+          "sent": 1730,
+          "size": 12933
+        },
+        "css": {
+          "from": 195,
+          "to": 429,
+          "sent": 13925,
+          "size": 47485
+        },
+        "photo": {
+          "from": 617,
+          "to": 999,
+          "sent": 45474,
+          "size": 45474
+        },
+        "paint": 640,
+        "largest": [
+          [
+            640,
+            "P"
+          ],
+          [
+            1040,
+            "IMG"
+          ]
+        ],
+        "shift": 0,
+        "button": [
+          [
+            609,
+            466
+          ]
+        ],
+        "runs": [
+          1000,
+          1008,
+          1040,
+          1096,
+          1096
+        ]
+      },
+      "next": {
+        "html": {
+          "from": 0,
+          "to": 165,
+          "sent": 1730,
+          "size": 12933
+        },
+        "css": {
+          "from": 175,
+          "to": 175,
+          "sent": 0,
+          "size": 47485
+        },
+        "photo": {
+          "from": 353,
+          "to": 735,
+          "sent": 45474,
+          "size": 45474
+        },
+        "paint": 356,
+        "largest": [
+          [
+            356,
+            "P"
+          ],
+          [
+            760,
+            "IMG"
+          ]
+        ],
+        "shift": 0,
+        "button": [
+          [
+            348,
+            466
+          ]
+        ],
+        "runs": [
+          740,
+          756,
+          760,
+          792,
+          812
+        ]
+      }
+    }
+  }
+}

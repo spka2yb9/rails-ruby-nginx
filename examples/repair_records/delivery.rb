@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第45章の配信サービスに、キーの保存期間と、宛先での検索を加える。
+# 第57章の配信サービスに、キーの保存期間と、宛先での検索を加える。
 class DatedDelivery < FakeDelivery
   KEEP = 24.hours
   attr_accessor :memory

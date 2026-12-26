@@ -1,0 +1,77 @@
+/* 第73章　手順書、検査の出力、4週間のデプロイ */
+.runbook {
+  columns: 2;
+  column-gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.runbook li {
+  display: grid;
+  grid-template-columns: 1.7em minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  break-inside: avoid;
+  padding: 3px 9px;
+  border-bottom: 1px solid var(--line);
+}
+.runbook li > span:first-child {
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  text-align: right;
+}
+.runbook .auto {
+  background: #edf8f5;
+  color: #15594f;
+}
+.runbook em {
+  margin-left: 4px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: #fbdcd5;
+  color: #a23623;
+  font-style: normal;
+  font-size: 12px;
+}
+.runbook .auto em {
+  background: none;
+  color: inherit;
+}
+.ci-output {
+  margin-top: 14px;
+}
+.fleet.short {
+  margin-top: 14px;
+}
+.fleet.short li {
+  min-height: 0;
+}
+.deploy-days {
+  display: grid;
+  grid-template-columns: 6.5em repeat(28, minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.deploy-days i {
+  height: 24px;
+  border-radius: 5px;
+  background: #f1f4fa;
+  font: 600 12.5px/24px var(--mono);
+  text-align: center;
+}
+.deploy-days i:nth-child(7n + 2):not(:nth-child(2)) {
+  margin-left: 5px;
+}
+.deploy-days .real {
+  background: #3954c9;
+  color: #fff;
+}
+.deploy-days .failed {
+  background: #c4503b;
+}
+.deploy-days .empty {
+  outline: 1.5px dashed #8393b5;
+  outline-offset: -2px;
+}

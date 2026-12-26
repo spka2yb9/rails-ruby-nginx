@@ -1,0 +1,1485 @@
+{
+  "mysql": "8.4.13",
+  "changes": 600000,
+  "every_ms": 100,
+  "direct": {
+    "from": 1000,
+    "to": 3853,
+    "bookings": [
+      [
+        0,
+        3
+      ],
+      [
+        101,
+        107
+      ],
+      [
+        201,
+        206
+      ],
+      [
+        302,
+        308
+      ],
+      [
+        402,
+        409
+      ],
+      [
+        503,
+        509
+      ],
+      [
+        603,
+        610
+      ],
+      [
+        703,
+        706
+      ],
+      [
+        804,
+        810
+      ],
+      [
+        904,
+        910
+      ],
+      [
+        1005,
+        3857
+      ],
+      [
+        1105,
+        3858
+      ],
+      [
+        1205,
+        3860
+      ],
+      [
+        1305,
+        3866
+      ],
+      [
+        1405,
+        3868
+      ],
+      [
+        1506,
+        3871
+      ],
+      [
+        1606,
+        3877
+      ],
+      [
+        1706,
+        3882
+      ],
+      [
+        1806,
+        3884
+      ],
+      [
+        1907,
+        3887
+      ],
+      [
+        2007,
+        3889
+      ],
+      [
+        2112,
+        3891
+      ],
+      [
+        2213,
+        3894
+      ],
+      [
+        2313,
+        3896
+      ],
+      [
+        2413,
+        3897
+      ],
+      [
+        2513,
+        3899
+      ],
+      [
+        2617,
+        3901
+      ],
+      [
+        2714,
+        3902
+      ],
+      [
+        2814,
+        3905
+      ],
+      [
+        2914,
+        3907
+      ],
+      [
+        3015,
+        3908
+      ],
+      [
+        3115,
+        3910
+      ],
+      [
+        3215,
+        3911
+      ],
+      [
+        3316,
+        3912
+      ],
+      [
+        3416,
+        3914
+      ],
+      [
+        3526,
+        3915
+      ],
+      [
+        3617,
+        3916
+      ],
+      [
+        3718,
+        3918
+      ],
+      [
+        3818,
+        3919
+      ],
+      [
+        3918,
+        3920
+      ],
+      [
+        4018,
+        4028
+      ],
+      [
+        4119,
+        4122
+      ],
+      [
+        4219,
+        4223
+      ],
+      [
+        4319,
+        4322
+      ],
+      [
+        4432,
+        4434
+      ],
+      [
+        4520,
+        4523
+      ],
+      [
+        4620,
+        4629
+      ],
+      [
+        4720,
+        4723
+      ],
+      [
+        4821,
+        4830
+      ]
+    ],
+    "slow": 19,
+    "longest": 2852,
+    "median": 498,
+    "failed": 0
+  },
+  "keys_before": [
+    [
+      "fk_rails_92d3b968e2",
+      "actor_id",
+      "accounts"
+    ],
+    [
+      "fk_rails_9bbe78131d",
+      "reservation_id",
+      "reservations"
+    ]
+  ],
+  "schema_before": [
+    "add_foreign_key \"booking_changes\", \"accounts\", column: \"actor_id\"",
+    "add_foreign_key \"booking_changes\", \"reservations\""
+  ],
+  "dry_run": {
+    "status": 0,
+    "lines": [
+      [
+        572,
+        "Operation, tries, wait:"
+      ],
+      [
+        572,
+        "  analyze_table, 10, 1"
+      ],
+      [
+        572,
+        "  copy_rows, 10, 0.25"
+      ],
+      [
+        572,
+        "  create_triggers, 10, 1"
+      ],
+      [
+        572,
+        "  drop_triggers, 10, 1"
+      ],
+      [
+        572,
+        "  swap_tables, 10, 1"
+      ],
+      [
+        572,
+        "  update_foreign_keys, 10, 1"
+      ],
+      [
+        577,
+        "Starting a dry run.  `events_production`.`booking_changes` will not be altered.  Specify --execute instead of --dry-run to alter the table."
+      ],
+      [
+        579,
+        "Creating new table..."
+      ],
+      [
+        587,
+        "CREATE TABLE `events_production`.`_booking_changes_new` ("
+      ],
+      [
+        587,
+        "  `id` bigint NOT NULL AUTO_INCREMENT,"
+      ],
+      [
+        587,
+        "  `reservation_id` bigint NOT NULL,"
+      ],
+      [
+        587,
+        "  `actor_id` bigint NOT NULL,"
+      ],
+      [
+        587,
+        "  `action` varchar(255) NOT NULL,"
+      ],
+      [
+        587,
+        "  `reason` varchar(255) DEFAULT NULL,"
+      ],
+      [
+        587,
+        "  `created_at` datetime(6) NOT NULL,"
+      ],
+      [
+        587,
+        "  PRIMARY KEY (`id`),"
+      ],
+      [
+        587,
+        "  KEY `index_booking_changes_on_reservation_id` (`reservation_id`),"
+      ],
+      [
+        587,
+        "  KEY `index_booking_changes_on_actor_id` (`actor_id`),"
+      ],
+      [
+        587,
+        "    CONSTRAINT `_fk_rails_92d3b968e2` FOREIGN KEY (`actor_id`) REFERENCES `accounts` (`id`),"
+      ],
+      [
+        587,
+        "    CONSTRAINT `_fk_rails_9bbe78131d` FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`)"
+      ],
+      [
+        587,
+        ") ENGINE=InnoDB AUTO_INCREMENT=655400 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+      ],
+      [
+        587,
+        "Created new table events_production._booking_changes_new OK."
+      ],
+      [
+        587,
+        "Altering new table..."
+      ],
+      [
+        587,
+        "ALTER TABLE `events_production`.`_booking_changes_new` MODIFY reason TEXT"
+      ],
+      [
+        597,
+        "Altered `events_production`.`_booking_changes_new` OK."
+      ],
+      [
+        598,
+        "Not creating triggers because this is a dry run."
+      ],
+      [
+        602,
+        "-----------------------------------------------------------"
+      ],
+      [
+        602,
+        "Skipped trigger creation: "
+      ],
+      [
+        602,
+        "Event : DELETE "
+      ],
+      [
+        602,
+        "Name  : pt_osc_events_production_booking_changes_del "
+      ],
+      [
+        602,
+        "SQL   : CREATE TRIGGER `pt_osc_events_production_booking_changes_del` AFTER DELETE ON `events_production`.`booking_changes` FOR EACH ROW BEGIN DECLARE CONTINUE HANDLER FOR 1146 begin end; DELETE IGNORE FROM `events_production`.`_booking_changes_new` WHERE `events_production`.`_booking_changes_new`.`id` <=> OLD.`id`; END  "
+      ],
+      [
+        602,
+        "Suffix: del "
+      ],
+      [
+        602,
+        "Time  : AFTER "
+      ],
+      [
+        602,
+        "-----------------------------------------------------------"
+      ],
+      [
+        602,
+        "-----------------------------------------------------------"
+      ],
+      [
+        602,
+        "Skipped trigger creation: "
+      ],
+      [
+        602,
+        "Event : UPDATE "
+      ],
+      [
+        602,
+        "Name  : pt_osc_events_production_booking_changes_upd "
+      ],
+      [
+        602,
+        "SQL   : CREATE TRIGGER `pt_osc_events_production_booking_changes_upd` AFTER UPDATE ON `events_production`.`booking_changes` FOR EACH ROW BEGIN DECLARE CONTINUE HANDLER FOR 1146 begin end; DELETE IGNORE FROM `events_production`.`_booking_changes_new` WHERE !(OLD.`id` <=> NEW.`id`) AND `events_production`.`_booking_changes_new`.`id` <=> OLD.`id`; REPLACE INTO `events_production`.`_booking_changes_new` (`id`, `reservation_id`, `actor_id`, `action`, `reason`, `created_at`) VALUES (NEW.`id`, NEW.`reservation_id`, NEW.`actor_id`, NEW.`action`, NEW.`reason`, NEW.`created_at`); END  "
+      ],
+      [
+        602,
+        "Suffix: upd "
+      ],
+      [
+        602,
+        "Time  : AFTER "
+      ],
+      [
+        602,
+        "-----------------------------------------------------------"
+      ],
+      [
+        602,
+        "-----------------------------------------------------------"
+      ],
+      [
+        602,
+        "Skipped trigger creation: "
+      ],
+      [
+        602,
+        "Event : INSERT "
+      ],
+      [
+        602,
+        "Name  : pt_osc_events_production_booking_changes_ins "
+      ],
+      [
+        602,
+        "SQL   : CREATE TRIGGER `pt_osc_events_production_booking_changes_ins` AFTER INSERT ON `events_production`.`booking_changes` FOR EACH ROW BEGIN DECLARE CONTINUE HANDLER FOR 1146 begin end; REPLACE INTO `events_production`.`_booking_changes_new` (`id`, `reservation_id`, `actor_id`, `action`, `reason`, `created_at`) VALUES (NEW.`id`, NEW.`reservation_id`, NEW.`actor_id`, NEW.`action`, NEW.`reason`, NEW.`created_at`);END  "
+      ],
+      [
+        602,
+        "Suffix: ins "
+      ],
+      [
+        602,
+        "Time  : AFTER "
+      ],
+      [
+        602,
+        "-----------------------------------------------------------"
+      ],
+      [
+        603,
+        "Not copying rows because this is a dry run."
+      ],
+      [
+        603,
+        "INSERT LOW_PRIORITY IGNORE INTO `events_production`.`_booking_changes_new` (`id`, `reservation_id`, `actor_id`, `action`, `reason`, `created_at`) SELECT `id`, `reservation_id`, `actor_id`, `action`, `reason`, `created_at` FROM `events_production`.`booking_changes` FORCE INDEX(`PRIMARY`) WHERE ((`id` >= ?)) AND ((`id` <= ?)) LOCK IN SHARE MODE /*pt-online-schema-change 1 copy nibble*/"
+      ],
+      [
+        603,
+        "SELECT /*!40001 SQL_NO_CACHE */ `id` FROM `events_production`.`booking_changes` FORCE INDEX(`PRIMARY`) WHERE ((`id` >= ?)) ORDER BY `id` LIMIT ?, 2 /*next chunk boundary*/"
+      ],
+      [
+        603,
+        "Not swapping tables because this is a dry run."
+      ],
+      [
+        603,
+        "Not dropping old table because this is a dry run."
+      ],
+      [
+        608,
+        "Not dropping triggers because this is a dry run."
+      ],
+      [
+        608,
+        "DROP TRIGGER IF EXISTS `events_production`.`pt_osc_events_production_booking_changes_del`"
+      ],
+      [
+        608,
+        "DROP TRIGGER IF EXISTS `events_production`.`pt_osc_events_production_booking_changes_upd`"
+      ],
+      [
+        608,
+        "DROP TRIGGER IF EXISTS `events_production`.`pt_osc_events_production_booking_changes_ins`"
+      ],
+      [
+        608,
+        "Dropping new table..."
+      ],
+      [
+        608,
+        "DROP TABLE IF EXISTS `events_production`.`_booking_changes_new`;"
+      ],
+      [
+        608,
+        "Dropped new table OK."
+      ],
+      [
+        608,
+        "Dry run complete.  `events_production`.`booking_changes` was not altered."
+      ]
+    ]
+  },
+  "tool": {
+    "from": 1000,
+    "to": 7188,
+    "bookings": [
+      [
+        1,
+        5
+      ],
+      [
+        101,
+        105
+      ],
+      [
+        201,
+        206
+      ],
+      [
+        301,
+        306
+      ],
+      [
+        401,
+        405
+      ],
+      [
+        502,
+        505
+      ],
+      [
+        602,
+        605
+      ],
+      [
+        702,
+        705
+      ],
+      [
+        803,
+        806
+      ],
+      [
+        903,
+        905
+      ],
+      [
+        1003,
+        1008
+      ],
+      [
+        1111,
+        1119
+      ],
+      [
+        1203,
+        1206
+      ],
+      [
+        1304,
+        1306
+      ],
+      [
+        1404,
+        1407
+      ],
+      [
+        1537,
+        1548
+      ],
+      [
+        1638,
+        1640
+      ],
+      [
+        1739,
+        1742
+      ],
+      [
+        1838,
+        1840
+      ],
+      [
+        1939,
+        1941
+      ],
+      [
+        2039,
+        2041
+      ],
+      [
+        2139,
+        2142
+      ],
+      [
+        2243,
+        2247
+      ],
+      [
+        2339,
+        2342
+      ],
+      [
+        2439,
+        2442
+      ],
+      [
+        2539,
+        2544
+      ],
+      [
+        2640,
+        2642
+      ],
+      [
+        2740,
+        2745
+      ],
+      [
+        2840,
+        2843
+      ],
+      [
+        2940,
+        2946
+      ],
+      [
+        3041,
+        3046
+      ],
+      [
+        3141,
+        3144
+      ],
+      [
+        3241,
+        3246
+      ],
+      [
+        3341,
+        3345
+      ],
+      [
+        3442,
+        3444
+      ],
+      [
+        3542,
+        3546
+      ],
+      [
+        3643,
+        3667
+      ],
+      [
+        3742,
+        3745
+      ],
+      [
+        3872,
+        3880
+      ],
+      [
+        3950,
+        3955
+      ],
+      [
+        4046,
+        4065
+      ],
+      [
+        4143,
+        4146
+      ],
+      [
+        4243,
+        4261
+      ],
+      [
+        4353,
+        4355
+      ],
+      [
+        4443,
+        4446
+      ],
+      [
+        4543,
+        4546
+      ],
+      [
+        4647,
+        4650
+      ],
+      [
+        4748,
+        4750
+      ],
+      [
+        4851,
+        4857
+      ],
+      [
+        4951,
+        4954
+      ],
+      [
+        5051,
+        5053
+      ],
+      [
+        5151,
+        5154
+      ],
+      [
+        5251,
+        5253
+      ],
+      [
+        5351,
+        5355
+      ],
+      [
+        5452,
+        5455
+      ],
+      [
+        5552,
+        5555
+      ],
+      [
+        5652,
+        5658
+      ],
+      [
+        5752,
+        5756
+      ],
+      [
+        5852,
+        5859
+      ],
+      [
+        5960,
+        5963
+      ],
+      [
+        6059,
+        6061
+      ],
+      [
+        6159,
+        6163
+      ],
+      [
+        6261,
+        6273
+      ],
+      [
+        6359,
+        6363
+      ],
+      [
+        6453,
+        6457
+      ],
+      [
+        6561,
+        6564
+      ],
+      [
+        6655,
+        6658
+      ],
+      [
+        6758,
+        6764
+      ],
+      [
+        6855,
+        6857
+      ],
+      [
+        6962,
+        6965
+      ],
+      [
+        7055,
+        7063
+      ],
+      [
+        7155,
+        7159
+      ],
+      [
+        7256,
+        7258
+      ],
+      [
+        7356,
+        7360
+      ],
+      [
+        7458,
+        7465
+      ],
+      [
+        7556,
+        7559
+      ],
+      [
+        7658,
+        7660
+      ],
+      [
+        7757,
+        7760
+      ],
+      [
+        7857,
+        7860
+      ],
+      [
+        7957,
+        7961
+      ],
+      [
+        8063,
+        8067
+      ],
+      [
+        8163,
+        8167
+      ]
+    ],
+    "slow": 0,
+    "longest": 24,
+    "median": 3,
+    "failed": 0,
+    "log": {
+      "status": 0,
+      "lines": [
+        [
+          463,
+          "No replicas found.  See --recursion-method if host db01 has replicas."
+        ],
+        [
+          463,
+          "Not checking replica lag because no replicas were found and --check-replica-lag was not specified."
+        ],
+        [
+          469,
+          "Operation, tries, wait:"
+        ],
+        [
+          469,
+          "  analyze_table, 10, 1"
+        ],
+        [
+          469,
+          "  copy_rows, 10, 0.25"
+        ],
+        [
+          469,
+          "  create_triggers, 10, 1"
+        ],
+        [
+          469,
+          "  drop_triggers, 10, 1"
+        ],
+        [
+          469,
+          "  swap_tables, 10, 1"
+        ],
+        [
+          469,
+          "  update_foreign_keys, 10, 1"
+        ],
+        [
+          474,
+          "Altering `events_production`.`booking_changes`..."
+        ],
+        [
+          476,
+          "Creating new table..."
+        ],
+        [
+          483,
+          "Created new table events_production._booking_changes_new OK."
+        ],
+        [
+          483,
+          "Altering new table..."
+        ],
+        [
+          494,
+          "Altered `events_production`.`_booking_changes_new` OK."
+        ],
+        [
+          495,
+          "Creating triggers..."
+        ],
+        [
+          537,
+          "Created triggers OK."
+        ],
+        [
+          537,
+          "Copying approximately 598031 rows..."
+        ],
+        [
+          6068,
+          "Copied rows OK."
+        ],
+        [
+          6068,
+          "Analyzing new table..."
+        ],
+        [
+          6070,
+          "Swapping tables..."
+        ],
+        [
+          6077,
+          "Swapped original and new tables OK."
+        ],
+        [
+          6077,
+          "Dropping old table..."
+        ],
+        [
+          6087,
+          "Dropped old table `events_production`.`_booking_changes_old` OK."
+        ],
+        [
+          6089,
+          "Dropping triggers..."
+        ],
+        [
+          6089,
+          "Dropped triggers OK."
+        ],
+        [
+          6089,
+          "Successfully altered `events_production`.`booking_changes`."
+        ]
+      ]
+    }
+  },
+  "seen": [
+    {
+      "tables": [
+        "booking_changes"
+      ],
+      "triggers": []
+    },
+    {
+      "tables": [
+        "_booking_changes_new",
+        "booking_changes"
+      ],
+      "triggers": []
+    },
+    {
+      "tables": [
+        "_booking_changes_new",
+        "booking_changes"
+      ],
+      "triggers": [
+        [
+          "DELETE",
+          "BEGIN DECLARE CONTINUE HANDLER FOR 1146 begin end; DELETE IGNORE FROM `rails_lab_recording`.`_booking_changes_new` WHERE `rails_lab_recording`.`_booking_changes_new`.`id` <=> OLD.`id`; END"
+        ],
+        [
+          "INSERT",
+          "BEGIN DECLARE CONTINUE HANDLER FOR 1146 begin end; REPLACE INTO `rails_lab_recording`.`_booking_changes_new` (`id`, `reservation_id`, `actor_id`, `action`, `reason`, `created_at`) VALUES (NEW.`id`, NEW.`reservation_id`, NEW.`actor_id`, NEW.`action`, NEW.`reason`, NEW.`created_at`);END"
+        ],
+        [
+          "UPDATE",
+          "BEGIN DECLARE CONTINUE HANDLER FOR 1146 begin end; DELETE IGNORE FROM `rails_lab_recording`.`_booking_changes_new` WHERE !(OLD.`id` <=> NEW.`id`) AND `rails_lab_recording`.`_booking_changes_new`.`id` <=> OLD.`id`; REPLACE INTO `rails_lab_recording`.`_booking_changes_new` (`id`, `reservation_id`, `actor_id`, `action`, `reason`, `created_at`) VALUES (NEW.`id`, NEW.`reservation_id`, NEW.`actor_id`, NEW.`action`, NEW.`reason`, NEW.`created_at`); END"
+        ]
+      ]
+    },
+    {
+      "tables": [
+        "booking_changes"
+      ],
+      "triggers": []
+    }
+  ],
+  "keys_after": [
+    [
+      "_fk_rails_92d3b968e2",
+      "actor_id",
+      "accounts"
+    ],
+    [
+      "_fk_rails_9bbe78131d",
+      "reservation_id",
+      "reservations"
+    ]
+  ],
+  "schema_after": [
+    "add_foreign_key \"booking_changes\", \"accounts\", column: \"actor_id\", name: \"_fk_rails_92d3b968e2\"",
+    "add_foreign_key \"booking_changes\", \"reservations\", name: \"_fk_rails_9bbe78131d\""
+  ],
+  "counts": {
+    "changes": 600131,
+    "without": 0
+  },
+  "migration_error": [
+    "先に pt-online-schema-change で変更してください"
+  ],
+  "referenced": {
+    "status": 1,
+    "lines": [
+      [
+        587,
+        "No replicas found.  See --recursion-method if host db01 has replicas."
+      ],
+      [
+        587,
+        "Not checking replica lag because no replicas were found and --check-replica-lag was not specified."
+      ],
+      [
+        592,
+        "Operation, tries, wait:"
+      ],
+      [
+        593,
+        "  analyze_table, 10, 1"
+      ],
+      [
+        593,
+        "  copy_rows, 10, 0.25"
+      ],
+      [
+        593,
+        "  create_triggers, 10, 1"
+      ],
+      [
+        593,
+        "  drop_triggers, 10, 1"
+      ],
+      [
+        593,
+        "  swap_tables, 10, 1"
+      ],
+      [
+        593,
+        "  update_foreign_keys, 10, 1"
+      ],
+      [
+        599,
+        "Child tables:"
+      ],
+      [
+        599,
+        "  `events_production`.`booking_changes` (approx. 598031 rows)"
+      ],
+      [
+        600,
+        "You did not specify --alter-foreign-keys-method, but there are foreign keys that reference the table. Please read the tool's documentation carefully."
+      ]
+    ]
+  },
+  "no_privilege": {
+    "status": 2,
+    "lines": [
+      [
+        540,
+        "DBD::mysql::st execute failed: Access denied; you need (at least one of) the SUPER, REPLICATION CLIENT privilege(s) for this operation [for Statement \"SHOW replica STATUS\"] at /usr/bin/pt-online-schema-change line 4629."
+      ]
+    ]
+  },
+  "words": {
+    "from": 1000,
+    "to": 5846,
+    "bookings": [
+      [
+        0,
+        7
+      ],
+      [
+        101,
+        105
+      ],
+      [
+        201,
+        207
+      ],
+      [
+        301,
+        306
+      ],
+      [
+        401,
+        405
+      ],
+      [
+        502,
+        512
+      ],
+      [
+        602,
+        611
+      ],
+      [
+        703,
+        711
+      ],
+      [
+        803,
+        808
+      ],
+      [
+        903,
+        906
+      ],
+      [
+        1004,
+        1007
+      ],
+      [
+        1104,
+        1106
+      ],
+      [
+        1204,
+        1207
+      ],
+      [
+        1305,
+        1308
+      ],
+      [
+        1405,
+        1409
+      ],
+      [
+        1505,
+        1513
+      ],
+      [
+        1605,
+        2280
+      ],
+      [
+        1705,
+        2285
+      ],
+      [
+        1806,
+        2294
+      ],
+      [
+        1910,
+        2297
+      ],
+      [
+        2010,
+        2299
+      ],
+      [
+        2106,
+        2301
+      ],
+      [
+        2207,
+        2303
+      ],
+      [
+        2308,
+        2320
+      ],
+      [
+        2407,
+        2848
+      ],
+      [
+        2508,
+        2861
+      ],
+      [
+        2641,
+        2864
+      ],
+      [
+        2741,
+        2885
+      ],
+      [
+        2841,
+        2890
+      ],
+      [
+        2946,
+        2953
+      ],
+      [
+        3045,
+        3505
+      ],
+      [
+        3154,
+        3509
+      ],
+      [
+        3245,
+        3515
+      ],
+      [
+        3367,
+        3525
+      ],
+      [
+        3446,
+        3528
+      ],
+      [
+        3547,
+        3554
+      ],
+      [
+        3653,
+        4110
+      ],
+      [
+        3747,
+        4113
+      ],
+      [
+        3875,
+        4116
+      ],
+      [
+        3969,
+        4120
+      ],
+      [
+        4069,
+        4124
+      ],
+      [
+        4169,
+        4671
+      ],
+      [
+        4270,
+        4678
+      ],
+      [
+        4370,
+        4689
+      ],
+      [
+        4473,
+        4698
+      ],
+      [
+        4570,
+        4705
+      ],
+      [
+        4671,
+        4707
+      ],
+      [
+        4771,
+        5004
+      ],
+      [
+        4871,
+        5008
+      ],
+      [
+        4971,
+        5012
+      ],
+      [
+        5072,
+        5353
+      ],
+      [
+        5172,
+        5356
+      ],
+      [
+        5272,
+        5358
+      ],
+      [
+        5372,
+        5376
+      ],
+      [
+        5483,
+        5678
+      ],
+      [
+        5573,
+        5685
+      ],
+      [
+        5676,
+        5691
+      ],
+      [
+        5774,
+        5780
+      ],
+      [
+        5879,
+        5883
+      ],
+      [
+        5980,
+        5983
+      ],
+      [
+        6080,
+        6086
+      ],
+      [
+        6180,
+        6185
+      ],
+      [
+        6281,
+        6286
+      ],
+      [
+        6381,
+        6385
+      ],
+      [
+        6481,
+        6486
+      ],
+      [
+        6581,
+        6584
+      ],
+      [
+        6682,
+        6687
+      ],
+      [
+        6783,
+        6802
+      ]
+    ],
+    "slow": 0,
+    "longest": 675,
+    "median": 49,
+    "failed": 0,
+    "log": {
+      "status": 0,
+      "lines": [
+        [
+          397,
+          "No replicas found.  See --recursion-method if host db01 has replicas."
+        ],
+        [
+          398,
+          "Not checking replica lag because no replicas were found and --check-replica-lag was not specified."
+        ],
+        [
+          402,
+          "Operation, tries, wait:"
+        ],
+        [
+          402,
+          "  analyze_table, 10, 1"
+        ],
+        [
+          402,
+          "  copy_rows, 10, 0.25"
+        ],
+        [
+          402,
+          "  create_triggers, 10, 1"
+        ],
+        [
+          402,
+          "  drop_triggers, 10, 1"
+        ],
+        [
+          402,
+          "  swap_tables, 10, 1"
+        ],
+        [
+          402,
+          "  update_foreign_keys, 10, 1"
+        ],
+        [
+          407,
+          "Child tables:"
+        ],
+        [
+          407,
+          "  `events_production`.`reservations` (approx. 99775 rows)"
+        ],
+        [
+          407,
+          "Will automatically choose the method to update foreign keys."
+        ],
+        [
+          407,
+          "Altering `events_production`.`events`..."
+        ],
+        [
+          411,
+          "Creating new table..."
+        ],
+        [
+          414,
+          "Created new table events_production._events_new OK."
+        ],
+        [
+          414,
+          "Altering new table..."
+        ],
+        [
+          441,
+          "Altered `events_production`.`_events_new` OK."
+        ],
+        [
+          443,
+          "Creating triggers..."
+        ],
+        [
+          455,
+          "Created triggers OK."
+        ],
+        [
+          457,
+          "Copying approximately 49368 rows..."
+        ],
+        [
+          4694,
+          "Copied rows OK."
+        ],
+        [
+          4694,
+          "Max rows for the rebuild_constraints method: 24310"
+        ],
+        [
+          4694,
+          "Determining the method to update foreign keys..."
+        ],
+        [
+          4694,
+          "  `events_production`.`reservations`: too many rows: 99817; must use drop_swap"
+        ],
+        [
+          4695,
+          "Drop-swapping tables..."
+        ],
+        [
+          4695,
+          "Analyzing new table..."
+        ],
+        [
+          4734,
+          "Dropped and swapped tables OK."
+        ],
+        [
+          4734,
+          "Not dropping old table because --no-drop-old-table was specified."
+        ],
+        [
+          4737,
+          "Dropping triggers..."
+        ],
+        [
+          4737,
+          "Dropped triggers OK."
+        ],
+        [
+          4737,
+          "Successfully altered `events_production`.`events`."
+        ]
+      ]
+    },
+    "found": 373,
+    "keys": [
+      [
+        "fk_rails_af7a37539f",
+        "event_id",
+        "events"
+      ],
+      [
+        "fk_rails_e29a3cd569",
+        "account_id",
+        "accounts"
+      ]
+    ]
+  }
+}

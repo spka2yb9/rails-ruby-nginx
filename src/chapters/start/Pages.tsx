@@ -14,14 +14,18 @@ import {
   Undo2,
   Users,
 } from 'lucide-react'
-import { Hint, Reading, Sample } from '../../components/Lesson'
-import { CodeBlock } from '../../components/code'
+import { Hint, Reading } from '../../components/Lesson'
+import { CodeBlock, extractRegion } from '../../components/code'
 import { Sky } from '../../components/Sky'
-import { Execute, Workshop } from '../../components/Workshop'
+import { Decision, Execute, Workshop } from '../../components/Workshop'
 import { useRunner } from '../../labs/useRunner'
+import { Panel, usePanel } from '../../components/Lab'
 import type { ChapterProps } from '../../desk'
 import records from '../../../examples/records.json'
 import bootLog from '../../../examples/boot.txt?raw'
+import foundations from '../../../examples/foundations.rb?raw'
+import noticesSpec from '../../../examples/first_commands/app/spec/requests/notices_spec.rb?raw'
+import { SpecRunLab, type SpecView } from './CommandLabs'
 
 const event = records.events[0]
 
@@ -44,66 +48,71 @@ export function Brief({ tab }: ChapterProps) {
         : '参加を考えている人が、何のイベントか、何時から何時までかを確認できます。'
   return (
     <>
-      <section className="surface consultation" aria-label="相談をもとに募集ページのモックを作る">
-        <div className="brief-left">
-          <h2 className="panel-title">
-            <MessageCircle />
-            主催者からの相談
-          </h2>
-          <div className="quote">
-            <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
-              <circle cx="22" cy="22" r="22" fill="#ffe4bc" />
-              <path d="M6 36Q20 45 38 36L36 17C35 0 9 1 9 19Z" fill="#47394a" />
-              <path d="M9 40q13-19 26 0-13 8-26 0" fill="#cc6245" />
-              <path d="M18 25v8q4 5 8 0v-8" fill="#efaa85" />
-              <path d="M12 19q7-1 11-8 2 6 9 7v5c-1 12-19 13-20-1z" fill="#ffcca0" />
-              <path
-                d="M18 20v2m8-2v2m-6 4q2 2 4 0"
-                fill="none"
-                stroke="#402e32"
-                strokeLinecap="round"
-                strokeWidth="1.5"
-              />
-            </svg>
-            <p>
-              「天体観測会の参加者を募りたいんです。いつ始まって、何時に終わるのか、毎回問い合わせが来ていて……」
-            </p>
-          </div>
-          <fieldset className="scope">
-            <legend>最初の画面に何を載せますか？</legend>
-            {choices.map((c) => (
-              <label key={c.label}>
-                <input type="checkbox" checked={c.value} onChange={(e) => c.toggle(e.target.checked)} />
-                {c.label}
-              </label>
-            ))}
-          </fieldset>
-        </div>
-        <div className="brief-right">
-          <div className="bar">
+      <Panel shared>
+        <section className="surface consultation" aria-label="相談をもとに募集ページのモックを作る">
+          <div className="brief-left">
             <h2 className="panel-title">
-              <PanelsTopLeft />
-              参加者が見る画面
+              <MessageCircle />
+              主催者からの相談
             </h2>
-            <span className="badge">モック</span>
+            <div className="quote">
+              <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+                <circle cx="22" cy="22" r="22" fill="#ffe4bc" />
+                <path d="M6 36Q20 45 38 36L36 17C35 0 9 1 9 19Z" fill="#47394a" />
+                <path d="M9 40q13-19 26 0-13 8-26 0" fill="#cc6245" />
+                <path d="M18 25v8q4 5 8 0v-8" fill="#efaa85" />
+                <path d="M12 19q7-1 11-8 2 6 9 7v5c-1 12-19 13-20-1z" fill="#ffcca0" />
+                <path
+                  d="M18 20v2m8-2v2m-6 4q2 2 4 0"
+                  fill="none"
+                  stroke="#402e32"
+                  strokeLinecap="round"
+                  strokeWidth="1.5"
+                />
+              </svg>
+              <p>
+                「天体観測会の参加者を募りたいんです。いつ始まって、何時に終わるのか、毎回問い合わせが来ていて……」
+              </p>
+            </div>
+            <fieldset className="scope">
+              <legend>最初の画面に何を載せますか？</legend>
+              {choices.map((c) => (
+                <label key={c.label}>
+                  <input type="checkbox" checked={c.value} onChange={(e) => c.toggle(e.target.checked)} />
+                  {c.label}
+                </label>
+              ))}
+            </fieldset>
           </div>
-          <div className="page-preview">
-            <Sky title={title ? event.title : ''} date={date ? event.schedule : ''} />
-            {reserve && (
-              <div className="sample-button">
-                予約する <ArrowRight size={16} />
-              </div>
-            )}
+          <div className="brief-right">
+            <div className="bar">
+              <h2 className="panel-title">
+                <PanelsTopLeft />
+                参加者が見る画面
+              </h2>
+              <span className="badge">モック</span>
+            </div>
+            <div className="page-preview">
+              <Sky title={title ? event.title : ''} date={date ? event.schedule : ''} />
+              {reserve && (
+                <div className="sample-button">
+                  予約する <ArrowRight size={16} />
+                </div>
+              )}
+            </div>
+            <div className="observation" aria-live="polite">
+              <Users size={19} />
+              <p>{response}</p>
+            </div>
           </div>
-          <div className="observation" aria-live="polite">
-            <Users size={19} />
-            <p>{response}</p>
-          </div>
-        </div>
-      </section>
+        </section>
+      </Panel>
       <Reading id="1" tab={tab}>
         <>
           <h2>最初の画面で減らせる問い合わせは何か</h2>
+          <p>
+            この教材ではイベントの参加者を募集して予約を受け付けるWebサービスを、開発チームの1人として作っていきます。最初の相談は天体観測会の主催者から届きました。
+          </p>
           <p>
             「参加者を募りたい」と聞いて、申し込みフォームを思い浮かべたかもしれません。しかし、主催者が今困っているのは、同じ問い合わせに何度も答えていることです。
           </p>
@@ -112,7 +121,7 @@ export function Brief({ tab }: ChapterProps) {
           </p>
           <h3>モックで認識を合わせる</h3>
           <p>
-            上の「参加者が見る画面」のように、見た目だけを作った試作をモックと呼びます。「開催日と開始・終了時刻」のチェックを外してみてください。絵とイベント名だけの画面を主催者に見せると、どの問い合わせが残るかを具体的に話し合えます。
+            実習の「参加者が見る画面」のように、見た目だけを作った試作をモックと呼びます。「開催日と開始・終了時刻」のチェックを外してみてください。絵とイベント名だけの画面を主催者に見せると、どの問い合わせが残るかを具体的に話し合えます。
           </p>
           <p>
             主催者に「日時を見た人は、今はどうやって申し込んでいますか」と聞いたところ、「電話です。しばらくはそのままで大丈夫です」という返事でした。
@@ -133,6 +142,24 @@ export function Brief({ tab }: ChapterProps) {
           <p>
             「日時が分かりやすい」という条件だけでは、終了時刻を省いてよいかどうかが決まりません。実際に表示する文言まで決めておくと、第5章でそのままテストに使えます。
           </p>
+          <Decision
+            label="完成の条件"
+            hint="美容室から「予約の確認画面を見やすくしてほしい」と頼まれました。電話で聞くと、来店の時刻を間違える客が多いそうです。受け入れ条件に何を書きますか。"
+            options={[
+              [
+                '確認画面を見やすいデザインにする',
+                '見やすいかどうかは人によって違います。できた画面を見ても、完成したかどうかを同じ基準で判断できません。',
+              ],
+              [
+                '確認画面に「3月6日（土）14:00」のように、来店の日付、曜日、時刻を表示する',
+                '店の人も開発者も、画面を見て条件を満たしたかを判断できます。時刻を間違える客が多いという困り事にも対応しています。',
+              ],
+              [
+                '来店の前日に、確認のメールを送る',
+                '効果はあるかもしれませんが、頼まれた画面とは別の機能です。まず画面の条件を決めて、メールが必要かどうかは店と相談します。',
+              ],
+            ]}
+          />
           <label className="field">
             主催者への返信をメモする
             <textarea
@@ -202,70 +229,75 @@ export function Boot({ tab }: ChapterProps) {
   const [file, select] = useState(1)
   return (
     <>
-      <Workshop
-        label="アプリの作成から起動まで"
-        record
-        left={
-          <>
-            <ol className="command-steps">
-              {bootSteps.map(({ label }, i) => (
-                <li key={label}>
-                  <button aria-pressed={i === step} onClick={() => move(i)}>
-                    <span>{i + 1}</span>
-                    {label}
-                    <ChevronRight size={16} />
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </>
-        }
-        right={
-          <>
-            <h3>
-              <Terminal size={17} />
-              実行したコマンド
-            </h3>
-            <pre className="dark">{bootSteps[step].cmd}</pre>
-            <p>{bootSteps[step].note}</p>
-            {step === 4 ? (
-              <pre className="log">{bootLog.split('\n\n')[1].trim()}</pre>
-            ) : (
-              <div className="folder">
-                <FolderOpen size={17} />
-                {step ? 'night_sky/' : '現在のディレクトリ / night_sky/'}
-                {step === 0 && <small>新規作成</small>}
-              </div>
-            )}
-            <div className="row">
-              <button disabled={!step} onClick={() => move(step - 1)}>
-                <Undo2 size={15} />
-                戻る
-              </button>
-              {step < 4 ? (
-                <button className="primary" onClick={() => move(step + 1)}>
-                  次の手順へ
-                  <ArrowRight size={16} />
-                </button>
+      <Panel shared>
+        <Workshop
+          label="アプリの作成から起動まで"
+          record
+          left={
+            <>
+              <ol className="command-steps">
+                {bootSteps.map(({ label }, i) => (
+                  <li key={label}>
+                    <button aria-pressed={i === step} onClick={() => move(i)}>
+                      <span>{i + 1}</span>
+                      {label}
+                      <ChevronRight size={16} />
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </>
+          }
+          right={
+            <>
+              <h3>
+                <Terminal size={17} />
+                実行したコマンド
+              </h3>
+              <pre className="dark">{bootSteps[step].cmd}</pre>
+              <p>{bootSteps[step].note}</p>
+              {step === 4 ? (
+                <pre className="log">{bootLog.split('\n\n')[1].trim()}</pre>
               ) : (
-                <button onClick={() => move(0)}>最初から見る</button>
+                <div className="folder">
+                  <FolderOpen size={17} />
+                  {step ? 'night_sky/' : '現在のディレクトリ / night_sky/'}
+                  {step === 0 && <small>新規作成</small>}
+                </div>
               )}
-            </div>
-          </>
-        }
-      />
+              <div className="row">
+                <button disabled={!step} onClick={() => move(step - 1)}>
+                  <Undo2 size={15} />
+                  戻る
+                </button>
+                {step < 4 ? (
+                  <button className="primary" onClick={() => move(step + 1)}>
+                    次の手順へ
+                    <ArrowRight size={16} />
+                  </button>
+                ) : (
+                  <button onClick={() => move(0)}>最初から見る</button>
+                )}
+              </div>
+            </>
+          }
+        />
+      </Panel>
       <Reading id="2" tab={tab}>
         <>
           <h2>自分のコードを書く前に起動を確認する</h2>
           <p>
             作成したばかりのアプリを起動し、ブラウザで画面を開けるかを確認します。ここで画面が表示されていれば、次の章で募集ページを追加して開けなかったときに、自分が変更した箇所から調べられます。
           </p>
+          <p>
+            Railsのアプリを直したことがあれば、知っているコマンドもあるはずです。この章では、各コマンドが何を準備し、起動しないときにどれを実行するのかを確認します。
+          </p>
           <h3>Ruby、Rails、gemの関係</h3>
           <p>
             Rubyはプログラミング言語です。Rubyで書いたプログラムを、配布やインストールができる形にまとめたものをgemと呼びます。RailsはWebアプリを作るための機能をまとめたフレームワークで、これもgemとしてインストールできます。
           </p>
           <p>
-            上の黒い欄に表示されているのは、ターミナル（文字を入力して操作する画面）で実行したコマンドです。先頭が実行するプログラムの名前で、その後ろに処理の内容やオプションを続けます。長いコマンドは、行末に{' '}
+            実習の黒い欄に表示されているのは、ターミナル（文字を入力して操作する画面）で実行したコマンドです。先頭が実行するプログラムの名前で、その後ろに処理の内容やオプションを続けます。長いコマンドは、行末に{' '}
             <code>\</code> を付けて途中で改行しています。
           </p>
           <p>
@@ -287,7 +319,7 @@ export function Boot({ tab }: ChapterProps) {
           </p>
           <h3>起動とリクエストのログを読み分ける</h3>
           <p>
-            手順5で起動するPumaは、ブラウザから「このページを表示したい」というリクエストを受け取り、Railsアプリを呼び出すサーバーです。上の実習で「サーバーを起動する」を選び、表示されたログから次の2行を探してみましょう。
+            手順5で起動するPumaは、ブラウザから「このページを表示したい」というリクエストを受け取り、Railsアプリを呼び出すサーバーです。実習で「サーバーを起動する」を選び、表示されたログから次の2行を探してみましょう。
           </p>
           <p>
             <code>Listening on</code> の後に表示されているのが、Pumaがリクエストを待ち受けるアドレスです。
@@ -297,7 +329,7 @@ export function Boot({ tab }: ChapterProps) {
           <p>
             この状態で <code>http://127.0.0.1:3197/</code> を開くと、<code>Completed 200 OK</code>{' '}
             と出力されました。<code>200 OK</code>{' '}
-            は、リクエストが成功したことを表します。上のログは、実際に起動したときの記録から抜粋したものです。自分のPCでサーバーを起動しなくても、このまま読み進められます。
+            は、リクエストが成功したことを表します。実習のログは、実際に起動したときの記録から抜粋したものです。自分のPCでサーバーを起動しなくても、このまま読み進められます。
           </p>
           <Hint>
             ここで開いたのは開発用のウェルカムページで、募集ページはまだありません。次の章で、募集ページを開くためのURLを決めます。
@@ -319,6 +351,24 @@ export function Boot({ tab }: ChapterProps) {
           </div>
           <Hint>{files[file][1]}</Hint>
           <CodeBlock lang="txt" title="rails new の出力（抜粋）" code={bootLog.split('\n\n')[0]} />
+          <Decision
+            label="起動しないときに実行するコマンド"
+            hint="図書館の貸し出しアプリのコードを受け取り、自分のPCで起動しようとすると「Could not find puma-7.2.0 in locally installed gems」と表示されました。最初に何をしますか。"
+            options={[
+              [
+                'bundle install を実行する',
+                'Gemfileに書かれたgemのうち、このPCにないものをインストールします。エラーメッセージは、pumaというgemが見つからないと伝えています。',
+              ],
+              [
+                'bin/rails db:prepare を実行する',
+                'データベースを準備するコマンドです。gemが足りないと、このコマンドも同じエラーで止まります。',
+              ],
+              [
+                'rails new で新しいアプリを作り直す',
+                '受け取ったコードに問題があるとは限りません。作り直しても、gemをインストールしなければ起動できません。',
+              ],
+            ]}
+          />
         </>
       </Reading>
     </>
@@ -330,50 +380,52 @@ export function Request({ tab }: ChapterProps) {
   const record = records.routes[index]
   return (
     <>
-      <Workshop
-        label="URLのパスを1文字変えて比べる"
-        record
-        left={
-          <>
-            <h3>
-              <Globe size={17} />
-              ブラウザからのリクエスト
-            </h3>
-            <div className="request-path">
-              {records.routes.map(({ path }, i) => (
-                <button key={path} aria-pressed={i === index} onClick={() => choose(i)}>
-                  GET {path}
-                </button>
-              ))}
-            </div>
-            <p>
-              2つの違いは <code>events</code> の最後の <code>s</code> だけです。
-            </p>
-            <CodeBlock lang="rb" title="config/routes.rb" code={'get "/events/7", to: "notices#show"'} />
-          </>
-        }
-        right={
-          <div aria-live="polite">
-            <h3>Railsの処理とレスポンス</h3>
-            <div className="pathway">
-              <div>
-                ルートを検索する<code>{index ? '一致なし' : 'GET /events/7'}</code>
+      <Panel shared>
+        <Workshop
+          label="URLのパスを1文字変えて比べる"
+          record
+          left={
+            <>
+              <h3>
+                <Globe size={17} />
+                ブラウザからのリクエスト
+              </h3>
+              <div className="request-path">
+                {records.routes.map(({ path }, i) => (
+                  <button key={path} aria-pressed={i === index} onClick={() => choose(i)}>
+                    GET {path}
+                  </button>
+                ))}
               </div>
-              <div>
-                {index ? '呼び出すアクションがない' : 'アクションを呼び出す'}
-                <code>{index ? '未実行' : 'NoticesController#show'}</code>
+              <p>
+                2つの違いは <code>events</code> の最後の <code>s</code> だけです。
+              </p>
+              <CodeBlock lang="rb" title="config/routes.rb" code={'get "/events/7", to: "notices#show"'} />
+            </>
+          }
+          right={
+            <div aria-live="polite">
+              <h3>Railsの処理とレスポンス</h3>
+              <div className="pathway">
+                <div>
+                  ルートを検索する<code>{index ? '一致なし' : 'GET /events/7'}</code>
+                </div>
+                <div>
+                  {index ? '呼び出すアクションがない' : 'アクションを呼び出す'}
+                  <code>{index ? '未実行' : 'NoticesController#show'}</code>
+                </div>
+                <div>
+                  レスポンスを返す<span className={index ? 'bad' : 'good'}>HTTP {record.status}</span>
+                </div>
               </div>
-              <div>
-                レスポンスを返す<span className={index ? 'bad' : 'good'}>HTTP {record.status}</span>
+              <div className="response">
+                <small>レスポンスボディ</small>
+                {record.body}
               </div>
             </div>
-            <div className="response">
-              <small>レスポンスボディ</small>
-              {record.body}
-            </div>
-          </div>
-        }
-      />
+          }
+        />
+      </Panel>
       <Reading id="3" tab={tab}>
         <>
           <h2>URLを開くとどのコードが実行されるか</h2>
@@ -382,7 +434,7 @@ export function Request({ tab }: ChapterProps) {
           </p>
           <p>
             リクエストに付いている <code>GET</code>{' '}
-            はHTTPメソッドの1つで、ページなどの情報を取得するときに使います。レスポンスには処理の結果を表す3桁のステータスコードが付きます。上の記録では{' '}
+            はHTTPメソッドの1つで、ページなどの情報を取得するときに使います。レスポンスには処理の結果を表す3桁のステータスコードが付きます。実習の記録では{' '}
             <code>/events/7</code> に200（成功）、<code>/event/7</code> に404（見つからない）が返りました。
           </p>
           <p>
@@ -391,7 +443,7 @@ export function Request({ tab }: ChapterProps) {
           </p>
           <h3>ルーティングの設定を読む</h3>
           <p>
-            HTTPメソッドとパスから、実行する処理を決める仕組みをルーティングと呼びます。個々の設定がルートです。上の{' '}
+            HTTPメソッドとパスから、実行する処理を決める仕組みをルーティングと呼びます。個々の設定がルートです。実習に表示した{' '}
             <code>get</code> の行もルートの1つで、<code>config/routes.rb</code> の{' '}
             <code>Rails.application.routes.draw do</code> と <code>end</code> の間に書きます。
           </p>
@@ -428,15 +480,37 @@ end`}
         <>
           <h2>404の原因をログとルートから調べる</h2>
           <p>
-            404はリクエストされたページやデータが見つからないことを表すステータスコードです。上の{' '}
+            404はリクエストされたページやデータが見つからないことを表すステータスコードです。実習で{' '}
             <code>/event/7</code> を選ぶと、一致するルートがないため <code>show</code>{' '}
             は実行されません。この場合、コントローラーで返す文言を書き直しても結果は変わりません。
           </p>
           <p>
             Railsのログには、リクエストごとに <code>Started GET "/event/7"</code>{' '}
-            のような行が出力されます。まず、この行のHTTPメソッドとパスを、ルートの設定と見比べます。一致するルートがあれば、次にコントローラーまで処理が進んだかを調べます。第7章ではルートに一致してもデータが見つからず、同じ404になる例を扱います。
+            のような行が出力されます。開発環境では、サーバーを起動したターミナルと <code>log/development.log</code>{' '}
+            の両方に出力されます。一致するルートがないときは、続けて{' '}
+            <code>No route matches [GET] "/event/7"</code> というエラーも出力されます。
           </p>
-          <Sample path="foundations.rb" region="text" caption="実行記録で呼び出したアクション" />
+          <p>
+            このエラーが出力されていたら、リクエストのHTTPメソッドとパスをルートの設定と見比べます。出力されていなければ、次にコントローラーまで処理が進んだかを調べます。第7章ではルートに一致してもデータが見つからず、同じ404になる例を扱います。
+          </p>
+          <Decision
+            label="404を調べる場所"
+            hint={'社内の備品管理アプリで、備品のページを開くと404になります。ログには Started GET "/item/12" と、No route matches [GET] "/item/12" が出力されていました。どこを調べますか。'}
+            options={[
+              [
+                'リンクに書いたパスと config/routes.rb',
+                '一致するルートがないので、パスとルートの設定を見比べます。ルートが /items で始まっていれば、リンクに書いたパスの s が抜けています。',
+              ],
+              [
+                'コントローラーが返す内容',
+                '一致するルートがないので、コントローラーは呼び出されていません。返す内容を書き直しても結果は変わりません。',
+              ],
+              [
+                '12番の備品が登録されているか',
+                '備品を検索する処理まで進んでいません。登録されていても、ルートがなければ404になります。',
+              ],
+            ]}
+          />
         </>
       </Reading>
     </>
@@ -458,74 +532,76 @@ export function View({ tab }: ChapterProps) {
   const value = runner.result?.version ? (runner.result.text ?? '') : event.title
   return (
     <>
-      <Workshop
-        label="イベント名を加工して表示する"
-        mode="ブラウザで実行"
-        left={
-          <>
-            <label className="field">
-              イベント名 <code>title</code>
-              <input
-                value={title}
-                maxLength={36}
-                onChange={(e) => {
-                  setTitle(e.target.value)
+      <Panel shared>
+        <Workshop
+          label="イベント名を加工して表示する"
+          mode="ブラウザで実行"
+          left={
+            <>
+              <label className="field">
+                イベント名 <code>title</code>
+                <input
+                  value={title}
+                  maxLength={36}
+                  onChange={(e) => {
+                    setTitle(e.target.value)
+                    runner.finish()
+                  }}
+                />
+              </label>
+              <button
+                className="plain"
+                onClick={() => {
+                  setTitle('月と星 <入門> & 観望会')
                   runner.finish()
                 }}
+              >
+                <Plus size={15} />
+                記号を含む名前を試す
+              </button>
+              <label className="field">
+                Rubyの式
+                <input
+                  className="inline-code"
+                  value={code}
+                  onChange={(e) => {
+                    edit(e.target.value)
+                    runner.finish()
+                  }}
+                  maxLength={60}
+                  spellCheck={false}
+                />
+              </label>
+              <Execute
+                runner={runner}
+                label="Rubyを実行"
+                execute={() => runner.run({ lang: 'Ruby', code, name: title, title: true })}
               />
-            </label>
-            <button
-              className="plain"
-              onClick={() => {
-                setTitle('月と星 <入門> & 観望会')
-                runner.finish()
-              }}
-            >
-              <Plus size={15} />
-              記号を含む名前を試す
-            </button>
-            <label className="field">
-              Rubyの式
-              <input
-                className="inline-code"
-                value={code}
-                onChange={(e) => {
-                  edit(e.target.value)
-                  runner.finish()
-                }}
-                maxLength={60}
-                spellCheck={false}
-              />
-            </label>
-            <Execute
-              runner={runner}
-              label="Rubyを実行"
-              execute={() => runner.run({ lang: 'Ruby', code, name: title, title: true })}
-            />
-            <p className="small">
-              前後の半角スペースを取り除く <code>strip</code> や、英字を大文字にする <code>upcase</code>{' '}
-              を試せます。
-            </p>
-          </>
-        }
-        right={
-          <div aria-live="polite">
-            <h3>
-              <PanelsTopLeft size={17} />
-              画面のプレビュー
-            </h3>
-            <Sky title={value} />
-            <small>
-              {runner.result?.version
-                ? '実行結果を埋め込んだHTML'
-                : '実行前の表示です。Rubyを実行するとプレビューが変わります。'}
-            </small>
-            <pre className="log">{'<h1>' + escapeTitle(value) + '</h1>\n<p>' + event.schedule + '</p>'}</pre>
-            {runner.result?.error && <p className="bad">{runner.result.error}</p>}
-            {!runner.result?.version && runner.result?.text}
-          </div>
-        }
-      />
+              <p className="small">
+                前後の半角スペースを取り除く <code>strip</code> や、英字を大文字にする <code>upcase</code>{' '}
+                を試せます。
+              </p>
+            </>
+          }
+          right={
+            <div aria-live="polite">
+              <h3>
+                <PanelsTopLeft size={17} />
+                画面のプレビュー
+              </h3>
+              <Sky title={value} />
+              <small>
+                {runner.result?.version
+                  ? '実行結果を埋め込んだHTML'
+                  : '実行前の表示です。Rubyを実行するとプレビューが変わります。'}
+              </small>
+              <pre className="log">{'<h1>' + escapeTitle(value) + '</h1>\n<p>' + event.schedule + '</p>'}</pre>
+              {runner.result?.error && <p className="bad">{runner.result.error}</p>}
+              {!runner.result?.version && runner.result?.text}
+            </div>
+          }
+        />
+      </Panel>
       <Reading id="4" tab={tab}>
         <>
           <h2>コントローラーの値をビューで表示する</h2>
@@ -547,19 +623,27 @@ end`}
             <code>title</code> という変数に代入しています。
           </p>
           <p>
-            上の入力欄でイベント名の前後に半角スペースを入れ、<code>title.strip</code>{' '}
+            実習の入力欄でイベント名の前後に半角スペースを入れ、<code>title.strip</code>{' '}
             を実行してみましょう。<code>strip</code>{' '}
-            は文字列の前後にある半角スペースや改行などを取り除くメソッドです。値の後にドットとメソッド名を書くと、その値に対してメソッドを呼び出せます。コントローラーでは結果を{' '}
+            は文字列の前後にある半角スペースや改行などを取り除くメソッドです。「Rubyの式」を <code>title</code>{' '}
+            だけにして実行すると、プレビューの下に表示されるHTMLの見出しに半角スペースが残ります。
+          </p>
+          <p>
+            値の後にドットとメソッド名を書くと、その値に対してメソッドを呼び出せます。コントローラーでは結果を{' '}
             <code>@title</code> に代入しています。
           </p>
           <p>
-            <code>title</code> を使えるのはこのメソッドの中だけです。先頭に <code>@</code>{' '}
-            が付いた変数はインスタンス変数と呼び、Railsではビューからも参照できます。前の章の{' '}
-            <code>render plain:</code> を削除すると、<code>show</code>{' '}
+            <code>title</code>{' '}
+            のように名前だけで書く変数をローカル変数と呼びます。ローカル変数を使えるのは、代入したメソッドの中だけです。先頭に{' '}
+            <code>@</code>{' '}
+            が付いた変数はインスタンス変数と呼び、Railsではビューからも参照できます。
+          </p>
+          <p>
+            前の章の <code>render plain:</code> を削除すると、<code>show</code>{' '}
             アクションに対応する次のビューが使われます。
           </p>
           <CodeBlock
-            lang="txt"
+            lang="erb"
             title="app/views/notices/show.html.erb"
             code={'<h1><%= @title %></h1>\n<p><%= @schedule %></p>'}
           />
@@ -567,6 +651,11 @@ end`}
             ERBを使うと、HTMLの中にRubyのコードを埋め込めます。<code>{'<%= ... %>'}</code>{' '}
             と書いた位置に、式の結果が出力されます。見出しの <code>h1</code>、日時の段落 <code>p</code>{' '}
             の順に書いておくと、スクリーンリーダー（画面を読み上げるソフト）でも、何のイベントかが先に読み上げられます。
+          </p>
+          <p>
+            <code>@</code> を書き忘れて <code>{'<%= title %>'}</code> にすると、
+            <code>undefined local variable or method 'title'</code>{' '}
+            というエラーになります。コントローラーのローカル変数はビューからは参照できないからです。
           </p>
         </>
         <>
@@ -580,15 +669,34 @@ end`}
             で囲んだタグで見出しなどの始まりを表します。入力された記号をそのまま出力すると、イベント名に含まれる{' '}
             <code>{'<b>'}</code> のような文字もタグとして解釈され、画面に表示されません。
             <code>{'<script>'}</code>{' '}
-            なら、その後に書かれたJavaScriptが実行されるおそれもあります。この問題は第16章で扱います。
+            なら、その後に書かれたJavaScriptが実行されるおそれもあります。この問題は第17章で扱います。
           </p>
           <p>
             記号がタグとして解釈されないように、文字として表示できる形へ変換する処理をエスケープと呼びます。通常の文字列は、ERBで出力するときにRailsが自動でエスケープします。
           </p>
           <CodeBlock lang="txt" title="Railsが出力した見出しのHTML" code={records.escape.body} />
           <Hint>
-            上の実習で実際に実行しているのは、入力欄に書いたRubyの式です。HTMLとプレビューは、その結果をもとに教材が表示しています。次の章では、第1章で主催者と決めた名前と日時が表示されることをテストします。
+            実習で実際に実行しているのは、入力欄に書いたRubyの式です。HTMLとプレビューは、その結果をもとに教材が表示しています。
           </Hint>
+          <Decision
+            label="消えた文字の直し方"
+            hint={'通販の商品ページで、商品名の「Tシャツ <S>」が「Tシャツ」としか表示されません。ビューには <%= raw @name %> と書いてありました。raw は文字列をエスケープせずに出力するメソッドです。どう直しますか。'}
+            options={[
+              [
+                'raw を外す',
+                'Railsがエスケープするので、<S> も文字として表示されます。人が入力した文字列をエスケープせずに出力してはいけません。',
+              ],
+              [
+                '保存するときに < と > を取り除く',
+                'エラーにはなりませんが、店が付けた商品名が変わってしまいます。保存した文字列は正しく、出力の方法に問題があります。',
+              ],
+              [
+                '商品名を「Tシャツ S」に直してもらう',
+                'この商品は表示されますが、次に < を使った商品でも同じことが起きます。scriptのタグを入力されると、JavaScriptが実行されるおそれも残ります。',
+              ],
+            ]}
+          />
+          <p>次の章では、第1章で主催者と決めた名前と日時が表示されることをテストします。</p>
         </>
       </Reading>
     </>
@@ -596,65 +704,73 @@ end`}
 }
 
 export function Specs({ tab }: ChapterProps) {
+  const { panel, show } = usePanel()
+  const [run, setRun] = useState<SpecView>({ code: 'complete', command: 'all' })
   const [index, select] = useState(0)
   const record = records.specs[index]
   const failed = index === 0 ? 2 : index === 1 ? 0 : -1
   return (
     <>
-      <Workshop
-        label="同じテストを3通りのレスポンスで比べる"
-        record
-        left={
-          <>
-            <div className="row choices">
-              {['日時がない', 'URLが違う', '修正後'].map((s, i) => (
-                <button key={s} aria-pressed={index === i} onClick={() => select(i)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-            <div className="bar response-head">
-              <code>GET {record.path}</code>
-              <span className={record.status === 200 ? 'good' : 'bad'}>HTTP {record.status}</span>
-            </div>
-            <div className="response">
-              <small>レスポンスボディ</small>
-              <code>{record.body}</code>
-            </div>
-            <p>
-              {
-                [
-                  'イベント名だけを返していたときのレスポンスです。最初の2つは成功し、日時の確認で失敗します。',
-                  'events の最後の s が抜けているため404が返り、最初の確認で失敗しました。',
-                  'イベント名の見出しと日時の両方を含むページを返しました。',
-                ][index]
-              }
-            </p>
-          </>
-        }
-        right={
-          <div aria-live="polite">
-            <h3>RSpecが確認した順番</h3>
-            <ol className="assertions">
-              {['ステータスコードが200である', 'イベント名を含む', '開催日と時刻を含む'].map((label, i) => {
-                const skip = failed >= 0 && i > failed
-                return (
-                  <li key={i} className={skip ? 'skipped' : i === failed ? 'bad' : 'good'}>
-                    {i === failed ? <CircleAlert size={18} /> : skip ? <span>—</span> : <Check size={18} />}
-                    {label}
-                    <small>{skip ? '未実行' : i === failed ? '失敗' : '成功'}</small>
-                  </li>
-                )
-              })}
-            </ol>
-            {record.failure ? (
-              <pre className="log failure">{record.failure}</pre>
-            ) : (
-              <div className="good">3つの条件をすべて満たしました。</div>
-            )}
-          </div>
-        }
-      />
+      <Panel ref={panel} shared={tab < 2}>
+        {tab === 2 ? (
+          <SpecRunLab view={run} select={setRun} />
+        ) : (
+          <Workshop
+            label="同じテストを3通りのレスポンスで比べる"
+            record
+            left={
+              <>
+                <div className="row choices">
+                  {['日時がない', 'URLが違う', '修正後'].map((s, i) => (
+                    <button key={s} aria-pressed={index === i} onClick={() => select(i)}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+                <div className="bar response-head">
+                  <code>GET {record.path}</code>
+                  <span className={record.status === 200 ? 'good' : 'bad'}>HTTP {record.status}</span>
+                </div>
+                <div className="response">
+                  <small>レスポンスボディ</small>
+                  <code>{record.body}</code>
+                </div>
+                <p>
+                  {
+                    [
+                      'イベント名だけを返していたときのレスポンスです。最初の2つは成功し、日時の確認で失敗します。',
+                      'events の最後の s が抜けているため404が返り、最初の確認で失敗しました。',
+                      'イベント名の見出しと日時の両方を含むページを返しました。',
+                    ][index]
+                  }
+                </p>
+              </>
+            }
+            right={
+              <div aria-live="polite">
+                <h3>RSpecが確認した順番</h3>
+                <ol className="assertions">
+                  {['ステータスコードが200である', 'イベント名を含む', '開催日と時刻を含む'].map((label, i) => {
+                    const skip = failed >= 0 && i > failed
+                    return (
+                      <li key={i} className={skip ? 'skipped' : i === failed ? 'bad' : 'good'}>
+                        {i === failed ? <CircleAlert size={18} /> : skip ? <span>—</span> : <Check size={18} />}
+                        {label}
+                        <small>{skip ? '未実行' : i === failed ? '失敗' : '成功'}</small>
+                      </li>
+                    )
+                  })}
+                </ol>
+                {record.failure ? (
+                  <pre className="log failure">{record.failure}</pre>
+                ) : (
+                  <div className="good">3つの条件をすべて満たしました。</div>
+                )}
+              </div>
+            }
+          />
+        )}
+      </Panel>
       <Reading id="5" tab={tab}>
         <>
           <h2>主催者と決めた条件をテストコードにする</h2>
@@ -685,7 +801,7 @@ end`}
             はレスポンスボディに指定した文字列が含まれるかを確認します。見出しの読み上げ順や画面の見やすさは、このテストとは別に確認しましょう。
           </p>
           <Hint>
-            上の実行記録ではテスト専用のアプリと空のデータベースを使いました。ローカル環境で試すときも、本番の予約データとは別のデータベースで実行します。
+            実習の実行記録ではテスト専用のアプリと空のデータベースを使いました。ローカル環境で試すときも、本番の予約データとは別のデータベースで実行します。
           </Hint>
         </>
         <>
@@ -694,13 +810,99 @@ end`}
             「URLが違う」を選ぶと表示される <code>expected: 200</code> は期待した値、<code>got: 404</code>{' '}
             は実際の値です。ここで例外（処理を中断するエラー）が発生するため、残りの2行は実行されません。まず、リクエストしたパスとルートの設定を見比べます。
           </p>
+          <CodeBlock
+            lang="rb"
+            title="募集ページのテスト（抜粋）"
+            code={extractRegion(foundations, 'display')}
+            caption="「URLが違う」では1行目、「日時がない」では3行目で失敗します。"
+          />
           <p>
             「日時がない」ではステータスコードが200で、イベント名の確認も成功しています。この場合はコントローラーで日時を代入しているか、ビューで日時を出力しているかを調べます。修正した後は条件を変えずに同じテストをもう一度実行しましょう。
           </p>
-          <Sample
-            path="foundations.rb"
-            region="display"
-            caption="実行記録を取るのに使った3行。失敗する2つの例では、失敗メッセージの内容も別にテストしています。"
+        </>
+        <>
+          <h2>specファイルの構成を読み、必要なテストだけを実行する</h2>
+          <p>
+            RSpecを使うRailsアプリでは、テストをspecファイルに書き、<code>spec</code>{' '}
+            ディレクトリに置きます。次のファイルは同じ募集ページのテストをrspec-railsで書いたものです。リクエストを送ってレスポンスを確認するテストをリクエストスペックと呼び、
+            <code>spec/requests</code>{' '}
+            に置きます。なお、Railsの標準のテストフレームワークはMinitestで、その場合は <code>test</code>{' '}
+            ディレクトリに置きます。
+          </p>
+          <CodeBlock title="spec/requests/notices_spec.rb" lang="rb" code={noticesSpec.trim()} />
+          <p>
+            <code>RSpec.describe</code> には何のテストかを書き、その中に関連するテストをまとめます。<code>it</code>{' '}
+            がテスト1件です。1行目で読み込んでいる <code>rails_helper</code>{' '}
+            は、テストの前にRailsアプリを起動する設定ファイルで、rspec-railsを導入するときに作成します。
+          </p>
+          <h3>before と let で準備をまとめる</h3>
+          <p>
+            <code>before</code> に書いた処理は、<code>it</code>{' '}
+            を1件実行するたびに、その前に実行されます。ここでは募集ページへのリクエストを送っています。
+          </p>
+          <p>
+            <code>let(:path)</code> は、テストで使う値に <code>path</code> という名前を付けます。<code>{'{ }'}</code>{' '}
+            は、<code>do</code> と <code>end</code> の代わりに使えるブロックの書き方です。ブロックは{' '}
+            <code>path</code> を最初に使ったときに実行され、同じ <code>it</code> の中では、その結果を使い続けます。
+          </p>
+          <p>
+            条件が違うテストは <code>context</code> でまとめます。最後のテストでは <code>let</code>{' '}
+            でパスを書き直しているので、<code>before</code> は <code>/event/7</code> にリクエストを送ります。準備の処理をもう一度書かなくても、条件だけを変えられます。
+          </p>
+          <p>
+            <code>let</code> の値も、<code>before</code> で受け取ったレスポンスも、次の <code>it</code>{' '}
+            には引き継がれません。1件だけを実行しても、全部を実行しても、同じ結果になるように書きます。
+          </p>
+          <h3>一度の実行で、間違っている表示をすべて見つける</h3>
+          <p>
+            前の節のテストは3つの確認を1つの <code>it</code>{' '}
+            に書いたので、最初に失敗した行で止まりました。このファイルでは名前の確認と日時の確認を別の <code>it</code>{' '}
+            に分けています。実習で「日時を代入する行を消す」を選んでください。失敗するのは2件目だけで、3件目も実行されます。
+          </p>
+          {show('日時がないときの出力を見る', () => setRun({ code: 'missing', command: 'all' }))}
+          <p>
+            出力の <code>Failure/Error:</code> には、失敗した <code>expect</code> の行が表示されます。<code>Diff:</code>{' '}
+            では、先頭が <code>-</code> の行が期待した文字列、<code>+</code> の行が実際のレスポンスです。
+            <code>notices_spec.rb:13</code> は、失敗した行がspecファイルの13行目にあることを表します。
+          </p>
+          <p>
+            ただし、<code>it</code>{' '}
+            を増やすと、その数だけリクエストを送るので、テスト全体の実行時間は長くなります。1件目ではステータスコードとイベント名を一緒に確認しました。
+          </p>
+          <h3>失敗したテストだけをもう一度実行する</h3>
+          <p>
+            <code>bundle exec</code>{' '}
+            は、後ろに書いたコマンドを、アプリのGemfileで決めたバージョンのgemを使って実行します。<code>bundle exec rspec</code>{' '}
+            ではすべてのテストが実行され、成功は <code>.</code>、失敗は <code>F</code>{' '}
+            と表示されます。RSpecではテスト1件をexampleと呼ぶので、<code>3 examples, 1 failure</code>{' '}
+            は、3件を実行して1件が失敗したという意味です。
+          </p>
+          <p>
+            <code>--format documentation</code> を付けると、<code>describe</code> や <code>it</code>{' '}
+            に書いた文も表示されます。ファイル名の後に <code>:12</code>{' '}
+            のように行番号を付けると、その行のテストだけを実行できます。
+          </p>
+          <p>
+            テストが失敗すると、出力の最後にある <code>Failed examples:</code>{' '}
+            に、失敗したテストだけを実行するコマンドが表示されます。コードを直したら、まずこのコマンドを実行します。成功したら、ほかのテストに影響がないかを確認するために、すべてのテストを実行します。
+          </p>
+          <Decision
+            label="テストの実行のしかた"
+            hint="スポーツクラブの予約アプリには2,000件のテストがあり、すべて実行すると12分かかります。会費の表示を直している間、テストをどのように実行しますか。"
+            options={[
+              [
+                '1行直すたびに、すべて実行する',
+                '見落としは減りますが、そのたびに12分待つことになります。直している間は関係するテストに絞り、最後にすべて実行しても、同じ問題を見つけられます。',
+              ],
+              [
+                '会費のテストを実行しながら直し、最後にすべて実行する',
+                '直した結果がすぐに分かり、ほかの画面への影響も、変更を共有する前に見つけられます。',
+              ],
+              [
+                '会費のテストだけを実行して終える',
+                '会費の計算は請求書や集計の画面でも使われているかもしれません。直した画面のテストだけではほかの画面への影響を見落とします。',
+              ],
+            ]}
           />
           <h3>次の依頼</h3>
           <p>

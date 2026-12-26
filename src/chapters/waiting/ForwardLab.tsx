@@ -56,7 +56,7 @@ export function LocationLab({ pick, select }: { pick: Pick; select: (v: Pick) =>
             onChange={(host) => select({ ...pick, host })}
           />
           <Choice
-            label="location ^~ /events/"
+            label="設定"
             options={keeps}
             value={pick.keep}
             onChange={(keep) => select({ ...pick, keep })}
@@ -149,7 +149,7 @@ export function PassLab({ view: v, select }: { view: PassView; select: (v: PassV
         <>
           <CodeBlock
             title="/etc/nginx/conf.d/events.conf（一部）"
-            lang="txt"
+            lang="nginx"
             code={`location ${r.location} {\n    proxy_pass ${r.target};\n}`}
           />
           <Rows
@@ -207,7 +207,7 @@ export function HeaderLab({ view, select }: { view: HeaderView; select: (v: Head
           : '接続元、ホスト名、URLは実際と一致しています。'
       }
     >
-      <CodeBlock title="/etc/nginx/conf.d/events.conf（一部）" lang="txt" code={confs[view.setting].trim()} />
+      <CodeBlock title="/etc/nginx/conf.d/events.conf（一部）" lang="nginx" code={confs[view.setting].trim()} />
       <Verdicts
         label="NginxとRailsが受け取った値"
         columns={['項目', `値（ユーザーのIPアドレスは ${visitor}）`]}

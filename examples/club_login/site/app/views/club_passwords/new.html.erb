@@ -1,0 +1,8 @@
+<h1>クラブのアカウントでログイン</h1>
+<%= form_with url: club_password_path do |form| %>
+  <%= form.label :email, "クラブのメールアドレス" %>
+  <%= form.email_field :email %>
+  <%= form.label :password, "クラブのパスワード" %>
+  <%= form.password_field :password %>
+  <%= form.submit "ログインする" %>
+<% end %>

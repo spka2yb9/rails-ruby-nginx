@@ -26,6 +26,7 @@ module Trial
       result = File.join(dir, "result.json")
       child = fork do
         $VERBOSE = nil
+        RSpec.clear_examples
         Dir[File.join(dir, lib)].sort.each { |f| load f }
         yield dir if block_given?
         code = RSpec::Core::Runner.run([spec, "--format", "json", "--out", result, *tags.flat_map { |t| ["--tag", t] }])

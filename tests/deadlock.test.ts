@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { gapBeats, gapData, indexAt, modesOf, pickGap, tryRows } from '../src/labs/gapLocks'
 import { countBeats, deadlockData, lockTable, moveBeats, pickCount, pickMove, pickRetry } from '../src/labs/deadlock'
 
-describe('第36章のデッドロック', () => {
+describe('第42章のデッドロック', () => {
   it('元のイベントからロックするとデッドロックになり、IDの順なら2人とも予約先を変更できる', () => {
     const given = pickMove('given')
     expect(given.results).toEqual(['ok', 'ActiveRecord::Deadlocked'])
@@ -38,6 +39,28 @@ describe('第36章のデッドロック', () => {
       const all = pickCount(way).beats
       expect(lockTable(all, all.length).flat()).not.toContain('イベント7（排他）')
     }
+  })
+
+  it('存在しない行をロックすると行が入る間がロックされ、同じ間に追加する2人がデッドロックになる', () => {
+    expect(pickGap('missing').results).toEqual(['ok', 'ActiveRecord::Deadlocked'])
+    // 2人とも0件の検索を終えた時点で、イベント7と9の行の間をAとBの両方がロックしている。
+    expect(indexAt('missing', 4).map((e) => [e.event, e.account, e.kind])).toEqual([
+      [7, 1, 'row'],
+      [7, 3, 'row'],
+      [8, undefined, 'gap'],
+      [9, 2, 'row'],
+    ])
+    expect(indexAt('missing', 4)[2].note).toBe('AとBがロックしている')
+    for (const way of ['event', 'insert'] as const) {
+      const { results, beats } = pickGap(way)
+      expect(results).toEqual(['ok', 'ok'])
+      expect(beats.some((b) => b.state === 'waiting')).toBe(way === 'event')
+      expect(indexAt(way, beats.length).filter((e) => e.kind === 'new').map((e) => e.account)).toEqual([2, 3])
+      for (const b of gapBeats(way)) expect(b.text).not.toMatch(/undefined|NaN/)
+    }
+    expect(tryRows.map((r) => r[2])).toEqual(['追加できた', '待った', '待った', '待った', '追加できた'])
+    expect([modesOf('found'), modesOf('missing'), modesOf('range')]).toEqual([['X,REC_NOT_GAP'], ['X,GAP'], ['X', 'X', 'X,GAP']])
+    expect(gapData.committed.results).toEqual(['ok', 'ok'])
   })
 
   it('タイムアウトの上限と、タイムアウトとデッドロックの後に残る変更が、本文の説明と一致する', () => {

@@ -1,0 +1,357 @@
+/* 第43〜46章で共通に使う、テーブルの行の変化 */
+.row-changes {
+  display: grid;
+  gap: 12px 18px;
+  align-content: start;
+}
+/* カラムの多いテーブルほど広くする */
+.row-changes.side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+}
+.row-changes.side section {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.row-changes h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 5px;
+  font-size: 13.5px;
+}
+.row-changes h3 small {
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.row-changes table {
+  width: 100%;
+  font-size: 13px;
+}
+.row-changes th,
+.row-changes td {
+  padding: 4px 9px;
+}
+.row-changes.side th,
+.row-changes.side td {
+  padding-inline: 7px;
+}
+.row-changes td i {
+  color: var(--fg-muted);
+  font-style: normal;
+}
+.row-changes td:last-child {
+  width: 3.6em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.row-changes tr.added td {
+  background: #e9f6f0;
+}
+.row-changes tr.added td:last-child {
+  color: #15594f;
+}
+.row-changes tr.removed td {
+  background: #fdeeea;
+  color: #a23623;
+}
+.row-changes tr.removed td:not(:last-child) {
+  text-decoration: line-through;
+}
+.row-changes td.changed {
+  background: #fff3cd;
+}
+.row-changes td.changed del {
+  margin-right: 6px;
+  color: #a23623;
+}
+.sql-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 14px 18px;
+  align-items: start;
+}
+.sql-rows .code-block {
+  margin: 0 0 10px;
+}
+.sql-rows .code-block pre code {
+  white-space: pre-wrap;
+}
+.sql-steps {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sql-steps li {
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: #edf2ff;
+  color: #2645a4;
+}
+.sql-steps li.edge {
+  background: #f4f6fa;
+  color: #3b4a63;
+}
+.sql-steps li.failed {
+  background: #fdeeea;
+  color: #a23623;
+}
+.sql-steps li[aria-current] {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.sql-steps code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: 12px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.sql-rows .lab-note {
+  margin: 9px 0 0;
+}
+.row-changes.side + .verdicts,
+.row-changes.side + .screen-run {
+  margin-top: 14px;
+}
+/* 第44〜46章　実行したコードと結果を詰めて並べる */
+.run-view .code-block {
+  margin: 0 0 12px;
+}
+.run-view .patches {
+  max-height: 420px;
+  overflow: auto;
+}
+.run-view .list-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.run-view .list-run > * {
+  margin-top: 0;
+}
+/* 横に長いテーブルは、入る数だけ横に並べる */
+.wide-rows .row-changes.side {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+}
+.wide-rows td {
+  overflow-wrap: anywhere;
+}
+/* 第43章　割り当てから見たイベント */
+.event-objects {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 12px;
+}
+.event-objects.one {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.event-objects section {
+  padding: 11px 14px;
+  border: 1px solid #b9c7f2;
+  border-radius: 9px;
+  background: #edf2ff;
+}
+.event-objects section.other {
+  border-color: #eec2b8;
+  background: #fdeeea;
+}
+.event-objects section.fixed {
+  border-color: var(--line);
+  background: #f7f9fc;
+}
+.event-objects h3 {
+  margin: 0;
+  font-size: 13.5px;
+}
+.event-objects p {
+  margin: 2px 0;
+  font-size: 13px;
+}
+/* 第45章　送信した内容と、保存された行 */
+.sent-saved {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 14px 18px;
+  align-items: start;
+}
+.run-view .sent-saved {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+}
+.sent-screen {
+  display: grid;
+  gap: 7px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f7f9fc;
+}
+.sent-screen h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 13.5px;
+}
+.sent-screen small {
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.sent-screen div {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  gap: 4px 8px;
+}
+.sent-screen span {
+  padding: 3px 9px;
+  border: 1px solid #b7c0d0;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 13px;
+}
+.sent-screen span i {
+  color: var(--fg-muted);
+  font-style: normal;
+}
+.sent-screen p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #a23623;
+  font-size: 13px;
+}
+.sent-values del {
+  color: #a23623;
+}
+.sent-values td:last-child {
+  width: auto;
+  font-weight: 400;
+}
+.row-errors {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.row-errors li {
+  display: flex;
+  gap: 9px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: #ffede9;
+  color: #9c3128;
+  font-size: 13px;
+}
+.transactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.transactions li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px 9px;
+  border: 1.5px dashed #2f8a72;
+  border-radius: 9px;
+}
+.transactions li.undone {
+  border-color: #c4553f;
+}
+.transactions code {
+  font-size: 12px;
+}
+.signup-stages {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 18px;
+}
+.signup-stages h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.signup-stages p {
+  display: flex;
+  gap: 9px;
+  margin: 0 0 7px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+.signup-stages .moved {
+  background: #e7f6f0;
+  color: #10634f;
+}
+.signup-stages .refused {
+  background: #ffede9;
+  color: #9c3128;
+}
+.signup-stages .row-changes {
+  margin-top: 12px;
+}
+/* 第46章　検索の結果を、期待する結果と比べる */
+.mark-table {
+  width: 100%;
+  font-size: 13px;
+}
+.mark-table th,
+.mark-table td {
+  padding: 4px 7px;
+}
+.mark-table :is(.hit, .wrong) {
+  white-space: nowrap;
+}
+.sql-rows:has(.mark-table) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+}
+.mark-table td.hit {
+  background: #e9f6f0;
+  color: #15594f;
+  font-weight: 600;
+}
+.mark-table td.wrong {
+  background: #fdeeea;
+  color: #a23623;
+  font-weight: 600;
+}
+.sql-rows.sql-found {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+.sql-found .verdicts td code {
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+.sql-found .lab-note {
+  margin: 8px 0 14px;
+}
+/* 集計の結果は、すべての行を表示する */
+.report-lab .experiment .scroll {
+  max-height: none;
+}
+.report-lab .experiment {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+}
+.report-lab .experiment :is(th, td) {
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+.report-lab .field {
+  display: block;
+  margin-top: 14px;
+}
+.report-result {
+  margin-bottom: 14px;
+}
+.report-result .good {
+  color: #14604c;
+  font-weight: 600;
+}

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第15章までのアプリに、団体と所属を追加する。
+# 第16章までのアプリに、団体と所属を追加する。
 require "active_job/railtie"
 require "action_mailer/railtie"
 require "csv"

@@ -1,0 +1,201 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "hours": 744,
+  "scenes": {
+    "paid": {
+      "strict": {
+        "usable": [
+          [
+            10,
+            744
+          ]
+        ],
+        "after": false,
+        "paid_until": "9月1日",
+        "events": [
+          {
+            "hour": 10,
+            "kind": "paid"
+          }
+        ]
+      },
+      "grace": {
+        "usable": [
+          [
+            0,
+            744
+          ]
+        ],
+        "after": true,
+        "paid_until": "9月1日",
+        "events": [
+          {
+            "hour": 10,
+            "kind": "paid"
+          }
+        ]
+      }
+    },
+    "recovered": {
+      "strict": {
+        "usable": [
+          [
+            82,
+            744
+          ]
+        ],
+        "after": false,
+        "paid_until": "9月1日",
+        "events": [
+          {
+            "hour": 10,
+            "kind": "failed"
+          },
+          {
+            "hour": 82,
+            "kind": "paid"
+          }
+        ]
+      },
+      "grace": {
+        "usable": [
+          [
+            0,
+            744
+          ]
+        ],
+        "after": true,
+        "paid_until": "9月1日",
+        "events": [
+          {
+            "hour": 10,
+            "kind": "failed"
+          },
+          {
+            "hour": 82,
+            "kind": "paid"
+          }
+        ]
+      }
+    },
+    "failed": {
+      "strict": {
+        "usable": [],
+        "after": false,
+        "paid_until": "8月1日",
+        "events": [
+          {
+            "hour": 10,
+            "kind": "failed"
+          },
+          {
+            "hour": 82,
+            "kind": "failed"
+          },
+          {
+            "hour": 154,
+            "kind": "failed"
+          }
+        ]
+      },
+      "grace": {
+        "usable": [
+          [
+            0,
+            168
+          ]
+        ],
+        "after": false,
+        "paid_until": "8月1日",
+        "events": [
+          {
+            "hour": 10,
+            "kind": "failed"
+          },
+          {
+            "hour": 82,
+            "kind": "failed"
+          },
+          {
+            "hour": 154,
+            "kind": "failed"
+          }
+        ]
+      }
+    },
+    "cancelled": {
+      "strict": {
+        "usable": [
+          [
+            10,
+            226
+          ]
+        ],
+        "after": false,
+        "paid_until": "9月1日",
+        "events": [
+          {
+            "hour": 10,
+            "kind": "paid"
+          },
+          {
+            "hour": 226,
+            "kind": "cancelled"
+          }
+        ]
+      },
+      "grace": {
+        "usable": [
+          [
+            0,
+            744
+          ]
+        ],
+        "after": false,
+        "paid_until": "9月1日",
+        "events": [
+          {
+            "hour": 10,
+            "kind": "paid"
+          },
+          {
+            "hour": 226,
+            "kind": "cancelled"
+          }
+        ]
+      }
+    }
+  },
+  "twice": {
+    "extend": [
+      "9月1日",
+      "10月1日"
+    ],
+    "pay": [
+      "9月1日",
+      "9月1日"
+    ]
+  },
+  "rows": 1,
+  "joined": {
+    "rows": 1,
+    "same": true,
+    "usable": false
+  },
+  "dates": {
+    "from_previous": [
+      "1月31日",
+      "2月28日",
+      "3月28日",
+      "4月28日"
+    ],
+    "from_start": [
+      "1月31日",
+      "2月28日",
+      "3月31日",
+      "4月30日"
+    ]
+  }
+}

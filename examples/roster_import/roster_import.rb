@@ -26,9 +26,11 @@ class RosterImport < ActiveRecord::Base
   def read_rows!
     csv = CSV.new(text, headers: true)
     csv.each do |row|
-      raise Unreadable, "email と name の列が必要です" unless (%w[email name] - csv.headers).empty?
+      missing = %w[email name] - csv.headers
+      raise Unreadable, "email と name の列が必要です" if missing.any?
       next if row.fields.compact.empty?
-      rows.create!(line: csv.lineno, email: row["email"].to_s.strip, name: row["name"].to_s.strip)
+      rows.create!(line: csv.lineno, email: row["email"].to_s.strip,
+                   name: row["name"].to_s.strip)
     end
   rescue CSV::MalformedCSVError, EncodingError
     raise Unreadable, "CSVとして読めません"

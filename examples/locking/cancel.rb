@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第35章の実行記録に使うコード。予約をキャンセルする3通りの方法と、イベントの行をロックする受付処理。
+# 第41章の実行記録に使うコード。予約をキャンセルする3通りの方法と、イベントの行をロックする受付処理。
 class Reservation
   #region read
   def cancel_after_read!(actor)
@@ -86,7 +86,7 @@ class Event
   #endregion
 end
 
-class GuidesController < MemberController
+class EventsController < MemberController
   before_action :require_account
 
   def edit

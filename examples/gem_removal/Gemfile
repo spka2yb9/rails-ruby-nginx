@@ -1,0 +1,12 @@
+# 記録を取るためのGemfile。3つの表示用のgemをすべて入れ、試すアプリごとに読み込むgemを選ぶ。
+source "https://rubygems.org"
+
+ruby "3.4.8"
+
+gem "rails", "8.1.2"
+gem "mysql2", "0.5.7"
+gem "json", "~> 2.9"
+gem "rspec", "3.13.2"
+gem "draper", "4.0.6", require: false
+gem "active_decorator", "1.6.1", require: false
+gem "view_component", "4.25.0", require: false

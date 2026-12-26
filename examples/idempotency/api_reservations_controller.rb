@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第39章のAPIのうち、この章で使う部分だけを書いたもの。
+# 第49章のAPIのうち、この章で使う部分だけを書いたもの。
 module Api; module V1; end; end
 class Api::V1::ReservationsController < ActionController::API
   include ActionController::HttpAuthentication::Token::ControllerMethods

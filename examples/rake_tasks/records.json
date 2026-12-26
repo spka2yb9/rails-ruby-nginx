@@ -1,0 +1,118 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "tasks": {
+    "written": {
+      "code": "namespace :reminders do\n  desc \"翌日のイベントの参加者に送るメールを保存する（日付も指定できる）\"\n  task :prepare, [:date] => :environment do |_task, args|\n    date = args.date ? Date.iso8601(args.date) : Date.tomorrow\n    count = EventReminder.prepare(date)\n    puts \"#{date} 対象#{count}人\"\n  end\nend",
+      "runs": {
+        "list": {
+          "command": "bin/rails -T reminders",
+          "output": "bin/rails reminders:prepare[date]  # 翌日のイベントの参加者に送るメールを保存する（日付も指定できる）",
+          "status": 0
+        },
+        "plain": {
+          "command": "bin/rails reminders:prepare",
+          "output": "2027-08-21 対象3人",
+          "status": 0
+        },
+        "dated": {
+          "command": "bin/rails \"reminders:prepare[2027-08-22]\"",
+          "output": "2027-08-22 対象1人",
+          "status": 0
+        },
+        "wrong": {
+          "command": "bin/rails \"reminders:prepare[2027-08-32]\"",
+          "output": "bin/rails aborted!\nDate::Error: invalid date (Date::Error)\n\n    date = args.date ? Date.iso8601(args.date) : Date.tomorrow\n                                    ^^^^^^^^^\n/srv/events/current/lib/tasks/reminders.rake:4:in 'Date.iso8601'\n/srv/events/current/lib/tasks/reminders.rake:4:in 'block (2 levels) in <top (required)>'\nTasks: TOP => reminders:prepare\n(See full trace by running task with --trace)",
+          "status": 1
+        }
+      }
+    },
+    "without_desc": {
+      "code": "namespace :reminders do\n  task :prepare, [:date] => :environment do |_task, args|\n    date = args.date ? Date.iso8601(args.date) : Date.tomorrow\n    count = EventReminder.prepare(date)\n    puts \"#{date} 対象#{count}人\"\n  end\nend",
+      "runs": {
+        "list": {
+          "command": "bin/rails -T reminders",
+          "output": "",
+          "status": 0
+        },
+        "plain": {
+          "command": "bin/rails reminders:prepare",
+          "output": "2027-08-21 対象3人",
+          "status": 0
+        },
+        "dated": {
+          "command": "bin/rails \"reminders:prepare[2027-08-22]\"",
+          "output": "2027-08-22 対象1人",
+          "status": 0
+        },
+        "wrong": {
+          "command": "bin/rails \"reminders:prepare[2027-08-32]\"",
+          "output": "bin/rails aborted!\nDate::Error: invalid date (Date::Error)\n\n    date = args.date ? Date.iso8601(args.date) : Date.tomorrow\n                                    ^^^^^^^^^\n/srv/events/current/lib/tasks/reminders.rake:3:in 'Date.iso8601'\n/srv/events/current/lib/tasks/reminders.rake:3:in 'block (2 levels) in <top (required)>'\nTasks: TOP => reminders:prepare\n(See full trace by running task with --trace)",
+          "status": 1
+        }
+      }
+    },
+    "without_environment": {
+      "code": "namespace :reminders do\n  desc \"翌日のイベントの参加者に送るメールを保存する（日付も指定できる）\"\n  task :prepare, [:date] do |_task, args|\n    date = args.date ? Date.iso8601(args.date) : Date.tomorrow\n    count = EventReminder.prepare(date)\n    puts \"#{date} 対象#{count}人\"\n  end\nend",
+      "runs": {
+        "list": {
+          "command": "bin/rails -T reminders",
+          "output": "bin/rails reminders:prepare[date]  # 翌日のイベントの参加者に送るメールを保存する（日付も指定できる）",
+          "status": 0
+        },
+        "plain": {
+          "command": "bin/rails reminders:prepare",
+          "output": "bin/rails aborted!\nNameError: uninitialized constant EventReminder (NameError)\n\n    count = EventReminder.prepare(date)\n            ^^^^^^^^^^^^^\n/srv/events/current/lib/tasks/reminders.rake:5:in 'block (2 levels) in <top (required)>'\nTasks: TOP => reminders:prepare\n(See full trace by running task with --trace)",
+          "status": 1
+        },
+        "dated": {
+          "command": "bin/rails \"reminders:prepare[2027-08-22]\"",
+          "output": "bin/rails aborted!\nNameError: uninitialized constant EventReminder (NameError)\n\n    count = EventReminder.prepare(date)\n            ^^^^^^^^^^^^^\n/srv/events/current/lib/tasks/reminders.rake:5:in 'block (2 levels) in <top (required)>'\nTasks: TOP => reminders:prepare\n(See full trace by running task with --trace)",
+          "status": 1
+        },
+        "wrong": {
+          "command": "bin/rails \"reminders:prepare[2027-08-32]\"",
+          "output": "bin/rails aborted!\nDate::Error: invalid date (Date::Error)\n\n    date = args.date ? Date.iso8601(args.date) : Date.tomorrow\n                                    ^^^^^^^^^\n/srv/events/current/lib/tasks/reminders.rake:4:in 'Date.iso8601'\n/srv/events/current/lib/tasks/reminders.rake:4:in 'block (2 levels) in <top (required)>'\nTasks: TOP => reminders:prepare\n(See full trace by running task with --trace)",
+          "status": 1
+        }
+      }
+    },
+    "rescued": {
+      "code": "namespace :reminders do\n  desc \"翌日のイベントの参加者に送るメールを保存する（日付も指定できる）\"\n  task :prepare, [:date] => :environment do |_task, args|\n    date = args.date ? Date.iso8601(args.date) : Date.tomorrow\n    count = EventReminder.prepare(date)\n    puts \"#{date} 対象#{count}人\"\n  rescue => e\n    puts \"失敗しました　#{e.message}\"\n  end\nend",
+      "runs": {
+        "list": {
+          "command": "bin/rails -T reminders",
+          "output": "bin/rails reminders:prepare[date]  # 翌日のイベントの参加者に送るメールを保存する（日付も指定できる）",
+          "status": 0
+        },
+        "plain": {
+          "command": "bin/rails reminders:prepare",
+          "output": "2027-08-21 対象3人",
+          "status": 0
+        },
+        "dated": {
+          "command": "bin/rails \"reminders:prepare[2027-08-22]\"",
+          "output": "2027-08-22 対象1人",
+          "status": 0
+        },
+        "wrong": {
+          "command": "bin/rails \"reminders:prepare[2027-08-32]\"",
+          "output": "失敗しました　invalid date",
+          "status": 0
+        }
+      }
+    }
+  },
+  "first": {
+    "list": {
+      "command": "bin/rails -T reminders",
+      "output": "bin/rails reminders:prepare  # 翌日のイベントの参加者に送るメールを保存する",
+      "status": 0
+    },
+    "plain": {
+      "command": "bin/rails reminders:prepare",
+      "output": "2027-08-21 対象3人",
+      "status": 0
+    }
+  }
+}

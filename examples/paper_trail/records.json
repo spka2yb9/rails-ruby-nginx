@@ -1,0 +1,241 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "paper_trail": "17.0.1",
+  "columns": [
+    "id",
+    "whodunnit",
+    "created_at",
+    "item_id",
+    "item_type",
+    "event",
+    "object",
+    "object_changes"
+  ],
+  "ways": {
+    "screen": {
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations",
+        "INSERT INTO versions",
+        "COMMIT"
+      ],
+      "error": null,
+      "row": {
+        "status": "cancelled",
+        "touched": true
+      },
+      "versions": [
+        {
+          "event": "create",
+          "whodunnit": "3",
+          "status": null,
+          "object": null
+        },
+        {
+          "event": "update",
+          "whodunnit": "9",
+          "status": [
+            "confirmed",
+            "cancelled"
+          ],
+          "object": {
+            "id": 3,
+            "status": "confirmed"
+          }
+        }
+      ]
+    },
+    "console": {
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations",
+        "INSERT INTO versions",
+        "COMMIT"
+      ],
+      "error": null,
+      "row": {
+        "status": "cancelled",
+        "touched": true
+      },
+      "versions": [
+        {
+          "event": "create",
+          "whodunnit": "3",
+          "status": null,
+          "object": null
+        },
+        {
+          "event": "update",
+          "whodunnit": null,
+          "status": [
+            "confirmed",
+            "cancelled"
+          ],
+          "object": {
+            "id": 3,
+            "status": "confirmed"
+          }
+        }
+      ]
+    },
+    "named": {
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations",
+        "INSERT INTO versions",
+        "COMMIT"
+      ],
+      "error": null,
+      "row": {
+        "status": "cancelled",
+        "touched": true
+      },
+      "versions": [
+        {
+          "event": "create",
+          "whodunnit": "3",
+          "status": null,
+          "object": null
+        },
+        {
+          "event": "update",
+          "whodunnit": "田中",
+          "status": [
+            "confirmed",
+            "cancelled"
+          ],
+          "object": {
+            "id": 3,
+            "status": "confirmed"
+          }
+        }
+      ]
+    },
+    "columns": {
+      "sql": [
+        "UPDATE reservations"
+      ],
+      "error": null,
+      "row": {
+        "status": "cancelled",
+        "touched": false
+      },
+      "versions": [
+        {
+          "event": "create",
+          "whodunnit": "3",
+          "status": null,
+          "object": null
+        }
+      ]
+    },
+    "all": {
+      "sql": [
+        "UPDATE reservations"
+      ],
+      "error": null,
+      "row": {
+        "status": "cancelled",
+        "touched": false
+      },
+      "versions": [
+        {
+          "event": "create",
+          "whodunnit": "3",
+          "status": null,
+          "object": null
+        }
+      ]
+    },
+    "destroy": {
+      "sql": [
+        "BEGIN",
+        "INSERT INTO versions",
+        "DELETE FROM reservations",
+        "COMMIT"
+      ],
+      "error": null,
+      "row": null,
+      "versions": [
+        {
+          "event": "create",
+          "whodunnit": "3",
+          "status": null,
+          "object": null
+        },
+        {
+          "event": "destroy",
+          "whodunnit": "9",
+          "status": [
+            "confirmed",
+            null
+          ],
+          "object": {
+            "id": 3,
+            "status": "confirmed"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "sql": [
+        "DELETE FROM reservations"
+      ],
+      "error": null,
+      "row": null,
+      "versions": [
+        {
+          "event": "create",
+          "whodunnit": "3",
+          "status": null,
+          "object": null
+        }
+      ]
+    },
+    "failed": {
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations",
+        "INSERT INTO versions",
+        "ROLLBACK"
+      ],
+      "error": "後の処理で失敗",
+      "row": {
+        "status": "confirmed",
+        "touched": false
+      },
+      "versions": [
+        {
+          "event": "create",
+          "whodunnit": "3",
+          "status": null,
+          "object": null
+        }
+      ]
+    }
+  },
+  "expired": {
+    "sql": [
+      "UPDATE reservations"
+    ],
+    "error": null,
+    "row": {
+      "status": "cancelled",
+      "touched": false
+    },
+    "versions": [
+      {
+        "event": "create",
+        "whodunnit": "3",
+        "status": null,
+        "object": null
+      }
+    ]
+  },
+  "restored": {
+    "id": 3,
+    "status": "confirmed"
+  }
+}

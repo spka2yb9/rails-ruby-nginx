@@ -7,11 +7,12 @@ require "tempfile"
 class Worker
   attr_reader :pid
 
-  def initialize(file, smtp_port:, env: {}, queues: %w[mailers default], timeout: 25)
+  def initialize(file, smtp_port:, env: {}, queues: %w[mailers default], timeout: 25, threads: 5)
     @log = Tempfile.new("sidekiq")
-    @pid = spawn({"SMTP_PORT" => smtp_port.to_s, **env}, "bundle", "exec", "sidekiq", "-r", file, "-c", "5", "-t", timeout.to_s, *queues.flat_map { |q| ["-q", q] },
+    running = Sidekiq::ProcessSet.new.size
+    @pid = spawn({"SMTP_PORT" => smtp_port.to_s, **env}, "bundle", "exec", "sidekiq", "-r", file, "-c", threads.to_s, "-t", timeout.to_s, *queues.flat_map { |q| ["-q", q] },
                  out: @log.path, err: @log.path)
-    Worker.wait_until("Sidekiqの起動") { Sidekiq::ProcessSet.new.size == 1 || exited? }
+    Worker.wait_until("Sidekiqの起動") { Sidekiq::ProcessSet.new.size > running || exited? }
     raise "Sidekiqが起動しませんでした\n#{log}" if exited?
   end
 

@@ -1,5 +1,5 @@
 /* 予約を受け付けながら本番環境を更新する */
-/* 第55章　デプロイのログ */
+/* 第69章　デプロイのログ */
 .deploy-log {
   display: grid;
   gap: 5px;
@@ -51,7 +51,7 @@
   background: #3954c9;
   color: #fff;
 }
-/* 第55章　CSSの有無で変わる画面 */
+/* 第69章　CSSの有無で変わる画面 */
 .page-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -109,7 +109,7 @@
   color: #0000b8;
   text-decoration: underline;
 }
-/* 第55章　リリースの削除 */
+/* 第69章　リリースの削除 */
 .release-shelf {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -154,7 +154,7 @@
 .release-shelf .used span {
   background: #a23623;
 }
-/* 第56章　発行したSQL、バージョンとカラムの一覧、段階の表 */
+/* 第70章　発行したSQL、バージョンとカラムの一覧、段階の表 */
 div.sent-sql {
   display: grid;
   gap: 3px;
@@ -215,7 +215,7 @@ div.sent-sql code {
 .phase-table .later {
   opacity: 0.28;
 }
-/* 第57章　3台のサーバー */
+/* 第71章　3台のサーバー */
 .fleet {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -241,7 +241,7 @@ div.sent-sql code {
 }
 .fleet .now {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .fleet li > span {
   color: var(--fg-muted);
@@ -282,7 +282,7 @@ div.sent-sql code {
   color: var(--fg-muted);
 }
 
-/* 第58章　失敗した後の4台と連絡メール */
+/* 第72章　失敗した後の4台と連絡メール */
 .fleet.four {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -314,7 +314,7 @@ div.sent-sql code {
   border-radius: 10px;
   background: #fff;
 }
-.letter h4 {
+.letter h3 {
   margin: 6px 0 10px;
   font-size: 16px;
 }

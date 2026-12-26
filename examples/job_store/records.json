@@ -1,0 +1,122 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "solid_queue": "1.7.2",
+  "mysql": "8.4.13",
+  "shutdown_timeout": 5,
+  "alive_threshold": 300,
+  "enqueued": [
+    "BEGIN",
+    "INSERT INTO reservations …",
+    "INSERT INTO solid_queue_jobs …",
+    "INSERT INTO solid_queue_ready_executions …",
+    "COMMIT"
+  ],
+  "row": {
+    "queue_name": "mailers",
+    "class_name": "ConfirmationJob",
+    "arguments": [
+      1
+    ],
+    "finished_at": null
+  },
+  "fetch": "SELECT id, job_id FROM solid_queue_ready_executions WHERE queue_name = 'mailers' ORDER BY priority ASC, job_id ASC LIMIT 3 FOR UPDATE SKIP LOCKED",
+  "writes": {
+    "enqueue": [
+      "INSERT INTO solid_queue_jobs",
+      "INSERT INTO solid_queue_ready_executions"
+    ],
+    "perform": [
+      "INSERT INTO solid_queue_claimed_executions",
+      "DELETE FROM solid_queue_ready_executions",
+      "UPDATE solid_queue_jobs",
+      "DELETE FROM solid_queue_claimed_executions"
+    ]
+  },
+  "stops": [
+    {
+      "stop": "before_commit",
+      "reservations": 0,
+      "left": {
+        "ready": 0,
+        "claimed": 0,
+        "failed": 0
+      },
+      "finished": {
+        "ready": 0,
+        "claimed": 0,
+        "failed": 0
+      },
+      "error": null,
+      "mails": 0
+    },
+    {
+      "stop": "after_commit",
+      "reservations": 1,
+      "left": {
+        "ready": 1,
+        "claimed": 0,
+        "failed": 0
+      },
+      "finished": {
+        "ready": 0,
+        "claimed": 0,
+        "failed": 0
+      },
+      "error": null,
+      "mails": 1
+    },
+    {
+      "stop": "fetched",
+      "reservations": 1,
+      "left": {
+        "ready": 0,
+        "claimed": 0,
+        "failed": 1
+      },
+      "finished": {
+        "ready": 0,
+        "claimed": 0,
+        "failed": 1
+      },
+      "error": {
+        "class": "SolidQueue::Processes::ProcessExitError",
+        "message": "Process pid=2102 exited unexpectedly. Received unhandled signal 9."
+      },
+      "mails": 0
+    },
+    {
+      "stop": "replied",
+      "reservations": 1,
+      "left": {
+        "ready": 1,
+        "claimed": 0,
+        "failed": 0
+      },
+      "finished": {
+        "ready": 0,
+        "claimed": 0,
+        "failed": 0
+      },
+      "error": null,
+      "mails": 2
+    }
+  ],
+  "retried": {
+    "mails": 1,
+    "jobs": {
+      "ready": 0,
+      "claimed": 0,
+      "failed": 0
+    }
+  },
+  "refused": {
+    "jobs": {
+      "ready": 0,
+      "claimed": 0,
+      "failed": 1
+    },
+    "scheduled": 0,
+    "error": "Errno::ECONNREFUSED"
+  }
+}

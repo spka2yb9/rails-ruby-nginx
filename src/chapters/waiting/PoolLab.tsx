@@ -1,4 +1,4 @@
-import { Database, Hourglass, Network, Search } from 'lucide-react'
+import { Database, Hourglass, Network, Search, Unplug } from 'lucide-react'
 import { Choice, Range } from '../../components/controls'
 import { CodeBlock, extractRegion } from '../../components/code'
 import { Bars, Lab } from '../../components/Lab'
@@ -6,6 +6,7 @@ import { Rows } from '../../components/Workshop'
 import {
   check,
   clues,
+  connectionErrors,
   dbLimits,
   estimate,
   guesses,
@@ -19,6 +20,7 @@ import {
   SPARE,
   statRow,
   styles,
+  troubles,
   type Guess,
   type Limit,
   type ManyStyle,
@@ -26,6 +28,7 @@ import {
   type Pool,
   type Sample,
   type Style,
+  type Trouble,
 } from '../../labs/waiting/pool'
 import { Logs, Spans } from './parts'
 import app from '../../../examples/pool/config.ru?raw'
@@ -237,6 +240,41 @@ export function PlanLab({ plan, select }: { plan: Plan; select: (v: Plan) => voi
       <p>
         どのリクエストも、開始から終了までコネクションを1本占有すると仮定します。リクエストは各ワーカーに均等に振り分けられます。
       </p>
+    </Lab>
+  )
+}
+
+export function TroubleLab({ trouble, select }: { trouble: Trouble; select: (v: Trouble) => void }) {
+  const log = trouble === 'cut_outside' ? null : connectionErrors[trouble]
+  return (
+    <Lab
+      title="接続に失敗したときのRailsのログ"
+      icon={Unplug}
+      badge="実行記録"
+      options={<Choice label="起きたこと" options={troubles} value={trouble} onChange={select} />}
+      tone={log ? 'bad' : undefined}
+      result={
+        !log
+          ? '検索と保存は接続し直して成功し、ほかの2つは例外になりました。'
+          : trouble.endsWith('inside')
+            ? '接続し直さずに、例外を発生させました。'
+            : `例外が発生するまでに${log.seconds}秒かかりました。`
+      }
+    >
+      {log ? (
+        <>
+          <p>イベントの件数を取得する Event.count を実行しました。スタックトレースは省略しています。</p>
+          <Logs name="Railsのログ" lines={log.log.map((text) => ({ text, on: text.startsWith('Caused by') }))} />
+        </>
+      ) : (
+        <Rows
+          label="接続が切れた後に実行した処理"
+          columns={['実行した処理', '結果', 'コネクションの番号']}
+          rows={connectionErrors.cut_outside.map((r) =>
+            r.failed ? [r.code, r.failed, ''] : [r.code, '成功', `${r.before} → ${r.after}`],
+          )}
+        />
+      )}
     </Lab>
   )
 }

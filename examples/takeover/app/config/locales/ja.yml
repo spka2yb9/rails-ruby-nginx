@@ -1,0 +1,8 @@
+ja:
+  enrollments:
+    new:
+      title: 受講の申し込み
+      submit: 申し込む
+    create:
+      closed: この講座は受付期間ではありません。
+      done: 申し込みを受け付けました。

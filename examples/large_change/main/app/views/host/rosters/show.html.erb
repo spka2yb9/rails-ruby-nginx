@@ -1,0 +1,6 @@
+<h1><%= @event.title %>の名簿</h1>
+<ol>
+  <% @reservations.each do |reservation| %>
+    <li><%= reservation.name %></li>
+  <% end %>
+</ol>

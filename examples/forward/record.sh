@@ -23,12 +23,15 @@ start_puma puma.log -b tcp://127.0.0.1:9292 "$here/config.ru"
 
 # 1　リクエストごとに、選ばれた location を調べる。
 : > location.tsv
-for keep in no yes; do
-  if [[ $keep == yes ]]; then cp "$here/location.conf" conf.d/events.conf
-  else sed '/#region keep/,/#endregion/d' "$here/location.conf" > conf.d/events.conf; fi
+for keep in no yes try; do
+  case $keep in
+    no) sed '/#region keep/,/#endregion/d' "$here/location.conf" > conf.d/events.conf ;;
+    yes) cp "$here/location.conf" conf.d/events.conf ;;
+    try) { sed -n '/#region default/,/#endregion/p' "$here/location.conf"; cat "$here/try_files.conf"; } > conf.d/events.conf ;;
+  esac
   start_nginx
   for host in events.example.com old.example.com; do
-    for path in /events/12 /events/12/photo.png /assets/app.css /up; do
+    for path in /events/12 /events/12/photo.png /assets/app.css /up /assets/old.css; do
       code=$(get -H "Host: $host" "http://10.0.1.11$path")
       printf '%s\t%s\t%s\t%s\t%s\n' "$keep" "$host" "$path" "$code" "$(header X-Location)" >> location.tsv
     done
@@ -52,15 +55,15 @@ done <<'LIST'
 LIST
 stop_puma
 
-# 3　2つの転送先に、リクエストを6件送る。
+# 3　2つの転送先に、リクエストを6件送る。none では、どちらのPumaも起動しない。
 cp "$here/upstream.conf" conf.d/events.conf
-for alive in both one; do
-  binds=(-b tcp://10.0.1.11:9292); [[ $alive == one ]] || binds+=(-b tcp://10.0.1.12:9292)
-  PUMA_READY=http://10.0.1.11:9292/up start_puma puma.log "${binds[@]}" "$here/config.ru"
+for alive in both one none; do
+  binds=(-b tcp://10.0.1.11:9292); [[ $alive != both ]] || binds+=(-b tcp://10.0.1.12:9292)
+  [[ $alive == none ]] || PUMA_READY=http://10.0.1.11:9292/up start_puma puma.log "${binds[@]}" "$here/config.ru"
   start_nginx
-  : > logs/turn.log
+  : > logs/turn.log; : > logs/error.log
   for _ in {1..6}; do get -H 'Host: events.example.com' http://10.0.1.11/events/12 >/dev/null; done
-  stop_nginx; stop_puma; mv logs/turn.log "turn.$alive"
+  stop_nginx; stop_puma; mv logs/turn.log "turn.$alive"; cp logs/error.log "error.$alive"
 done
 
 # 4　転送するヘッダーと、信頼する接続元

@@ -5,13 +5,15 @@ require "socket"
 # 実行記録を作るための小さなSMTPサーバー。指定したレスポンスを返し、通信の内容と受信したメールを保持する。
 # answers は {"RCPT" => "550 …"} の形で指定する。:silent を指定すると、レスポンスを返さない。
 class SmtpServer
-  Mail_ = Struct.new(:from, :to, :data)
+  Mail_ = Struct.new(:from, :to, :data, :at)
   attr_reader :port, :talk, :inbox
   # delay はメールを受け付ける前、hold は受け付けた後に、レスポンスを遅らせる秒数。
-  attr_accessor :answers, :delay, :hold
+  # rate を指定すると、1秒間に受け付ける数を超えたメールを454で拒否する。
+  attr_accessor :answers, :delay, :hold, :rate
 
   def initialize(answers = {}, delay: 0)
     @answers, @delay, @hold, @talk, @inbox = answers, delay, 0, [], []
+    @accepted, @lock = [], Mutex.new
     @server = TCPServer.new("127.0.0.1", 0)
     @port = @server.addr[1]
     @thread = Thread.new { loop { Thread.new(@server.accept) { |s| serve(s) } } }
@@ -45,6 +47,8 @@ class SmtpServer
         end
         @talk << ["app", "（本文）"] << ["app", "."]
         sleep @delay
+        next say(socket, ".", "454 Throttling failure: Maximum sending rate exceeded") if @rate && full?
+        mail.at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         @inbox << mail
         sleep @hold
         say(socket, ".", "250 OK queued as #{@inbox.size}")
@@ -55,6 +59,16 @@ class SmtpServer
     nil
   ensure
     socket.close
+  end
+
+  def full?
+    @lock.synchronize do
+      now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      @accepted.reject! { |at| at <= now - 1 }
+      next true if @accepted.size >= @rate
+      @accepted << now
+      false
+    end
   end
 
   def say(socket, verb, text)

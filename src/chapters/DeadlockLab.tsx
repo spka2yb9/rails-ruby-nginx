@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Hourglass, Repeat, UsersRound } from 'lucide-react'
+import { ArrowLeftRight, Hourglass, ListTree, Repeat, UsersRound } from 'lucide-react'
 import { Rows } from '../components/Workshop'
 import { Choice } from '../components/controls'
 import { Console, Journey, Lab } from '../components/Lab'
@@ -16,6 +16,7 @@ import {
   type MoveWay,
   type RetryPlace,
 } from '../labs/deadlock'
+import { gapBeats, gapWays, indexAt, type GapWay } from '../labs/gapLocks'
 
 const Locks = ({ rows }: { rows: string[][] }) => (
   <Rows label="イベントの行のロック" columns={['コネクション', '保持しているロック', '待っている行']} rows={rows} />
@@ -90,6 +91,45 @@ export function CountLab({ way, select }: { way: CountWay; select: (v: CountWay)
         start="まだSQLを実行していません。天体観測会（イベント7）の定員は3人で、予約は1件です。"
       >
         {(at) => <Locks rows={lockTable(pickCount(way).beats, at)} />}
+      </Journey>
+    </Lab>
+  )
+}
+
+export function GapLab({ way, select }: { way: GapWay; select: (v: GapWay) => void }) {
+  const result = {
+    missing: '予約できたのは青木さんだけです。別の会員として検索した森さんの処理では、例外が発生しました。',
+    event: '2人とも予約できました。森さんの処理は、青木さんの処理がコミットするのを待ってから検索しました。',
+    insert: '2人とも予約できました。どちらの処理も待っていません。',
+  }[way]
+  return (
+    <Lab
+      title="まだ予約のない写真教室に2人が申し込む"
+      icon={ListTree}
+      badge="実行記録"
+      options={<Choice label="予約がないことの確かめ方" options={gapWays} value={way} onChange={select} />}
+      tone={way === 'missing' ? 'bad' : 'good'}
+      result={result}
+    >
+      <Journey
+        id={way}
+        names={['A　青木さん（会員2）', 'B　森さん（会員3）']}
+        beats={gapBeats(way)}
+        start="まだSQLを実行していません。写真教室（イベント8）の予約は0件です。"
+      >
+        {(at) => (
+          <div className="index-order">
+            <h3>予約のユニークインデックス</h3>
+            <ol>
+              {indexAt(way, at).map((e) => (
+                <li key={e.kind + e.event + e.account} className={e.kind}>
+                  <span>{e.account ? `イベント${e.event}、会員${e.account}` : 'この間に入る予約'}</span>
+                  <small>{e.note}</small>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
       </Journey>
     </Lab>
   )

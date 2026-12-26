@@ -1,0 +1,21 @@
+<h1><%= @reservation.event.title %>のアンケート</h1>
+<p><%= @reservation.name %> さん、ご参加ありがとうございました。</p>
+
+<% @answer.errors.full_messages.each do |message| %>
+  <p role="alert"><%= message %></p>
+<% end %>
+
+<%= form_with model: @answer, url: survey_path(params[:token]), method: :post do |form| %>
+  <fieldset>
+    <legend>満足度を選んでください</legend>
+    <% SurveyAnswer::RATINGS.each do |value, label| %>
+      <label><%= form.radio_button :rating, value %> <%= label %></label>
+    <% end %>
+  </fieldset>
+
+  <p>
+    <%= form.label :comment, "感想（500文字まで）" %>
+    <%= form.text_area :comment, maxlength: 500 %>
+  </p>
+  <%= form.submit "送信する" %>
+<% end %>

@@ -1,0 +1,94 @@
+/* 第83章　1本が1ページ。塗った高さが使っている割合 */
+.page-fill {
+  margin: 0;
+}
+.page-fill figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.page-fill small {
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.page-fill div {
+  display: flex;
+  gap: 2px;
+  height: 150px;
+  margin-top: 9px;
+}
+.page-fill i {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  max-width: 14px;
+  border-radius: 2px;
+  background: #e6eaf2;
+}
+.page-fill b {
+  width: 100%;
+  border-radius: 2px;
+  background: #3954c9;
+}
+/* 申し込み1件を1本の線で表す */
+.bookings svg rect {
+  fill: #fdeecf;
+}
+.bookings svg text {
+  font-size: 18px;
+}
+.bookings svg line {
+  stroke: #3954c9;
+  stroke-width: 2.2;
+}
+.bookings svg line.slow {
+  stroke: #c4503b;
+}
+.bookings figcaption i.shade {
+  background: #f6d793;
+}
+.stacked {
+  display: grid;
+  gap: 16px;
+}
+/* 1文字ごとのバイト */
+.sql-rows.convert {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.char-bytes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.char-bytes li {
+  padding: 5px 9px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #fff;
+  text-align: center;
+}
+.char-bytes b {
+  display: block;
+  font-size: 19px;
+  font-weight: 500;
+}
+.char-bytes code {
+  display: block;
+  font-size: 12.5px;
+}
+.char-bytes small {
+  color: var(--fg-muted);
+}
+.char-bytes li.over {
+  border-color: #c4503b;
+  background: #fdf1ee;
+}
+.char-bytes li.over small {
+  color: #a5392a;
+  font-weight: 600;
+}

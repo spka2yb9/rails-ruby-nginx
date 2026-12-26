@@ -1,0 +1,27 @@
+/* 第5・6章　コマンドの実行記録 */
+.spec-run {
+  display: grid;
+  gap: 14px;
+}
+.spec-run .assertions {
+  margin: 0;
+}
+.spec-run .assertions li {
+  font-size: 13px;
+}
+.repairs th small {
+  display: block;
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.repairs td {
+  vertical-align: top;
+}
+.repairs pre {
+  margin: 0;
+  font: 13px/1.75 var(--mono);
+  white-space: pre-wrap;
+}
+.repairs pre + pre {
+  margin-top: 6px;
+}

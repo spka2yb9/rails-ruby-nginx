@@ -18,6 +18,7 @@ import {
   version,
   workerRows,
 } from '../src/labs/rollout/cutover'
+import { apps, appsOf, deployWith, gemsData, noteOf, plannedRows, setups, waited } from '../src/labs/rollout/deployGems'
 import {
   cellResult,
   cellRows,
@@ -78,7 +79,7 @@ import {
 const words = (beats: { beat: { text: unknown; code?: string } }[]) =>
   beats.map(({ beat }) => ('code' in beat ? `${beat.code}　` : '') + beat.text).join('\n')
 
-describe('第55章のCapistranoによるデプロイ', () => {
+describe('第69章のCapistranoによるデプロイ', () => {
   it('ログのコマンドを漏れなく段階に分け、マイグレーションはapp01だけで実行する', () => {
     const all = cutoverData.deploy.flatMap((t) => t.steps)
     expect(stages.flatMap((s) => logRows(s.value, 'all'))).toHaveLength(all.length)
@@ -155,9 +156,44 @@ describe('第55章のCapistranoによるデプロイ', () => {
     ])
     expect(dirsData.cleanup.at(-1)!.app02).toMatch(/\(deleted\)$/)
   })
+
+  it('gemのタスクで再起動した結果が、本文に書いた秒数とステータスコードに合う', () => {
+    const page = (setup: (typeof setups)[number]['value'], app: (typeof apps)[number]['value'] = 'starts') =>
+      deployWith(setup, app).rows[0].spans.map((s) => `${s.name} ${s.from}`)
+    expect(page('restart')).toEqual(['前のバージョン 0', '502 0.1', '新しいバージョン 4.1'])
+    expect(page('restart', 'fails')).toEqual(['前のバージョン 0', '502 0.1'])
+    expect(page('preload')).toEqual(['前のバージョン 0', '表示を待つ 0.1', '前のバージョン 4', '502 8.9'])
+    expect(page('phased')).toEqual(['前のバージョン 0', '新しいバージョン 3.8'])
+    expect(page('wait')).toEqual(['前のバージョン 0', '新しいバージョン 4.5'])
+    for (const setup of ['phased', 'wait'] as const) expect(page(setup, 'fails')).toEqual(['前のバージョン 0'])
+    expect(page('socket')).toEqual(['前のバージョン 0', '表示を待つ 0.1', '新しいバージョン 4.1'])
+    expect(page('socket', 'fails')).toEqual(['前のバージョン 0', '60秒待って504 0.1'])
+    expect(noteOf('restart', 'starts')).toContain('4.0秒の間、502')
+    expect(noteOf('socket', 'starts')).toContain('最長で4.0秒')
+
+    const task = (setup: 'phased' | 'wait', name: string, app: (typeof apps)[number]['value'] = 'starts') =>
+      deployWith(setup, app).rows[1].spans.find((s) => s.name === name)
+    const long = task('wait', 'puma:wait')!
+    expect(Math.floor(long.to - long.from)).toBe(8)
+    expect(task('phased', 'puma:reload', 'fails')).toBeDefined()
+    expect(deployWith('phased', 'fails').after).toEqual(['失敗', '再起動の途中', '前のバージョン'])
+    expect(deployWith('phased', 'starts').after[1]).toBe('再起動の途中')
+    for (const s of setups) for (const a of appsOf(s.value)) expect(noteOf(s.value, a.value)).toMatch(/。$/)
+
+    const { rollback, nodir } = gemsData.scenes
+    expect(rollback.requests.at(-1)).toMatchObject({ from: 4, status: '200' })
+    expect(nodir.exit).toBe(0)
+    expect(nodir.requests.map((r) => r.version)).not.toContain(nodir.now.current)
+    expect([gemsData.reloads.length, waited.length]).toEqual([5, 1])
+    expect(gemsData.linger).toEqual(['200', '502'])
+    expect(plannedRows.map((r) => r[0])).toEqual([
+      'sidekiq:quiet', 'bundler:install', 'deploy:assets:precompile', 'deploy:migrating',
+      'sidekiq:stop', 'deploy:symlink:release', 'puma:restart', 'sidekiq:start',
+    ])
+  })
 })
 
-describe('第56章のテーブルの変更', () => {
+describe('第70章のテーブルの変更', () => {
   it('変更前の確認では、本文に書いた件数とタイムアウトが出る', () => {
     const [table, note, long, wait] = checks.map((c) => c.output)
     expect(table).not.toContain('loan_item')
@@ -228,16 +264,18 @@ describe('第56章のテーブルの変更', () => {
       'INPLACE、LOCK=NONE',
       'INPLACE、LOCK=NONE',
       'INPLACE、LOCK=NONE',
+      'INPLACE、LOCK=NONE',
       'COPY、LOCK=SHARED',
       'COPY、LOCK=SHARED',
       'COPY、LOCK=SHARED',
     ])
     expect(columnsData.half).toMatchObject({ column: true })
     expect(columnsData.half.again).toContain("Duplicate column name 'loan_item'")
+    expect(columnsData.left).toContain('Invalid use of NULL value')
   })
 })
 
-describe('第57章の複数台へのデプロイ', () => {
+describe('第71章の複数台へのデプロイ', () => {
   it('1台を外している間のキャパシティから、処理待ちのリクエスト数とレスポンスタイムを計算する', () => {
     const two = simulate({ servers: '2', batch: '1', arrive: 60 })
     expect(two.phases.map((p) => p.queue)).toEqual([0, 1200, 2400])
@@ -294,7 +332,7 @@ describe('第57章の複数台へのデプロイ', () => {
   })
 })
 
-describe('第58章の失敗とロールバック', () => {
+describe('第72章の失敗とロールバック', () => {
   it('失敗したタイミングによって、動いているバージョンが違う', () => {
     expect(points.map((p) => failed(p.value).exit)).toEqual([1, 1, 0])
     expect(running(failed('migrate').servers)).toEqual([['v7', 'v7'], ['v7', 'v7'], ['v7', 'v7'], ['v7']])

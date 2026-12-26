@@ -1,0 +1,172 @@
+{
+  "versions": {
+    "ruby": "3.4.8",
+    "rails": "8.1.2",
+    "draper": "4.0.6",
+    "active_decorator": "1.6.1",
+    "view_component": "4.25.0"
+  },
+  "searches": {
+    "draper": [
+      "Gemfile:6:gem \"draper\", \"4.0.6\"",
+      "app/decorators/application_decorator.rb:1:class ApplicationDecorator < Draper::Decorator"
+    ],
+    "draper|decorat": [
+      "Gemfile:6:gem \"draper\", \"4.0.6\"",
+      "app/controllers/loans_controller.rb:6:    @loans = LoanDecorator.decorate_collection(loans)",
+      "app/controllers/slips_controller.rb:3:    @loan = Loan.find(params[:loan_id]).decorate",
+      "app/decorators/application_decorator.rb:1:class ApplicationDecorator < Draper::Decorator",
+      "app/decorators/loan_decorator.rb:1:class LoanDecorator < ApplicationDecorator",
+      "app/models/loan_csv.rb:3:    loans.decorate.map { |loan| \"#{loan.id},#{loan.title}\" }.join(\"\\n\")"
+    ]
+  },
+  "states": {
+    "before": {
+      "result": [
+        {
+          "name": "一覧に、借りた人と返す日を表示する",
+          "ok": true,
+          "status": 200
+        },
+        {
+          "name": "受け渡し票に、借りた人と返す日を表示する",
+          "ok": true,
+          "status": 200
+        },
+        {
+          "name": "CSVに、借りた人と返す日を出力する",
+          "ok": true,
+          "status": 200
+        }
+      ],
+      "error": null,
+      "left": [
+        "Gemfile:6:gem \"draper\", \"4.0.6\"",
+        "app/controllers/loans_controller.rb:6:    @loans = LoanDecorator.decorate_collection(loans)",
+        "app/controllers/slips_controller.rb:3:    @loan = Loan.find(params[:loan_id]).decorate",
+        "app/decorators/application_decorator.rb:1:class ApplicationDecorator < Draper::Decorator",
+        "app/decorators/loan_decorator.rb:1:class LoanDecorator < ApplicationDecorator",
+        "app/models/loan_csv.rb:3:    loans.decorate.map { |loan| \"#{loan.id},#{loan.title}\" }.join(\"\\n\")"
+      ]
+    },
+    "hasty": {
+      "result": [
+        {
+          "name": "一覧に、借りた人と返す日を表示する",
+          "ok": true,
+          "status": 200
+        },
+        {
+          "name": "受け渡し票に、借りた人と返す日を表示する",
+          "ok": false,
+          "status": 500
+        },
+        {
+          "name": "CSVに、借りた人と返す日を出力する",
+          "ok": false,
+          "status": 500
+        }
+      ],
+      "error": "NoMethodError (undefined method 'decorate' for an instance of Loan):",
+      "left": [
+        "app/controllers/slips_controller.rb:3:    @loan = Loan.find(params[:loan_id]).decorate",
+        "app/models/loan_csv.rb:3:    loans.decorate.map { |loan| \"#{loan.id},#{loan.title}\" }.join(\"\\n\")"
+      ]
+    },
+    "done": {
+      "result": [
+        {
+          "name": "一覧に、借りた人と返す日を表示する",
+          "ok": true,
+          "status": 200
+        },
+        {
+          "name": "受け渡し票に、借りた人と返す日を表示する",
+          "ok": true,
+          "status": 200
+        },
+        {
+          "name": "CSVに、借りた人と返す日を出力する",
+          "ok": true,
+          "status": 200
+        }
+      ],
+      "error": null,
+      "left": []
+    }
+  },
+  "removed": [
+    "activemodel-serializers-xml",
+    "draper",
+    "request_store",
+    "ruby2_keywords"
+  ],
+  "total": 66,
+  "ways": {
+    "helper": {
+      "files": [
+        "app/helpers/loans_helper.rb"
+      ],
+      "lines": 5,
+      "gems": [],
+      "page": {
+        "status": 200,
+        "html": "<ul><li>伊藤 さん（双眼鏡A、9月4日まで）</li></ul>"
+      }
+    },
+    "card": {
+      "files": [
+        "app/decorators/loan_card.rb"
+      ],
+      "lines": 5,
+      "gems": [],
+      "page": {
+        "status": 200,
+        "html": "<ul><li>伊藤 さん（双眼鏡A、9月4日まで）</li></ul>"
+      }
+    },
+    "draper": {
+      "files": [
+        "app/decorators/loan_decorator.rb"
+      ],
+      "lines": 7,
+      "gems": [
+        "activemodel-serializers-xml",
+        "draper",
+        "request_store",
+        "ruby2_keywords"
+      ],
+      "page": {
+        "status": 200,
+        "html": "<ul><li>伊藤 さん（双眼鏡A、9月4日まで）</li></ul>"
+      }
+    },
+    "active_decorator": {
+      "files": [
+        "app/decorators/loan_decorator.rb"
+      ],
+      "lines": 5,
+      "gems": [
+        "active_decorator"
+      ],
+      "page": {
+        "status": 200,
+        "html": "<ul><li>伊藤 さん（双眼鏡A、9月4日まで）</li></ul>"
+      }
+    },
+    "view_component": {
+      "files": [
+        "app/components/loan_card_component.html.erb",
+        "app/components/loan_card_component.rb"
+      ],
+      "lines": 10,
+      "gems": [
+        "view_component"
+      ],
+      "page": {
+        "status": 200,
+        "html": "<ul><li>伊藤 さん（双眼鏡A、9月4日まで）</li></ul>"
+      }
+    }
+  }
+}

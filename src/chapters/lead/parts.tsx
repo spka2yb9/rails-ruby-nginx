@@ -69,11 +69,12 @@ export function Schedule({
 }) {
   const all = daysTo(from, to)
   const at = (date: string) => Math.min(100, Math.max(0, (100 * daysTo(from, date)) / all))
-  const weekly = all < 150
+  // 目盛りの間隔。2週間までは1日、150日までは1週間、それより長ければ1か月。
+  const step = all < 15 ? 1 : all < 150 ? 7 : 0
   const ticks: string[] = []
   for (let d = 0; d < all; d++) {
     const date = addDays(from, d)
-    if (weekly ? d % 7 === 0 : date.endsWith('-01')) ticks.push(date)
+    if (step ? d % step === 0 : date.endsWith('-01')) ticks.push(date)
   }
   return (
     <figure className="spans schedule" aria-label={label}>
@@ -91,7 +92,7 @@ export function Schedule({
         <div>
           {ticks.map((t) => (
             <i key={t} style={{ left: at(t) + '%' }}>
-              {weekly ? `${Number(t.slice(5, 7))}/${Number(t.slice(8))}` : Number(t.slice(5, 7)) + '月'}
+              {step ? `${Number(t.slice(5, 7))}/${Number(t.slice(8))}` : Number(t.slice(5, 7)) + '月'}
             </i>
           ))}
         </div>

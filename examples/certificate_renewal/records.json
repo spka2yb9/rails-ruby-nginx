@@ -1,0 +1,17 @@
+{
+  "steps": {
+    "before": [
+      "Jan 13 03:21:06 2027 GMT",
+      "Jan 13 03:21:06 2027 GMT"
+    ],
+    "replaced": [
+      "Mar 24 03:21:07 2027 GMT",
+      "Jan 13 03:21:06 2027 GMT"
+    ],
+    "reloaded": [
+      "Mar 24 03:21:07 2027 GMT",
+      "Mar 24 03:21:07 2027 GMT"
+    ]
+  },
+  "expired": "curl: (60) SSL certificate OpenSSL verify result: certificate has expired (10)"
+}

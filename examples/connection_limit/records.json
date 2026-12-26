@@ -1,0 +1,53 @@
+{
+  "limit": 60,
+  "refused": "ERROR 1040 (08004): Too many connections",
+  "full": [
+    {
+      "user": "app",
+      "server": "10.0.1.11",
+      "connections": "20"
+    },
+    {
+      "user": "app",
+      "server": "10.0.1.12",
+      "connections": "20"
+    },
+    {
+      "user": "app",
+      "server": "10.0.1.21",
+      "connections": "20"
+    },
+    {
+      "user": "root",
+      "server": "10.0.1.5",
+      "connections": "1"
+    },
+    {
+      "user": "event_scheduler",
+      "server": "localhost",
+      "connections": "1"
+    }
+  ],
+  "after": [
+    {
+      "user": "app",
+      "server": "10.0.1.11",
+      "connections": "20"
+    },
+    {
+      "user": "app",
+      "server": "10.0.1.12",
+      "connections": "20"
+    },
+    {
+      "user": "operator",
+      "server": "10.0.1.5",
+      "connections": "1"
+    },
+    {
+      "user": "event_scheduler",
+      "server": "localhost",
+      "connections": "1"
+    }
+  ]
+}

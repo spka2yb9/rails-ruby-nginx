@@ -22,7 +22,7 @@ const base: Plan = { event: 'night', scope: 'auto', first: 'offer', extra: false
 const plan = (view: Partial<Plan>) => planRelease({ ...base, ...view })
 const shares = (view: Partial<Plan>) => Object.values(plan(view).shares).map((s) => percent(s))
 
-describe('第75章のタスクの分割', () => {
+describe('第98章のタスクの分割', () => {
   it('主催者の答えに合う案が、聞いた順に減る', () => {
     expect([[], ['reach'], ['reach', 'order'], ['reach', 'order', 'reply', 'work']].map((q) => compareProposals(q as never[]).left)).toEqual([5, 4, 3, 1])
   })
@@ -43,6 +43,10 @@ describe('第75章のタスクの分割', () => {
     expect(['none', 'mail', 'offer'].map((s) => percent(finishDates(s as never).share))).toEqual(['43%', '43%', '83%'])
     const usual = usualOnly('none')
     expect([usual.days, dateName(usual.date), percent(usual.share)]).toEqual([11, '8月13日', '26%'])
+    // 本文の手計算。順番に進める4つの作業について、3つの日数の平均を合計する。
+    const inOrder = finishDates('none').rows.filter((t) => ['spec', 'offer', 'expire', 'release'].includes(t.id))
+    const mean = inOrder.reduce((n, t) => n + (t.days[0] + t.days[1] + t.days[2]) / 3, 0)
+    expect([mean.toFixed(1), dateName(workdays[Math.ceil(mean) - 1])]).toEqual(['12.7', '8月17日'])
     for (const s of ['none', 'mail', 'offer'] as const) {
       const { bars, half, most } = finishDates(s)
       expect(bars.reduce((n, b) => n + b.share, 0)).toBeCloseTo(1)

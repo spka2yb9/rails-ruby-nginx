@@ -91,7 +91,7 @@ def apart(version, gemfile, *command)
     end
   end
 end
-data[:badges] = %w[3.3.0 3.4.8].product(%w[before after]).map do |version, gemfile|
+data[:badges] = %w[3.3.0 3.4.13].product(%w[before after]).map do |version, gemfile|
   got = apart(version, File.join(HERE, "badges/#{gemfile}.gemfile"), "bundle", "exec", "ruby", "badges.rb") do |env, dir|
     out, status = Open3.capture2e(env, "bundle", "install", "--local", chdir: dir)
     raise out unless status.success?

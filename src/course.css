@@ -1,6 +1,8 @@
 /* 教材の共通レイアウト */
 :root {
   --nav-height: 68px;
+  /* 実習の中で上端に残す要素の位置。枠の中をスクロールするときは0にする。 */
+  --stick: var(--nav-height);
 }
 body {
   background: #f7f8fc;
@@ -66,7 +68,6 @@ body {
   min-height: 350px;
 }
 .side-heading,
-.part-name,
 .contents a,
 .chapter-actions,
 .sample-button,
@@ -108,29 +109,56 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
-.contents section + section {
-  border-top: 1px solid var(--line);
-  margin-top: 18px;
-  padding-top: 20px;
+.contents details {
+  margin: 0;
 }
-.part-name {
-  text-wrap: balance;
-  word-break: auto-phrase;
-  font-size: 12px;
-  letter-spacing: 0.01em;
+.contents details + details {
+  border-top: 1px solid var(--line);
+}
+.contents details[open] {
+  padding-bottom: 12px;
+}
+details > .part-name {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 7px 10px 5px;
+  border-radius: 8px;
   color: #53617b;
-  margin: 0 0 9px 5px;
-  gap: 7px;
+  font-size: 12.5px;
   font-weight: 550;
+  line-height: 1.55;
+}
+.contents .part-name::before {
+  content: none;
+}
+.part-name:hover {
+  background: #eef1fa;
+}
+.part-name b {
+  font-weight: inherit;
+  text-wrap: pretty;
+  word-break: auto-phrase;
+}
+details[open] > .part-name b {
+  color: var(--fg);
+  font-weight: 650;
 }
 .part-name span {
   color: var(--accent);
-  flex-shrink: 0;
   font-weight: 650;
+  white-space: nowrap;
+}
+.part-name small {
+  font: 11px var(--mono);
+  color: #137352;
 }
 .contents a {
   border-radius: 8px;
   font-weight: 500;
+  white-space: normal;
+  word-break: auto-phrase;
   justify-content: flex-start;
   text-align: left;
   position: relative;
@@ -143,10 +171,11 @@ body {
 }
 .contents a span {
   font: 500 13px var(--mono);
-  color: #758198;
+  color: #5d687e;
 }
 .contents a svg {
   margin-left: auto;
+  color: #1a8a68;
 }
 .contents a[aria-current],
 .contents a:hover {
@@ -219,8 +248,112 @@ main .intro .kin {
   border-color: #a9b8f6;
 }
 main #reading {
-  scroll-margin-top: calc(var(--nav-height) + 8px);
-  margin-top: 19px;
+  scroll-margin-top: 8px;
+  margin-top: 0;
+}
+#reading nav {
+  margin-bottom: 18px;
+}
+#reading nav a span {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #e9edf6;
+  color: #55637c;
+  font: 600 12px var(--mono);
+}
+#reading nav a[aria-current] span {
+  background: var(--accent);
+  color: #fff;
+}
+#reading nav a span.read {
+  background: #dff3ec;
+  color: #14735a;
+}
+/* 実習の枠。本文を読む間は、画面の上に固定できる。 */
+.dock {
+  border-radius: 17px;
+}
+/* 開け閉めのボタンは、本文に重ならないように、画面の上の帯の、題と検索の間に出す。 */
+.dock-handle {
+  position: fixed;
+  top: calc((var(--nav-height) - 35px) / 2);
+  left: 47%;
+  translate: -50%;
+  z-index: 7;
+  min-height: 35px;
+  padding: 4px 14px;
+  border-color: #a9b8f6;
+  color: var(--accent);
+  font-size: 13px;
+}
+.dock-handle kbd {
+  margin-left: 2px;
+  font-size: 11px;
+}
+@media (max-width: 1080px) {
+  .dock-handle {
+    left: 66%;
+  }
+}
+/* 帯に空きがない幅では、帯の下に出す。固定している間は、実習に重ならないように画面の下端に出す。 */
+@media (max-width: 820px) {
+  .dock-handle {
+    top: var(--nav-height);
+    right: 16px;
+    left: auto;
+    translate: none;
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+  }
+  .dock.pinned + .dock-handle {
+    top: auto;
+    bottom: 0;
+    border-block: 1px solid #a9b8f6;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+  }
+}
+.dock.pinned {
+  position: sticky;
+  top: var(--nav-height);
+  z-index: 4;
+  border-radius: 0 0 17px 17px;
+  background: #f7f8fc;
+  box-shadow: 0 9px 20px -8px #2839733d;
+}
+.dock.pinned .server-panel {
+  --stick: 0px;
+  max-height: min(58dvh, 660px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.dock.pinned .surface {
+  border-radius: 0;
+}
+/* 左にコード、右に結果を並べる実習では、コードが長くても実行ボタンを枠の下端に残す。 */
+.dock.pinned :is(.rb-run, .experiment .run-action) {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: 9px;
+  background: #fff;
+}
+.dock.pinned .panel-head {
+  padding-block: 9px;
+}
+/* フォーカスや移動先が、画面の上の帯と固定した実習に隠れないようにする。 */
+html {
+  scroll-padding-top: var(--nav-height);
+}
+.dock.pinned ~ .articles * {
+  scroll-margin-top: calc(66dvh - var(--nav-height));
+}
+.articles > i {
+  display: block;
+  height: 1px;
 }
 #reading nav a,
 #reading nav a:hover {
@@ -229,14 +362,117 @@ main #reading {
 #reading nav {
   gap: 26px;
 }
-/* 節の名前が長い章でも、1行に収める。 */
-@media (min-width: 821px) and (max-width: 1200px) {
+/* 節の名前が長い章は間隔を詰め、それでも収まらなければ折り返す。 */
+@media (min-width: 821px) {
   #reading nav {
-    gap: 20px;
+    flex-wrap: wrap;
+    row-gap: 0;
   }
-  #reading nav svg {
+}
+@media (min-width: 821px) and (max-width: 1300px) {
+  #reading nav {
+    gap: 0 14px;
+  }
+  #reading nav a {
+    gap: 6px;
+  }
+}
+@media (min-width: 1061px) and (max-width: 1160px) {
+  #reading nav a {
+    font-size: 13.5px;
+  }
+}
+@media (min-width: 821px) and (max-width: 1899px) {
+  #reading nav:has(a:nth-child(5)) {
+    column-gap: 12px;
+  }
+  #reading nav:has(a:nth-child(5)) a {
+    gap: 5px;
+    font-size: 13.5px;
+  }
+}
+/* 横に並べる。幅は Lab.tsx の beside と合わせる。 */
+@media (min-width: 1900px) {
+  .wide {
+    width: min(1960px, calc(100% - 84px));
+  }
+  .book-layout {
+    gap: 34px;
+  }
+  .lesson-body:has(.dock) {
+    display: grid;
+    grid-template-columns: minmax(0, 740px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 30px;
+    align-items: start;
+  }
+  .dock {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    position: sticky;
+    top: calc(var(--nav-height) + 14px);
+  }
+  .dock .server-panel {
+    --stick: 0px;
+    max-height: calc(100dvh - var(--nav-height) - 28px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 17px;
+  }
+  .dock-handle {
     display: none;
   }
+  .dock th,
+  .dock td {
+    padding-inline: 10px;
+  }
+  .dock .workshop :is(.panel-head, .experiment > div, .held-pair) {
+    padding-inline: 18px;
+  }
+  .lesson-body:has(.dock) .code-pre {
+    font-size: 13px;
+  }
+}
+/* 前の章で説明した用語 */
+::highlight(term) {
+  text-decoration: underline dotted #7d8fc9 1px;
+}
+.term-note {
+  position: fixed;
+  z-index: 8;
+  width: 360px;
+  padding: 14px 17px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 12px 32px #17213b2b;
+  font-size: 14px;
+}
+.term-note p,
+.section-terms p {
+  margin: 4px 0 7px;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+.term-note a,
+.section-terms a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+.section-terms {
+  max-width: 804px;
+  margin: 0 auto 20px;
+  border-block: 1px solid var(--line);
+  padding: 13px 0;
+}
+.section-terms summary {
+  justify-content: space-between;
+  color: var(--fg-muted);
+}
+.section-terms div {
+  margin-top: 14px;
 }
 article {
   max-width: 824px;
@@ -372,7 +608,7 @@ footer a.forward {
 .modal .contents a {
   padding-block: 12px;
 }
-.modal .hits a {
+.modal .hits .hit {
   align-items: flex-start;
   border-top: 1px solid var(--line);
   border-radius: 0;
@@ -380,6 +616,7 @@ footer a.forward {
 .modal .hits a > span {
   flex: none;
   padding-top: 1px;
+  word-break: auto-phrase;
 }
 .modal .hits small {
   display: block;
@@ -392,6 +629,112 @@ footer a.forward {
 .modal .hits a svg {
   margin-top: 4px;
 }
+mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: #fff0b3;
+  color: inherit;
+}
+.request {
+  border-top: 1px solid var(--line);
+  padding: 8px 2px;
+}
+.request ol {
+  margin: 8px 0 4px;
+  padding-left: 26px;
+}
+.request p {
+  margin: 8px 0;
+}
+.request li a:hover {
+  text-decoration: underline;
+}
+.modal .request li a {
+  display: inline;
+  padding: 0;
+  color: var(--accent);
+}
+/* 検索欄を残し、一覧だけをスクロールする。左右の余白は、フォーカスの枠を切らないため。 */
+.words,
+.hits {
+  min-height: 46dvh;
+  max-height: calc(84dvh - 166px);
+  margin-inline: -6px;
+  padding-inline: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.requests {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 0 36px;
+}
+.requests h3 {
+  margin: 22px 0 10px;
+}
+.requests h4 {
+  margin: 0;
+  padding: 5px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--pale);
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.broad {
+  width: min(1100px, 94%);
+}
+.skills > div {
+  display: grid;
+  grid-template-columns: minmax(0, 17em) minmax(0, 1fr) 349px;
+  align-items: center;
+  gap: 4px 22px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.skills h3 {
+  margin: 22px 0 9px;
+}
+.skills label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.skills input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.skills p {
+  margin: 0;
+  font-size: 13.5px;
+  word-break: auto-phrase;
+}
+.skills span {
+  display: flex;
+  gap: 7px;
+}
+.skills a {
+  width: 82px;
+  padding: 3px 5px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.45;
+}
+.skills a:hover {
+  background: var(--pale);
+}
+.skills a small {
+  display: block;
+  color: var(--fg-muted);
+  font-size: 11px;
+}
 .word {
   border-top: 1px solid var(--line);
   padding: 15px 0;
@@ -401,6 +744,38 @@ footer a.forward {
 }
 .word a {
   font-size: 13px;
+}
+.versions {
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+}
+.versions + h3 {
+  margin-top: 16px;
+}
+.versions dl {
+  margin: 4px 0 0;
+}
+.versions dl > div {
+  padding: 9px 0;
+}
+.versions dl > div + div {
+  border-top: 1px solid var(--line);
+}
+.versions dt {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.versions dt a {
+  flex: none;
+  font-size: 13px;
+  font-weight: 400;
+}
+.versions dd {
+  margin: 2px 0 0;
+  font-size: 13.5px;
 }
 main .surface {
   box-shadow:
@@ -850,10 +1225,6 @@ main .surface {
   .book-layout main {
     padding-right: 0;
   }
-  .part-name {
-    flex-wrap: wrap;
-    gap: 4px;
-  }
   .consultation > div,
   .experiment > div,
   .trace,
@@ -960,6 +1331,20 @@ main .surface {
   }
   .top .tools {
     gap: 3px;
+  }
+  .skills > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skills span {
+    gap: 5px;
+  }
+  .skills a {
+    flex: 1;
+    width: auto;
+    padding-inline: 2px;
+  }
+  .skills a small {
+    font-size: 10px;
   }
   .top .tools button,
   .top .tools button:first-child {

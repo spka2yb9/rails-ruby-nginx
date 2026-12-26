@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第33章で実行する、変更履歴のバリデーションとイベントの中止処理。
+# 第39章で実行する、変更履歴のバリデーションとイベントの中止処理。
 class BookingChange
   #region reason
   validates :reason, presence: true, if: :cancelled_by_host?

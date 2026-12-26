@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <title><%= content_for(:title) || "イベントの予約" %></title>
+    <%= csrf_meta_tags %>
+  </head>
+  <body>
+    <p role="status"><%= notice || alert %></p>
+    <%= yield %>
+  </body>
+</html>

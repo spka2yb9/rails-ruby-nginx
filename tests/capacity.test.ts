@@ -21,6 +21,7 @@ import {
 import { runSteps } from '../src/labs/sqlSteps'
 import {
   commitData,
+  historyData,
   commitSteps,
   describeNotice,
   groupSql,
@@ -28,7 +29,9 @@ import {
   pickNotice,
   pickScope,
   pickStop,
+  pickTrail,
   pickWay,
+  trails,
   txViews,
   unexplained,
 } from '../src/labs/commit'
@@ -61,7 +64,7 @@ beforeAll(async () => {
 })
 const text = (rows: unknown[][]) => rows.map((r) => r.map((v) => String(v ?? 'NULL')))
 
-describe('第31章の残席数', () => {
+describe('第37章の残席数', () => {
   const run = (label: string, tickets = firstTickets) =>
     runSteps(SQL, seatSetup(tickets), [seatQueries.find((q) => q.label === label)!.sql])[0]
 
@@ -109,7 +112,7 @@ describe('第31章の残席数', () => {
   })
 })
 
-describe('第32章の二重予約', () => {
+describe('第38章の二重予約', () => {
   it('5件の申し込みをルールどおりに判定できるのは、会員IDとイベントIDの組み合わせだけ', () => {
     const mistakes = matchers.map((m) => receive(m.value).flatMap((s, i) => (s.accepted === s.accept ? [] : [i + 1])))
     expect(mistakes).toEqual([[3], [5], [4], []])
@@ -179,7 +182,7 @@ describe('第32章の二重予約', () => {
   })
 })
 
-describe('第33章のトランザクション', () => {
+describe('第39章のトランザクション', () => {
   it('トランザクションを分けたときだけ、処理を中断すると理由のないキャンセルが残る', () => {
     const bad = (kind: 'loose' | 'together', blank: boolean) =>
       pickStop(kind, blank).steps.map((s) => unexplained(s.left)).filter(Boolean).length
@@ -241,9 +244,26 @@ describe('第33章のトランザクション', () => {
       if (sent.length) expect(status).toBe('cancelled')
     }
   })
+
+  it('コールバックを呼び出さない書き方で取り消すと、PaperTrailの履歴が残らない', () => {
+    expect(trails.filter((t) => !pickTrail(t.value).kept).map((t) => t.value)).toEqual(['columns', 'all', 'delete'])
+    const last = (way: (typeof trails)[number]['value']) => pickTrail(way).versions.at(-1)!
+    expect(['screen', 'console', 'named', 'destroy'].map((w) => last(w as 'screen').whodunnit)).toEqual(['9', null, '田中', '9'])
+    for (const { value, result } of trails) {
+      const { sql, row, versions, kept } = pickTrail(value)
+      // 履歴の行は、予約の変更と同じトランザクションで追加される。残るのは変更する前の値。
+      expect(sql.includes('INSERT INTO versions')).toBe(kept)
+      if (kept) expect([sql[0], sql.at(-1), versions[1].object!.status]).toEqual(['BEGIN', 'COMMIT', 'confirmed'])
+      if (row) expect(row).toEqual({ status: 'cancelled', touched: kept })
+      expect(/残りました/.test(result)).toBe(kept)
+    }
+    expect(historyData.ways.failed).toMatchObject({ row: { status: 'confirmed' }, versions: [{ event: 'create' }] })
+    expect(historyData.restored).toEqual({ id: 3, status: 'confirmed' })
+    expect(historyData.expired).toEqual(historyData.ways.all)
+  })
 })
 
-describe('第35章の競合を防ぐ方法', () => {
+describe('第41章の競合を防ぐ方法', () => {
   it('キャンセルの3つの方法はどれも待ち、待った後に確認すれば履歴は1件になる', () => {
     for (const { value } of cancelWays) {
       const waiting = cancelMoments(value).filter((m) => m.state === 'waiting')
@@ -323,6 +343,6 @@ describe('第35章の競合を防ぐ方法', () => {
 })
 
 it('実行記録に、パスワードなどの機密情報や作業用のパスを残さない', () => {
-  for (const file of ['seats', 'duplicates', 'commit', 'locking'])
+  for (const file of ['seats', 'duplicates', 'commit', 'paper_trail', 'locking'])
     expect(readFileSync(`examples/${file}/records.json`, 'utf8')).not.toMatch(/\/home\/|\/tmp\/|password|_booking|authenticity/)
 })

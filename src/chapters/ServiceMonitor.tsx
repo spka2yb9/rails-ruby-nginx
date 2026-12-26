@@ -12,7 +12,9 @@ export function ServiceMonitor({ state }: { state: ServiceState }) {
           保存したファイル
         </h3>
         <code>
-          WorkingDirectory=<span className={file.cwd !== loaded.cwd ? 'changed' : ''}>{file.cwd}</span>
+          WorkingDirectory=
+          <wbr />
+          <span className={file.cwd !== loaded.cwd ? 'changed' : ''}>{file.cwd}</span>
         </code>
         <code>
           Restart=<span className={file.retry !== loaded.retry ? 'changed' : ''}>{file.retry}</span>
@@ -24,7 +26,11 @@ export function ServiceMonitor({ state }: { state: ServiceState }) {
           <Settings size={17} />
           systemdが読み込んだ設定
         </h3>
-        <code>WorkingDirectory={loaded.cwd}</code>
+        <code>
+          WorkingDirectory=
+          <wbr />
+          {loaded.cwd}
+        </code>
         <code>Restart={loaded.retry}</code>
         {pending && <small>ファイルの変更は未反映</small>}
       </section>

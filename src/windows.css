@@ -66,7 +66,7 @@
 .race-body > * + pre {
   margin-top: 14px;
 }
-/* 第38章　名簿のインポート */
+/* 第48章　名簿のインポート */
 .file-text {
   margin: 8px 0 14px;
   padding: 10px 14px;
@@ -90,7 +90,7 @@
 .again-pair td {
   padding-inline: 9px;
 }
-/* 第39章　APIのレスポンス */
+/* 第49章　APIのレスポンス */
 .http-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -113,7 +113,7 @@
 .site-screen.broken {
   border-color: #ad3434;
 }
-/* 第40章　ファイルの役割と変更した場所 */
+/* 第51章　ファイルの役割と変更した場所 */
 .file-map {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -161,8 +161,10 @@
   border-style: dashed;
   color: var(--fg-muted);
 }
-/* 第41章　RSpecの出力 */
+/* 第52章　RSpecの出力 */
 .run-output {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   max-height: 340px;
   margin: 8px 0 0;
   padding: 12px 14px;

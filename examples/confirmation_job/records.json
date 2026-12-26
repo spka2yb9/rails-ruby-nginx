@@ -376,5 +376,49 @@
       }
     ]
   },
-  "serialization": "Unsupported argument type: "
+  "serialization": "Unsupported argument type: ",
+  "native": {
+    "job": {
+      "class": "ConfirmationJob",
+      "queue": "mailers",
+      "retry": 5,
+      "args": [
+        1
+      ]
+    },
+    "received": 1,
+    "refused": {
+      "number": null,
+      "object": "ArgumentError: Job arguments to ConfirmationJob must be native JSON types, but #<Reservation id: 1, ...> is a Reservation.",
+      "symbol": "ArgumentError: Job arguments to ConfirmationJob must be native JSON types, but :web is a Symbol.",
+      "date": "ArgumentError: Job arguments to ConfirmationJob must be native JSON types, but Sat, 21 Aug 2027 is a Date.",
+      "symbol_key": "ArgumentError: Job arguments to ConfirmationJob must be native JSON types, but :source is a Symbol.",
+      "string_key": null
+    },
+    "loose": {
+      "object": "#<Reservation:0x0000>",
+      "symbol": "web",
+      "date": "2027-08-21",
+      "symbol_key": {
+        "source": "web"
+      },
+      "string_key": {
+        "source": "web"
+      }
+    },
+    "active_job": {
+      "number": true,
+      "object": true,
+      "symbol": true,
+      "date": true,
+      "symbol_key": true,
+      "string_key": true
+    },
+    "rollback": {
+      "default": 1,
+      "transactional_push": 0,
+      "inside": 0,
+      "committed": 1
+    }
+  }
 }

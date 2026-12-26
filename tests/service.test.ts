@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createService } from '../src/labs/service'
 import { commands as cmd, serviceSteps, guideService } from '../src/labs/serviceGuide'
 
-describe('第21章　Pumaをsystemdで管理する', () => {
+describe('第23章　Pumaをsystemdで管理する', () => {
   it('ユニットファイルを直しても daemon-reload までは設定が変わらず、start までPumaは起動しない', async () => {
     const lab = await createService()
     const out = async (s: string) => (await lab.run(s)).entry!

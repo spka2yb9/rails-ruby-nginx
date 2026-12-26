@@ -1,0 +1,131 @@
+/* 第52章　ボタンを押してから、保存と確認までの時刻 */
+.check-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  margin: 0 0 10px;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.check-key i {
+  width: 14px;
+  height: 11px;
+  border-radius: 3px;
+  background: #8ea6ea;
+}
+.check-key b {
+  width: 3px;
+  height: 15px;
+  margin-left: 12px;
+  background: #19243b;
+}
+.check-key small {
+  margin-left: auto;
+}
+.check-runs {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.check-runs li {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr) 19em 2.6em;
+  gap: 12px;
+  align-items: center;
+}
+.check-runs li > div {
+  position: relative;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #e9eef7;
+}
+.check-runs i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: #8ea6ea;
+}
+.check-runs div b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #19243b;
+}
+.check-runs small {
+  color: var(--fg-muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.check-runs strong {
+  color: #22704f;
+}
+.check-runs .unfit strong {
+  color: #a23623;
+}
+@media (min-width: 1900px) {
+  .check-runs li {
+    grid-template-columns: 3.4em minmax(0, 1fr) 17.5em 2.6em;
+  }
+}
+@media (max-width: 760px) {
+  .check-runs li {
+    grid-template-columns: 3.4em minmax(0, 1fr) 2.6em;
+  }
+  .check-runs small {
+    grid-row: 2;
+    grid-column: 2 / -1;
+  }
+}
+/* 第52章　申し込みフォームの見た目と検査の結果 */
+.look-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 24px;
+  align-items: start;
+}
+.look-check td:last-child {
+  white-space: nowrap;
+}
+.look-screen {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: white;
+}
+.look-screen strong {
+  font-size: 19px;
+}
+.look-screen div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.look-screen input {
+  flex: 1;
+  min-width: 0;
+  max-width: 11em;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid #767676;
+  border-radius: 2px;
+}
+.look-screen span {
+  flex: none;
+  padding: 5px 10px;
+  border: 1px solid #767676;
+  border-radius: 3px;
+  font-size: 13.3px;
+}
+.look-screen small {
+  color: var(--fg-muted);
+  font-size: 12.5px;
+}

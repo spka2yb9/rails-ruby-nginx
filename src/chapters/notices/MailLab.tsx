@@ -1,4 +1,4 @@
-import { Mail, MailSearch, PencilLine, Send } from 'lucide-react'
+import { AtSign, Mail, MailSearch, MailX, PencilLine, Send, ShieldCheck } from 'lucide-react'
 import { Rows } from '../../components/Workshop'
 import { Choice } from '../../components/controls'
 import { Journey, Lab } from '../../components/Lab'
@@ -29,6 +29,9 @@ import {
   type Point,
   type Reader,
 } from '../../labs/notices/mail'
+import { addressResult, addressScenes, askOptions, pickAddress, timingOptions, type AddressView } from '../../labs/notices/address'
+import { domainResult, domainRows, routeOptions, settingOptions, type Route, type Setting } from '../../labs/notices/domain'
+import { codeOptions, sceneOptions, stopResult, stopRows, type Code, type Scene } from '../../labs/notices/stops'
 import { MailView, Trail } from './parts'
 
 export interface BuildView {
@@ -155,6 +158,95 @@ export function TraceLab({ view, select }: { view: TraceView; select: (v: TraceV
       }
     >
       <Trail label="予約してからメールが届くまでの記録" stops={trailOf(view.fate, view.depth)} />
+    </Lab>
+  )
+}
+
+export interface DomainView {
+  setting: Setting
+  route: Route
+}
+export function DomainLab({ view, select }: { view: DomainView; select: (v: DomainView) => void }) {
+  const { good, text } = domainResult(view.setting, view.route)
+  return (
+    <Lab
+      title="受信するサーバーが差出人を確認する"
+      icon={ShieldCheck}
+      badge="実行記録"
+      options={
+        <>
+          <Choice label="DNSに登録した情報" options={settingOptions} value={view.setting} onChange={(setting) => select({ ...view, setting })} />
+          <Choice label="送信元" options={routeOptions} value={view.route} onChange={(route) => select({ ...view, route })} />
+        </>
+      }
+      tone={good ? 'good' : 'bad'}
+      result={text}
+    >
+      <Rows label="差出人の確認の結果" columns={['仕組み', '確認したドメイン', '結果']} rows={domainRows(view.setting, view.route)} />
+    </Lab>
+  )
+}
+
+export interface StopView {
+  scene: Scene
+  code: Code
+}
+export function StopLab({ view, select }: { view: StopView; select: (v: StopView) => void }) {
+  const { good, text } = stopResult(view.scene, view.code)
+  return (
+    <Lab
+      title="次のメールを送信するかを調べる"
+      icon={MailX}
+      badge="実行記録"
+      options={
+        <>
+          <Choice label="前のメールで起きたこと" options={sceneOptions} value={view.scene} onChange={(scene) => select({ ...view, scene })} />
+          <Choice label="コード" options={codeOptions} value={view.code} onChange={(code) => select({ ...view, code })} />
+        </>
+      }
+      tone={good ? 'good' : 'bad'}
+      result={text}
+    >
+      <Rows label="次に送信するメール" columns={['メールの種類', '同じ宛先への次の送信']} rows={stopRows(view.scene, view.code)} />
+    </Lab>
+  )
+}
+
+export function AddressLab({ view, select }: { view: AddressView; select: (v: AddressView) => void }) {
+  const { message, mails, account } = pickAddress(view)
+  const { good, text } = addressResult(view)
+  return (
+    <Lab
+      title="メールアドレスを変更した結果を比べる"
+      icon={AtSign}
+      badge="実行記録"
+      options={
+        <>
+          <Choice label="場面" options={addressScenes} value={view.scene} onChange={(scene) => select({ ...view, scene })} />
+          <Choice label="変更する時期" options={timingOptions} value={view.timing} onChange={(timing) => select({ ...view, timing })} />
+          <Choice label="今のパスワード" options={askOptions} value={view.password} onChange={(password) => select({ ...view, password })} />
+        </>
+      }
+      tone={good ? 'good' : 'bad'}
+      result={text}
+    >
+      <dl className="facts">
+        <div>
+          <dt>画面の表示</dt>
+          <dd>{message}</dd>
+        </div>
+        <div>
+          <dt>伊藤さんの email</dt>
+          <dd>{account.email}</dd>
+        </div>
+        {view.timing === 'confirmed' && (
+          <div>
+            <dt>伊藤さんの new_email</dt>
+            <dd>{account.new_email ?? 'NULL'}</dd>
+          </div>
+        )}
+      </dl>
+      <Rows label="送信したメール" columns={['メールの宛先', '件名']} rows={mails} empty="メールは送信していません" />
     </Lab>
   )
 }

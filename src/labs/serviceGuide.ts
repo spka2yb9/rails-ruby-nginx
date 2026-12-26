@@ -37,7 +37,7 @@ export const serviceSteps: Suggestion[] = [
   { cmd: commands.journal, help: 'puma.service のログから、直近の6行を古い順に表示します。' },
   {
     cmd: commands.paths,
-    help: 'ユニットファイルに書かれたディレクトリと、第20章でPumaを起動したディレクトリを比べます。',
+    help: 'ユニットファイルに書かれたディレクトリと、第22章でPumaを起動したディレクトリを比べます。',
   },
   {
     action: 'fix',
@@ -48,7 +48,7 @@ export const serviceSteps: Suggestion[] = [
   { cmd: commands.reload, help: '管理者の権限で、ユニットファイルを読み込み直すようにsystemdに指示します。' },
   { cmd: commands.start, help: '読み込み直した設定でPumaを起動します。' },
   { cmd: commands.status, help: 'Active の表示と Main PID を確認します。' },
-  { cmd: commands.curl, help: '第20章と同じように、イベント7の募集ページにリクエストを送ります。' },
+  { cmd: commands.curl, help: '第22章と同じように、イベント7の募集ページにリクエストを送ります。' },
   { cmd: commands.stop, help: 'ここで一度、管理者の権限でサービスを停止します。' },
   { cmd: commands.journal, help: '停止したときにPumaとsystemdが出力したログを読みます。' },
   {

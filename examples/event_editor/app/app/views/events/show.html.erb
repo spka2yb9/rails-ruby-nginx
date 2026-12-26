@@ -1,0 +1,10 @@
+<h1><%= @event.title %></h1>
+<% if @event.called_off_at %>
+  <p>このイベントは中止になりました。</p>
+<% end %>
+<p><%= event_schedule(@event) %></p>
+<p>定員　<%= @event.capacity %>人</p>
+<p>
+  <%= link_to "編集", edit_event_path(@event) %>
+  <%= link_to "削除・中止", delete_event_path(@event) %>
+</p>

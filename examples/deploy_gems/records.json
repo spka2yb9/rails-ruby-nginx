@@ -1,0 +1,1570 @@
+{
+  "versions": [
+    "systemd 255 (255.4-1ubuntu8.19)",
+    "puma version 7.2.0"
+  ],
+  "scenes": {
+    "restart": {
+      "exit": 0,
+      "finish": 8.15,
+      "tasks": [
+        {
+          "task": "git:wrapper",
+          "at": -1.52,
+          "seconds": 0.12
+        },
+        {
+          "task": "git:check",
+          "at": -1.4,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:directories",
+          "at": -1.39,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:check:linked_dirs",
+          "at": -1.39,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:quiet",
+          "at": -1.37,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:clone",
+          "at": -1.36,
+          "seconds": 0.0
+        },
+        {
+          "task": "git:update",
+          "at": -1.36,
+          "seconds": 0.03
+        },
+        {
+          "task": "git:create_release",
+          "at": -1.33,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision",
+          "at": -1.31,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision_time",
+          "at": -1.29,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:symlink:linked_dirs",
+          "at": -1.29,
+          "seconds": 0.04
+        },
+        {
+          "task": "bundler:config",
+          "at": -1.25,
+          "seconds": 0.21
+        },
+        {
+          "task": "bundler:install",
+          "at": -1.04,
+          "seconds": 0.0
+        },
+        {
+          "task": "sidekiq:stop",
+          "at": -1.04,
+          "seconds": 1.03
+        },
+        {
+          "task": "deploy:symlink:release",
+          "at": -0.01,
+          "seconds": 0.01
+        },
+        {
+          "task": "puma:restart",
+          "at": 0.0,
+          "seconds": 4.09
+        },
+        {
+          "task": "sidekiq:start",
+          "at": 4.09,
+          "seconds": 4.05
+        },
+        {
+          "task": "deploy:log_revision",
+          "at": 8.14,
+          "seconds": 0.01
+        }
+      ],
+      "said": [],
+      "requests": [
+        {
+          "from": -3.8,
+          "to": -0.0,
+          "status": "200",
+          "version": "v1",
+          "count": 38,
+          "wait": 0.0
+        },
+        {
+          "from": 0.1,
+          "to": 4.0,
+          "status": "502",
+          "version": "-",
+          "count": 40,
+          "wait": 0.0
+        },
+        {
+          "from": 4.1,
+          "to": 16.6,
+          "status": "200",
+          "version": "v2",
+          "count": 124,
+          "wait": 0.1
+        }
+      ],
+      "now": {
+        "puma": "active",
+        "sidekiq": "active",
+        "current": "v2",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      },
+      "later": {
+        "puma": "active",
+        "sidekiq": "active",
+        "current": "v2",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      }
+    },
+    "restart_broken": {
+      "exit": 1,
+      "finish": 7.29,
+      "tasks": [
+        {
+          "task": "git:wrapper",
+          "at": -1.01,
+          "seconds": 0.12
+        },
+        {
+          "task": "git:check",
+          "at": -0.89,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:check:directories",
+          "at": -0.89,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:linked_dirs",
+          "at": -0.88,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:quiet",
+          "at": -0.86,
+          "seconds": 0.0
+        },
+        {
+          "task": "git:clone",
+          "at": -0.86,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:update",
+          "at": -0.85,
+          "seconds": 0.02
+        },
+        {
+          "task": "git:create_release",
+          "at": -0.83,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision",
+          "at": -0.81,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision_time",
+          "at": -0.79,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:symlink:linked_dirs",
+          "at": -0.79,
+          "seconds": 0.04
+        },
+        {
+          "task": "bundler:config",
+          "at": -0.75,
+          "seconds": 0.2
+        },
+        {
+          "task": "bundler:install",
+          "at": -0.55,
+          "seconds": 0.0
+        },
+        {
+          "task": "sidekiq:stop",
+          "at": -0.55,
+          "seconds": 0.53
+        },
+        {
+          "task": "deploy:symlink:release",
+          "at": -0.02,
+          "seconds": 0.02
+        },
+        {
+          "task": "puma:restart",
+          "at": 0.0,
+          "seconds": 3.75
+        },
+        {
+          "task": "sidekiq:restart",
+          "at": 3.75,
+          "seconds": 3.54
+        }
+      ],
+      "said": [
+        "SSHKit::Command::Failed: /bin/systemctl exit status: 1",
+        "The deploy has failed with an error: Exception while executing as deploy@web01: /bin/systemctl exit status: 1"
+      ],
+      "requests": [
+        {
+          "from": -3.3,
+          "to": -0.0,
+          "status": "200",
+          "version": "v2",
+          "count": 33,
+          "wait": 0.0
+        },
+        {
+          "from": 0.1,
+          "to": 15.7,
+          "status": "502",
+          "version": "-",
+          "count": 155,
+          "wait": 0.0
+        }
+      ],
+      "now": {
+        "puma": "activating",
+        "sidekiq": "activating",
+        "current": "broken1",
+        "workers": 0,
+        "restarts": [
+          1,
+          0
+        ]
+      },
+      "later": {
+        "puma": "activating",
+        "sidekiq": "activating",
+        "current": "broken1",
+        "workers": 0,
+        "restarts": [
+          3,
+          2
+        ]
+      }
+    },
+    "rollback": {
+      "exit": 0,
+      "finish": 7.86,
+      "tasks": [
+        {
+          "task": "git:wrapper",
+          "at": -0.4,
+          "seconds": 0.12
+        },
+        {
+          "task": "git:check",
+          "at": -0.28,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:directories",
+          "at": -0.27,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:linked_dirs",
+          "at": -0.26,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:quiet",
+          "at": -0.24,
+          "seconds": 0.02
+        },
+        {
+          "task": "bundler:config",
+          "at": -0.22,
+          "seconds": 0.19
+        },
+        {
+          "task": "bundler:install",
+          "at": -0.03,
+          "seconds": 0.0
+        },
+        {
+          "task": "sidekiq:stop",
+          "at": -0.03,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:symlink:release",
+          "at": -0.01,
+          "seconds": 0.01
+        },
+        {
+          "task": "puma:restart",
+          "at": 0.0,
+          "seconds": 3.95
+        },
+        {
+          "task": "sidekiq:start",
+          "at": 3.95,
+          "seconds": 3.89
+        },
+        {
+          "task": "deploy:cleanup_rollback",
+          "at": 7.84,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:log_revision",
+          "at": 7.86,
+          "seconds": 0.0
+        }
+      ],
+      "said": [],
+      "requests": [
+        {
+          "from": -2.7,
+          "to": 3.9,
+          "status": "502",
+          "version": "-",
+          "count": 66,
+          "wait": 0.0
+        },
+        {
+          "from": 4.0,
+          "to": 16.3,
+          "status": "200",
+          "version": "v2",
+          "count": 122,
+          "wait": 0.1
+        }
+      ],
+      "now": {
+        "puma": "active",
+        "sidekiq": "active",
+        "current": "v2",
+        "workers": 2,
+        "restarts": [
+          3,
+          0
+        ]
+      },
+      "later": {
+        "puma": "active",
+        "sidekiq": "active",
+        "current": "v2",
+        "workers": 2,
+        "restarts": [
+          3,
+          0
+        ]
+      }
+    },
+    "phased_preload": {
+      "exit": 0,
+      "finish": 3.91,
+      "tasks": [
+        {
+          "task": "git:wrapper",
+          "at": -1.03,
+          "seconds": 0.12
+        },
+        {
+          "task": "git:check",
+          "at": -0.91,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:directories",
+          "at": -0.9,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:check:linked_dirs",
+          "at": -0.9,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:quiet",
+          "at": -0.88,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:clone",
+          "at": -0.87,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:update",
+          "at": -0.86,
+          "seconds": 0.02
+        },
+        {
+          "task": "git:create_release",
+          "at": -0.84,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision",
+          "at": -0.82,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision_time",
+          "at": -0.8,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:symlink:linked_dirs",
+          "at": -0.8,
+          "seconds": 0.05
+        },
+        {
+          "task": "bundler:config",
+          "at": -0.75,
+          "seconds": 0.22
+        },
+        {
+          "task": "bundler:install",
+          "at": -0.53,
+          "seconds": 0.0
+        },
+        {
+          "task": "sidekiq:stop",
+          "at": -0.53,
+          "seconds": 0.52
+        },
+        {
+          "task": "deploy:symlink:release",
+          "at": -0.01,
+          "seconds": 0.01
+        },
+        {
+          "task": "puma:reload",
+          "at": 0.0,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:start",
+          "at": 0.02,
+          "seconds": 3.88
+        },
+        {
+          "task": "deploy:log_revision",
+          "at": 3.9,
+          "seconds": 0.01
+        }
+      ],
+      "said": [],
+      "requests": [
+        {
+          "from": -3.3,
+          "to": -0.0,
+          "status": "200",
+          "version": "v2",
+          "count": 33,
+          "wait": 0.0
+        },
+        {
+          "from": 0.1,
+          "to": 2.2,
+          "status": "200",
+          "version": "v2",
+          "count": 22,
+          "wait": 4.0,
+          "answered": 4.0
+        },
+        {
+          "from": 2.3,
+          "to": 8.8,
+          "status": "200",
+          "version": "v2",
+          "count": 65,
+          "wait": 1.9
+        },
+        {
+          "from": 8.9,
+          "to": 12.5,
+          "status": "502",
+          "version": "-",
+          "count": 36,
+          "wait": 0.2
+        }
+      ],
+      "now": {
+        "puma": "active",
+        "sidekiq": "active",
+        "current": "v3",
+        "workers": 2,
+        "restarts": [
+          3,
+          0
+        ]
+      },
+      "later": {
+        "puma": "activating",
+        "sidekiq": "active",
+        "current": "v3",
+        "workers": 0,
+        "restarts": [
+          4,
+          0
+        ]
+      }
+    },
+    "phased": {
+      "exit": 0,
+      "finish": 3.96,
+      "tasks": [
+        {
+          "task": "git:wrapper",
+          "at": -1.59,
+          "seconds": 0.15
+        },
+        {
+          "task": "git:check",
+          "at": -1.44,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:directories",
+          "at": -1.43,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:check:linked_dirs",
+          "at": -1.43,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:quiet",
+          "at": -1.41,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:clone",
+          "at": -1.4,
+          "seconds": 0.0
+        },
+        {
+          "task": "git:update",
+          "at": -1.4,
+          "seconds": 0.02
+        },
+        {
+          "task": "git:create_release",
+          "at": -1.38,
+          "seconds": 0.03
+        },
+        {
+          "task": "deploy:set_current_revision",
+          "at": -1.35,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:set_current_revision_time",
+          "at": -1.34,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:symlink:linked_dirs",
+          "at": -1.33,
+          "seconds": 0.04
+        },
+        {
+          "task": "bundler:config",
+          "at": -1.29,
+          "seconds": 0.24
+        },
+        {
+          "task": "bundler:install",
+          "at": -1.05,
+          "seconds": 0.0
+        },
+        {
+          "task": "sidekiq:stop",
+          "at": -1.05,
+          "seconds": 1.04
+        },
+        {
+          "task": "deploy:symlink:release",
+          "at": -0.01,
+          "seconds": 0.01
+        },
+        {
+          "task": "puma:reload",
+          "at": 0.0,
+          "seconds": 0.03
+        },
+        {
+          "task": "sidekiq:start",
+          "at": 0.03,
+          "seconds": 3.92
+        },
+        {
+          "task": "deploy:log_revision",
+          "at": 3.95,
+          "seconds": 0.01
+        }
+      ],
+      "said": [],
+      "requests": [
+        {
+          "from": -4.1,
+          "to": 3.7,
+          "status": "200",
+          "version": "v1p",
+          "count": 78,
+          "wait": 0.1
+        },
+        {
+          "from": 3.8,
+          "to": 12.3,
+          "status": "200",
+          "version": "v2p",
+          "count": 85,
+          "wait": 0.1
+        }
+      ],
+      "now": {
+        "puma": "reloading",
+        "sidekiq": "active",
+        "current": "v2p",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      },
+      "later": {
+        "puma": "active",
+        "sidekiq": "active",
+        "current": "v2p",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      }
+    },
+    "phased_wait": {
+      "exit": 0,
+      "finish": 12.43,
+      "tasks": [
+        {
+          "task": "git:wrapper",
+          "at": -1.26,
+          "seconds": 0.12
+        },
+        {
+          "task": "git:check",
+          "at": -1.14,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:directories",
+          "at": -1.13,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:check:linked_dirs",
+          "at": -1.13,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:quiet",
+          "at": -1.11,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:clone",
+          "at": -1.1,
+          "seconds": 0.0
+        },
+        {
+          "task": "git:update",
+          "at": -1.1,
+          "seconds": 0.02
+        },
+        {
+          "task": "git:create_release",
+          "at": -1.08,
+          "seconds": 0.04
+        },
+        {
+          "task": "deploy:set_current_revision",
+          "at": -1.04,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision_time",
+          "at": -1.02,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:symlink:linked_dirs",
+          "at": -1.01,
+          "seconds": 0.05
+        },
+        {
+          "task": "bundler:config",
+          "at": -0.96,
+          "seconds": 0.34
+        },
+        {
+          "task": "bundler:install",
+          "at": -0.62,
+          "seconds": 0.0
+        },
+        {
+          "task": "sidekiq:stop",
+          "at": -0.62,
+          "seconds": 0.58
+        },
+        {
+          "task": "deploy:symlink:release",
+          "at": -0.04,
+          "seconds": 0.04
+        },
+        {
+          "task": "puma:reload",
+          "at": 0.0,
+          "seconds": 0.06
+        },
+        {
+          "task": "puma:wait",
+          "at": 0.06,
+          "seconds": 8.45
+        },
+        {
+          "task": "sidekiq:start",
+          "at": 8.51,
+          "seconds": 3.91
+        },
+        {
+          "task": "deploy:log_revision",
+          "at": 12.42,
+          "seconds": 0.01
+        }
+      ],
+      "said": [],
+      "requests": [
+        {
+          "from": -4.2,
+          "to": 4.4,
+          "status": "200",
+          "version": "v2p",
+          "count": 86,
+          "wait": 0.2
+        },
+        {
+          "from": 4.5,
+          "to": 20.8,
+          "status": "200",
+          "version": "v3p",
+          "count": 162,
+          "wait": 0.3
+        }
+      ],
+      "now": {
+        "puma": "active",
+        "sidekiq": "active",
+        "current": "v3p",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      },
+      "later": {
+        "puma": "active",
+        "sidekiq": "active",
+        "current": "v3p",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      }
+    },
+    "phased_broken": {
+      "exit": 1,
+      "finish": 7.23,
+      "tasks": [
+        {
+          "task": "git:wrapper",
+          "at": -1.03,
+          "seconds": 0.12
+        },
+        {
+          "task": "git:check",
+          "at": -0.91,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:check:directories",
+          "at": -0.91,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:linked_dirs",
+          "at": -0.9,
+          "seconds": 0.01
+        },
+        {
+          "task": "sidekiq:quiet",
+          "at": -0.89,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:clone",
+          "at": -0.88,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:update",
+          "at": -0.87,
+          "seconds": 0.02
+        },
+        {
+          "task": "git:create_release",
+          "at": -0.85,
+          "seconds": 0.03
+        },
+        {
+          "task": "deploy:set_current_revision",
+          "at": -0.82,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision_time",
+          "at": -0.8,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:symlink:linked_dirs",
+          "at": -0.8,
+          "seconds": 0.05
+        },
+        {
+          "task": "bundler:config",
+          "at": -0.75,
+          "seconds": 0.21
+        },
+        {
+          "task": "bundler:install",
+          "at": -0.54,
+          "seconds": 0.01
+        },
+        {
+          "task": "sidekiq:stop",
+          "at": -0.53,
+          "seconds": 0.52
+        },
+        {
+          "task": "deploy:symlink:release",
+          "at": -0.01,
+          "seconds": 0.01
+        },
+        {
+          "task": "puma:reload",
+          "at": 0.0,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:start",
+          "at": 0.02,
+          "seconds": 3.57
+        },
+        {
+          "task": "sidekiq:restart",
+          "at": 3.59,
+          "seconds": 3.64
+        }
+      ],
+      "said": [
+        "SSHKit::Command::Failed: /bin/systemctl exit status: 1",
+        "The deploy has failed with an error: Exception while executing as deploy@web01: /bin/systemctl exit status: 1"
+      ],
+      "requests": [
+        {
+          "from": -3.3,
+          "to": 15.6,
+          "status": "200",
+          "version": "v3p",
+          "count": 188,
+          "wait": 0.1
+        }
+      ],
+      "now": {
+        "puma": "reloading",
+        "sidekiq": "activating",
+        "current": "broken1p",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      },
+      "later": {
+        "puma": "reloading",
+        "sidekiq": "activating",
+        "current": "broken1p",
+        "workers": 2,
+        "restarts": [
+          0,
+          2
+        ]
+      }
+    },
+    "phased_wait_broken": {
+      "exit": 1,
+      "finish": 25.34,
+      "tasks": [
+        {
+          "task": "git:wrapper",
+          "at": -1.55,
+          "seconds": 0.12
+        },
+        {
+          "task": "git:check",
+          "at": -1.43,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:directories",
+          "at": -1.42,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:linked_dirs",
+          "at": -1.41,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:quiet",
+          "at": -1.39,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:clone",
+          "at": -1.38,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:update",
+          "at": -1.37,
+          "seconds": 0.04
+        },
+        {
+          "task": "git:create_release",
+          "at": -1.33,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision",
+          "at": -1.31,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:symlink:linked_dirs",
+          "at": -1.29,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:set_current_revision_time",
+          "at": -1.29,
+          "seconds": 0.04
+        },
+        {
+          "task": "bundler:config",
+          "at": -1.25,
+          "seconds": 0.21
+        },
+        {
+          "task": "bundler:install",
+          "at": -1.04,
+          "seconds": 0.0
+        },
+        {
+          "task": "sidekiq:stop",
+          "at": -1.04,
+          "seconds": 1.03
+        },
+        {
+          "task": "deploy:symlink:release",
+          "at": -0.01,
+          "seconds": 0.01
+        },
+        {
+          "task": "puma:reload",
+          "at": 0.0,
+          "seconds": 0.02
+        },
+        {
+          "task": "puma:wait",
+          "at": 0.02,
+          "seconds": 21.15
+        },
+        {
+          "task": "sidekiq:restart",
+          "at": 21.17,
+          "seconds": 4.17
+        }
+      ],
+      "said": [
+        "The deploy has failed with an error: Exception while executing as deploy@web01: web01　Pumaの再起動が完了しません"
+      ],
+      "requests": [
+        {
+          "from": -3.8,
+          "to": 33.9,
+          "status": "200",
+          "version": "v4p",
+          "count": 364,
+          "wait": 1.5
+        }
+      ],
+      "now": {
+        "puma": "reloading",
+        "sidekiq": "activating",
+        "current": "broken2p",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      },
+      "later": {
+        "puma": "reloading",
+        "sidekiq": "activating",
+        "current": "broken2p",
+        "workers": 2,
+        "restarts": [
+          0,
+          2
+        ]
+      }
+    },
+    "nodir": {
+      "exit": 0,
+      "finish": 4.03,
+      "tasks": [
+        {
+          "task": "git:wrapper",
+          "at": -1.6,
+          "seconds": 0.14
+        },
+        {
+          "task": "git:check",
+          "at": -1.46,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:directories",
+          "at": -1.45,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:check:linked_dirs",
+          "at": -1.45,
+          "seconds": 0.03
+        },
+        {
+          "task": "sidekiq:quiet",
+          "at": -1.42,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:clone",
+          "at": -1.41,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:update",
+          "at": -1.4,
+          "seconds": 0.02
+        },
+        {
+          "task": "git:create_release",
+          "at": -1.38,
+          "seconds": 0.04
+        },
+        {
+          "task": "deploy:set_current_revision",
+          "at": -1.34,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision_time",
+          "at": -1.32,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:symlink:linked_dirs",
+          "at": -1.32,
+          "seconds": 0.06
+        },
+        {
+          "task": "bundler:config",
+          "at": -1.26,
+          "seconds": 0.23
+        },
+        {
+          "task": "bundler:install",
+          "at": -1.03,
+          "seconds": 0.0
+        },
+        {
+          "task": "sidekiq:stop",
+          "at": -1.03,
+          "seconds": 1.02
+        },
+        {
+          "task": "deploy:symlink:release",
+          "at": -0.01,
+          "seconds": 0.01
+        },
+        {
+          "task": "puma:reload",
+          "at": 0.0,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:start",
+          "at": 0.02,
+          "seconds": 4.0
+        },
+        {
+          "task": "deploy:log_revision",
+          "at": 4.02,
+          "seconds": 0.01
+        }
+      ],
+      "said": [],
+      "requests": [
+        {
+          "from": -3.9,
+          "to": 12.5,
+          "status": "200",
+          "version": "nodir1",
+          "count": 163,
+          "wait": 0.1
+        }
+      ],
+      "now": {
+        "puma": "reloading",
+        "sidekiq": "active",
+        "current": "nodir2",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      },
+      "later": {
+        "puma": "active",
+        "sidekiq": "active",
+        "current": "nodir2",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      }
+    },
+    "socket": {
+      "exit": 0,
+      "finish": 8.19,
+      "tasks": [
+        {
+          "task": "git:wrapper",
+          "at": -1.53,
+          "seconds": 0.13
+        },
+        {
+          "task": "git:check",
+          "at": -1.4,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:check:directories",
+          "at": -1.4,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:linked_dirs",
+          "at": -1.39,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:quiet",
+          "at": -1.37,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:clone",
+          "at": -1.36,
+          "seconds": 0.0
+        },
+        {
+          "task": "git:update",
+          "at": -1.36,
+          "seconds": 0.02
+        },
+        {
+          "task": "git:create_release",
+          "at": -1.34,
+          "seconds": 0.03
+        },
+        {
+          "task": "deploy:set_current_revision",
+          "at": -1.31,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision_time",
+          "at": -1.29,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:symlink:linked_dirs",
+          "at": -1.29,
+          "seconds": 0.04
+        },
+        {
+          "task": "bundler:config",
+          "at": -1.25,
+          "seconds": 0.22
+        },
+        {
+          "task": "bundler:install",
+          "at": -1.03,
+          "seconds": 0.0
+        },
+        {
+          "task": "sidekiq:stop",
+          "at": -1.03,
+          "seconds": 1.02
+        },
+        {
+          "task": "deploy:symlink:release",
+          "at": -0.01,
+          "seconds": 0.01
+        },
+        {
+          "task": "puma:restart",
+          "at": 0.0,
+          "seconds": 4.04
+        },
+        {
+          "task": "sidekiq:start",
+          "at": 4.04,
+          "seconds": 4.13
+        },
+        {
+          "task": "deploy:log_revision",
+          "at": 8.17,
+          "seconds": 0.02
+        }
+      ],
+      "said": [],
+      "requests": [
+        {
+          "from": -3.8,
+          "to": 0.0,
+          "status": "200",
+          "version": "v4",
+          "count": 39,
+          "wait": 0.1
+        },
+        {
+          "from": 0.1,
+          "to": 2.2,
+          "status": "200",
+          "version": "v5",
+          "count": 22,
+          "wait": 4.0,
+          "answered": 4.1
+        },
+        {
+          "from": 2.3,
+          "to": 16.6,
+          "status": "200",
+          "version": "v5",
+          "count": 142,
+          "wait": 1.9
+        }
+      ],
+      "now": {
+        "puma": "active",
+        "sidekiq": "active",
+        "current": "v5",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      },
+      "later": {
+        "puma": "active",
+        "sidekiq": "active",
+        "current": "v5",
+        "workers": 2,
+        "restarts": [
+          0,
+          0
+        ]
+      }
+    },
+    "socket_broken": {
+      "exit": 1,
+      "finish": 8.47,
+      "tasks": [
+        {
+          "task": "git:wrapper",
+          "at": -1.02,
+          "seconds": 0.13
+        },
+        {
+          "task": "git:check",
+          "at": -0.89,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:check:directories",
+          "at": -0.88,
+          "seconds": 0.0
+        },
+        {
+          "task": "deploy:check:linked_dirs",
+          "at": -0.88,
+          "seconds": 0.02
+        },
+        {
+          "task": "sidekiq:quiet",
+          "at": -0.86,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:clone",
+          "at": -0.85,
+          "seconds": 0.01
+        },
+        {
+          "task": "git:update",
+          "at": -0.84,
+          "seconds": 0.02
+        },
+        {
+          "task": "git:create_release",
+          "at": -0.82,
+          "seconds": 0.02
+        },
+        {
+          "task": "deploy:set_current_revision",
+          "at": -0.8,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:set_current_revision_time",
+          "at": -0.79,
+          "seconds": 0.01
+        },
+        {
+          "task": "deploy:symlink:linked_dirs",
+          "at": -0.78,
+          "seconds": 0.04
+        },
+        {
+          "task": "bundler:config",
+          "at": -0.74,
+          "seconds": 0.21
+        },
+        {
+          "task": "bundler:install",
+          "at": -0.53,
+          "seconds": 0.0
+        },
+        {
+          "task": "sidekiq:stop",
+          "at": -0.53,
+          "seconds": 0.52
+        },
+        {
+          "task": "deploy:symlink:release",
+          "at": -0.01,
+          "seconds": 0.01
+        },
+        {
+          "task": "puma:restart",
+          "at": 0.0,
+          "seconds": 4.47
+        },
+        {
+          "task": "sidekiq:restart",
+          "at": 4.47,
+          "seconds": 4.0
+        }
+      ],
+      "said": [
+        "SSHKit::Command::Failed: /bin/systemctl exit status: 1",
+        "The deploy has failed with an error: Exception while executing as deploy@web01: /bin/systemctl exit status: 1"
+      ],
+      "requests": [
+        {
+          "from": -3.3,
+          "to": -0.0,
+          "status": "200",
+          "version": "v5",
+          "count": 33,
+          "wait": 0.0
+        },
+        {
+          "from": 0.1,
+          "to": 16.9,
+          "status": "504",
+          "version": "-",
+          "count": 164,
+          "wait": 60.1,
+          "answered": 60.1
+        }
+      ],
+      "now": {
+        "puma": "activating",
+        "sidekiq": "activating",
+        "current": "broken2",
+        "workers": 0,
+        "restarts": [
+          1,
+          0
+        ]
+      },
+      "later": {
+        "puma": "activating",
+        "sidekiq": "activating",
+        "current": "broken2",
+        "workers": 0,
+        "restarts": [
+          16,
+          15
+        ]
+      }
+    }
+  },
+  "reloads": [
+    {
+      "returned": 0.01,
+      "state": "reloading",
+      "replaced": 7.8,
+      "last": "active"
+    },
+    {
+      "returned": 0.01,
+      "state": "reloading",
+      "replaced": 7.6,
+      "last": "active"
+    },
+    {
+      "returned": 0.01,
+      "state": "reloading",
+      "replaced": 7.6,
+      "last": "active"
+    },
+    {
+      "returned": 0.01,
+      "state": "reloading",
+      "replaced": 7.5,
+      "last": "active"
+    },
+    {
+      "returned": 7.59,
+      "state": "active",
+      "replaced": 7.6,
+      "last": "active"
+    }
+  ],
+  "units": {
+    "puma": "[Unit]\nDescription=Puma HTTP Server for events (staging)\n\nAfter=syslog.target network.target\n\n[Service]\nType=notify\n\nWatchdogSec=10\n\n\nWorkingDirectory=/srv/events/current\n\nExecStart=/usr/bin/env bundle exec puma -e staging\n\nExecReload=/bin/kill -USR1 $MAINPID\n\nRestartSec=1\nRestart=on-failure\n\nStandardOutput=append:/srv/events/shared/log/puma.log\nStandardError=append:/srv/events/shared/log/puma_error.log\n\nSyslogIdentifier=events_puma_staging\n\n[Install]\nWantedBy=default.target",
+    "sidekiq": "[Unit]\nDescription=Sidekiq for events (staging)\nAfter=syslog.target network.target\n\n[Service]\nType=notify\nWatchdogSec=10\n\nWorkingDirectory=/srv/events/current\n\nExecStart=/usr/bin/env bundle exec sidekiq -e staging \n\n\nUMask=0002\n\n\nRestartSec=1\nRestart=on-failure\n\nStandardOutput=append:/srv/events/shared/log/sidekiq.log\nStandardError=append:/srv/events/shared/log/sidekiq_error.log\nSyslogIdentifier=events_sidekiq_staging\n[Install]\nWantedBy=default.target",
+    "socket": "[Unit]\nDescription=Puma HTTP Server Accept Sockets for events (staging)\n\n[Socket]\nListenStream=127.0.0.1:9292\n\nAccept=no\n\nReusePort=true\nBacklog=1024\n\nSyslogIdentifier=puma_socket\n\n[Install]\nWantedBy=sockets.target"
+  },
+  "dry_run": [
+    "git:wrapper",
+    "git:check",
+    "deploy:check:directories",
+    "deploy:check:linked_dirs",
+    "sidekiq:quiet",
+    "git:clone",
+    "git:update",
+    "git:create_release",
+    "deploy:set_current_revision",
+    "deploy:set_current_revision_time",
+    "deploy:symlink:linked_dirs",
+    "bundler:config",
+    "bundler:install",
+    "deploy:assets:precompile",
+    "deploy:assets:backup_manifest",
+    "deploy:migrate",
+    "deploy:migrating",
+    "sidekiq:stop",
+    "deploy:symlink:release",
+    "puma:restart",
+    "sidekiq:start",
+    "deploy:log_revision"
+  ],
+  "status": {
+    "system": [
+      "Unit events_puma_staging.service could not be found.",
+      "exit 4"
+    ],
+    "user": [
+      "● events_puma_staging.service - Puma HTTP Server for events (staging)",
+      "     Loaded: loaded (/home/deploy/.config/systemd/user/events_puma_staging.service; enabled; preset: enabled)",
+      "     Active: active (running) since Sat 2026-12-26 11:17:47 UTC; 6s ago",
+      "   Main PID: 2028 (ruby)"
+    ]
+  },
+  "preload_log": "[3243] * phased-restart called but not available, restarting normally.",
+  "logs": [
+    "puma.log",
+    "puma_error.log",
+    "sidekiq.log",
+    "sidekiq_error.log",
+    "staging.log"
+  ],
+  "linger": [
+    "200",
+    "502"
+  ]
+}

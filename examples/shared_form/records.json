@@ -1,0 +1,204 @@
+{
+  "default": {
+    "opened": [
+      {
+        "who": "伊藤",
+        "status": 200,
+        "cache": "MISS",
+        "set_cookie": true,
+        "control": "max-age=0, public, s-maxage=60",
+        "account": "伊藤"
+      },
+      {
+        "who": "青木",
+        "status": 200,
+        "cache": "MISS",
+        "set_cookie": true,
+        "control": "max-age=0, public, s-maxage=60",
+        "account": "青木"
+      }
+    ],
+    "sent": [
+      {
+        "who": "伊藤",
+        "status": 201,
+        "account": "伊藤",
+        "message": "予約番号2で受け付けました",
+        "requests": [
+          [
+            "POST",
+            "/events/7/reservations",
+            201
+          ]
+        ]
+      },
+      {
+        "who": "青木",
+        "status": 201,
+        "account": "青木",
+        "message": "予約番号3で受け付けました",
+        "requests": [
+          [
+            "POST",
+            "/events/7/reservations",
+            201
+          ]
+        ]
+      }
+    ]
+  },
+  "cookie": {
+    "opened": [
+      {
+        "who": "伊藤",
+        "status": 200,
+        "cache": "MISS",
+        "set_cookie": true,
+        "control": "max-age=0, public, s-maxage=60",
+        "account": "伊藤"
+      },
+      {
+        "who": "青木",
+        "status": 200,
+        "cache": "HIT",
+        "set_cookie": true,
+        "control": "max-age=0, public, s-maxage=60",
+        "account": "伊藤"
+      }
+    ],
+    "sent": [
+      {
+        "who": "伊藤",
+        "status": 201,
+        "account": "伊藤",
+        "message": "予約番号2で受け付けました",
+        "requests": [
+          [
+            "POST",
+            "/events/7/reservations",
+            201
+          ]
+        ]
+      },
+      {
+        "who": "青木",
+        "status": 201,
+        "account": "伊藤",
+        "message": "予約番号3で受け付けました",
+        "requests": [
+          [
+            "POST",
+            "/events/7/reservations",
+            201
+          ]
+        ]
+      }
+    ]
+  },
+  "page": {
+    "opened": [
+      {
+        "who": "伊藤",
+        "status": 200,
+        "cache": "MISS",
+        "set_cookie": true,
+        "control": "max-age=0, public, s-maxage=60",
+        "account": "伊藤"
+      },
+      {
+        "who": "青木",
+        "status": 200,
+        "cache": "HIT",
+        "set_cookie": false,
+        "control": "max-age=0, public, s-maxage=60",
+        "account": "青木"
+      }
+    ],
+    "sent": [
+      {
+        "who": "伊藤",
+        "status": 201,
+        "account": "伊藤",
+        "message": "予約番号2で受け付けました",
+        "requests": [
+          [
+            "POST",
+            "/events/7/reservations",
+            201
+          ]
+        ]
+      },
+      {
+        "who": "青木",
+        "status": 422,
+        "account": null,
+        "message": "送信できませんでした。もう一度お試しください",
+        "requests": [
+          [
+            "POST",
+            "/events/7/reservations",
+            422
+          ]
+        ]
+      }
+    ]
+  },
+  "token": {
+    "opened": [
+      {
+        "who": "伊藤",
+        "status": 200,
+        "cache": "MISS",
+        "set_cookie": false,
+        "control": "max-age=0, public, s-maxage=60",
+        "account": "伊藤"
+      },
+      {
+        "who": "青木",
+        "status": 200,
+        "cache": "HIT",
+        "set_cookie": false,
+        "control": "max-age=0, public, s-maxage=60",
+        "account": "青木"
+      }
+    ],
+    "sent": [
+      {
+        "who": "伊藤",
+        "status": 201,
+        "account": "伊藤",
+        "message": "予約番号2で受け付けました",
+        "requests": [
+          [
+            "GET",
+            "/csrf_token",
+            200
+          ],
+          [
+            "POST",
+            "/events/7/reservations",
+            201
+          ]
+        ]
+      },
+      {
+        "who": "青木",
+        "status": 201,
+        "account": "青木",
+        "message": "予約番号3で受け付けました",
+        "requests": [
+          [
+            "GET",
+            "/csrf_token",
+            200
+          ],
+          [
+            "POST",
+            "/events/7/reservations",
+            201
+          ]
+        ]
+      }
+    ]
+  }
+}

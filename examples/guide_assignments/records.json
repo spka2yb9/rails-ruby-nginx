@@ -1,0 +1,5848 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "designs": {
+    "one": {
+      "tables": {
+        "events": [
+          "id",
+          "title",
+          "guide_id"
+        ],
+        "guides": [
+          "id",
+          "name"
+        ]
+      },
+      "requests": {
+        "three": {
+          "code": "event.update!(guide: nishikawa)\nevent.update!(guide: okada)\nevent.update!(guide: miura)",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                null
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "3"
+              ],
+              [
+                "8",
+                "写真教室",
+                null
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "三浦"
+            ],
+            []
+          ]
+        },
+        "both": {
+          "code": "photo.update!(guide: miura)",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "3"
+              ],
+              [
+                "8",
+                "写真教室",
+                null
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "3"
+              ],
+              [
+                "8",
+                "写真教室",
+                "3"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "三浦"
+            ],
+            [
+              "三浦"
+            ]
+          ]
+        },
+        "fourth": {
+          "code": "event.update!(guide: fujita)",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "3"
+              ],
+              [
+                "8",
+                "写真教室",
+                null
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "4"
+              ],
+              [
+                "8",
+                "写真教室",
+                null
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "藤田"
+            ],
+            []
+          ]
+        }
+      }
+    },
+    "three": {
+      "tables": {
+        "events": [
+          "id",
+          "title",
+          "guide1_id",
+          "guide2_id",
+          "guide3_id"
+        ],
+        "guides": [
+          "id",
+          "name"
+        ]
+      },
+      "requests": {
+        "three": {
+          "code": "event.update!(guide1: nishikawa, guide2: okada, guide3: miura)",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                null,
+                null,
+                null
+              ],
+              [
+                "8",
+                "写真教室",
+                null,
+                null,
+                null
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "1",
+                "2",
+                "3"
+              ],
+              [
+                "8",
+                "写真教室",
+                null,
+                null,
+                null
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "西川",
+              "岡田",
+              "三浦"
+            ],
+            []
+          ]
+        },
+        "both": {
+          "code": "photo.update!(guide1: miura)",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "1",
+                "2",
+                "3"
+              ],
+              [
+                "8",
+                "写真教室",
+                null,
+                null,
+                null
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "1",
+                "2",
+                "3"
+              ],
+              [
+                "8",
+                "写真教室",
+                "3",
+                null,
+                null
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "西川",
+              "岡田",
+              "三浦"
+            ],
+            [
+              "三浦"
+            ]
+          ]
+        },
+        "fourth": {
+          "code": "event.update!(guide4: fujita)",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "1",
+                "2",
+                "3"
+              ],
+              [
+                "8",
+                "写真教室",
+                null,
+                null,
+                null
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会",
+                "1",
+                "2",
+                "3"
+              ],
+              [
+                "8",
+                "写真教室",
+                null,
+                null,
+                null
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "西川",
+              "岡田",
+              "三浦"
+            ],
+            []
+          ],
+          "error": {
+            "class": "ActiveModel::UnknownAttributeError",
+            "message": "unknown attribute 'guide4' for Event."
+          }
+        }
+      }
+    },
+    "back": {
+      "tables": {
+        "events": [
+          "id",
+          "title"
+        ],
+        "guides": [
+          "id",
+          "name",
+          "event_id"
+        ]
+      },
+      "requests": {
+        "three": {
+          "code": "event.guides << [nishikawa, okada, miura]",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川",
+                null
+              ],
+              [
+                "2",
+                "岡田",
+                null
+              ],
+              [
+                "3",
+                "三浦",
+                null
+              ],
+              [
+                "4",
+                "藤田",
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川",
+                "7"
+              ],
+              [
+                "2",
+                "岡田",
+                "7"
+              ],
+              [
+                "3",
+                "三浦",
+                "7"
+              ],
+              [
+                "4",
+                "藤田",
+                null
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "西川",
+              "岡田",
+              "三浦"
+            ],
+            []
+          ]
+        },
+        "both": {
+          "code": "photo.guides << miura",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川",
+                "7"
+              ],
+              [
+                "2",
+                "岡田",
+                "7"
+              ],
+              [
+                "3",
+                "三浦",
+                "7"
+              ],
+              [
+                "4",
+                "藤田",
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川",
+                "7"
+              ],
+              [
+                "2",
+                "岡田",
+                "7"
+              ],
+              [
+                "3",
+                "三浦",
+                "8"
+              ],
+              [
+                "4",
+                "藤田",
+                null
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "西川",
+              "岡田"
+            ],
+            [
+              "三浦"
+            ]
+          ]
+        },
+        "fourth": {
+          "code": "event.guides << fujita",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川",
+                "7"
+              ],
+              [
+                "2",
+                "岡田",
+                "7"
+              ],
+              [
+                "3",
+                "三浦",
+                "7"
+              ],
+              [
+                "4",
+                "藤田",
+                null
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川",
+                "7"
+              ],
+              [
+                "2",
+                "岡田",
+                "7"
+              ],
+              [
+                "3",
+                "三浦",
+                "7"
+              ],
+              [
+                "4",
+                "藤田",
+                "7"
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "西川",
+              "岡田",
+              "三浦",
+              "藤田"
+            ],
+            []
+          ]
+        }
+      }
+    },
+    "join": {
+      "tables": {
+        "events": [
+          "id",
+          "title"
+        ],
+        "guides": [
+          "id",
+          "name"
+        ],
+        "guide_assignments": [
+          "id",
+          "event_id",
+          "guide_id"
+        ]
+      },
+      "requests": {
+        "three": {
+          "code": "event.guides << [nishikawa, okada, miura]",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ],
+            "guide_assignments": []
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3"
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "西川",
+              "岡田",
+              "三浦"
+            ],
+            []
+          ]
+        },
+        "both": {
+          "code": "photo.guides << miura",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3"
+              ],
+              [
+                "4",
+                "8",
+                "3"
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "西川",
+              "岡田",
+              "三浦"
+            ],
+            [
+              "三浦"
+            ]
+          ]
+        },
+        "fourth": {
+          "code": "event.guides << fujita",
+          "before": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3"
+              ]
+            ]
+          },
+          "after": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guides": [
+              [
+                "1",
+                "西川"
+              ],
+              [
+                "2",
+                "岡田"
+              ],
+              [
+                "3",
+                "三浦"
+              ],
+              [
+                "4",
+                "藤田"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3"
+              ],
+              [
+                "4",
+                "7",
+                "4"
+              ]
+            ]
+          },
+          "pages": [
+            [
+              "西川",
+              "岡田",
+              "三浦",
+              "藤田"
+            ],
+            []
+          ]
+        }
+      }
+    }
+  },
+  "guides_sql": "SELECT guides.* FROM guides INNER JOIN guide_assignments ON guides.id = guide_assignments.guide_id WHERE guide_assignments.event_id = 7",
+  "events_sql": "SELECT events.* FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 3",
+  "params": {
+    "title": "夏の天体観測会",
+    "guide_ids": [
+      "",
+      "1",
+      "2",
+      "4"
+    ]
+  },
+  "edits": {
+    "tables": {
+      "events": [
+        "id",
+        "title"
+      ],
+      "guide_assignments": [
+        "id",
+        "event_id",
+        "guide_id",
+        "role",
+        "position"
+      ]
+    },
+    "runs": {
+      "add": {
+        "ids": {
+          "code": "event.assign_attributes(\n  title: \"夏の天体観測会\", guide_ids: [1, 2, 3, 4]\n)\nevent.save",
+          "value": true,
+          "errors": [],
+          "start": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1",
+                "lead",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2",
+                "assistant",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3",
+                "assistant",
+                "3"
+              ],
+              [
+                "4",
+                "8",
+                "3",
+                "lead",
+                "1"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "SELECT guides.* FROM guides WHERE guides.id IN (1, 2, 3, 4)"
+            },
+            {
+              "sql": "SELECT guides.* FROM guides INNER JOIN guide_assignments ON guides.id = guide_assignments.guide_id WHERE guide_assignments.event_id = 7 ORDER BY guide_assignments.position ASC"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "INSERT INTO guide_assignments (event_id, guide_id, role, position) VALUES (7, 4, 'assistant', 0)",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夜の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "3",
+                    "assistant",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "0"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "UPDATE events SET events.title = '夏の天体観測会' WHERE events.id = 7",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夏の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "3",
+                    "assistant",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "0"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "page": [
+            "藤田",
+            "西川",
+            "岡田",
+            "三浦"
+          ]
+        },
+        "update": {
+          "code": "event.update(\n  title: \"夏の天体観測会\", guide_ids: [1, 2, 3, 4]\n)",
+          "value": true,
+          "errors": [],
+          "start": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1",
+                "lead",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2",
+                "assistant",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3",
+                "assistant",
+                "3"
+              ],
+              [
+                "4",
+                "8",
+                "3",
+                "lead",
+                "1"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT guides.* FROM guides WHERE guides.id IN (1, 2, 3, 4)"
+            },
+            {
+              "sql": "SELECT guides.* FROM guides INNER JOIN guide_assignments ON guides.id = guide_assignments.guide_id WHERE guide_assignments.event_id = 7 ORDER BY guide_assignments.position ASC"
+            },
+            {
+              "sql": "INSERT INTO guide_assignments (event_id, guide_id, role, position) VALUES (7, 4, 'assistant', 0)",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夜の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "3",
+                    "assistant",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "0"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "UPDATE events SET events.title = '夏の天体観測会' WHERE events.id = 7",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夏の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "3",
+                    "assistant",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "0"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "page": [
+            "藤田",
+            "西川",
+            "岡田",
+            "三浦"
+          ]
+        },
+        "rows": {
+          "code": "event.transaction do\n  event.update!(title: \"夏の天体観測会\")\n  event.guide_assignments.create!(\n    guide: fujita, role: \"assistant\",\n    position: 4\n  )\nend",
+          "errors": [],
+          "start": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1",
+                "lead",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2",
+                "assistant",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3",
+                "assistant",
+                "3"
+              ],
+              [
+                "4",
+                "8",
+                "3",
+                "lead",
+                "1"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "UPDATE events SET events.title = '夏の天体観測会' WHERE events.id = 7",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夏の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "3",
+                    "assistant",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "INSERT INTO guide_assignments (event_id, guide_id, role, position) VALUES (7, 4, 'assistant', 4)",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夏の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "3",
+                    "assistant",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "4"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "page": [
+            "西川",
+            "岡田",
+            "三浦",
+            "藤田"
+          ]
+        }
+      },
+      "swap": {
+        "ids": {
+          "code": "event.assign_attributes(\n  title: \"夏の天体観測会\", guide_ids: [1, 2, 4]\n)\nevent.save",
+          "value": true,
+          "errors": [],
+          "start": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1",
+                "lead",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2",
+                "assistant",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3",
+                "assistant",
+                "3"
+              ],
+              [
+                "4",
+                "8",
+                "3",
+                "lead",
+                "1"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "SELECT guides.* FROM guides WHERE guides.id IN (1, 2, 4)"
+            },
+            {
+              "sql": "SELECT guides.* FROM guides INNER JOIN guide_assignments ON guides.id = guide_assignments.guide_id WHERE guide_assignments.event_id = 7 ORDER BY guide_assignments.position ASC"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "DELETE FROM guide_assignments WHERE guide_assignments.event_id = 7 AND guide_assignments.guide_id = 3 ORDER BY guide_assignments.position ASC",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夜の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "INSERT INTO guide_assignments (event_id, guide_id, role, position) VALUES (7, 4, 'assistant', 0)",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夜の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "0"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "UPDATE events SET events.title = '夏の天体観測会' WHERE events.id = 7",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夏の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "0"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "page": [
+            "藤田",
+            "西川",
+            "岡田"
+          ]
+        },
+        "update": {
+          "code": "event.update(\n  title: \"夏の天体観測会\", guide_ids: [1, 2, 4]\n)",
+          "value": true,
+          "errors": [],
+          "start": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1",
+                "lead",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2",
+                "assistant",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3",
+                "assistant",
+                "3"
+              ],
+              [
+                "4",
+                "8",
+                "3",
+                "lead",
+                "1"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT guides.* FROM guides WHERE guides.id IN (1, 2, 4)"
+            },
+            {
+              "sql": "SELECT guides.* FROM guides INNER JOIN guide_assignments ON guides.id = guide_assignments.guide_id WHERE guide_assignments.event_id = 7 ORDER BY guide_assignments.position ASC"
+            },
+            {
+              "sql": "DELETE FROM guide_assignments WHERE guide_assignments.event_id = 7 AND guide_assignments.guide_id = 3 ORDER BY guide_assignments.position ASC",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夜の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "INSERT INTO guide_assignments (event_id, guide_id, role, position) VALUES (7, 4, 'assistant', 0)",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夜の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "0"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "UPDATE events SET events.title = '夏の天体観測会' WHERE events.id = 7",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夏の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "0"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "page": [
+            "藤田",
+            "西川",
+            "岡田"
+          ]
+        },
+        "rows": {
+          "code": "event.transaction do\n  event.update!(title: \"夏の天体観測会\")\n  event.guide_assignments\n       .find_by!(guide: miura).destroy!\n  event.guide_assignments.create!(\n    guide: fujita, role: \"assistant\",\n    position: 3\n  )\nend",
+          "errors": [],
+          "start": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1",
+                "lead",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2",
+                "assistant",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3",
+                "assistant",
+                "3"
+              ],
+              [
+                "4",
+                "8",
+                "3",
+                "lead",
+                "1"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "UPDATE events SET events.title = '夏の天体観測会' WHERE events.id = 7",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夏の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "3",
+                    "assistant",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "SELECT guide_assignments.* FROM guide_assignments WHERE guide_assignments.event_id = 7 AND guide_assignments.guide_id = 3 ORDER BY guide_assignments.position ASC LIMIT 1"
+            },
+            {
+              "sql": "DELETE FROM guide_assignments WHERE guide_assignments.id = 3",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夏の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "INSERT INTO guide_assignments (event_id, guide_id, role, position) VALUES (7, 4, 'assistant', 3)",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夏の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "3"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "page": [
+            "西川",
+            "岡田",
+            "藤田"
+          ]
+        }
+      },
+      "blank": {
+        "ids": {
+          "code": "event.assign_attributes(\n  title: \"\", guide_ids: [1, 2, 4]\n)\nevent.save",
+          "value": false,
+          "errors": [
+            "イベント名を入力してください"
+          ],
+          "start": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1",
+                "lead",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2",
+                "assistant",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3",
+                "assistant",
+                "3"
+              ],
+              [
+                "4",
+                "8",
+                "3",
+                "lead",
+                "1"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "SELECT guides.* FROM guides WHERE guides.id IN (1, 2, 4)"
+            },
+            {
+              "sql": "SELECT guides.* FROM guides INNER JOIN guide_assignments ON guides.id = guide_assignments.guide_id WHERE guide_assignments.event_id = 7 ORDER BY guide_assignments.position ASC"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "DELETE FROM guide_assignments WHERE guide_assignments.event_id = 7 AND guide_assignments.guide_id = 3 ORDER BY guide_assignments.position ASC",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夜の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "INSERT INTO guide_assignments (event_id, guide_id, role, position) VALUES (7, 4, 'assistant', 0)",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夜の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "0"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "ROLLBACK"
+            }
+          ],
+          "page": [
+            "藤田",
+            "西川",
+            "岡田"
+          ]
+        },
+        "update": {
+          "code": "event.update(\n  title: \"\", guide_ids: [1, 2, 4]\n)",
+          "value": false,
+          "errors": [
+            "イベント名を入力してください"
+          ],
+          "start": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1",
+                "lead",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2",
+                "assistant",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3",
+                "assistant",
+                "3"
+              ],
+              [
+                "4",
+                "8",
+                "3",
+                "lead",
+                "1"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT guides.* FROM guides WHERE guides.id IN (1, 2, 4)"
+            },
+            {
+              "sql": "SELECT guides.* FROM guides INNER JOIN guide_assignments ON guides.id = guide_assignments.guide_id WHERE guide_assignments.event_id = 7 ORDER BY guide_assignments.position ASC"
+            },
+            {
+              "sql": "DELETE FROM guide_assignments WHERE guide_assignments.event_id = 7 AND guide_assignments.guide_id = 3 ORDER BY guide_assignments.position ASC",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夜の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "INSERT INTO guide_assignments (event_id, guide_id, role, position) VALUES (7, 4, 'assistant', 0)",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夜の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "4",
+                    "assistant",
+                    "0"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "ROLLBACK",
+              "rows": {
+                "events": [
+                  [
+                    "7",
+                    "夜の天体観測会"
+                  ],
+                  [
+                    "8",
+                    "写真教室"
+                  ]
+                ],
+                "guide_assignments": [
+                  [
+                    "1",
+                    "7",
+                    "1",
+                    "lead",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "2",
+                    "assistant",
+                    "2"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "3",
+                    "assistant",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "3",
+                    "lead",
+                    "1"
+                  ]
+                ]
+              }
+            }
+          ],
+          "page": [
+            "西川",
+            "岡田",
+            "三浦"
+          ]
+        },
+        "rows": {
+          "code": "event.transaction do\n  event.update!(title: \"\")\n  event.guide_assignments\n       .find_by!(guide: miura).destroy!\n  event.guide_assignments.create!(\n    guide: fujita, role: \"assistant\",\n    position: 3\n  )\nend",
+          "errors": [
+            "イベント名を入力してください"
+          ],
+          "start": {
+            "events": [
+              [
+                "7",
+                "夜の天体観測会"
+              ],
+              [
+                "8",
+                "写真教室"
+              ]
+            ],
+            "guide_assignments": [
+              [
+                "1",
+                "7",
+                "1",
+                "lead",
+                "1"
+              ],
+              [
+                "2",
+                "7",
+                "2",
+                "assistant",
+                "2"
+              ],
+              [
+                "3",
+                "7",
+                "3",
+                "assistant",
+                "3"
+              ],
+              [
+                "4",
+                "8",
+                "3",
+                "lead",
+                "1"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "ROLLBACK"
+            }
+          ],
+          "error": {
+            "class": "ActiveRecord::RecordInvalid",
+            "message": "バリデーションに失敗しました: イベント名を入力してください"
+          },
+          "page": [
+            "西川",
+            "岡田",
+            "三浦"
+          ]
+        }
+      }
+    }
+  },
+  "twice": {
+    "unique": "ActiveRecord::RecordNotUnique: Mysql2::Error: Duplicate entry '7-1' for key 'guide_assignments.index_guide_assignments_on_event_id_and_guide_id'",
+    "none": [
+      "西川",
+      "西川",
+      "岡田",
+      "三浦"
+    ]
+  },
+  "removals": {
+    "tables": {
+      "events": [
+        "id",
+        "title"
+      ],
+      "guide_assignments": [
+        "id",
+        "event_id",
+        "guide_id"
+      ],
+      "guide_notices": [
+        "id",
+        "guide_id",
+        "body"
+      ]
+    },
+    "runs": {
+      "restrict": {
+        "none": {
+          "destroy": {
+            "result": "error",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "error": "ActiveRecord::InvalidForeignKey"
+              },
+              {
+                "sql": "ROLLBACK"
+              }
+            ],
+            "error": {
+              "class": "ActiveRecord::InvalidForeignKey",
+              "message": "Mysql2::Error: Cannot delete or update a parent row: a foreign key constraint fails"
+            }
+          },
+          "delete": {
+            "result": "error",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "error": "ActiveRecord::InvalidForeignKey"
+              }
+            ],
+            "error": {
+              "class": "ActiveRecord::InvalidForeignKey",
+              "message": "Mysql2::Error: Cannot delete or update a parent row: a foreign key constraint fails"
+            }
+          }
+        },
+        "destroy": {
+          "destroy": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "SELECT guide_assignments.* FROM guide_assignments WHERE guide_assignments.event_id = 10"
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.id = 2",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              },
+              {
+                "sql": "INSERT INTO guide_notices (guide_id, body) VALUES (1, '担当がなくなりました')",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.id = 3",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "INSERT INTO guide_notices (guide_id, body) VALUES (2, '担当がなくなりました')",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.id = 4",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "INSERT INTO guide_notices (guide_id, body) VALUES (3, '担当がなくなりました')",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "3",
+                      "3",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "3",
+                      "3",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "COMMIT"
+              }
+            ]
+          },
+          "delete": {
+            "result": "error",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "error": "ActiveRecord::InvalidForeignKey"
+              }
+            ],
+            "error": {
+              "class": "ActiveRecord::InvalidForeignKey",
+              "message": "Mysql2::Error: Cannot delete or update a parent row: a foreign key constraint fails"
+            }
+          }
+        },
+        "delete_all": {
+          "destroy": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.event_id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              },
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              },
+              {
+                "sql": "COMMIT"
+              }
+            ]
+          },
+          "delete": {
+            "result": "error",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "error": "ActiveRecord::InvalidForeignKey"
+              }
+            ],
+            "error": {
+              "class": "ActiveRecord::InvalidForeignKey",
+              "message": "Mysql2::Error: Cannot delete or update a parent row: a foreign key constraint fails"
+            }
+          }
+        },
+        "nullify": {
+          "destroy": {
+            "result": "error",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "UPDATE guide_assignments SET guide_assignments.event_id = NULL WHERE guide_assignments.event_id = 10",
+                "error": "ActiveRecord::NotNullViolation"
+              },
+              {
+                "sql": "ROLLBACK"
+              }
+            ],
+            "error": {
+              "class": "ActiveRecord::NotNullViolation",
+              "message": "Mysql2::Error: Column 'event_id' cannot be null"
+            }
+          },
+          "delete": {
+            "result": "error",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "error": "ActiveRecord::InvalidForeignKey"
+              }
+            ],
+            "error": {
+              "class": "ActiveRecord::InvalidForeignKey",
+              "message": "Mysql2::Error: Cannot delete or update a parent row: a foreign key constraint fails"
+            }
+          }
+        },
+        "restrict": {
+          "destroy": {
+            "result": "refused",
+            "errors": [
+              "割り当てが存在しているので削除できません"
+            ],
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "SELECT 1 AS one FROM guide_assignments WHERE guide_assignments.event_id = 10 LIMIT 1"
+              },
+              {
+                "sql": "ROLLBACK"
+              }
+            ]
+          },
+          "delete": {
+            "result": "error",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "error": "ActiveRecord::InvalidForeignKey"
+              }
+            ],
+            "error": {
+              "class": "ActiveRecord::InvalidForeignKey",
+              "message": "Mysql2::Error: Cannot delete or update a parent row: a foreign key constraint fails"
+            }
+          }
+        }
+      },
+      "cascade": {
+        "none": {
+          "destroy": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              },
+              {
+                "sql": "COMMIT"
+              }
+            ]
+          },
+          "delete": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              }
+            ]
+          }
+        },
+        "destroy": {
+          "destroy": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "SELECT guide_assignments.* FROM guide_assignments WHERE guide_assignments.event_id = 10"
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.id = 2",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              },
+              {
+                "sql": "INSERT INTO guide_notices (guide_id, body) VALUES (1, '担当がなくなりました')",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.id = 3",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "INSERT INTO guide_notices (guide_id, body) VALUES (2, '担当がなくなりました')",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.id = 4",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "INSERT INTO guide_notices (guide_id, body) VALUES (3, '担当がなくなりました')",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "3",
+                      "3",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "3",
+                      "3",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "COMMIT"
+              }
+            ]
+          },
+          "delete": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              }
+            ]
+          }
+        },
+        "delete_all": {
+          "destroy": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.event_id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              },
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              },
+              {
+                "sql": "COMMIT"
+              }
+            ]
+          },
+          "delete": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              }
+            ]
+          }
+        },
+        "nullify": {
+          "destroy": {
+            "result": "error",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "UPDATE guide_assignments SET guide_assignments.event_id = NULL WHERE guide_assignments.event_id = 10",
+                "error": "ActiveRecord::NotNullViolation"
+              },
+              {
+                "sql": "ROLLBACK"
+              }
+            ],
+            "error": {
+              "class": "ActiveRecord::NotNullViolation",
+              "message": "Mysql2::Error: Column 'event_id' cannot be null"
+            }
+          },
+          "delete": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              }
+            ]
+          }
+        },
+        "restrict": {
+          "destroy": {
+            "result": "refused",
+            "errors": [
+              "割り当てが存在しているので削除できません"
+            ],
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "SELECT 1 AS one FROM guide_assignments WHERE guide_assignments.event_id = 10 LIMIT 1"
+              },
+              {
+                "sql": "ROLLBACK"
+              }
+            ]
+          },
+          "delete": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              }
+            ]
+          }
+        }
+      },
+      "none": {
+        "none": {
+          "destroy": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "2",
+                      "10",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              },
+              {
+                "sql": "COMMIT"
+              }
+            ]
+          },
+          "delete": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "2",
+                      "10",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              }
+            ]
+          }
+        },
+        "destroy": {
+          "destroy": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "SELECT guide_assignments.* FROM guide_assignments WHERE guide_assignments.event_id = 10"
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.id = 2",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              },
+              {
+                "sql": "INSERT INTO guide_notices (guide_id, body) VALUES (1, '担当がなくなりました')",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.id = 3",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "INSERT INTO guide_notices (guide_id, body) VALUES (2, '担当がなくなりました')",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.id = 4",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "INSERT INTO guide_notices (guide_id, body) VALUES (3, '担当がなくなりました')",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "3",
+                      "3",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": [
+                    [
+                      "1",
+                      "1",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "2",
+                      "2",
+                      "担当がなくなりました"
+                    ],
+                    [
+                      "3",
+                      "3",
+                      "担当がなくなりました"
+                    ]
+                  ]
+                }
+              },
+              {
+                "sql": "COMMIT"
+              }
+            ]
+          },
+          "delete": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "2",
+                      "10",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              }
+            ]
+          }
+        },
+        "delete_all": {
+          "destroy": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "DELETE FROM guide_assignments WHERE guide_assignments.event_id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ],
+                    [
+                      "10",
+                      "秋の星を見る会（下書き）"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              },
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              },
+              {
+                "sql": "COMMIT"
+              }
+            ]
+          },
+          "delete": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "2",
+                      "10",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              }
+            ]
+          }
+        },
+        "nullify": {
+          "destroy": {
+            "result": "error",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "UPDATE guide_assignments SET guide_assignments.event_id = NULL WHERE guide_assignments.event_id = 10",
+                "error": "ActiveRecord::NotNullViolation"
+              },
+              {
+                "sql": "ROLLBACK"
+              }
+            ],
+            "error": {
+              "class": "ActiveRecord::NotNullViolation",
+              "message": "Mysql2::Error: Column 'event_id' cannot be null"
+            }
+          },
+          "delete": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "2",
+                      "10",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              }
+            ]
+          }
+        },
+        "restrict": {
+          "destroy": {
+            "result": "refused",
+            "errors": [
+              "割り当てが存在しているので削除できません"
+            ],
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "BEGIN"
+              },
+              {
+                "sql": "SELECT 1 AS one FROM guide_assignments WHERE guide_assignments.event_id = 10 LIMIT 1"
+              },
+              {
+                "sql": "ROLLBACK"
+              }
+            ]
+          },
+          "delete": {
+            "result": "deleted",
+            "start": {
+              "events": [
+                [
+                  "7",
+                  "夜の天体観測会"
+                ],
+                [
+                  "10",
+                  "秋の星を見る会（下書き）"
+                ]
+              ],
+              "guide_assignments": [
+                [
+                  "1",
+                  "7",
+                  "1"
+                ],
+                [
+                  "2",
+                  "10",
+                  "1"
+                ],
+                [
+                  "3",
+                  "10",
+                  "2"
+                ],
+                [
+                  "4",
+                  "10",
+                  "3"
+                ]
+              ],
+              "guide_notices": []
+            },
+            "steps": [
+              {
+                "sql": "DELETE FROM events WHERE events.id = 10",
+                "rows": {
+                  "events": [
+                    [
+                      "7",
+                      "夜の天体観測会"
+                    ]
+                  ],
+                  "guide_assignments": [
+                    [
+                      "1",
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "2",
+                      "10",
+                      "1"
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "3"
+                    ]
+                  ],
+                  "guide_notices": []
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "counts": {
+    "destroy": {
+      "3": 4,
+      "300": 301
+    },
+    "delete_all": {
+      "3": 2,
+      "300": 2
+    },
+    "none": {
+      "3": 1,
+      "300": 1
+    }
+  },
+  "schema": [
+    "add_foreign_key \"guide_assignments\", \"events\", on_delete: :cascade",
+    "add_foreign_key \"guide_assignments\", \"guides\""
+  ],
+  "orphan": "NoMethodError: undefined method 'title' for nil",
+  "async": {
+    "restrict": {
+      "result": "ActiveRecord::InvalidForeignKey: Mysql2::Error: Cannot delete or update a parent row: a foreign key constraint fails",
+      "rows": 3
+    },
+    "none": {
+      "result": "deleted",
+      "rows": 3
+    }
+  },
+  "overlaps": {
+    "codes": {
+      "move": "event.starts_at = Time.zone.local(2027, 8, 22, 19)\nevent.ends_at = Time.zone.local(2027, 8, 22, 21)\nevent.save\n",
+      "list": "event.guide_assignments.map { |assignment| assignment.event.title }\n",
+      "create": "event = Event.new(title: \"月を見る会\", **DETAILS)\nevent.guide_assignments.build(guide: nishikawa)\nevent.save\n"
+    },
+    "busy": {
+      "title": "星図を読む会",
+      "from": "8/22 18:00",
+      "to": "8/22 20:00"
+    },
+    "ways": {
+      "plain": {
+        "code": "has_many :guide_assignments",
+        "found": "event",
+        "move": {
+          "value": false,
+          "sql": [
+            "BEGIN",
+            "SELECT guide_assignments.* FROM guide_assignments WHERE guide_assignments.event_id = 7",
+            "SELECT guides.* FROM guides WHERE guides.id = 1 LIMIT 1",
+            "SELECT 1 AS one FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 1 AND events.id != 7 AND (starts_at < '2027-08-22 12:00:00' AND ends_at > '2027-08-22 10:00:00') LIMIT 1",
+            "SELECT guides.* FROM guides WHERE guides.id = 2 LIMIT 1",
+            "SELECT 1 AS one FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 2 AND events.id != 7 AND (starts_at < '2027-08-22 12:00:00' AND ends_at > '2027-08-22 10:00:00') LIMIT 1",
+            "SELECT guides.* FROM guides WHERE guides.id = 3 LIMIT 1",
+            "SELECT 1 AS one FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 3 AND events.id != 7 AND (starts_at < '2027-08-22 12:00:00' AND ends_at > '2027-08-22 10:00:00') LIMIT 1",
+            "ROLLBACK"
+          ],
+          "errors": [
+            "三浦さんの担当が重なっています"
+          ],
+          "same": true,
+          "event": "8/22 19:00",
+          "other": "8/22 19:00",
+          "row": "8/21 19:00"
+        },
+        "list": {
+          "value": [
+            "夜の天体観測会",
+            "夜の天体観測会",
+            "夜の天体観測会"
+          ],
+          "sql": [
+            "SELECT guide_assignments.* FROM guide_assignments WHERE guide_assignments.event_id = 7"
+          ]
+        },
+        "create": {
+          "value": true,
+          "sql": [
+            "BEGIN",
+            "SELECT 1 AS one FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 1 AND events.id IS NOT NULL AND (starts_at < '2027-09-04 11:30:00' AND ends_at > '2027-09-04 10:00:00') LIMIT 1",
+            "INSERT INTO events (organizer_id, closes_at, capacity, title, starts_at, ends_at) VALUES (4, '2027-09-03 09:00:00', 10, '月を見る会', '2027-09-04 10:00:00', '2027-09-04 11:30:00')",
+            "INSERT INTO guide_assignments (event_id, guide_id, role, position) VALUES (10, 1, 'assistant', 0)",
+            "COMMIT"
+          ]
+        }
+      },
+      "key": {
+        "code": "has_many :guide_assignments, foreign_key: :event_id",
+        "found": null,
+        "move": {
+          "value": true,
+          "sql": [
+            "BEGIN",
+            "SELECT guide_assignments.* FROM guide_assignments WHERE guide_assignments.event_id = 7",
+            "SELECT guides.* FROM guides WHERE guides.id = 1 LIMIT 1",
+            "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+            "SELECT 1 AS one FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 1 AND events.id != 7 AND (starts_at < '2027-08-21 12:00:00' AND ends_at > '2027-08-21 10:00:00') LIMIT 1",
+            "SELECT guides.* FROM guides WHERE guides.id = 2 LIMIT 1",
+            "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+            "SELECT 1 AS one FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 2 AND events.id != 7 AND (starts_at < '2027-08-21 12:00:00' AND ends_at > '2027-08-21 10:00:00') LIMIT 1",
+            "SELECT guides.* FROM guides WHERE guides.id = 3 LIMIT 1",
+            "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+            "SELECT 1 AS one FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 3 AND events.id != 7 AND (starts_at < '2027-08-21 12:00:00' AND ends_at > '2027-08-21 10:00:00') LIMIT 1",
+            "UPDATE events SET events.starts_at = '2027-08-22 10:00:00', events.ends_at = '2027-08-22 12:00:00' WHERE events.id = 7",
+            "COMMIT"
+          ],
+          "errors": [],
+          "same": false,
+          "event": "8/22 19:00",
+          "other": "8/21 19:00",
+          "row": "8/22 19:00"
+        },
+        "list": {
+          "value": [
+            "夜の天体観測会",
+            "夜の天体観測会",
+            "夜の天体観測会"
+          ],
+          "sql": [
+            "SELECT guide_assignments.* FROM guide_assignments WHERE guide_assignments.event_id = 7",
+            "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+            "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+            "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+          ]
+        },
+        "create": {
+          "error": {
+            "class": "NoMethodError",
+            "message": "undefined method 'ends_at' for nil"
+          },
+          "sql": [
+            "BEGIN",
+            "ROLLBACK"
+          ]
+        }
+      },
+      "inverse": {
+        "code": "has_many :guide_assignments, foreign_key: :event_id, inverse_of: :event",
+        "found": "event",
+        "move": {
+          "value": false,
+          "sql": [
+            "BEGIN",
+            "SELECT guide_assignments.* FROM guide_assignments WHERE guide_assignments.event_id = 7",
+            "SELECT guides.* FROM guides WHERE guides.id = 1 LIMIT 1",
+            "SELECT 1 AS one FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 1 AND events.id != 7 AND (starts_at < '2027-08-22 12:00:00' AND ends_at > '2027-08-22 10:00:00') LIMIT 1",
+            "SELECT guides.* FROM guides WHERE guides.id = 2 LIMIT 1",
+            "SELECT 1 AS one FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 2 AND events.id != 7 AND (starts_at < '2027-08-22 12:00:00' AND ends_at > '2027-08-22 10:00:00') LIMIT 1",
+            "SELECT guides.* FROM guides WHERE guides.id = 3 LIMIT 1",
+            "SELECT 1 AS one FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 3 AND events.id != 7 AND (starts_at < '2027-08-22 12:00:00' AND ends_at > '2027-08-22 10:00:00') LIMIT 1",
+            "ROLLBACK"
+          ],
+          "errors": [
+            "三浦さんの担当が重なっています"
+          ],
+          "same": true,
+          "event": "8/22 19:00",
+          "other": "8/22 19:00",
+          "row": "8/21 19:00"
+        },
+        "list": {
+          "value": [
+            "夜の天体観測会",
+            "夜の天体観測会",
+            "夜の天体観測会"
+          ],
+          "sql": [
+            "SELECT guide_assignments.* FROM guide_assignments WHERE guide_assignments.event_id = 7"
+          ]
+        },
+        "create": {
+          "value": true,
+          "sql": [
+            "BEGIN",
+            "SELECT 1 AS one FROM events INNER JOIN guide_assignments ON events.id = guide_assignments.event_id WHERE guide_assignments.guide_id = 1 AND events.id IS NOT NULL AND (starts_at < '2027-09-04 11:30:00' AND ends_at > '2027-09-04 10:00:00') LIMIT 1",
+            "INSERT INTO events (organizer_id, closes_at, capacity, title, starts_at, ends_at) VALUES (4, '2027-09-03 09:00:00', 10, '月を見る会', '2027-09-04 10:00:00', '2027-09-04 11:30:00')",
+            "INSERT INTO guide_assignments (event_id, guide_id, role, position) VALUES (10, 1, 'assistant', 0)",
+            "COMMIT"
+          ]
+        }
+      }
+    }
+  },
+  "retiring": {
+    "removed": {
+      "tables": {
+        "guides": [
+          "id",
+          "name"
+        ],
+        "guide_assignments": [
+          "id",
+          "event_id",
+          "guide_id"
+        ]
+      },
+      "before": {
+        "guides": [
+          [
+            "1",
+            "西川"
+          ],
+          [
+            "2",
+            "岡田"
+          ],
+          [
+            "3",
+            "三浦"
+          ],
+          [
+            "4",
+            "藤田"
+          ],
+          [
+            "5",
+            "石川"
+          ]
+        ],
+        "guide_assignments": [
+          [
+            "1",
+            "3",
+            "5"
+          ],
+          [
+            "2",
+            "3",
+            "2"
+          ]
+        ]
+      },
+      "after": {
+        "guides": [
+          [
+            "1",
+            "西川"
+          ],
+          [
+            "2",
+            "岡田"
+          ],
+          [
+            "3",
+            "三浦"
+          ],
+          [
+            "4",
+            "藤田"
+          ]
+        ],
+        "guide_assignments": [
+          [
+            "2",
+            "3",
+            "2"
+          ]
+        ]
+      },
+      "past": {
+        "code": "event.guides.map(&:name)",
+        "value": [
+          "岡田"
+        ],
+        "sql": [
+          "SELECT guides.* FROM guides INNER JOIN guide_assignments ON guides.id = guide_assignments.guide_id WHERE guide_assignments.event_id = 3 ORDER BY guide_assignments.position ASC"
+        ]
+      },
+      "pick": {
+        "code": "Guide.order(:id).map(&:name)",
+        "value": [
+          "西川",
+          "岡田",
+          "三浦",
+          "藤田"
+        ],
+        "sql": [
+          "SELECT guides.* FROM guides ORDER BY guides.id ASC"
+        ]
+      },
+      "again": {
+        "code": "guide = Guide.new(name: \"石川\", specialty: \"星座\", email: \"guide5@example.com\")\nguide.save\nguide.errors.full_messages",
+        "value": [],
+        "sql": [
+          "SELECT 1 AS one FROM guides WHERE guides.email = 'guide5@example.com' LIMIT 1"
+        ]
+      },
+      "found": "石川",
+      "page": [
+        "岡田"
+      ]
+    },
+    "hidden": {
+      "tables": {
+        "guides": [
+          "id",
+          "name",
+          "deleted_at"
+        ],
+        "guide_assignments": [
+          "id",
+          "event_id",
+          "guide_id"
+        ]
+      },
+      "before": {
+        "guides": [
+          [
+            "1",
+            "西川",
+            null
+          ],
+          [
+            "2",
+            "岡田",
+            null
+          ],
+          [
+            "3",
+            "三浦",
+            null
+          ],
+          [
+            "4",
+            "藤田",
+            null
+          ],
+          [
+            "5",
+            "石川",
+            null
+          ]
+        ],
+        "guide_assignments": [
+          [
+            "1",
+            "3",
+            "5"
+          ],
+          [
+            "2",
+            "3",
+            "2"
+          ]
+        ]
+      },
+      "after": {
+        "guides": [
+          [
+            "1",
+            "西川",
+            null
+          ],
+          [
+            "2",
+            "岡田",
+            null
+          ],
+          [
+            "3",
+            "三浦",
+            null
+          ],
+          [
+            "4",
+            "藤田",
+            null
+          ],
+          [
+            "5",
+            "石川",
+            "4/30 18:00"
+          ]
+        ],
+        "guide_assignments": [
+          [
+            "1",
+            "3",
+            "5"
+          ],
+          [
+            "2",
+            "3",
+            "2"
+          ]
+        ]
+      },
+      "past": {
+        "code": "event.guides.map(&:name)",
+        "value": [
+          "岡田"
+        ],
+        "sql": [
+          "SELECT guides.* FROM guides INNER JOIN guide_assignments ON guides.id = guide_assignments.guide_id WHERE guides.deleted_at IS NULL AND guide_assignments.event_id = 3 ORDER BY guide_assignments.position ASC"
+        ]
+      },
+      "pick": {
+        "code": "Guide.order(:id).map(&:name)",
+        "value": [
+          "西川",
+          "岡田",
+          "三浦",
+          "藤田"
+        ],
+        "sql": [
+          "SELECT guides.* FROM guides WHERE guides.deleted_at IS NULL ORDER BY guides.id ASC"
+        ]
+      },
+      "again": {
+        "code": "guide = Guide.new(name: \"石川\", specialty: \"星座\", email: \"guide5@example.com\")\nguide.save\nguide.errors.full_messages",
+        "value": [
+          "メールアドレスはすでに存在します"
+        ],
+        "sql": [
+          "SELECT 1 AS one FROM guides WHERE guides.email = 'guide5@example.com' LIMIT 1"
+        ]
+      },
+      "found": null,
+      "page": "NoMethodError: undefined method 'name' for nil"
+    },
+    "retired": {
+      "tables": {
+        "guides": [
+          "id",
+          "name",
+          "retired_on"
+        ],
+        "guide_assignments": [
+          "id",
+          "event_id",
+          "guide_id"
+        ]
+      },
+      "before": {
+        "guides": [
+          [
+            "1",
+            "西川",
+            null
+          ],
+          [
+            "2",
+            "岡田",
+            null
+          ],
+          [
+            "3",
+            "三浦",
+            null
+          ],
+          [
+            "4",
+            "藤田",
+            null
+          ],
+          [
+            "5",
+            "石川",
+            null
+          ]
+        ],
+        "guide_assignments": [
+          [
+            "1",
+            "3",
+            "5"
+          ],
+          [
+            "2",
+            "3",
+            "2"
+          ]
+        ]
+      },
+      "after": {
+        "guides": [
+          [
+            "1",
+            "西川",
+            null
+          ],
+          [
+            "2",
+            "岡田",
+            null
+          ],
+          [
+            "3",
+            "三浦",
+            null
+          ],
+          [
+            "4",
+            "藤田",
+            null
+          ],
+          [
+            "5",
+            "石川",
+            "2027-04-30"
+          ]
+        ],
+        "guide_assignments": [
+          [
+            "1",
+            "3",
+            "5"
+          ],
+          [
+            "2",
+            "3",
+            "2"
+          ]
+        ]
+      },
+      "past": {
+        "code": "event.guides.map(&:name)",
+        "value": [
+          "石川",
+          "岡田"
+        ],
+        "sql": [
+          "SELECT guides.* FROM guides INNER JOIN guide_assignments ON guides.id = guide_assignments.guide_id WHERE guide_assignments.event_id = 3 ORDER BY guide_assignments.position ASC"
+        ]
+      },
+      "pick": {
+        "code": "Guide.active.order(:id).map(&:name)",
+        "value": [
+          "西川",
+          "岡田",
+          "三浦",
+          "藤田"
+        ],
+        "sql": [
+          "SELECT guides.* FROM guides WHERE guides.retired_on IS NULL ORDER BY guides.id ASC"
+        ]
+      },
+      "again": {
+        "code": "guide = Guide.new(name: \"石川\", specialty: \"星座\", email: \"guide5@example.com\")\nguide.save\nguide.errors.full_messages",
+        "value": [
+          "メールアドレスはすでに存在します"
+        ],
+        "sql": [
+          "SELECT 1 AS one FROM guides WHERE guides.email = 'guide5@example.com' LIMIT 1"
+        ]
+      },
+      "found": "石川",
+      "page": [
+        "石川",
+        "岡田"
+      ]
+    }
+  }
+}

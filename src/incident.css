@@ -1,5 +1,5 @@
 /* 障害に対応し、ユーザーに状況を伝える */
-/* 第65章　届いた記録 */
+/* 第85章　届いた記録 */
 .clues {
   display: grid;
   gap: 6px;
@@ -44,7 +44,7 @@
   border-color: #b98a1a;
   background: #fff6dc;
 }
-/* 第65章　300件の予約 */
+/* 第85章　300件の予約 */
 .assumption + .crowd,
 .assumption + .shifts {
   margin-top: 12px;
@@ -69,7 +69,7 @@
 .crowd .on {
   background: #b8412c;
 }
-/* 第65章　担当者ごとの作業 */
+/* 第85章　担当者ごとの作業 */
 .shifts {
   display: grid;
   gap: 0 8px;
@@ -99,17 +99,17 @@
   background: #15705f;
   color: #fff;
 }
-/* 第65章　お知らせと、残る疑問 */
+/* 第85章　お知らせと、残る疑問 */
 .notice-pair {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 18px;
   align-items: start;
 }
 .notice-pair td:first-child {
   white-space: nowrap;
 }
-/* 第66章　コマンドの出力 */
+/* 第86章　コマンドの出力 */
 .replay-console .short {
   height: auto;
   min-height: 78px;
@@ -121,33 +121,33 @@
 .logged code {
   overflow-wrap: anywhere;
 }
-/* 第67章　予約の種類ごとの結果 */
+/* 第87章　予約の種類ごとの結果 */
 .sorted-out {
   margin-top: 12px;
 }
 .sorted-out td:not(:first-child) {
   white-space: nowrap;
 }
-/* 第68・69章　折り返さない列 */
+/* 第88・89章　折り返さない列 */
 .sorts td:first-child,
 .keep-2 td:nth-child(2),
 .recipients td:nth-child(2),
 .recipients td:nth-child(3) {
   white-space: nowrap;
 }
-/* 第68章　1件の予約に関係する記録 */
-.trace {
+/* 第88章　1件の予約に関係する記録 */
+.linked {
   display: grid;
   grid-template-columns: 210px repeat(2, minmax(0, 1fr));
   gap: 12px 34px;
 }
-.trace > b {
+.linked > b {
   font-size: 14px;
 }
-.trace > b:first-child {
+.linked > b:first-child {
   grid-column: 1 / 3;
 }
-.trace > div {
+.linked > div {
   position: relative;
   display: grid;
   align-content: center;
@@ -158,10 +158,10 @@
   border-radius: 10px;
   background: #f8faff;
 }
-.trace > div:nth-child(3) {
+.linked > div:nth-child(3) {
   grid-row: 2 / 4;
 }
-.trace > div:nth-child(n + 4)::before {
+.linked > div:nth-child(n + 4)::before {
   position: absolute;
   top: 50%;
   right: 100%;
@@ -169,21 +169,21 @@
   border-top: 2px solid #a9b7e6;
   content: '';
 }
-.trace > .odd {
+.linked > .odd {
   border-color: #c4503b;
   background: #fdeeea;
 }
-.trace span {
+.linked span {
   font-size: 13px;
 }
-.trace code {
+.linked code {
   font: 600 16px/1.6 var(--mono);
 }
-.trace small {
+.linked small {
   color: var(--fg-muted);
   font-size: 13px;
 }
-/* 第70章　使用率のグラフ */
+/* 第90章　使用率のグラフ */
 .usage .calm {
   stroke: #8b95a7;
 }
@@ -203,11 +203,11 @@
   border-top: 2px dashed #c98a7c;
   border-radius: 0;
 }
-/* 第70章　改善策の一覧の、種類、担当、期限 */
+/* 第90章　改善策の一覧の、種類、担当、期限 */
 .measures td:nth-child(n + 2):nth-child(-n + 4) {
   white-space: nowrap;
 }
-/* 第70章　100チーム */
+/* 第90章　100チーム */
 .crowd.teams {
   grid-template-columns: repeat(25, minmax(0, 1fr));
 }

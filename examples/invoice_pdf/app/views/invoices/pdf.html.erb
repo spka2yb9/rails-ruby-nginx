@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <title>請求書 <%= @invoice.number %></title>
+    <style>
+      body { font: 14px/1.7 sans-serif }
+      p { margin: 10px 0 }
+      table { width: 100%; border-collapse: collapse }
+      th, td { border-bottom: 1px solid #999; padding: 2px 8px; text-align: right }
+      th:nth-child(-n + 2), td:nth-child(-n + 2) { text-align: left }
+      .total { font-weight: bold }
+    </style>
+  </head>
+  <body>
+    <h1>請求書</h1>
+    <p>
+      <%= @invoice.customer_name %> 御中<br>
+      請求書の番号 <%= @invoice.number %>　発行日 <%= @invoice.issued_on.strftime("%Y年%-m月%-d日") %><br>
+      発行 <%= @invoice.issuer %>
+    </p>
+    <table>
+      <thead>
+        <tr><th>日付</th><th>内容</th><th>数</th><th>単価</th><th>金額</th></tr>
+      </thead>
+      <tbody>
+        <% @invoice.lines.each do |line| %>
+          <tr>
+            <td><%= line.used_on.strftime("%-m月%-d日") %></td>
+            <td><%= line.item %><%= "＊" if line.reduced %></td>
+            <td><%= line.quantity %></td>
+            <td><%= number_with_delimiter(line.unit_price) %>円</td>
+            <td><%= number_with_delimiter(line.amount) %>円</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p>
+      <% @invoice.totals.each do |rate, sum| %>
+        <%= rate %>%対象 <%= number_with_delimiter(sum[:amount]) %>円（うち消費税 <%= number_with_delimiter(sum[:tax]) %>円）<br>
+      <% end %>
+      ＊は軽減税率の対象
+    </p>
+    <p class="total">合計 <%= number_with_delimiter(@invoice.lines.sum(&:amount)) %>円</p>
+    <p style="white-space: pre-line"><%= @invoice.customer.invoice_note %></p>
+  </body>
+</html>

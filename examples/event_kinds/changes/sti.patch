@@ -1,0 +1,53 @@
+diff --git a/both_event.rb b/both_event.rb
+new file mode 100644
+index 0000000..3fab6e1
+--- /dev/null
++++ b/both_event.rb
+@@ -0,0 +1,9 @@
++# frozen_string_literal: true
++
++class BothEvent < Event
++  validates :place, :rain_contact, :join_url, :recording_until, presence: true
++
++  def how_to_join
++    "会場（#{place}）とオンライン"
++  end
++end
+diff --git a/db/3_allow_both_type.rb b/db/3_allow_both_type.rb
+new file mode 100644
+index 0000000..14f0f75
+--- /dev/null
++++ b/db/3_allow_both_type.rb
+@@ -0,0 +1,21 @@
++# frozen_string_literal: true
++
++class AllowBothType < ActiveRecord::Migration[8.1]
++  def up
++    remove_check_constraint :events, name: "events_type"
++    remove_check_constraint :events, name: "events_venue"
++    remove_check_constraint :events, name: "events_online"
++    add_check_constraint :events, "type IN ('VenueEvent', 'OnlineEvent', 'BothEvent')",
++                         name: "events_type"
++    add_check_constraint(
++      :events,
++      "type = 'OnlineEvent' OR (place IS NOT NULL AND rain_contact IS NOT NULL)",
++      name: "events_venue"
++    )
++    add_check_constraint(
++      :events,
++      "type = 'VenueEvent' OR (join_url IS NOT NULL AND recording_until IS NOT NULL)",
++      name: "events_online"
++    )
++  end
++end
+diff --git a/event.rb b/event.rb
+index a362ef1..244524a 100644
+--- a/event.rb
++++ b/event.rb
+@@ -1,5 +1,5 @@
+ # frozen_string_literal: true
+ 
+ class Event < ApplicationRecord
+-  scope :joinable_online, -> { where(type: "OnlineEvent") }
++  scope :joinable_online, -> { where(type: %w[OnlineEvent BothEvent]) }
+ end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第9部の実行記録に使う小さなRailsアプリ。config.ru から読み込み、Pumaで動かす。
+# 第11部の実行記録に使う小さなRailsアプリ。config.ru から読み込み、Pumaで動かす。
 ENV["RAILS_ENV"] ||= "production"
 require "bundler/setup"
 require "rails"

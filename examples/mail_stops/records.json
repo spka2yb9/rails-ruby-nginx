@@ -1,0 +1,103 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "notice": {
+    "notificationType": "Bounce",
+    "bounce": {
+      "bounceType": "Permanent",
+      "bounceSubType": "General",
+      "bouncedRecipients": [
+        {
+          "emailAddress": "ito@example.test"
+        }
+      ]
+    }
+  },
+  "headers": {
+    "List-Unsubscribe": "<https://events.example.com/unsubscribe?token=…>",
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"
+  },
+  "scenes": [
+    {
+      "code": "before",
+      "scene": "gone",
+      "reasons": [],
+      "confirm": true,
+      "news": true
+    },
+    {
+      "code": "before",
+      "scene": "full",
+      "reasons": [],
+      "confirm": true,
+      "news": true
+    },
+    {
+      "code": "before",
+      "scene": "complaint",
+      "reasons": [],
+      "confirm": true,
+      "news": true
+    },
+    {
+      "code": "before",
+      "scene": "asked",
+      "reasons": [
+        "unsubscribed"
+      ],
+      "confirm": true,
+      "news": false
+    },
+    {
+      "code": "before",
+      "scene": "scanned",
+      "reasons": [
+        "unsubscribed"
+      ],
+      "confirm": true,
+      "news": false
+    },
+    {
+      "code": "after",
+      "scene": "gone",
+      "reasons": [
+        "bounced"
+      ],
+      "confirm": false,
+      "news": false
+    },
+    {
+      "code": "after",
+      "scene": "full",
+      "reasons": [],
+      "confirm": true,
+      "news": true
+    },
+    {
+      "code": "after",
+      "scene": "complaint",
+      "reasons": [
+        "complained"
+      ],
+      "confirm": false,
+      "news": false
+    },
+    {
+      "code": "after",
+      "scene": "asked",
+      "reasons": [
+        "unsubscribed"
+      ],
+      "confirm": true,
+      "news": false
+    },
+    {
+      "code": "after",
+      "scene": "scanned",
+      "reasons": [],
+      "confirm": true,
+      "news": true
+    }
+  ]
+}

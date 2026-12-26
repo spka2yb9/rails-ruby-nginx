@@ -1,0 +1,6 @@
+<%= form_with url: event_reservations_path(event), id: "entry", authenticity_token: false do |form| %>
+  <%= form.label :name, "名前" %>
+  <%= form.text_field :name, required: true %>
+  <%= form.submit "申し込む" %>
+<% end %>
+<p id="entry-message" role="status"></p>

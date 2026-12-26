@@ -1,0 +1,159 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "before": {
+    "save": {
+      "plain": null,
+      "emoji": {
+        "class": "ActiveRecord::StatementInvalid",
+        "message": "Mysql2::Error: Incorrect string value: '\\xF0\\x9F\\x94\\xAD' for column 'note' at row 1"
+      },
+      "kanji": {
+        "class": "ActiveRecord::StatementInvalid",
+        "message": "Mysql2::Error: Incorrect string value: '\\xF0\\xA0\\xAE\\xB7\\xE7\\x94...' for column 'name' at row 1"
+      }
+    },
+    "columns": [
+      [
+        "enrollments",
+        "course_code",
+        "varchar(255)",
+        "utf8mb3_general_ci"
+      ],
+      [
+        "members",
+        "name",
+        "varchar(255)",
+        "utf8mb3_general_ci"
+      ],
+      [
+        "members",
+        "note",
+        "text",
+        "utf8mb3_general_ci"
+      ],
+      [
+        "rooms",
+        "name",
+        "varchar(255)",
+        "utf8mb3_general_ci"
+      ],
+      [
+        "tags",
+        "name",
+        "varchar(255)",
+        "utf8mb3_general_ci"
+      ]
+    ],
+    "note": "t.text \"note\""
+  },
+  "locked": {
+    "class": "ActiveRecord::StatementInvalid",
+    "message": "Mysql2::Error: LOCK=NONE is not supported. Reason: Cannot change column type INPLACE. Try LOCK=SHARED."
+  },
+  "after": {
+    "save": {
+      "plain": null,
+      "emoji": null,
+      "kanji": null
+    },
+    "columns": [
+      [
+        "enrollments",
+        "course_code",
+        "varchar(255)",
+        "utf8mb3_general_ci"
+      ],
+      [
+        "rooms",
+        "name",
+        "varchar(255)",
+        "utf8mb3_general_ci"
+      ],
+      [
+        "tags",
+        "name",
+        "varchar(255)",
+        "utf8mb3_general_ci"
+      ]
+    ],
+    "note": "t.text \"note\", size: :medium"
+  },
+  "new_table": {
+    "before": "utf8mb3",
+    "after": "utf8mb4"
+  },
+  "old_encoding": {
+    "class": "ActiveRecord::StatementInvalid",
+    "message": "Mysql2::Error: Incorrect string value: '\\xF0\\x9F\\x94\\xAD' for column 'note' at row 1"
+  },
+  "found": [
+    [
+      "はは,ぱぱ",
+      2
+    ]
+  ],
+  "same_value": {
+    "class": "ActiveRecord::RecordNotUnique",
+    "message": "Mysql2::Error: Duplicate entry 'ぱぱ' for key 'tags.index_tags_on_name'"
+  },
+  "general": {
+    "error": null,
+    "names": [
+      "はは",
+      "ぱぱ"
+    ],
+    "emoji": {
+      "class": "ActiveRecord::RecordNotUnique",
+      "message": "Mysql2::Error: Duplicate entry '?' for key 'labels.index_tags_on_name'"
+    },
+    "tool": {
+      "status": 0,
+      "last": "Successfully altered `app_production`.`stickers`.",
+      "names": [
+        "はは",
+        "ぱぱ"
+      ]
+    }
+  },
+  "compare": {
+    "utf8mb4_0900_ai_ci": {
+      "kana": true,
+      "emoji": false,
+      "letters": true
+    },
+    "utf8mb4_general_ci": {
+      "kana": false,
+      "emoji": true,
+      "letters": true
+    },
+    "utf8mb4_ja_0900_as_cs": {
+      "kana": false,
+      "emoji": false,
+      "letters": false
+    }
+  },
+  "tool": {
+    "status": 0,
+    "last": "Successfully altered `app_production`.`tags`.",
+    "names": [
+      "はは"
+    ]
+  },
+  "compact": {
+    "class": "ActiveRecord::StatementInvalid",
+    "message": "Mysql2::Error: Could not change column 'name' of table 'rooms'. The resulting size of index 'by_name' would exceed the max key length of 767 bytes."
+  },
+  "join": {
+    "rows": 20000,
+    "mixed": {
+      "type": "index",
+      "rows": 19762
+    },
+    "same": {
+      "type": "ref",
+      "rows": 1
+    }
+  }
+}

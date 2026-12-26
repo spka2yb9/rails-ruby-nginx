@@ -1,0 +1,89 @@
+/* 第78章　スマートフォンの画面の見本 */
+.page-load {
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  gap: 22px;
+}
+.page-phone {
+  height: 366px;
+  overflow: hidden;
+  border: 6px solid #222b40;
+  border-radius: 22px;
+  background: #fff;
+  color: #1c2434;
+  font-size: 9.6px;
+  line-height: 1.7;
+}
+.page-site {
+  padding: 7px 10px;
+  background: #1d2b4f;
+  color: #fff;
+}
+.page-body {
+  display: grid;
+  gap: 7px;
+  padding: 7px 10px;
+}
+.page-body b {
+  font-size: 13.2px;
+  line-height: 1.4;
+}
+.page-body i {
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(circle at 18% 24%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 34% 46%, #fff 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 52% 18%, #fff 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 67% 38%, #fff 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 83% 22%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 76% 56%, #fff 0 0.8px, transparent 1.4px),
+    linear-gradient(#0b1738, #2c4675 55%, #8d7d8e 76%, #d69a6a 80%, #161b2c 80%);
+}
+.page-body strong,
+.page-body span {
+  padding: 7px;
+  border-radius: 5px;
+  background: #2a4fc4;
+  color: #fff;
+  text-align: center;
+}
+.page-body span {
+  background: #eef2fb;
+  color: #2a4fc4;
+}
+.page-now {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+/* 第82章　CDNのファイルが読み込まれなかった画面の見本 */
+.page-body .titled {
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', serif;
+}
+.page-body em {
+  padding: 4px 6px;
+  border: 1px solid #a9b3c9;
+  color: #4a5570;
+  font-style: normal;
+}
+.page-phone.bare {
+  font-family: 'Noto Serif CJK JP', 'Yu Mincho', serif;
+}
+.page-phone.bare .page-site,
+.page-phone.bare :is(strong, span) {
+  background: none;
+  color: #0000c8;
+  font-weight: 400;
+  text-align: left;
+  text-decoration: underline;
+}
+.page-phone.bare .page-site {
+  color: inherit;
+  text-decoration: none;
+}
+.page-phone.bare :is(strong, span) {
+  padding: 0;
+}
+.page-load h3 {
+  margin: 20px 0 8px;
+}

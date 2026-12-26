@@ -1,0 +1,14 @@
+diff --git a/spec/rails_helper.rb b/spec/rails_helper.rb
+--- a/spec/rails_helper.rb
++++ b/spec/rails_helper.rb
+@@ -13,10 +13,6 @@
+   #region driver
+   config.before(type: :system) do
+     driven_by :selenium, using: :headless_chrome, screen_size: [1280, 900]
+-    ActionController::Base.allow_forgery_protection = true
+-  end
+-  config.after(type: :system) do
+-    ActionController::Base.allow_forgery_protection = false
+   end
+   #endregion
+ end

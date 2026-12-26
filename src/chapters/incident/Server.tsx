@@ -2,37 +2,45 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion, Shell } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { checks, freshRows, levelRows, logRows, matrix, requestRows, resourceRows, type Fix, type Host, type Scene } from '../../labs/incident/server'
-import { CauseLab, ConsoleLab, FixLab, ScriptLab, StaleLab, type CauseView, type StaleView } from './ServerLab'
+import { countOf, cpus, loadOf, mean, type State } from '../../labs/incident/load'
+import { CauseLab, ConsoleLab, FixLab, LoadLab, ScriptLab, StaleLab, type CauseView, type StaleView } from './ServerLab'
 import map from '../../../examples/full_disk/venue_map.rb?raw'
 import clearLog from '../../../examples/full_disk/clear_log.sh?raw'
 import saveLog from '../../../examples/full_disk/save_log.sh?raw'
+import rotated from '../../../examples/log_rotation/records.json'
+import rotation from '../../../examples/log_rotation/events?raw'
+
+const copied = rotated.runs.find((run) => run.name === 'copytruncate')!
 
 export function Server({ tab }: ChapterProps) {
   const { panel, show } = usePanel()
   const [host, setHost] = useState<Host>('app02')
   const [fix, setFix] = useState<Fix>('restart')
+  const [load, setLoad] = useState<State>('idle')
   const [cause, setCause] = useState<CauseView>({ cause: 'disk', check: 'disk' })
   const [stale, setStale] = useState<StaleView>({ kase: 'current', step: 'none' })
   const [scene, setScene] = useState<Scene>('full')
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <ConsoleLab host={host} select={setHost} />
         ) : tab === 1 ? (
           <FixLab fix={fix} select={setFix} />
         ) : tab === 2 ? (
-          <CauseLab view={cause} select={setCause} />
+          <LoadLab state={load} select={setLoad} />
         ) : tab === 3 ? (
+          <CauseLab view={cause} select={setCause} />
+        ) : tab === 4 ? (
           <StaleLab view={stale} select={setStale} />
         ) : (
           <ScriptLab scene={scene} select={setScene} />
         )}
-      </div>
-      <Reading id="66" tab={tab}>
+      </Panel>
+      <Reading id="86" tab={tab}>
         <>
           <h2>CPUもメモリも余っているのに、500が返る</h2>
           <p>
@@ -40,12 +48,12 @@ export function Server({ tab }: ChapterProps) {
             は正常なレスポンスを返しているので、Pumaは動いていて、データベースにも接続できています。失敗するのは完了画面だけで、理由はまだ分かっていません。
           </p>
           <p>
-            Pumaを再起動したりファイルを削除したりすると、エラーが起きているときの状態は変わります。最初は、状態を表示するだけのコマンドを使います。上の「例を実行」を押すと、調査担当が使ったコマンドとその結果が、実行した順に表示されます。
+            Pumaを再起動したりファイルを削除したりすると、エラーが起きているときの状態は変わります。最初は状態を表示するだけのコマンドを使います。実習の「例を実行」を押すと、調査担当が使ったコマンドとその結果が、実行した順に表示されます。
           </p>
           <h3>CPU、メモリ、ディスクを順に調べる</h3>
           <p>
             サーバーが処理に使うCPU、メモリ、ディスクなどを、まとめてリソースと呼びます。どれか1つでも足りなくなると、ほかに余裕があっても、処理が遅くなったり失敗したりします。<code>app02</code>{' '}
-            では、次の5つを調べました。
+            では次の5つを調べました。
           </p>
           <Rows label="app02のリソースを調べた結果" columns={['調べること', 'コマンド', 'app02の結果']} rows={resourceRows()} />
           <p>
@@ -54,24 +62,25 @@ export function Server({ tab }: ChapterProps) {
           </p>
           <p>
             Rubyの <code>Logger</code>{' '}
-            は、ファイルに書き込めなくても例外を発生させず、標準エラー出力に警告を出します。systemdで動かしているPumaの標準エラー出力は、第21章で見たジャーナルに記録されます。<code>journalctl</code> で{' '}
+            はファイルに書き込めなくても例外を発生させず、標準エラー出力に警告を出します。systemdで動かしているPumaの標準エラー出力は、第23章で見たジャーナルに記録されます。<code>journalctl</code> で{' '}
             <code>puma.service</code> のログを表示すると、<code>No space left on device</code>{' '}
             という警告が続いていました。書き込み先のディスクに空き容量がないことを表すエラーです。
           </p>
           <p>
-            ディスクごとの使用率は <code>df</code> で調べます。<code>/srv</code> は100%でした。<code>/</code>{' '}
-            は別のディスクで、20GBの空きがあります。
+            ディスクごとの使用率は <code>df</code> で調べます。12時31分、<code>/srv</code>{' '}
+            の使用率が100%になっていることが分かりました。<code>/</code> は別のディスクで、20GBの空きがあります。
           </p>
           <h3>正常なサーバーと比べる</h3>
           <p>
             <code>du</code> はディレクトリごとの使用量を表示するコマンドです。<code>/srv/events/shared</code> の中では、<code>log</code>{' '}
-            が2.5GBでいちばん多く使っています。ふだんの大きさを知らなければ、これが多すぎるのかを判断できません。正常に動いている{' '}
+            が2.5GBで一番多く使っています。ふだんの大きさを知らなければ、これが多すぎるのかを判断できません。正常に動いている{' '}
             <code>app01</code> でも、同じコマンドを実行します。
           </p>
           {show('app01で調べる', () => setHost('app01'))}
           <p>
             もう一度「例を実行」を順に押して、<code>du</code> の結果まで進めてください。<code>app01</code> の <code>log</code>{' '}
-            は1.7GBです。その次の <code>ls</code> で表示されるファイルの大きさを、日付ごとに <code>app02</code> と並べます。
+            は1.7GBです。その次の <code>ls</code> では、日付ごとに分けたログが表示されます。<code>production.log.1</code>{' '}
+            が前の日のログで、番号が大きいほど古い日のログです。ファイルの大きさを <code>app02</code> と並べます。
           </p>
           <Rows label="1日分の production.log の大きさ" columns={['ログの日付', 'app01', 'app02']} rows={logRows()} />
           <p>
@@ -79,8 +88,14 @@ export function Server({ tab }: ChapterProps) {
           </p>
           <p>
             7月7日の作業記録には、地図の設定を調べるため、18時40分に <code>app02</code> だけ <code>RAILS_LOG_LEVEL</code> を{' '}
-            <code>debug</code> に変えたとありました。Railsがどこまで詳しくログを出力するかを決める環境変数で、<code>debug</code>{' '}
-            にすると出力が増えます。元に戻した記録はありません。
+            <code>debug</code> に変えたとありました。元に戻した記録はありません。
+          </p>
+          <p>
+            <code>RAILS_LOG_LEVEL</code>{' '}
+            は、どの種類のログまで出力するか（ログレベル）を決める環境変数です。本番環境ではふだん <code>info</code> にしていて、
+            <code>debug</code> にすると出力が増えます。Rails 7.1から、<code>rails new</code> で作った{' '}
+            <code>config/environments/production.rb</code>{' '}
+            がこの値を読むようになりました。それより前に作ったアプリでは、<code>config.log_level</code> に値が直接書かれています。
           </p>
           <h3>完了画面だけが500になった理由</h3>
           <p>
@@ -93,19 +108,19 @@ export function Server({ tab }: ChapterProps) {
           />
           <p>
             予約は <code>db01</code> のMySQLに保存されるので、<code>app02</code>{' '}
-            に空きがなくても申し込みは成功します。ログを書き込めないことも、レスポンスには影響しません。完了画面だけは、会場の地図の画像を{' '}
+            に空きがなくても申し込みは成功します。ログを書き込めないこともレスポンスには影響しません。完了画面だけは会場の地図の画像を{' '}
             <code>/srv</code> に保存していました。
           </p>
           <CodeBlock title="app/models/venue_map.rb" lang="rb" code={extractRegion(map, 'map')} />
           <p>
-            <code>ActiveSupport::Cache::FileStore</code> は、キャッシュをファイルに保存するRailsのクラスです。<code>fetch</code>{' '}
-            は保存済みの画像があればその内容を返し、なければブロックを実行して結果を保存します。ブロックの中の{' '}
+            <code>ActiveSupport::Cache::FileStore</code> はキャッシュをファイルに保存するRailsのクラスです。<code>fetch</code>{' '}
+            は第82章と同じように、保存済みの画像があればその内容を返し、なければブロックを実行して結果を保存します。ブロックの中の{' '}
             <code>MapService.fetch</code> は、地図サービスから画像を取得するメソッドです。<code>data_url</code>{' '}
-            は、HTMLの中に直接書ける文字列に画像を変換して返します。
+            は画像を、HTMLの中に直接書ける文字列に変換して返します。
           </p>
           <p>
             流星群の観測会の地図は、12時に完了画面が開かれるまで、どのサーバーにも保存されていませんでした。<code>app01</code> と{' '}
-            <code>app03</code> は、最初に表示したときに画像を保存しています。<code>app02</code>{' '}
+            <code>app03</code> は最初に表示したときに画像を保存しています。<code>app02</code>{' '}
             では空き容量がないので、完了画面を開くたびに保存に失敗し、空き容量の不足を表す例外 <code>Errno::ENOSPC</code> が発生しました。
           </p>
           <p>
@@ -114,7 +129,7 @@ export function Server({ tab }: ChapterProps) {
           </p>
           <Hint>
             空き容量があるのに <code>No space left on device</code> が出るときは、<code>df -i</code>{' '}
-            でinodeの使用率を調べます。inodeは、ファイルごとの所有者や権限などを保存するデータです。小さなファイルを大量に作ってinodeを使い切ると、新しいファイルを作れません。
+            でinodeの使用率を調べます。inodeはファイルごとの所有者や権限などを保存するデータです。小さなファイルを大量に作ってinodeを使い切ると、新しいファイルを作れません。
           </Hint>
           <Decision
             label="CSVの出力だけが失敗する"
@@ -126,7 +141,7 @@ export function Server({ tab }: ChapterProps) {
               ],
               [
                 'CSVを書き出すディレクトリの空き容量と権限を調べる',
-                'ほかの画面との違いは、ファイルを作ることです。書き込み先の空き容量、inode、権限を調べると、失敗した理由を絞り込めます。',
+                'ほかの画面との違いはファイルを作ることです。書き込み先の空き容量、inode、権限を調べると、失敗した理由を絞り込めます。',
               ],
             ]}
           />
@@ -157,7 +172,7 @@ export function Server({ tab }: ChapterProps) {
           {show('ログを空にした結果を見る', () => setFix('truncate'))}
           <p>
             <code>truncate -s 0</code>{' '}
-            は、ファイルを残したまま大きさを0にします。Pumaを再起動しなくても容量は空きますが、調査用のログは削除した場合と同じように失われます。
+            はファイルを残したまま大きさを0にします。Pumaを再起動しなくても容量は空きますが、調査用のログは削除した場合と同じように失われます。
           </p>
           <h3>別のディスクに保存してから空にする</h3>
           <p>ログを後の調査にも使えるように、空にする前に別のディスクへコピーします。</p>
@@ -174,27 +189,94 @@ export function Server({ tab }: ChapterProps) {
             }
           />
           <p>
-            <code>app02</code> では、ログが増えた7月7日以降の4つのファイル、合計1.2GBを12時36分に <code>/var/incident</code>{' '}
-            へ保存しました。保存先は <code>/</code> と同じディスクで、20GBの空きがあります。12時44分に元の4つを空にすると、使用率は77%に下がりました。
+            <code>app02</code> では調査担当が12時36分から、ログが増えた7月7日以降の4つのファイル（合計1.2GB）を{' '}
+            <code>/var/incident</code> へコピーしました。保存先は <code>/</code> と同じディスクで、20GBの空きがあります。12時44分に元の4つを空にすると、使用率は77%に下がりました。
           </p>
           <p>
             デバッグログには、実行したSQLが値も含めて残ります。参加者の名前も入っているので、保存先は調査する人だけが読める権限にし、削除する日も決めておきます。
           </p>
           <Hint>
             コピーしてから空にするまでの間に書き込まれた行は、どちらにも残りません。<code>app02</code>{' '}
-            は転送先から外してあり、参加者のリクエストが届かないので、この方法を使えます。ログを自動で分割する <code>logrotate</code>{' '}
-            の <code>copytruncate</code> の説明にも、同じ注意があります。
+            は転送先から外してあり、参加者のリクエストが届かないので、この方法を使えます。
           </Hint>
+          <h3>ディスクを大きくする</h3>
+          <p>
+            消せるファイルも、移す場所もないときは、ディスクを大きくします。AWSのEC2で使うEBSというディスクは、サーバーを動かしたまま大きくできます。失敗したときに戻せるように、先にスナップショット（その時点のディスクの内容のコピー）を作り、AWSの画面で容量を増やします。
+          </p>
+          <p>
+            容量を増やしただけでは、<code>/srv</code> の空きは増えません。ディスクを区切った範囲をパーティション、その中にファイルを保存する仕組みをファイルシステムと呼びます。サーバーの中で、この2つも順に広げます。
+          </p>
+          <Shell
+            title="/srv のディスクを広げる（ext4の場合）"
+            code={'lsblk\ndf -hT /srv\nsudo growpart /dev/nvme1n1 1\nsudo resize2fs /dev/nvme1n1p1\ndf -h /srv'}
+          />
+          <p>
+            <code>lsblk</code> でディスクとパーティションの名前と大きさを、<code>df -hT</code>{' '}
+            でファイルシステムの種類を調べ、次の2行に指定します。パーティションのないディスクでは <code>growpart</code>{' '}
+            を実行せず、<code>resize2fs</code> に <code>/dev/nvme1n1</code> を指定します。種類がXFSなら、<code>resize2fs</code>{' '}
+            の代わりに <code>sudo xfs_growfs -d /srv</code> を使います。
+          </p>
+          <p>
+            <code>growpart</code> は <code>/tmp</code> にディレクトリを作るので、<code>/</code>{' '}
+            に空きがないと失敗します。いっぱいになったのが <code>/</code> なら、<code>sudo apt clean</code>{' '}
+            でダウンロード済みのパッケージを消すなどして、少し空けてから実行してください。
+          </p>
+          <p>
+            大きくしたディスクは後から小さくできません。Terraformで作ったディスクなら、コードに書いた容量も同じ値に直します。直さないと、第76章で調べたドリフトが残ります。
+          </p>
           <h3>ログが増えた原因を取り除く</h3>
           <p>
             空にしただけでは、ログがまた同じ速さで増えます。原因は <code>app02</code>{' '}
-            だけに残っていたログレベルの変更です。ログレベルは、どの種類のログまで出力するかを決める設定です。2つの画面を1回ずつ開き、増えたログの量をログレベルごとに比べました。
+            だけに残っていたログレベルの変更です。2つの画面を1回ずつ開き、増えたログの量をログレベルごとに比べました。
           </p>
           <Rows label="1回のリクエストで増えるログ" columns={['リクエスト', 'info', 'debug']} rows={levelRows()} />
           <p>
-            <code>debug</code> では、実行したSQLとテンプレートの名前も記録されます。完了画面1回分のログは、<code>info</code>{' '}
+            <code>debug</code> では実行したSQLとテンプレートの名前も記録されます。完了画面1回分のログは <code>info</code>{' '}
             の3倍以上です。12時46分に <code>RAILS_LOG_LEVEL</code> を <code>info</code> に戻し、Pumaを再起動しました。
           </p>
+          <h3>ログを毎日分割して古い分を削除する</h3>
+          <p>
+            予約サービスのログは、<code>logrotate</code>{' '}
+            というツールが毎日0時過ぎに日付ごとのファイルに分け、14日分を超えた古いファイルを削除しています。これをログローテーションと呼びます。残す日数を決めていても、1日の量が3倍になれば合計は増えます。この障害の後で、古いログを圧縮する2行を設定に追加しました。
+          </p>
+          <CodeBlock title="/etc/logrotate.d/events" lang="txt" code={rotation} />
+          <Rows
+            label="ログローテーションの設定"
+            columns={['書き方', '意味']}
+            rows={[
+              ['su deploy deploy', 'ログのディレクトリを持つ deploy の権限で処理する'],
+              ['daily と rotate 14', '1日に1回分け、番号の付いたファイルを14個まで残す'],
+              ['copytruncate', '内容をコピーしてから、元のファイルを空にする'],
+              ['compress と delaycompress', '古いログを圧縮する。前の日のログは、すぐに調べられるように圧縮しない'],
+              ['missingok と notifempty', 'ログがないときと空のときは、何もしない'],
+            ]}
+          />
+          <p>
+            <code>copytruncate</code> がないと、<code>logrotate</code> はファイルの名前を変えてから、空の{' '}
+            <code>production.log</code> を作ります。試してみると、Pumaと同じようにファイルを開いたままのプログラムは <code>production.log.1</code>{' '}
+            に書き続け、<code>production.log</code> は0バイトのままでした。削除したファイルの容量が空かなかったときと同じ理由です。
+          </p>
+          <p>
+            <code>copytruncate</code>{' '}
+            なら、Pumaを再起動しなくても、空になった <code>production.log</code>{' '}
+            に続きが書き込まれます。ただし、手でコピーして空にしたときと同じように、コピーしてから空にするまでに書き込まれた行は残りません。書き続けている間に分割すると、{copied.written.toLocaleString('ja-JP')}行のうち
+            {copied.written - copied.kept}
+            行はどちらのファイルにも残りませんでした。1行も失えない記録は第16章の変更履歴のようにテーブルに保存します。
+          </p>
+          <p>
+            マニュアルは、<code>root</code> 以外のユーザーが管理するディレクトリでは、そのユーザーを <code>su</code>{' '}
+            で指定するように勧めています。<code>su</code> の行を消して試すと、Ubuntu 24.04では <code>/etc/logrotate.conf</code>{' '}
+            にある <code>su root adm</code> が使われ、分割されました。その行も消すと、<code>insecure permissions</code>{' '}
+            というエラーになり、分割されませんでした。
+          </p>
+          <p>
+            設定を変えたら、分割せずに処理の内容だけを表示する <code>--debug</code> で確認します。設定ファイルの所有者が{' '}
+            <code>root</code> でないときや、ほかのユーザーが書き込めるときは、エラーが表示され、その設定は使われません。毎日の実行で起きたエラーはジャーナルに残ります。
+          </p>
+          <Shell
+            title="設定を確認し、毎日の実行の結果を表示する"
+            code={'sudo logrotate --debug /etc/logrotate.conf\nsudo journalctl -u logrotate.service'}
+          />
           <h3>転送先に戻す前に確認する</h3>
           <p>Pumaが起動したら、次の4つを確認します。</p>
           <ul>
@@ -212,14 +294,14 @@ export function Server({ tab }: ChapterProps) {
           <p>
             ロードバランサーを経由して完了画面を開くと、<code>app01</code> か <code>app03</code>{' '}
             のレスポンスが返ります。<code>app02</code>{' '}
-            が直ったかを調べるには、直接リクエストを送ります。12時58分に確認を終え、13時5分に転送先へ戻しました。
+            が直ったかを調べるには、直接リクエストを送ります。調査担当は12時58分に確認を終えて指揮担当に報告し、13時5分に転送先へ戻しました。
           </p>
           <Decision
             label="集計バッチのログでディスクの使用率が上がる"
             hint="通販サイトの集計バッチが大量のログを出力し、ディスクの使用率が98%になりました。バッチはまだ動いていて、ログの内容は後で調べる予定です。どのように空き容量を増やしますか。"
             options={[
               [
-                'いちばん大きいログを rm で削除する',
+                '一番大きいログを rm で削除する',
                 'バッチがファイルを開いている間は、削除しても使用率が下がりません。バッチが終わって容量が空いたときには、調べるためのログもなくなっています。',
               ],
               [
@@ -230,9 +312,104 @@ export function Server({ tab }: ChapterProps) {
           />
         </>
         <>
+          <h2>CPUは空いているのに、コマンドが終わらない</h2>
+          <p>
+            前の節で調査担当が4つのログをコピーし始めた12時36分から、<code>app02</code>{' '}
+            の動作が遅くなりました。別の日のログから500の件数を数えるだけで{countOf('disk')}
+            秒かかります。コピーする前は{countOf('idle')}秒で終わっていました。
+          </p>
+          <p>
+            使い捨ての仮想マシンで、同じ大きさのログを1秒に10MBまでしか読めないディスクに置き、この状態を再現しました。
+          </p>
+          {show('4つのログをコピーしている状態を見る', () => setLoad('disk'))}
+          <h3>ロードアベレージは、CPUを待つ数とは限らない</h3>
+          <p>
+            この章の最初の節で実行した <code>top</code> の1行目には <code>load average</code>{' '}
+            が表示されていました。ロードアベレージは、CPUで計算しているか順番を待っているプロセスと、ディスクの読み書きを待っているプロセスの平均の数です。左から、直前の1分、5分、15分の値が並びます。
+          </p>
+          <p>
+            コピーを始めて1分後の値は{loadOf('disk')[0]}
+            でした。CPUは{cpus}つなので、CPUの順番を待っているように見えます。実際に待っているのはディスクです。ロードアベレージだけではどちらを待っているのかを区別できません。
+          </p>
+          <h3>vmstatで、何を待っているかを見分ける</h3>
+          <p>
+            <code>vmstat 1 6</code>{' '}
+            は1秒ごとに6回、プロセス、メモリ、ディスク、CPUの状態を1行ずつ表示します。1行目は起動してからの平均なので、今の状態は2行目から読みます。
+          </p>
+          <Rows
+            label="vmstatの値が大きいときに調べること"
+            columns={['列', '起きていること', '次に調べること']}
+            rows={[
+              ['r', 'CPUの数より多ければ、CPUの順番を待っている', 'top で、CPUを使っているプロセスを探す'],
+              ['b と wa', 'ディスクなどの読み書きが終わるのを待っている', '待っているプロセスと、読み書きしているファイルを探す'],
+              ['si と so', 'メモリが足りず、スワップを使っている', 'free で、メモリの空きを調べる'],
+              ['st', '仮想マシンに割り当てられるCPUの時間が足りない', 'インスタンスの種類と、CPUの使用率を調べる'],
+            ]}
+          />
+          <p>
+            コピー中は <code>b</code> が{mean('disk', 'b')}、<code>wa</code> が{mean('disk', 'wa')}%です。<code>us</code> と{' '}
+            <code>sy</code> の合計は{mean('disk', 'us', 'sy')}
+            %で、CPUはほとんど計算していません。CPUを増やしても、コピーもほかのコマンドも速くなりません。
+          </p>
+          {show('4つのプロセスが圧縮している状態を見る', () => setLoad('busy'))}
+          <p>
+            ログを圧縮するプロセスを4つ動かすと、ロードアベレージは{loadOf('busy')[0]}になりました。今度は <code>r</code> が
+            {mean('busy', 'r')}、<code>id</code> が{mean('busy', 'id')}%なので、足りないのはCPUです。
+          </p>
+          <h3>読み書きを待っているプロセスを探す</h3>
+          <p>
+            <code>ps</code> で <code>state</code> を表示すると、プロセスごとの状態が分かります。<code>R</code>{' '}
+            は計算中か順番待ち、<code>D</code> は読み書きが終わるのを待っている状態です。
+          </p>
+          <Shell title="計算中のプロセスと、読み書きを待っているプロセスを表示する" code={"ps -eo state,args | grep '^[RD]'"} />
+          <p>
+            待っていたのは4つの <code>cp</code> でした。<code>app02</code>{' '}
+            は転送先から外してあったので、参加者への影響はありません。受付中のサーバーで同じようにコピーすると、ログの書き込みや、ファイルに保存したキャッシュの読み込みまで遅くなります。受付を続けながらコピーするなら、1つずつ、速さを制限します。
+          </p>
+          <Shell
+            title="1秒に2MBまでに制限してコピーする"
+            code={'rsync --bwlimit=2m /srv/events/shared/log/production.log.1 /var/incident/'}
+          />
+          {show('速さを制限した結果を見る', () => setLoad('limited'))}
+          <p>
+            コピーが終わるまでの時間は延びますが、ほかのログの500は{countOf('limited')}
+            秒で数えられました。ロードアベレージも{loadOf('limited')[0]}です。
+          </p>
+          <h3>仮想マシンは、割り当てられた分のCPUしか使えない</h3>
+          <p>
+            EC2のインスタンスは仮想マシンです。<code>st</code>{' '}
+            は、仮想マシンが計算しようとしたのに、物理サーバーのCPUを割り当てられずに待った時間の割合です。
+          </p>
+          {show('CPUの割り当てを減らした状態を見る', () => setLoad('steal'))}
+          <p>
+            <code>st</code> が{mean('steal', 'st')}%になり、計算に使えたのは{mean('steal', 'us', 'sy')}
+            %だけでした。アプリの中だけを調べても、この原因は見つかりません。
+          </p>
+          <p>
+            T3やT4gのように、CPUの使用率に基準が決められているインスタンスもあります。基準より少ない間はCPUクレジットがたまり、基準を超えて使うと減ります。設定が{' '}
+            <code>standard</code> なら、クレジットを使い切ると基準までしか使えなくなります。<code>unlimited</code>{' '}
+            ならそのまま使えますが、24時間の平均が基準を超えた分には追加料金がかかります。T3とT4gは、設定を変えなければ{' '}
+            <code>unlimited</code> です。クレジットの残りはCloudWatchの <code>CPUCreditBalance</code> で確認します。
+          </p>
+          <Decision
+            label="夜間バッチの間だけ画面が遅い"
+            hint="在庫サイトで、夜間バッチの間だけ画面が遅くなります。CPUは4つあり、使用率は12%です。ロードアベレージは9、vmstat の b は8、wa は80でした。どう対応しますか。"
+            options={[
+              [
+                'CPUの多いインスタンスに変える',
+                'CPUはほとんど使われていません。待っているのはディスクの読み書きなので、料金が増えても画面は速くなりません。',
+              ],
+              [
+                '読み書きを待っているプロセスを探し、ファイルとSQLを調べる',
+                'バッチがディスクから大量に読み込んでいる可能性があります。読み込む量を減らすか、少しずつ時間を空けて処理すると、その間に画面の処理もディスクを使えます。',
+              ],
+            ]}
+          />
+        </>
+        <>
           <h2>同じ500でも、原因によって調べる場所が違う</h2>
           <p>
-            完了画面が500になる原因は、容量不足だけとは限りません。上の実習では、同じ完了画面を6つの原因で失敗させました。ブラウザに表示されるエラー画面はどれも同じです。記録されたエラーを読み、「調べること」を選んで、異常が見つかる項目を探してください。
+            完了画面が500になる原因は、容量不足だけとは限りません。実習では同じ完了画面を6つの原因で失敗させました。ブラウザに表示されるエラー画面はどれも同じです。記録されたエラーを読み、「調べること」を選んで、異常が見つかる項目を探してください。
           </p>
           <h3>エラーから、最初に調べる項目を決める</h3>
           <p>例外のクラス名とメッセージから、どの操作に失敗したのかが分かります。最初に調べる項目もここから決めます。</p>
@@ -249,35 +426,35 @@ export function Server({ tab }: ChapterProps) {
             ]}
           />
           <p>
-            例1は <code>app02</code> で起きた容量不足です。例2のエラーには、<code>/srv/events/shared/tmp/maps/23F</code>{' '}
+            例1は <code>app02</code> で起きた容量不足です。例2のエラーには <code>/srv/events/shared/tmp/maps/23F</code>{' '}
             を作れなかったと書かれています。新しいファイルやディレクトリを作れるかは、それを置くディレクトリの権限で決まるので、1つ上の{' '}
             <code>maps</code> を <code>ls -ld</code> で調べます。
           </p>
           {show('例2の権限を調べる', () => setCause({ cause: 'permission', check: 'permission' }))}
           <p>
-            <code>dr-xr-xr-x</code> には、所有者の <code>deploy</code> が書き込むための <code>w</code>{' '}
+            <code>dr-xr-xr-x</code> には所有者の <code>deploy</code> が書き込むための <code>w</code>{' '}
             がありません。容量には余裕があるので、ログを消しても直りません。
           </p>
           <h3>開けるファイルの数には上限がある</h3>
           <p>
-            プロセスがファイルを開くと、Linuxは番号を返します。読み書きするときに使うこの番号を、ファイルディスクリプタと呼びます。1つのプロセスが開ける数には上限があり、systemdで起動したプロセスは、指定しなければ1024です。DBのコネクションやHTTPの接続に使うソケットも、この数に含まれます。
+            第63章のNginxと同じように、Pumaが同時に開けるファイルの数にも上限があります。systemdで起動したプロセスの上限は、指定しなければ1,024です。DBのコネクションや外部サービスとの接続も、この数に含まれます。
           </p>
           {show('例3で開いているファイルを数える', () => setCause({ cause: 'files', check: 'files' }))}
           <p>
-            <code>/proc/&lt;PID&gt;/fd</code> には、開いているファイルディスクリプタが1つずつ並びます。<code>wc -l</code>{' '}
+            <code>/proc/&lt;PID&gt;/fd</code> には開いているファイルディスクリプタが1つずつ並びます。<code>wc -l</code>{' '}
             で数えると、例3では1,021個でした。上限まで残り3つですが、1回の接続でも複数のファイルディスクリプタを使うので、途中で足りなくなり、地図サービスに接続できません。上限を上げても、ファイルや接続を閉じ忘れるコードが残っていれば、また上限に達します。再起動する前に <code>ls -l /proc/2431/fd</code>{' '}
             の結果を保存しておくと、何を開いたままだったのかを調べられます。
           </p>
           <h3>接続先は、名前解決、接続、証明書の順に調べる</h3>
           <p>
-            例4から例6は、どれも地図サービスに接続できない例です。<code>getent hosts</code>{' '}
-            はホスト名からIPアドレスを取得します。<code>curl</code> は、<code>{"-w '%{http_code}\\n'"}</code>{' '}
+            例4から例6はどれも地図サービスに接続できない例です。<code>getent hosts</code>{' '}
+            はホスト名からIPアドレスを取得します。<code>curl</code> は <code>{"-w '%{http_code}\\n'"}</code>{' '}
             を付けてステータスコードだけを表示します。レスポンスを受け取れなければ <code>000</code> です。
           </p>
           <p>
             証明書の有効期限は <code>openssl</code> で調べます。<code>s_client</code>{' '}
             でサーバーに接続して証明書を受け取り、<code>x509 -noout -enddate</code> で有効期限だけを表示します。<code>&lt;/dev/null</code>{' '}
-            は、接続した後に入力を待たずに終えるための指定です。
+            は接続した後に、入力を待たずに終えるための指定です。
           </p>
           <p>6つの例ですべての項目を調べた結果を、次の表にまとめました。</p>
           <Rows
@@ -305,7 +482,7 @@ export function Server({ tab }: ChapterProps) {
             options={[
               [
                 '社員名簿のサーバーが停止していないかを調べる',
-                'curl の (60) は、接続した相手の証明書を確認できなかったことを表します。サーバーは接続を受け付けているので、停止しているわけではありません。',
+                'curl の (60) は接続した相手の証明書を確認できなかったことを表します。サーバーは接続を受け付けているので、停止しているわけではありません。',
               ],
               [
                 '証明書の有効期限とホスト名を調べる',
@@ -318,11 +495,12 @@ export function Server({ tab }: ChapterProps) {
           <h2>変更したはずの内容が表示されない</h2>
           <p>
             <code>app02</code>{' '}
-            を転送先に戻す前には、ほかの2台と同じ内容を返すかも確認します。設定やバージョンを変えても、前の内容がどこかに残っていることがあるからです。上の実習では、募集ページが古いままになる例を4つ用意しました。
+            を転送先に戻す前には、ほかの2台と同じ内容を返すかも確認します。設定やバージョンを変えても、前の内容がどこかに残っていることがあるからです。実習では、募集ページが古いままになる例を4つ用意しました。
           </p>
           <p>
-            第58章では、締め切りがイベント当日の18時になっていたv8を、v9で前日の18時に直しました。正しいのは、v9の締め切り「8月11日18時」と、新しい地図サービスのURL <code>maps.example.net</code>{' '}
-            です。上の表には、ファイルからNginxのレスポンスまでを順に並べました。最初に「前のまま」になっている場所を探します。それぞれの内容は、<code>app02</code>{' '}
+            第72章では、締め切りがイベント当日の18時になっていたv8を、v9で前日の18時に直しました。この実習では、地図サービスのURLも{' '}
+            <code>map-old.example.net</code> から <code>maps.example.net</code>{' '}
+            に変えています。正しいのはv9の締め切り「8月11日18時」と、新しいURLです。実習の表にはファイルからNginxのレスポンスまでを順に並べました。最初に「前のまま」になっている場所を探します。それぞれの内容は <code>app02</code>{' '}
             で次のコマンドを実行すると分かります。
           </p>
           <Rows
@@ -331,14 +509,14 @@ export function Server({ tab }: ChapterProps) {
             rows={[
               ['current のリンク先', 'readlink /srv/events/current'],
               ['ワーカーが動いているリリース', 'readlink /proc/<ワーカーのPID>/cwd'],
-              ['環境変数のファイル', 'grep MAP_ /srv/events/shared/events.env'],
+              ['環境変数のファイル', 'grep MAP_ /etc/events/production.env'],
               ['Pumaのプロセスの環境変数', "tr '\\0' '\\n' < /proc/<PID>/environ | grep MAP_"],
               ['Pumaのレスポンス', 'curl -i http://127.0.0.1:9292/events/12'],
               ['Nginxのレスポンス', "curl -i -H 'Host: events.example.com' http://127.0.0.1/events/12"],
             ]}
           />
           <p>
-            <code>/proc/&lt;PID&gt;/environ</code> の環境変数は、改行ではなくNUL文字（<code>\0</code>）で区切られています。
+            <code>/proc/&lt;PID&gt;/environ</code> の環境変数は改行ではなくNUL文字（<code>\0</code>）で区切られています。
             <code>tr</code> で改行に置き換えてから、<code>grep</code> で探します。
           </p>
           <h3>リリースとワーカーを照合する</h3>
@@ -359,14 +537,17 @@ export function Server({ tab }: ChapterProps) {
           </p>
           {show('例3を調べる', () => setStale({ kase: 'cache', step: 'none' }))}
           <p>
-            例3のPumaは、v9の締め切りを返しています。前のページを返したのはNginxのキャッシュで、<code>X-Cache-Status</code> は{' '}
+            例3のPumaはv9の締め切りを返しています。前のページを返したのはNginxのキャッシュです。このNginxには{' '}
+            <code>add_header X-Cache-Status $upstream_cache_status;</code>{' '}
+            と書き、キャッシュを使ったかどうかをレスポンスヘッダーに入れています。<code>HIT</code>{' '}
+            は保存したページを返したこと、<code>MISS</code> は保存したページがなく、Pumaに転送したことを表します。例3は{' '}
             <code>HIT</code> でした。このときに再起動やデプロイをやり直しても、表示は変わりません。
           </p>
           <p>
             キャッシュは有効期限が過ぎると更新されます。7月10日の募集ページは1分ごとに更新する設定なので、急いで消さずに待てば済みます。受付の最中に消すと、Nginxがキャッシュから返していた分のリクエストまで、Pumaに届きます。
           </p>
           <h3>環境変数はプロセスを停止しないと変わらない</h3>
-          <p>例4では、地図サービスのURLをファイルに書き直した後で、phased restartを実行しました。</p>
+          <p>例4では地図サービスのURLをファイルに書き直した後で、phased restartを実行しました。</p>
           {show('例4を調べる', () => setStale({ kase: 'env', step: 'none' }))}
           <p>
             ファイルは新しいURLなのに、Pumaのプロセスは前のURLを使っています。systemdが <code>EnvironmentFile</code>{' '}
@@ -400,7 +581,7 @@ export function Server({ tab }: ChapterProps) {
         <>
           <h2>ログの保存を自動化する前に、止まる条件を書く</h2>
           <p>
-            ログを保存して空にする作業は、手で行うと順番やファイル名を間違えることがあります。同じ手順を繰り返すなら、スクリプトにできます。最初に作ったのは、コマンドを順番に並べただけのスクリプトでした。
+            ログを保存して空にする作業は手で行うと、順番やファイル名を間違えることがあります。同じ手順を繰り返すなら、スクリプトにできます。最初に作ったのは、コマンドを順番に並べただけのスクリプトでした。
           </p>
           <CodeBlock title="clear_log.sh" lang="sh" code={extractRegion(clearLog, 'script')} />
           <p>保存先に空き容量があれば、期待どおりに動きます。定期的に自動で実行すると、想定していない状況で動くこともあります。</p>
@@ -411,7 +592,7 @@ export function Server({ tab }: ChapterProps) {
           </p>
           <h3>変更する前に条件を調べる</h3>
           <p>
-            次のスクリプトは、想定した状況のときだけログを空にします。<code>used</code> は使用率の数字だけを取り出す関数、<code>stop</code>{' '}
+            次のスクリプトは想定した状況のときだけログを空にします。<code>used</code> は使用率の数字だけを取り出す関数、<code>stop</code>{' '}
             は理由を表示して終了ステータス1で終わる関数です。スクリプトの後に、使っている書き方をまとめました。
           </p>
           <CodeBlock title="save_log.sh" lang="sh" code={extractRegion(saveLog, 'script')} />
@@ -455,10 +636,7 @@ export function Server({ tab }: ChapterProps) {
             スクリプトに向くのは、何度も同じ手順で行い、途中で止める条件をはっきり書ける作業です。毎回違う判断が必要な作業は、確認するコマンドと判断の基準を手順書に書きます。スクリプトを使い始めるときは、変更する内容を表示するだけで終わるドライラン（dry run）を先に実行し、人が内容を確認します。
           </p>
           <p>
-            自動化しても、使用率が上がったことに気づかなければ、今回と同じように問い合わせで知ることになります。使用率のアラートは、第70章で再発防止策を決めるときに追加します。
-          </p>
-          <p>
-            13時30分に、500を受け取った人へ、予約が完了していることをメールで伝えました。完了画面のインシデントへの対応はここで終わりです。ところが14時26分、主催者から「名簿を開いたら、参加者が全員いなくなっています」という電話がかかってきました。
+            自動化しても、使用率が上がったことに気づかなければ、今回と同じように問い合わせで知ることになります。使用率のアラートは第90章で再発防止策を決めるときに追加します。
           </p>
           <Decision
             label="古い予約データを毎晩削除する"
@@ -474,6 +652,9 @@ export function Server({ tab }: ChapterProps) {
               ],
             ]}
           />
+          <p>
+            7月10日の予約サイトでは、13時30分に連絡担当が、500を受け取った人へ予約が完了していることをメールで伝えました。完了画面のインシデントへの対応はここで終わりです。ところが14時26分、主催者から「名簿を開いたら、参加者が全員いなくなっています」という電話がかかってきました。
+          </p>
         </>
       </Reading>
     </>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion, Shell } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import type { PauseSpot } from '../../labs/windows/intake'
 import { CallLab, PauseLab, PlaceLab, TrialLab, type CallView, type PlaceView, type TrialView } from './IntakeLab'
@@ -23,7 +23,7 @@ export function Intake({ tab }: ChapterProps) {
   const [place, setPlace] = useState<PlaceView>({ rule: 'name', place: 'model' })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <PauseLab spot={spot} select={setSpot} />
         ) : tab === 1 ? (
@@ -33,12 +33,12 @@ export function Intake({ tab }: ChapterProps) {
         ) : (
           <PlaceLab view={place} select={setPlace} />
         )}
-      </div>
-      <Reading id="37" tab={tab}>
+      </Panel>
+      <Reading id="47" tab={tab}>
         <>
           <h2>受付を停止したのに予約が増えた</h2>
           <p>
-            天体観測会（イベントID 7）の数日前に、大雨の予報が出ました。主催者から「開催するかどうかを決めるまで、新しい申し込みの受付を停止したい」という依頼が届きました。担当者は <code>events</code>{' '}
+            天体観測会（イベントID 7）を開く市民センターから、8月21日は工事で使えないかもしれないと連絡がありました。主催者からは「会場が決まるまで、新しい申し込みの受付を停止したい」という依頼が届きました。担当者は <code>events</code>{' '}
             テーブルに <code>paused</code> というカラムを追加し、申し込みの処理に条件を1行書きました。
           </p>
           <p>
@@ -50,8 +50,8 @@ export function Intake({ tab }: ChapterProps) {
           </p>
           <h3>同じ処理が3か所にある</h3>
           <p>
-            本人の画面は <code>Event</code> モデルの <code>reserve!</code>{' '}
-            を呼び出します。第6部までに決めた締め切り、二重予約、定員の条件を確認し、予約と変更履歴を1つのトランザクションで保存するメソッドです。
+            本人の画面は、第16章で紹介した <code>reserve!</code>{' '}
+            を呼び出します。第7部までに決めた締め切り、二重予約、定員の条件を確認し、予約と変更履歴を1つのトランザクションで保存するメソッドです。
           </p>
           <CodeBlock title="app/models/event.rb" lang="rb" code={extractRegion(own, 'reserve')} />
           <p>
@@ -69,7 +69,7 @@ export function Intake({ tab }: ChapterProps) {
             code={extractRegion(copied, 'create')}
           />
           <p>
-            <code>find_by!</code> は第12章の <code>find_by</code>{' '}
+            <code>find_by!</code> は第7章の <code>find_by</code>{' '}
             と同じように検索し、会員が見つからなければ例外を発生させます。<code>tap</code>{' '}
             はブロックに予約を渡し、ブロックが終わると同じ予約を返すメソッドです。ここでは、予約を返す前に履歴を追加しています。
             <code>source</code> は、どの経路から申し込んだかを記録するために追加したカラムです。
@@ -137,7 +137,7 @@ export function Intake({ tab }: ChapterProps) {
           {show('満席のイベントに、主催者の画面から登録する', () => setCall({ from: 'host', scene: 'full' }))}
           <p>
             受付処理は <code>Reservation::Conflict</code>{' '}
-            を発生させるだけです。これを409のレスポンスに変換したのは、コントローラーの親クラスに書いた、第29章の{' '}
+            を発生させるだけです。これを409のレスポンスに変換したのは、コントローラーの親クラスに書いた、第31章の{' '}
             <code>rescue_from</code> です。コンソールやCSVのインポートではステータスコードを使わないので、例外を受け取った側がそれぞれの方法で結果を伝えます。
           </p>
           <CodeBlock title="app/models/roster_registration.rb" lang="rb" code={extractRegion(roster, 'register')} />
@@ -163,13 +163,18 @@ export function Intake({ tab }: ChapterProps) {
           <p>
             コントローラーに残ったのは、リクエストから値を取り出す部分と、結果をレスポンスに変換する部分です。操作する権限があるかどうかも、受付処理を呼び出す前にコントローラーで確認します。
           </p>
+          <p>
+            第38章では、同じ会員がもう一度申し込んだら、すでにある予約の画面を表示すると決めました。この場合も、受付処理は{' '}
+            <code>already_booked</code>{' '}
+            の例外を発生させるだけにします。上のコードでは省きましたが、本人の画面のコントローラーで例外を受け取り、その予約の画面にリダイレクトすれば、受付処理を変えずに第38章と同じ動作になります。
+          </p>
           <Decision
             label="ログイン中のユーザーの渡し方"
             hint="会議室を予約する処理をクラスにまとめます。予約する人はログイン中のセッションから分かります。この人をどう渡しますか。"
             options={[
               [
                 'session をクラスに渡し、クラスの中でログイン中のユーザーを取得する',
-                '夜間のバッチ処理やコンソールには session がないので、そこからは呼び出せません。代理で予約する機能を作ると、ログインした人と会議室を使う人が別になり、クラスを書き直すことになります。',
+                '夜間に自動で実行する処理やコンソールには session がないので、そこからは呼び出せません。代理で予約する機能を作ると、ログインした人と会議室を使う人が別になり、クラスを書き直すことになります。',
               ],
               [
                 'コントローラーでユーザーを取得し、引数で渡す',
@@ -187,11 +192,12 @@ export function Intake({ tab }: ChapterProps) {
           <p>変更したのは1行だけです。3つの経路とも、受付の停止中は申し込めなくなりました。</p>
           <p>
             <code>BookingIntake</code>{' '}
-            のように、1つの操作に必要な処理をまとめたクラスを、サービスクラスと呼ぶことがあります。Railsに用意された特別な種類のクラスではなく、普通のRubyのクラスです。
+            のように、1つの操作に必要な処理をまとめたクラスを、サービスクラスやサービスオブジェクトと呼ぶことがあります。Railsに用意された特別な種類のクラスではなく、普通のRubyのクラスです。
           </p>
           <Hint>
             <code>app/services</code> というディレクトリを作り、そこに置くチームもあります。<code>app</code>{' '}
-            の下に作ったディレクトリは、第28章で扱った自動読み込みの対象になるので、設定を追加しなくても使えます。対象のディレクトリはRailsの起動時に決まるので、作った後に一度、サーバーを再起動してください。この教材では、予約のルールを探しやすいように{' '}
+            の下に作ったディレクトリは第30章で扱った自動読み込みの対象になるので、第45章の <code>app/forms</code>{' '}
+            と同じように、サーバーを再起動すれば使えます。この教材では、予約のルールを探しやすいように{' '}
             <code>app/models</code> に置きました。
           </Hint>
           <h3>どちらの設計でも1か所で済む変更</h3>
@@ -204,6 +210,8 @@ export function Intake({ tab }: ChapterProps) {
             <code>normalizes</code>{' '}
             はカラムに値を代入するたびに、決めた形に整えるRailsの機能です。<code>squish</code>{' '}
             は前後の空白を取り除き、途中で続いている空白を1つにまとめます。名前を整えるルールはすべての保存に当てはまるので、受付処理には書きません。
+            <code>normalizes</code> を使えるのはRails 7.1からです。7.0までのアプリではバリデーションの前に実行される{' '}
+            <code>before_validation</code> に同じ処理を書きます。
           </p>
           <h3>共通化する条件</h3>
           <p>次の3つに当てはまる処理をクラスにまとめると、修正する場所が減ります。</p>
@@ -242,7 +250,13 @@ export function Intake({ tab }: ChapterProps) {
           )}
           <p>
             共通の受付処理に <code>source</code>{' '}
-            の条件が入りました。1つなら読めますが、同じような条件が増えると、経路ごとのルールを読み取りにくくなります。申し込み経路ごとに処理を分ける設計は、第40章で比較します。
+            の条件が入りました。1つなら読めますが、同じような条件が増えると、経路ごとのルールを読み取りにくくなります。申し込み経路ごとに処理を分ける設計は、第51章で比較します。
+          </p>
+          <p>
+            引き継いだアプリで、引数や条件がすでに増えすぎていることもあります。その場合は、次の条件を足す前に、呼び出し元ごとに分け直せるかを調べます。まず、呼び出し元がどの引数を渡しているかを表にし、今の結果を確かめるテストを呼び出し元ごとに書きます。次に、共通の処理を呼び出し元ごとにコピーし、その呼び出し元では使わない条件と引数を消します。
+          </p>
+          <p>
+            短くなったコードを並べると、どこでも必要な処理と、似ていただけの処理を見分けられます。定員の確認のように、どの経路も必ず守る処理だけを、もう一度1つのメソッドにまとめます。ここまでは動作を変えないので、新しい条件を足す変更とは別のプルリクエストにします。
           </p>
           <Decision
             label="通販の注文と、撮影用の持ち出し"
@@ -274,21 +288,20 @@ export function Intake({ tab }: ChapterProps) {
             を呼び出すたびに実行されます。コンソールから名前が空の予約を追加しても、エラーになりました。「書く場所」を「予約の受付処理」に変えると、名前のない予約が保存されます。
           </p>
           <p>
-            第35章で使った <code>update_all</code>{' '}
+            第41章で使った <code>update_all</code>{' '}
             のように、バリデーションを実行しないメソッドもあります。こうしたメソッドで保存するときにも守りたいルールは、<code>NOT NULL</code>{' '}
             やユニーク制約のような、テーブルの制約としても設定します。
           </p>
           <h3>締め切りをモデルに書くと、ほかの操作も失敗する</h3>
           <p>
             締め切りの判定も、同じように <code>Reservation</code> モデルに書いてみます。<code>validate</code>{' '}
-            にブロックを渡すと、自分で書いた条件を保存の前に確認できます。<code>errors.add</code>{' '}
-            はエラーを追加するメソッドです。<code>:base</code>{' '}
-            は特定のカラムではなく、レコード全体のエラーであることを表します。
+            にブロックを渡し、<code>errors.add</code> で <code>:base</code>{' '}
+            にエラーを追加する書き方は第43章と同じです。
           </p>
           <CodeBlock title="app/models/reservation.rb" lang="rb" code={extractRegion(rules, 'closed')} />
           {show('締め切りの判定をモデルに書く', () => setPlace({ rule: 'closed', place: 'model' }))}
           <p>
-            去年の紙の名簿を予約のテーブルに移行すると、締め切りを過ぎたイベントなのでエラーになりました。第16章で決めた、返却後に貸し出しメモを削除する処理も失敗しています。どちらも新しい申し込みではないので、締め切りとは関係がありません。
+            去年の紙の名簿を予約のテーブルに移行すると、締め切りを過ぎたイベントなのでエラーになりました。第17章で決めた、返却後に貸し出しメモを削除する処理も失敗しています。どちらも新しい申し込みではないので、締め切りとは関係がありません。
           </p>
           <h3>履歴をモデルに書くと、操作した人が分からない</h3>
           <p>
@@ -309,8 +322,8 @@ export function Intake({ tab }: ChapterProps) {
           </p>
           <CodeBlock title="config/routes.rb（一部）" lang="rb" code={extractRegion(setup, 'routes')} />
           <p>
-            <code>resources</code> はURLとアクションの対応をまとめて定義するメソッドで、<code>only:</code>{' '}
-            には使うアクションだけを書きます。<code>events</code> の <code>only: []</code>{' '}
+            第12章では <code>resources</code> で7つの操作のルートを定義しました。使う操作だけを定義するときは{' '}
+            <code>only:</code> に書きます。<code>events</code> の <code>only: []</code>{' '}
             は、イベント自体のルートを作らず、内側に書いた予約のURLに <code>/events/:event_id</code>{' '}
             を付けるための書き方です。<code>namespace :host</code> を使うと、URLの先頭に <code>/host</code>
             、コントローラーの名前に <code>Host::</code> が付きます。
@@ -344,7 +357,7 @@ export function Intake({ tab }: ChapterProps) {
             ]}
           />
           <p>
-            3つの申し込み経路が同じ受付処理を通るようになりました。次の章では、主催者が持っている名簿のファイルを受け取り、この処理で参加者をまとめて登録します。
+            3つの申し込み経路が同じ受付処理を通るようになりました。市民センターを予定どおり使えると分かり、天体観測会の受付も再開しています。次の章では、主催者が持っている名簿のファイルを受け取り、この処理で参加者をまとめて登録します。
           </p>
         </>
       </Reading>

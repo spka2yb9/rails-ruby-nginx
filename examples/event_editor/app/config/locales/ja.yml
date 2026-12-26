@@ -1,0 +1,41 @@
+ja:
+  activerecord:
+    #region names
+    attributes:
+      event:
+        title: イベント名
+        starts_at: 開始日時
+        ends_at: 終了日時
+        capacity: 定員
+        reservations: 予約
+    #endregion
+    #region errors
+    errors:
+      models:
+        event:
+          attributes:
+            ends_at:
+              greater_than: は開始日時より後にしてください
+      messages:
+        restrict_dependent_destroy:
+          has_many: "%{record}が存在しているので削除できません"
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      blank: を入力してください
+      not_a_number: は数値で入力してください
+      not_an_integer: は整数で入力してください
+      greater_than: は%{count}より大きい値にしてください
+  #endregion
+  #region buttons
+  helpers:
+    submit:
+      create: 作成する
+      update: 更新する
+  #endregion
+  #region formats
+  time:
+    formats:
+      event: "%-m月%-d日 %H:%M"
+      clock: "%H:%M"
+  #endregion

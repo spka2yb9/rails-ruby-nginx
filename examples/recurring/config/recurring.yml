@@ -1,0 +1,4 @@
+production:
+  prepare_reminders:
+    class: PrepareRemindersJob
+    schedule: "0 19 * * * Asia/Tokyo"

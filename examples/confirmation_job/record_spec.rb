@@ -127,6 +127,49 @@ RSpec.describe "メール送信をバックグラウンドジョブにする", o
     expect { ObjectJob.perform_later(plain) }.to raise_error(ActiveJob::SerializationError) { |e| data[:serialization] = e.message.sub(/#<struct.*?>/, "") }
   end
 
+  # 同じ名前のクラスと区別するため、Native の中に読み込む。記録では Native:: を省く。
+  def self.native = Module.new { module_eval(File.read(File.join(__dir__, "sidekiq_class.rb"))) }
+  Native = native
+
+  it "Sidekiqのクラスで書いたジョブに、いろいろな値を渡す" do
+    ticket = BookingIntake.call(event: Event.find(7), account: Account.find(1), name: "伊藤", source: "web")
+    push = lambda do |*args|
+      Sidekiq.redis(&:flushall)
+      Native::ConfirmationJob.perform_async(*args)
+      JSON.parse(Sidekiq.redis { |r| r.lindex("queue:mailers", 0) })
+    end
+    refused = ->(value) { push.call(value) && nil rescue "#{$!.class}: #{$!.message.lines.first.strip}".sub("Native::", "").gsub(/#<Reservation.*?>/m, "#<Reservation id: 1, ...>") }
+    values = {"number" => ticket.id, "object" => ticket, "symbol" => :web, "date" => Date.new(2027, 8, 21), "symbol_key" => {source: "web"}, "string_key" => {"source" => "web"}}
+    job = push.call(ticket.id)
+    Native::ConfirmationJob.new.perform(*job["args"])
+    data[:native] = {job: {"class" => job["class"].delete_prefix("Native::"), "queue" => job["queue"], "retry" => job["retry"], "args" => job["args"]},
+                     received: SMTP.inbox.size, refused: values.transform_values(&refused)}
+    # Sidekiq 6までと同じように、確認しない設定にした場合。
+    Sidekiq.strict_args!(false)
+    data[:native][:loose] = values.except("number").transform_values { |value| push.call(value)["args"][0].then { _1.is_a?(String) ? _1.sub(/0x\h+/, "0x0000") : _1 } }
+    # Active Jobは、同じ値を変換して保存し、実行するときに元に戻す。
+    data[:native][:active_job] = values.transform_values { |value| ActiveJob::Arguments.deserialize(ActiveJob::Arguments.serialize([value])) == [value] }
+    # トランザクションの中でエンキューし、ロールバックする。
+    rolled_back = lambda do |job_class|
+      Sidekiq.redis(&:flushall)
+      Reservation.transaction { job_class.perform_async(ticket.id); raise ActiveRecord::Rollback }
+      queued
+    end
+    data[:native][:rollback] = {default: rolled_back.call(Native::ConfirmationJob)}
+    Sidekiq.transactional_push!
+    after = self.class.const_set(:NativeAfter, self.class.native)::ConfirmationJob
+    data[:native][:rollback][:transactional_push] = rolled_back.call(after)
+    Reservation.transaction { after.perform_async(ticket.id); data[:native][:rollback][:inside] = queued }
+    data[:native][:rollback][:committed] = queued
+    expect(data[:native][:rollback]).to eq(default: 1, transactional_push: 0, inside: 0, committed: 1)
+    expect(data[:native][:refused].transform_values { _1 && _1[/\A\w+/] }).to eq("number" => nil, "object" => "ArgumentError", "symbol" => "ArgumentError", "date" => "ArgumentError", "symbol_key" => "ArgumentError", "string_key" => nil)
+    expect(data[:native][:active_job].values).to all(be(true))
+    expect(data[:native]).to include(received: 1)
+  ensure
+    Sidekiq.strict_args!
+    Sidekiq.default_job_options.delete("client_class")
+  end
+
   it "バグのあるコードで、どのテストが失敗するかを調べる" do
     [nil, "forgotten", "named", "unchecked", "refused"].each do |broken|
       out, = Open3.capture2({"BROKEN" => broken}, "bundle", "exec", "rspec", File.join(__dir__, "job_spec.rb"), "--format", "json")

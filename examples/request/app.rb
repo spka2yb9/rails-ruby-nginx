@@ -3,7 +3,7 @@ require "logger"
 require "stringio"
 require "fileutils"
 
-# 第12〜17章のアプリに、この章で調べる設定だけを追加して起動する。
+# 第13〜18章のアプリに、この章で調べる設定だけを追加して起動する。
 RAILS_LOG = StringIO.new
 ActiveSupport.on_load(:before_initialize) do |app|
   app.config.hosts = ["events.test"]
@@ -22,7 +22,7 @@ ActiveSupport.on_load(:before_initialize) do |app|
 end
 
 require_relative "../member_setup"
-require_relative "../investigation/roster" # 第25章の修正前と修正後のクラス
+require_relative "../investigation/roster" # 第27章の修正前と修正後のクラス
 require_relative "roster_controller"
 
 # /events/past でどのアクションが呼び出されるかを調べるための、小さなコントローラー。

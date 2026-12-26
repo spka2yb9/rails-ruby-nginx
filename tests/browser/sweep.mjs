@@ -9,7 +9,7 @@ const browser = await launch()
 let scenes = 0
 const problems = new Set()
 
-/** 部品ごとに、中身が枠からはみ出していないかを調べる。意図して横に動かす枠は除く。 */
+/** 部品ごとに、中身が枠からはみ出していないかを調べる。横に動かして読むコードの枠は除く。 */
 const inspect = (view) =>
   view.evaluate(() => {
     const scrolls = (el) => /auto|scroll/.test(getComputedStyle(el).overflowX)
@@ -17,11 +17,27 @@ const inspect = (view) =>
       .filter((el) => {
         if (!el.clientWidth || ['INPUT', 'SELECT', 'TEXTAREA', 'CODE', 'PRE', 'svg'].includes(el.tagName)) return false
         if (scrolls(el) || el.closest('pre, .scroll, svg, .visually-hidden, .lane-name')) return false
-        return el.scrollWidth > el.clientWidth + 1
+        // 行の終わりに来た全角の閉じ括弧や句読点は、右半分の空白だけが枠の外に出る
+        const blank = [...el.childNodes].some((n) => n.nodeType === 3 && /[）」』、。]/.test(n.data)) ? parseFloat(getComputedStyle(el).fontSize) / 2 : 0
+        return el.scrollWidth > el.clientWidth + 1 + blank
       })
       .map((el) => (el.className || el.tagName) + ' ' + el.scrollWidth + '>' + el.clientWidth)
+    // 幅が3文字分もなく、縦に長く折り返した文
+    const thin = [...document.querySelectorAll('.server-panel *, article:not([hidden]) *')]
+      .filter((el) => {
+        const text = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data.trim()).join('')
+        if (text.length < 6 || el.closest('svg, .visually-hidden')) return false
+        const size = parseFloat(getComputedStyle(el).fontSize)
+        const box = el.getBoundingClientRect()
+        return box.width > 0 && getComputedStyle(el).display !== 'inline' && box.width < size * 3 && box.height > size * 5
+      })
+      .map((el) => '潰れ ' + (el.className || el.tagName) + ' ' + el.textContent.slice(0, 12))
+    // 横に動かさないと右端の列や行の終わりが見えない、表と差分
+    const cut = [...document.querySelectorAll(':is(.server-panel, article:not([hidden])) :is(.scroll, .diff)')]
+      .filter((el) => el.clientWidth && el.scrollWidth > el.clientWidth + 1)
+      .map((el) => '切れる ' + (el.querySelector('table')?.getAttribute('aria-label') ?? el.className) + ' ' + el.scrollWidth + '>' + el.clientWidth)
     const page = document.documentElement.scrollWidth - document.documentElement.clientWidth
-    return [...(page > 0 ? ['page +' + page] : []), ...bad.slice(0, 4)]
+    return [...(page > 0 ? ['page +' + page] : []), ...bad.slice(0, 4), ...thin.slice(0, 2), ...cut.slice(0, 2)]
   })
 
 async function sweep(chapter, width) {
@@ -39,6 +55,7 @@ async function sweep(chapter, width) {
   for (let tab = 0; tab < tabs; tab++) {
     await page.goto(base + '#/' + chapter + '/' + tab)
     await page.locator(`#reading [aria-current][href="#/${chapter}/${tab}"]`).waitFor()
+    await page.locator('.articles > article:not([hidden])').waitFor()
     await look(tab)
     const groups = page.locator('.server-panel fieldset, article:visible fieldset')
     // 選択肢の組み合わせ。多すぎるときは一つずつ切り替える。

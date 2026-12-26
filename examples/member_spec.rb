@@ -198,6 +198,19 @@ RSpec.describe "本人と主催者の予約操作", order: :defined do
     #endregion
   end
 
+  #region table
+  [
+    ["17:59:59", true],
+    ["18:00:00", false],
+    ["18:00:01", false]
+  ].each do |time, open|
+    it "8月20日の#{time}の判定は#{open}になる" do
+      now = Time.zone.parse("2027-08-20 #{time}")
+      expect(event.open_for_changes?(now)).to be(open)
+    end
+  end
+  #endregion
+
   it "変更とキャンセルでは予約番号を変えず、再申し込みでは新しい予約番号を発行する" do
     client = browser
     sign_in(client)

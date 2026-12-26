@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第78章で実行する例の準備。予約アプリのデータベースに、通販サイトの在庫と、社内の経費申請のテーブルを追加する。
+# 第104章で実行する例の準備。予約アプリのデータベースに、通販サイトの在庫と、社内の経費申請のテーブルを追加する。
 require_relative "../booking_app/setup"
 require_relative "../boundaries/apart"
 require_relative "../turns"

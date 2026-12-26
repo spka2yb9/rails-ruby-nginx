@@ -26,7 +26,7 @@ done
 export LAB_PORT="${LAB_PORT:?記録用のMySQLのポートを取得できませんでした}"
 for attempt in {1..60}; do
   if docker exec -e MYSQL_PWD="$LAB_PASSWORD" "$container" mysql -h 127.0.0.1 \
-      -u recorder "$database" -e 'SELECT 1' >/dev/null 2>&1; then
+      -u recorder "$database" -e 'SELECT 1' >/dev/null 2>&1 && (exec 3<>"/dev/tcp/127.0.0.1/$LAB_PORT") 2>/dev/null; then
     if [[ "${1:-spec}" == boot ]]; then
       bash record_boot.sh
     elif [[ "${1:-spec}" == members ]]; then

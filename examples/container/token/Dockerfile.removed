@@ -1,0 +1,4 @@
+FROM ruby:3.4.13-slim
+WORKDIR /app
+COPY master.key ./
+RUN rm master.key

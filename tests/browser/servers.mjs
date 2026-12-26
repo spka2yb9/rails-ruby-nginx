@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 export async function check({ page, btn, click, goto, text }) {
-  await goto('18')
+  await goto('20')
   const nextVisit = btn('例を実行')
   const terminalInput = page.locator('#visit-command')
   const runVisit = async () => {
@@ -59,7 +59,7 @@ export async function check({ page, btn, click, goto, text }) {
   assert.equal(await page.locator('.visit .console > div').count(), 0)
   console.log('仮想LinuxでSSHの接続と切断、権限、lessのページ移動、パイプの順番、検索する文字列の編集')
 
-  await goto('19')
+  await goto('21')
   await text('.boot-check .failure', '3.3.0')
   await page.locator('.boot-local summary').click()
   await text('.boot-local pre', 'events_dev')
@@ -79,14 +79,14 @@ export async function check({ page, btn, click, goto, text }) {
   await text('.boot-compare', '作成済み')
   await click('DB_PASSWORD を設定して再実行')
   await text('.boot-check .log', '1')
-  await goto('19/2')
+  await goto('21/2')
   await page.locator('.boot-source summary').click()
   await text('.boot-source', 'connection_handling.rb:337')
   await click('接続先のデータベースが違う状態に戻す')
   await text('.boot-check .log', 'events_demo')
   console.log('Rubyのバージョン、環境変数、接続先、テーブルの作成、接続設定を返すメソッドの定義元')
 
-  await goto('20')
+  await goto('22')
   await runVisit()
   await text('.visit .console', '終了ステータス 1')
   await runVisit()
@@ -124,7 +124,7 @@ export async function check({ page, btn, click, goto, text }) {
   assert.equal(await page.locator('.puma-history').count(), 0)
   console.log('Pumaの起動、PIDと待ち受けポート、200と404、接続失敗、停止と再起動、履歴のコマンドの再実行')
 
-  await goto('21')
+  await goto('23')
   const recent = '.service-lab .console > div:last-child'
   const serviceRun = async (expected) => {
     await runVisit()
@@ -163,41 +163,41 @@ export async function check({ page, btn, click, goto, text }) {
     'サービスの起動失敗、ユニットファイルと読み込み済みの設定の違い、自動再起動のログ、停止した後の状態',
   )
 
-  await goto('21/1')
+  await goto('23/1')
   await click('サービスの状態を調べる所から始める')
   await text('.service-lab .visit-guide', 'systemctl status')
   await serviceRun('200/CHDIR')
-  await goto('21/2')
+  await goto('23/2')
   await click('ユニットファイルを直す所から始める')
   await click('作業ディレクトリを直して保存')
   await serviceRun('NeedDaemonReload=yes')
-  await goto('21/3')
+  await goto('23/3')
   await click('自動再起動を設定する所から始める')
   await text('.service-inactive', '停止中')
   await click('異常終了時の自動再起動を設定')
   await serviceRun()
   await serviceRun('Restart=on-failure')
 
-  await goto('22')
+  await goto('24')
   await text('.proxy-result', '天体観測会')
   await click('名前解決に失敗する場合を試す')
   await text('.proxy-result', 'curl: (6)')
   await text('.proxy-logs', '今回のログはありません')
   await click('8443番ポートの待ち受けを停止')
   await text('.proxy-result', 'curl: (7)')
-  await goto('22/1')
+  await goto('24/1')
   await click('証明書のホスト名が違う場合を試す')
   await text('.proxy-result', 'curl: (60)')
   await text('.proxy-url', 'other.test')
   assert.equal(await page.locator('.proxy-trace .skipped').count(), 2)
-  await goto('22/2')
+  await goto('24/2')
   await click('受付の案内を開く')
   await text('.proxy-result', '受付は18時からです。')
   await text('.proxy-logs', 'upstream=-')
   await click('9293番ポートに転送')
   await text('.proxy-result', '200 OK')
   assert.equal(await btn('Pumaに直接リクエストを送る').count(), 0)
-  await goto('22/3')
+  await goto('24/3')
   await click('古い案内の404を調べる')
   await text('.proxy-result', '404 Not Found')
   await text('.proxy-logs', 'No such file or directory')
@@ -225,7 +225,7 @@ export async function check({ page, btn, click, goto, text }) {
     '節ごとの開始位置、名前解決とTCP接続、証明書、静的ファイルと転送先の404、502の再現と修正、別の業務での報告',
   )
 
-  await goto('23')
+  await goto('25')
   const releaseNext = page.locator('.release-buttons .primary')
   assert(await btn('1つ前に戻る').isDisabled())
   for (const [i, fragment] of [
@@ -257,12 +257,12 @@ export async function check({ page, btn, click, goto, text }) {
     await releaseNext.click()
   }
   await text('.release-map', '未作成')
-  await goto('23/2')
+  await goto('25/2')
   await page.locator('article:visible .release-details summary').click()
   await text('article:visible .release-details', 'on primary(:db)')
   await click('v1を配置した直後から始める')
   await text('.release-caption', '3 / 10')
-  await goto('23/3')
+  await goto('25/3')
   await click('CSSが200なので、募集ページも使えると伝える')
   await text('.decision [role=status]', 'Pumaが停止していても')
   await click('募集ページを開き、レスポンスのバージョンとイベント名を確認する')
@@ -271,7 +271,7 @@ export async function check({ page, btn, click, goto, text }) {
     '初回のデプロイの10段階、currentのリンク先、CSSと募集ページ、作業ディレクトリの修正、タスクの定義、報告',
   )
 
-  await goto('24')
+  await goto('26')
   const facts = async (...values) =>
     assert.deepEqual(await page.locator('.inspect-facts dd').allTextContents(), values)
   await click('記録B')
@@ -335,17 +335,17 @@ export async function check({ page, btn, click, goto, text }) {
   await text('.release-record', '2 examples, 0 failures')
   await click('この記録をやり直す')
   await facts('v2', 'v2', '1件', '未確認')
-  await goto('24/1')
+  await goto('26/1')
   await page.locator('article:visible .release-details summary').click()
   await text('article:visible .release-details', 'expect(status(id)).to eq(200)')
   await click('記録Cで申し込みの直後から始める')
   await facts('v2', 'v2', '2件', '未確認')
-  await goto('24/2')
+  await goto('26/2')
   await page.locator('article:visible .release-details summary').click()
   await text('article:visible .release-details', '--single-transaction')
   await click('復元先を選んで予約を比べる')
   await text('.release-record', 'events_restore')
-  await goto('24/3')
+  await goto('26/3')
   const history = page.getByRole('table', { name: '初回のデプロイからロールバックまでのリンク先' })
   assert.equal(await history.locator('tbody tr').count(), 6)
   assert.deepEqual(await history.locator('tbody tr').nth(4).locator('td').allTextContents(), [

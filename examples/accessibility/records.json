@@ -1,0 +1,14 @@
+{
+  "before": {
+    "booking": ".\n\n1 example, 0 failures",
+    "page": ".\n\n1 example, 0 failures"
+  },
+  "design": {
+    "booking": ".\n\n1 example, 0 failures",
+    "page": "F\n\nFailures:\n\n  1) 申し込みの画面 WCAGのAとAAの問題が見つからない\n     Failure/Error: expect(page).to be_axe_clean.according_to(:wcag2a, :wcag2aa)\n\n       Found 1 accessibility violation:\n\n       1) color-contrast: Elements must meet minimum color contrast ratio thresholds (serious)\n           https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI\n           The following 1 node violate this rule:\n\n               Selector: .primary\n               HTML: <input type=\"submit\" name=\"commit\" value=\"申し込む\" class=\"primary\" data-disable-with=\"申し込む\">\n               Fix any of the following:\n               - Element has insufficient color contrast of 1.97 (foreground color: #ffffff, background color: #ffa500, font size: 10.0pt (13.3333px), font weight: normal). Expected contrast ratio of 4.5:1\n\n       Invocation: axe.run({exclude: []}, {runOnly: {type: :tag, values: [:wcag2a, :wcag2aa]}}, callback);\n\n     [Screenshot Image]: tmp/capybara/failures_….png\n\n\n     # ./spec/system/event_page_spec.rb:10:in 'block (2 levels) in <top (required)>'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ./spec/system/event_page_spec.rb:6 # 申し込みの画面 WCAGのAとAAの問題が見つからない"
+  },
+  "fixed": {
+    "booking": ".\n\n1 example, 0 failures",
+    "page": ".\n\n1 example, 0 failures"
+  }
+}

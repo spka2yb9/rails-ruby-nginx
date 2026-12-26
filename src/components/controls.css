@@ -5,9 +5,9 @@
 .ctl-range input { width: 100%; accent-color: var(--accent); }
 .ctl-range output { font-variant-numeric: tabular-nums; min-width: 3em; white-space: nowrap; }
 .ctl-choice legend { color: var(--fg-muted); padding: 0; margin-bottom: 4px; float: left; width: 100%; }
-.seg { clear: both; display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
-.seg label { position: relative; padding: 5px 12px; cursor: pointer; border-left: 1px solid var(--line-strong); color: var(--fg); background: var(--bg-elev); }
-.seg label:first-child { border-left: none; }
+/* 選択肢の間の線は、選択肢ごとの影で描く。2行に折り返しても、線が途切れない。 */
+.seg { clear: both; display: flex; width: fit-content; flex-wrap: wrap; gap: 1px; background: var(--bg-elev); border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.seg label { position: relative; padding: 5px 12px; box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; color: var(--fg); background: var(--bg-elev); }
 .seg label.on { background: var(--fg); color: var(--bg-elev); }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; }

@@ -1,0 +1,36 @@
+diff --git a/app/controllers/reservations_controller.rb b/app/controllers/reservations_controller.rb
+--- a/app/controllers/reservations_controller.rb
++++ b/app/controllers/reservations_controller.rb
+@@ -2,8 +2,9 @@
+   #region create
+   def create
+     event = Event.find(params[:event_id])
++    input = params.expect(reservation: [:name])
+     ticket = BookingIntake.call(event:, account: current_account,
+-                                name: params.expect(:name), source: "web")
++                                name: input[:name], source: "web")
+     respond_to do |format|
+       format.json { render json: {id: ticket.id}, status: :created }
+       format.html do
+diff --git a/app/views/events/_entry.html.erb b/app/views/events/_entry.html.erb
+--- a/app/views/events/_entry.html.erb
++++ b/app/views/events/_entry.html.erb
+@@ -1,4 +1,5 @@
+-<%= form_with url: event_reservations_path(event), id: "entry" do |form| %>
++<%= form_with scope: :reservation, url: event_reservations_path(event),
++              id: "entry" do |form| %>
+   <%= form.label :name, "名前" %>
+   <%= form.text_field :name, required: true %>
+   <%= form.submit "申し込む" %>
+diff --git a/spec/requests/booking_spec.rb b/spec/requests/booking_spec.rb
+--- a/spec/requests/booking_spec.rb
++++ b/spec/requests/booking_spec.rb
+@@ -5,7 +5,7 @@
+   it "申し込むと、予約が保存される" do
+     event = create(:event)
+     post "/login", params: {email: create(:account).email}
+-    post "/events/#{event.id}/reservations", params: {name: "伊藤"}
++    post "/events/#{event.id}/reservations", params: {reservation: {name: "伊藤"}}
+ 
+     expect(event.reservations.pluck(:name)).to eq(["伊藤"])
+   end

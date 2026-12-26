@@ -1,0 +1,32 @@
+{
+  "mysql": "8.4.13",
+  "total": 200000,
+  "before": {
+    "plans": {
+      "会社の注文履歴": "-> Limit: 20 row(s) (actual rows=20)\n    -> Filter: (orders.company_id = 12) (actual rows=20)\n        -> Index scan on orders using by_deliver_on (reverse) (actual rows=789)",
+      "調理場の一覧": "-> Sort: orders.ordered_at (actual rows=300)\n    -> Filter: (orders.status = 'accepted') (actual rows=300)\n        -> Index lookup on orders using by_deliver_on (deliver_on=DATE'2027-07-01') (actual rows=2000)",
+      "6月分の請求": "-> Filter: (orders.deliver_on between '2027-06-01' and '2027-06-30') (actual rows=1100)\n    -> Index lookup on orders using by_company (company_id=12) (actual rows=5000)",
+      "先週の日ごとの件数": "-> Group aggregate: count(0) (actual rows=5)\n    -> Filter: (orders.deliver_on between '2027-06-21' and '2027-06-25') (actual rows=10000)\n        -> Covering index range scan on orders using by_deliver_on over ('2027-06-21' <= deliver_on <= '2027-06-25') (actual rows=10000)"
+    },
+    "bytes": 16302080
+  },
+  "refused": "Cannot drop index 'by_company': needed in a foreign key constraint",
+  "after": {
+    "plans": {
+      "会社の注文履歴": "-> Limit: 20 row(s) (actual rows=20)\n    -> Index lookup on orders using by_company_deliver_on (company_id=12) (reverse) (actual rows=20)",
+      "調理場の一覧": "-> Index lookup on orders using by_deliver_on_status (deliver_on=DATE'2027-07-01', status='accepted') (actual rows=300)",
+      "6月分の請求": "-> Index range scan on orders using by_company_deliver_on over (company_id = 12 AND '2027-06-01' <= deliver_on <= '2027-06-30'), with index condition: ((orders.company_id = 12) and (orders.deliver_on between '2027-06-01' and '2027-06-30')) (actual rows=1100)",
+      "先週の日ごとの件数": "-> Group aggregate: count(0) (actual rows=5)\n    -> Filter: (orders.deliver_on between '2027-06-21' and '2027-06-25') (actual rows=10000)\n        -> Covering index range scan on orders using by_deliver_on_status over ('2027-06-21' <= deliver_on <= '2027-06-25') (actual rows=10000)"
+    },
+    "bytes": 14745600
+  },
+  "status_first": {
+    "plans": {
+      "会社の注文履歴": "-> Limit: 20 row(s) (actual rows=20)\n    -> Index lookup on orders using by_company_deliver_on (company_id=12) (reverse) (actual rows=20)",
+      "調理場の一覧": "-> Index lookup on orders using by_status_first (status='accepted', deliver_on=DATE'2027-07-01') (actual rows=300)",
+      "6月分の請求": "-> Index range scan on orders using by_company_deliver_on over (company_id = 12 AND '2027-06-01' <= deliver_on <= '2027-06-30'), with index condition: ((orders.company_id = 12) and (orders.deliver_on between '2027-06-01' and '2027-06-30')) (actual rows=1100)",
+      "先週の日ごとの件数": "-> Table scan on <temporary>  (actual rows=5)\n    -> Aggregate using temporary table  (actual rows=5)\n        -> Filter: (orders.deliver_on between '2027-06-21' and '2027-06-25') (actual rows=10000)\n            -> Covering index scan on orders using by_company_deliver_on (actual rows=200000)"
+    },
+    "bytes": 14745600
+  }
+}

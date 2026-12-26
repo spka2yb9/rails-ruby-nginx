@@ -1,4 +1,4 @@
-/* 第36章から共通で使う実習の部品 */
+/* 第42章から共通で使う実習の部品 */
 .race-steps li.lane-1 {
   background: #edf8f5;
   color: #15594f;
@@ -170,4 +170,7 @@
 }
 .tone-4 {
   background: #c4503b;
+}
+.tone-5 {
+  background: #6a7589;
 }

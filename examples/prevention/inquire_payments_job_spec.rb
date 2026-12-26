@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第68章で止まったジョブのテスト。環境変数 FIXED を指定すると、修正したコードを読み込む。
+# 第88章で止まったジョブのテスト。環境変数 FIXED を指定すると、修正したコードを読み込む。
 require_relative "../notices/setup"
 require_relative "../payment/tables"
 require_relative "../outbox/outbound_message"

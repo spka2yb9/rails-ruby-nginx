@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { useState } from 'react'
 import { Hint, Reading } from '../components/Lesson'
 import { Decision, Rows } from '../components/Workshop'
 import { CodeBlock } from '../components/code'
+import { Panel, usePanel } from '../components/Lab'
 import type { ChapterProps } from '../desk'
 import { rollback } from '../labs/deploy'
 import { checkRelease, eventResponse, linkHistory } from '../labs/release'
@@ -21,41 +21,28 @@ const showRows = 'SELECT id, event_id FROM reservations ORDER BY id;'
 
 export function InspectRelease({ tab }: ChapterProps) {
   const [state, select] = useState<Inspection>(() => startInspection('A'))
-  const panel = useRef<HTMLDivElement>(null)
-  function replay(trial: Trial, phase: Phase, label: string) {
-    return (
-      <button
-        onClick={() => {
-          select({ trial, phase })
-          panel.current?.focus({ preventScroll: true })
-          panel.current?.scrollIntoView({ block: 'start' })
-        }}
-      >
-        {label}
-        <ChevronRight size={16} />
-      </button>
-    )
-  }
+  const { panel, show } = usePanel()
+  const replay = (trial: Trial, phase: Phase, label: string) => show(label, () => select({ trial, phase }))
 
   return (
     <>
-      <div className="server-panel" tabIndex={-1} ref={panel}>
+      <Panel ref={panel} shared>
         <InspectionLab state={state} select={select} />
-      </div>
-      <Reading id="24" tab={tab}>
+      </Panel>
+      <Reading id="26" tab={tab}>
         <>
           <h2>レスポンスを返したアプリのバージョンを調べる</h2>
           <p>
-            主催者から「完了画面の『予約番号』を『受付番号』に変えたい」と依頼がありました。完了画面は、申し込みの後に予約番号を表示する画面です。第9章では確認画面と呼びました。
+            主催者から「完了画面の『予約番号』を『受付番号』に変えたい」と依頼がありました。完了画面は申し込みの後に予約番号を表示する画面です。第9章では確認画面と呼びました。
           </p>
           <p>
             これまでのアプリをv1、見出しを変えたアプリをv2と呼びます。今回はテーブルの構造も予約番号の付け方も変えません。
           </p>
           <p>
-            第23章でデプロイしたステージングサーバーには、すでに予約が1件あります。v2をデプロイする前に、データベースの内容をファイルに保存しました。このように保存したデータをバックアップと呼びます。「別のDBへの復元」の節で、保存した内容を別の環境に読み込みます。
+            第25章でデプロイしたステージングサーバーには、すでに予約が1件あります。v2をデプロイする前に、データベースの内容をファイルに保存しました。このように保存したデータをバックアップと呼びます。「別のDBへの復元」の節で、保存した内容を別の環境に読み込みます。
           </p>
           <p>
-            デプロイの担当者はサーバーに置いたアプリのバージョンを確認し、動作確認の担当者は募集ページを開いてレスポンスに入っているバージョンを調べます。上の実習では条件の違う3つの実行記録をAからCのボタンで切り替えられます。最初に記録Aを最後まで進めてから、記録Bで2つのバージョンを比べてください。
+            デプロイの担当者はサーバーに置いたアプリのバージョンを確認し、動作確認の担当者は募集ページを開いてレスポンスに入っているバージョンを調べます。実習では条件の違う3つの実行記録をAからCのボタンで切り替えられます。最初に記録Aを最後まで進めてから、記録Bで2つのバージョンを比べてください。
           </p>
           {replay('B', 'version', '記録Bでバージョンを比べる')}
           <CodeBlock title="web01 にデプロイしたバージョンを調べる" lang="sh" code={checkRelease} />
@@ -70,7 +57,7 @@ export function InspectRelease({ tab }: ChapterProps) {
           </p>
           <h3>レスポンスにバージョンを入れる仕組み</h3>
           <p>
-            第2章で調べたRailsの起動処理に次の1行を追加し、バージョンを読み込みます。<code>Rails.root</code>{' '}
+            次のファイルを追加し、Railsの起動時にバージョンを読み込みます。<code>Rails.root</code>{' '}
             はこのアプリのディレクトリです。<code>join</code> でファイル名をつなげ、<code>read</code>{' '}
             で内容を読み込み、<code>strip</code> で末尾の改行などを取り除きます。
           </p>
@@ -115,7 +102,9 @@ export function InspectRelease({ tab }: ChapterProps) {
           <p>
             ステータスコードが303のレスポンスでは、<code>Location</code>{' '}
             ヘッダーが次に開くURLを表します。今回は <code>/reservations/2</code>{' '}
-            です。このURLを開くと500が返りました。500はサーバーでエラーが発生し、リクエストの処理を完了できなかったことを表します。予約が保存されたかどうかは、データベースに接続し、次のSQLを実行して調べます。
+            です。このURLを開くと500が返りました。500はサーバーでエラーが発生し、リクエストの処理を完了できなかったことを表します。予約が保存されたかどうかは、データベースを見れば分かります。
+            <code>web01</code> の <code>/srv/events/current</code> で <code>bin/rails dbconsole</code>{' '}
+            を実行すると、アプリの設定と同じデータベースに接続し、次のようなSQLを入力できます。
           </p>
           <CodeBlock title="申し込みを再送する前に、events_staging の行を調べる" lang="sql" code={showRows} />
           <Rows
@@ -127,13 +116,16 @@ export function InspectRelease({ tab }: ChapterProps) {
             予約番号1に加えて、イベント7に対する予約番号2の行が保存されています。POSTを再送すると、同じ人の予約がもう1件作成されるおそれがあります。先に完了画面の処理を調べます。
           </p>
           <h3>2つのリクエストをログで見分ける</h3>
+          <p>
+            500になった原因は、第25章で共有のディレクトリに置いたRailsのログで調べます。申し込みと完了画面のリクエストIDで検索すると、次の行が見つかりました。
+          </p>
           <CodeBlock
             title="shared/log/staging.log から抜粋"
             lang="txt"
             code={record.save.log + '\n' + record.failed.log + '\n[failed] ' + record.detail}
           />
           <p>
-            第18章で使ったリクエストIDを、ここでは <code>save</code> と <code>failed</code> にしました。
+            第20章で使ったリクエストIDを、ここでは <code>save</code> と <code>failed</code> にしました。
             <code>failed</code> の行にある <code>key not found</code> は、環境変数 <code>RECEIPT_LABEL</code>{' '}
             が見つからないという意味です。v2はこの環境変数の値を使って見出しを作ります。
           </p>
@@ -143,7 +135,7 @@ export function InspectRelease({ tab }: ChapterProps) {
             code={'label = ENV.fetch("RECEIPT_LABEL")'}
           />
           <p>
-            第19章ではデータベースの設定が足りず、起動の途中でエラーになりました。今回の{' '}
+            第21章ではデータベースの設定が足りず、起動の途中でエラーになりました。今回の{' '}
             <code>ENV.fetch</code>{' '}
             の行が初めて実行されるのは、完了画面を開いたときです。Pumaが起動して募集ページを開けても、完了画面まで確認しないと環境変数の不足を見落とします。
           </p>
@@ -190,7 +182,7 @@ export function InspectRelease({ tab }: ChapterProps) {
           <p>
             実行記録ではv2をデプロイする前に復元を済ませ、予約が増えた後にも復元先の内容を確認しました。実習では復元先を選ぶところから試せます。次の例ではステージング環境のMySQLを{' '}
             <code>web01</code>、復元先のMySQLを <code>restore01</code>{' '}
-            と呼びます。自分のデータベースに接続したり、パスワードを入力したりする必要はありません。
+            と呼びます。実際に試すときは、両方のMySQLに接続できるマシンで実行します。バックアップのファイルは、コマンドを実行したディレクトリに作られます。この章では自分のデータベースに接続したり、パスワードを入力したりする必要はありません。
           </p>
           <CodeBlock
             title="デプロイの前に、events_staging の内容をSQLのファイルに書き出す例"
@@ -198,7 +190,7 @@ export function InspectRelease({ tab }: ChapterProps) {
             code={dump}
           />
           <p>
-            <code>mysqldump</code> は、テーブルの定義やデータをSQLとして書き出すコマンドです。<code>-h</code>{' '}
+            <code>mysqldump</code> はテーブルの定義やデータをSQLとして書き出すコマンドです。<code>-h</code>{' '}
             には接続先、<code>-u</code> にはユーザーを指定します。<code>-p</code>{' '}
             はパスワードを入力するためのオプションです。<code>&gt;</code>{' '}
             の右には保存先のファイルを書きます。同じ名前のファイルがすでにあると上書きされます。
@@ -222,7 +214,7 @@ export function InspectRelease({ tab }: ChapterProps) {
               ]}
             />
             <p>
-              InnoDBは、MySQLでデータの読み書きを担当するストレージエンジンです。書き出している間は、テーブルの構造を変更しません。変更を別のデータベースに複製するレプリケーションを使っている環境では、その構成に合ったバックアップの方法を選びます。
+              InnoDBはMySQLでデータの読み書きを担当するストレージエンジンです。書き出している間は、テーブルの構造を変更しません。変更を別のデータベースに複製するレプリケーションを使っている環境では、その構成に合ったバックアップの方法を選びます。
             </p>
           </details>
           <CodeBlock
@@ -232,7 +224,7 @@ export function InspectRelease({ tab }: ChapterProps) {
           />
           <p>
             <code>&lt;</code>{' '}
-            は、右に書いたファイルの内容をコマンドに渡す記号です。今回のファイルにはデータベースを切り替える{' '}
+            は右に書いたファイルの内容をコマンドに渡す記号です。今回のファイルにはデータベースを切り替える{' '}
             <code>USE</code>{' '}
             文を含めていません。そのため、復元先のデータベース名をコマンドで指定できます。読み込む前に、接続先とファイルの内容を確認します。
           </p>
@@ -260,7 +252,7 @@ export function InspectRelease({ tab }: ChapterProps) {
             今回はテーブルの構造とデータの形式を変えていません。v1のコードも残っています。そのため、v2を使っている間に増えた予約を残したまま、アプリだけを戻せます。
           </p>
           <Hint>
-            たとえば、v1が使うカラムをv2のデプロイで削除していたら、コードを戻してもデータの読み込みに失敗します。その場合は、v1でも読み込めるようにテーブルを直してからv1を起動するか、現在のテーブルで動くように修正したアプリをデプロイするかを検討します。
+            たとえば、v1が使うカラムをv2のデプロイで削除していたら、コードを戻してもデータの読み込みに失敗します。その場合はv1でも読み込めるようにテーブルを直してからv1を起動するか、現在のテーブルで動くように修正したアプリをデプロイするかを検討します。
           </Hint>
           <h3>サーバーが1台のときのロールバックの手順</h3>
           <p>
@@ -274,7 +266,7 @@ export function InspectRelease({ tab }: ChapterProps) {
             のリンク先を戻します。データベースに保存した予約は変わりません。Pumaも起動しないので、後で別に起動します。
           </p>
           <p>
-            次の表は、初回のデプロイからロールバックまでの <code>current</code> のリンク先を順に並べたものです。
+            次の表は初回のデプロイからロールバックまでの <code>current</code> のリンク先を順に並べたものです。
           </p>
           <Rows
             label="初回のデプロイからロールバックまでのリンク先"
@@ -289,7 +281,7 @@ export function InspectRelease({ tab }: ChapterProps) {
           <details className="release-details">
             <summary>Capistranoのソースコードで、リンクを切り替える処理を探す</summary>
             <p>
-              実行に使ったCapistrano {record.capistrano} の <code>lib/capistrano/tasks/deploy.rake</code> で{' '}
+              実行に使ったCapistrano {record.capistrano}の <code>lib/capistrano/tasks/deploy.rake</code> で{' '}
               <code>task :publishing</code> を検索すると、次の定義があります。
             </p>
             <CodeBlock

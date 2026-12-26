@@ -1,19 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import {
-  BookOpen,
-  Play,
-  Pause,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-  Lightbulb,
-  FileClock,
-  CodeXml,
-  Database,
-} from 'lucide-react'
+import { Play, Pause, ChevronLeft, ChevronRight, RotateCcw, Lightbulb } from 'lucide-react'
 import records from '../../examples/records.json'
 import { lessons } from '../book'
+import { keep, markRead, recall } from '../progress'
 import { makeCode } from './code'
+import { beside, readingEdge } from './Lab'
 
 export const Sample = makeCode(
   import.meta.glob(['/examples/*.rb', '/examples/views/**/*.erb'], {
@@ -23,75 +14,45 @@ export const Sample = makeCode(
   }),
 )
 
+/** 節ごとの本文。前に読んだ位置に戻し、終わりまで読んだら記録する。 */
 export function Reading({ id, tab, children }: { id: string; tab: number; children: ReactNode[] }) {
   const lesson = lessons.find((l) => l.id === id)!
-  const section = useRef<HTMLElement>(null)
+  const body = useRef<HTMLDivElement>(null)
   const hash = typeof window === 'undefined' ? '' : window.location.hash
   useEffect(() => {
-    const el = section.current!
-    const key = 'rails-lab:reading:' + lesson.id + '/' + tab
-    const jump = () => {
-      if (hash.split('/').length !== 3) {
-        window.scrollTo(0, 0)
-        return
-      }
-      let offset = 0
-      try {
-        offset = Number(localStorage.getItem(key)) || 0
-      } catch {
-        /* 保存を許可しないブラウザ */
-      }
-      el.scrollIntoView()
-      if (offset > 0) window.scrollBy(0, offset)
+    const article = body.current!.children[tab]
+    const path = lesson.id + '/' + tab
+    /** 本文の先頭が、画面の上端からどれだけ上にあるか */
+    const passed = () => readingEdge() - article.getBoundingClientRect().top
+    if (hash.split('/').length !== 3) window.scrollTo(0, 0)
+    else {
+      const offset = Number(recall('at:' + path)) || 0
+      // 初めて開いた節は、実習から見せる。前の節と同じ実習が本文の上にあるときは、本文から見せる。
+      const top = tab && !beside() && document.querySelector('.dock[data-shared]') ? article : document.querySelector('#reading')!
+      window.scrollBy(0, offset > 0 ? offset - passed() : top.getBoundingClientRect().top - readingEdge() - 8)
     }
     const remember = () => {
-      const offset = (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) - el.getBoundingClientRect().top
-      if (offset < -12 || location.hash !== hash) return
-      try {
-        localStorage.setItem(key, String(Math.max(0, Math.round(offset))))
-        localStorage.setItem('rails-lab:last-section', lesson.id + '/' + tab)
-      } catch {
-        /* 保存は任意 */
-      }
+      if (location.hash !== hash) return
+      keep('at:' + path, String(Math.max(0, Math.round(passed()))))
+      keep('last', path)
     }
-    jump()
+    const end = new IntersectionObserver(([e]) => e.isIntersecting && markRead(path))
+    end.observe(body.current!.lastElementChild!)
     window.addEventListener('scroll', remember, { passive: true })
     return () => {
+      end.disconnect()
       window.removeEventListener('scroll', remember)
     }
   }, [lesson, tab, hash])
   return (
-    <section id="reading" ref={section} aria-label="解説と実習">
-      <nav aria-label="節を選ぶ">
-        {lesson.sections.map((label, j) => {
-          const Icon = label.includes('記録')
-            ? FileClock
-            : label.includes('Ruby')
-              ? CodeXml
-              : label.includes('SQL')
-                ? Database
-                : BookOpen
-          return (
-            <a
-              key={label}
-              href={'#/' + lesson.id + '/' + j}
-              aria-current={tab === j ? 'location' : undefined}
-              onClick={(e) => {
-                if (e.currentTarget.hash === location.hash) section.current?.scrollIntoView()
-              }}
-            >
-              <Icon size={17} />
-              {label}
-            </a>
-          )
-        })}
-      </nav>
+    <div className="articles" ref={body}>
       {children.map((child, n) => (
         <article key={lesson.sections[n]} hidden={n !== tab}>
           {child}
         </article>
       ))}
-    </section>
+      <i aria-hidden />
+    </div>
   )
 }
 
@@ -131,7 +92,7 @@ export function Replay({ race = false }: { race?: boolean }) {
         {race
           ? '青木さんが予約済みの状態から、伊藤さん、森さんの順に処理を開始します。'
           : '予約が0件の状態から始めます。COUNTは、RSpecが件数を確認するために発行したSQLです。'}
-        上の実習で入力した内容は反映されません。
+        実習で入力した内容は反映されません。
       </p>
       <div className="row">
         {(race ? ['ロックなし', '行ロックあり'] : ['青木 葵で送信', '空欄で送信']).map((t, i) => (
@@ -218,9 +179,10 @@ export function Replay({ race = false }: { race?: boolean }) {
           <h3>確認画面を2回開いても予約は増えない</h3>
           <p>
             RSpecの <code>change</code> で件数の変化を調べます。<code>{'{ }'}</code>{' '}
-            で囲んだ部分は、第5章で使ったブロックの別の書き方です。最初のブロックで予約を送信し、
+            で囲んだ部分は第5章の <code>let</code> でも使ったブロックです。最初のブロックで予約を送信し、
             <code>by(1)</code>{' '}
-            で1件増えたことを確認します。次のブロックで確認画面を2回続けて開いても、件数は変わりません。
+            で1件増えたことを確認します。<code>http.response.location</code>{' '}
+            は、リダイレクト先として返された確認画面のURLです。次のブロックでこのURLを2回続けて開いても、件数は変わりません。
           </p>
           <Sample path="record_spec.rb" region="request" />
         </>

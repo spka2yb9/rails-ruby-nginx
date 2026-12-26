@@ -1,0 +1,364 @@
+{
+  "versions": "Rails 8.1.2、MySQL 8.4.13、Puma 7.2.0、Nginx 1.30.6",
+  "ways": {
+    "notice": {
+      "coming": [
+        {
+          "url": "https://yoyaku.satoyama.example/walk.php?no=E73",
+          "status": 200,
+          "title": "里山クラブの観察会",
+          "open": false,
+          "head": []
+        }
+      ],
+      "over": [
+        {
+          "url": "https://yoyaku.satoyama.example/walk.php?no=E40",
+          "status": 200,
+          "title": "里山クラブの観察会",
+          "open": false,
+          "head": []
+        }
+      ],
+      "undecided": [
+        {
+          "url": "https://yoyaku.satoyama.example/walk.php?no=E72",
+          "status": 200,
+          "title": "里山クラブの観察会",
+          "open": false,
+          "head": []
+        }
+      ],
+      "top": [
+        {
+          "url": "https://yoyaku.satoyama.example/",
+          "status": 200,
+          "title": "里山クラブの観察会",
+          "open": false,
+          "head": []
+        }
+      ]
+    },
+    "top": {
+      "coming": [
+        {
+          "url": "https://yoyaku.satoyama.example/walk.php?no=E73",
+          "status": 301,
+          "location": "https://events.example.com/",
+          "title": "301 Moved Permanently",
+          "open": false,
+          "head": []
+        },
+        {
+          "url": "https://events.example.com/",
+          "status": 200,
+          "cache": "max-age=0, private, must-revalidate",
+          "title": "イベントの一覧",
+          "open": false,
+          "head": []
+        }
+      ],
+      "over": [
+        {
+          "url": "https://yoyaku.satoyama.example/walk.php?no=E40",
+          "status": 301,
+          "location": "https://events.example.com/",
+          "title": "301 Moved Permanently",
+          "open": false,
+          "head": []
+        },
+        {
+          "url": "https://events.example.com/",
+          "status": 200,
+          "cache": "max-age=0, private, must-revalidate",
+          "title": "イベントの一覧",
+          "open": false,
+          "head": []
+        }
+      ],
+      "undecided": [
+        {
+          "url": "https://yoyaku.satoyama.example/walk.php?no=E72",
+          "status": 301,
+          "location": "https://events.example.com/",
+          "title": "301 Moved Permanently",
+          "open": false,
+          "head": []
+        },
+        {
+          "url": "https://events.example.com/",
+          "status": 200,
+          "cache": "max-age=0, private, must-revalidate",
+          "title": "イベントの一覧",
+          "open": false,
+          "head": []
+        }
+      ],
+      "top": [
+        {
+          "url": "https://yoyaku.satoyama.example/",
+          "status": 301,
+          "location": "https://events.example.com/",
+          "title": "301 Moved Permanently",
+          "open": false,
+          "head": []
+        },
+        {
+          "url": "https://events.example.com/",
+          "status": 200,
+          "cache": "max-age=0, private, must-revalidate",
+          "title": "イベントの一覧",
+          "open": false,
+          "head": []
+        }
+      ]
+    },
+    "page": {
+      "coming": [
+        {
+          "url": "https://yoyaku.satoyama.example/walk.php?no=E73",
+          "status": 301,
+          "location": "https://events.example.com/events/84",
+          "cache": "no-cache",
+          "open": false,
+          "head": []
+        },
+        {
+          "url": "https://events.example.com/events/84",
+          "status": 200,
+          "cache": "max-age=0, private, must-revalidate",
+          "title": "秋の虫の観察会（9月25日）｜里山クラブ",
+          "open": true,
+          "head": [
+            "<meta name=\"description\" content=\"9月25日に里山クラブが開くイベントです。\">",
+            "<link rel=\"canonical\" href=\"https://events.example.com/events/84\">",
+            "<meta property=\"og:title\" content=\"秋の虫の観察会\">",
+            "<meta property=\"og:image\" content=\"https://events.example.com/images/ogp.png\">"
+          ]
+        }
+      ],
+      "over": [
+        {
+          "url": "https://yoyaku.satoyama.example/walk.php?no=E40",
+          "status": 301,
+          "location": "https://events.example.com/events/52",
+          "cache": "no-cache",
+          "open": false,
+          "head": []
+        },
+        {
+          "url": "https://events.example.com/events/52",
+          "status": 200,
+          "cache": "max-age=0, private, must-revalidate",
+          "title": "ホタルの観察会（6月8日）｜里山クラブ",
+          "open": false,
+          "head": [
+            "<meta name=\"description\" content=\"6月8日に里山クラブが開くイベントです。\">",
+            "<link rel=\"canonical\" href=\"https://events.example.com/events/52\">",
+            "<meta property=\"og:title\" content=\"ホタルの観察会\">",
+            "<meta property=\"og:image\" content=\"https://events.example.com/images/ogp.png\">"
+          ]
+        }
+      ],
+      "undecided": [
+        {
+          "url": "https://yoyaku.satoyama.example/walk.php?no=E72",
+          "status": 404,
+          "cache": "no-cache",
+          "title": "ページが見つかりません",
+          "open": false,
+          "head": []
+        }
+      ],
+      "top": [
+        {
+          "url": "https://yoyaku.satoyama.example/",
+          "status": 301,
+          "location": "https://events.example.com/events?organization_id=3",
+          "cache": "no-cache",
+          "open": false,
+          "head": []
+        },
+        {
+          "url": "https://events.example.com/events?organization_id=3",
+          "status": 200,
+          "cache": "max-age=0, private, must-revalidate",
+          "title": "イベントの一覧",
+          "open": false,
+          "head": []
+        }
+      ]
+    }
+  },
+  "check": {
+    "count": "      1 0 404\n     77 1 200\n",
+    "lines": [
+      "1 200 E01 https://events.example.com/events/13",
+      "1 200 E02 https://events.example.com/events/14",
+      "1 200 E03 https://events.example.com/events/15",
+      "1 200 E04 https://events.example.com/events/16",
+      "1 200 E05 https://events.example.com/events/17",
+      "1 200 E06 https://events.example.com/events/18",
+      "1 200 E07 https://events.example.com/events/19",
+      "1 200 E08 https://events.example.com/events/20",
+      "1 200 E09 https://events.example.com/events/21",
+      "1 200 E10 https://events.example.com/events/22",
+      "1 200 E11 https://events.example.com/events/23",
+      "1 200 E12 https://events.example.com/events/24",
+      "1 200 E13 https://events.example.com/events/25",
+      "1 200 E14 https://events.example.com/events/26",
+      "1 200 E15 https://events.example.com/events/27",
+      "1 200 E16 https://events.example.com/events/28",
+      "1 200 E17 https://events.example.com/events/29",
+      "1 200 E18 https://events.example.com/events/30",
+      "1 200 E19 https://events.example.com/events/31",
+      "1 200 E20 https://events.example.com/events/32",
+      "1 200 E21 https://events.example.com/events/33",
+      "1 200 E22 https://events.example.com/events/34",
+      "1 200 E23 https://events.example.com/events/35",
+      "1 200 E24 https://events.example.com/events/36",
+      "1 200 E25 https://events.example.com/events/37",
+      "1 200 E26 https://events.example.com/events/38",
+      "1 200 E27 https://events.example.com/events/39",
+      "1 200 E28 https://events.example.com/events/40",
+      "1 200 E29 https://events.example.com/events/41",
+      "1 200 E30 https://events.example.com/events/42",
+      "1 200 E31 https://events.example.com/events/43",
+      "1 200 E32 https://events.example.com/events/44",
+      "1 200 E33 https://events.example.com/events/45",
+      "1 200 E34 https://events.example.com/events/46",
+      "1 200 E35 https://events.example.com/events/47",
+      "1 200 E36 https://events.example.com/events/48",
+      "1 200 E37 https://events.example.com/events/49",
+      "1 200 E38 https://events.example.com/events/50",
+      "1 200 E39 https://events.example.com/events/51",
+      "1 200 E40 https://events.example.com/events/52",
+      "1 200 E41 https://events.example.com/events/53",
+      "1 200 E42 https://events.example.com/events/54",
+      "1 200 E43 https://events.example.com/events/55",
+      "1 200 E44 https://events.example.com/events/56",
+      "1 200 E45 https://events.example.com/events/57",
+      "1 200 E46 https://events.example.com/events/58",
+      "1 200 E47 https://events.example.com/events/59",
+      "1 200 E48 https://events.example.com/events/60",
+      "1 200 E49 https://events.example.com/events/61",
+      "1 200 E50 https://events.example.com/events/62",
+      "1 200 E51 https://events.example.com/events/63",
+      "1 200 E52 https://events.example.com/events/64",
+      "1 200 E53 https://events.example.com/events/65",
+      "1 200 E54 https://events.example.com/events/66",
+      "1 200 E55 https://events.example.com/events/67",
+      "1 200 E56 https://events.example.com/events/68",
+      "1 200 E57 https://events.example.com/events/69",
+      "1 200 E58 https://events.example.com/events/70",
+      "1 200 E59 https://events.example.com/events/71",
+      "1 200 E60 https://events.example.com/events/72",
+      "1 200 E61 https://events.example.com/events/73",
+      "1 200 E62 https://events.example.com/events/74",
+      "1 200 E63 https://events.example.com/events/75",
+      "1 200 E64 https://events.example.com/events/76",
+      "1 200 E65 https://events.example.com/events/77",
+      "1 200 E66 https://events.example.com/events/78",
+      "1 200 E67 https://events.example.com/events/79",
+      "1 200 E68 https://events.example.com/events/80",
+      "1 200 E69 https://events.example.com/events/81",
+      "1 200 E70 https://events.example.com/events/82",
+      "1 200 E71 https://events.example.com/events/83",
+      "0 404 E72 https://yoyaku.satoyama.example/walk.php?no=E72",
+      "1 200 E73 https://events.example.com/events/84",
+      "1 200 E74 https://events.example.com/events/85",
+      "1 200 E75 https://events.example.com/events/86",
+      "1 200 E76 https://events.example.com/events/87",
+      "1 200 E77 https://events.example.com/events/88",
+      "1 200 E78 https://events.example.com/events/89"
+    ]
+  },
+  "titles": [
+    {
+      "url": "https://events.example.com/events/84",
+      "status": 200,
+      "cache": "max-age=0, private, must-revalidate",
+      "title": "秋の虫の観察会（9月25日）｜里山クラブ",
+      "open": true,
+      "head": [
+        "<meta name=\"description\" content=\"9月25日に里山クラブが開くイベントです。\">",
+        "<link rel=\"canonical\" href=\"https://events.example.com/events/84\">",
+        "<meta property=\"og:title\" content=\"秋の虫の観察会\">",
+        "<meta property=\"og:image\" content=\"https://events.example.com/images/ogp.png\">"
+      ]
+    },
+    {
+      "url": "https://events.example.com/events/52",
+      "status": 200,
+      "cache": "max-age=0, private, must-revalidate",
+      "title": "ホタルの観察会（6月8日）｜里山クラブ",
+      "open": false,
+      "head": [
+        "<meta name=\"description\" content=\"6月8日に里山クラブが開くイベントです。\">",
+        "<link rel=\"canonical\" href=\"https://events.example.com/events/52\">",
+        "<meta property=\"og:title\" content=\"ホタルの観察会\">",
+        "<meta property=\"og:image\" content=\"https://events.example.com/images/ogp.png\">"
+      ]
+    }
+  ],
+  "untitled": [
+    {
+      "url": "https://events.example.com/events/84",
+      "status": 200,
+      "cache": "max-age=0, private, must-revalidate",
+      "title": "イベントの予約",
+      "open": true,
+      "head": []
+    },
+    {
+      "url": "https://events.example.com/events/52",
+      "status": 200,
+      "cache": "max-age=0, private, must-revalidate",
+      "title": "イベントの予約",
+      "open": false,
+      "head": []
+    }
+  ],
+  "again": {
+    "top": {
+      "status": 301,
+      "cache": null,
+      "first": {
+        "opened": "https://events.example.com/",
+        "reached": 1
+      },
+      "second": {
+        "opened": "https://events.example.com/",
+        "title": "イベントの一覧",
+        "reached": 0
+      }
+    },
+    "chrome": "148.0.7778.178",
+    "checked": {
+      "status": 301,
+      "cache": "no-cache",
+      "first": {
+        "opened": "https://events.example.com/",
+        "reached": 1
+      },
+      "second": {
+        "opened": "https://events.example.com/events/84",
+        "title": "イベントの予約",
+        "reached": 1
+      }
+    },
+    "temporary": {
+      "status": 302,
+      "cache": null,
+      "first": {
+        "opened": "https://events.example.com/",
+        "reached": 1
+      },
+      "second": {
+        "opened": "https://events.example.com/events/84",
+        "title": "イベントの予約",
+        "reached": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+<% message = @account.errors.full_messages.first || alert || notice %>
+<% if message %><p role="status"><%= message %></p><% end %>
+<%= form_with model: @account, url: email_path do |form| %>
+  <%= form.label :new_email, "新しいメールアドレス" %>
+  <%= form.email_field :new_email, autocomplete: "email" %>
+  <%= form.label :password_challenge, "今のパスワード" %>
+  <%= form.password_field :password_challenge, autocomplete: "current-password" %>
+  <%= form.submit "確認のメールを送る" %>
+<% end %>

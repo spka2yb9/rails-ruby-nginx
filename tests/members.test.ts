@@ -12,6 +12,7 @@ import {
   type Ledger,
 } from '../src/labs/membership'
 import data from '../examples/member_records.json'
+import history from '../examples/review_history/records.json'
 import entries from '../examples/records.json'
 
 describe('第3部の実習とRailsの実行記録', () => {
@@ -116,5 +117,19 @@ describe('第3部の実習とRailsの実行記録', () => {
     expect(roster.roster.failure).toContain('got: [1, 2]')
     expect(fixed.deadline).toEqual({ expected: false, actual: false, failure: null })
     expect(fixed.roster).toEqual({ expected: [2], actual: [2], failure: null })
+  })
+  it('第18章の本文で説明したGitの出力が、記録と一致する', () => {
+    const lines = history.log.out.split('\n')
+    expect(lines).toHaveLength(3)
+    expect(lines[0]).toContain('(HEAD -> main)')
+    const [hash, title] = lines[1].split(' ')
+    expect(title).toBe('前日の18時に予約の変更を締め切る')
+    expect(history.show.cmd).toBe(`git show ${hash} -- app/models/event.rb`)
+    expect(history.show.out).toContain('18時ちょうどの変更も受け付けると')
+    expect(history.show.out).toContain('\n@@ -1,8 +1,13 @@\n')
+    expect(history.show.out).toContain('\n+    now < closes_at\n')
+    const calls = history.grep.out.split('\n').filter((line) => /unless/.test(line))
+    expect(calls.map((line) => line.split(':')[0])).toEqual(['app/models/event.rb', 'app/models/reservation.rb'])
+    expect(JSON.stringify(history)).not.toMatch(/\/home\/|\/tmp\//)
   })
 })

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, ListChecks, RotateCcw, SearchCheck, Users } from 'lucide-react'
+import { ListChecks, RotateCcw, SearchCheck, Users } from 'lucide-react'
 import { Execute, Rows, Workshop } from '../components/Workshop'
 import { Check, Choice } from '../components/controls'
 import { CodeBlock } from '../components/code'
@@ -425,14 +425,7 @@ export function RepairLab() {
           ) : step ? (
             <p>{/^\s*select/i.test(code) ? '条件に合う行はありません。' : 'SQLを実行しました。上のテーブルを確認してください。'}</p>
           ) : (
-            <p>
-              {runner.result?.text ?? (
-                <>
-                  左のボタンを順に試してください
-                  <ArrowRight size={14} aria-hidden />
-                </>
-              )}
-            </p>
+            <p>{runner.result?.text ?? '左のボタンを順に試してください。'}</p>
           )}
         </div>
       }

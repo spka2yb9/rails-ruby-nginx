@@ -1,0 +1,47 @@
+RSpec.describe EventsHelper do
+  include EventsHelper
+  let(:event) do
+    Event.create!(organizer_id: 4, capacity: 3, closes_at: 1.week.from_now)
+  end
+
+  def book(account_id, status: "confirmed")
+    event.reservations.create!(account_id:, status:, name: "参加者#{account_id}")
+  end
+
+  it "予約が2件なら、残り1席と表示する" do
+    [1, 2].each { |id| book(id) }
+    expect(seats_label(event)).to eq("残り1席")
+  end
+
+  it "予約が3件なら、満席と表示する" do
+    [1, 2, 3].each { |id| book(id) }
+    expect(seats_label(event)).to eq("満席")
+  end
+
+  it "キャンセル済みの予約<%= rule ? "を席に数えない" : "も席に数える" %>" do
+    [1, 2].each { |id| book(id) }
+    book(3, status: "cancelled")
+    expect(seats_label(event)).to eq("<%= rule ? "残り1席" : "満席" %>")
+  end
+
+  it "待っている人の数を表示する" do
+<%- if check -%>
+    event.update!(waitlist_enabled: true)
+    [1, 2, 3].each { |id| book(id) }
+    [5, 6].each do |id|
+      event.waitlist_entries.create!(account_id: id, name: "参加者#{id}")
+    end
+<%- else -%>
+<%- values = [*("open_for_changes?: true" if purpose), *(rule ? "seats_left: 0" : ["capacity: 3", "reservations: [1, 2, 3]"]), "waitlist_enabled?: true", "waitlist_count: 2"] -%>
+    event = double(<%= values.each_slice(2).map { |pair| pair.join(", ") }.join(",\n                   ") %>)
+<%- end -%>
+    expect(seats_label(event)).to eq("満席（2人が待っています）")
+  end
+<%- if purpose -%>
+
+  it "締め切りを過ぎたら、受付終了と表示する" do
+    event.update!(closes_at: 1.minute.ago)
+    expect(seats_label(event)).to eq("受付終了")
+  end
+<%- end -%>
+end

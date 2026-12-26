@@ -70,7 +70,7 @@ export const first = [
     intro:
       'コントローラーで用意したイベント名と日時を、HTMLに埋め込んで表示します。記号を含む名前がHTMLでどう出力されるかも確認しましょう。',
     sections: ['コントローラーとビュー', 'HTMLエスケープ'],
-    terms: ['ERB 変数 インスタンス メソッド 文字列 ビュー', 'エスケープ HTML 見出し 読み上げ'],
+    terms: ['ERB 変数 インスタンス メソッド 文字列 ビュー undefined local variable or method', 'エスケープ HTML 見出し 読み上げ'],
     sources: [
       ['Rubyの文字列とメソッド', 'https://docs.ruby-lang.org/en/3.4/String.html'],
       views,
@@ -84,10 +84,11 @@ export const first = [
     title: '表示内容をRSpecでテストする',
     intro:
       'ページが開いても、日時が抜けていれば参加者は予定を立てられません。必要な内容が表示されているかを、RSpecでテストします。',
-    sections: ['テストの読み方', '失敗から修正まで'],
+    sections: ['テストの読み方', '失敗から修正まで', 'specファイルの構成と実行'],
     terms: [
       'RSpec request spec テスト expect include it ブロック',
       '期待値 失敗メッセージ expected got HTTP ステータス',
+      'describe context before let it example rails_helper rspec-rails リクエストスペック bundle exec rspec --format documentation 行番号 Failed examples Failure/Error Diff 再実行',
     ],
     sources: [
       testing,
@@ -95,7 +96,12 @@ export const first = [
         'RSpecのincludeの使い方',
         'https://rspec.info/features/3-13/rspec-expectations/built-in-matchers/include/',
       ],
+      ['RSpecのletとlet!', 'https://rspec.info/features/3-13/rspec-core/helper-methods/let/'],
+      ['RSpecのコマンドラインオプション', 'https://rspec.info/features/3-13/rspec-core/command-line/'],
+      ['rspec-railsのリクエストspec', 'https://rspec.info/features/8-0/rspec-rails/request-specs/request-spec/'],
     ],
+    environment:
+      '1つ目と2つ目の節はRSpec Core 3.13.6、3つ目の節はrspec-rails 8.0.2とRails 8.1.2で実行した記録です。実行時間は、毎回変わるので0.1秒にそろえました。',
   },
 ]
 export const next = [
@@ -105,16 +111,20 @@ export const next = [
     nav: 'イベントの保存',
     title: 'イベントをデータベースに保存する',
     intro: '空のテーブルにイベントを1件追加し、次のSQLで同じ行を検索します。',
-    sections: ['テーブルとSQL', 'マイグレーション'],
+    sections: ['テーブルとSQL', 'マイグレーション', '適用と取り消し'],
     terms: [
       'DB データベース SQLite SQL SELECT INSERT UPDATE DELETE テーブル 表 主キー 行 レコード カラム 列',
-      'マイグレーション create_table bin/rails db:migrate schema',
+      'マイグレーション create_table bin/rails db:migrate schema null: false NotNullViolation cannot be null doesn\'t have a default value',
+      'schema_migrations db:rollback db:migrate:status up down rename_column remove_column IrreversibleMigration schema.rb db:prepare generate migration PendingMigrationError Migrations are pending db:reset db:seed db:drop db:create db:setup db:schema:load db:migrate:reset seeds.rb 初期データ 作り直す ProtectedEnvironmentError',
     ],
     sources: [
       ['Active Recordのマイグレーション', rails + 'active_record_migrations.html'],
+      ['DBを作り直すコマンド', rails + 'active_record_migrations.html#resetting-the-database'],
       ['SQLiteのINSERT', 'https://www.sqlite.org/lang_insert.html'],
       ['SQLiteのSELECT', 'https://www.sqlite.org/lang_select.html'],
     ],
+    environment:
+      'テーブルにSQLを実行する実習では、ブラウザで動くSQLiteを使います。マイグレーションの記録は、Rails 8.1.2とMySQL 8.4.13で取りました。1台ごとにデータベースを空に戻し、schema.rb がない状態から実行しています。',
   },
   {
     id: '7',
@@ -122,12 +132,20 @@ export const next = [
     nav: 'イベントの取得',
     title: 'Active Recordでイベントを取得する',
     intro: 'URLのイベントIDを変えて、Railsが発行するSQL、取得したレコード、画面の表示を見比べましょう。',
-    sections: ['モデルとレコード', 'レコードがない場合'],
+    sections: ['モデルとレコード', 'レコードがない場合', 'Railsコンソール'],
     terms: [
       'Active Record モデル クラス インスタンス SELECT Event.find',
       'RecordNotFound 404 パラメータ rescue 例外 見つからない',
+      'rails console コンソール IRB find find_by where first nil NoMethodError undefined method for nil update sandbox reload! 戻り値',
     ],
-    sources: [['モデルとテーブルの対応', rails + 'active_record_basics.html'], querying, routes],
+    sources: [
+      ['モデルとテーブルの対応', rails + 'active_record_basics.html'],
+      querying,
+      routes,
+      ['bin/rails console の使い方', rails + 'command_line.html#bin-rails-console'],
+    ],
+    environment:
+      'Rails 8.1.2とMySQL 8.4.13で実行した記録です。コンソールの出力のうち、SQLの実行時間と、オブジェクトごとに変わる番号は、同じ値にそろえました。',
   },
   {
     id: '8',
@@ -138,7 +156,7 @@ export const next = [
     sections: ['フォームとPOST', 'Strong Parameters'],
     terms: [
       'フォーム 入力欄 label POST token CSRF',
-      'ハッシュ Strong Parameters params.expect event_id パラメータ',
+      'ハッシュ Strong Parameters params.expect event_id パラメータ ParameterMissing 400 Bad Request param is missing',
     ],
     sources: [
       forms,
@@ -156,12 +174,13 @@ export const last = [
     intro: '名前を空欄のまま送信し、メモを残したまま名前だけを修正してみましょう。予約が何件増えるかも確認します。',
     sections: ['入力内容を残した再表示', 'RSpecでテスト'],
     terms: [
-      'バリデーション エラー 422 render new presence キーボード フォーカス',
+      'バリデーション エラー 422 render new presence キーボード フォーカス アクセシビリティ accessibility a11y WCAG label aria-describedby スクリーンリーダー',
       '再送 RSpec HTTP 名前 空白 303',
     ],
     sources: [
       ['Active Recordのバリデーション', rails + 'active_record_validations.html'],
       ['入力エラーの伝え方（W3C）', 'https://www.w3.org/WAI/tutorials/forms/notifications/'],
+      ['WCAGの概要（W3C）', 'https://www.w3.org/WAI/standards-guidelines/wcag/ja'],
       forms,
       testing,
     ],
@@ -186,7 +205,7 @@ export const last = [
   },
 ]
 
-export const glossary = [
+export const terms = [
   ['受け入れ条件', '依頼した人と開発者が「これで完成」と判断するための具体的な条件です。', '1/1'],
   [
     'gem',
@@ -221,6 +240,12 @@ export const glossary = [
   ['ERB', 'HTMLなどのテキストに、Rubyのコードを埋め込む仕組みです。Railsでは画面を作るビューに使います。', '4/0'],
   ['RSpec', 'Rubyのテストフレームワークです。プログラムが満たすべき条件をコードに書き、実際の動作と比較します。', '5/0'],
   [
+    'before と let',
+    'RSpecでテストの準備を書くためのメソッドです。before の処理はテストを1件実行するたびに、その前に実行されます。let は値に名前を付け、最初に使ったときにその値を用意します。',
+    '5/2',
+  ],
+  ['リクエストスペック', 'リクエストを送り、レスポンスやデータの変化を確認する、RSpecのテストです。', '5/2'],
+  [
     'テーブル、カラム、レコード',
     '同じ項目を持つデータをまとめて保存する場所がテーブルです。縦方向の項目をカラム、横方向の1件分のデータを行またはレコードと呼びます。',
     '6/0',
@@ -237,11 +262,26 @@ export const glossary = [
     '6/1',
   ],
   [
+    'schema.rb',
+    'すべてのテーブルの現在の定義を書き出したファイルです。マイグレーションを適用するたびに更新され、新しいデータベースを用意するときに使います。',
+    '6/2',
+  ],
+  [
     'モデル',
     'データと、そのデータを扱う処理をまとめたクラスです。たとえば Event モデルは events テーブルに対応します。',
     '7/0',
   ],
   ['Active Record', 'データベースのレコードを、Rubyのオブジェクトとして扱うRailsの機能です。', '7/0'],
+  [
+    'Railsコンソール',
+    'アプリのコードを読み込み、入力したRubyの式を1行ずつ実行するツールです。bin/rails console で起動します。',
+    '7/2',
+  ],
+  [
+    'nil',
+    '値がないことを表すRubyのオブジェクトです。find_by は、条件に合うレコードがないと nil を返します。',
+    '7/2',
+  ],
   [
     'params',
     'URLやフォームから送られたパラメータが入っているオブジェクトです。コントローラーで、キーを指定して値を取り出します。',
@@ -257,6 +297,8 @@ export const glossary = [
     'モデルとモデルの関係です。アソシエーションとも呼び、has_many や belongs_to で設定します。',
     '9/0',
   ],
+  ['アクセシビリティ', '障害の有無や使う機器に関係なく、同じ内容を読み、同じ操作ができることです。', '10/0'],
+  ['WCAG', 'アクセシビリティのために確認する項目をまとめた、W3Cのガイドラインです。', '10/0'],
   [
     'バリデーション',
     'レコードを保存する前に、値が条件を満たすかをチェックする機能です。たとえば、名前が空欄の予約は保存されません。',
@@ -270,7 +312,7 @@ export const glossary = [
   [
     '戻り値',
     'メソッドが呼び出し元に返す値です。たとえば、名前が空欄の予約を保存しようとすると、save の戻り値は false になります。',
-    '9/3',
+    '7/2',
   ],
   [
     '部分テンプレート',
@@ -291,14 +333,14 @@ export const glossary = [
   [
     'トランザクション',
     '複数の変更をひとまとまりとして扱うデータベースの仕組みです。すべてをコミットするか、すべてをロールバックします。',
-    '15/1',
+    '16/1',
   ],
-  ['行ロック', 'トランザクションが終わるまで、同じ行を更新しようとするほかの処理を待たせる仕組みです。', '34/1'],
-  ['Puma', 'HTTPリクエストを受け取り、Railsアプリを呼び出してレスポンスを返すサーバーです。', '20/0'],
-  ['Nginx', 'リクエストを受け取り、ファイルを返したり、Pumaに転送したりするWebサーバーです。', '22/0'],
+  ['行ロック', 'トランザクションが終わるまで、同じ行を更新しようとするほかの処理を待たせる仕組みです。', '40/1'],
+  ['Puma', 'HTTPリクエストを受け取り、Railsアプリを呼び出してレスポンスを返すサーバーです。', '22/0'],
+  ['Nginx', 'リクエストを受け取り、ファイルを返したり、Pumaに転送したりするWebサーバーです。', '24/0'],
   [
     'Capistrano',
     'ローカル環境からコマンドを実行し、サーバーへのファイルの配置やシンボリックリンクの切り替えなどを順番に行うデプロイツールです。',
-    '23/0',
+    '25/0',
   ],
 ]

@@ -1,0 +1,15 @@
+<% day = @event.starts_at.strftime("%-m月%-d日") %>
+<% club = @event.organization.name %>
+<% content_for :title, "#{@event.title}（#{day}）｜#{club}" %>
+<% content_for :head do %>
+  <%= tag.meta name: "description", content: "#{day}に#{club}が開くイベントです。" %>
+  <%= tag.link rel: "canonical", href: event_url(@event) %>
+  <%= tag.meta property: "og:title", content: @event.title %>
+  <%= tag.meta property: "og:image", content: image_url("ogp.png") %>
+<% end %>
+<h1><%= @event.title %></h1>
+<% if @event.open? %>
+  <p><%= link_to "申し込む", "/events/#{@event.id}/reservations/new" %></p>
+<% else %>
+  <p>受付は終了しました。</p>
+<% end %>

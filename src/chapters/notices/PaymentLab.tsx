@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BadgeCheck, Scale, Ticket, Unplug } from 'lucide-react'
+import { ArrowLeftRight, BadgeCheck, FlaskConical, Scale, Ticket, Unplug } from 'lucide-react'
 import { Rows } from '../../components/Workshop'
 import { Choice } from '../../components/controls'
 import { Lab } from '../../components/Lab'
@@ -7,8 +7,7 @@ import {
   arrivalOptions,
   arrivalResult,
   caseOptions,
-  changeOptions,
-  changeResult,
+  checkedOptions,
   checkOptions,
   lossOptions,
   lossResult,
@@ -18,19 +17,23 @@ import {
   orderOptions,
   orderResult,
   orderStops,
+  reconcileResult,
   reconcileRows,
   senderOptions,
   specRows,
+  testedOptions,
+  testResult,
   timeline,
   toolOptions,
   type Answer,
   type Arrival,
   type Case,
-  type Change,
+  type Checked,
   type Checks,
   type Loss,
   type Order,
   type Sender,
+  type Tested,
   type Tool,
 } from '../../labs/notices/payment'
 import { Trail } from './parts'
@@ -162,34 +165,55 @@ export function ArrivalLab({ scene, select }: { scene: Arrival; select: (v: Arri
   )
 }
 
-export interface ChangeView {
-  scene: Change
-  tool: Tool
-}
-export function ChangeLab({ view, select }: { view: ChangeView; select: (v: ChangeView) => void }) {
-  const result = changeResult(view.scene, view.tool)
+const Compared = ({ scene }: { scene: Checked | Tested }) => (
+  <Rows label="前日の決済の照合" columns={['決済と申込者', '予約サービスの決済', '予約', 'ミナト決済', '判定']} rows={reconcileRows(scene)} />
+)
+export function ReconcileLab({ scene, select }: { scene: Checked; select: (v: Checked) => void }) {
+  const result = reconcileResult(scene)
   return (
     <Lab
-      title="決済の不整合を調べる方法を選ぶ"
+      title="前日の決済を照合する"
       icon={Scale}
+      badge="実行記録"
+      options={<Choice label="前日に起きたこと" options={checkedOptions} value={scene} onChange={select} />}
+      tone={result.tone}
+      result={result.text}
+    >
+      <Compared scene={scene} />
+    </Lab>
+  )
+}
+
+export interface TestView {
+  scene: Tested
+  tool: Tool
+}
+export function TestLab({ view, select }: { view: TestView; select: (v: TestView) => void }) {
+  const result = testResult(view.scene, view.tool)
+  return (
+    <Lab
+      title="決済サービスを使うコードを確認する"
+      icon={FlaskConical}
       badge="実行記録"
       options={
         <>
-          <Choice label="試す状況" options={changeOptions} value={view.scene} onChange={(scene) => select({ ...view, scene })} />
-          <Choice label="調べる方法" options={toolOptions} value={view.tool} onChange={(tool) => select({ ...view, tool })} />
+          <Choice label="試す状況" options={testedOptions} value={view.scene} onChange={(scene) => select({ ...view, scene })} />
+          <Choice label="確認する方法" options={toolOptions} value={view.tool} onChange={(tool) => select({ ...view, tool })} />
         </>
       }
       tone={result.tone}
       result={result.text}
     >
       {view.tool === 'reconcile' ? (
-        <Rows label="前日の決済の照合" columns={['決済と申込者', '予約サービスの決済', '予約', 'ミナト決済', '判定']} rows={reconcileRows(view.scene)} />
+        <Compared scene={view.scene} />
       ) : (
         <ol className="sent-steps">
           {specRows(view.scene, view.tool).map((r) => (
             <li key={r.name} className={r.passed ? 'saved' : 'refused'}>
-              {r.name}
-              <small>{r.passed ? '成功' : '失敗'}</small>
+              <span>
+                {r.name}
+                <small>{r.passed ? '成功' : '失敗'}</small>
+              </span>
               {r.error && <code>{r.error}</code>}
             </li>
           ))}

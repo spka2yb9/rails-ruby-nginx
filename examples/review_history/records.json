@@ -1,0 +1,22 @@
+{
+  "log": {
+    "cmd": "git log --oneline -- app/models/event.rb",
+    "out": "ce315b8 (HEAD -> main) 名簿に予約中の人だけを載せる\ndde15ef 前日の18時に予約の変更を締め切る\n375e877 予約の受付と変更を追加する"
+  },
+  "show": {
+    "cmd": "git show dde15ef -- app/models/event.rb",
+    "out": "commit dde15efb87390e8e9df1aba0e3f4ce6dddb43698\nAuthor: 締め切りの担当者 <deadline@example.test>\nDate:   Tue Jun 1 09:02:00 2027 +0900\n\n    前日の18時に予約の変更を締め切る\n    \n    主催者が18時に名簿の印刷を始める。18時ちょうどの変更も受け付けると、\n    印刷した名簿と当日の参加者が合わなくなる。\n\ndiff --git a/app/models/event.rb b/app/models/event.rb\nindex 199f689..57ded9d 100644\n--- a/app/models/event.rb\n+++ b/app/models/event.rb\n@@ -1,8 +1,13 @@\n class Event < ApplicationRecord\n   has_many :reservations\n \n+  def open_for_changes?(now = Time.current)\n+    now < closes_at\n+  end\n+\n   def reserve!(account, name)\n     with_lock do\n+      raise Reservation::Closed unless open_for_changes?\n       confirmed = reservations.confirmed\n       raise Reservation::Conflict if confirmed.count >= capacity"
+  },
+  "grep": {
+    "cmd": "git grep -n 'open_for_changes?'",
+    "out": "app/models/event.rb:4:  def open_for_changes?(now = Time.current)\napp/models/event.rb:10:      raise Reservation::Closed unless open_for_changes?\napp/models/reservation.rb:10:      raise Closed unless event.open_for_changes?\nspec/models/event_spec.rb:3:    expect(event.open_for_changes?(event.closes_at)).to eq(false)"
+  },
+  "diff": {
+    "cmd": "git diff -- app/models/event.rb",
+    "out": "diff --git a/app/models/event.rb b/app/models/event.rb\nindex 794e555..f5b33e6 100644\n--- a/app/models/event.rb\n+++ b/app/models/event.rb\n@@ -2,7 +2,7 @@ class Event < ApplicationRecord\n   has_many :reservations\n \n   def open_for_changes?(now = Time.current)\n-    now < closes_at\n+    now <= closes_at\n   end\n \n   def reserve!(account, name)"
+  },
+  "stat": {
+    "cmd": "git diff --stat",
+    "out": " app/models/event.rb | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "jq": "jq-1.7",
+  "total": 44,
+  "statuses": {
+    "303": 24,
+    "201": 4,
+    "409": 16
+  },
+  "texts": [
+    "[47f0c67e] 満席のため受け付けませんでした event=8",
+    "[6c2f4794] 主催者の代理登録に失敗（定員オーバー、イベント8）",
+    "[f7a65751] refused: full event_id=8"
+  ],
+  "commands": [
+    {
+      "cmd": "grep -c 満席 log/production.log",
+      "output": "6"
+    },
+    {
+      "cmd": "grep -c 'handled Reservation::Conflict (full)' log/production.log",
+      "output": "11"
+    },
+    {
+      "cmd": "tail -n 1 log/events.jsonl",
+      "output": "{\"at\":\"2027-07-03T12:00:10.409+09:00\",\"event\":\"reservation.refused\",\"request_id\":\"fa75c5b3\",\"event_id\":8,\"source\":\"web\",\"reason\":\"full\"}"
+    },
+    {
+      "cmd": "jq -r 'select(.event == \"reservation.refused\") | .reason' log/events.jsonl | sort | uniq -c",
+      "output": "      1 already_booked\n      4 closed\n     11 full"
+    },
+    {
+      "cmd": "jq -r 'select(.reason == \"full\") | .source' log/events.jsonl | sort | uniq -c",
+      "output": "      3 api\n      2 host\n      6 web"
+    },
+    {
+      "cmd": "jq -r 'select(.reason == \"closed\") | .request_id' log/events.jsonl | head -n 1",
+      "output": "b8ace30b"
+    },
+    {
+      "cmd": "grep b8ace30b log/production.log",
+      "output": "[b8ace30b] Started POST \"/events/6/reservations\" for 127.0.0.1 at 2027-07-03 12:00:10 +0900\n[b8ace30b] Processing by ReservationsController#create as HTML\n[b8ace30b]   Parameters: {\"name\" => \"[FILTERED]\", \"email\" => \"[FILTERED]\", \"event_id\" => \"6\"}\n[b8ace30b] 締め切り後の申し込みです event=6\n[b8ace30b] rescue_from handled Reservation::Closed (closed) - app/models/booking_intake.rb:21:in 'BookingIntake#book!'\n[b8ace30b] Completed 409 Conflict in 14ms (Views: 0.3ms | ActiveRecord: 4.6ms (4 queries, 0 cached) | GC: 0.0ms)"
+    }
+  ],
+  "masked": {
+    "name": "[FILTERED]",
+    "event_id": 8
+  },
+  "own": [
+    "action_controller.request_started",
+    "reservation.refused",
+    "action_controller.rescue_from_handled",
+    "action_controller.request_completed"
+  ],
+  "completed": {
+    "controller": "ReservationsController",
+    "action": "create",
+    "status": 409,
+    "keys": [
+      "controller",
+      "action",
+      "status",
+      "view_runtime",
+      "db_runtime",
+      "queries_count",
+      "cached_queries_count",
+      "duration_ms",
+      "gc_time_ms"
+    ]
+  }
+}

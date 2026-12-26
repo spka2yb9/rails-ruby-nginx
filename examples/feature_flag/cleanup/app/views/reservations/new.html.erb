@@ -1,0 +1,8 @@
+<h1><%= @event.title %>に申し込む</h1>
+<%= form_with model: [@event, @reservation] do |form| %>
+  <%= form.label :name, "名前" %>
+  <%= form.text_field :name %>
+  <%= form.check_box :car_visit %>
+  <%= form.label :car_visit, "車で来場する" %>
+  <%= form.submit "申し込む" %>
+<% end %>

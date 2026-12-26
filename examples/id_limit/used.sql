@@ -1,0 +1,8 @@
+SELECT t.TABLE_NAME, t.AUTO_INCREMENT AS next_id,
+       ROUND(t.AUTO_INCREMENT / 2147483647 * 100, 1) AS percent
+FROM information_schema.TABLES t
+JOIN information_schema.COLUMNS c
+  ON c.TABLE_SCHEMA = t.TABLE_SCHEMA AND c.TABLE_NAME = t.TABLE_NAME
+WHERE t.TABLE_SCHEMA = DATABASE()
+  AND c.EXTRA = 'auto_increment' AND c.DATA_TYPE = 'int'
+ORDER BY percent DESC;

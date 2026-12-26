@@ -1,0 +1,88 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "methods": [
+    [
+      "Reservation.find_by(id: 99)",
+      "nil"
+    ],
+    [
+      "Reservation.find(99)",
+      "ActiveRecord::RecordNotFound が発生する"
+    ],
+    [
+      "ticket.save",
+      "false"
+    ],
+    [
+      "ticket.save!",
+      "ActiveRecord::RecordInvalid が発生する"
+    ],
+    [
+      "ticket.update(name: \"\")",
+      "false"
+    ],
+    [
+      "ticket.update!(name: \"\")",
+      "ActiveRecord::RecordInvalid が発生する"
+    ],
+    [
+      "Reservation.create(name: \"\")",
+      "保存されていないオブジェクト（persisted? は false）"
+    ],
+    [
+      "Reservation.create!(name: \"\")",
+      "ActiveRecord::RecordInvalid が発生する"
+    ]
+  ],
+  "transfers": {
+    "with_false": {
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations SET status = 'cancelled' WHERE id = 2",
+        "SELECT COUNT(*) FROM reservations …",
+        "COMMIT"
+      ],
+      "value": "false",
+      "message": "振り替えできませんでした",
+      "table": "cancelled",
+      "object": "cancelled"
+    },
+    "with_rollback": {
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations SET status = 'cancelled' WHERE id = 2",
+        "SELECT COUNT(*) FROM reservations …",
+        "ROLLBACK"
+      ],
+      "value": "nil",
+      "message": "振り替えできませんでした",
+      "table": "confirmed",
+      "object": "cancelled"
+    },
+    "with_error": {
+      "sql": [
+        "BEGIN",
+        "UPDATE reservations SET status = 'cancelled' WHERE id = 2",
+        "SELECT COUNT(*) FROM reservations …",
+        "ROLLBACK"
+      ],
+      "value": "Reservation::Conflict が発生",
+      "message": "写真教室は満席です",
+      "table": "confirmed",
+      "object": "cancelled"
+    },
+    "check_first": {
+      "sql": [
+        "BEGIN",
+        "SELECT COUNT(*) FROM reservations …",
+        "ROLLBACK"
+      ],
+      "value": "Reservation::Conflict が発生",
+      "message": "写真教室は満席です",
+      "table": "confirmed",
+      "object": "confirmed"
+    }
+  }
+}

@@ -1,0 +1,741 @@
+{
+  "repeats": [
+    {
+      "speed": "fast",
+      "way": "now",
+      "runs": [
+        {
+          "server": 0,
+          "saved": 58,
+          "shown": 63,
+          "checked": 32,
+          "passed": false
+        },
+        {
+          "server": 0,
+          "saved": 22,
+          "shown": 26,
+          "checked": 9,
+          "passed": false
+        },
+        {
+          "server": 0,
+          "saved": 25,
+          "shown": 29,
+          "checked": 32,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 13,
+          "shown": 17,
+          "checked": 15,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 14,
+          "shown": 18,
+          "checked": 19,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 13,
+          "shown": 17,
+          "checked": 17,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 16,
+          "shown": 20,
+          "checked": 7,
+          "passed": false
+        },
+        {
+          "server": 0,
+          "saved": 11,
+          "shown": 14,
+          "checked": 14,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 15,
+          "shown": 18,
+          "checked": 7,
+          "passed": false
+        },
+        {
+          "server": 0,
+          "saved": 20,
+          "shown": 26,
+          "checked": 11,
+          "passed": false
+        }
+      ],
+      "message": "expected: [\"伊藤\"]\n     got: []\n\n(compared using ==)"
+    },
+    {
+      "speed": "fast",
+      "way": "sleep",
+      "runs": [
+        {
+          "server": 0,
+          "saved": 15,
+          "shown": 19,
+          "checked": 1008,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 16,
+          "shown": 19,
+          "checked": 1005,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 12,
+          "shown": 16,
+          "checked": 1009,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 10,
+          "shown": 13,
+          "checked": 1006,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 13,
+          "shown": 18,
+          "checked": 1008,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 14,
+          "shown": 21,
+          "checked": 1008,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 12,
+          "shown": 16,
+          "checked": 1006,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 17,
+          "shown": 21,
+          "checked": 1010,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 13,
+          "shown": 19,
+          "checked": 1009,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 17,
+          "shown": 22,
+          "checked": 1008,
+          "passed": true
+        }
+      ],
+      "message": null
+    },
+    {
+      "speed": "fast",
+      "way": "text",
+      "runs": [
+        {
+          "server": 0,
+          "saved": 43,
+          "shown": 52,
+          "checked": 133,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 20,
+          "shown": 30,
+          "checked": 55,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 15,
+          "shown": 19,
+          "checked": 39,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 13,
+          "shown": 16,
+          "checked": 32,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 11,
+          "shown": 15,
+          "checked": 30,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 12,
+          "shown": 18,
+          "checked": 35,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 20,
+          "shown": 25,
+          "checked": 38,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 20,
+          "shown": 26,
+          "checked": 50,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 21,
+          "shown": 25,
+          "checked": 41,
+          "passed": true
+        },
+        {
+          "server": 0,
+          "saved": 17,
+          "shown": 22,
+          "checked": 43,
+          "passed": true
+        }
+      ],
+      "message": null
+    },
+    {
+      "speed": "busy",
+      "way": "now",
+      "runs": [
+        {
+          "server": 1323,
+          "saved": 1366,
+          "shown": 1371,
+          "checked": 30,
+          "passed": false
+        },
+        {
+          "server": 526,
+          "saved": 540,
+          "shown": 543,
+          "checked": 9,
+          "passed": false
+        },
+        {
+          "server": 711,
+          "saved": 727,
+          "shown": 730,
+          "checked": 8,
+          "passed": false
+        },
+        {
+          "server": 1118,
+          "saved": 1132,
+          "shown": 1135,
+          "checked": 7,
+          "passed": false
+        },
+        {
+          "server": 598,
+          "saved": 617,
+          "shown": 622,
+          "checked": 10,
+          "passed": false
+        },
+        {
+          "server": 1120,
+          "saved": 1131,
+          "shown": 1133,
+          "checked": 8,
+          "passed": false
+        },
+        {
+          "server": 554,
+          "saved": 567,
+          "shown": 570,
+          "checked": 5,
+          "passed": false
+        },
+        {
+          "server": 1461,
+          "saved": 1473,
+          "shown": 1476,
+          "checked": 6,
+          "passed": false
+        },
+        {
+          "server": 1480,
+          "saved": 1491,
+          "shown": 1494,
+          "checked": 6,
+          "passed": false
+        },
+        {
+          "server": 1021,
+          "saved": 1043,
+          "shown": 1054,
+          "checked": 12,
+          "passed": false
+        }
+      ],
+      "message": "expected: [\"伊藤\"]\n     got: []\n\n(compared using ==)"
+    },
+    {
+      "speed": "busy",
+      "way": "sleep",
+      "runs": [
+        {
+          "server": 1137,
+          "saved": 1149,
+          "shown": 1152,
+          "checked": 1008,
+          "passed": false
+        },
+        {
+          "server": 1265,
+          "saved": 1276,
+          "shown": 1278,
+          "checked": 1007,
+          "passed": false
+        },
+        {
+          "server": 1265,
+          "saved": 1275,
+          "shown": 1278,
+          "checked": 1005,
+          "passed": false
+        },
+        {
+          "server": 918,
+          "saved": 928,
+          "shown": 930,
+          "checked": 1006,
+          "passed": true
+        },
+        {
+          "server": 1269,
+          "saved": 1280,
+          "shown": 1284,
+          "checked": 1005,
+          "passed": false
+        },
+        {
+          "server": 923,
+          "saved": 935,
+          "shown": 937,
+          "checked": 1007,
+          "passed": true
+        },
+        {
+          "server": 1426,
+          "saved": 1440,
+          "shown": 1443,
+          "checked": 1006,
+          "passed": false
+        },
+        {
+          "server": 1182,
+          "saved": 1193,
+          "shown": 1195,
+          "checked": 1006,
+          "passed": false
+        },
+        {
+          "server": 868,
+          "saved": 879,
+          "shown": 881,
+          "checked": 1006,
+          "passed": true
+        },
+        {
+          "server": 1359,
+          "saved": 1368,
+          "shown": 1373,
+          "checked": 1006,
+          "passed": false
+        }
+      ],
+      "message": "expected: [\"伊藤\"]\n     got: []\n\n(compared using ==)"
+    },
+    {
+      "speed": "busy",
+      "way": "text",
+      "runs": [
+        {
+          "server": 880,
+          "saved": 897,
+          "shown": 902,
+          "checked": 911,
+          "passed": true
+        },
+        {
+          "server": 595,
+          "saved": 616,
+          "shown": 620,
+          "checked": 645,
+          "passed": true
+        },
+        {
+          "server": 825,
+          "saved": 840,
+          "shown": 843,
+          "checked": 883,
+          "passed": true
+        },
+        {
+          "server": 915,
+          "saved": 936,
+          "shown": 944,
+          "checked": 988,
+          "passed": true
+        },
+        {
+          "server": 1242,
+          "saved": 1259,
+          "shown": 1263,
+          "checked": 1298,
+          "passed": true
+        },
+        {
+          "server": 1158,
+          "saved": 1171,
+          "shown": 1176,
+          "checked": 1215,
+          "passed": true
+        },
+        {
+          "server": 701,
+          "saved": 712,
+          "shown": 719,
+          "checked": 760,
+          "passed": true
+        },
+        {
+          "server": 1308,
+          "saved": 1325,
+          "shown": 1333,
+          "checked": 1356,
+          "passed": true
+        },
+        {
+          "server": 1286,
+          "saved": 1305,
+          "shown": 1312,
+          "checked": 1371,
+          "passed": true
+        },
+        {
+          "server": 895,
+          "saved": 910,
+          "shown": 915,
+          "checked": 946,
+          "passed": true
+        }
+      ],
+      "message": null
+    },
+    {
+      "speed": "slow",
+      "way": "now",
+      "runs": [
+        {
+          "server": 2500,
+          "saved": 2536,
+          "shown": 2539,
+          "checked": 26,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2511,
+          "shown": 2515,
+          "checked": 6,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2511,
+          "shown": 2514,
+          "checked": 8,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2512,
+          "shown": 2515,
+          "checked": 7,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2514,
+          "shown": 2516,
+          "checked": 8,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2510,
+          "shown": 2512,
+          "checked": 5,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2511,
+          "shown": 2514,
+          "checked": 5,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2511,
+          "shown": 2514,
+          "checked": 4,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2511,
+          "shown": 2513,
+          "checked": 5,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2511,
+          "shown": 2513,
+          "checked": 7,
+          "passed": false
+        }
+      ],
+      "message": "expected: [\"伊藤\"]\n     got: []\n\n(compared using ==)"
+    },
+    {
+      "speed": "slow",
+      "way": "sleep",
+      "runs": [
+        {
+          "server": 2500,
+          "saved": 2512,
+          "shown": 2515,
+          "checked": 1008,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2508,
+          "shown": 2510,
+          "checked": 1005,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2509,
+          "shown": 2511,
+          "checked": 1007,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2508,
+          "shown": 2511,
+          "checked": 1005,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2511,
+          "shown": 2514,
+          "checked": 1005,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2511,
+          "shown": 2514,
+          "checked": 1008,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2512,
+          "shown": 2515,
+          "checked": 1006,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2513,
+          "shown": 2519,
+          "checked": 1006,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2511,
+          "shown": 2514,
+          "checked": 1005,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2511,
+          "shown": 2513,
+          "checked": 1006,
+          "passed": false
+        }
+      ],
+      "message": "expected: [\"伊藤\"]\n     got: []\n\n(compared using ==)"
+    },
+    {
+      "speed": "slow",
+      "way": "text",
+      "runs": [
+        {
+          "server": 2500,
+          "saved": 2510,
+          "shown": 2513,
+          "checked": 2033,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2510,
+          "shown": 2512,
+          "checked": 2027,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2510,
+          "shown": 2513,
+          "checked": 2038,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2510,
+          "shown": 2513,
+          "checked": 2044,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2509,
+          "shown": 2512,
+          "checked": 2044,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2510,
+          "shown": 2512,
+          "checked": 2031,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2521,
+          "shown": 2530,
+          "checked": 2062,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2512,
+          "shown": 2516,
+          "checked": 2015,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2512,
+          "shown": 2515,
+          "checked": 2045,
+          "passed": false
+        },
+        {
+          "server": 2500,
+          "saved": 2511,
+          "shown": 2514,
+          "checked": 2013,
+          "passed": false
+        }
+      ],
+      "message": "expected to find text \"受け付けました\" in \"夜の天体観測会\\n名前\""
+    }
+  ],
+  "same_connection": [
+    true
+  ],
+  "request_milliseconds": 35,
+  "system_milliseconds": 792,
+  "apps": {
+    "before": {
+      "requests": ".\n\n1 example, 0 failures",
+      "system": ".\n\n1 example, 0 failures",
+      "console": []
+    },
+    "params": {
+      "requests": ".\n\n1 example, 0 failures",
+      "system": "F\n\nFailures:\n\n  1) イベントへの申し込み 申し込むと、予約が保存される\n     Failure/Error: expect(page).to have_text(\"受け付けました\")\n       expected to find text \"受け付けました\" in \"夜の天体観測会\\n名前\"\n\n     [Screenshot Image]: tmp/capybara/failures_….png\n\n\n     # ./spec/system/booking_text_spec.rb:12:in 'block (2 levels) in <top (required)>'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ./spec/system/booking_text_spec.rb:5 # イベントへの申し込み 申し込むと、予約が保存される",
+      "console": [
+        "/entry.js 14:52 Uncaught TypeError: Cannot read properties of undefined (reading 'value')"
+      ]
+    },
+    "script": {
+      "requests": ".\n\n1 example, 0 failures",
+      "system": ".\n\n1 example, 0 failures",
+      "console": []
+    },
+    "no_token": {
+      "requests": ".\n\n1 example, 0 failures",
+      "system": "F\n\nFailures:\n\n  1) イベントへの申し込み 申し込むと、予約が保存される\n     Failure/Error: expect(page).to have_text(\"受け付けました\")\n       expected to find text \"受け付けました\" in \"夜の天体観測会\\n名前\"\n\n     [Screenshot Image]: tmp/capybara/failures_….png\n\n\n     # ./spec/system/booking_text_spec.rb:12:in 'block (2 levels) in <top (required)>'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ./spec/system/booking_text_spec.rb:5 # イベントへの申し込み 申し込むと、予約が保存される",
+      "console": [
+        "/events/108/reservations - Failed to load resource: the server responded with a status of 422 (Unprocessable Content)",
+        "/events/108 0:0 Uncaught SyntaxError: Failed to execute 'json' on 'Response': Unexpected end of JSON input"
+      ]
+    },
+    "no_token_default": {
+      "requests": ".\n\n1 example, 0 failures",
+      "system": ".\n\n1 example, 0 failures",
+      "console": []
+    },
+    "page_default": {
+      "requests": ".\n\n1 example, 0 failures",
+      "system": "F\n\nFailures:\n\n  1) イベントへの申し込み 申し込むと、予約が保存される\n     Failure/Error: expect(page).to have_text(\"受け付けました\")\n       expected to find text \"受け付けました\" in \"夜の天体観測会\\n名前\"\n\n     [Screenshot Image]: tmp/capybara/failures_….png\n\n\n     # ./spec/system/booking_text_spec.rb:12:in 'block (2 levels) in <top (required)>'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ./spec/system/booking_text_spec.rb:5 # イベントへの申し込み 申し込むと、予約が保存される",
+      "console": [
+        "/entry.js 6:63 Uncaught TypeError: Cannot read properties of null (reading 'content')"
+      ]
+    }
+  }
+}

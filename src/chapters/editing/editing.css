@@ -1,0 +1,153 @@
+/* 第12章　記録したHTMLを、ブラウザで開いたときのように表示する */
+.editor-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 22px;
+  align-items: start;
+}
+.editor-pair .sent-steps {
+  margin: 0;
+}
+.editor-pair .scroll + .sent-steps {
+  margin-top: 9px;
+}
+.editor-pair .sent-steps li {
+  padding-inline: 9px;
+}
+.editor-screen {
+  margin: 0;
+  min-width: 0;
+}
+.editor-screen + .scroll {
+  margin-top: 12px;
+}
+.editor-screen figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 6px 13px;
+  border: 1px solid var(--line-strong);
+  border-bottom: none;
+  border-radius: 9px 9px 0 0;
+  background: #eef1f8;
+  font-size: 12.5px;
+}
+.editor-screen figcaption b {
+  font-weight: 600;
+}
+.editor-screen figcaption code {
+  font: 12px/1.7 var(--mono);
+}
+.editor-screen > div {
+  display: grid;
+  gap: 8px;
+  padding: 11px 14px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0 0 9px 9px;
+  background: #fff;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.editor-screen page-nav {
+  display: flex;
+  gap: 14px;
+}
+.editor-screen a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.editor-screen page-main {
+  display: grid;
+  gap: 7px;
+}
+.editor-screen page-h1 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.editor-screen p[role] {
+  padding: 5px 11px;
+  border-radius: 7px;
+  background: #e7f6f0;
+  color: #10634f;
+  font-weight: 600;
+}
+.editor-screen p[role='alert'] {
+  background: #ffede9;
+  color: #9c3128;
+}
+.editor-screen ul {
+  margin: 0;
+  padding-left: 1.3em;
+}
+.editor-screen form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 7px 14px;
+}
+.editor-screen form.button_to {
+  display: block;
+}
+.editor-screen form > ul {
+  grid-column: 1 / -1;
+  color: #9c3128;
+}
+.editor-screen form li {
+  white-space: pre-line;
+}
+.editor-screen label {
+  display: block;
+  font-size: 12.5px;
+}
+.editor-screen input:not([type='submit']) {
+  width: 100%;
+  padding: 4px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 13px;
+}
+.editor-screen .field_with_errors input {
+  border-color: #c2473b;
+  background: #fff6f4;
+}
+.editor-screen input[type='submit'],
+.editor-screen button {
+  justify-self: start;
+  align-self: end;
+  min-height: 0;
+  padding: 4px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #f4f6fb;
+  font-size: 13px;
+}
+.editor-screen .failed-page {
+  color: #9c3128;
+}
+.editor-form > code {
+  display: block;
+  margin-bottom: 7px;
+  font: 12.5px/1.7 var(--mono);
+  overflow-wrap: anywhere;
+}
+.editor-form th,
+.editor-form td {
+  padding: 5px 6px;
+}
+/* 実習が本文の横に並ぶ幅でも、表の「送信した値」が切れないようにする */
+.editor-pair:has(.editor-form) {
+  grid-template-columns: minmax(min(388px, 60%), 1fr) minmax(0, 1fr);
+}
+.editor-form td {
+  font: 12px/1.7 var(--mono);
+  white-space: nowrap;
+}
+.editor-form .typed td {
+  background: #fff6dc;
+}
+.editor-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}

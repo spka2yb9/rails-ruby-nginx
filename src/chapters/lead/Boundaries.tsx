@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import {
   allowed,
@@ -38,7 +38,7 @@ export function Boundaries({ tab }: ChapterProps) {
   const [known, setKnown] = useState<readonly Fact[]>([])
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <ChangeLab design={design} change={change} select={(a, b) => setChange([a, b])} />
         ) : tab === 1 ? (
@@ -48,8 +48,8 @@ export function Boundaries({ tab }: ChapterProps) {
         ) : (
           <AdrLab known={known} select={setKnown} />
         )}
-      </div>
-      <Reading id="73" tab={tab}>
+      </Panel>
+      <Reading id="95" tab={tab}>
         <>
           <h2>決済をサービスに分けると変更しやすくなるか</h2>
           <p>
@@ -63,9 +63,13 @@ export function Boundaries({ tab }: ChapterProps) {
             今のコードでは予約のキャンセルとイベントの中止の両方が、<code>payments</code>{' '}
             を直接更新しています。主催者の画面に表示する合計と、返金のジョブも同じテーブルを参照しています。このうちイベントの中止だけを直し忘れると、テストの1つが次のように失敗しました。
           </p>
-          <CodeBlock title={missed.name} lang="text" code={missed.message!.split('\n').slice(0, 2).join('\n')} />
+          <CodeBlock title={missed.name} lang="txt" code={missed.message!.split('\n').slice(0, 2).join('\n')} />
           <p>1,000円を返金するのに、主催者の画面には合計0円と表示されます。例外は発生しないので、テストがなければ気づけません。</p>
           <h3>決済のコードを1つのモジュールに集める</h3>
+          <p>
+            第94章では言葉の意味を、受付、会計、当日の運営の3つのコンテキストに分けました。決済は会計のコンテキストに入りますが、予約とイベントのコードも{' '}
+            <code>payments</code> を更新しています。そこで、コードもコンテキストに合わせて分けます。
+          </p>
           <p>
             決済のコードをRubyの <code>module Billing</code>{' '}
             に集め、外から呼び出せるメソッドを返金と集計の2つに決めました。アプリもデータベースも1つのままです。このように、1つのアプリの中をモジュールに分ける構成をモジュラーモノリスと呼びます。
@@ -73,7 +77,7 @@ export function Boundaries({ tab }: ChapterProps) {
           <CodeBlock title="app/models/billing.rb" lang="rb" code={billing} />
           <p>
             決済のモデルは <code>app/models/billing/payment.rb</code> に移し、<code>Billing::Payment</code> という名前に変えました。
-            <code>private_constant</code> は、この名前をモジュールの外で使えないようにする指定です。予約のコードは、決済のテーブルを更新する代わりに <code>Billing.refund</code>{' '}
+            <code>private_constant</code> はこの名前をモジュールの外で使えないようにする指定です。予約のコードは決済のテーブルを更新する代わりに <code>Billing.refund</code>{' '}
             を呼び出します。
           </p>
           <CodeBlock title="app/models/reservation.rb（一部）" lang="rb" code={reservation} />
@@ -84,12 +88,13 @@ export function Boundaries({ tab }: ChapterProps) {
           </p>
           {show('返金を1件ずつ記録する', () => setChange(['module', 'log']))}
           <p>
-            2つ目の仕様変更では、テーブルを追加したのに予約のコードは変わっていません。予約のコードは <code>Billing</code>{' '}
+            2つ目の仕様変更ではテーブルを追加したのに、予約のコードは変わっていません。予約のコードは <code>Billing</code>{' '}
             の2つのメソッドを呼び出すだけで、<code>payments</code> の状態やカラムを参照していないからです。
           </p>
           <h3>別のサービスに分ける</h3>
           <p>
-            決済を別のアプリにすると、<code>Billing</code> のメソッドは、決済サービスへHTTPリクエストを送る処理に変わります。
+            機能ごとにアプリとデータベースを分け、別々にデプロイする構成をマイクロサービスと呼びます。決済を別のアプリにすると、<code>Billing</code>{' '}
+            のメソッドは、決済サービスへHTTPリクエストを送る処理に変わります。
           </p>
           <CodeBlock title="予約アプリの app/models/billing.rb" lang="rb" code={client} />
           <p>
@@ -124,19 +129,28 @@ export function Boundaries({ tab }: ChapterProps) {
           <p>関連付けとSQLからは参照できてしまいます。そこで、クラス名とテーブル名をコードから探すテストを追加します。</p>
           <CodeBlock title="spec/boundaries_spec.rb" lang="rb" code={extractRegion(boundaries, 'boundary')} />
           <p>
-            <code>files</code> は、<code>app</code> の下にあるファイルから、Billingのファイルを除いた一覧です。1行ずつ読み、
-            <code>payments</code> か <code>Payment</code> を含む行を集めます。今のコードでは8行が見つかって失敗し、モジュールに分けたコードでは成功しました。
+            <code>Dir</code> は <code>[ ]</code> に書いた形と一致するファイル名を配列で返します。<code>**</code>{' '}
+            は、その下にあるすべてのディレクトリを表します。<code>files</code> は <code>app</code>{' '}
+            の下にあるRubyのファイルから、Billingのファイルを除いた一覧です。
+          </p>
+          <p>
+            それぞれのファイルを1行ずつ読み、<code>payments</code> か <code>Payment</code>{' '}
+            を含む行に、ファイル名と行番号を付けて集めます。<code>flat_map</code>{' '}
+            はファイルごとの配列をつなげて1つの配列にします。今のコードでは8行が見つかって失敗し、モジュールに分けたコードでは成功しました。
           </p>
           <Hint>
             モジュールの数が増えたら、Shopifyが公開しているPackwerkというgemも使えます。ディレクトリごとに参照してよいモジュールを書いておくと、違反している定数の参照を見つけます。調べるのは定数だけなので、SQLに書いたテーブル名は対象になりません。
           </Hint>
+          <p>
+            Rails Engineを使う分け方もあります。モデル、コントローラー、ルート、マイグレーションを、Railsアプリに組み込めるgemの形にまとめる仕組みです。第48章で使ったActive Storageも、Rails Engineとして作られています。Engineに分けても同じプロセスで動くので、外からクラスやテーブルを参照できることは変わりません。参照を探すテストはこの場合も必要です。
+          </p>
           <Decision
             label="延滞料金の計算"
-            hint="図書館の貸出アプリでは、返却の画面、督促メール、月末の集計が、延滞料金をそれぞれ計算しています。来月、料金の計算方法が変わります。どのように進めますか。"
+            hint="図書館の貸し出しアプリでは、返却の画面、督促メール、月末の集計が延滞料金をそれぞれ計算しています。来月、料金の計算方法が変わります。どのように進めますか。"
             options={[
               [
                 '計算を1つのモジュールに集めてから、計算方法を変える',
-                '計算方法を直す場所は1か所になります。集めた後の金額が、今の3か所の計算結果と一致することを先に確認します。一致しない場合は、どれが正しいかを図書館に確認します。',
+                '計算方法を直す場所は1か所になります。集めた後の金額が今の3か所の計算結果と一致することを先に確認します。一致しない場合は、どれが正しいかを図書館に確認します。',
               ],
               [
                 '料金を計算するサービスを作り、3か所からリクエストを送る',
@@ -158,12 +172,13 @@ export function Boundaries({ tab }: ChapterProps) {
           </p>
           <h3>2つのデータベースに保存する</h3>
           <p>
-            Railsでは <code>connects_to</code> を書くと、モデルごとに接続するデータベースを選べます。<code>config/database.yml</code> に <code>billing</code>{' '}
-            という接続先を追加し、決済のモデルだけを接続しました。
+            第83章では <code>ApplicationRecord</code> に <code>connects_to</code>{' '}
+            を書き、すべてのモデルの接続先を決めました。親クラスを分けて書くと、モデルごとに違うデータベースに接続できます。<code>config/database.yml</code> に{' '}
+            <code>billing</code> という接続先を追加し、決済のモデルだけを接続しました。
           </p>
           <CodeBlock title="app/models/billing_record.rb、app/models/payment.rb" lang="rb" code={extractRegion(two, 'record')} />
           <p>
-            <code>abstract_class</code> を指定した <code>BillingRecord</code> はテーブルを持たず、接続先だけを決める親クラスです。キャンセルの処理では、2つのデータベースのトランザクションを入れ子にしました。
+            <code>abstract_class</code> を指定した <code>BillingRecord</code> はテーブルを持たず、接続先だけを決める親クラスです。キャンセルの処理では2つのデータベースのトランザクションを入れ子にしました。
           </p>
           <CodeBlock title="app/models/reservation.rb（一部）" lang="rb" code={extractRegion(two, 'cancel')} />
           {show('2つのデータベースで、途中で停止した場合を見る', () => setLink(['two', 'killed']))}
@@ -174,7 +189,7 @@ export function Boundaries({ tab }: ChapterProps) {
           <p>
             検索にも影響します。予約と決済を <code>JOIN</code> で結合すると、予約のデータベースに <code>payments</code> がないので、次のエラーになりました。
           </p>
-          <CodeBlock title="JOINを含むSQLの結果" lang="text" code={joins.joined} />
+          <CodeBlock title="JOINを含むSQLの結果" lang="txt" code={joins.joined} />
           <p>
             同じMySQLサーバーにある間は、テーブル名の前にデータベース名を書けば結合できます。別のサーバーに移した後は結合できません。<code>through</code> を使う関連付けに <code>disable_joins: true</code>{' '}
             を付けると、Railsは検索を2回のSQLに分けます。
@@ -194,7 +209,7 @@ export function Boundaries({ tab }: ChapterProps) {
           </p>
           <h3>依頼を保存して後から送信する</h3>
           <p>
-            第44章のアウトボックスパターンを使います。予約のキャンセルと同じトランザクションで返金の依頼を保存し、決済サービスにはジョブから送信します。
+            第56章のアウトボックスパターンを使います。第94章で領収書の処理を保存したときと同じように、予約のキャンセルと同じトランザクションで返金の依頼を保存し、決済サービスにはジョブから送信します。
           </p>
           <CodeBlock title="app/models/reservation.rb（一部）" lang="rb" code={extractRegion(outbox, 'cancel')} />
           <CodeBlock title="app/jobs/send_refund_requests_job.rb" lang="rb" code={extractRegion(outbox, 'job')} />
@@ -214,8 +229,12 @@ export function Boundaries({ tab }: ChapterProps) {
               ['主催者の画面の返金の合計', '依頼を保存した件数から計算し、決済サービスの集計とは分けて表示する'],
               ['待てる時間', '依頼を保存してから10分'],
               ['10分を過ぎた場合', '送信していない依頼の件数を、オンコール担当に通知する'],
+              ['返金できないと分かった場合', 'キャンセルは取り消さず、担当者が別の方法で返金する'],
             ]}
           />
+          <p>
+            最後の行の代わりに、キャンセルを取り消して予約中に戻す方法もあります。第94章の振り替えのように、1つのトランザクションで囲めない処理を順番に実行し、途中で失敗したら終わった処理を打ち消す設計を、Sagaパターンと呼びます。ただし、空いた席にほかの人が申し込んだ後では、予約中には戻せません。そこで、キャンセルは取り消さずに、返金を別の方法で終わらせることにしました。
+          </p>
           <Decision
             label="退会と定期課金の停止"
             hint="動画配信サービスの退会画面です。退会を受け付けると、別の会社の課金サービスに定期課金の停止を依頼します。課金サービスが1時間止まっています。退会を受け付けますか。"
@@ -240,8 +259,8 @@ export function Boundaries({ tab }: ChapterProps) {
             {estimate('sync', 60, 2).total}分です。
           </p>
           <p>
-            第59章では、予約の申し込みの成功率を28日間で99.5%以上にすると決めました。キャンセルにも同じ目標を使うと、リクエストが一定の間隔で届く場合、停止してよい時間は約{Math.floor(allowed)}
-            分です。直接リクエストを送る構成では、この目標を守れません。
+            第77章では予約の申し込みの成功率を28日間で99.5%以上にすると決めました。キャンセルにも同じ目標を使うと、リクエストが一定の間隔で届く場合、停止してよい時間は約{Math.floor(allowed)}
+            分です。直接リクエストを送る構成ではこの目標を守れません。
           </p>
           {show('依頼を保存して、後から送る場合', () => setPlan(['outbox', 60]))}
           <p>
@@ -254,7 +273,7 @@ export function Boundaries({ tab }: ChapterProps) {
           </p>
           <h3>写真クラブに要望の理由を聞く</h3>
           <p>
-            写真クラブは「自分たちのデータは、ほかの団体と別のデータベースに保存してほしい」と希望しています。担当者に理由を聞くと、第72章のメールに別の団体の予約が混ざっていたので、自分たちの参加者の名前もほかの団体に見られたのではないかと心配していました。
+            写真クラブは「自分たちのデータは、ほかの団体と別のデータベースに保存してほしい」と希望しています。担当者に理由を聞くと、第92章のメールに別の団体の予約が混ざっていたので、自分たちの参加者の名前もほかの団体に見られたのではないかと心配していました。
           </p>
           {show('団体ごとにデータベースサーバーを分ける場合', () => setPlan(['clubs', 60]))}
           <p>
@@ -270,7 +289,7 @@ export function Boundaries({ tab }: ChapterProps) {
             写真クラブの場合はどれにも当てはまりませんでした。ただし、心配していたことは実際に起きていました。修正前のメールはすべての団体の予約を取得していたので、写真教室に申し込んだ森さんの名前も、星空クラブの担当者に届いていました。
           </p>
           <p>
-            チームはその事実を伝え、第72章で直した4つの経路とテストの結果を見せて、同じことを防ぐ方法を説明しました。写真クラブが今の保存場所のままでよいと答えたので、データベースは分けないことにしました。
+            チームはその事実を伝え、第92章で直した4つの経路とテストの結果を見せて、同じことを防ぐ方法を説明しました。写真クラブが今の保存場所のままでよいと答えたので、データベースは分けないことにしました。
           </p>
           <Decision
             label="重い集計"
@@ -299,14 +318,19 @@ export function Boundaries({ tab }: ChapterProps) {
           </p>
           {show('決済だけを担当するチームができた場合', () => setKnown(['team']))}
           <p>
-            チームが分かれても、すぐにはサービスに分けません。決済のテーブルを直接参照しているコードが残っているからです。上のチェックを1つずつ増やし、「見直す条件」がどう変わるかを見てください。
+            チームが分かれても、すぐにはサービスに分けません。決済のテーブルを直接参照しているコードが残っているからです。実習のチェックを1つずつ増やし、「見直す条件」がどう変わるかを見てください。
+          </p>
+          <p>
+            担当するチームを条件に入れたのは、サービスに分けると、ほかのチームのリリースを待たずにデプロイできるようになるからです。1つのチームが両方を担当している間は、この利点がなく、返金額の変更のように両方を直すときのデプロイが2回に増えます。システムの分け方は作る組織の分かれ方に似ることが多く、これをコンウェイの法則と呼びます。サービスに分けるかどうかは、チームの分け方と一緒に決めます。
           </p>
           {show('サービスに分ける条件がそろった場合', () => setKnown(['team', 'gathered', 'oncall']))}
           <p>
             「見直す条件」に書いたことが起きたら、もう一度比べ直して新しいADRを書きます。前のADRは書き換えず、新しいADRの番号を追記します。いつ、どの条件が変わったのかを追えるようにするためです。
           </p>
           <h3>分ける順番と戻す方法を決める</h3>
-          <p>サービスに分けることになっても、一度にすべてを変えません。次の順番で進めます。</p>
+          <p>
+            サービスに分けることになっても、一度にすべてを変えません。アプリを動かしたまま、機能を1つずつ新しい構成に置き換えます。この進め方はストラングラーフィグパターンと呼ばれます。決済は次の順番で進めます。
+          </p>
           <Rows
             label="決済をサービスに分ける順番"
             columns={['段階', '変えること', '次へ進む条件', '戻す方法']}
@@ -326,7 +350,7 @@ export function Boundaries({ tab }: ChapterProps) {
             どの段階で終えても、アプリはそのまま使えます。段階2ではデータを移す前に、返金の遅れや、未送信の依頼を調べる手間を測れます。段階3から戻すには、移した後に増えたデータを書き戻す作業が必要です。
           </p>
           <p>
-            中止する条件も始める前に決めます。例えば「段階2の4週間に、返金が遅いという問い合わせが3件以上あれば、段階1に戻す」と書きます。作業を始めてから決めると、それまでにかけた時間が惜しくなり、やめにくくなるからです。
+            中止する条件も始める前に決めます。たとえば「段階2の4週間に、返金が遅いという問い合わせが3件以上あれば、段階1に戻す」と書きます。作業を始めてから決めると、それまでにかけた時間が惜しくなり、やめにくくなるからです。
           </p>
           <Decision
             label="途中で止まった分割"

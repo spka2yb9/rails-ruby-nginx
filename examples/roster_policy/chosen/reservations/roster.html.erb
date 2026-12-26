@@ -1,0 +1,10 @@
+<h1>受付の名簿</h1>
+<table>
+  <% @rows.each do |row| %>
+    <tr>
+      <% row.each do |value| %>
+        <td><%= value %></td>
+      <% end %>
+    </tr>
+  <% end %>
+</table>

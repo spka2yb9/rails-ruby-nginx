@@ -1,4 +1,4 @@
-import { GitFork, MemoryStick, PlugZap, UsersRound } from 'lucide-react'
+import { GitFork, MemoryStick, PlugZap, ServerCrash, UsersRound } from 'lucide-react'
 import { CodeBlock, extractRegion } from '../../components/code'
 import { Choice } from '../../components/controls'
 import { Bars, Journey, Lab } from '../../components/Lab'
@@ -21,9 +21,10 @@ import {
   type Step,
   type Store,
 } from '../../labs/waiting/preload'
+import { END, pickWay, ways, type Way } from '../../labs/waiting/memory'
 import config from '../../../examples/preload/puma.rb?raw'
 import rackup from '../../../examples/preload/config.ru?raw'
-import { Verdicts } from './parts'
+import { Logs, Spans, Verdicts } from './parts'
 
 export function LoadLab({ pick, select }: { pick: LoadPick; select: (v: LoadPick) => void }) {
   const r = pickLoad(pick)
@@ -148,6 +149,30 @@ export function StartLab({ place, select }: { place: Place; select: (v: Place) =
       />
       <Verdicts label="2つのワーカーで調べた結果" columns={['用意したもの', '結果']} rows={r.rows} />
       {r.warning.length > 0 && <CodeBlock title="起動時のPumaのログ" lang="txt" code={r.warning[0]} />}
+    </Lab>
+  )
+}
+
+export function ShortageLab({ way, select }: { way: Way; select: (v: Way) => void }) {
+  const r = pickWay(way)
+  return (
+    <Lab
+      title="募集ページを開きながら、CSVを4回出力する"
+      icon={ServerCrash}
+      badge="実行記録"
+      options={<Choice label="設定とコード" options={ways} value={way} onChange={select} />}
+      tone={r.ok ? 'good' : 'bad'}
+      result={r.result}
+    >
+      <Spans label={`CSVの出力を始める前後の${END}秒`} unit="秒" rows={r.rows} end={END} brief />
+      <p className="spans-key">
+        <i className="tone-4" />
+        空きメモリが100MB未満
+        <i className="tone-1" />
+        動いていたワーカー
+      </p>
+      <Rows label="リクエストの結果" columns={['リクエスト', '1秒以内に成功', '1秒より後に成功', '失敗']} rows={r.table} />
+      <Logs name="ジャーナルの抜粋（明るい行は強制終了の記録）" lines={r.logs} />
     </Lab>
   )
 }

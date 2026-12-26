@@ -40,7 +40,7 @@ export function Sky({
           <path id="star" d="m0 -6 1 5 5 1-5 1-1 5-1-5-5-1 5-1Z" />
         </defs>
         <path fill="url(#sky)" d="M0 0h600v192H0z" />
-        <circle cx="482" cy="46" r="84" fill="url(#halo)" />
+        <circle cx="438" cy="46" r="84" fill="url(#halo)" />
         {Array.from({ length: 145 }, (_, i) => (
           <circle
             key={i}
@@ -55,7 +55,7 @@ export function Sky({
           <use href="#star" x="319" y="56" />
           <use href="#star" x="554" y="87" />
           <use href="#star" x="404" y="28" />
-          <path d="M490 28a22 22 0 1 0 12 33 21 21 0 0 1-12-33" />
+          <path d="M446 28a22 22 0 1 0 12 33 21 21 0 0 1-12-33" />
         </g>
         <path d="M339 56 392 24l-50 35z" fill="#ffe9c9" />
         <path

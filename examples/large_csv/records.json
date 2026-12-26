@@ -1,0 +1,26 @@
+{
+  "ruby": "3.4.8",
+  "csv": "3.3.5",
+  "rows": 800000,
+  "megabytes": 29,
+  "readers": {
+    "parse": {
+      "rows": 800000,
+      "seconds": 4.3,
+      "base": 11,
+      "peak": 578
+    },
+    "new": {
+      "rows": 800000,
+      "seconds": 3.4,
+      "base": 12,
+      "peak": 71
+    },
+    "foreach": {
+      "rows": 800000,
+      "seconds": 6.0,
+      "base": 11,
+      "peak": 14
+    }
+  }
+}

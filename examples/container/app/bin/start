@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "Pumaを起動します"
+bundle exec puma -C config/puma.rb

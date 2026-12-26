@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
-import { ChevronRight, Play } from 'lucide-react'
+import { useState } from 'react'
+import { Play } from 'lucide-react'
 import { Reading, Hint } from '../components/Lesson'
-import { Workshop, Rows } from '../components/Workshop'
+import { Decision, Workshop, Rows } from '../components/Workshop'
 import { CodeBlock } from '../components/code'
+import { Panel, usePanel } from '../components/Lab'
 import { diagnose, initial, inspectDatabase, countEvents, type Setup } from '../labs/prepare'
 import type { ChapterProps } from '../desk'
 import records from '../../examples/server_records.json'
@@ -133,55 +134,45 @@ function Probe({
 
 export function Prepare({ tab }: ChapterProps) {
   const [setup, change] = useState(initial)
-  const panel = useRef<HTMLDivElement>(null)
+  const { panel, show } = usePanel()
   const run = diagnose(setup)
-  function replay(step: number, label: string) {
-    return (
-      <button
-        onClick={() => {
-          change(cases[step])
-          panel.current?.focus({ preventScroll: true })
-          panel.current?.scrollIntoView({ block: 'start' })
-        }}
-      >
-        {label}
-        <ChevronRight size={16} />
-      </button>
-    )
-  }
+  const replay = (step: number, label: string) => show(label, () => change(cases[step]))
   return (
     <>
-      <div className="boot-lab" tabIndex={-1} ref={panel}>
+      <Panel ref={panel} shared>
         <Workshop
           record
           label="Railsが起動しない原因を調べる"
           left={<Comparison setup={setup} index={run.index} />}
           right={<Probe run={run} setup={setup} change={change} />}
         />
-      </div>
-      <Reading id="19" tab={tab}>
+      </Panel>
+      <Reading id="21" tab={tab}>
         <>
           <h2>サーバーのRubyのバージョンを確認する</h2>
           <p>
-            第18章で調べたのは、これまで動いていたアプリのログです。今度はチームで変更したアプリを、ステージング用に用意した空のデータベースにつないで試します。まずは天体観測会のデータを1件登録し、Railsから読めるようにします。
+            第20章で調べたのは、これまで動いていた練習用のアプリのログです。このアプリは止めて、チームで変更したアプリのコードを同じ{' '}
+            <code>/srv/events</code>{' '}
+            に置き直しました。今度はステージング用に用意した空のデータベースにつなぎます。まずは天体観測会のデータを1件登録し、Railsから読めるようにします。
           </p>
           <p>
-            ローカルでは動いたのに、web01 では最初の <code>bundle check</code>{' '}
-            がエラーになりました。<code>bundle check</code>{' '}
-            は、アプリに必要なRubyとgemがそろっているかを調べるコマンドです。エラーメッセージには2つのバージョンが出ています。web01
-            で使っているRubyが 3.3.0、アプリが指定しているRubyが 3.4.8 です。
+            コマンドは第20章と同じように、<code>deploy</code> で <code>web01</code>{' '}
+            に接続して実行します。ローカルでは動いたのに、<code>web01</code> では最初の{' '}
+            <code>bundle check</code> がエラーになりました。<code>bundle check</code>{' '}
+            はアプリに必要なRubyとgemがそろっているかを調べるコマンドです。エラーメッセージには2つのバージョンが出ています。
+            <code>web01</code> で使っているRubyが3.3.0、アプリが指定しているRubyが3.4.8です。
           </p>
-          <CodeBlock lang="sh" title="アプリのある /srv/events で実行する" code={'ruby -v\nbundle check'} />
+          <CodeBlock lang="sh" title="web01 の /srv/events で実行する" code={'ruby -v\nbundle check'} />
           <p>
             <code>ruby -v</code>{' '}
-            は、使っているRubyのバージョンだけを表示します。上の「ローカルで同じコマンドを実行した結果」を開くと、ローカルでは{' '}
+            は使っているRubyのバージョンだけを表示します。実習の「ローカルで同じコマンドを実行した結果」を開くと、ローカルでは{' '}
             <code>bundle check</code> が成功し、Railsが設定を読み込めたことも分かります。
           </p>
           <h3>Rubyのバージョンを指定している場所</h3>
           <p>
-            gemは、Rubyのライブラリを配布するためのパッケージです。第2章で使ったBundlerはアプリに必要なgemの組み合わせとバージョンを管理するツールで、必要なgemは{' '}
+            第2章で使った <code>bundle install</code> は、Bundlerというツールのコマンドです。Bundlerは{' '}
             <code>Gemfile</code>{' '}
-            に書きます。このアプリでは、次のファイルの2行目でRubyのバージョンも指定しています。
+            に書かれたgemの組み合わせとバージョンを管理します。このアプリでは次のファイルの2行目でRubyのバージョンも指定しています。
           </p>
           <CodeBlock
             title="Gemfile から抜粋"
@@ -189,12 +180,25 @@ export function Prepare({ tab }: ChapterProps) {
             code={'source "https://rubygems.org"\nruby "3.4.8"\ngem "rails", "8.1.2"\ngem "puma", "7.2.0"'}
           />
           <p>
-            Bundlerが選んだgemのバージョンは <code>Gemfile.lock</code>{' '}
-            に記録されます。Railsが内部で使うgemもここに含まれます。チームではこのファイルもGitで共有します。
+            この <code>Gemfile</code> はバージョンを1つに決めています。<code>rails new</code> が作る <code>Gemfile</code> には{' '}
+            <code>gem "rails", "~&gt; 8.1.2"</code> と書かれています。<code>~&gt;</code>{' '}
+            は、最後の数字だけが増えたバージョンも許可する指定です。この行なら、8.1.2以上で8.2.0より前のバージョンを選べます。数字を2つにして <code>~&gt; 8.1</code> と書くと、9.0より前のバージョンまで選べます。
           </p>
           <p>
-            web01 には、どちらのバージョンのRubyもインストールしてあります。「Ruby 3.4.8
-            に切り替えて再実行」を押すと <code>bundle check</code>{' '}
+            どちらの書き方でも、Bundlerが選んだgemのバージョンは <code>Gemfile.lock</code>{' '}
+            に記録されます。Railsが内部で使うgemもここに含まれます。チームではこのファイルもGitで共有し、全員が同じバージョンを使います。
+          </p>
+          <p>
+            この教材の記録を取った後、Ruby本体に重大な脆弱性が見つかりました。自分のアプリでRuby
+            3.4を使うときは、修正された3.4.13以降を指定してください。第96章でRubyの脆弱性を調べる方法を扱います。
+          </p>
+          <p>
+            <code>web01</code>{' '}
+            にはどちらのバージョンのRubyもインストールしてあります。使うバージョンの切り替えにはrbenvのようなツールを使います。rbenvはアプリのディレクトリにある{' '}
+            <code>.ruby-version</code> を読み、書かれているバージョンのRubyを選びます。
+          </p>
+          <p>
+            「Ruby 3.4.8 に切り替えて再実行」を押すと <code>bundle check</code>{' '}
             が成功し、必要なgemがそろっていることを確認できます。続けて実行したRailsのコマンドは、別のエラーになりました。成功したコマンドの出力は「ここまでに成功したコマンド」で読めます。
           </p>
           {replay(0, 'Rubyのバージョンが違う状態に戻す')}
@@ -206,7 +210,7 @@ export function Prepare({ tab }: ChapterProps) {
             というエラーになりました。まだMySQLには接続していません。Railsが接続用のパスワードを読み込めず、設定を読む途中で終了しています。
           </p>
           <p>
-            環境変数は、プログラムを起動するときに外から渡す、名前の付いた値です。Rubyでは <code>ENV</code>{' '}
+            環境変数はプログラムを起動するときに外から渡す、名前の付いた値です。Rubyでは <code>ENV</code>{' '}
             で参照できます。次の設定ではデータベース名とパスワードを環境変数から読み込みます。
           </p>
           <CodeBlock
@@ -219,8 +223,11 @@ export function Prepare({ tab }: ChapterProps) {
           <p>
             第4章のビューと同じように、<code>{'<%= %>'}</code>{' '}
             の中はRubyのコードです。このように名前だけを渡した <code>ENV.fetch</code>{' '}
-            は、その環境変数がなければ <code>KeyError</code>{' '}
-            という例外を発生させます。次のコマンドは値を表示せず、設定されているかどうかだけを調べます。環境変数はシェルごとに違うことがあるので、Railsを起動するシェルで実行します。
+            は、その環境変数がなければ <code>KeyError</code> という例外を発生させます。
+          </p>
+          <p>
+            シェルで <code>export DB_NAME=events_staging</code>{' '}
+            のように実行すると、その後に同じシェルから起動したプログラムに値が渡ります。ほかのシェルには渡らないので、設定されているかどうかは、Railsを起動するシェルで調べます。次のコマンドを使うと、値を表示せずに確認できます。
           </p>
           <CodeBlock
             lang="sh"
@@ -235,6 +242,11 @@ export function Prepare({ tab }: ChapterProps) {
           <Hint>
             この教材では、管理者がステージング用のパスワードを安全な方法で設定したことにします。環境変数の一覧や接続用のURLには、パスワードなどの認証情報が含まれることがあります。調査メモには値を書かず、変数名と確認した結果だけを残します。
           </Hint>
+          <Hint>
+            ローカルでは環境変数を <code>.env</code>{' '}
+            というファイルに書いておき、dotenvというgemでRailsの起動時に読み込むアプリもあります。パスワードを書くファイルなので、Gitにはコミットしません。新しく作ったRailsアプリでは、Gitに追加しないファイルを書く{' '}
+            <code>.gitignore</code> に、最初から <code>/.env*</code> と書いてあります。
+          </Hint>
           {replay(1, 'DB_PASSWORD がない状態に戻す')}
         </>
         <>
@@ -242,12 +254,12 @@ export function Prepare({ tab }: ChapterProps) {
           <p>
             Railsは環境変数 <code>RAILS_ENV</code> で指定した環境の設定を読み込みます。このアプリでは{' '}
             <code>config/environments/staging.rb</code> を用意し、ステージング環境を <code>staging</code>{' '}
-            という名前にしました。起動するときは <code>RAILS_ENV</code> に <code>staging</code>{' '}
-            を指定します。web01 では環境変数として設定してあるので、この後のコマンドには書いていません。
+            という名前にしました。起動するときは <code>RAILS_ENV</code> に <code>staging</code> を指定します。
+            <code>web01</code> では環境変数として設定してあるので、この後のコマンドには書いていません。
           </p>
           <p>
             <code>bin/rails runner</code>{' '}
-            は、アプリを読み込んだ状態でRubyのコードを実行するコマンドです。次の例ではRailsが選んだ環境名とデータベース名を1行ずつ表示します。
+            はアプリを読み込んだ状態でRubyのコードを実行するコマンドです。次の例ではRailsが選んだ環境名とデータベース名を1行ずつ表示します。
           </p>
           <CodeBlock lang="sh" title="Railsが読み込んだ設定を表示する" code={inspectDatabase} />
           <Rows
@@ -307,15 +319,36 @@ export function Prepare({ tab }: ChapterProps) {
           />
           <p>
             初期データは <code>db/seeds.rb</code>{' '}
-            に書いてあり、イベントIDが7の天体観測会を登録します。実行した後は件数が1になります。テーブルがすでにそろっていれば、
+            に書いてあり、イベントIDが7の天体観測会を登録します。実行した後は件数が1になります。このアプリには{' '}
+            <code>schema.rb</code>{' '}
+            がないので、テーブルはマイグレーションを実行して作られます。実習の「ここまでに成功したコマンド」を開くと、
+            <code>CreateEvents: migrated</code> という出力で確認できます。テーブルがすでにそろっていれば、
             <code>db:prepare</code> を繰り返し実行しても初期データが重複して登録されることはありません。
           </p>
+          <Decision
+            label="接続先が違ったとき"
+            hint="図書館のアプリを、ステージングサーバーで初めて起動します。bin/rails db:prepare を実行する前に接続先を調べると、データベース名が library_production でした。どうしますか。"
+            options={[
+              [
+                'テーブルはもうあるはずなので、そのまま実行する',
+                'テーブルがあっても、未適用のマイグレーションは実行されます。確認の済んでいない変更で、本番のデータベースを書き換えてしまいます。',
+              ],
+              [
+                '実行せずに接続先の設定を直し、もう一度データベース名を表示する',
+                '書き込む前に、作業予定と同じデータベースにつながることを確認できます。本番用の設定がステージングに置かれていた理由も、管理者に伝えます。',
+              ],
+              [
+                '本番のデータベースをバックアップしてから実行する',
+                'バックアップがあっても、元に戻すまでは図書館の利用者に影響します。ステージングの作業のために、本番のデータベースに書き込む必要はありません。',
+              ],
+            ]}
+          />
           {replay(2, '接続先のデータベースが違う状態に戻す')}
         </>
         <>
           <h2>1つ直すたびに、同じコマンドを実行し直す</h2>
           <p>
-            テーブルを作成した後で、上の「DB_PASSWORD
+            テーブルを作成した後で、実習の「DB_PASSWORD
             だけを未設定に戻す」を押してください。テーブルは残っていますが、Railsが設定を読み込めないので、件数を調べるコマンドまで進めません。パスワードを設定し直すと、テーブルを作り直さなくても、イベントが1件あると表示されます。
           </p>
           <Rows
@@ -332,7 +365,7 @@ export function Prepare({ tab }: ChapterProps) {
             確認した内容を、次に作業する人に伝えます。認証情報の値は書かず、確認した範囲と残っている作業が分かるようにします。
           </p>
           <blockquote>
-            web01 のRubyを 3.4.8 にそろえ、DB_PASSWORD が設定されていることと接続先を確認しました。空の
+            web01 のRubyを3.4.8にそろえ、DB_PASSWORD が設定されていることと接続先を確認しました。空の
             events_staging にテーブルを作成し、Event.count
             が1になるところまで確認済みです。募集ページが開くかどうかは、これから確認します。
           </blockquote>

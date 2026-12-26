@@ -143,6 +143,14 @@ POINTS = {
   "done" => {fault: -> {}, fix: -> {}, again: "v9"}
 }.freeze
 
+# 画面に表示された行から、止まったタスクと理由が分かるものを残す。途中のスタックトレースには、記録したマシンのパスが入る。
+screen = lambda do |out|
+  lines = out.gsub(%r{releases/\d{14}}, "releases/…").lines(chomp: true)
+  shown = lines.drop(lines.index { |l| l.end_with?(" events:prepare") }).take_while { |l| !l.start_with?("#<Thread") }
+  aborted = lines[lines.index("cap aborted!"), 2] + lines.grep(/\A(?:Tasks: TOP => events|\*\* )/)
+  {lines: lines.size, times: lines.grep(/bin\/rails aborted!/).size, shown: shown.reject { |l| l.strip.empty? }, aborted:}
+end
+
 ARGV.each do |point|
   fault, fix, again = POINTS.fetch(point).values_at(:fault, :fix, :again)
   data = {point:}
@@ -155,6 +163,7 @@ ARGV.each do |point|
     abort deploy[:out] if deploy[:exit].zero? != (point == "done")
     Lab.wait("Sidekiqの再起動") { sidekiq_of.() == "v8" } unless point == "migrate"
     book.()
+    data[:screen] ||= screen.(deploy[:out]) if point == "migrate"
     failed = {exit: deploy[:exit], tasks: deploy[:tasks], error: deploy[:out][/(?:Mysql2::Error[^\n]*|app02　Puma\S*)/], **look.()}
     data[:failed] ||= failed
     warn "失敗した直後の状態が、1回目と2回目で異なります" if data[:failed] != failed
@@ -178,7 +187,7 @@ ARGV.each do |point|
   if point == "switch"
     data[:puma_log] = File.readlines(app02.path("puma.log"), chomp: true).grep(/map\.yml/).first&.gsub(/\[\d+\] /, "")
   end
-  data = data.slice(:point, :before, :failed, :rollback, :twice, :again, :puma_log)
+  data = data.slice(:point, :before, :failed, :rollback, :twice, :again, :puma_log, :screen)
   Lab.save("#{__dir__}/#{point}.json", data, revisions)
   Lab.lap(point)
 end

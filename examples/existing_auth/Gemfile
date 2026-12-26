@@ -1,0 +1,14 @@
+source "https://rubygems.org"
+
+ruby "3.4.8"
+
+gem "rails", "8.1.2"
+gem "mysql2", "0.5.7"
+gem "bcrypt", "3.1.21"
+gem "propshaft", "1.3.1"
+gem "json", "~> 2.9"
+gem "rspec", "~> 3.13", require: false
+# Deviseのアプリだけで読み込む。環境変数 RAILS_GROUPS で指定する。
+group :devise do
+  gem "devise", "5.0.4"
+end

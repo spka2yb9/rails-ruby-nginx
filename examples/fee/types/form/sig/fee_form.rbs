@@ -1,0 +1,3 @@
+class FeeForm
+  def total: (Hash[String, String]) -> Integer
+end

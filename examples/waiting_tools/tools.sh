@@ -1,4 +1,4 @@
-# 第9部の実行結果を記録するときに共通で使う関数。呼び出し元が作った一時ディレクトリ $work の中だけで動かす。
+# 第11部の実行結果を記録するときに共通で使う関数。呼び出し元が作った一時ディレクトリ $work の中だけで動かす。
 # Nginxは、Dockerのイメージ nginx:1.30.6 から実行ファイルとライブラリを取り出して動かす。
 tools=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 export BUNDLE_GEMFILE="$tools/Gemfile"

@@ -1,0 +1,1042 @@
+{
+  "after": {
+    "add": {
+      "app01": "same",
+      "app02": "same",
+      "app03": "new"
+    },
+    "ami": {
+      "least": 0,
+      "servers": {
+        "app01": "new",
+        "app02": "new",
+        "app03": "new"
+      }
+    },
+    "resize": {
+      "least": 0,
+      "servers": {
+        "app01": "same",
+        "app02": "same",
+        "app03": "same"
+      }
+    }
+  },
+  "by_hand": {
+    "copy": [
+      {
+        "logged": 1,
+        "server": "app01",
+        "uploads": [
+          "201",
+          "201"
+        ]
+      },
+      {
+        "logged": 0,
+        "server": "app02",
+        "uploads": [
+          "201",
+          "201"
+        ]
+      },
+      {
+        "logged": 1,
+        "server": "app03",
+        "uploads": [
+          "201",
+          "201"
+        ]
+      }
+    ],
+    "file": [
+      {
+        "logged": 0,
+        "server": "app01",
+        "uploads": [
+          "201",
+          "201"
+        ]
+      },
+      {
+        "logged": 0,
+        "server": "app02",
+        "uploads": [
+          "201",
+          "201"
+        ]
+      },
+      {
+        "logged": 0,
+        "server": "app03",
+        "uploads": [
+          "201",
+          "201"
+        ]
+      }
+    ],
+    "runbook": [
+      {
+        "logged": 1,
+        "server": "app01",
+        "uploads": [
+          "201",
+          "201"
+        ]
+      },
+      {
+        "logged": 0,
+        "server": "app02",
+        "uploads": [
+          "201",
+          "201"
+        ]
+      },
+      {
+        "logged": 0,
+        "server": "app03",
+        "uploads": [
+          "413",
+          "413"
+        ]
+      }
+    ]
+  },
+  "distribute": {
+    "direct_edit": {
+      "after": {
+        "app01": [
+          "201",
+          "413"
+        ],
+        "app02": [
+          "201",
+          "413"
+        ],
+        "app03": [
+          "201",
+          "413"
+        ]
+      },
+      "before": {
+        "app01": [
+          "201",
+          "413"
+        ],
+        "app02": [
+          "201",
+          "201"
+        ],
+        "app03": [
+          "201",
+          "413"
+        ]
+      },
+      "output": [
+        "app01 ok",
+        "app02 changed",
+        "app03 ok"
+      ]
+    },
+    "first_time": {
+      "after": {
+        "app01": [
+          "201",
+          "413"
+        ],
+        "app02": [
+          "201",
+          "413"
+        ],
+        "app03": [
+          "201",
+          "413"
+        ]
+      },
+      "before": {
+        "app01": [
+          "201",
+          "413"
+        ],
+        "app02": [
+          "201",
+          "413"
+        ],
+        "app03": [
+          "413",
+          "413"
+        ]
+      },
+      "output": [
+        "app01 changed",
+        "app02 changed",
+        "app03 changed"
+      ]
+    },
+    "second_time": {
+      "after": {
+        "app01": [
+          "201",
+          "413"
+        ],
+        "app02": [
+          "201",
+          "413"
+        ],
+        "app03": [
+          "201",
+          "413"
+        ]
+      },
+      "before": {
+        "app01": [
+          "201",
+          "413"
+        ],
+        "app02": [
+          "201",
+          "413"
+        ],
+        "app03": [
+          "201",
+          "413"
+        ]
+      },
+      "output": [
+        "app01 ok",
+        "app02 ok",
+        "app03 ok"
+      ]
+    },
+    "typo": {
+      "after": {
+        "app01": [
+          "201",
+          "413"
+        ],
+        "app02": [
+          "201",
+          "413"
+        ],
+        "app03": [
+          "201",
+          "413"
+        ]
+      },
+      "before": {
+        "app01": [
+          "201",
+          "413"
+        ],
+        "app02": [
+          "201",
+          "413"
+        ],
+        "app03": [
+          "201",
+          "413"
+        ]
+      },
+      "output": [
+        "app01 failed"
+      ]
+    }
+  },
+  "lock": {
+    "code": 1,
+    "text": "Error: Error acquiring the state lock\nLock Info:\n  ID:        00000000-0000-0000-0000-000000000001\n  Path:      events-terraform/production.tfstate\n  Operation: OperationTypeApply\n  Who:       taro@pc-1\n  Version:   1.17.3\n  Created:   2027-07-05 01:20:00 +0000 UTC"
+  },
+  "plans": {
+    "add": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_instance.app[\"app03\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app03\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        }
+      ],
+      "lines": [
+        "  # aws_instance.app[\"app03\"] will be created",
+        "  + resource \"aws_instance\" \"app\" {",
+        "      + ami                                  = \"ami-0abcdef1234567890\"",
+        "      + id                                   = (known after apply)",
+        "      + instance_type                        = \"t3.medium\"",
+        "  # aws_lb_target_group_attachment.app[\"app03\"] will be created",
+        "  + resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      + id               = (known after apply)",
+        "Plan: 2 to add, 0 to change, 0 to destroy."
+      ],
+      "plan": "Plan: 2 to add, 0 to change, 0 to destroy."
+    },
+    "again": {
+      "code": 0,
+      "items": [],
+      "lines": [
+        "No changes. Your infrastructure matches the configuration."
+      ],
+      "plan": "No changes. Your infrastructure matches the configuration."
+    },
+    "ami": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_instance.app[\"app01\"]",
+          "because": [
+            "ami"
+          ],
+          "diff": {
+            "ami": [
+              "ami-0abcdef1234567890",
+              "ami-0fedcba9876543210"
+            ]
+          },
+          "symbol": "-/+"
+        },
+        {
+          "address": "aws_instance.app[\"app02\"]",
+          "because": [
+            "ami"
+          ],
+          "diff": {
+            "ami": [
+              "ami-0abcdef1234567890",
+              "ami-0fedcba9876543210"
+            ]
+          },
+          "symbol": "-/+"
+        },
+        {
+          "address": "aws_instance.app[\"app03\"]",
+          "because": [
+            "ami"
+          ],
+          "diff": {
+            "ami": [
+              "ami-0abcdef1234567890",
+              "ami-0fedcba9876543210"
+            ]
+          },
+          "symbol": "-/+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app01\"]",
+          "because": [
+            "target_id"
+          ],
+          "diff": {},
+          "symbol": "-/+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app02\"]",
+          "because": [
+            "target_id"
+          ],
+          "diff": {},
+          "symbol": "-/+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app03\"]",
+          "because": [
+            "target_id"
+          ],
+          "diff": {},
+          "symbol": "-/+"
+        }
+      ],
+      "lines": [
+        "  # aws_instance.app[\"app01\"] must be replaced",
+        "-/+ resource \"aws_instance\" \"app\" {",
+        "      ~ ami                                  = \"ami-0abcdef1234567890\" -> \"ami-0fedcba9876543210\" # forces replacement",
+        "      ~ id                                   = \"i-00000000000000001\" -> (known after apply)",
+        "  # aws_instance.app[\"app02\"] must be replaced",
+        "-/+ resource \"aws_instance\" \"app\" {",
+        "      ~ ami                                  = \"ami-0abcdef1234567890\" -> \"ami-0fedcba9876543210\" # forces replacement",
+        "      ~ id                                   = \"i-00000000000000002\" -> (known after apply)",
+        "  # aws_instance.app[\"app03\"] must be replaced",
+        "-/+ resource \"aws_instance\" \"app\" {",
+        "      ~ ami                                  = \"ami-0abcdef1234567890\" -> \"ami-0fedcba9876543210\" # forces replacement",
+        "      ~ id                                   = \"i-00000000000000003\" -> (known after apply)",
+        "  # aws_lb_target_group_attachment.app[\"app01\"] must be replaced",
+        "-/+ resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      ~ id               = \"arn:aws:elasticloadbalancing:ap-northeast-1:123456789012:targetgroup/events-app/0000000000000001,i-00000000000000001\" -> (known after apply)",
+        "      ~ target_id        = \"i-00000000000000001\" -> (known after apply) # forces replacement",
+        "  # aws_lb_target_group_attachment.app[\"app02\"] must be replaced",
+        "-/+ resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      ~ id               = \"arn:aws:elasticloadbalancing:ap-northeast-1:123456789012:targetgroup/events-app/0000000000000001,i-00000000000000002\" -> (known after apply)",
+        "      ~ target_id        = \"i-00000000000000002\" -> (known after apply) # forces replacement",
+        "  # aws_lb_target_group_attachment.app[\"app03\"] must be replaced",
+        "-/+ resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      ~ id               = \"arn:aws:elasticloadbalancing:ap-northeast-1:123456789012:targetgroup/events-app/0000000000000001,i-00000000000000003\" -> (known after apply)",
+        "      ~ target_id        = \"i-00000000000000003\" -> (known after apply) # forces replacement",
+        "Plan: 6 to add, 0 to change, 6 to destroy."
+      ],
+      "plan": "Plan: 6 to add, 0 to change, 6 to destroy."
+    },
+    "encrypt": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_db_instance.main",
+          "because": [
+            "storage_encrypted"
+          ],
+          "diff": {
+            "storage_encrypted": [
+              false,
+              true
+            ]
+          },
+          "symbol": "-/+"
+        }
+      ],
+      "lines": [
+        "  # aws_db_instance.main must be replaced",
+        "-/+ resource \"aws_db_instance\" \"main\" {",
+        "      ~ id                                    = \"db-00000000000000000000000001\" -> (known after apply)",
+        "      ~ storage_encrypted                     = false -> true # forces replacement",
+        "Plan: 1 to add, 0 to change, 1 to destroy."
+      ],
+      "plan": "Plan: 1 to add, 0 to change, 1 to destroy."
+    },
+    "first": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_instance.app[\"app01\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_instance.app[\"app02\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_lb_target_group.app",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app01\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app02\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_security_group.app",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_subnet.app",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_vpc.main",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_vpc_security_group_ingress_rule.app_http",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        }
+      ],
+      "lines": [
+        "  # aws_instance.app[\"app01\"] will be created",
+        "  + resource \"aws_instance\" \"app\" {",
+        "      + ami                                  = \"ami-0abcdef1234567890\"",
+        "      + id                                   = (known after apply)",
+        "      + instance_type                        = \"t3.medium\"",
+        "  # aws_instance.app[\"app02\"] will be created",
+        "  + resource \"aws_instance\" \"app\" {",
+        "      + ami                                  = \"ami-0abcdef1234567890\"",
+        "      + id                                   = (known after apply)",
+        "      + instance_type                        = \"t3.medium\"",
+        "  # aws_lb_target_group.app will be created",
+        "  + resource \"aws_lb_target_group\" \"app\" {",
+        "      + id                                 = (known after apply)",
+        "  # aws_lb_target_group_attachment.app[\"app01\"] will be created",
+        "  + resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      + id               = (known after apply)",
+        "  # aws_lb_target_group_attachment.app[\"app02\"] will be created",
+        "  + resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      + id               = (known after apply)",
+        "  # aws_security_group.app will be created",
+        "  + resource \"aws_security_group\" \"app\" {",
+        "      + description            = \"app servers\"",
+        "      + id                     = (known after apply)",
+        "  # aws_subnet.app will be created",
+        "  + resource \"aws_subnet\" \"app\" {",
+        "      + id                                             = (known after apply)",
+        "  # aws_vpc.main will be created",
+        "  + resource \"aws_vpc\" \"main\" {",
+        "      + id                                   = (known after apply)",
+        "  # aws_vpc_security_group_ingress_rule.app_http will be created",
+        "  + resource \"aws_vpc_security_group_ingress_rule\" \"app_http\" {",
+        "      + cidr_ipv4              = \"10.0.0.0/24\"",
+        "      + description            = \"from load balancer\"",
+        "      + from_port              = 80",
+        "      + id                     = (known after apply)",
+        "      + ip_protocol            = \"tcp\"",
+        "      + security_group_id      = (known after apply)",
+        "      + to_port                = 80",
+        "Plan: 9 to add, 0 to change, 0 to destroy."
+      ],
+      "plan": "Plan: 9 to add, 0 to change, 0 to destroy."
+    },
+    "import_generate": {
+      "code": 1,
+      "error": "Error: Value for unconfigurable attribute\n\n  with aws_security_group.db,\n  on generated.tf line 1:\n  (source code not available)\n\nCan't configure a value for \"arn\": its value will be decided automatically\nbased on the result of applying this configuration.\n\nError: Invalid or unknown key\n\n  with aws_security_group.db,\n  on generated.tf line 14:\n  (source code not available)\n\n\nError: Conflicting configuration arguments\n\n  with aws_security_group.db,\n  on generated.tf line 16:\n  (source code not available)\n\n\"name\": conflicts with name_prefix\n\nError: Conflicting configuration arguments\n\n  with aws_security_group.db,\n  on generated.tf line 17:\n  (source code not available)\n\n\"name_prefix\": conflicts with name\n\nError: Value for unconfigurable attribute\n\n  with aws_security_group.db,\n  on generated.tf line 18:\n  (source code not available)\n\nCan't configure a value for \"owner_id\": its value will be decided\nautomatically based on the result of applying this configuration.",
+      "items": [],
+      "lines": [
+        "Error: Value for unconfigurable attribute",
+        "Error: Invalid or unknown key",
+        "Error: Conflicting configuration arguments",
+        "Error: Conflicting configuration arguments",
+        "Error: Value for unconfigurable attribute"
+      ]
+    },
+    "import_guess": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_security_group.db",
+          "because": [
+            "description"
+          ],
+          "diff": {
+            "description": [
+              "DB (made by hand)",
+              "database"
+            ]
+          },
+          "symbol": "-/+"
+        }
+      ],
+      "lines": [
+        "  # aws_security_group.db must be replaced",
+        "  # (imported from \"sg-00000000000000001\")",
+        "  # Warning: this will destroy the imported resource",
+        "-/+ resource \"aws_security_group\" \"db\" {",
+        "      ~ description            = \"DB (made by hand)\" -> \"database\" # forces replacement",
+        "      ~ id                     = \"sg-00000000000000001\" -> (known after apply)",
+        "Plan: 1 to import, 1 to add, 0 to change, 1 to destroy."
+      ],
+      "plan": "Plan: 1 to import, 1 to add, 0 to change, 1 to destroy."
+    },
+    "import_same": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_security_group.db",
+          "because": [],
+          "diff": {},
+          "symbol": ""
+        }
+      ],
+      "lines": [
+        "  # aws_security_group.db will be imported",
+        "        description = \"DB (made by hand)\"",
+        "        id          = \"sg-00000000000000001\"",
+        "Plan: 1 to import, 0 to add, 0 to change, 0 to destroy."
+      ],
+      "plan": "Plan: 1 to import, 0 to add, 0 to change, 0 to destroy."
+    },
+    "moved": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_instance.web[\"app01\"]",
+          "because": [],
+          "diff": {},
+          "moved_from": "aws_instance.app[\"app01\"]",
+          "symbol": ""
+        },
+        {
+          "address": "aws_instance.web[\"app02\"]",
+          "because": [],
+          "diff": {},
+          "moved_from": "aws_instance.app[\"app02\"]",
+          "symbol": ""
+        },
+        {
+          "address": "aws_instance.web[\"app03\"]",
+          "because": [],
+          "diff": {},
+          "moved_from": "aws_instance.app[\"app03\"]",
+          "symbol": ""
+        }
+      ],
+      "lines": [
+        "  # aws_instance.app[\"app01\"] has moved to aws_instance.web[\"app01\"]",
+        "        id                                   = \"i-00000000000000001\"",
+        "  # aws_instance.app[\"app02\"] has moved to aws_instance.web[\"app02\"]",
+        "        id                                   = \"i-00000000000000002\"",
+        "  # aws_instance.app[\"app03\"] has moved to aws_instance.web[\"app03\"]",
+        "        id                                   = \"i-00000000000000003\"",
+        "Plan: 0 to add, 0 to change, 0 to destroy."
+      ],
+      "plan": "Plan: 0 to add, 0 to change, 0 to destroy."
+    },
+    "prevent": {
+      "code": 1,
+      "error": "Error: Instance cannot be destroyed\n\n  on db.tf line 7:\n   7: resource \"aws_db_instance\" \"main\" {\n\nResource aws_db_instance.main has lifecycle.prevent_destroy set, but the plan\ncalls for this resource to be destroyed. To avoid this error and continue\nwith the plan, either disable lifecycle.prevent_destroy or reduce the scope\nof the plan using the -target option.",
+      "items": [],
+      "lines": [
+        "  # aws_db_instance.main must be replaced",
+        "-/+ resource \"aws_db_instance\" \"main\" {",
+        "      ~ id                                    = \"db-00000000000000000000000001\" -> (known after apply)",
+        "      ~ storage_encrypted                     = false -> true # forces replacement",
+        "Plan: 1 to add, 0 to change, 1 to destroy.",
+        "Error: Instance cannot be destroyed"
+      ],
+      "plan": "Plan: 1 to add, 0 to change, 1 to destroy."
+    },
+    "rename": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_instance.app[\"app01\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "-"
+        },
+        {
+          "address": "aws_instance.app[\"app02\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "-"
+        },
+        {
+          "address": "aws_instance.app[\"app03\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "-"
+        },
+        {
+          "address": "aws_instance.web[\"app01\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_instance.web[\"app02\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_instance.web[\"app03\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app01\"]",
+          "because": [
+            "target_id"
+          ],
+          "diff": {},
+          "symbol": "-/+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app02\"]",
+          "because": [
+            "target_id"
+          ],
+          "diff": {},
+          "symbol": "-/+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app03\"]",
+          "because": [
+            "target_id"
+          ],
+          "diff": {},
+          "symbol": "-/+"
+        }
+      ],
+      "lines": [
+        "  # aws_instance.app[\"app01\"] will be destroyed",
+        "  # (because aws_instance.app is not in configuration)",
+        "  - resource \"aws_instance\" \"app\" {",
+        "      - ami                                  = \"ami-0abcdef1234567890\" -> null",
+        "      - id                                   = \"i-00000000000000001\" -> null",
+        "      - instance_type                        = \"t3.medium\" -> null",
+        "  # aws_instance.app[\"app02\"] will be destroyed",
+        "  # (because aws_instance.app is not in configuration)",
+        "  - resource \"aws_instance\" \"app\" {",
+        "      - ami                                  = \"ami-0abcdef1234567890\" -> null",
+        "      - id                                   = \"i-00000000000000002\" -> null",
+        "      - instance_type                        = \"t3.medium\" -> null",
+        "  # aws_instance.app[\"app03\"] will be destroyed",
+        "  # (because aws_instance.app is not in configuration)",
+        "  - resource \"aws_instance\" \"app\" {",
+        "      - ami                                  = \"ami-0abcdef1234567890\" -> null",
+        "      - id                                   = \"i-00000000000000003\" -> null",
+        "      - instance_type                        = \"t3.medium\" -> null",
+        "  # aws_instance.web[\"app01\"] will be created",
+        "  + resource \"aws_instance\" \"web\" {",
+        "      + ami                                  = \"ami-0abcdef1234567890\"",
+        "      + id                                   = (known after apply)",
+        "      + instance_type                        = \"t3.medium\"",
+        "  # aws_instance.web[\"app02\"] will be created",
+        "  + resource \"aws_instance\" \"web\" {",
+        "      + ami                                  = \"ami-0abcdef1234567890\"",
+        "      + id                                   = (known after apply)",
+        "      + instance_type                        = \"t3.medium\"",
+        "  # aws_instance.web[\"app03\"] will be created",
+        "  + resource \"aws_instance\" \"web\" {",
+        "      + ami                                  = \"ami-0abcdef1234567890\"",
+        "      + id                                   = (known after apply)",
+        "      + instance_type                        = \"t3.medium\"",
+        "  # aws_lb_target_group_attachment.app[\"app01\"] must be replaced",
+        "-/+ resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      ~ id               = \"arn:aws:elasticloadbalancing:ap-northeast-1:123456789012:targetgroup/events-app/0000000000000001,i-00000000000000001\" -> (known after apply)",
+        "      ~ target_id        = \"i-00000000000000001\" -> (known after apply) # forces replacement",
+        "  # aws_lb_target_group_attachment.app[\"app02\"] must be replaced",
+        "-/+ resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      ~ id               = \"arn:aws:elasticloadbalancing:ap-northeast-1:123456789012:targetgroup/events-app/0000000000000001,i-00000000000000002\" -> (known after apply)",
+        "      ~ target_id        = \"i-00000000000000002\" -> (known after apply) # forces replacement",
+        "  # aws_lb_target_group_attachment.app[\"app03\"] must be replaced",
+        "-/+ resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      ~ id               = \"arn:aws:elasticloadbalancing:ap-northeast-1:123456789012:targetgroup/events-app/0000000000000001,i-00000000000000003\" -> (known after apply)",
+        "      ~ target_id        = \"i-00000000000000003\" -> (known after apply) # forces replacement",
+        "Plan: 6 to add, 0 to change, 6 to destroy."
+      ],
+      "plan": "Plan: 6 to add, 0 to change, 6 to destroy."
+    },
+    "resize": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_instance.app[\"app01\"]",
+          "because": [],
+          "diff": {
+            "instance_type": [
+              "t3.medium",
+              "t3.large"
+            ]
+          },
+          "symbol": "~"
+        },
+        {
+          "address": "aws_instance.app[\"app02\"]",
+          "because": [],
+          "diff": {
+            "instance_type": [
+              "t3.medium",
+              "t3.large"
+            ]
+          },
+          "symbol": "~"
+        },
+        {
+          "address": "aws_instance.app[\"app03\"]",
+          "because": [],
+          "diff": {
+            "instance_type": [
+              "t3.medium",
+              "t3.large"
+            ]
+          },
+          "symbol": "~"
+        }
+      ],
+      "lines": [
+        "  # aws_instance.app[\"app01\"] will be updated in-place",
+        "  ~ resource \"aws_instance\" \"app\" {",
+        "        id                                   = \"i-00000000000000001\"",
+        "      ~ instance_type                        = \"t3.medium\" -> \"t3.large\"",
+        "  # aws_instance.app[\"app02\"] will be updated in-place",
+        "  ~ resource \"aws_instance\" \"app\" {",
+        "        id                                   = \"i-00000000000000002\"",
+        "      ~ instance_type                        = \"t3.medium\" -> \"t3.large\"",
+        "  # aws_instance.app[\"app03\"] will be updated in-place",
+        "  ~ resource \"aws_instance\" \"app\" {",
+        "        id                                   = \"i-00000000000000003\"",
+        "      ~ instance_type                        = \"t3.medium\" -> \"t3.large\"",
+        "Plan: 0 to add, 3 to change, 0 to destroy."
+      ],
+      "plan": "Plan: 0 to add, 3 to change, 0 to destroy."
+    },
+    "resized": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_instance.app[\"app02\"]",
+          "because": [],
+          "diff": {
+            "instance_type": [
+              "t3.xlarge",
+              "t3.medium"
+            ]
+          },
+          "symbol": "~"
+        }
+      ],
+      "lines": [
+        "  # aws_instance.app[\"app02\"] will be updated in-place",
+        "  ~ resource \"aws_instance\" \"app\" {",
+        "        id                                   = \"i-00000000000000001\"",
+        "      ~ instance_type                        = \"t3.xlarge\" -> \"t3.medium\"",
+        "Plan: 0 to add, 1 to change, 0 to destroy."
+      ],
+      "plan": "Plan: 0 to add, 1 to change, 0 to destroy."
+    },
+    "rule_added": {
+      "code": 0,
+      "items": [],
+      "lines": [
+        "No changes. Your infrastructure matches the configuration."
+      ],
+      "plan": "No changes. Your infrastructure matches the configuration."
+    },
+    "rule_changed": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_vpc_security_group_ingress_rule.app_http",
+          "because": [],
+          "diff": {
+            "cidr_ipv4": [
+              "0.0.0.0/0",
+              "10.0.0.0/24"
+            ]
+          },
+          "symbol": "~"
+        }
+      ],
+      "lines": [
+        "  # aws_vpc_security_group_ingress_rule.app_http will be updated in-place",
+        "  ~ resource \"aws_vpc_security_group_ingress_rule\" \"app_http\" {",
+        "      ~ cidr_ipv4              = \"0.0.0.0/0\" -> \"10.0.0.0/24\"",
+        "        id                     = \"sgr-00000000000000001\"",
+        "Plan: 0 to add, 1 to change, 0 to destroy."
+      ],
+      "plan": "Plan: 0 to add, 1 to change, 0 to destroy."
+    },
+    "state_lost": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_instance.app[\"app01\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_instance.app[\"app02\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_instance.app[\"app03\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_lb_target_group.app",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app01\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app02\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_lb_target_group_attachment.app[\"app03\"]",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_security_group.app",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_subnet.app",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_vpc.main",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        },
+        {
+          "address": "aws_vpc_security_group_ingress_rule.app_http",
+          "because": [],
+          "diff": {},
+          "symbol": "+"
+        }
+      ],
+      "lines": [
+        "  # aws_instance.app[\"app01\"] will be created",
+        "  + resource \"aws_instance\" \"app\" {",
+        "      + ami                                  = \"ami-0abcdef1234567890\"",
+        "      + id                                   = (known after apply)",
+        "      + instance_type                        = \"t3.medium\"",
+        "  # aws_instance.app[\"app02\"] will be created",
+        "  + resource \"aws_instance\" \"app\" {",
+        "      + ami                                  = \"ami-0abcdef1234567890\"",
+        "      + id                                   = (known after apply)",
+        "      + instance_type                        = \"t3.medium\"",
+        "  # aws_instance.app[\"app03\"] will be created",
+        "  + resource \"aws_instance\" \"app\" {",
+        "      + ami                                  = \"ami-0abcdef1234567890\"",
+        "      + id                                   = (known after apply)",
+        "      + instance_type                        = \"t3.medium\"",
+        "  # aws_lb_target_group.app will be created",
+        "  + resource \"aws_lb_target_group\" \"app\" {",
+        "      + id                                 = (known after apply)",
+        "  # aws_lb_target_group_attachment.app[\"app01\"] will be created",
+        "  + resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      + id               = (known after apply)",
+        "  # aws_lb_target_group_attachment.app[\"app02\"] will be created",
+        "  + resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      + id               = (known after apply)",
+        "  # aws_lb_target_group_attachment.app[\"app03\"] will be created",
+        "  + resource \"aws_lb_target_group_attachment\" \"app\" {",
+        "      + id               = (known after apply)",
+        "  # aws_security_group.app will be created",
+        "  + resource \"aws_security_group\" \"app\" {",
+        "      + description            = \"app servers\"",
+        "      + id                     = (known after apply)",
+        "  # aws_subnet.app will be created",
+        "  + resource \"aws_subnet\" \"app\" {",
+        "      + id                                             = (known after apply)",
+        "  # aws_vpc.main will be created",
+        "  + resource \"aws_vpc\" \"main\" {",
+        "      + id                                   = (known after apply)",
+        "  # aws_vpc_security_group_ingress_rule.app_http will be created",
+        "  + resource \"aws_vpc_security_group_ingress_rule\" \"app_http\" {",
+        "      + cidr_ipv4              = \"10.0.0.0/24\"",
+        "      + description            = \"from load balancer\"",
+        "      + from_port              = 80",
+        "      + id                     = (known after apply)",
+        "      + ip_protocol            = \"tcp\"",
+        "      + security_group_id      = (known after apply)",
+        "      + to_port                = 80",
+        "Plan: 11 to add, 0 to change, 0 to destroy."
+      ],
+      "plan": "Plan: 11 to add, 0 to change, 0 to destroy."
+    }
+  },
+  "rules": [
+    {
+      "description": "temporary",
+      "from": "203.0.113.10/32",
+      "port": 22
+    },
+    {
+      "description": "from load balancer",
+      "from": "10.0.0.0/24",
+      "port": 80
+    }
+  ],
+  "texts": {
+    "generated": [
+      "# __generated__ by Terraform",
+      "# Please review these resources and move them into your main configuration files.",
+      "",
+      "# __generated__ by Terraform",
+      "resource \"aws_security_group\" \"db\" {",
+      "  arn         = \"arn:aws:ec2:ap-northeast-1:123456789012:security-group/sg-00000000000000001\"",
+      "  description = \"DB (made by hand)\"",
+      "  egress = [{",
+      "    cidr_blocks      = [\"0.0.0.0/0\"]",
+      "    description      = \"\"",
+      "    from_port        = 0",
+      "    ipv6_cidr_blocks = []",
+      "    prefix_list_ids  = []",
+      "    protocol         = \"-1\"",
+      "    security_groups  = []",
+      "    self             = false",
+      "    to_port          = 0",
+      "  }]",
+      "  id                     = \"sg-00000000000000001\"",
+      "  ingress                = []",
+      "  name                   = \"events-db\"",
+      "  name_prefix            = \"\"",
+      "  owner_id               = \"123456789012\"",
+      "  region                 = \"ap-northeast-1\"",
+      "  revoke_rules_on_delete = null",
+      "  tags                   = {}",
+      "  tags_all               = {}",
+      "  vpc_id                 = \"vpc-00000000000000001\"",
+      "}"
+    ],
+    "state_list": [
+      "aws_instance.app[\"app01\"]",
+      "aws_instance.app[\"app02\"]",
+      "aws_instance.app[\"app03\"]",
+      "aws_lb_target_group.app",
+      "aws_lb_target_group_attachment.app[\"app01\"]",
+      "aws_lb_target_group_attachment.app[\"app02\"]",
+      "aws_lb_target_group_attachment.app[\"app03\"]",
+      "aws_security_group.app",
+      "aws_subnet.app",
+      "aws_vpc.main",
+      "aws_vpc_security_group_ingress_rule.app_http"
+    ],
+    "state_plain": [
+      "\"password\": \"dummy-password-8d1e\"",
+      "\"password_wo\": null",
+      "\"username\": \"admin\""
+    ],
+    "state_show": [
+      "    ami                                  = \"ami-0abcdef1234567890\"",
+      "    id                                   = \"i-00000000000000001\"",
+      "    instance_type                        = \"t3.medium\""
+    ],
+    "state_write_only": [
+      "\"password\": null",
+      "\"password_wo\": null",
+      "\"username\": \"admin\""
+    ],
+    "typo": [
+      "[emerg] invalid number of arguments in \"client_max_body_size\" directive in /etc/nginx/conf.d/events.conf:15",
+      "nginx: [emerg] invalid number of arguments in \"client_max_body_size\" directive in /etc/nginx/conf.d/events.conf:15",
+      "nginx: configuration file /etc/nginx/nginx.conf test failed"
+    ]
+  }
+}

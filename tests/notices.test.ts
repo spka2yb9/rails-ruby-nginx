@@ -28,12 +28,15 @@ import {
   countResult,
   countSteps,
   jobData,
+  nativeRows,
   kindOptions,
   payload,
   pickAnswer,
   pickChange,
   specResult,
   speedOptions,
+  webData,
+  webVisits,
   whereOptions,
 } from '../src/labs/notices/jobs'
 import {
@@ -48,18 +51,33 @@ import {
   outboxData,
   pickCut,
   pickHalt,
+  pickStore,
   pickTiming,
   searchSetup,
   searches,
+  storeData,
+  storeOptions,
+  storeResult,
   timingBeats,
   timingResult,
   versionOptions,
   wayOptions,
   whenOptions,
 } from '../src/labs/notices/outbox'
+import { domainResult, domainRows, outcomeRows, routeOptions, settingOptions } from '../src/labs/notices/domain'
+import {
+  addressData,
+  addressResult,
+  addressScenes,
+  askOptions,
+  linkRows,
+  pickAddress,
+  timingOptions,
+} from '../src/labs/notices/address'
+import { codeOptions, sceneOptions, stopData, stopResult, stopRows, stopTable } from '../src/labs/notices/stops'
 import { runSteps } from '../src/labs/sqlSteps'
 
-describe('第42章　予約確認メールを送信する', () => {
+describe('第54章　予約確認メールを送信する', () => {
   it('HTML形式だけのメールをテキストで表示するとタグが混ざり、両方の形式があれば本文だけになる', () => {
     expect(openMail('html', 'text').body).toContain('<td>1</td>')
     expect(openMail('both', 'text').body).not.toContain('<')
@@ -113,9 +131,67 @@ describe('第42章　予約確認メールを送信する', () => {
     for (const f of fateOptions)
       for (const d of depthOptions) expect(trailOf(f.value, d.value).filter((s) => s.lines)).toHaveLength(Number(d.value) + 1)
   })
+
+  it('3つとも登録したときだけ、本物のメールを確認でき、なりすましだけが拒否される', () => {
+    expect(outcomeRows).toEqual([
+      ['なし', '受信側の基準で判断', '受信側の基準で判断', '受信側の基準で判断', '受信側の基準で判断'],
+      ['SPF', '受信側の基準で判断', '受信側の基準で判断', '受信側の基準で判断', '受信側の基準で判断'],
+      ['SPFとDMARC', '確認できる', '拒否される', '拒否される', '拒否される'],
+      ['SPF、DKIM、DMARC', '確認できる', '確認できる', '確認できる', '拒否される'],
+    ])
+    for (const s of settingOptions)
+      for (const r of routeOptions) {
+        expect(domainRows(s.value, r.value).flat().join()).not.toMatch(/undefined/)
+        expect(domainResult(s.value, r.value).text).toBeTruthy()
+      }
+    expect(settingOptions.map((s) => domainResult(s.value, 'forged').good)).toEqual([false, true, true, true])
+    expect(settingOptions.map((s) => domainResult(s.value, 'haishin').good)).toEqual([false, false, false, true])
+  })
+
+  it('修正後は、一時的なエラーやリンクの自動検査では送信を止めない', () => {
+    expect(stopTable).toEqual([
+      ['宛先が存在しない', '送信しない', '送信しない'],
+      ['受信トレイがいっぱい', '送信する', '送信する'],
+      ['迷惑メールとして報告された', '送信しない', '送信しない'],
+      ['本人がお知らせを停止した', '送信する', '送信しない'],
+      ['リンクが自動で検査された', '送信する', '送信する'],
+    ])
+    expect(sceneOptions.map((s) => stopRows(s.value, 'before').map((row) => row[1] === '送信する'))).toEqual([
+      [true, true],
+      [true, true],
+      [true, true],
+      [true, false],
+      [true, false],
+    ])
+    for (const s of sceneOptions) for (const c of codeOptions) expect(stopResult(s.value, c.value).text).toBeTruthy()
+    expect(stopData.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click')
+  })
+
+  it('メールアドレスの変更で3つの場面のどれでも困らないのは、届いたことを確認し、今のパスワードも聞く場合だけ', () => {
+    const old = 'ito@example.test'
+    const safe = timingOptions.flatMap((t) =>
+      askOptions.filter((p) =>
+        addressScenes.every((s) => addressResult({ timing: t.value, password: p.value, scene: s.value }).good),
+      ).map((p) => [t.value, p.value]),
+    )
+    expect(safe).toEqual([['confirmed', 'asked']])
+    for (const { value: timing } of timingOptions)
+      for (const { value: password } of askOptions)
+        for (const { value: scene } of addressScenes) {
+          const view = { timing, password, scene }
+          const { account, login, message, mails } = pickAddress(view)
+          expect(login).toBe(account.email === old)
+          // 登録済みのアドレスでは変更されないが、画面の表示で会員だと分かるかが違う。
+          expect(addressResult(view).good).toBe(scene === 'taken' ? !message.includes('登録済み') : login)
+          if (mails.length) expect(mails[1]).toEqual([old, 'メールアドレスの変更を受け付けました'])
+        }
+    expect(linkRows.filter((r) => r[2] === '変更された').map((r) => r[1])).toEqual(['302'])
+    expect(linkRows.map((r) => r[1])).toEqual(['302', '200', '404', '404', '404', '404', '401', '404'])
+    expect(addressData.meanwhile.email).toBe(old)
+  })
 })
 
-describe('第43章　メール送信をバックグラウンドジョブにする', () => {
+describe('第55章　メール送信をバックグラウンドジョブにする', () => {
   it('ジョブで送信すると、SMTPサーバーの状態に関係なく完了画面がすぐに返る', () => {
     for (const { value } of speedOptions) expect(pickAnswer('later', value)).toMatchObject({ status: 303, seconds: 0, reservations: 1 })
     expect(pickAnswer('now', 'slow')).toMatchObject({ status: 303, seconds: 3 })
@@ -142,6 +218,16 @@ describe('第43章　メール送信をバックグラウンドジョブにす�
     expect(jobData.log.map((l) => l.split(': ').at(-1))).toEqual(['start', 'done'])
   })
 
+  it('ルートで確認しなければ、ログインしていない人でもSidekiqの管理画面を開いてジョブを削除できる', () => {
+    expect(webVisits).toEqual([
+      ['ログインしていない人', '200 開ける', '404 開けない'],
+      ['参加者の伊藤さん', '200 開ける', '404 開けない'],
+      ['運営の担当者', '200 開ける', '200 開ける'],
+    ])
+    expect(webData.left).toEqual({ open: 0, guarded: 3 })
+    expect(webData.waiting).toMatch(/^3件/)
+  })
+
   it('ジョブに渡した引数と実行前の変更によって、送信する内容が変わる', () => {
     const table = kindOptions.map((k) => changeOptions.map((c) => pickChange(k.value, c.value).mails[0] ?? pickChange(k.value, c.value).error))
     expect(table).toEqual([
@@ -159,13 +245,27 @@ describe('第43章　メール送信をバックグラウンドジョブにす�
     expect(argumentsOf('object')).toBe('{"_aj_globalid": "gid://member-app/Reservation/1"}')
   })
 
+  it('Sidekiqのクラスのジョブには、JSONで表せる値だけを渡せる', () => {
+    expect(nativeRows).toEqual([
+      ['予約番号', '渡せる', '渡せる', '1'],
+      ['予約のオブジェクト', '渡せる', 'エラー', '"#<Reservation:0x…>"'],
+      ['シンボル', '渡せる', 'エラー', '"web"'],
+      ['日付', '渡せる', 'エラー', '"2027-08-21"'],
+      ['キーがシンボルのハッシュ', '渡せる', 'エラー', '{"source": "web"}'],
+      ['キーが文字列のハッシュ', '渡せる', '渡せる', '{"source": "web"}'],
+    ])
+    expect(jobData.native.job).toMatchObject({ queue: 'mailers', retry: 5, args: [1] })
+    // 第56章。transactional_push! を設定すると、ロールバックしたジョブは残らず、コミットの後に1件入る。
+    expect(jobData.native.rollback).toEqual({ default: 1, transactional_push: 0, inside: 0, committed: 1 })
+  })
+
   it('本文に書いた番号のテストだけが失敗する', () => {
     const failed = Object.fromEntries(brokenOptions.map((b) => [b.value, specResult(b.value).text.match(/\d(?=番)/g) ?? []]))
     expect(failed).toEqual({ none: [], forgotten: ['1', '2'], named: ['1', '2', '3'], unchecked: ['3'], refused: ['4'] })
   })
 })
 
-describe('第44章　保存後に通知が漏れる原因を調べる', () => {
+describe('第56章　保存後に通知が漏れる原因を調べる', () => {
   it('コミットの後にエンキューする設定だけが、3つの場合のどれでも予約とジョブが一致する', () => {
     const good = versionOptions.map((v) => eventOptions.map((e) => timingResult(v.value, e.value).good))
     expect(good).toEqual([
@@ -197,6 +297,31 @@ describe('第44章　保存後に通知が漏れる原因を調べる', () => {
       [[0, 1, 0, false], [1, 1, 1, true], [1, 0, 0, false], [1, 1, 2, false]],
       [[0, 0, 0, true], [1, 0, 0, false], [1, 0, 0, false], [1, 1, 2, false]],
     ])
+  })
+
+  it('ジョブを予約と同じMySQLに保存すると漏れはなくなるが、重複は残る', () => {
+    const table = storeOptions.map((s) =>
+      cutOptions.map((c) => {
+        const { reservations, left, failed, mails } = pickStore(s.value, c.value)
+        const done = cutSteps(s.value === 'mysql' ? 'mysql' : 'deferred', c.value).filter((x) => x.done).length
+        return [done, reservations, left, failed, mails, storeResult(s.value, c.value).good]
+      }),
+    )
+    expect(table).toEqual([
+      [[1, 0, 0, 0, 0, true], [2, 1, 0, 0, 0, false], [4, 1, 0, 0, 0, false], [5, 1, 1, 0, 2, false]],
+      [[2, 0, 0, 0, 0, true], [3, 1, 1, 0, 1, true], [4, 1, 0, 1, 0, false], [5, 1, 1, 0, 2, false]],
+    ])
+    expect(storeData.enqueued.map((q) => q.replace(' …', ''))).toEqual([
+      'BEGIN',
+      'INSERT INTO reservations',
+      'INSERT INTO solid_queue_jobs',
+      'INSERT INTO solid_queue_ready_executions',
+      'COMMIT',
+    ])
+    expect(storeData.fetch).toMatch(/FROM solid_queue_ready_executions WHERE .* FOR UPDATE SKIP LOCKED$/)
+    expect(storeData.writes.enqueue.length + storeData.writes.perform.length).toBe(6)
+    expect(storeData.retried.mails).toBe(1)
+    expect(storeData.refused).toMatchObject({ jobs: { failed: 1 }, scheduled: 0 })
   })
 
   it('メッセージを保存しても、送信と記録の順番によって重複か確認の作業が残る', () => {

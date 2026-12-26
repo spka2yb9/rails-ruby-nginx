@@ -1,0 +1,58 @@
+diff --git a/app/controllers/host/announcements_controller.rb b/app/controllers/host/announcements_controller.rb
+index f012617..6cb5c31 100644
+--- a/app/controllers/host/announcements_controller.rb
++++ b/app/controllers/host/announcements_controller.rb
+@@ -18,6 +18,6 @@ class Host::AnnouncementsController < Host::BaseController
+   end
+ 
+   def announcement_params
+-    params.expect(announcement: [:body])
++    params.expect(announcement: [:body, :ends_on])
+   end
+ end
+diff --git a/app/models/announcement.rb b/app/models/announcement.rb
+index 13a5ae8..c49d51e 100644
+--- a/app/models/announcement.rb
++++ b/app/models/announcement.rb
+@@ -1,4 +1,8 @@
+ class Announcement < ApplicationRecord
+   belongs_to :event
+   validates :body, length: {in: 1..200}
++
++  def shown?
++    ends_on.nil? || Date.current <= ends_on
++  end
+ end
+diff --git a/app/views/events/show.html.erb b/app/views/events/show.html.erb
+index 9d9714a..a724fba 100644
+--- a/app/views/events/show.html.erb
++++ b/app/views/events/show.html.erb
+@@ -1,4 +1,4 @@
+ <h1>親子の星空教室</h1>
+-<% if @event.announcement %>
++<% if @event.announcement&.shown? %>
+   <p><%= @event.announcement.body %></p>
+ <% end %>
+diff --git a/app/views/host/announcements/edit.html.erb b/app/views/host/announcements/edit.html.erb
+index 399de97..438603e 100644
+--- a/app/views/host/announcements/edit.html.erb
++++ b/app/views/host/announcements/edit.html.erb
+@@ -2,5 +2,7 @@
+ <%= form_with model: @announcement, url: host_event_announcement_path(@event), method: :patch do |form| %>
+   <%= form.label :body, "募集ページに表示する文" %>
+   <%= form.text_area :body %>
++  <%= form.label :ends_on, "表示の終了日" %>
++  <%= form.date_field :ends_on %>
+   <%= form.submit "保存する" %>
+ <% end %>
+diff --git a/db/migrate/20270723000000_add_ends_on_to_announcements.rb b/db/migrate/20270723000000_add_ends_on_to_announcements.rb
+new file mode 100644
+index 0000000..91877f7
+--- /dev/null
++++ b/db/migrate/20270723000000_add_ends_on_to_announcements.rb
+@@ -0,0 +1,5 @@
++class AddEndsOnToAnnouncements < ActiveRecord::Migration[8.1]
++  def change
++    add_column :announcements, :ends_on, :date
++  end
++end

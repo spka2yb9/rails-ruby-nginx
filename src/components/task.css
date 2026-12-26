@@ -1,0 +1,342 @@
+/* 演習の部品。本文より広く使う。 */
+article:has(> .task) {
+  max-width: none;
+}
+article:has(> .task) > :not(.task) {
+  max-width: 804px;
+  margin-inline: auto;
+}
+.task {
+  max-width: 1180px;
+  margin: 22px auto 26px;
+  overflow: clip;
+}
+.task .panel-head {
+  gap: 12px;
+}
+.task .panel-head .badge {
+  margin-left: auto;
+}
+.task .panel-head button {
+  padding: 5px 11px;
+  font-size: 13px;
+}
+.task-sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.task-sides > div {
+  min-width: 0;
+}
+/* テストが長くても、書いているコードと実行ボタンを画面に残す。結果が画面より長いときは、左の欄の中をスクロールする。 */
+@media (min-width: 1001px) {
+  .task-sides > div:first-child {
+    position: sticky;
+    top: var(--nav-height);
+    align-self: start;
+    max-height: calc(100dvh - var(--nav-height));
+    overflow: auto;
+  }
+}
+.task-sides > div + div {
+  border-left: 1px solid var(--line);
+  background: #fbfcff;
+}
+.task-sides .code-block {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+}
+.task-sides .code-block + .code-block {
+  border-top: 1px solid var(--line);
+}
+.task-sides .code-pre {
+  font-size: 13px;
+}
+.task .support {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.task .support summary {
+  padding: 11px 14px;
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.task .support .code-block {
+  border-top: 1px solid var(--line);
+}
+.code-input {
+  display: grid;
+  grid-template-columns: minmax(100%, max-content);
+  overflow-x: auto;
+  background: #fff;
+}
+.task .code-input > * {
+  grid-area: 1 / 1;
+  margin: 0;
+  min-height: 200px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--fg);
+  font: 13.5px/1.7 var(--mono);
+  tab-size: 2;
+  white-space: pre;
+}
+.code-input code {
+  padding: 0;
+  background: none;
+  font: inherit;
+}
+.task .code-input textarea {
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+  color: transparent;
+  caret-color: var(--fg);
+}
+.code-input textarea:focus-visible {
+  outline: 2px solid #91aaff;
+  outline-offset: -2px;
+}
+.task-run {
+  padding: 4px 22px 18px;
+  border-top: 1px solid var(--line);
+}
+.diff + .task-run {
+  padding-top: 16px;
+}
+.task-sides .task-run {
+  padding-inline: 14px;
+}
+.task-run p {
+  margin: 12px 0 8px;
+  font-size: 14.5px;
+}
+.task h3 {
+  margin: 14px 0 7px;
+  font-size: 14px;
+}
+.examples {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.examples li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 9px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.examples svg {
+  margin-top: 4px;
+  color: #b63431;
+}
+.examples .ok svg {
+  color: #167958;
+}
+.task .examples pre {
+  margin: 5px 0 2px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  color: #6e2a20;
+  background: #fff4f1;
+  font: 12.5px/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.task .log {
+  margin: 6px 0;
+  padding: 10px 13px;
+  border-radius: 7px;
+  color: var(--fg);
+  background: #f4f6fb;
+  font: 12.5px/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.task-tables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  padding: 4px 22px 18px;
+}
+.task-tables > div {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+/* 隠れた行に気づかないまま解かないように、表はなるべく全部の行を見せる。 */
+.task .scroll {
+  max-height: 560px;
+}
+.task .answer .scroll {
+  max-height: none;
+}
+.task-tables + .task-sides {
+  border-top: 1px solid var(--line);
+}
+.task-write {
+  padding: 18px 22px 16px;
+}
+.task-write textarea {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  font-size: 14.5px;
+  line-height: 1.8;
+  resize: vertical;
+}
+.clue,
+.answer {
+  border-top: 1px solid var(--line);
+  padding: 13px 22px;
+}
+.clue {
+  border-bottom: 1px solid var(--line);
+  padding-inline: 2px;
+}
+.clue + .clue {
+  margin-top: -1px;
+}
+article:has(> .task) {
+  counter-reset: clue;
+}
+.clue {
+  counter-increment: clue;
+}
+.clue summary::after {
+  margin-left: -5px;
+  content: counter(clue);
+}
+.clue summary,
+.answer summary {
+  color: var(--accent);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.answer > div {
+  max-width: 804px;
+  margin: 10px auto 4px;
+}
+.answer .ctl-check {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.answer h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+.task .diff {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+}
+.diff li > div {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+}
+.task .diff code {
+  padding: 0 14px 0 4px;
+  background: none;
+  font: 13px/1.75 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.diff .added > div {
+  background: #e9f7ef;
+}
+.diff .removed > div {
+  background: #fdefec;
+}
+.diff .hunk > div {
+  background: #f1f4fb;
+  color: var(--fg-muted);
+}
+.diff li button {
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: #8a97b2;
+  justify-content: center;
+}
+.diff li button:hover,
+.diff li button:focus-visible {
+  color: #fff;
+  background: var(--accent);
+}
+.diff textarea {
+  display: block;
+  width: calc(100% - 52px);
+  margin: 6px 18px 8px 34px;
+  padding: 8px 11px;
+  border: 1px solid #a9b8f6;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  resize: vertical;
+}
+.diff .reviewer {
+  margin: 6px 18px 8px 34px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: #f3f6ff;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.diff .reviewer .badge {
+  display: inline-block;
+  width: auto;
+  margin-right: 9px;
+  padding: 1px 8px;
+  color: var(--accent);
+  background: #e2e8ff;
+}
+.diff .reviewer small {
+  margin-right: 9px;
+  color: #a4471c;
+}
+.answer-note {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+.answer-note svg {
+  margin-top: 5px;
+}
+.answer-note p {
+  margin: 0;
+}
+.answer-note p + p {
+  margin-top: 9px;
+}
+@media (max-width: 1000px) {
+  .task-sides {
+    display: block;
+  }
+  .task-sides > div + div {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+}

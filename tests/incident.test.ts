@@ -19,19 +19,22 @@ import {
   times,
   ways,
 } from '../src/labs/incident/response'
+import * as switching from '../src/labs/incident/failover'
 import * as leak from '../src/labs/incident/leak'
 import * as postmortem from '../src/labs/incident/postmortem'
 import * as repair from '../src/labs/incident/repair'
 import * as restore from '../src/labs/incident/restore'
 import * as server from '../src/labs/incident/server'
+import failoverText from '../src/chapters/incident/Failover.tsx?raw'
 import leakText from '../src/chapters/incident/Leak.tsx?raw'
 import postmortemText from '../src/chapters/incident/Postmortem.tsx?raw'
 import repairText from '../src/chapters/incident/Repair.tsx?raw'
 import restoreText from '../src/chapters/incident/Restore.tsx?raw'
 import serverText from '../src/chapters/incident/Server.tsx?raw'
 import { booking, callers, firstId, impact, impactAt, minuteOf, momentOf, moments, spanOf, timeOf, views } from '../src/labs/incident/timeline'
+import { countOf, cpus, loadOf, mean, pickState, states } from '../src/labs/incident/load'
 
-describe('第65〜70章に共通する時刻と件数', () => {
+describe('第85〜90章に共通する時刻と件数', () => {
   it('出来事は時刻の順に並び、知った時刻は起きた時刻より前にならない', () => {
     const at = moments.map((m) => minuteOf(m.at))
     expect(at).toEqual([...at].sort((a, b) => a - b))
@@ -54,7 +57,7 @@ describe('第65〜70章に共通する時刻と件数', () => {
   })
 })
 
-describe('第65章の障害対応の開始', () => {
+describe('第85章の障害対応の開始', () => {
   it('時刻ごとに、届いた記録だけを根拠にする', () => {
     expect(times.map((t) => received(t.value).length)).toEqual([3, 7, 9, 12])
     expect(claims.map((c) => times.map((t) => judge(c.value, t.value).state))).toEqual([
@@ -130,7 +133,7 @@ describe('第65章の障害対応の開始', () => {
   })
 })
 
-describe('第66章のサーバーの切り分け', () => {
+describe('第86章のサーバーの切り分け', () => {
   const { disk } = server
   it('ディスクの使用率とログの大きさが、障害の記録と本文に合う', () => {
     const percent = (host: server.Host) => Math.ceil((100 * server.usedMb(host)) / server.total)
@@ -169,6 +172,21 @@ describe('第66章のサーバーの切り分け', () => {
     expect(disk.actions.restart.second.page).toBe(500)
   })
 
+  it('ロードアベレージが近い値でも、vmstatを見ると待っているものが分かる', () => {
+    for (const state of ['disk', 'busy'] as const) expect(loadOf(state)[0]).toBeGreaterThan(cpus)
+    expect([mean('disk', 'b'), mean('disk', 'id'), mean('busy', 'r'), mean('busy', 'id')]).toEqual([4, 0, 4, 0])
+    expect(mean('disk', 'wa')).toBeGreaterThan(80)
+    expect(mean('disk', 'us', 'sy')).toBeLessThan(15)
+    expect(mean('busy', 'us', 'sy')).toBeGreaterThan(90)
+    expect(mean('steal', 'st')).toBeGreaterThan(50)
+    // 速さを制限すると、ほかの処理を待たせない。
+    expect(countOf('disk')!).toBeGreaterThan(countOf('idle')! * 3)
+    expect(countOf('limited')!).toBeLessThan(countOf('idle')! * 2)
+    expect(loadOf('limited')[0]).toBeLessThan(cpus / 2)
+    expect(pickState('disk').processes.match(/^D cp /gm)).toHaveLength(4)
+    expect(states.filter((s) => pickState(s.value).ok).map((s) => s.value)).toEqual(['idle', 'limited'])
+  })
+
   it('最初に異常が見つかる項目が原因と一致し、証明書の期限切れだけは接続の確認でも見つかる', () => {
     for (const row of server.matrix()) {
       expect(server.same[row.value].status).toBe(500)
@@ -203,7 +221,7 @@ describe('第66章のサーバーの切り分け', () => {
   })
 })
 
-describe('第67章のDBの復元と照合', () => {
+describe('第87章のDBの復元と照合', () => {
   const { record } = restore
   it('RPOとRTOを満たす方法が、起きたことによって変わる', () => {
     const good = (loss: restore.Loss, rpo: restore.Limit, rto: restore.Limit) =>
@@ -264,7 +282,7 @@ describe('第67章のDBの復元と照合', () => {
   })
 })
 
-describe('第68章の通知と決済の補正', () => {
+describe('第88章の通知と決済の補正', () => {
   const { record } = repair
   const inText = (...texts: string[]) => texts.forEach((t) => expect(repairText).toContain(t))
   const notUnique = 'ActiveRecord::RecordNotUnique'
@@ -348,7 +366,7 @@ describe('第68章の通知と決済の補正', () => {
     expect(repair.afterRows().map((r) => r[2])).toEqual(['0件', '0件', '2件', '0件', '0件', '0件', '2件'])
     expect(record.after.twice).toBe(0)
     expect(Math.abs(spanOf(timeOf('pause'), timeOf('resume')) - 180)).toBeLessThan(5)
-    inText('補正の記録は7件です', '約180件', `<code>${notUnique}</code>`)
+    inText('補正の記録は7件です', '約3時間は', `<code>${notUnique}</code>`)
   })
 
   it('相手に合わせた文だけが、3つの疑問に答える', () => {
@@ -365,7 +383,7 @@ describe('第68章の通知と決済の補正', () => {
   })
 })
 
-describe('第69章の情報漏えいの疑い', () => {
+describe('第89章の情報漏えいの疑い', () => {
   const { record } = leak
   const inText = (...texts: string[]) => texts.forEach((t) => expect(leakText).toContain(t))
   it('記録を保存してから止めた場合だけ、リクエストを拒否し、記録も残る', () => {
@@ -440,14 +458,14 @@ describe('第69章の情報漏えいの疑い', () => {
   })
 })
 
-describe('第70章の再発防止策', () => {
+describe('第90章の再発防止策', () => {
   const { record } = postmortem
   const inText = (...texts: string[]) => texts.forEach((t) => expect(postmortemText).toContain(t))
   it('気づくまでと気づいた後の時間が、前の章の時刻と合う', () => {
     expect(postmortem.incidents.map((i) => [i.ttd, i.ttr])).toEqual([[12, 7], [6, 84], [4 * 1440 + 15 * 60 + 8, 5]])
     expect(postmortem.incidents.map((i) => i.share.toFixed(1))).toEqual(['63.2', '6.7', '99.9'])
     expect(postmortem.incidents.map((i) => postmortem.span(i.all))).toEqual(['19分', '90分', '4日15時間13分'])
-    // 認証情報の時刻は、第69章の本文と実行記録に合わせる。
+    // 認証情報の時刻は、第89章の本文と実行記録に合わせる。
     expect(leakText).toContain('7月8日19時12分に追加')
     expect(leakText).toContain('7月13日10時20分')
     expect(leak.orderOf('save').steps.find((s) => s.key === 'account')!.at).toBe('10:25')
@@ -499,7 +517,7 @@ describe('第70章の再発防止策', () => {
     expect(postmortem.failure).toContain(names[0])
   })
 
-  it('しきい値ごとの時刻が、第66章のログの大きさから計算した使用率に合う', () => {
+  it('しきい値ごとの時刻が、第86章のログの大きさから計算した使用率に合う', () => {
     const { alertAt, percentAt, fullAt } = postmortem
     expect(percentAt('app02', fullAt)).toBeCloseTo(100)
     expect(percentAt('app02', fullAt)).toBeCloseTo((100 * server.usedMb('app02')) / server.total)
@@ -527,5 +545,27 @@ describe('第70章の再発防止策', () => {
     expect([postmortem.luckyOf('3', '3'), postmortem.luckyOf('12', '3')]).toEqual([37, 78])
     expect(Math.exp(-3 / 12)).toBeCloseTo(0.78, 2)
     inText('37チーム', '78チーム', '約0.78')
+  })
+
+  it('DBを切り替えた記録が本文と合う', () => {
+    const { failover, times } = switching
+    const has = (...texts: (string | number)[]) => texts.forEach((t) => expect(failoverText).toContain(`${t}`))
+    has(`${times.failed}秒後に`, `${times.switched}秒後に名前`, `名前が変わるまでの${times.switched - times.failed}秒間は500エラー`, `故障から${times.switched - times.failed}秒`)
+    const page = (way: switching.Way, setting: switching.Setting) => failover(way, setting).rows[2].spans.at(-1)!.name
+
+    // 前のDBに接続し直すと、募集ページは表示できるのに、申し込みは再起動するまで失敗する。
+    const stale = failover('stale', 'default')
+    expect([stale.recovered, page('stale', 'default'), stale.restarted]).toEqual([undefined, 'db01で成功', { status: 201, server: 'db02' }])
+    expect(stale.error).toContain('--read-only')
+
+    expect(failover('cut', 'default').recovered).toBe(times.switched)
+    const silent = failover('silent', 'default')
+    expect([silent.recovered, silent.rows[1].spans.at(-1)!.name]).toEqual([undefined, '返らない'])
+    expect(silent.longest).toBeGreaterThanOrEqual(60)
+
+    // 上限を付けると、どの場合も再起動せずに db02 で申し込める。
+    expect(switching.ways.map((w) => page(w.value, 'limits'))).toEqual(['db02で成功', 'db02で成功', 'db02で成功'])
+    expect([failover('silent', 'limits').longest, failover('stale', 'limits').recovered]).toEqual([5, 10])
+    has('申し込みは5秒でエラーになり')
   })
 })

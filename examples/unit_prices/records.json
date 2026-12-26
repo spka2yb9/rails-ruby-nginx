@@ -1,0 +1,38 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "runs": [
+    {
+      "code": "t.float :unit_price",
+      "type": "float",
+      "class": "Float",
+      "value": "0.7",
+      "found": 0,
+      "sql": "SELECT `papers`.* FROM `papers` WHERE `papers`.`unit_price` = 0.7",
+      "sum": "2.099999964237213"
+    },
+    {
+      "code": "t.decimal :unit_price",
+      "type": "decimal(10,0)",
+      "class": "Integer",
+      "value": "0",
+      "found": 3,
+      "sql": "SELECT `papers`.* FROM `papers` WHERE `papers`.`unit_price` = 0",
+      "sum": "0"
+    },
+    {
+      "code": "t.decimal :unit_price, precision: 10, scale: 2",
+      "type": "decimal(10,2)",
+      "class": "BigDecimal",
+      "value": "0.7",
+      "found": 3,
+      "sql": "SELECT `papers`.* FROM `papers` WHERE `papers`.`unit_price` = 0.7",
+      "sum": "2.1"
+    }
+  ],
+  "discount": {
+    "float": "62.99999999999999",
+    "decimal": "63.0"
+  }
+}

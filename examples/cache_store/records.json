@@ -1,0 +1,25 @@
+{
+  "roster_bytes": 100546,
+  "read": {
+    "redis": {
+      "seats": 0.28,
+      "roster": 0.38
+    },
+    "solid": {
+      "seats": 0.44,
+      "roster": 0.56
+    },
+    "none": {
+      "seats": 0.61,
+      "roster": 2.4
+    }
+  },
+  "sql": {
+    "read": [
+      "SELECT"
+    ],
+    "write": [
+      "INSERT"
+    ]
+  }
+}

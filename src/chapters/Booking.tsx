@@ -1,3 +1,4 @@
+import { Panel } from '../components/Lab'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Sky } from '../components/Sky'
 import { Hint, Reading, Replay, Sample } from '../components/Lesson'
+import { Decision } from '../components/Workshop'
 import { Editor } from '../components/Editor'
 import { SaveTrace } from './SaveTrace'
 import { saveGuest, type ChapterProps } from '../desk'
@@ -42,176 +44,178 @@ export function Booking({ tab, desk, update }: ChapterProps) {
         ]
   return (
     <>
-      <section className="surface booking" aria-label="予約のシミュレーション">
-        <div className="book-form">
-          <h2 className="panel-title">
-            <PanelsTopLeft />
-            予約フォーム
-          </h2>
-          <Sky />
-          {saved ? (
-            <div className="receipt" role="status">
-              <h3>
-                <TicketCheck size={21} />
-                予約を受け付けました
-              </h3>
-              <p>
-                予約番号 <span>#{rows.length}</span>　{rows.at(-1)} さん
-              </p>
-              <button className="primary" onClick={() => setResult('get')}>
-                <RefreshCw size={16} />
-                確認画面を再読み込み
-              </button>
-              <button
-                className="plain"
-                onClick={() => {
-                  setResult('ready')
-                  setName('')
-                }}
-              >
-                次の人を予約する
-                <ArrowRight size={15} />
-              </button>
-            </div>
-          ) : (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault()
-                if (!name.trim()) {
-                  setResult('blank')
-                  return
-                }
-                update(saveGuest(desk, name))
-                setResult('success')
-              }}
-            >
-              <label className="field">
-                参加者の名前
-                <input
-                  aria-invalid={blank}
-                  aria-describedby="name-help"
-                  placeholder="例　青木 葵"
-                  value={name}
-                  maxLength={40}
-                  onChange={(e) => {
-                    setName(e.target.value)
-                    setResult('ready')
-                  }}
-                />
-              </label>
-              <small id="name-help">架空の名前を使ってください。</small>
-              {blank && (
-                <p role="alert" className="bad">
-                  名前を入力してください。
-                </p>
-              )}
-              <button type="submit" className="primary">
-                予約する
-                <ArrowRight size={18} />
-              </button>
-              <button
-                type="button"
-                className="plain"
-                onClick={() => {
-                  setName('')
-                  setResult('blank')
-                }}
-              >
-                空欄のまま送信する
-              </button>
-            </form>
-          )}
-        </div>
-        <div className="trace">
-          <div className="bar">
+      <Panel shared>
+        <section className="surface booking" aria-label="予約のシミュレーション">
+          <div className="book-form">
             <h2 className="panel-title">
-              <Workflow />
-              Railsの処理
+              <PanelsTopLeft />
+              予約フォーム
             </h2>
-            <span className="badge">シミュレーション</span>
-          </div>
-          <ol className={'flow ' + result}>
-            {steps.map(([title, detail], j) => (
-              <li key={j}>
-                <span>
-                  {blank && j === 1 ? (
-                    <CircleAlert size={17} />
-                  ) : result !== 'ready' && !(blank && j === 2) ? (
-                    <Check size={16} />
-                  ) : (
-                    j + 1
-                  )}
-                </span>
-                <div>
-                  {title}
-                  <code>{detail}</code>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="roster">
-            <div className="bar">
-              <h3>
-                <Database size={16} />
-                予約テーブル <code>reservations</code>
-              </h3>
-              <span>{rows.length}件</span>
-            </div>
-            <div className="scroll">
-              <table aria-label="保存した予約">
-                <thead>
-                  <tr>
-                    <th>
-                      予約番号 <code>id</code>
-                    </th>
-                    <th>
-                      イベントID <code>event_id</code>
-                    </th>
-                    <th>
-                      名前 <code>name</code>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.length ? (
-                    rows
-                      .map((row, i) => (
-                        <tr key={i}>
-                          <td>{i + 1}</td>
-                          <td>7</td>
-                          <td>{row}</td>
-                        </tr>
-                      ))
-                      .reverse()
-                  ) : (
-                    <tr>
-                      <td colSpan={3} className="empty">
-                        まだ予約はありません
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            <div role="status">
-              {result !== 'ready' && (
-                <p className={blank ? 'bad' : 'good'}>
-                  {blank
-                    ? '予約は保存されず、行は増えていません。'
-                    : result === 'get'
-                      ? 'GETで取得し直しました。予約は' + rows.length + '件のままです。'
-                      : '予約番号' + rows.length + 'の行が追加されました。'}
+            <Sky />
+            {saved ? (
+              <div className="receipt" role="status">
+                <h3>
+                  <TicketCheck size={21} />
+                  予約を受け付けました
+                </h3>
+                <p>
+                  予約番号 <span>#{rows.length}</span>　{rows.at(-1)} さん
                 </p>
-              )}
+                <button className="primary" onClick={() => setResult('get')}>
+                  <RefreshCw size={16} />
+                  確認画面を再読み込み
+                </button>
+                <button
+                  className="plain"
+                  onClick={() => {
+                    setResult('ready')
+                    setName('')
+                  }}
+                >
+                  次の人を予約する
+                  <ArrowRight size={15} />
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  if (!name.trim()) {
+                    setResult('blank')
+                    return
+                  }
+                  update(saveGuest(desk, name))
+                  setResult('success')
+                }}
+              >
+                <label className="field">
+                  参加者の名前
+                  <input
+                    aria-invalid={blank}
+                    aria-describedby="name-help"
+                    placeholder="例　青木 葵"
+                    value={name}
+                    maxLength={40}
+                    onChange={(e) => {
+                      setName(e.target.value)
+                      setResult('ready')
+                    }}
+                  />
+                </label>
+                <small id="name-help">架空の名前を使ってください。</small>
+                {blank && (
+                  <p role="alert" className="bad">
+                    名前を入力してください。
+                  </p>
+                )}
+                <button type="submit" className="primary">
+                  予約する
+                  <ArrowRight size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="plain"
+                  onClick={() => {
+                    setName('')
+                    setResult('blank')
+                  }}
+                >
+                  空欄のまま送信する
+                </button>
+              </form>
+            )}
+          </div>
+          <div className="trace">
+            <div className="bar">
+              <h2 className="panel-title">
+                <Workflow />
+                Railsの処理
+              </h2>
+              <span className="badge">シミュレーション</span>
+            </div>
+            <ol className={'flow ' + result}>
+              {steps.map(([title, detail], j) => (
+                <li key={j}>
+                  <span>
+                    {blank && j === 1 ? (
+                      <CircleAlert size={17} />
+                    ) : result !== 'ready' && !(blank && j === 2) ? (
+                      <Check size={16} />
+                    ) : (
+                      j + 1
+                    )}
+                  </span>
+                  <div>
+                    {title}
+                    <code>{detail}</code>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="roster">
+              <div className="bar">
+                <h3>
+                  <Database size={16} />
+                  予約テーブル <code>reservations</code>
+                </h3>
+                <span>{rows.length}件</span>
+              </div>
+              <div className="scroll">
+                <table aria-label="保存した予約">
+                  <thead>
+                    <tr>
+                      <th>
+                        予約番号 <code>id</code>
+                      </th>
+                      <th>
+                        イベントID <code>event_id</code>
+                      </th>
+                      <th>
+                        名前 <code>name</code>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.length ? (
+                      rows
+                        .map((row, i) => (
+                          <tr key={i}>
+                            <td>{i + 1}</td>
+                            <td>7</td>
+                            <td>{row}</td>
+                          </tr>
+                        ))
+                        .reverse()
+                    ) : (
+                      <tr>
+                        <td colSpan={3} className="empty">
+                          まだ予約はありません
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <div role="status">
+                {result !== 'ready' && (
+                  <p className={blank ? 'bad' : 'good'}>
+                    {blank
+                      ? '予約は保存されず、行は増えていません。'
+                      : result === 'get'
+                        ? 'GETで取得し直しました。予約は' + rows.length + '件のままです。'
+                        : '予約番号' + rows.length + 'の行が追加されました。'}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </Panel>
       <Reading id="9" tab={tab}>
         <>
           <h2>「予約する」を押すと何が保存されるか</h2>
           <p>
-            主催者が後で名簿を確認できるように、参加者の名前と、どのイベントへの申し込みかを一緒に保存します。この章では主催者だけが操作し、定員はまだチェックしません。満席の判定は第31章、最後の1席への同時申し込みは第34章で扱います。
+            主催者が後で名簿を確認できるように、参加者の名前と、どのイベントへの申し込みかを一緒に保存します。この章では主催者だけが操作し、定員はまだチェックしません。満席の判定は第37章、最後の1席への同時申し込みは第40章で扱います。
           </p>
           <h3>1　イベントと予約を関連付ける</h3>
           <p>
@@ -271,14 +275,32 @@ export function Booking({ tab, desk, update }: ChapterProps) {
             <code>:see_other</code> は303を表すシンボルです。ブラウザはこのレスポンスを受け取ると、確認画面のURLにGETリクエストを送ります。別のURLを開かせるこの仕組みをリダイレクトと呼びます。
           </p>
           <p>
-            確認画面を再読み込みしても、もう一度送られるのはGETなので予約は増えません。ただし、送信ボタンを2回押してPOSTリクエストが2件届く場合は別の対策が必要です。この問題は第32章で扱います。
+            確認画面を再読み込みしても、もう一度送られるのはGETなので予約は増えません。ただし、送信ボタンを2回押してPOSTリクエストが2件届く場合は別の対策が必要です。この問題は第38章で扱います。
           </p>
           <Hint>
             フォームに戻り、今度は名前を空欄のまま送信してみましょう。422は、送信された内容に問題があって処理できないことを表すステータスコードです。「実行記録とRSpec」では、空欄のときに{' '}
             <code>INSERT</code> が実行されていないことを確認できます。
           </Hint>
+          <Decision
+            label="保存した後のレスポンス"
+            hint="通販のアプリで、注文を保存した後に render で「注文を受け付けました」という画面を返しています。客がこの画面を再読み込みすると、同じ注文がもう1件登録されました。どう直しますか。"
+            options={[
+              [
+                '保存した後に、注文の確認画面へリダイレクトする',
+                '再読み込みしても、送られるのは確認画面を開くGETです。注文を保存する処理は実行されないので、注文は増えません。',
+              ],
+              [
+                '画面に「再読み込みしないでください」と書く',
+                '注意書きを読まない客もいます。再読み込みで直前のPOSTがもう一度送られるという原因は残ります。',
+              ],
+              [
+                '同じ客が同じ商品を注文したら、2件目を断る',
+                '同じ商品をもう一度買いたい客の注文まで断ってしまいます。再読み込みで注文が増えないように、レスポンスの返し方を直します。',
+              ],
+            ]}
+          />
           <p>
-            最後の節では名前を入力したときと空欄にしたときでRailsがどのメソッドを呼び出したかを比べ、バリデーションを実行するコードを探します。
+            次の2つの節では、名前が空白だけかを調べるRubyの条件と、イベントIDで名簿を絞り込むSQLを、自分で書き換えて試します。最後の節では名前を入力したときと空欄にしたときでRailsがどのメソッドを呼び出したかを比べ、バリデーションを実行するコードを探します。
           </p>
         </>
         <Editor lang="Ruby" names={rows} active={tab === 1} />

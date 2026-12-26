@@ -1,0 +1,283 @@
+{
+  "mailauth": "8.2.3",
+  "zone": {
+    "events.example.com": "v=spf1 ip4:203.0.113.10 -all",
+    "app._domainkey.events.example.com": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w…",
+    "haishin._domainkey.events.example.com": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w…",
+    "_dmarc.events.example.com": "v=DMARC1; p=reject; rua=mailto:dmarc@events.example.com"
+  },
+  "results": [
+    {
+      "setting": "none",
+      "sender": "app",
+      "spf": {
+        "result": "none",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "none",
+        "policy": null
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=none (mx.uketori.example: events.example.com does not designate permitted sender hosts) smtp.mailfrom=booking@events.example.com\n smtp.helo=mail.events.example.com;\n dmarc=none header.from=events.example.com"
+    },
+    {
+      "setting": "none",
+      "sender": "haishin",
+      "spf": {
+        "result": "pass",
+        "domain": "mail.haishin.example"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "none",
+        "policy": null
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=pass (mx.uketori.example: domain of bounce-1@mail.haishin.example designates 198.51.100.20 as permitted sender) smtp.mailfrom=bounce-1@mail.haishin.example\n smtp.helo=mail.haishin.example;\n dmarc=none header.from=events.example.com"
+    },
+    {
+      "setting": "none",
+      "sender": "forwarded",
+      "spf": {
+        "result": "none",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "none",
+        "policy": null
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=none (mx.uketori.example: events.example.com does not designate permitted sender hosts) smtp.mailfrom=booking@events.example.com\n smtp.helo=mx.tensou.example;\n dmarc=none header.from=events.example.com"
+    },
+    {
+      "setting": "none",
+      "sender": "forged",
+      "spf": {
+        "result": "none",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "none",
+        "policy": null
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=none (mx.uketori.example: events.example.com does not designate permitted sender hosts) smtp.mailfrom=booking@events.example.com\n smtp.helo=pc.warumono.example;\n dmarc=none header.from=events.example.com"
+    },
+    {
+      "setting": "spf",
+      "sender": "app",
+      "spf": {
+        "result": "pass",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "none",
+        "policy": null
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=pass (mx.uketori.example: domain of booking@events.example.com designates 203.0.113.10 as permitted sender) smtp.mailfrom=booking@events.example.com\n smtp.helo=mail.events.example.com;\n dmarc=none header.from=events.example.com"
+    },
+    {
+      "setting": "spf",
+      "sender": "haishin",
+      "spf": {
+        "result": "pass",
+        "domain": "mail.haishin.example"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "none",
+        "policy": null
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=pass (mx.uketori.example: domain of bounce-1@mail.haishin.example designates 198.51.100.20 as permitted sender) smtp.mailfrom=bounce-1@mail.haishin.example\n smtp.helo=mail.haishin.example;\n dmarc=none header.from=events.example.com"
+    },
+    {
+      "setting": "spf",
+      "sender": "forwarded",
+      "spf": {
+        "result": "fail",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "none",
+        "policy": null
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=fail (mx.uketori.example: domain of booking@events.example.com does not designate 192.0.2.25 as permitted sender) smtp.mailfrom=booking@events.example.com\n smtp.helo=mx.tensou.example;\n dmarc=none header.from=events.example.com"
+    },
+    {
+      "setting": "spf",
+      "sender": "forged",
+      "spf": {
+        "result": "fail",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "none",
+        "policy": null
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=fail (mx.uketori.example: domain of booking@events.example.com does not designate 192.0.2.66 as permitted sender) smtp.mailfrom=booking@events.example.com\n smtp.helo=pc.warumono.example;\n dmarc=none header.from=events.example.com"
+    },
+    {
+      "setting": "unsigned",
+      "sender": "app",
+      "spf": {
+        "result": "pass",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "pass",
+        "policy": "reject"
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=pass (mx.uketori.example: domain of booking@events.example.com designates 203.0.113.10 as permitted sender) smtp.mailfrom=booking@events.example.com\n smtp.helo=mail.events.example.com;\n dmarc=pass (p=REJECT) policy.dmarc=reject header.from=events.example.com header.d=events.example.com"
+    },
+    {
+      "setting": "unsigned",
+      "sender": "haishin",
+      "spf": {
+        "result": "pass",
+        "domain": "mail.haishin.example"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "fail",
+        "policy": "reject"
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=pass (mx.uketori.example: domain of bounce-1@mail.haishin.example designates 198.51.100.20 as permitted sender) smtp.mailfrom=bounce-1@mail.haishin.example\n smtp.helo=mail.haishin.example;\n dmarc=fail (p=REJECT) policy.dmarc=reject header.from=events.example.com header.d=events.example.com"
+    },
+    {
+      "setting": "unsigned",
+      "sender": "forwarded",
+      "spf": {
+        "result": "fail",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "fail",
+        "policy": "reject"
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=fail (mx.uketori.example: domain of booking@events.example.com does not designate 192.0.2.25 as permitted sender) smtp.mailfrom=booking@events.example.com\n smtp.helo=mx.tensou.example;\n dmarc=fail (p=REJECT) policy.dmarc=reject header.from=events.example.com header.d=events.example.com"
+    },
+    {
+      "setting": "unsigned",
+      "sender": "forged",
+      "spf": {
+        "result": "fail",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "fail",
+        "policy": "reject"
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=fail (mx.uketori.example: domain of booking@events.example.com does not designate 192.0.2.66 as permitted sender) smtp.mailfrom=booking@events.example.com\n smtp.helo=pc.warumono.example;\n dmarc=fail (p=REJECT) policy.dmarc=reject header.from=events.example.com header.d=events.example.com"
+    },
+    {
+      "setting": "all",
+      "sender": "app",
+      "spf": {
+        "result": "pass",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "pass",
+        "domain": "events.example.com"
+      },
+      "dmarc": {
+        "result": "pass",
+        "policy": "reject"
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=pass header.i=@events.example.com header.s=app header.a=rsa-sha256 header.b=…;\n spf=pass (mx.uketori.example: domain of booking@events.example.com designates 203.0.113.10 as permitted sender) smtp.mailfrom=booking@events.example.com\n smtp.helo=mail.events.example.com;\n dmarc=pass (p=REJECT) policy.dmarc=reject header.from=events.example.com header.d=events.example.com"
+    },
+    {
+      "setting": "all",
+      "sender": "haishin",
+      "spf": {
+        "result": "pass",
+        "domain": "mail.haishin.example"
+      },
+      "dkim": {
+        "result": "pass",
+        "domain": "events.example.com"
+      },
+      "dmarc": {
+        "result": "pass",
+        "policy": "reject"
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=pass header.i=@events.example.com header.s=haishin header.a=rsa-sha256 header.b=…;\n spf=pass (mx.uketori.example: domain of bounce-1@mail.haishin.example designates 198.51.100.20 as permitted sender) smtp.mailfrom=bounce-1@mail.haishin.example\n smtp.helo=mail.haishin.example;\n dmarc=pass (p=REJECT) policy.dmarc=reject header.from=events.example.com header.d=events.example.com"
+    },
+    {
+      "setting": "all",
+      "sender": "forwarded",
+      "spf": {
+        "result": "fail",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "pass",
+        "domain": "events.example.com"
+      },
+      "dmarc": {
+        "result": "pass",
+        "policy": "reject"
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=pass header.i=@events.example.com header.s=app header.a=rsa-sha256 header.b=…;\n spf=fail (mx.uketori.example: domain of booking@events.example.com does not designate 192.0.2.25 as permitted sender) smtp.mailfrom=booking@events.example.com\n smtp.helo=mx.tensou.example;\n dmarc=pass (p=REJECT) policy.dmarc=reject header.from=events.example.com header.d=events.example.com"
+    },
+    {
+      "setting": "all",
+      "sender": "forged",
+      "spf": {
+        "result": "fail",
+        "domain": "events.example.com"
+      },
+      "dkim": {
+        "result": "none",
+        "domain": null
+      },
+      "dmarc": {
+        "result": "fail",
+        "policy": "reject"
+      },
+      "header": "Authentication-Results: mx.uketori.example;\n dkim=none (message not signed);\n spf=fail (mx.uketori.example: domain of booking@events.example.com does not designate 192.0.2.66 as permitted sender) smtp.mailfrom=booking@events.example.com\n smtp.helo=pc.warumono.example;\n dmarc=fail (p=REJECT) policy.dmarc=reject header.from=events.example.com header.d=events.example.com"
+    }
+  ]
+}

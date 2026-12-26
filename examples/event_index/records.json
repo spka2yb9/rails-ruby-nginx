@@ -1,0 +1,167 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "client": "3.4.0",
+  "server": "3.10.1",
+  "tokens": {
+    "cjk": {
+      "天体観測会": [
+        "天体",
+        "体観",
+        "観測",
+        "測会"
+      ],
+      "東京都": [
+        "東京",
+        "京都"
+      ],
+      "星": [
+        "星"
+      ],
+      "AI入門": [
+        "ai",
+        "入門"
+      ],
+      "C++": [
+        "c"
+      ]
+    }
+  },
+  "kuromoji": "failed to find global analyzer [kuromoji]",
+  "plugins": [
+    "opensearch-alerting",
+    "opensearch-anomaly-detection",
+    "opensearch-asynchronous-search",
+    "opensearch-cross-cluster-replication",
+    "opensearch-custom-codecs",
+    "opensearch-flow-framework",
+    "opensearch-geospatial",
+    "opensearch-index-management",
+    "opensearch-job-scheduler",
+    "opensearch-knn",
+    "opensearch-ltr",
+    "opensearch-ml",
+    "opensearch-neural-search",
+    "opensearch-notifications",
+    "opensearch-notifications-core",
+    "opensearch-observability",
+    "opensearch-performance-analyzer",
+    "opensearch-reports-scheduler",
+    "opensearch-search-relevance",
+    "opensearch-security",
+    "opensearch-security-analytics",
+    "opensearch-skills",
+    "opensearch-sql",
+    "opensearch-system-templates",
+    "opensearch-ubi",
+    "query-insights"
+  ],
+  "load": {
+    "ms": 5596.6,
+    "count": 50000
+  },
+  "pages": {
+    "土星": {
+      "found": 373,
+      "ms": 14.8
+    },
+    "会場": {
+      "found": 23127,
+      "ms": 18.2
+    },
+    "天文": {
+      "found": 0,
+      "ms": 9.5
+    },
+    "星": {
+      "found": 0,
+      "ms": 8.8
+    }
+  },
+  "ranking": {
+    "score": {
+      "true": 20
+    },
+    "first": "カメラの手入れ講習"
+  },
+  "memory": "1019MiB",
+  "fresh": {
+    "before": 0,
+    "after": 1
+  },
+  "destroyed": {
+    "before": true,
+    "after": false
+  },
+  "stopped": {
+    "direct": {
+      "error": "Faraday::ConnectionFailed",
+      "mysql": "夜の天体観測会（追加募集）",
+      "search": "夜の天体観測会"
+    },
+    "job": {
+      "first": "retry",
+      "between": "夜の天体観測会",
+      "second": "done",
+      "mysql": "夜の天体観測会（追加募集）",
+      "search": "夜の天体観測会（追加募集）"
+    }
+  },
+  "order": {
+    "plain": {
+      "versions": [
+        5,
+        6
+      ],
+      "middle": "夜の天体観測会（追加募集）",
+      "mysql": "夜の天体観測会（追加募集）",
+      "search": "夜の天体観測会（満席）"
+    },
+    "version": {
+      "versions": [
+        5,
+        6
+      ],
+      "middle": "夜の天体観測会（追加募集）",
+      "refused": "[409] version_conflict_engine_exception",
+      "mysql": "夜の天体観測会（追加募集）",
+      "search": "夜の天体観測会（追加募集）"
+    }
+  },
+  "rebuild": {
+    "plain": {
+      "during": {
+        "v1": "夜の天体観測会（追加募集）",
+        "v2": "夜の天体観測会"
+      },
+      "alias": [
+        "events_v2"
+      ],
+      "mysql": "夜の天体観測会（追加募集）",
+      "search": "夜の天体観測会"
+    },
+    "resend": {
+      "during": {
+        "v1": "夜の天体観測会（追加募集）",
+        "v2": "夜の天体観測会"
+      },
+      "alias": [
+        "events_v2"
+      ],
+      "mysql": "夜の天体観測会（追加募集）",
+      "search": "夜の天体観測会（追加募集）"
+    }
+  },
+  "compared": {
+    "missing": [
+      101
+    ],
+    "extra": [
+      21
+    ],
+    "old": [
+      7
+    ]
+  },
+  "jobs": 0
+}

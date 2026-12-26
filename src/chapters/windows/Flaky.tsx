@@ -2,11 +2,15 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { bisect, causeRows, doubleRows, runData, seedRows, specRows, type Condition } from '../../labs/windows/flaky'
 import { splitPatch } from '../../labs/windows/trial'
+import type { LookView, Timing } from '../../labs/windows/systemSpec'
 import { BugLab, DataLab, DoubleLab, RunLab, type BugView, type DataView, type DoubleView } from './FlakyLab'
+import { LooksLab } from './LooksLab'
+import { Readability, SystemSpec } from './SystemSpec'
+import { TimingLab } from './SystemSpecLab'
 import factories from '../../../examples/test_runs/project/spec/factories.rb?raw'
 import helper from '../../../examples/test_runs/project/spec/rails_helper.rb?raw'
 import eventSpec from '../../../examples/test_runs/project/spec/models/event_spec.rb?raw'
@@ -18,6 +22,9 @@ import doubleSpec from '../../../examples/flaky/doubles/double_spec.rb?raw'
 import instanceSpec from '../../../examples/flaky/doubles/instance_double_spec.rb?raw'
 import smtpSpec from '../../../examples/flaky/doubles/smtp_spec.rb?raw'
 import layerSpec from '../../../examples/flaky/layers/intake_spec.rb?raw'
+import slow from '../../../examples/slow_specs/records.json'
+import slowSpec from '../../../examples/slow_specs/before_spec.rb?raw'
+import quickSpec from '../../../examples/slow_specs/after_spec.rb?raw'
 
 const changed = (file: string) =>
   splitPatch(fixed)
@@ -33,20 +40,26 @@ export function Flaky({ tab }: ChapterProps) {
   const [double, setDouble] = useState<DoubleView>({ kind: 'double', change: 'renamed' })
   const [run, setRun] = useState<Condition>(night)
   const [bug, setBug] = useState<BugView>({ bug: 'capacity', added: false })
+  const [timing, setTiming] = useState<Timing>({ way: 'now', speed: 'fast' })
+  const [look, setLook] = useState<LookView>({ look: 'before', name: '' })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <DataLab view={data} select={setData} />
         ) : tab === 1 ? (
           <DoubleLab view={double} select={setDouble} />
         ) : tab === 2 ? (
           <RunLab view={run} select={setRun} />
-        ) : (
+        ) : tab === 3 ? (
           <BugLab view={bug} select={setBug} />
+        ) : tab === 4 ? (
+          <TimingLab view={timing} select={setTiming} />
+        ) : (
+          <LooksLab view={look} select={setLook} />
         )}
-      </div>
-      <Reading id="41" tab={tab}>
+      </Panel>
+      <Reading id="52" tab={tab}>
         <>
           <h2>定員3人のイベントに、4人目が予約できた</h2>
           <p>
@@ -77,6 +90,21 @@ export function Flaky({ tab }: ChapterProps) {
             のエラーになります。テストの結果に影響する値はFactoryBotのデフォルト値に任せず、テストの中に書きます。この例なら、定員も{' '}
             <code>create(:event, capacity: 3)</code> と書いておくと、デフォルト値を変えてもテストの意味が変わりません。
           </p>
+          <h3>letに書いただけでは、データは作成されない</h3>
+          <p>
+            第5章で使った <code>let</code>{' '}
+            のブロックは、その名前を最初に使うまで実行されません。名簿のテストに次の行を書いても、テストの中で <code>reservation</code>{' '}
+            を使わなければ、伊藤さんの予約は作成されません。
+          </p>
+          <CodeBlock
+            title="予約を用意したつもりの準備"
+            lang="rb"
+            code={'let(:reservation) { create(:reservation, event:, name: "伊藤") }'}
+          />
+          <p>
+            「伊藤さんを表示する」というテストなら、名簿が空なので失敗します。注意が必要なのは「取り消した予約は表示しない」のようなテストです。予約がなくても成功するので、間違いに気づけません。テストの前に作成しておくデータは、
+            <code>let!</code> で書くか、<code>before</code> の中で作成します。
+          </p>
           <h3>データベースに保存しなくてよいテスト</h3>
           <p>
             「名前が空なら申し込めない」というバリデーションだけをテストするなら、データベースに保存する必要はありません。
@@ -87,10 +115,17 @@ export function Flaky({ tab }: ChapterProps) {
             も保存しませんが、IDを持ち、保存済みとして扱われるオブジェクトを返します。<code>create</code>{' '}
             は関連するレコードまで保存するため、予約1件を作成するのにINSERTを4回実行します。
           </p>
+          <Hint>
+            業務のアプリには <code>{'it { is_expected.to validate_presence_of(:name) }'}</code>{' '}
+            のような1行のテストもあります。shoulda-matchersというgemの書き方で、名前を空にするとエラーになることを確認します。
+            <code>is_expected</code> は <code>expect(subject)</code> と同じ意味です。<code>subject</code>{' '}
+            はテストの対象のことで、書いていなければ、<code>RSpec.describe</code> に渡したクラスの <code>new</code>{' '}
+            で作ったオブジェクトを使います。
+          </Hint>
           <h3>テストの後にデータを残さない</h3>
           <p>作成したレコードが残っていると、次のテストの結果が変わることがあります。</p>
           {show('1件作成し、レコードを残す', () => setData({ make: 'create', cleanup: 'none' }))}
-          <p>4行が残りました。RSpecをRailsで使うためのgem、rspec-railsには、これを防ぐ設定があります。</p>
+          <p>4行が残りました。第5章で紹介したrspec-railsには、これを防ぐ設定があります。</p>
           <CodeBlock title="spec/rails_helper.rb（一部）" lang="rb" code={extractRegion(helper, 'config')} />
           <p>
             <code>use_transactional_fixtures</code>{' '}
@@ -98,15 +133,46 @@ export function Flaky({ tab }: ChapterProps) {
           </p>
           {show('1件作成し、ロールバックする', () => setData({ make: 'create', cleanup: 'rollback' }))}
           <p>
-            テストの中では4行が見えますが、テストの後は0行です。コミットしていないので、別のコネクションからは最初から見えません。そのため、2つのコネクションを使うテストでは、第36章と同じように{' '}
+            テストの中では4行が見えますが、テストの後は0行です。コミットしていないので、別のコネクションからは最初から見えません。そのため、2つのコネクションを使うテストでは、第42章と同じように{' '}
             <code>self.use_transactional_tests = false</code>{' '}
             と書いてこの設定を無効にし、コミットしたデータをテストの後に自分で削除します。
           </p>
           <Hint>
-            <code>config.include</code> の2行は <code>create</code> や第14章で使った <code>travel_to</code>{' '}
+            <code>config.include</code> の2行は <code>create</code> や第15章で使った <code>travel_to</code>{' '}
             を、テストの中で直接呼び出せるようにする設定です。<code>before(:suite)</code>{' '}
             に書いた処理は、テスト全体の最初に1回だけ実行されます。前回の実行が途中で止まってデータが残った場合に備え、テーブルを空にしています。
           </Hint>
+          <h3>時間のかかるテストを調べる</h3>
+          <p>
+            テストが増えると、CIの結果を待つ時間も延びます。<code>--profile</code>{' '}
+            を付けて実行すると、時間のかかったテストが長い順に表示されます。名簿を1ページに50件ずつ表示する <code>Roster</code>{' '}
+            クラスのテスト4件を実行した結果です。
+          </p>
+          <CodeBlock title="bundle exec rspec --profile 3" lang="txt" code={slow.before.profile} />
+          <CodeBlock title="spec/models/roster_spec.rb（変更前）" lang="rb" code={extractRegion(slowSpec, 'spec')} />
+          <p>
+            51件の予約が必要なのは、2ページ目を確認する1件だけです。<code>before</code>{' '}
+            に書いた準備はすべてのテストの前に実行されるので、見出しだけを確認するテストでも、会員と予約を51件ずつ作成していました。準備を必要なテストの中に移し、もう一度測ります。
+          </p>
+          <CodeBlock title="spec/models/roster_spec.rb（変更後）" lang="rb" code={extractRegion(quickSpec, 'spec')} />
+          <Rows
+            label="準備の場所ごとの実行結果"
+            columns={['準備の場所', '実行したINSERT', '4件の所要時間']}
+            rows={[
+              ['before（変更前）', `${slow.before.inserts}回`, `${slow.before.seconds.toFixed(2)}秒`],
+              ['必要なテストの中（変更後）', `${slow.after.inserts}回`, `${slow.after.seconds.toFixed(2)}秒`],
+            ]}
+          />
+          <p>
+            同じ準備を使う確認を1件のテストにまとめても、作成する回数は減ります。ただし、<code>expect</code>{' '}
+            を並べると、最初に失敗した行で止まり、残りの結果が分かりません。<code>it</code> の説明の後に{' '}
+            <code>:aggregate_failures</code> を付けると、最後まで確認し、失敗をまとめて表示します。
+          </p>
+          <p>
+            <code>test-prof</code> というgemを追加し、<code>FPROF=1</code>{' '}
+            を付けて実行すると、FactoryBotの定義ごとに、作成した件数とかかった時間が表示されます。変更前の結果では、会員が209件ありました。テストに会員は1人も書いていませんが、予約とイベントのデフォルト値から作成されています。件数の多い定義が見つかったら、そのレコードがテストの結果に関係するかを確認してください。
+          </p>
+          <CodeBlock title="FPROF=1 bundle exec rspec（変更前。一部）" lang="txt" code={slow.before.factories} />
           <Decision
             label="会議室の予約のデフォルト値"
             hint="会議室の予約を使うテストが200件あります。参加者の一覧を表示するテストだけは、参加者が10人必要です。どこで参加者を作成しますか。"
@@ -125,7 +191,7 @@ export function Flaky({ tab }: ChapterProps) {
         <>
           <h2>テストは成功したのに、通知が届かない</h2>
           <p>
-            第40章では送信用のオブジェクトを引数で渡し、テストでは本物の代わりに、配列に記録するオブジェクトを使いました。テストで本物の代わりに使うオブジェクトを、テストダブルと呼びます。決めた値を返すだけのスタブや、指定したとおりに呼び出されたかを確認するモックも、テストダブルの種類です。第1章で画面の試作をモックと呼びましたが、それとは別のものです。
+            第51章では送信用のオブジェクトを引数で渡し、テストでは本物の代わりに、配列に記録するオブジェクトを使いました。テストで本物の代わりに使うオブジェクトを、テストダブルと呼びます。決めた値を返すだけのスタブや、指定したとおりに呼び出されたかを確認するモックも、テストダブルの種類です。第1章で画面の試作をモックと呼びましたが、それとは別のものです。
           </p>
           <p>
             別の担当者が <code>SmtpMailbox</code> の <code>deliver</code> を <code>post</code>{' '}
@@ -142,7 +208,7 @@ export function Flaky({ tab }: ChapterProps) {
             を返すオブジェクトを作ります。本物のクラスに同じメソッドがあるかは確認しません。
             <code>have_received</code> と <code>with</code>{' '}
             は、メソッドが指定した引数で呼び出されたかを確認する書き方です。<code>ticket</code>{' '}
-            は第40章のテストと同じ、伊藤さんの予約です。
+            は第51章のテストと同じ、伊藤さんの予約です。
           </p>
           <h3>本物のクラスにあるメソッドかを確認する</h3>
           <p>
@@ -155,7 +221,7 @@ export function Flaky({ tab }: ChapterProps) {
             がないというエラーでテストが失敗しました。必須の引数が増えた場合も、呼び出し方が合わないので失敗します。
           </p>
           <p>
-            第40章の <code>ListMailbox</code>{' '}
+            第51章の <code>ListMailbox</code>{' '}
             も、本物との違いは確認しません。記録した内容をテストで確認しやすい一方、本物の引数を変えたときは{' '}
             <code>ListMailbox</code> も忘れずに修正する必要があります。
           </p>
@@ -223,13 +289,11 @@ export function Flaky({ tab }: ChapterProps) {
           <CodeBlock title="spec/models/event_spec.rb" lang="rb" code={extractRegion(eventSpec, 'spec')} />
           <p>
             <code>be_open_for_changes</code> は <code>event.open_for_changes?</code> が <code>true</code>{' '}
-            を返すかを確認する書き方です。締め切りを「実行した日の18時」にしたので、18時を過ぎてから実行すると、締め切り後のイベントになります。第14章と同じように、判定に使う時刻をテストの中で固定しました。
+            を返すかを確認する書き方です。締め切りを「実行した日の18時」にしたので、18時を過ぎてから実行すると、締め切り後のイベントになります。第15章と同じように <code>travel_to</code>{' '}
+            を使い、判定に使う時刻をテストの中で固定しました。
           </p>
           <CodeBlock title="spec/models/event_spec.rb の変更" lang="txt" code={changed('spec/models/event_spec.rb')} />
-          <p>
-            <code>travel_to</code>{' '}
-            にブロックを渡すと、ブロックの中だけ現在時刻が固定されます。締め切りの1秒前と、締め切りちょうどの時刻の両方をテストします。
-          </p>
+          <p>締め切りの1秒前と、締め切りちょうどの時刻の両方をテストします。</p>
           <h3>実行する順番によって結果が変わる</h3>
           <p>
             <code>config.order = :random</code>{' '}
@@ -271,8 +335,9 @@ export function Flaky({ tab }: ChapterProps) {
           />
           <p>
             通知のテストでは宛先を <code>guest2@example.test</code>{' '}
-            と直接書いていました。ロールバックしても、<code>sequence</code>{' '}
-            の番号は元に戻りません。ほかのテストが先に会員を作成すると、番号が進みます。そこで、申し込んだ会員のメールアドレスと比べるように修正しました。
+            と直接書いていました。1件だけで実行すると、イベントの主催者が1番、申し込んだ会員が2番になるので成功します。ただし、
+            <code>sequence</code>{' '}
+            の番号はロールバックしても元に戻りません。ほかのテストが先に会員を作成すると、番号が進みます。そこで、申し込んだ会員のメールアドレスと比べるように修正しました。
           </p>
           <CodeBlock
             title="spec/models/booking_notice_spec.rb の変更"
@@ -295,6 +360,10 @@ export function Flaky({ tab }: ChapterProps) {
             <code>ActiveRecord::RecordNotFound</code>{' '}
             が発生しています。実行ごとに違う番号を環境変数 <code>TEST_ENV_NUMBER</code>{' '}
             で渡し、使うデータベースを分ければ、互いのデータに影響しません。番号ごとのデータベースは、テストを実行する前に作成しておきます。
+          </p>
+          <p>
+            CIの待ち時間を短くするために、テストのファイルをいくつかのプロセスに分けて同時に実行するときも同じです。
+            <code>parallel_tests</code> というgemは、プロセスごとに違う番号を同じ環境変数で渡します。
           </p>
           <CodeBlock title="config/database.yml の変更（要点）" lang="txt" code={changed('config/database.yml').split('\n').slice(1).join('\n')} />
           <h3>失敗したときと同じ条件で確認する</h3>
@@ -336,7 +405,7 @@ export function Flaky({ tab }: ChapterProps) {
           </p>
           <h3>どのレイヤーでテストするかを決める</h3>
           <p>
-            受付処理や通知のクラスを直接呼び出すテストと、画面やAPIにリクエストを送るテストでは、実行する範囲が違います。この範囲の違いを、テストのレイヤーと呼びます。第17章のモデルスペック、リクエストスペック、システムスペックを使い分け、不具合が起きる場所に近いレイヤーでテストします。この予約アプリでは、次のように分けます。
+            受付処理や通知のクラスを直接呼び出すテストと、画面やAPIにリクエストを送るテストでは、実行する範囲が違います。この範囲の違いを、テストのレイヤーと呼びます。第18章のモデルスペック、リクエストスペック、システムスペックを使い分け、不具合が起きる場所に近いレイヤーでテストします。この予約アプリでは、次のように分けます。
           </p>
           <Rows
             label="レイヤーごとにテストすること"
@@ -350,10 +419,10 @@ export function Flaky({ tab }: ChapterProps) {
             ]}
           />
           <p>
-            上の実習では、このうち受付処理、画面とAPI、通知のテストの一部を実行しています。
+            実習では、このうち受付処理、画面とAPI、通知のテストの一部を実行しています。
           </p>
           <p>
-            第37章で、予約の受付処理を1つのクラスにまとめました。4つの申し込み経路すべてで満席をテストしなくても、どの経路も受付処理を呼び出すことを確認すれば十分です。
+            第47章で、予約の受付処理を1つのクラスにまとめました。4つの申し込み経路すべてで満席をテストしなくても、どの経路も受付処理を呼び出すことを確認すれば十分です。
           </p>
           <h3>仕様とテストを対応させる</h3>
           <p>
@@ -374,8 +443,14 @@ export function Flaky({ tab }: ChapterProps) {
           <p>
             新しいテストを書いたら、テストの対象の行をわざと間違えた内容に変え、テストが失敗することを見てから元に戻します。
           </p>
+          <h3>ミューテーションテスト</h3>
+          <p>
+            コードを少しだけ変更し、テストが失敗するかを調べる手法をミューテーションテストと呼びます。<code>mutant</code>{' '}
+            というgemは比較演算子や条件を1か所ずつ自動で変更してテストを実行し、失敗したテストがなかった変更を表示します。変更の数だけテストを実行するので、時間がかかります。定員や料金を計算するクラスだけを指定するか、<code>--since main</code>{' '}
+            を付けて、ブランチで変更したメソッドだけを調べます。オープンソース以外のプロジェクトで使うには、有料の契約が必要です。
+          </p>
           <Hint>
-            テスト中に実行された行の割合をカバレッジと呼び、これを測るツールもあります。履歴を保存する行は、テストが足りなかったときも実行されていました。カバレッジを見ても、実行結果を確認していない行は見つかりません。
+            テスト中に実行された行の割合をカバレッジと呼び、SimpleCovなどのgemで調べられます。履歴を保存する行は、テストが足りなかったときも実行されていました。カバレッジを見ても、実行結果を確認していない行は見つかりません。
           </Hint>
           <h3>レビューで質問すること</h3>
           <p>
@@ -395,10 +470,9 @@ export function Flaky({ tab }: ChapterProps) {
               ],
             ]}
           />
-          <p>
-            これで、通知する相手や内容を変更したときに、どこに影響が出たかをテストで調べられます。ここまで参加者に送ったのは短い文だけでした。次の章では件名と本文のある予約確認メールを作り、SMTPサーバーのレスポンスによって、予約と送信の結果がどう変わるかを調べます。
-          </p>
         </>
+        <SystemSpec show={show} select={setTiming} />
+        <Readability show={show} select={setLook} />
       </Reading>
     </>
   )

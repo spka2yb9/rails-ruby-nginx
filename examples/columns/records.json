@@ -671,6 +671,30 @@
       ]
     },
     {
+      "key": "must",
+      "change": "MODIFY note VARCHAR(255) NOT NULL",
+      "tries": [
+        {
+          "how": "ALGORITHM=INSTANT",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　ALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE."
+        },
+        {
+          "how": "ALGORITHM=INPLACE, LOCK=NONE",
+          "ok": true
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=NONE",
+          "ok": false,
+          "error": "ActiveRecord::StatementInvalid　LOCK=NONE is not supported. Reason: COPY algorithm requires a lock. Try LOCK=SHARED."
+        },
+        {
+          "how": "ALGORITHM=COPY, LOCK=SHARED",
+          "ok": true
+        }
+      ]
+    },
+    {
       "key": "longer",
       "change": "MODIFY note VARCHAR(500)",
       "tries": [
@@ -770,6 +794,7 @@
       ]
     }
   ],
+  "left": "ActiveRecord::StatementInvalid　Invalid use of NULL value",
   "locks": [
     {
       "way": "free",

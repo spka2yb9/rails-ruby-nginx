@@ -1,0 +1,3233 @@
+{
+  "versions": {
+    "git": "2.56.1",
+    "ruby": "3.4.8",
+    "active_record": "8.1.2",
+    "rspec": "3.13.6"
+  },
+  "scenes": {
+    "ff": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* bae18cf (HEAD -> main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git log --oneline",
+        "out": "bae18cf (HEAD -> main) 名簿の画面に印刷ボタンを追加する\nae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git switch -c print-deadline",
+        "out": "Switched to a new branch 'print-deadline'",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* bae18cf (HEAD -> print-deadline, main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git diff app/models/event.rb",
+        "out": "diff --git a/app/models/event.rb b/app/models/event.rb\nindex 34112c6..e3b9fd0 100644\n--- a/app/models/event.rb\n+++ b/app/models/event.rb\n@@ -13,6 +13,6 @@ class Event < ApplicationRecord\n \n   # 名簿の画面に「印刷」ボタンを表示するか\n   def roster_printable?\n-    reservations.any?\n+    !open_for_changes? && reservations.any?\n   end\n end",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git commit -am '18時まで印刷ボタンを隠す'",
+        "out": "[print-deadline 18fd731] 18時まで印刷ボタンを隠す\n 2 files changed, 6 insertions(+), 1 deletion(-)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 18fd731 (HEAD -> print-deadline) 18時まで印刷ボタンを隠す",
+              "* bae18cf (main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git switch main",
+        "out": "Switched to branch 'main'",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 18fd731 (print-deadline) 18時まで印刷ボタンを隠す",
+              "* bae18cf (HEAD -> main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git merge print-deadline",
+        "out": "Updating bae18cf..18fd731\nFast-forward\n app/models/event.rb       | 2 +-\n spec/models/event_spec.rb | 5 +++++\n 2 files changed, 6 insertions(+), 1 deletion(-)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 18fd731 (HEAD -> main, print-deadline) 18時まで印刷ボタンを隠す",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git log --oneline --graph",
+        "out": "* 18fd731 (HEAD -> main, print-deadline) 18時まで印刷ボタンを隠す\n* bae18cf 名簿の画面に印刷ボタンを追加する\n* ae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      }
+    ],
+    "moved": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 81c9142 (readme) READMEにテストの実行方法を書く",
+              "* bae18cf (HEAD -> main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git log --oneline main",
+        "out": "bae18cf (HEAD -> main) 名簿の画面に印刷ボタンを追加する\nae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git switch -c print-deadline",
+        "out": "Switched to a new branch 'print-deadline'",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 81c9142 (readme) READMEにテストの実行方法を書く",
+              "* bae18cf (HEAD -> print-deadline, main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git diff app/models/event.rb",
+        "out": "diff --git a/app/models/event.rb b/app/models/event.rb\nindex 34112c6..e3b9fd0 100644\n--- a/app/models/event.rb\n+++ b/app/models/event.rb\n@@ -13,6 +13,6 @@ class Event < ApplicationRecord\n \n   # 名簿の画面に「印刷」ボタンを表示するか\n   def roster_printable?\n-    reservations.any?\n+    !open_for_changes? && reservations.any?\n   end\n end",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git commit -am '18時まで印刷ボタンを隠す'",
+        "out": "[print-deadline 18fd731] 18時まで印刷ボタンを隠す\n 2 files changed, 6 insertions(+), 1 deletion(-)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 18fd731 (HEAD -> print-deadline) 18時まで印刷ボタンを隠す",
+              "| * 81c9142 (readme) READMEにテストの実行方法を書く",
+              "|/",
+              "* bae18cf (main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git switch main",
+        "out": "Switched to branch 'main'",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 18fd731 (print-deadline) 18時まで印刷ボタンを隠す",
+              "| * 81c9142 (readme) READMEにテストの実行方法を書く",
+              "|/",
+              "* bae18cf (HEAD -> main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git merge readme",
+        "out": "Updating bae18cf..81c9142\nFast-forward\n README.md | 1 +\n 1 file changed, 1 insertion(+)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 18fd731 (print-deadline) 18時まで印刷ボタンを隠す",
+              "| * 81c9142 (HEAD -> main, readme) READMEにテストの実行方法を書く",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git merge print-deadline",
+        "out": "Merge made by the 'ort' strategy.\n app/models/event.rb       | 2 +-\n spec/models/event_spec.rb | 5 +++++\n 2 files changed, 6 insertions(+), 1 deletion(-)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "*   b260683 (HEAD -> main) Merge branch 'print-deadline'",
+              "|\\",
+              "| * 18fd731 (print-deadline) 18時まで印刷ボタンを隠す",
+              "* | 81c9142 (readme) READMEにテストの実行方法を書く",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git log --oneline --graph",
+        "out": "*   b260683 (HEAD -> main) Merge branch 'print-deadline'\n|\\  \n| * 18fd731 (print-deadline) 18時まで印刷ボタンを隠す\n* | 81c9142 (readme) READMEにテストの実行方法を書く\n|/  \n* bae18cf 名簿の画面に印刷ボタンを追加する\n* ae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      }
+    ],
+    "no_ff": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* bae18cf (HEAD -> main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git log --oneline",
+        "out": "bae18cf (HEAD -> main) 名簿の画面に印刷ボタンを追加する\nae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git switch -c print-deadline",
+        "out": "Switched to a new branch 'print-deadline'",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* bae18cf (HEAD -> print-deadline, main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git diff app/models/event.rb",
+        "out": "diff --git a/app/models/event.rb b/app/models/event.rb\nindex 34112c6..e3b9fd0 100644\n--- a/app/models/event.rb\n+++ b/app/models/event.rb\n@@ -13,6 +13,6 @@ class Event < ApplicationRecord\n \n   # 名簿の画面に「印刷」ボタンを表示するか\n   def roster_printable?\n-    reservations.any?\n+    !open_for_changes? && reservations.any?\n   end\n end",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git commit -am '18時まで印刷ボタンを隠す'",
+        "out": "[print-deadline 18fd731] 18時まで印刷ボタンを隠す\n 2 files changed, 6 insertions(+), 1 deletion(-)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 18fd731 (HEAD -> print-deadline) 18時まで印刷ボタンを隠す",
+              "* bae18cf (main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git switch main",
+        "out": "Switched to branch 'main'",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 18fd731 (print-deadline) 18時まで印刷ボタンを隠す",
+              "* bae18cf (HEAD -> main) 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git merge --no-ff print-deadline",
+        "out": "Merge made by the 'ort' strategy.\n app/models/event.rb       | 2 +-\n spec/models/event_spec.rb | 5 +++++\n 2 files changed, 6 insertions(+), 1 deletion(-)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "*   7db011a (HEAD -> main) Merge branch 'print-deadline'",
+              "|\\",
+              "| * 18fd731 (print-deadline) 18時まで印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git log --oneline --graph",
+        "out": "*   7db011a (HEAD -> main) Merge branch 'print-deadline'\n|\\  \n| * 18fd731 (print-deadline) 18時まで印刷ボタンを隠す\n|/  \n* bae18cf 名簿の画面に印刷ボタンを追加する\n* ae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      }
+    ],
+    "ours": [
+      {
+        "repos": {
+          "roster": {
+            "log": [
+              "* d94eb67 (HEAD -> print-confirmed) 全員がキャンセルしたら印刷ボタンを隠す",
+              "| * 18fd731 (main) 18時まで印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        },
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "    reservations.confirmed.any?",
+              "  end"
+            ]
+          }
+        ]
+      },
+      {
+        "who": "roster",
+        "cmd": "git merge main",
+        "out": "Auto-merging app/models/event.rb\nCONFLICT (content): Merge conflict in app/models/event.rb\nAuto-merging spec/models/event_spec.rb\nAutomatic merge failed; fix conflicts and then commit the result.",
+        "code": 1,
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "<<<<<<< HEAD",
+              "    reservations.confirmed.any?",
+              "=======",
+              "    !open_for_changes? && reservations.any?",
+              ">>>>>>> main",
+              "  end"
+            ]
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git status",
+        "out": "On branch print-confirmed\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nChanges to be committed:\n\tmodified:   spec/models/event_spec.rb\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   app/models/event.rb",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git log --merge --oneline",
+        "out": "d94eb67 (HEAD -> print-confirmed) 全員がキャンセルしたら印刷ボタンを隠す\n18fd731 (main) 18時まで印刷ボタンを隠す",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "edited": "app/models/event.rb",
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "    reservations.confirmed.any?",
+              "  end"
+            ]
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "bundle exec rspec",
+        "out": ".F..\n\nFailures:\n\n  1) Event 18時になるまで印刷ボタンを表示しない\n     Failure/Error: travel_to(event.closes_at - 1) { expect(event.roster_printable?).to eq(false) }\n\n       expected: false\n            got: true\n\n       (compared using ==)\n\n       Diff:\n       @@ -1 +1 @@\n       -false\n       +true\n     # ./spec/models/event_spec.rb:11:in 'block (3 levels) in <top (required)>'\n     # ./spec/models/event_spec.rb:11:in 'block (2 levels) in <top (required)>'\n\n4 examples, 1 failure\n\nFailed examples:\n\nrspec ./spec/models/event_spec.rb:10 # Event 18時になるまで印刷ボタンを表示しない",
+        "code": 1,
+        "tests": [
+          {
+            "name": "18時ちょうどの変更を受け付けない",
+            "passed": true
+          },
+          {
+            "name": "18時になるまで印刷ボタンを表示しない",
+            "passed": false,
+            "message": "expected: false\n     got: true\n\n(compared using ==)\n\nDiff:\n@@ -1 +1 @@\n-false\n+true"
+          },
+          {
+            "name": "キャンセル済みの予約番号1を名簿に載せない",
+            "passed": true
+          },
+          {
+            "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+            "passed": true
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git add app/models/event.rb",
+        "out": "",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git commit",
+        "out": "[print-confirmed 830851e] Merge branch 'main' into print-confirmed",
+        "code": 0,
+        "repos": {
+          "roster": {
+            "log": [
+              "*   830851e (HEAD -> print-confirmed) Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 (main) 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git log --oneline --graph",
+        "out": "*   830851e (HEAD -> print-confirmed) Merge branch 'main' into print-confirmed\n|\\  \n| * 18fd731 (main) 18時まで印刷ボタンを隠す\n* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す\n|/  \n* bae18cf 名簿の画面に印刷ボタンを追加する\n* ae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      }
+    ],
+    "theirs": [
+      {
+        "repos": {
+          "roster": {
+            "log": [
+              "* d94eb67 (HEAD -> print-confirmed) 全員がキャンセルしたら印刷ボタンを隠す",
+              "| * 18fd731 (main) 18時まで印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        },
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "    reservations.confirmed.any?",
+              "  end"
+            ]
+          }
+        ]
+      },
+      {
+        "who": "roster",
+        "cmd": "git merge main",
+        "out": "Auto-merging app/models/event.rb\nCONFLICT (content): Merge conflict in app/models/event.rb\nAuto-merging spec/models/event_spec.rb\nAutomatic merge failed; fix conflicts and then commit the result.",
+        "code": 1,
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "<<<<<<< HEAD",
+              "    reservations.confirmed.any?",
+              "=======",
+              "    !open_for_changes? && reservations.any?",
+              ">>>>>>> main",
+              "  end"
+            ]
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git status",
+        "out": "On branch print-confirmed\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nChanges to be committed:\n\tmodified:   spec/models/event_spec.rb\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   app/models/event.rb",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git log --merge --oneline",
+        "out": "d94eb67 (HEAD -> print-confirmed) 全員がキャンセルしたら印刷ボタンを隠す\n18fd731 (main) 18時まで印刷ボタンを隠す",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "edited": "app/models/event.rb",
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "    !open_for_changes? && reservations.any?",
+              "  end"
+            ]
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "bundle exec rspec",
+        "out": "...F\n\nFailures:\n\n  1) Event 全員がキャンセルしたら印刷ボタンを表示しない\n     Failure/Error: travel_to(event.closes_at) { expect(event.roster_printable?).to eq(false) }\n\n       expected: false\n            got: true\n\n       (compared using ==)\n\n       Diff:\n       @@ -1 +1 @@\n       -false\n       +true\n     # ./spec/models/event_spec.rb:22:in 'block (3 levels) in <top (required)>'\n     # ./spec/models/event_spec.rb:22:in 'block (2 levels) in <top (required)>'\n\n4 examples, 1 failure\n\nFailed examples:\n\nrspec ./spec/models/event_spec.rb:20 # Event 全員がキャンセルしたら印刷ボタンを表示しない",
+        "code": 1,
+        "tests": [
+          {
+            "name": "18時ちょうどの変更を受け付けない",
+            "passed": true
+          },
+          {
+            "name": "18時になるまで印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約番号1を名簿に載せない",
+            "passed": true
+          },
+          {
+            "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+            "passed": false,
+            "message": "expected: false\n     got: true\n\n(compared using ==)\n\nDiff:\n@@ -1 +1 @@\n-false\n+true"
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git add app/models/event.rb",
+        "out": "",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git commit",
+        "out": "[print-confirmed 7e45a33] Merge branch 'main' into print-confirmed",
+        "code": 0,
+        "repos": {
+          "roster": {
+            "log": [
+              "*   7e45a33 (HEAD -> print-confirmed) Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 (main) 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git log --oneline --graph",
+        "out": "*   7e45a33 (HEAD -> print-confirmed) Merge branch 'main' into print-confirmed\n|\\  \n| * 18fd731 (main) 18時まで印刷ボタンを隠す\n* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す\n|/  \n* bae18cf 名簿の画面に印刷ボタンを追加する\n* ae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      }
+    ],
+    "both": [
+      {
+        "repos": {
+          "roster": {
+            "log": [
+              "* d94eb67 (HEAD -> print-confirmed) 全員がキャンセルしたら印刷ボタンを隠す",
+              "| * 18fd731 (main) 18時まで印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        },
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "    reservations.confirmed.any?",
+              "  end"
+            ]
+          }
+        ]
+      },
+      {
+        "who": "roster",
+        "cmd": "git merge main",
+        "out": "Auto-merging app/models/event.rb\nCONFLICT (content): Merge conflict in app/models/event.rb\nAuto-merging spec/models/event_spec.rb\nAutomatic merge failed; fix conflicts and then commit the result.",
+        "code": 1,
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "<<<<<<< HEAD",
+              "    reservations.confirmed.any?",
+              "=======",
+              "    !open_for_changes? && reservations.any?",
+              ">>>>>>> main",
+              "  end"
+            ]
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git status",
+        "out": "On branch print-confirmed\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nChanges to be committed:\n\tmodified:   spec/models/event_spec.rb\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   app/models/event.rb",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git log --merge --oneline",
+        "out": "d94eb67 (HEAD -> print-confirmed) 全員がキャンセルしたら印刷ボタンを隠す\n18fd731 (main) 18時まで印刷ボタンを隠す",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "edited": "app/models/event.rb",
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "    reservations.confirmed.any?",
+              "    !open_for_changes? && reservations.any?",
+              "  end"
+            ]
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "bundle exec rspec",
+        "out": "...F\n\nFailures:\n\n  1) Event 全員がキャンセルしたら印刷ボタンを表示しない\n     Failure/Error: travel_to(event.closes_at) { expect(event.roster_printable?).to eq(false) }\n\n       expected: false\n            got: true\n\n       (compared using ==)\n\n       Diff:\n       @@ -1 +1 @@\n       -false\n       +true\n     # ./spec/models/event_spec.rb:22:in 'block (3 levels) in <top (required)>'\n     # ./spec/models/event_spec.rb:22:in 'block (2 levels) in <top (required)>'\n\n4 examples, 1 failure\n\nFailed examples:\n\nrspec ./spec/models/event_spec.rb:20 # Event 全員がキャンセルしたら印刷ボタンを表示しない",
+        "code": 1,
+        "tests": [
+          {
+            "name": "18時ちょうどの変更を受け付けない",
+            "passed": true
+          },
+          {
+            "name": "18時になるまで印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約番号1を名簿に載せない",
+            "passed": true
+          },
+          {
+            "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+            "passed": false,
+            "message": "expected: false\n     got: true\n\n(compared using ==)\n\nDiff:\n@@ -1 +1 @@\n-false\n+true"
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git add app/models/event.rb",
+        "out": "",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git commit",
+        "out": "[print-confirmed f4664ab] Merge branch 'main' into print-confirmed",
+        "code": 0,
+        "repos": {
+          "roster": {
+            "log": [
+              "*   f4664ab (HEAD -> print-confirmed) Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 (main) 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git log --oneline --graph",
+        "out": "*   f4664ab (HEAD -> print-confirmed) Merge branch 'main' into print-confirmed\n|\\  \n| * 18fd731 (main) 18時まで印刷ボタンを隠す\n* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す\n|/  \n* bae18cf 名簿の画面に印刷ボタンを追加する\n* ae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      }
+    ],
+    "combined": [
+      {
+        "repos": {
+          "roster": {
+            "log": [
+              "* d94eb67 (HEAD -> print-confirmed) 全員がキャンセルしたら印刷ボタンを隠す",
+              "| * 18fd731 (main) 18時まで印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        },
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "    reservations.confirmed.any?",
+              "  end"
+            ]
+          }
+        ]
+      },
+      {
+        "who": "roster",
+        "cmd": "git merge main",
+        "out": "Auto-merging app/models/event.rb\nCONFLICT (content): Merge conflict in app/models/event.rb\nAuto-merging spec/models/event_spec.rb\nAutomatic merge failed; fix conflicts and then commit the result.",
+        "code": 1,
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "<<<<<<< HEAD",
+              "    reservations.confirmed.any?",
+              "=======",
+              "    !open_for_changes? && reservations.any?",
+              ">>>>>>> main",
+              "  end"
+            ]
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git status",
+        "out": "On branch print-confirmed\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nChanges to be committed:\n\tmodified:   spec/models/event_spec.rb\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   app/models/event.rb",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git log --merge --oneline",
+        "out": "d94eb67 (HEAD -> print-confirmed) 全員がキャンセルしたら印刷ボタンを隠す\n18fd731 (main) 18時まで印刷ボタンを隠す",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "edited": "app/models/event.rb",
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 名簿の画面に「印刷」ボタンを表示するか",
+              "  def roster_printable?",
+              "    !open_for_changes? && reservations.confirmed.any?",
+              "  end"
+            ]
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "bundle exec rspec",
+        "out": "....\n\n4 examples, 0 failures",
+        "code": 0,
+        "tests": [
+          {
+            "name": "18時ちょうどの変更を受け付けない",
+            "passed": true
+          },
+          {
+            "name": "18時になるまで印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約番号1を名簿に載せない",
+            "passed": true
+          },
+          {
+            "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+            "passed": true
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git add app/models/event.rb",
+        "out": "",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git commit",
+        "out": "[print-confirmed 7f5c72c] Merge branch 'main' into print-confirmed",
+        "code": 0,
+        "repos": {
+          "roster": {
+            "log": [
+              "*   7f5c72c (HEAD -> print-confirmed) Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 (main) 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git log --oneline --graph",
+        "out": "*   7f5c72c (HEAD -> print-confirmed) Merge branch 'main' into print-confirmed\n|\\  \n| * 18fd731 (main) 18時まで印刷ボタンを隠す\n* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す\n|/  \n* bae18cf 名簿の画面に印刷ボタンを追加する\n* ae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      }
+    ],
+    "renamed": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 29b54e6 (HEAD -> rename) 判定メソッドの名前を変える",
+              "| * e9de678 (main) 変更ボタンの条件を追加する",
+              "|/",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        },
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 変更を受け付けるのは、締め切りより前だけ",
+              "  def accepting_changes?(now = Time.current)",
+              "    now < closes_at",
+              "  end"
+            ]
+          }
+        ]
+      },
+      {
+        "who": "deadline",
+        "cmd": "git merge main",
+        "out": "Merge made by the 'ort' strategy.\n app/models/reservation.rb       |  5 +++++\n spec/models/reservation_spec.rb | 11 +++++++++++\n 2 files changed, 16 insertions(+)\n create mode 100644 spec/models/reservation_spec.rb",
+        "code": 0,
+        "files": [
+          {
+            "path": "app/models/event.rb",
+            "lines": [
+              "  # 変更を受け付けるのは、締め切りより前だけ",
+              "  def accepting_changes?(now = Time.current)",
+              "    now < closes_at",
+              "  end"
+            ]
+          },
+          {
+            "path": "app/models/reservation.rb",
+            "lines": [
+              "  # 予約の画面に「名前を変更」ボタンを表示するか",
+              "  def changeable?",
+              "    event.open_for_changes? && status == \"confirmed\"",
+              "  end"
+            ]
+          }
+        ],
+        "repos": {
+          "deadline": {
+            "log": [
+              "*   a88dd02 (HEAD -> rename) Merge branch 'main' into rename",
+              "|\\",
+              "| * e9de678 (main) 変更ボタンの条件を追加する",
+              "* | 29b54e6 判定メソッドの名前を変える",
+              "|/",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "bundle exec rspec",
+        "out": "....F\n\nFailures:\n\n  1) Reservation 18時になったら変更ボタンを表示しない\n     Failure/Error: event.open_for_changes? && status == \"confirmed\"\n\n     NoMethodError:\n       undefined method 'open_for_changes?' for an instance of Event\n     # ./app/models/reservation.rb:8:in 'Reservation#changeable?'\n     # ./spec/models/reservation_spec.rb:8:in 'block (3 levels) in <top (required)>'\n     # ./spec/models/reservation_spec.rb:8:in 'block (2 levels) in <top (required)>'\n\n5 examples, 1 failure\n\nFailed examples:\n\nrspec ./spec/models/reservation_spec.rb:6 # Reservation 18時になったら変更ボタンを表示しない",
+        "code": 1,
+        "tests": [
+          {
+            "name": "18時ちょうどの変更を受け付けない",
+            "passed": true
+          },
+          {
+            "name": "18時になるまで印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約番号1を名簿に載せない",
+            "passed": true
+          },
+          {
+            "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "18時になったら変更ボタンを表示しない",
+            "passed": false,
+            "message": "undefined method 'open_for_changes?' for an instance of Event"
+          }
+        ],
+        "repos": {}
+      }
+    ],
+    "take_merge": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 29b54e6 (HEAD -> rename) 判定メソッドの名前を変える",
+              "| * e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "|/",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git merge main",
+        "out": "Merge made by the 'ort' strategy.\n app/models/reservation.rb       |  5 +++++\n spec/models/reservation_spec.rb | 11 +++++++++++\n 2 files changed, 16 insertions(+)\n create mode 100644 spec/models/reservation_spec.rb",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "*   a88dd02 (HEAD -> rename) Merge branch 'main' into rename",
+              "|\\",
+              "| * e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "* | 29b54e6 判定メソッドの名前を変える",
+              "|/",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git log --oneline --graph",
+        "out": "*   a88dd02 (HEAD -> rename) Merge branch 'main' into rename\n|\\  \n| * e9de678 (origin/main, main) 変更ボタンの条件を追加する\n* | 29b54e6 判定メソッドの名前を変える\n|/  \n*   7f5c72c Merge branch 'main' into print-confirmed\n|\\  \n| * 18fd731 18時まで印刷ボタンを隠す\n* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す\n|/  \n* bae18cf 名簿の画面に印刷ボタンを追加する\n* ae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      }
+    ],
+    "take_rebase": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 29b54e6 (HEAD -> rename) 判定メソッドの名前を変える",
+              "| * e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "|/",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git rebase main",
+        "out": "Successfully rebased and updated refs/heads/rename.",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* d0ffccd (HEAD -> rename) 判定メソッドの名前を変える",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "| * 29b54e6 判定メソッドの名前を変える",
+              "|/",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "29b54e6"
+            ]
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git log --oneline --graph",
+        "out": "* d0ffccd (HEAD -> rename) 判定メソッドの名前を変える\n* e9de678 (origin/main, main) 変更ボタンの条件を追加する\n*   7f5c72c Merge branch 'main' into print-confirmed\n|\\  \n| * 18fd731 18時まで印刷ボタンを隠す\n* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す\n|/  \n* bae18cf 名簿の画面に印刷ボタンを追加する\n* ae89c23 名簿の印刷を始める18時に変更を締め切る",
+        "code": 0,
+        "repos": {}
+      }
+    ],
+    "fixup": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* d0ffccd (HEAD -> rename, origin/rename) 判定メソッドの名前を変える",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git diff",
+        "out": "diff --git a/app/models/reservation.rb b/app/models/reservation.rb\nindex dee26c6..f0756bd 100644\n--- a/app/models/reservation.rb\n+++ b/app/models/reservation.rb\n@@ -5,6 +5,6 @@ class Reservation < ApplicationRecord\n \n   # 予約の画面に「名前を変更」ボタンを表示するか\n   def changeable?\n-    event.open_for_changes? && status == \"confirmed\"\n+    event.accepting_changes? && status == \"confirmed\"\n   end\n end",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git commit -a --fixup d0ffccd",
+        "out": "[rename d7158b3] fixup! 判定メソッドの名前を変える\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* d7158b3 (HEAD -> rename) fixup! 判定メソッドの名前を変える",
+              "* d0ffccd (origin/rename) 判定メソッドの名前を変える",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git rebase -i --autosquash main",
+        "out": "pick d0ffccd # 判定メソッドの名前を変える\nfixup d7158b3 # fixup! 判定メソッドの名前を変える\n\nSuccessfully rebased and updated refs/heads/rename.",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 2d89eed (HEAD -> rename) 判定メソッドの名前を変える",
+              "| * d7158b3 fixup! 判定メソッドの名前を変える",
+              "| * d0ffccd (origin/rename) 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "d7158b3"
+            ]
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git log --oneline main..rename",
+        "out": "2d89eed (HEAD -> rename) 判定メソッドの名前を変える",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "bundle exec rspec",
+        "out": ".....\n\n5 examples, 0 failures",
+        "code": 0,
+        "tests": [
+          {
+            "name": "18時ちょうどの変更を受け付けない",
+            "passed": true
+          },
+          {
+            "name": "18時になるまで印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約番号1を名簿に載せない",
+            "passed": true
+          },
+          {
+            "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "18時になったら変更ボタンを表示しない",
+            "passed": true
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git status",
+        "out": "On branch rename\nYour branch and 'origin/rename' have diverged,\nand have 1 and 1 different commits each, respectively.\n  (use \"git pull\" if you want to integrate the remote branch with yours)\n\nnothing to commit, working tree clean",
+        "code": 0,
+        "repos": {}
+      }
+    ],
+    "force": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 2d89eed (HEAD -> rename) 判定メソッドの名前を変える",
+              "| * d0ffccd (origin/rename) 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          },
+          "shared": {
+            "log": [
+              "* 024fa78 (rename) 変更ボタンをテストする",
+              "* d0ffccd 判定メソッドの名前を変える",
+              "* e9de678 (HEAD -> main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          },
+          "roster": {
+            "log": [
+              "* 024fa78 (HEAD -> rename, origin/rename) 変更ボタンをテストする",
+              "* d0ffccd 判定メソッドの名前を変える",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git push",
+        "out": "To git.example.com:events.git\n ! [rejected]        rename -> rename (fetch first)\nerror: failed to push some refs to 'git.example.com:events.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.",
+        "code": 1,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git push --force",
+        "out": "To git.example.com:events.git\n + 024fa78...2d89eed rename -> rename (forced update)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 2d89eed (HEAD -> rename, origin/rename) 判定メソッドの名前を変える",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          },
+          "shared": {
+            "log": [
+              "* 2d89eed (rename) 判定メソッドの名前を変える",
+              "| * 024fa78 変更ボタンをテストする",
+              "| * d0ffccd 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (HEAD -> main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "024fa78",
+              "d0ffccd"
+            ]
+          }
+        }
+      },
+      {
+        "who": "shared",
+        "cmd": "bundle exec rspec",
+        "out": ".....\n\n5 examples, 0 failures",
+        "code": 0,
+        "tests": [
+          {
+            "name": "18時ちょうどの変更を受け付けない",
+            "passed": true
+          },
+          {
+            "name": "18時になるまで印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約番号1を名簿に載せない",
+            "passed": true
+          },
+          {
+            "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "18時になったら変更ボタンを表示しない",
+            "passed": true
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git pull --rebase",
+        "out": "From git.example.com:events\n + 024fa78...2d89eed rename     -> origin/rename  (forced update)\nSuccessfully rebased and updated refs/heads/rename.",
+        "code": 0,
+        "repos": {
+          "roster": {
+            "log": [
+              "* 2d89eed (HEAD -> rename, origin/rename) 判定メソッドの名前を変える",
+              "| * 024fa78 変更ボタンをテストする",
+              "| * d0ffccd 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "024fa78",
+              "d0ffccd"
+            ]
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git cherry-pick 024fa78",
+        "out": "[rename 1e1258c] 変更ボタンをテストする\n Date: Tue Jun 1 09:18:00 2027 +0900\n 1 file changed, 5 insertions(+)",
+        "code": 0,
+        "repos": {
+          "roster": {
+            "log": [
+              "* 1e1258c (HEAD -> rename) 変更ボタンをテストする",
+              "* 2d89eed (origin/rename) 判定メソッドの名前を変える",
+              "| * 024fa78 変更ボタンをテストする",
+              "| * d0ffccd 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "024fa78",
+              "d0ffccd"
+            ]
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git push",
+        "out": "To git.example.com:events.git\n   2d89eed..1e1258c  rename -> rename",
+        "code": 0,
+        "repos": {
+          "shared": {
+            "log": [
+              "* 1e1258c (rename) 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "| * 024fa78 変更ボタンをテストする",
+              "| * d0ffccd 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (HEAD -> main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "024fa78",
+              "d0ffccd"
+            ]
+          },
+          "roster": {
+            "log": [
+              "* 1e1258c (HEAD -> rename, origin/rename) 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "| * 024fa78 変更ボタンをテストする",
+              "| * d0ffccd 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "024fa78",
+              "d0ffccd"
+            ]
+          }
+        }
+      },
+      {
+        "who": "shared",
+        "cmd": "bundle exec rspec",
+        "out": "......\n\n6 examples, 0 failures",
+        "code": 0,
+        "tests": [
+          {
+            "name": "18時ちょうどの変更を受け付けない",
+            "passed": true
+          },
+          {
+            "name": "18時になるまで印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約番号1を名簿に載せない",
+            "passed": true
+          },
+          {
+            "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "18時になったら変更ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約には変更ボタンを表示しない",
+            "passed": true
+          }
+        ],
+        "repos": {}
+      }
+    ],
+    "lease": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 2d89eed (HEAD -> rename) 判定メソッドの名前を変える",
+              "| * d0ffccd (origin/rename) 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          },
+          "shared": {
+            "log": [
+              "* 024fa78 (rename) 変更ボタンをテストする",
+              "* d0ffccd 判定メソッドの名前を変える",
+              "* e9de678 (HEAD -> main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          },
+          "roster": {
+            "log": [
+              "* 024fa78 (HEAD -> rename, origin/rename) 変更ボタンをテストする",
+              "* d0ffccd 判定メソッドの名前を変える",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git push",
+        "out": "To git.example.com:events.git\n ! [rejected]        rename -> rename (fetch first)\nerror: failed to push some refs to 'git.example.com:events.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.",
+        "code": 1,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git push --force-with-lease",
+        "out": "To git.example.com:events.git\n ! [rejected]        rename -> rename (stale info)\nerror: failed to push some refs to 'git.example.com:events.git'",
+        "code": 1,
+        "repos": {}
+      }
+    ],
+    "fetched": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 2d89eed (HEAD -> rename) 判定メソッドの名前を変える",
+              "| * d0ffccd (origin/rename) 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          },
+          "shared": {
+            "log": [
+              "* 024fa78 (rename) 変更ボタンをテストする",
+              "* d0ffccd 判定メソッドの名前を変える",
+              "* e9de678 (HEAD -> main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          },
+          "roster": {
+            "log": [
+              "* 024fa78 (HEAD -> rename, origin/rename) 変更ボタンをテストする",
+              "* d0ffccd 判定メソッドの名前を変える",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git push",
+        "out": "To git.example.com:events.git\n ! [rejected]        rename -> rename (fetch first)\nerror: failed to push some refs to 'git.example.com:events.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.",
+        "code": 1,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git fetch",
+        "out": "From git.example.com:events\n   d0ffccd..024fa78  rename     -> origin/rename",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 2d89eed (HEAD -> rename) 判定メソッドの名前を変える",
+              "| * 024fa78 (origin/rename) 変更ボタンをテストする",
+              "| * d0ffccd 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git push --force-with-lease --force-if-includes",
+        "out": "To git.example.com:events.git\n ! [rejected]        rename -> rename (remote ref updated since checkout)\nerror: failed to push some refs to 'git.example.com:events.git'\nhint: Updates were rejected because the tip of the remote-tracking branch has\nhint: been updated since the last checkout. If you want to integrate the\nhint: remote changes, use 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.",
+        "code": 1,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git push --force-with-lease",
+        "out": "To git.example.com:events.git\n + 024fa78...2d89eed rename -> rename (forced update)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 2d89eed (HEAD -> rename, origin/rename) 判定メソッドの名前を変える",
+              "| * 024fa78 変更ボタンをテストする",
+              "| * d0ffccd 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "024fa78",
+              "d0ffccd"
+            ]
+          },
+          "shared": {
+            "log": [
+              "* 2d89eed (rename) 判定メソッドの名前を変える",
+              "| * 024fa78 変更ボタンをテストする",
+              "| * d0ffccd 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (HEAD -> main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "024fa78",
+              "d0ffccd"
+            ]
+          }
+        }
+      },
+      {
+        "who": "shared",
+        "cmd": "bundle exec rspec",
+        "out": ".....\n\n5 examples, 0 failures",
+        "code": 0,
+        "tests": [
+          {
+            "name": "18時ちょうどの変更を受け付けない",
+            "passed": true
+          },
+          {
+            "name": "18時になるまで印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約番号1を名簿に載せない",
+            "passed": true
+          },
+          {
+            "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "18時になったら変更ボタンを表示しない",
+            "passed": true
+          }
+        ],
+        "repos": {}
+      }
+    ],
+    "take": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 2d89eed (HEAD -> rename) 判定メソッドの名前を変える",
+              "| * d0ffccd (origin/rename) 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          },
+          "shared": {
+            "log": [
+              "* 024fa78 (rename) 変更ボタンをテストする",
+              "* d0ffccd 判定メソッドの名前を変える",
+              "* e9de678 (HEAD -> main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          },
+          "roster": {
+            "log": [
+              "* 024fa78 (HEAD -> rename, origin/rename) 変更ボタンをテストする",
+              "* d0ffccd 判定メソッドの名前を変える",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git push",
+        "out": "To git.example.com:events.git\n ! [rejected]        rename -> rename (fetch first)\nerror: failed to push some refs to 'git.example.com:events.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.",
+        "code": 1,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git fetch",
+        "out": "From git.example.com:events\n   d0ffccd..024fa78  rename     -> origin/rename",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* 2d89eed (HEAD -> rename) 判定メソッドの名前を変える",
+              "| * 024fa78 (origin/rename) 変更ボタンをテストする",
+              "| * d0ffccd 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git log --oneline rename..origin/rename",
+        "out": "024fa78 (origin/rename) 変更ボタンをテストする\nd0ffccd 判定メソッドの名前を変える",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git cherry-pick origin/rename",
+        "out": "[rename e5b1111] 変更ボタンをテストする\n Author: 名簿の担当者 <roster@example.test>\n Date: Tue Jun 1 09:18:00 2027 +0900\n 1 file changed, 5 insertions(+)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* e5b1111 (HEAD -> rename) 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "| * 024fa78 (origin/rename) 変更ボタンをテストする",
+              "| * d0ffccd 判定メソッドの名前を変える",
+              "|/",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git push --force-with-lease",
+        "out": "To git.example.com:events.git\n + 024fa78...e5b1111 rename -> rename (forced update)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* e5b1111 (HEAD -> rename, origin/rename) 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 (origin/main, main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          },
+          "shared": {
+            "log": [
+              "* e5b1111 (rename) 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 (HEAD -> main) 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "shared",
+        "cmd": "bundle exec rspec",
+        "out": "......\n\n6 examples, 0 failures",
+        "code": 0,
+        "tests": [
+          {
+            "name": "18時ちょうどの変更を受け付けない",
+            "passed": true
+          },
+          {
+            "name": "18時になるまで印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約番号1を名簿に載せない",
+            "passed": true
+          },
+          {
+            "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "18時になったら変更ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約には変更ボタンを表示しない",
+            "passed": true
+          }
+        ],
+        "repos": {}
+      }
+    ],
+    "revert": [
+      {
+        "repos": {
+          "deadline": {
+            "log": [
+              "* e5b1111 (HEAD -> main, origin/main) 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "git log --oneline -3",
+        "out": "e5b1111 (HEAD -> main, origin/main) 変更ボタンをテストする\n2d89eed 判定メソッドの名前を変える\ne9de678 変更ボタンの条件を追加する",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git revert 2d89eed",
+        "out": "[main f305e0d] Revert \"判定メソッドの名前を変える\"\n Date: Tue Jun 1 09:30:00 2027 +0900\n 3 files changed, 4 insertions(+), 4 deletions(-)",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* f305e0d (HEAD -> main) Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 (origin/main) 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "deadline",
+        "cmd": "bundle exec rspec",
+        "out": "......\n\n6 examples, 0 failures",
+        "code": 0,
+        "tests": [
+          {
+            "name": "18時ちょうどの変更を受け付けない",
+            "passed": true
+          },
+          {
+            "name": "18時になるまで印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約番号1を名簿に載せない",
+            "passed": true
+          },
+          {
+            "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "18時になったら変更ボタンを表示しない",
+            "passed": true
+          },
+          {
+            "name": "キャンセル済みの予約には変更ボタンを表示しない",
+            "passed": true
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "deadline",
+        "cmd": "git push",
+        "out": "To git.example.com:events.git\n   e5b1111..f305e0d  main -> main",
+        "code": 0,
+        "repos": {
+          "deadline": {
+            "log": [
+              "* f305e0d (HEAD -> main, origin/main) Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      }
+    ],
+    "soft": [
+      {
+        "repos": {
+          "roster": {
+            "log": [
+              "* 59c1d1e (HEAD -> heading) 名簿の見出しに並び順を書く",
+              "* f305e0d (main) Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        },
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git status --short",
+        "out": " M app/views/rosters/_heading.html.erb",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        },
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git reset --soft HEAD~1",
+        "out": "",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        },
+        "repos": {
+          "roster": {
+            "log": [
+              "* 59c1d1e 名簿の見出しに並び順を書く",
+              "* f305e0d (HEAD -> heading, main) Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "59c1d1e"
+            ]
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git status --short",
+        "out": "MM app/views/rosters/_heading.html.erb",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        },
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git commit -am '名簿の見出しに説明を書く'",
+        "out": "[heading a0d7ca3] 名簿の見出しに説明を書く\n 1 file changed, 2 insertions(+)",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        },
+        "repos": {
+          "roster": {
+            "log": [
+              "* a0d7ca3 (HEAD -> heading) 名簿の見出しに説明を書く",
+              "| * 59c1d1e 名簿の見出しに並び順を書く",
+              "|/",
+              "* f305e0d (main) Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "59c1d1e"
+            ]
+          }
+        }
+      }
+    ],
+    "mixed": [
+      {
+        "repos": {
+          "roster": {
+            "log": [
+              "* 59c1d1e (HEAD -> heading) 名簿の見出しに並び順を書く",
+              "* f305e0d (main) Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        },
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git status --short",
+        "out": " M app/views/rosters/_heading.html.erb",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        },
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git reset HEAD~1",
+        "out": "Unstaged changes after reset:\nM\tapp/views/rosters/_heading.html.erb",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        },
+        "repos": {
+          "roster": {
+            "log": [
+              "* 59c1d1e 名簿の見出しに並び順を書く",
+              "* f305e0d (HEAD -> heading, main) Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "59c1d1e"
+            ]
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git status --short",
+        "out": " M app/views/rosters/_heading.html.erb",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        },
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git commit -am '名簿の見出しに説明を書く'",
+        "out": "[heading a0d7ca3] 名簿の見出しに説明を書く\n 1 file changed, 2 insertions(+)",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        },
+        "repos": {
+          "roster": {
+            "log": [
+              "* a0d7ca3 (HEAD -> heading) 名簿の見出しに説明を書く",
+              "| * 59c1d1e 名簿の見出しに並び順を書く",
+              "|/",
+              "* f305e0d (main) Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "59c1d1e"
+            ]
+          }
+        }
+      }
+    ],
+    "hard": [
+      {
+        "repos": {
+          "roster": {
+            "log": [
+              "* 59c1d1e (HEAD -> heading) 名簿の見出しに並び順を書く",
+              "* f305e0d (main) Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        },
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git status --short",
+        "out": " M app/views/rosters/_heading.html.erb",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>",
+            "<p>印刷は18時からできます。</p>"
+          ]
+        },
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git reset --hard HEAD~1",
+        "out": "HEAD is now at f305e0d Revert \"判定メソッドの名前を変える\"",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>"
+          ]
+        },
+        "repos": {
+          "roster": {
+            "log": [
+              "* 59c1d1e 名簿の見出しに並び順を書く",
+              "* f305e0d (HEAD -> heading, main) Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": [
+              "59c1d1e"
+            ]
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git status --short",
+        "out": "",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>"
+          ]
+        },
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git reflog -3",
+        "out": "f305e0d (HEAD -> heading, main) HEAD@{0}: reset: moving to HEAD~1\n59c1d1e HEAD@{1}: commit: 名簿の見出しに並び順を書く\nf305e0d (HEAD -> heading, main) HEAD@{2}: checkout: moving from main to heading",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>"
+          ]
+        },
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git reset --hard HEAD@{1}",
+        "out": "HEAD is now at 59c1d1e 名簿の見出しに並び順を書く",
+        "code": 0,
+        "areas": {
+          "head": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "index": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ],
+          "file": [
+            "<h1>参加者名簿</h1>",
+            "<p>予約番号の順に並んでいます。</p>"
+          ]
+        },
+        "repos": {
+          "roster": {
+            "log": [
+              "* 59c1d1e (HEAD -> heading) 名簿の見出しに並び順を書く",
+              "* f305e0d (main) Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      }
+    ],
+    "plain": [
+      {
+        "repos": {
+          "roster": {
+            "log": [
+              "* d8e85c4 (HEAD -> main) 印刷する文字を大きくする",
+              "* 9b0cdc5 名簿の余白を広げる",
+              "* 072d103 名簿に変更日時を表示する",
+              "* 970a8b0 名簿の検索条件を整理する",
+              "* 7b6ce68 名簿の検索条件を整理する（途中）",
+              "* db37eaf 印刷できる時刻を見出しに書く",
+              "* 42f1d37 READMEに印刷の手順を書く",
+              "* 59c1d1e 名簿の見出しに並び順を書く",
+              "* f305e0d Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git log --oneline f305e0d..main",
+        "out": "d8e85c4 (HEAD -> main) 印刷する文字を大きくする\n9b0cdc5 名簿の余白を広げる\n072d103 名簿に変更日時を表示する\n970a8b0 名簿の検索条件を整理する\n7b6ce68 名簿の検索条件を整理する（途中）\ndb37eaf 印刷できる時刻を見出しに書く\n42f1d37 READMEに印刷の手順を書く\n59c1d1e 名簿の見出しに並び順を書く",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "bundle exec rspec ../roster_order_spec.rb",
+        "out": "F\n\nFailures:\n\n  1) 名簿の並び順 名前を変更しても予約番号の順に並べる\n     Failure/Error: expect(event.roster.pluck(:id)).to eq([1, 2])\n\n       expected: [1, 2]\n            got: [2, 1]\n\n       (compared using ==)\n     # ../roster_order_spec.rb:8:in 'block (2 levels) in <top (required)>'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ../roster_order_spec.rb:5 # 名簿の並び順 名前を変更しても予約番号の順に並べる",
+        "code": 1,
+        "tests": [
+          {
+            "name": "名前を変更しても予約番号の順に並べる",
+            "passed": false,
+            "message": "expected: [1, 2]\n     got: [2, 1]\n\n(compared using ==)"
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git bisect start main f305e0d",
+        "out": "Bisecting: 3 revisions left to test after this (roughly 2 steps)\n[7b6ce689ef6ea36d0f4c6536c34c2c89764fa8fe] 名簿の検索条件を整理する（途中）",
+        "code": 0,
+        "repos": {
+          "roster": {
+            "log": [
+              "* d8e85c4 (main) 印刷する文字を大きくする",
+              "* 9b0cdc5 名簿の余白を広げる",
+              "* 072d103 名簿に変更日時を表示する",
+              "* 970a8b0 名簿の検索条件を整理する",
+              "* 7b6ce68 (HEAD) 名簿の検索条件を整理する（途中）",
+              "* db37eaf 印刷できる時刻を見出しに書く",
+              "* 42f1d37 READMEに印刷の手順を書く",
+              "* 59c1d1e 名簿の見出しに並び順を書く",
+              "* f305e0d Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git bisect run bundle exec rspec ../roster_order_spec.rb",
+        "out": "running 'bundle' 'exec' 'rspec' '../roster_order_spec.rb'\n\nWhile loading ../roster_order_spec.rb a `raise SyntaxError` occurred, RSpec will now quit.\nFailure/Error: kernel_class.send(:no_warning_require, name)\n\nSyntaxError:\n  --> app/models/event.rb\n\n  Unmatched `(', missing `)' ?\n\n     1  class Event < ApplicationRecord\n    10    def roster\n  > 11      reservations\n  > 12        .confirmed\n  > 13        .order(:id\n    14    end\n    20  end\n  \n  app/models/event.rb:14: syntax error found (SyntaxError)\n    12 |       .confirmed\n    13 |       .order(:id\n  > 14 |   end\n       |   ^~~ unexpected 'end'; expected a `)` to close the arguments\n    15 | \n    16 |   # 名簿の画面に「印刷」ボタンを表示するか\n# ../roster_order_spec.rb:1:in '<top (required)>'\n\n\n0 examples, 0 failures, 1 error occurred outside of examples\n\nBisecting: 1 revision left to test after this (roughly 1 step)\n[42f1d377ed60bece71aed2be24d120f4958979c3] READMEに印刷の手順を書く\nrunning 'bundle' 'exec' 'rspec' '../roster_order_spec.rb'\n.\n\n1 example, 0 failures\n\nBisecting: 0 revisions left to test after this (roughly 0 steps)\n[db37eaf21dde268f6743f6dd0325acb006dc9f70] 印刷できる時刻を見出しに書く\nrunning 'bundle' 'exec' 'rspec' '../roster_order_spec.rb'\n.\n\n1 example, 0 failures\n\n7b6ce689ef6ea36d0f4c6536c34c2c89764fa8fe is the first 'bad' commit\ncommit 7b6ce689ef6ea36d0f4c6536c34c2c89764fa8fe\nAuthor: 名簿の担当者 <roster@example.test>\nDate:   Tue Jun 1 09:42:00 2027 +0900\n\n    名簿の検索条件を整理する（途中）\n\n app/models/event.rb | 4 +++-\n 1 file changed, 3 insertions(+), 1 deletion(-)\nbisect found first 'bad' commit",
+        "code": 0,
+        "bisect": "# bad: [d8e85c41355a34aee67a1ed1c13b27282294867d] 印刷する文字を大きくする\n# good: [f305e0d65d0cb7e608dea55679ccacb1f63352d1] Revert \"判定メソッドの名前を変える\"\ngit bisect start 'main' 'f305e0d'\n# bad: [7b6ce689ef6ea36d0f4c6536c34c2c89764fa8fe] 名簿の検索条件を整理する（途中）\ngit bisect bad 7b6ce689ef6ea36d0f4c6536c34c2c89764fa8fe\n# good: [42f1d377ed60bece71aed2be24d120f4958979c3] READMEに印刷の手順を書く\ngit bisect good 42f1d377ed60bece71aed2be24d120f4958979c3\n# good: [db37eaf21dde268f6743f6dd0325acb006dc9f70] 印刷できる時刻を見出しに書く\ngit bisect good db37eaf21dde268f6743f6dd0325acb006dc9f70\n# first 'bad' commit: [7b6ce689ef6ea36d0f4c6536c34c2c89764fa8fe] 名簿の検索条件を整理する（途中）",
+        "repos": {
+          "roster": {
+            "log": [
+              "* d8e85c4 (main) 印刷する文字を大きくする",
+              "* 9b0cdc5 名簿の余白を広げる",
+              "* 072d103 名簿に変更日時を表示する",
+              "* 970a8b0 名簿の検索条件を整理する",
+              "* 7b6ce68 名簿の検索条件を整理する（途中）",
+              "* db37eaf (HEAD) 印刷できる時刻を見出しに書く",
+              "* 42f1d37 READMEに印刷の手順を書く",
+              "* 59c1d1e 名簿の見出しに並び順を書く",
+              "* f305e0d Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git bisect reset",
+        "out": "Previous HEAD position was db37eaf 印刷できる時刻を見出しに書く\nSwitched to branch 'main'",
+        "code": 0,
+        "repos": {
+          "roster": {
+            "log": [
+              "* d8e85c4 (HEAD -> main) 印刷する文字を大きくする",
+              "* 9b0cdc5 名簿の余白を広げる",
+              "* 072d103 名簿に変更日時を表示する",
+              "* 970a8b0 名簿の検索条件を整理する",
+              "* 7b6ce68 名簿の検索条件を整理する（途中）",
+              "* db37eaf 印刷できる時刻を見出しに書く",
+              "* 42f1d37 READMEに印刷の手順を書く",
+              "* 59c1d1e 名簿の見出しに並び順を書く",
+              "* f305e0d Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      }
+    ],
+    "skip": [
+      {
+        "repos": {
+          "roster": {
+            "log": [
+              "* d8e85c4 (HEAD -> main) 印刷する文字を大きくする",
+              "* 9b0cdc5 名簿の余白を広げる",
+              "* 072d103 名簿に変更日時を表示する",
+              "* 970a8b0 名簿の検索条件を整理する",
+              "* 7b6ce68 名簿の検索条件を整理する（途中）",
+              "* db37eaf 印刷できる時刻を見出しに書く",
+              "* 42f1d37 READMEに印刷の手順を書く",
+              "* 59c1d1e 名簿の見出しに並び順を書く",
+              "* f305e0d Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git log --oneline f305e0d..main",
+        "out": "d8e85c4 (HEAD -> main) 印刷する文字を大きくする\n9b0cdc5 名簿の余白を広げる\n072d103 名簿に変更日時を表示する\n970a8b0 名簿の検索条件を整理する\n7b6ce68 名簿の検索条件を整理する（途中）\ndb37eaf 印刷できる時刻を見出しに書く\n42f1d37 READMEに印刷の手順を書く\n59c1d1e 名簿の見出しに並び順を書く",
+        "code": 0,
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "bundle exec rspec ../roster_order_spec.rb",
+        "out": "F\n\nFailures:\n\n  1) 名簿の並び順 名前を変更しても予約番号の順に並べる\n     Failure/Error: expect(event.roster.pluck(:id)).to eq([1, 2])\n\n       expected: [1, 2]\n            got: [2, 1]\n\n       (compared using ==)\n     # ../roster_order_spec.rb:8:in 'block (2 levels) in <top (required)>'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ../roster_order_spec.rb:5 # 名簿の並び順 名前を変更しても予約番号の順に並べる",
+        "code": 1,
+        "tests": [
+          {
+            "name": "名前を変更しても予約番号の順に並べる",
+            "passed": false,
+            "message": "expected: [1, 2]\n     got: [2, 1]\n\n(compared using ==)"
+          }
+        ],
+        "repos": {}
+      },
+      {
+        "who": "roster",
+        "cmd": "git bisect start main f305e0d",
+        "out": "Bisecting: 3 revisions left to test after this (roughly 2 steps)\n[7b6ce689ef6ea36d0f4c6536c34c2c89764fa8fe] 名簿の検索条件を整理する（途中）",
+        "code": 0,
+        "repos": {
+          "roster": {
+            "log": [
+              "* d8e85c4 (main) 印刷する文字を大きくする",
+              "* 9b0cdc5 名簿の余白を広げる",
+              "* 072d103 名簿に変更日時を表示する",
+              "* 970a8b0 名簿の検索条件を整理する",
+              "* 7b6ce68 (HEAD) 名簿の検索条件を整理する（途中）",
+              "* db37eaf 印刷できる時刻を見出しに書く",
+              "* 42f1d37 READMEに印刷の手順を書く",
+              "* 59c1d1e 名簿の見出しに並び順を書く",
+              "* f305e0d Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git bisect run bundle exec rspec --error-exit-code 125 ../roster_order_spec.rb",
+        "out": "running 'bundle' 'exec' 'rspec' '--error-exit-code' '125' '../roster_order_spec.rb'\n\nWhile loading ../roster_order_spec.rb a `raise SyntaxError` occurred, RSpec will now quit.\nFailure/Error: kernel_class.send(:no_warning_require, name)\n\nSyntaxError:\n  --> app/models/event.rb\n\n  Unmatched `(', missing `)' ?\n\n     1  class Event < ApplicationRecord\n    10    def roster\n  > 11      reservations\n  > 12        .confirmed\n  > 13        .order(:id\n    14    end\n    20  end\n  \n  app/models/event.rb:14: syntax error found (SyntaxError)\n    12 |       .confirmed\n    13 |       .order(:id\n  > 14 |   end\n       |   ^~~ unexpected 'end'; expected a `)` to close the arguments\n    15 | \n    16 |   # 名簿の画面に「印刷」ボタンを表示するか\n# ../roster_order_spec.rb:1:in '<top (required)>'\n\n\n0 examples, 0 failures, 1 error occurred outside of examples\n\nBisecting: 3 revisions left to test after this (roughly 2 steps)\n[42f1d377ed60bece71aed2be24d120f4958979c3] READMEに印刷の手順を書く\nrunning 'bundle' 'exec' 'rspec' '--error-exit-code' '125' '../roster_order_spec.rb'\n.\n\n1 example, 0 failures\n\nBisecting: 2 revisions left to test after this (roughly 2 steps)\n[970a8b0537343f051df7447457d17f6ee49705ef] 名簿の検索条件を整理する\nrunning 'bundle' 'exec' 'rspec' '--error-exit-code' '125' '../roster_order_spec.rb'\n.\n\n1 example, 0 failures\n\nBisecting: 1 revision left to test after this (roughly 1 step)\n[072d1033a3141a729aa49cb4c9d189a0d7e4ccb8] 名簿に変更日時を表示する\nrunning 'bundle' 'exec' 'rspec' '--error-exit-code' '125' '../roster_order_spec.rb'\nF\n\nFailures:\n\n  1) 名簿の並び順 名前を変更しても予約番号の順に並べる\n     Failure/Error: expect(event.roster.pluck(:id)).to eq([1, 2])\n\n       expected: [1, 2]\n            got: [2, 1]\n\n       (compared using ==)\n     # ../roster_order_spec.rb:8:in 'block (2 levels) in <top (required)>'\n\n1 example, 1 failure\n\nFailed examples:\n\nrspec ../roster_order_spec.rb:5 # 名簿の並び順 名前を変更しても予約番号の順に並べる\n\n072d1033a3141a729aa49cb4c9d189a0d7e4ccb8 is the first 'bad' commit\ncommit 072d1033a3141a729aa49cb4c9d189a0d7e4ccb8 (HEAD)\nAuthor: 名簿の担当者 <roster@example.test>\nDate:   Tue Jun 1 09:44:00 2027 +0900\n\n    名簿に変更日時を表示する\n\n app/models/event.rb                     | 2 +-\n app/views/rosters/_reservation.html.erb | 1 +\n 2 files changed, 2 insertions(+), 1 deletion(-)\nbisect found first 'bad' commit",
+        "code": 0,
+        "bisect": "# bad: [d8e85c41355a34aee67a1ed1c13b27282294867d] 印刷する文字を大きくする\n# good: [f305e0d65d0cb7e608dea55679ccacb1f63352d1] Revert \"判定メソッドの名前を変える\"\ngit bisect start 'main' 'f305e0d'\n# skip: [7b6ce689ef6ea36d0f4c6536c34c2c89764fa8fe] 名簿の検索条件を整理する（途中）\ngit bisect skip 7b6ce689ef6ea36d0f4c6536c34c2c89764fa8fe\n# good: [42f1d377ed60bece71aed2be24d120f4958979c3] READMEに印刷の手順を書く\ngit bisect good 42f1d377ed60bece71aed2be24d120f4958979c3\n# good: [970a8b0537343f051df7447457d17f6ee49705ef] 名簿の検索条件を整理する\ngit bisect good 970a8b0537343f051df7447457d17f6ee49705ef\n# bad: [072d1033a3141a729aa49cb4c9d189a0d7e4ccb8] 名簿に変更日時を表示する\ngit bisect bad 072d1033a3141a729aa49cb4c9d189a0d7e4ccb8\n# first 'bad' commit: [072d1033a3141a729aa49cb4c9d189a0d7e4ccb8] 名簿に変更日時を表示する",
+        "repos": {
+          "roster": {
+            "log": [
+              "* d8e85c4 (main) 印刷する文字を大きくする",
+              "* 9b0cdc5 名簿の余白を広げる",
+              "* 072d103 (HEAD) 名簿に変更日時を表示する",
+              "* 970a8b0 名簿の検索条件を整理する",
+              "* 7b6ce68 名簿の検索条件を整理する（途中）",
+              "* db37eaf 印刷できる時刻を見出しに書く",
+              "* 42f1d37 READMEに印刷の手順を書く",
+              "* 59c1d1e 名簿の見出しに並び順を書く",
+              "* f305e0d Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      },
+      {
+        "who": "roster",
+        "cmd": "git bisect reset",
+        "out": "Previous HEAD position was 072d103 名簿に変更日時を表示する\nSwitched to branch 'main'",
+        "code": 0,
+        "repos": {
+          "roster": {
+            "log": [
+              "* d8e85c4 (HEAD -> main) 印刷する文字を大きくする",
+              "* 9b0cdc5 名簿の余白を広げる",
+              "* 072d103 名簿に変更日時を表示する",
+              "* 970a8b0 名簿の検索条件を整理する",
+              "* 7b6ce68 名簿の検索条件を整理する（途中）",
+              "* db37eaf 印刷できる時刻を見出しに書く",
+              "* 42f1d37 READMEに印刷の手順を書く",
+              "* 59c1d1e 名簿の見出しに並び順を書く",
+              "* f305e0d Revert \"判定メソッドの名前を変える\"",
+              "* e5b1111 変更ボタンをテストする",
+              "* 2d89eed 判定メソッドの名前を変える",
+              "* e9de678 変更ボタンの条件を追加する",
+              "*   7f5c72c Merge branch 'main' into print-confirmed",
+              "|\\",
+              "| * 18fd731 18時まで印刷ボタンを隠す",
+              "* | d94eb67 全員がキャンセルしたら印刷ボタンを隠す",
+              "|/",
+              "* bae18cf 名簿の画面に印刷ボタンを追加する",
+              "* ae89c23 名簿の印刷を始める18時に変更を締め切る"
+            ],
+            "lost": []
+          }
+        }
+      }
+    ]
+  },
+  "commits": {
+    "bae18cf": {
+      "by": "deadline",
+      "parents": [
+        "ae89c23"
+      ]
+    },
+    "ae89c23": {
+      "by": "deadline",
+      "parents": []
+    },
+    "18fd731": {
+      "by": "deadline",
+      "parents": [
+        "bae18cf"
+      ]
+    },
+    "81c9142": {
+      "by": "deadline",
+      "parents": [
+        "bae18cf"
+      ]
+    },
+    "b260683": {
+      "by": "deadline",
+      "parents": [
+        "81c9142",
+        "18fd731"
+      ]
+    },
+    "7db011a": {
+      "by": "deadline",
+      "parents": [
+        "bae18cf",
+        "18fd731"
+      ]
+    },
+    "d94eb67": {
+      "by": "roster",
+      "parents": [
+        "bae18cf"
+      ]
+    },
+    "830851e": {
+      "by": "roster",
+      "parents": [
+        "d94eb67",
+        "18fd731"
+      ]
+    },
+    "7e45a33": {
+      "by": "roster",
+      "parents": [
+        "d94eb67",
+        "18fd731"
+      ]
+    },
+    "f4664ab": {
+      "by": "roster",
+      "parents": [
+        "d94eb67",
+        "18fd731"
+      ]
+    },
+    "7f5c72c": {
+      "by": "roster",
+      "parents": [
+        "d94eb67",
+        "18fd731"
+      ]
+    },
+    "29b54e6": {
+      "by": "deadline",
+      "parents": [
+        "7f5c72c"
+      ]
+    },
+    "e9de678": {
+      "by": "roster",
+      "parents": [
+        "7f5c72c"
+      ]
+    },
+    "a88dd02": {
+      "by": "deadline",
+      "parents": [
+        "29b54e6",
+        "e9de678"
+      ]
+    },
+    "d0ffccd": {
+      "by": "deadline",
+      "parents": [
+        "e9de678"
+      ]
+    },
+    "d7158b3": {
+      "by": "deadline",
+      "parents": [
+        "d0ffccd"
+      ]
+    },
+    "2d89eed": {
+      "by": "deadline",
+      "parents": [
+        "e9de678"
+      ]
+    },
+    "024fa78": {
+      "by": "roster",
+      "parents": [
+        "d0ffccd"
+      ]
+    },
+    "1e1258c": {
+      "by": "roster",
+      "parents": [
+        "2d89eed"
+      ]
+    },
+    "e5b1111": {
+      "by": "roster",
+      "parents": [
+        "2d89eed"
+      ]
+    },
+    "f305e0d": {
+      "by": "deadline",
+      "parents": [
+        "e5b1111"
+      ]
+    },
+    "59c1d1e": {
+      "by": "roster",
+      "parents": [
+        "f305e0d"
+      ]
+    },
+    "a0d7ca3": {
+      "by": "roster",
+      "parents": [
+        "f305e0d"
+      ]
+    },
+    "d8e85c4": {
+      "by": "roster",
+      "parents": [
+        "9b0cdc5"
+      ]
+    },
+    "9b0cdc5": {
+      "by": "roster",
+      "parents": [
+        "072d103"
+      ]
+    },
+    "072d103": {
+      "by": "roster",
+      "parents": [
+        "970a8b0"
+      ]
+    },
+    "970a8b0": {
+      "by": "roster",
+      "parents": [
+        "7b6ce68"
+      ]
+    },
+    "7b6ce68": {
+      "by": "roster",
+      "parents": [
+        "db37eaf"
+      ]
+    },
+    "db37eaf": {
+      "by": "roster",
+      "parents": [
+        "42f1d37"
+      ]
+    },
+    "42f1d37": {
+      "by": "roster",
+      "parents": [
+        "59c1d1e"
+      ]
+    }
+  },
+  "ids": {
+    "button": "bae18cf",
+    "after_deadline": "18fd731",
+    "confirmed": "d94eb67",
+    "renamed": "29b54e6",
+    "rebased": "d0ffccd",
+    "squashed": "2d89eed",
+    "colleague": "024fa78",
+    "picked": "e5b1111",
+    "heading": "59c1d1e",
+    "reverted": "f305e0d",
+    "broken": "7b6ce68",
+    "cause": "072d103"
+  },
+  "checks": {
+    "printable": [
+      "  # 名簿の画面に「印刷」ボタンを表示するか",
+      "  def roster_printable?",
+      "    reservations.any?",
+      "  end"
+    ],
+    "revert_merge": {
+      "gone": true,
+      "again": "Already up to date.",
+      "back": true
+    },
+    "squash": {
+      "parents": 1,
+      "delete": "error: the branch 'print-deadline' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D print-deadline'\nhint: Disable this message with \"git config set advice.forceDeleteBranch false\""
+    },
+    "markers": {
+      "check": "app/models/event.rb:16: leftover conflict marker\napp/models/event.rb:18: leftover conflict marker\napp/models/event.rb:20: leftover conflict marker",
+      "commit": "[print-confirmed 5c134b9] Merge branch 'main' into print-confirmed",
+      "test": {
+        "out": "While loading ./spec/models/event_spec.rb a `raise SyntaxError` occurred, RSpec will now quit.\nFailure/Error: require \"rails_helper\"\n\nSyntaxError:\n  --> app/models/event.rb\n\n  unexpected <<, ignoring it\n  unexpected '<', ignoring it\n  unexpected '===', ignoring it\n  unexpected '=', ignoring it\n  unexpected >>, ignoring it\n  unexpected '>', ignoring it\n\n  > 15    def roster_printable?\n  > 16  <<<<<<< HEAD\n  > 18  =======\n  > 20  >>>>>>> main\n  > 21    end\n  \n  app/models/event.rb:16: syntax errors found (SyntaxError)\n    14 |   # 名簿の画面に「印刷」ボタンを表示するか\n    15 |   def roster_printable?\n  > 16 | <<<<<<< HEAD\n       | ^~ unexpected <<, ignoring it\n       |   ^~ unexpected <<, ignoring it\n       |     ^~ unexpected <<, ignoring it\n       |       ^ unexpected '<', ignoring it\n    17 |     reservations.confirmed.any?\n  > 18 | =======\n       | ^~~ unexpected '===', ignoring it\n       |    ^~~ unexpected '===', ignoring it\n       |       ^ unexpected '=', ignoring it\n    19 |     !open_for_changes? && reservations.any?\n  > 20 | >>>>>>> main\n       | ^~ unexpected >>, ignoring it\n       |   ^~ unexpected >>, ignoring it\n       |     ^~ unexpected >>, ignoring it\n       |       ^ unexpected '>', ignoring it\n    21 |   end\n    22 | end\n# ./spec/models/event_spec.rb:1:in '<top (required)>'\n\n\n0 examples, 0 failures, 1 error occurred outside of examples",
+        "code": 1
+      }
+    },
+    "abort": {
+      "same": true,
+      "status": "",
+      "file": [
+        "  # 名簿の画面に「印刷」ボタンを表示するか",
+        "  def roster_printable?",
+        "    reservations.confirmed.any?",
+        "  end"
+      ]
+    },
+    "rebase_sides": [
+      "  # 名簿の画面に「印刷」ボタンを表示するか",
+      "  def roster_printable?",
+      "<<<<<<< HEAD",
+      "    !open_for_changes? && reservations.any?",
+      "=======",
+      "    reservations.confirmed.any?",
+      ">>>>>>> d94eb67 (全員がキャンセルしたら印刷ボタンを隠す)",
+      "  end"
+    ],
+    "main_only": [
+      {
+        "name": "18時ちょうどの変更を受け付けない",
+        "passed": true
+      },
+      {
+        "name": "18時になるまで印刷ボタンを表示しない",
+        "passed": true
+      },
+      {
+        "name": "キャンセル済みの予約番号1を名簿に載せない",
+        "passed": true
+      },
+      {
+        "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+        "passed": true
+      },
+      {
+        "name": "18時になったら変更ボタンを表示しない",
+        "passed": true
+      }
+    ],
+    "rename_only": [
+      {
+        "name": "18時ちょうどの変更を受け付けない",
+        "passed": true
+      },
+      {
+        "name": "18時になるまで印刷ボタンを表示しない",
+        "passed": true
+      },
+      {
+        "name": "キャンセル済みの予約番号1を名簿に載せない",
+        "passed": true
+      },
+      {
+        "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+        "passed": true
+      }
+    ],
+    "renamed": {
+      "rename": "diff --git a/app/models/event.rb b/app/models/event.rb\nindex f3604c8..272608b 100644\n--- a/app/models/event.rb\n+++ b/app/models/event.rb\n@@ -5 +5 @@ class Event < ApplicationRecord\n-  def open_for_changes?(now = Time.current)\n+  def accepting_changes?(now = Time.current)\n@@ -16 +16 @@ class Event < ApplicationRecord\n-    !open_for_changes? && reservations.confirmed.any?\n+    !accepting_changes? && reservations.confirmed.any?",
+      "caller": "diff --git a/app/models/reservation.rb b/app/models/reservation.rb\nindex 4c75a18..dee26c6 100644\n--- a/app/models/reservation.rb\n+++ b/app/models/reservation.rb\n@@ -2,4 +2,9 @@ class Reservation < ApplicationRecord\n   belongs_to :event\n \n   scope :confirmed, -> { where(status: \"confirmed\") }\n+\n+  # 予約の画面に「名前を変更」ボタンを表示するか\n+  def changeable?\n+    event.open_for_changes? && status == \"confirmed\"\n+  end\n end"
+    },
+    "grep": "app/models/reservation.rb:    event.open_for_changes? && status == \"confirmed\"",
+    "own_force": "To git.example.com:events.git\n + d0ffccd...2d89eed rename -> rename (forced update)",
+    "explicit_lease": "To git.example.com:events.git\n ! [rejected]        rename -> rename (stale info)\nerror: failed to push some refs to 'git.example.com:events.git'",
+    "remote_reflog": "2d89eed (HEAD -> rename, origin/rename) refs/remotes/origin/rename@{0}: update by push\n024fa78 refs/remotes/origin/rename@{1}: fetch: fast-forward\nd0ffccd refs/remotes/origin/rename@{2}: update by push",
+    "pull": {
+      "plain": "From git.example.com:events\n   d0ffccd..024fa78  rename     -> origin/rename\nhint: You have divergent branches and need to specify how to reconcile them.\nhint: You can do so by running one of the following commands sometime before\nhint: your next pull:\nhint:\nhint:   git config pull.rebase false  # merge\nhint:   git config pull.rebase true   # rebase\nhint:   git config pull.ff only       # fast-forward only\nhint:\nhint: You can replace \"git config\" with \"git config --global\" to set a default\nhint: preference for all repositories. You can also pass --rebase, --no-rebase,\nhint: or --ff-only on the command line to override the configured default per\nhint: invocation.\nfatal: Need to specify how to reconcile divergent branches.",
+      "merge": "Merge made by the 'ort' strategy.\n spec/models/reservation_spec.rb | 5 +++++\n 1 file changed, 5 insertions(+)",
+      "log": [
+        "2d89eed 判定メソッドの名前を変える",
+        "024fa78 (origin/rename) 変更ボタンをテストする",
+        "d0ffccd 判定メソッドの名前を変える"
+      ],
+      "rebase": [
+        "93f4647 (HEAD -> rename) 判定メソッドの名前を変える",
+        "024fa78 (origin/rename) 変更ボタンをテストする",
+        "d0ffccd 判定メソッドの名前を変える"
+      ]
+    },
+    "colleague": {
+      "pull": "From git.example.com:events\n + 024fa78...e5b1111 rename     -> origin/rename  (forced update)\nSuccessfully rebased and updated refs/heads/rename.",
+      "log": [
+        "e5b1111 (HEAD -> rename, origin/rename) 変更ボタンをテストする",
+        "2d89eed 判定メソッドの名前を変える"
+      ]
+    },
+    "shared_commit": {
+      "id": "2d89eed",
+      "branches": [
+        "origin/HEAD -> origin/main",
+        "origin/main"
+      ]
+    },
+    "own_commit": {
+      "id": "59c1d1e",
+      "branches": []
+    },
+    "wrong_branch": {
+      "kept": true,
+      "main": "0"
+    },
+    "bisect": {
+      "show": "名簿に変更日時を表示する\n\ndiff --git a/app/models/event.rb b/app/models/event.rb\nindex 9a2a9ff..f06b9ba 100644\n--- a/app/models/event.rb\n+++ b/app/models/event.rb\n@@ -10,7 +10,7 @@ class Event < ApplicationRecord\n   def roster\n     reservations\n       .confirmed\n-      .order(:id)\n+      .order(:updated_at)\n   end\n \n   # 名簿の画面に「印刷」ボタンを表示するか\ndiff --git a/app/views/rosters/_reservation.html.erb b/app/views/rosters/_reservation.html.erb\nindex 5ae3d8b..6deb489 100644\n--- a/app/views/rosters/_reservation.html.erb\n+++ b/app/views/rosters/_reservation.html.erb\n@@ -1,2 +1,3 @@\n <td><%= reservation.id %></td>\n <td><%= reservation.name %></td>\n+<td><%= l reservation.updated_at %></td>",
+      "existing": [
+        {
+          "name": "18時ちょうどの変更を受け付けない",
+          "passed": true
+        },
+        {
+          "name": "18時になるまで印刷ボタンを表示しない",
+          "passed": true
+        },
+        {
+          "name": "キャンセル済みの予約番号1を名簿に載せない",
+          "passed": true
+        },
+        {
+          "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+          "passed": true
+        },
+        {
+          "name": "18時になったら変更ボタンを表示しない",
+          "passed": true
+        },
+        {
+          "name": "キャンセル済みの予約には変更ボタンを表示しない",
+          "passed": true
+        }
+      ]
+    },
+    "missing_spec": {
+      "error": "cannot load such file -- spec/models/roster_order_spec.rb",
+      "summary": "0 examples, 0 failures, 1 error occurred outside of examples",
+      "code": 1
+    },
+    "adjacent": "There are only 'skip'ped commits left to test.\nThe first 'bad' commit could be any of:\n7b6ce689ef6ea36d0f4c6536c34c2c89764fa8fe\n970a8b0537343f051df7447457d17f6ee49705ef\nWe cannot bisect more!",
+    "fixed": [
+      {
+        "name": "18時ちょうどの変更を受け付けない",
+        "passed": true
+      },
+      {
+        "name": "18時になるまで印刷ボタンを表示しない",
+        "passed": true
+      },
+      {
+        "name": "キャンセル済みの予約番号1を名簿に載せない",
+        "passed": true
+      },
+      {
+        "name": "全員がキャンセルしたら印刷ボタンを表示しない",
+        "passed": true
+      },
+      {
+        "name": "18時になったら変更ボタンを表示しない",
+        "passed": true
+      },
+      {
+        "name": "キャンセル済みの予約には変更ボタンを表示しない",
+        "passed": true
+      },
+      {
+        "name": "名前を変更しても予約番号の順に並べる",
+        "passed": true
+      }
+    ],
+    "schema": {
+      "merge": "Auto-merging db/schema.rb\nCONFLICT (content): Merge conflict in db/schema.rb\nAutomatic merge failed; fix conflicts and then commit the result.",
+      "conflict": "<<<<<<< HEAD\nActiveRecord::Schema[8.1].define(version: 2027_06_02_090000) do\n=======\nActiveRecord::Schema[8.1].define(version: 2027_06_01_090000) do\n>>>>>>> main",
+      "diff": "diff --git a/db/schema.rb b/db/schema.rb\nindex 287187a..d8de9de 100644\n--- a/db/schema.rb\n+++ b/db/schema.rb\n@@ -13 +13 @@\n-ActiveRecord::Schema[8.1].define(version: 2027_06_01_090000) do\n+ActiveRecord::Schema[8.1].define(version: 2027_06_02_090000) do\n@@ -18,0 +19 @@ ActiveRecord::Schema[8.1].define(version: 2027_06_01_090000) do\n+    t.string \"venue\""
+    },
+    "lock": {
+      "error": "Your Gemfile.lock contains merge conflicts.\nRun `git checkout HEAD -- Gemfile.lock` first to get a clean lock.",
+      "rake": {
+        "bcrypt": "13.2.1",
+        "main": "13.3.1"
+      }
+    }
+  }
+}

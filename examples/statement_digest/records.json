@@ -1,0 +1,207 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "rows": {
+    "reservations": 100000,
+    "booking_changes": 1000000
+  },
+  "sqls": {
+    "event": "SELECT * FROM events WHERE id = 101 LIMIT 1",
+    "seats": "SELECT COUNT(*) FROM reservations WHERE event_id = 101 AND status = 'confirmed'",
+    "roster": "SELECT * FROM reservations WHERE event_id = 101 ORDER BY id ASC",
+    "report": "SELECT action, COUNT(*) FROM booking_changes WHERE created_at >= '2027-06-25 15:00:00' GROUP BY action",
+    "lock": "SELECT * FROM events WHERE id = 101 LIMIT 1 FOR UPDATE"
+  },
+  "cpu_consumer": "NO",
+  "defaults": {
+    "slow_query_log": 0,
+    "long_query_time": 10.0,
+    "log_output": "FILE"
+  },
+  "none": {
+    "seats": {
+      "times": 12000,
+      "average": 0.453,
+      "total": 5430.588,
+      "locked": 9.174,
+      "cpu": 5391.811,
+      "examined": 3600000,
+      "sent": 12000
+    },
+    "lock": {
+      "times": 50,
+      "average": 40.277,
+      "total": 2013.853,
+      "locked": 2002.018,
+      "cpu": 12.904,
+      "examined": 50,
+      "sent": 50
+    },
+    "event": {
+      "times": 12000,
+      "average": 0.088,
+      "total": 1061.212,
+      "locked": 8.031,
+      "cpu": 1047.659,
+      "examined": 12000,
+      "sent": 12000
+    },
+    "report": {
+      "times": 3,
+      "average": 120.398,
+      "total": 361.193,
+      "locked": 0.01,
+      "cpu": 361.115,
+      "examined": 3000000,
+      "sent": 9
+    },
+    "roster": {
+      "times": 60,
+      "average": 0.515,
+      "total": 30.883,
+      "locked": 0.05,
+      "cpu": 30.642,
+      "examined": 18000,
+      "sent": 18000
+    }
+  },
+  "slow": [
+    {
+      "kind": "report",
+      "seconds": 0.12
+    },
+    {
+      "kind": "report",
+      "seconds": 0.12
+    },
+    {
+      "kind": "report",
+      "seconds": 0.12
+    }
+  ],
+  "view": [
+    {
+      "query": "SELECT COUNT ( * ) FROM `reser ...  `reservations` . `status` = ?",
+      "exec_count": 12000,
+      "total_latency": "5.12 s",
+      "avg_latency": "426.93 us",
+      "rows_examined_avg": 300
+    },
+    {
+      "query": "SELECT `events` . * FROM `even ...  . `id` = ? LIMIT ? FOR UPDATE",
+      "exec_count": 50,
+      "total_latency": "2.01 s",
+      "avg_latency": "40.28 ms",
+      "rows_examined_avg": 1
+    },
+    {
+      "query": "SELECT `events` . * FROM `even ... RE `events` . `id` = ? LIMIT ?",
+      "exec_count": 12000,
+      "total_latency": "1.00 s",
+      "avg_latency": "83.61 us",
+      "rows_examined_avg": 1
+    },
+    {
+      "query": "SELECT `booking_changes` . `ac ... Y `booking_changes` . `action`",
+      "exec_count": 3,
+      "total_latency": "361.19 ms",
+      "avg_latency": "120.40 ms",
+      "rows_examined_avg": 1000000
+    }
+  ],
+  "report_fixed": {
+    "seats": {
+      "times": 12000,
+      "average": 0.432,
+      "total": 5185.857,
+      "locked": 9.101,
+      "cpu": 5166.883,
+      "examined": 3600000,
+      "sent": 12000
+    },
+    "lock": {
+      "times": 50,
+      "average": 40.259,
+      "total": 2012.939,
+      "locked": 1995.212,
+      "cpu": 19.399,
+      "examined": 50,
+      "sent": 50
+    },
+    "event": {
+      "times": 12000,
+      "average": 0.084,
+      "total": 1013.423,
+      "locked": 7.614,
+      "cpu": 1001.602,
+      "examined": 12000,
+      "sent": 12000
+    },
+    "report": {
+      "times": 3,
+      "average": 12.134,
+      "total": 36.403,
+      "locked": 0.003,
+      "cpu": 36.351,
+      "examined": 105000,
+      "sent": 9
+    },
+    "roster": {
+      "times": 60,
+      "average": 0.507,
+      "total": 30.394,
+      "locked": 0.039,
+      "cpu": 30.218,
+      "examined": 18000,
+      "sent": 18000
+    }
+  },
+  "seats_fixed": {
+    "lock": {
+      "times": 50,
+      "average": 40.143,
+      "total": 2007.16,
+      "locked": 1987.973,
+      "cpu": 20.963,
+      "examined": 50,
+      "sent": 50
+    },
+    "seats": {
+      "times": 12000,
+      "average": 0.164,
+      "total": 1970.6,
+      "locked": 8.176,
+      "cpu": 1950.405,
+      "examined": 3420000,
+      "sent": 12000
+    },
+    "event": {
+      "times": 12000,
+      "average": 0.086,
+      "total": 1030.818,
+      "locked": 8.675,
+      "cpu": 1004.175,
+      "examined": 12000,
+      "sent": 12000
+    },
+    "report": {
+      "times": 3,
+      "average": 131.687,
+      "total": 395.061,
+      "locked": 0.01,
+      "cpu": 395.05,
+      "examined": 3000000,
+      "sent": 9
+    },
+    "roster": {
+      "times": 60,
+      "average": 0.537,
+      "total": 32.193,
+      "locked": 0.049,
+      "cpu": 31.954,
+      "examined": 18000,
+      "sent": 18000
+    }
+  }
+}

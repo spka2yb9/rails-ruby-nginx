@@ -1,0 +1,85 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "cron": "3.0pl1-184ubuntu2",
+  "commands": {
+    "as_is": "bin/rails reminders:prepare",
+    "cd": "cd /srv/events/current && bin/rails reminders:prepare",
+    "path": "cd /srv/events/current && PATH=/opt/ruby/bin:$PATH bin/rails reminders:prepare",
+    "script": "/srv/events/current/bin/cron reminders:prepare"
+  },
+  "shell": {
+    "pwd": "/srv/events/current",
+    "PATH": "/opt/ruby/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+    "RAILS_ENV": "staging"
+  },
+  "env_file": "root deploy 640",
+  "terminal": {
+    "as_is": {
+      "output": "2027-08-21 対象3人",
+      "status": 0
+    },
+    "cd": {
+      "output": "2027-08-21 対象3人",
+      "status": 0
+    },
+    "path": {
+      "output": "2027-08-21 対象3人",
+      "status": 0
+    },
+    "script": {
+      "output": "2027-08-21 対象3人",
+      "status": 0
+    }
+  },
+  "rehearsal": {
+    "as_is": {
+      "output": "sh: 1: bin/rails: not found",
+      "status": 127
+    },
+    "cd": {
+      "output": "/usr/bin/env: 'ruby': No such file or directory",
+      "status": 127
+    },
+    "path": {
+      "output": "bin/rails aborted!\nKeyError: key not found: \"DB_NAME\" (KeyError)\n/srv/events/current/config/database.yml:14:in 'fetch'\n/srv/events/current/config/database.yml:14:in '<main>'\n/srv/events/current/Rakefile:2:in '<top (required)>'\nbin/rails:4:in '<main>'\n(See full trace by running task with --trace)",
+      "status": 1
+    },
+    "script": {
+      "output": "2027-08-21 対象3人",
+      "status": 0
+    }
+  },
+  "cron_runs": {
+    "as_is": {
+      "output": "/bin/sh: 1: bin/rails: not found",
+      "status": 127
+    },
+    "cd": {
+      "output": "/usr/bin/env: ‘ruby’: No such file or directory",
+      "status": 127
+    },
+    "path": {
+      "output": "bin/rails aborted!\nKeyError: key not found: \"DB_NAME\" (KeyError)\n/srv/events/current/config/database.yml:14:in 'fetch'\n/srv/events/current/config/database.yml:14:in '<main>'\n/srv/events/current/Rakefile:2:in '<top (required)>'\nbin/rails:4:in '<main>'\n(See full trace by running task with --trace)",
+      "status": 1
+    },
+    "script": {
+      "output": "2027-08-21 対象3人",
+      "status": 0
+    }
+  },
+  "environment": [
+    "HOME=~",
+    "LANG=C.UTF-8",
+    "LOGNAME=deploy",
+    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+    "PWD=~",
+    "SHELL=/bin/sh"
+  ],
+  "missed": false,
+  "both": true,
+  "log": [
+    "Aug 20 19:00:01 web01 CRON[4120]: (deploy) CMD (bin/rails reminders:prepare)",
+    "Aug 20 19:00:01 web01 CRON[4120]: (CRON) info (No MTA installed, discarding output)"
+  ]
+}

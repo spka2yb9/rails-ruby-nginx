@@ -1,0 +1,19 @@
+diff --git a/app/views/events/show.html.erb b/app/views/events/show.html.erb
+index 9fff49a..ff3836f 100644
+--- a/app/views/events/show.html.erb
++++ b/app/views/events/show.html.erb
+@@ -4,6 +4,10 @@
+ <p data-seats-url="<%= event_seats_path(@event) %>">残り<%= @event.seats_left %>人</p>
+-<%= form_with url: event_reservations_path(@event), id: "entry" do |form| %>
+-  <%= form.label :name, "名前" %>
+-  <%= form.text_field :name, required: true %>
+-  <%= form.submit "申し込む" %>
++<% if @event.full? %>
++  <p>満席のため、申し込みを締め切りました。</p>
++<% else %>
++  <%= form_with url: event_reservations_path(@event), id: "entry" do |form| %>
++    <%= form.label :name, "名前" %>
++    <%= form.text_field :name, required: true %>
++    <%= form.submit "申し込む" %>
++  <% end %>
+ <% end %>

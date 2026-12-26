@@ -1,0 +1,1429 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "migration": {
+    "before": [
+      "id",
+      "title",
+      "schedule",
+      "capacity"
+    ],
+    "after": [
+      "id",
+      "title",
+      "capacity",
+      "starts_at",
+      "ends_at",
+      "called_off_at"
+    ],
+    "rows": [
+      [
+        7,
+        "2027-08-21 10:00:00",
+        "2027-08-21 11:00:00"
+      ],
+      [
+        8,
+        "2027-08-28 09:00:00",
+        "2027-08-28 11:00:00"
+      ]
+    ]
+  },
+  "routes": [
+    "    Prefix Verb   URI Pattern                Controller#Action",
+    "    events GET    /events(.:format)          events#index",
+    "           POST   /events(.:format)          events#create",
+    " new_event GET    /events/new(.:format)      events#new",
+    "edit_event GET    /events/:id/edit(.:format) events#edit",
+    "     event GET    /events/:id(.:format)      events#show",
+    "           PATCH  /events/:id(.:format)      events#update",
+    "           PUT    /events/:id(.:format)      events#update",
+    "           DELETE /events/:id(.:format)      events#destroy"
+  ],
+  "member_routes": [
+    "  delete_event GET    /events/:id/delete(.:format)   events#delete",
+    "call_off_event POST   /events/:id/call_off(.:format) events#call_off"
+  ],
+  "paths": {
+    "events_path": "/events",
+    "new_event_path": "/events/new",
+    "event_path(@event)": "/events/7",
+    "edit_event_path(@event)": "/events/7/edit"
+  },
+  "operations": {
+    "index": [
+      {
+        "sent": "GET /events",
+        "handled": "GET /events",
+        "action": "events#index",
+        "sql": [
+          "SELECT events.* FROM events ORDER BY events.starts_at ASC"
+        ],
+        "status": 200,
+        "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<main>\n<h1>イベント一覧</h1>\n<ul>\n<li><a href=\"/events/7\">夜の天体観測会</a>　8月21日 19:00〜20:00</li>\n<li><a href=\"/events/8\">星空写真教室</a>　8月28日 18:00〜20:00</li>\n</ul>\n</main>"
+      }
+    ],
+    "show": [
+      {
+        "sent": "GET /events/7",
+        "handled": "GET /events/7",
+        "action": "events#show",
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+        ],
+        "status": 200,
+        "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<main>\n<h1>夜の天体観測会</h1>\n<p>8月21日 19:00〜20:00</p>\n<p>定員　3人</p>\n<p>\n<a href=\"/events/7/edit\">編集</a>\n<a href=\"/events/7/delete\">削除・中止</a>\n</p>\n</main>"
+      }
+    ],
+    "edit": [
+      {
+        "sent": "GET /events/7/edit",
+        "handled": "GET /events/7/edit",
+        "action": "events#edit",
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+        ],
+        "status": 200,
+        "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<div>\n<label for=\"event_title\">イベント名</label>\n<input type=\"text\" value=\"夜の天体観測会\" name=\"event[title]\" id=\"event_title\">\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<label for=\"event_ends_at\">終了日時</label>\n<input value=\"2027-08-21T20:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\">\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"更新する\" data-disable-with=\"更新する\">\n</form>\n</main>"
+      }
+    ],
+    "update": [
+      {
+        "sent": "POST /events/7",
+        "fields": [
+          [
+            "_method",
+            "patch"
+          ],
+          [
+            "authenticity_token",
+            "（CSRFトークン）"
+          ],
+          [
+            "event[title]",
+            "夜の天体観測会"
+          ],
+          [
+            "event[starts_at]",
+            "2027-08-21T19:00"
+          ],
+          [
+            "event[ends_at]",
+            "2027-08-21T21:00"
+          ],
+          [
+            "event[capacity]",
+            "3"
+          ],
+          [
+            "commit",
+            "更新する"
+          ]
+        ],
+        "handled": "PATCH /events/7",
+        "action": "events#update",
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+          "BEGIN",
+          "UPDATE events SET events.ends_at = '2027-08-21 12:00:00' WHERE events.id = 7",
+          "COMMIT"
+        ],
+        "status": 303,
+        "location": "/events/7",
+        "screen": ""
+      },
+      {
+        "sent": "GET /events/7",
+        "handled": "GET /events/7",
+        "action": "events#show",
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+        ],
+        "status": 200,
+        "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを更新しました。</p>\n<main>\n<h1>夜の天体観測会</h1>\n<p>8月21日 19:00〜21:00</p>\n<p>定員　3人</p>\n<p>\n<a href=\"/events/7/edit\">編集</a>\n<a href=\"/events/7/delete\">削除・中止</a>\n</p>\n</main>"
+      }
+    ],
+    "new": [
+      {
+        "sent": "GET /events/new",
+        "handled": "GET /events/new",
+        "action": "events#new",
+        "sql": [],
+        "status": 200,
+        "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<main>\n<h1>イベントの新規作成</h1>\n<form action=\"/events\" accept-charset=\"UTF-8\" method=\"post\">\n<div>\n<label for=\"event_title\">イベント名</label>\n<input type=\"text\" name=\"event[title]\" id=\"event_title\">\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<label for=\"event_ends_at\">終了日時</label>\n<input type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\">\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"作成する\" data-disable-with=\"作成する\">\n</form>\n</main>"
+      }
+    ],
+    "create": [
+      {
+        "sent": "POST /events",
+        "fields": [
+          [
+            "authenticity_token",
+            "（CSRFトークン）"
+          ],
+          [
+            "event[title]",
+            "秋の写真教室"
+          ],
+          [
+            "event[starts_at]",
+            "2027-09-11T14:00"
+          ],
+          [
+            "event[ends_at]",
+            "2027-09-11T16:00"
+          ],
+          [
+            "event[capacity]",
+            "6"
+          ],
+          [
+            "commit",
+            "作成する"
+          ]
+        ],
+        "handled": "POST /events",
+        "action": "events#create",
+        "sql": [
+          "BEGIN",
+          "INSERT INTO events (title, capacity, starts_at, ends_at, called_off_at) VALUES ('秋の写真教室', 6, '2027-09-11 05:00:00', '2027-09-11 07:00:00', NULL)",
+          "COMMIT"
+        ],
+        "status": 303,
+        "location": "/events/9",
+        "screen": ""
+      },
+      {
+        "sent": "GET /events/9",
+        "handled": "GET /events/9",
+        "action": "events#show",
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 9 LIMIT 1"
+        ],
+        "status": 200,
+        "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを作成しました。</p>\n<main>\n<h1>秋の写真教室</h1>\n<p>9月11日 14:00〜16:00</p>\n<p>定員　6人</p>\n<p>\n<a href=\"/events/9/edit\">編集</a>\n<a href=\"/events/9/delete\">削除・中止</a>\n</p>\n</main>"
+      }
+    ],
+    "destroy": [
+      {
+        "sent": "POST /events/9",
+        "fields": [
+          [
+            "_method",
+            "delete"
+          ],
+          [
+            "authenticity_token",
+            "（CSRFトークン）"
+          ]
+        ],
+        "handled": "DELETE /events/9",
+        "action": "events#destroy",
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 9 LIMIT 1",
+          "BEGIN",
+          "SELECT 1 AS one FROM reservations WHERE reservations.event_id = 9 LIMIT 1",
+          "DELETE FROM events WHERE events.id = 9",
+          "COMMIT"
+        ],
+        "status": 303,
+        "location": "/events",
+        "screen": ""
+      },
+      {
+        "sent": "GET /events",
+        "handled": "GET /events",
+        "action": "events#index",
+        "sql": [
+          "SELECT events.* FROM events ORDER BY events.starts_at ASC"
+        ],
+        "status": 200,
+        "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを削除しました。</p>\n<main>\n<h1>イベント一覧</h1>\n<ul>\n<li><a href=\"/events/7\">夜の天体観測会</a>　8月21日 19:00〜21:00</li>\n<li><a href=\"/events/8\">星空写真教室</a>　8月28日 18:00〜20:00</li>\n</ul>\n</main>"
+      }
+    ]
+  },
+  "unchanged": [
+    "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+  ],
+  "forms": {
+    "new": {
+      "html": [
+        "<form action=\"/events\" method=\"post\">",
+        "  <input type=\"hidden\" name=\"authenticity_token\" value=\"（CSRFトークン）\">",
+        "  <label>イベント名</label>",
+        "  <input type=\"text\" name=\"event[title]\">",
+        "  <label>開始日時</label>",
+        "  <input type=\"datetime-local\" name=\"event[starts_at]\">",
+        "  <label>終了日時</label>",
+        "  <input type=\"datetime-local\" name=\"event[ends_at]\">",
+        "  <label>定員</label>",
+        "  <input type=\"number\" name=\"event[capacity]\">",
+        "  <input type=\"submit\" name=\"commit\" value=\"作成する\">",
+        "</form>"
+      ],
+      "runs": {
+        "ok": [
+          {
+            "sent": "POST /events",
+            "fields": [
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ],
+              [
+                "event[title]",
+                "秋の写真教室"
+              ],
+              [
+                "event[starts_at]",
+                "2027-09-11T14:00"
+              ],
+              [
+                "event[ends_at]",
+                "2027-09-11T16:00"
+              ],
+              [
+                "event[capacity]",
+                "6"
+              ],
+              [
+                "commit",
+                "作成する"
+              ]
+            ],
+            "handled": "POST /events",
+            "action": "events#create",
+            "sql": [
+              "BEGIN",
+              "INSERT INTO events (title, capacity, starts_at, ends_at, called_off_at) VALUES ('秋の写真教室', 6, '2027-09-11 05:00:00', '2027-09-11 07:00:00', NULL)",
+              "COMMIT"
+            ],
+            "status": 303,
+            "location": "/events/9",
+            "screen": ""
+          },
+          {
+            "sent": "GET /events/9",
+            "handled": "GET /events/9",
+            "action": "events#show",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 9 LIMIT 1"
+            ],
+            "status": 200,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを作成しました。</p>\n<main>\n<h1>秋の写真教室</h1>\n<p>9月11日 14:00〜16:00</p>\n<p>定員　6人</p>\n<p>\n<a href=\"/events/9/edit\">編集</a>\n<a href=\"/events/9/delete\">削除・中止</a>\n</p>\n</main>"
+          }
+        ],
+        "blank": [
+          {
+            "sent": "POST /events",
+            "fields": [
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ],
+              [
+                "event[title]",
+                ""
+              ],
+              [
+                "event[starts_at]",
+                "2027-09-11T14:00"
+              ],
+              [
+                "event[ends_at]",
+                "2027-09-11T16:00"
+              ],
+              [
+                "event[capacity]",
+                "6"
+              ],
+              [
+                "commit",
+                "作成する"
+              ]
+            ],
+            "handled": "POST /events",
+            "action": "events#create",
+            "sql": [],
+            "status": 422,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの新規作成</h1>\n<form action=\"/events\" accept-charset=\"UTF-8\" method=\"post\">\n<ul>\n<li>イベント名を入力してください</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">イベント名</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input value=\"2027-09-11T14:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<label for=\"event_ends_at\">終了日時</label>\n<input value=\"2027-09-11T16:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\">\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" value=\"6\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"作成する\" data-disable-with=\"作成する\">\n</form>\n</main>"
+          }
+        ],
+        "order": [
+          {
+            "sent": "POST /events",
+            "fields": [
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ],
+              [
+                "event[title]",
+                "秋の写真教室"
+              ],
+              [
+                "event[starts_at]",
+                "2027-09-11T14:00"
+              ],
+              [
+                "event[ends_at]",
+                "2027-09-11T04:00"
+              ],
+              [
+                "event[capacity]",
+                "6"
+              ],
+              [
+                "commit",
+                "作成する"
+              ]
+            ],
+            "handled": "POST /events",
+            "action": "events#create",
+            "sql": [],
+            "status": 422,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの新規作成</h1>\n<form action=\"/events\" accept-charset=\"UTF-8\" method=\"post\">\n<ul>\n<li>終了日時は開始日時より後にしてください</li>\n</ul>\n<div>\n<label for=\"event_title\">イベント名</label>\n<input type=\"text\" value=\"秋の写真教室\" name=\"event[title]\" id=\"event_title\">\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input value=\"2027-09-11T14:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_ends_at\">終了日時</label></div>\n<div class=\"field_with_errors\"><input value=\"2027-09-11T04:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\"></div>\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" value=\"6\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"作成する\" data-disable-with=\"作成する\">\n</form>\n</main>"
+          }
+        ]
+      }
+    },
+    "edit": {
+      "html": [
+        "<form action=\"/events/7\" method=\"post\">",
+        "  <input type=\"hidden\" name=\"_method\" value=\"patch\">",
+        "  <input type=\"hidden\" name=\"authenticity_token\" value=\"（CSRFトークン）\">",
+        "  <label>イベント名</label>",
+        "  <input type=\"text\" name=\"event[title]\" value=\"夜の天体観測会\">",
+        "  <label>開始日時</label>",
+        "  <input type=\"datetime-local\" name=\"event[starts_at]\" value=\"2027-08-21T19:00\">",
+        "  <label>終了日時</label>",
+        "  <input type=\"datetime-local\" name=\"event[ends_at]\" value=\"2027-08-21T20:00\">",
+        "  <label>定員</label>",
+        "  <input type=\"number\" name=\"event[capacity]\" value=\"3\">",
+        "  <input type=\"submit\" name=\"commit\" value=\"更新する\">",
+        "</form>"
+      ],
+      "runs": {
+        "ok": [
+          {
+            "sent": "POST /events/7",
+            "fields": [
+              [
+                "_method",
+                "patch"
+              ],
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ],
+              [
+                "event[title]",
+                "夜の天体観測会"
+              ],
+              [
+                "event[starts_at]",
+                "2027-08-21T19:00"
+              ],
+              [
+                "event[ends_at]",
+                "2027-08-21T21:00"
+              ],
+              [
+                "event[capacity]",
+                "3"
+              ],
+              [
+                "commit",
+                "更新する"
+              ]
+            ],
+            "handled": "PATCH /events/7",
+            "action": "events#update",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+              "BEGIN",
+              "UPDATE events SET events.ends_at = '2027-08-21 12:00:00' WHERE events.id = 7",
+              "COMMIT"
+            ],
+            "status": 303,
+            "location": "/events/7",
+            "screen": ""
+          },
+          {
+            "sent": "GET /events/7",
+            "handled": "GET /events/7",
+            "action": "events#show",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+            ],
+            "status": 200,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを更新しました。</p>\n<main>\n<h1>夜の天体観測会</h1>\n<p>8月21日 19:00〜21:00</p>\n<p>定員　3人</p>\n<p>\n<a href=\"/events/7/edit\">編集</a>\n<a href=\"/events/7/delete\">削除・中止</a>\n</p>\n</main>"
+          }
+        ],
+        "blank": [
+          {
+            "sent": "POST /events/7",
+            "fields": [
+              [
+                "_method",
+                "patch"
+              ],
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ],
+              [
+                "event[title]",
+                ""
+              ],
+              [
+                "event[starts_at]",
+                "2027-08-21T19:00"
+              ],
+              [
+                "event[ends_at]",
+                "2027-08-21T21:00"
+              ],
+              [
+                "event[capacity]",
+                "3"
+              ],
+              [
+                "commit",
+                "更新する"
+              ]
+            ],
+            "handled": "PATCH /events/7",
+            "action": "events#update",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+            ],
+            "status": 422,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>イベント名を入力してください</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">イベント名</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<label for=\"event_ends_at\">終了日時</label>\n<input value=\"2027-08-21T21:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\">\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"更新する\" data-disable-with=\"更新する\">\n</form>\n</main>"
+          }
+        ],
+        "order": [
+          {
+            "sent": "POST /events/7",
+            "fields": [
+              [
+                "_method",
+                "patch"
+              ],
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ],
+              [
+                "event[title]",
+                "夜の天体観測会"
+              ],
+              [
+                "event[starts_at]",
+                "2027-08-21T19:00"
+              ],
+              [
+                "event[ends_at]",
+                "2027-08-21T09:00"
+              ],
+              [
+                "event[capacity]",
+                "3"
+              ],
+              [
+                "commit",
+                "更新する"
+              ]
+            ],
+            "handled": "PATCH /events/7",
+            "action": "events#update",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+            ],
+            "status": 422,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>終了日時は開始日時より後にしてください</li>\n</ul>\n<div>\n<label for=\"event_title\">イベント名</label>\n<input type=\"text\" value=\"夜の天体観測会\" name=\"event[title]\" id=\"event_title\">\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_ends_at\">終了日時</label></div>\n<div class=\"field_with_errors\"><input value=\"2027-08-21T09:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\"></div>\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"更新する\" data-disable-with=\"更新する\">\n</form>\n</main>"
+          }
+        ]
+      }
+    }
+  },
+  "by_url": {
+    "html": [
+      "<form action=\"/events\" method=\"post\">",
+      "  <input type=\"hidden\" name=\"authenticity_token\" value=\"（CSRFトークン）\">",
+      "  <label>イベント名</label>",
+      "  <input type=\"text\" name=\"event[title]\" value=\"夜の天体観測会\">",
+      "  <label>開始日時</label>",
+      "  <input type=\"datetime-local\" name=\"event[starts_at]\" value=\"2027-08-21T19:00\">",
+      "  <label>終了日時</label>",
+      "  <input type=\"datetime-local\" name=\"event[ends_at]\" value=\"2027-08-21T20:00\">",
+      "  <label>定員</label>",
+      "  <input type=\"number\" name=\"event[capacity]\" value=\"3\">",
+      "  <input type=\"submit\" name=\"commit\" value=\"Submit Event\">",
+      "</form>"
+    ],
+    "trips": [
+      {
+        "sent": "POST /events",
+        "fields": [
+          [
+            "authenticity_token",
+            "（CSRFトークン）"
+          ],
+          [
+            "event[title]",
+            "夜の天体観測会"
+          ],
+          [
+            "event[starts_at]",
+            "2027-08-21T19:00"
+          ],
+          [
+            "event[ends_at]",
+            "2027-08-21T21:00"
+          ],
+          [
+            "event[capacity]",
+            "3"
+          ],
+          [
+            "commit",
+            "Submit Event"
+          ]
+        ],
+        "handled": "POST /events",
+        "action": "events#create",
+        "sql": [
+          "BEGIN",
+          "INSERT INTO events (title, capacity, starts_at, ends_at, called_off_at) VALUES ('夜の天体観測会', 3, '2027-08-21 10:00:00', '2027-08-21 12:00:00', NULL)",
+          "COMMIT"
+        ],
+        "status": 303,
+        "location": "/events/9",
+        "screen": ""
+      },
+      {
+        "sent": "GET /events/9",
+        "handled": "GET /events/9",
+        "action": "events#show",
+        "sql": [
+          "SELECT events.* FROM events WHERE events.id = 9 LIMIT 1"
+        ],
+        "status": 200,
+        "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを作成しました。</p>\n<main>\n<h1>夜の天体観測会</h1>\n<p>8月21日 19:00〜21:00</p>\n<p>定員　3人</p>\n<p>\n<a href=\"/events/9/edit\">編集</a>\n<a href=\"/events/9/delete\">削除・中止</a>\n</p>\n</main>"
+      }
+    ],
+    "events": [
+      [
+        7,
+        "夜の天体観測会",
+        "20:00"
+      ],
+      [
+        8,
+        "星空写真教室",
+        "20:00"
+      ],
+      [
+        9,
+        "夜の天体観測会",
+        "21:00"
+      ]
+    ]
+  },
+  "item": {
+    "column": {
+      "label": "持ち物",
+      "status": 500,
+      "error": [
+        "ActiveModel::UnknownAttributeError",
+        "unknown attribute 'belongings' for Event."
+      ]
+    },
+    "none": {
+      "label": "持ち物",
+      "status": 303,
+      "saved": "上着",
+      "shown": true,
+      "log": [
+        "Started PATCH \"/events/7\" for 127.0.0.1 at 2027-04-12 10:00:00 +0900",
+        "Processing by EventsController#update as HTML",
+        "Parameters: {\"authenticity_token\" => \"[FILTERED]\", \"event\" => {\"title\" => \"夜の天体観測会\", \"starts_at\" => \"2027-08-21T19:00\", \"ends_at\" => \"2027-08-21T21:00\", \"capacity\" => \"3\", \"belongings\" => \"上着\"}, \"commit\" => \"更新する\", \"id\" => \"7\"}",
+        "Event Load  SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "TRANSACTION  BEGIN",
+        "Event Update  UPDATE events SET events.belongings = '上着' WHERE events.id = 7",
+        "TRANSACTION  COMMIT",
+        "Redirected to http://localhost:3000/events/7"
+      ]
+    },
+    "form": {
+      "label": null,
+      "status": 303,
+      "saved": null,
+      "shown": false
+    },
+    "params": {
+      "label": "持ち物",
+      "status": 303,
+      "saved": null,
+      "shown": false,
+      "log": [
+        "Started PATCH \"/events/7\" for 127.0.0.1 at 2027-04-12 10:00:00 +0900",
+        "Processing by EventsController#update as HTML",
+        "Parameters: {\"authenticity_token\" => \"[FILTERED]\", \"event\" => {\"title\" => \"夜の天体観測会\", \"starts_at\" => \"2027-08-21T19:00\", \"ends_at\" => \"2027-08-21T21:00\", \"capacity\" => \"3\", \"belongings\" => \"上着\"}, \"commit\" => \"更新する\", \"id\" => \"7\"}",
+        "Event Load  SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "Redirected to http://localhost:3000/events/7"
+      ]
+    },
+    "show": {
+      "label": "持ち物",
+      "status": 303,
+      "saved": "上着",
+      "shown": false
+    },
+    "names": {
+      "label": "Belongings",
+      "status": 303,
+      "saved": "上着",
+      "shown": true
+    },
+    "permit": {
+      "label": "持ち物",
+      "status": 303,
+      "saved": null,
+      "shown": false,
+      "log": [
+        "Started PATCH \"/events/7\" for 127.0.0.1 at 2027-04-12 10:00:00 +0900",
+        "Processing by EventsController#update as HTML",
+        "Parameters: {\"authenticity_token\" => \"[FILTERED]\", \"event\" => {\"title\" => \"夜の天体観測会\", \"starts_at\" => \"2027-08-21T19:00\", \"ends_at\" => \"2027-08-21T21:00\", \"capacity\" => \"3\", \"belongings\" => \"上着\"}, \"commit\" => \"更新する\", \"id\" => \"7\"}",
+        "Event Load  SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+        "Unpermitted parameter: :belongings",
+        "Redirected to http://localhost:3000/events/7"
+      ]
+    }
+  },
+  "flash": {
+    "saved": {
+      "flash": {
+        "code": "redirect_to @event, notice: \"イベントを更新しました。\", status: :see_other",
+        "screens": [
+          "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを更新しました。</p>\n<main>\n<h1>夜の天体観測会</h1>\n<p>8月21日 19:00〜21:00</p>\n<p>定員　3人</p>\n<p>\n<a href=\"/events/7/edit\">編集</a>\n<a href=\"/events/7/delete\">削除・中止</a>\n</p>\n</main>",
+          "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<main>\n<h1>イベント一覧</h1>\n<ul>\n<li><a href=\"/events/7\">夜の天体観測会</a>　8月21日 19:00〜21:00</li>\n<li><a href=\"/events/8\">星空写真教室</a>　8月28日 18:00〜20:00</li>\n</ul>\n</main>"
+        ]
+      },
+      "now": {
+        "code": "flash.now[:notice] = \"イベントを更新しました。\"\nredirect_to @event, status: :see_other",
+        "screens": [
+          "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<main>\n<h1>夜の天体観測会</h1>\n<p>8月21日 19:00〜21:00</p>\n<p>定員　3人</p>\n<p>\n<a href=\"/events/7/edit\">編集</a>\n<a href=\"/events/7/delete\">削除・中止</a>\n</p>\n</main>",
+          "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<main>\n<h1>イベント一覧</h1>\n<ul>\n<li><a href=\"/events/7\">夜の天体観測会</a>　8月21日 19:00〜21:00</li>\n<li><a href=\"/events/8\">星空写真教室</a>　8月28日 18:00〜20:00</li>\n</ul>\n</main>"
+        ]
+      }
+    },
+    "failed": {
+      "flash": {
+        "code": "flash[:alert] = \"保存できませんでした。\"\nrender :edit, status: 422",
+        "screens": [
+          "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>イベント名を入力してください</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">イベント名</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<label for=\"event_ends_at\">終了日時</label>\n<input value=\"2027-08-21T20:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\">\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"更新する\" data-disable-with=\"更新する\">\n</form>\n</main>",
+          "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベント一覧</h1>\n<ul>\n<li><a href=\"/events/7\">夜の天体観測会</a>　8月21日 19:00〜20:00</li>\n<li><a href=\"/events/8\">星空写真教室</a>　8月28日 18:00〜20:00</li>\n</ul>\n</main>"
+        ]
+      },
+      "now": {
+        "code": "flash.now[:alert] = \"保存できませんでした。\"\nrender :edit, status: 422",
+        "screens": [
+          "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>イベント名を入力してください</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">イベント名</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<label for=\"event_ends_at\">終了日時</label>\n<input value=\"2027-08-21T20:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\">\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"更新する\" data-disable-with=\"更新する\">\n</form>\n</main>",
+          "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<main>\n<h1>イベント一覧</h1>\n<ul>\n<li><a href=\"/events/7\">夜の天体観測会</a>　8月21日 19:00〜20:00</li>\n<li><a href=\"/events/8\">星空写真教室</a>　8月28日 18:00〜20:00</li>\n</ul>\n</main>"
+        ]
+      }
+    }
+  },
+  "reach": [
+    [
+      "app/views/layouts/application.html.erb",
+      [
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    [
+      "app/views/events/_form.html.erb",
+      [
+        false,
+        false,
+        true,
+        true
+      ]
+    ],
+    [
+      "app/views/events/edit.html.erb",
+      [
+        false,
+        false,
+        false,
+        true
+      ]
+    ],
+    [
+      "app/helpers/events_helper.rb",
+      [
+        true,
+        true,
+        false,
+        false
+      ]
+    ]
+  ],
+  "comments": [
+    "BEGIN app/views/layouts/application.html.erb",
+    "BEGIN app/views/events/edit.html.erb",
+    "BEGIN app/views/events/_form.html.erb",
+    "END app/views/events/_form.html.erb",
+    "END app/views/events/edit.html.erb",
+    "END app/views/layouts/application.html.erb"
+  ],
+  "locale": {
+    "forms": {
+      "000": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>Title Translation missing. Options considered were:\n- ja.activerecord.errors.models.event.attributes.title.blank\n- ja.activerecord.errors.models.event.blank\n- ja.activerecord.errors.messages.blank\n- ja.errors.attributes.title.blank\n- ja.errors.messages.blank</li>\n<li>Ends at Translation missing. Options considered were:\n- ja.activerecord.errors.models.event.attributes.ends_at.greater_than\n- ja.activerecord.errors.models.event.greater_than\n- ja.activerecord.errors.messages.greater_than\n- ja.errors.attributes.ends_at.greater_than\n- ja.errors.messages.greater_than</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">Title</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">Starts at</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_ends_at\">Ends at</label></div>\n<div class=\"field_with_errors\"><input value=\"2027-08-21T09:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\"></div>\n</div>\n<div>\n<label for=\"event_capacity\">Capacity</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"Update Event\" data-disable-with=\"Update Event\">\n</form>\n</main>",
+      "100": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>イベント名 Translation missing. Options considered were:\n- ja.activerecord.errors.models.event.attributes.title.blank\n- ja.activerecord.errors.models.event.blank\n- ja.activerecord.errors.messages.blank\n- ja.errors.attributes.title.blank\n- ja.errors.messages.blank</li>\n<li>終了日時 Translation missing. Options considered were:\n- ja.activerecord.errors.models.event.attributes.ends_at.greater_than\n- ja.activerecord.errors.models.event.greater_than\n- ja.activerecord.errors.messages.greater_than\n- ja.errors.attributes.ends_at.greater_than\n- ja.errors.messages.greater_than</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">イベント名</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_ends_at\">終了日時</label></div>\n<div class=\"field_with_errors\"><input value=\"2027-08-21T09:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\"></div>\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"Update Event\" data-disable-with=\"Update Event\">\n</form>\n</main>",
+      "010": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>Titleを入力してください</li>\n<li>Ends atは開始日時より後にしてください</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">Title</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">Starts at</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_ends_at\">Ends at</label></div>\n<div class=\"field_with_errors\"><input value=\"2027-08-21T09:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\"></div>\n</div>\n<div>\n<label for=\"event_capacity\">Capacity</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"Update Event\" data-disable-with=\"Update Event\">\n</form>\n</main>",
+      "110": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>イベント名を入力してください</li>\n<li>終了日時は開始日時より後にしてください</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">イベント名</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_ends_at\">終了日時</label></div>\n<div class=\"field_with_errors\"><input value=\"2027-08-21T09:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\"></div>\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"Update Event\" data-disable-with=\"Update Event\">\n</form>\n</main>",
+      "001": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>Title Translation missing. Options considered were:\n- ja.activerecord.errors.models.event.attributes.title.blank\n- ja.activerecord.errors.models.event.blank\n- ja.activerecord.errors.messages.blank\n- ja.errors.attributes.title.blank\n- ja.errors.messages.blank</li>\n<li>Ends at Translation missing. Options considered were:\n- ja.activerecord.errors.models.event.attributes.ends_at.greater_than\n- ja.activerecord.errors.models.event.greater_than\n- ja.activerecord.errors.messages.greater_than\n- ja.errors.attributes.ends_at.greater_than\n- ja.errors.messages.greater_than</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">Title</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">Starts at</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_ends_at\">Ends at</label></div>\n<div class=\"field_with_errors\"><input value=\"2027-08-21T09:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\"></div>\n</div>\n<div>\n<label for=\"event_capacity\">Capacity</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"更新する\" data-disable-with=\"更新する\">\n</form>\n</main>",
+      "101": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>イベント名 Translation missing. Options considered were:\n- ja.activerecord.errors.models.event.attributes.title.blank\n- ja.activerecord.errors.models.event.blank\n- ja.activerecord.errors.messages.blank\n- ja.errors.attributes.title.blank\n- ja.errors.messages.blank</li>\n<li>終了日時 Translation missing. Options considered were:\n- ja.activerecord.errors.models.event.attributes.ends_at.greater_than\n- ja.activerecord.errors.models.event.greater_than\n- ja.activerecord.errors.messages.greater_than\n- ja.errors.attributes.ends_at.greater_than\n- ja.errors.messages.greater_than</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">イベント名</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_ends_at\">終了日時</label></div>\n<div class=\"field_with_errors\"><input value=\"2027-08-21T09:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\"></div>\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"更新する\" data-disable-with=\"更新する\">\n</form>\n</main>",
+      "011": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>Titleを入力してください</li>\n<li>Ends atは開始日時より後にしてください</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">Title</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">Starts at</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_ends_at\">Ends at</label></div>\n<div class=\"field_with_errors\"><input value=\"2027-08-21T09:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\"></div>\n</div>\n<div>\n<label for=\"event_capacity\">Capacity</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"更新する\" data-disable-with=\"更新する\">\n</form>\n</main>",
+      "111": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>イベント名を入力してください</li>\n<li>終了日時は開始日時より後にしてください</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">イベント名</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">開始日時</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_ends_at\">終了日時</label></div>\n<div class=\"field_with_errors\"><input value=\"2027-08-21T09:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\"></div>\n</div>\n<div>\n<label for=\"event_capacity\">定員</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"更新する\" data-disable-with=\"更新する\">\n</form>\n</main>"
+    },
+    "pages": {
+      "0": {
+        "status": 500,
+        "error": [
+          "ActionView::Template::Error",
+          "Translation missing: ja.time.formats.event"
+        ]
+      },
+      "1": {
+        "status": 200,
+        "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<main>\n<h1>夜の天体観測会</h1>\n<p>8月21日 19:00〜21:00</p>\n<p>定員　3人</p>\n<p>\n<a href=\"/events/7/edit\">編集</a>\n<a href=\"/events/7/delete\">削除・中止</a>\n</p>\n</main>"
+      }
+    },
+    "english": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">保存できませんでした。</p>\n<main>\n<h1>イベントの編集</h1>\n<form action=\"/events/7\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"patch\">\n<ul>\n<li>Title can't be blank</li>\n<li>Ends at must be greater than 2027-08-21 19:00:00 +0900</li>\n</ul>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_title\">Title</label></div>\n<div class=\"field_with_errors\"><input type=\"text\" value=\"\" name=\"event[title]\" id=\"event_title\"></div>\n</div>\n<div>\n<label for=\"event_starts_at\">Starts at</label>\n<input value=\"2027-08-21T19:00\" type=\"datetime-local\" name=\"event[starts_at]\" id=\"event_starts_at\">\n</div>\n<div>\n<div class=\"field_with_errors\"><label for=\"event_ends_at\">Ends at</label></div>\n<div class=\"field_with_errors\"><input value=\"2027-08-21T09:00\" type=\"datetime-local\" name=\"event[ends_at]\" id=\"event_ends_at\"></div>\n</div>\n<div>\n<label for=\"event_capacity\">Capacity</label>\n<input type=\"number\" value=\"3\" name=\"event[capacity]\" id=\"event_capacity\">\n</div>\n<input type=\"submit\" name=\"commit\" value=\"Update Event\" data-disable-with=\"Update Event\">\n</form>\n</main>",
+    "general": "終了日時は2027-08-21 19:00:00 +0900より大きい値にしてください"
+  },
+  "removal": {
+    "none": {
+      "9": {
+        "trips": [
+          {
+            "sent": "POST /events/9",
+            "fields": [
+              [
+                "_method",
+                "delete"
+              ],
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ]
+            ],
+            "handled": "DELETE /events/9",
+            "action": "events#destroy",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 9 LIMIT 1",
+              "BEGIN",
+              "DELETE FROM events WHERE events.id = 9",
+              "COMMIT"
+            ],
+            "status": 303,
+            "location": "/events",
+            "screen": ""
+          },
+          {
+            "sent": "GET /events",
+            "handled": "GET /events",
+            "action": "events#index",
+            "sql": [
+              "SELECT events.* FROM events ORDER BY events.starts_at ASC"
+            ],
+            "status": 200,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを削除しました。</p>\n<main>\n<h1>イベント一覧</h1>\n<ul>\n<li><a href=\"/events/7\">夜の天体観測会</a>　8月21日 19:00〜21:00</li>\n<li><a href=\"/events/8\">星空写真教室</a>　8月28日 18:00〜20:00</li>\n</ul>\n</main>"
+          }
+        ],
+        "events": [
+          [
+            7,
+            "夜の天体観測会",
+            null
+          ],
+          [
+            8,
+            "星空写真教室",
+            null
+          ]
+        ],
+        "reservations": [
+          [
+            1,
+            7,
+            "青木 葵"
+          ],
+          [
+            2,
+            7,
+            "伊藤"
+          ],
+          [
+            3,
+            8,
+            "森"
+          ]
+        ]
+      },
+      "7": {
+        "trips": [
+          {
+            "sent": "POST /events/7",
+            "fields": [
+              [
+                "_method",
+                "delete"
+              ],
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ]
+            ],
+            "handled": "DELETE /events/7",
+            "action": "events#destroy",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+              "BEGIN",
+              "DELETE FROM events WHERE events.id = 7",
+              "ROLLBACK"
+            ],
+            "status": 500,
+            "error": [
+              "ActiveRecord::InvalidForeignKey",
+              "Mysql2::Error: Cannot delete or update a parent row: a foreign key constraint fails (reservations, CONSTRAINT fk_rails_af7a37539f FOREIGN KEY (event_id) REFERENCES events (id))"
+            ]
+          }
+        ],
+        "events": [
+          [
+            7,
+            "夜の天体観測会",
+            null
+          ],
+          [
+            8,
+            "星空写真教室",
+            null
+          ],
+          [
+            9,
+            "秋の写真教室",
+            null
+          ]
+        ],
+        "reservations": [
+          [
+            1,
+            7,
+            "青木 葵"
+          ],
+          [
+            2,
+            7,
+            "伊藤"
+          ],
+          [
+            3,
+            8,
+            "森"
+          ]
+        ]
+      }
+    },
+    "destroy": {
+      "9": {
+        "trips": [
+          {
+            "sent": "POST /events/9",
+            "fields": [
+              [
+                "_method",
+                "delete"
+              ],
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ]
+            ],
+            "handled": "DELETE /events/9",
+            "action": "events#destroy",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 9 LIMIT 1",
+              "BEGIN",
+              "SELECT reservations.* FROM reservations WHERE reservations.event_id = 9",
+              "DELETE FROM events WHERE events.id = 9",
+              "COMMIT"
+            ],
+            "status": 303,
+            "location": "/events",
+            "screen": ""
+          },
+          {
+            "sent": "GET /events",
+            "handled": "GET /events",
+            "action": "events#index",
+            "sql": [
+              "SELECT events.* FROM events ORDER BY events.starts_at ASC"
+            ],
+            "status": 200,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを削除しました。</p>\n<main>\n<h1>イベント一覧</h1>\n<ul>\n<li><a href=\"/events/7\">夜の天体観測会</a>　8月21日 19:00〜21:00</li>\n<li><a href=\"/events/8\">星空写真教室</a>　8月28日 18:00〜20:00</li>\n</ul>\n</main>"
+          }
+        ],
+        "events": [
+          [
+            7,
+            "夜の天体観測会",
+            null
+          ],
+          [
+            8,
+            "星空写真教室",
+            null
+          ]
+        ],
+        "reservations": [
+          [
+            1,
+            7,
+            "青木 葵"
+          ],
+          [
+            2,
+            7,
+            "伊藤"
+          ],
+          [
+            3,
+            8,
+            "森"
+          ]
+        ]
+      },
+      "7": {
+        "trips": [
+          {
+            "sent": "POST /events/7",
+            "fields": [
+              [
+                "_method",
+                "delete"
+              ],
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ]
+            ],
+            "handled": "DELETE /events/7",
+            "action": "events#destroy",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+              "BEGIN",
+              "SELECT reservations.* FROM reservations WHERE reservations.event_id = 7",
+              "DELETE FROM reservations WHERE reservations.id = 1",
+              "DELETE FROM reservations WHERE reservations.id = 2",
+              "DELETE FROM events WHERE events.id = 7",
+              "COMMIT"
+            ],
+            "status": 303,
+            "location": "/events",
+            "screen": ""
+          },
+          {
+            "sent": "GET /events",
+            "handled": "GET /events",
+            "action": "events#index",
+            "sql": [
+              "SELECT events.* FROM events ORDER BY events.starts_at ASC"
+            ],
+            "status": 200,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを削除しました。</p>\n<main>\n<h1>イベント一覧</h1>\n<ul>\n<li><a href=\"/events/8\">星空写真教室</a>　8月28日 18:00〜20:00</li>\n<li><a href=\"/events/9\">秋の写真教室</a>　9月11日 14:00〜16:00</li>\n</ul>\n</main>"
+          }
+        ],
+        "events": [
+          [
+            8,
+            "星空写真教室",
+            null
+          ],
+          [
+            9,
+            "秋の写真教室",
+            null
+          ]
+        ],
+        "reservations": [
+          [
+            3,
+            8,
+            "森"
+          ]
+        ]
+      }
+    },
+    "restrict": {
+      "9": {
+        "trips": [
+          {
+            "sent": "POST /events/9",
+            "fields": [
+              [
+                "_method",
+                "delete"
+              ],
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ]
+            ],
+            "handled": "DELETE /events/9",
+            "action": "events#destroy",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 9 LIMIT 1",
+              "BEGIN",
+              "SELECT 1 AS one FROM reservations WHERE reservations.event_id = 9 LIMIT 1",
+              "DELETE FROM events WHERE events.id = 9",
+              "COMMIT"
+            ],
+            "status": 303,
+            "location": "/events",
+            "screen": ""
+          },
+          {
+            "sent": "GET /events",
+            "handled": "GET /events",
+            "action": "events#index",
+            "sql": [
+              "SELECT events.* FROM events ORDER BY events.starts_at ASC"
+            ],
+            "status": 200,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを削除しました。</p>\n<main>\n<h1>イベント一覧</h1>\n<ul>\n<li><a href=\"/events/7\">夜の天体観測会</a>　8月21日 19:00〜21:00</li>\n<li><a href=\"/events/8\">星空写真教室</a>　8月28日 18:00〜20:00</li>\n</ul>\n</main>"
+          }
+        ],
+        "events": [
+          [
+            7,
+            "夜の天体観測会",
+            null
+          ],
+          [
+            8,
+            "星空写真教室",
+            null
+          ]
+        ],
+        "reservations": [
+          [
+            1,
+            7,
+            "青木 葵"
+          ],
+          [
+            2,
+            7,
+            "伊藤"
+          ],
+          [
+            3,
+            8,
+            "森"
+          ]
+        ]
+      },
+      "7": {
+        "trips": [
+          {
+            "sent": "POST /events/7",
+            "fields": [
+              [
+                "_method",
+                "delete"
+              ],
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ]
+            ],
+            "handled": "DELETE /events/7",
+            "action": "events#destroy",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+              "BEGIN",
+              "SELECT 1 AS one FROM reservations WHERE reservations.event_id = 7 LIMIT 1",
+              "ROLLBACK",
+              "SELECT COUNT(*) FROM reservations WHERE reservations.event_id = 7"
+            ],
+            "status": 422,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"alert\">予約が存在しているので削除できません</p>\n<main>\n<h1>夜の天体観測会</h1>\n<p>予約　2件</p>\n<form class=\"button_to\" method=\"post\" action=\"/events/7\"><input type=\"hidden\" name=\"_method\" value=\"delete\"><button type=\"submit\">削除する</button></form>\n<form class=\"button_to\" method=\"post\" action=\"/events/7/call_off\"><button type=\"submit\">中止にする</button></form>\n<p><a href=\"/events/7\">戻る</a></p>\n</main>"
+          }
+        ],
+        "events": [
+          [
+            7,
+            "夜の天体観測会",
+            null
+          ],
+          [
+            8,
+            "星空写真教室",
+            null
+          ],
+          [
+            9,
+            "秋の写真教室",
+            null
+          ]
+        ],
+        "reservations": [
+          [
+            1,
+            7,
+            "青木 葵"
+          ],
+          [
+            2,
+            7,
+            "伊藤"
+          ],
+          [
+            3,
+            8,
+            "森"
+          ]
+        ]
+      }
+    },
+    "call_off": {
+      "9": {
+        "trips": [
+          {
+            "sent": "POST /events/9/call_off",
+            "fields": [
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ]
+            ],
+            "handled": "POST /events/9/call_off",
+            "action": "events#call_off",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 9 LIMIT 1",
+              "BEGIN",
+              "UPDATE events SET events.called_off_at = '2027-04-12 01:00:00' WHERE events.id = 9",
+              "COMMIT"
+            ],
+            "status": 303,
+            "location": "/events/9",
+            "screen": ""
+          },
+          {
+            "sent": "GET /events/9",
+            "handled": "GET /events/9",
+            "action": "events#show",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 9 LIMIT 1"
+            ],
+            "status": 200,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを中止にしました。</p>\n<main>\n<h1>秋の写真教室</h1>\n<p>このイベントは中止になりました。</p>\n<p>9月11日 14:00〜16:00</p>\n<p>定員　6人</p>\n<p>\n<a href=\"/events/9/edit\">編集</a>\n<a href=\"/events/9/delete\">削除・中止</a>\n</p>\n</main>"
+          }
+        ],
+        "events": [
+          [
+            7,
+            "夜の天体観測会",
+            null
+          ],
+          [
+            8,
+            "星空写真教室",
+            null
+          ],
+          [
+            9,
+            "秋の写真教室",
+            "2027-04-12 10:00:00"
+          ]
+        ],
+        "reservations": [
+          [
+            1,
+            7,
+            "青木 葵"
+          ],
+          [
+            2,
+            7,
+            "伊藤"
+          ],
+          [
+            3,
+            8,
+            "森"
+          ]
+        ]
+      },
+      "7": {
+        "trips": [
+          {
+            "sent": "POST /events/7/call_off",
+            "fields": [
+              [
+                "authenticity_token",
+                "（CSRFトークン）"
+              ]
+            ],
+            "handled": "POST /events/7/call_off",
+            "action": "events#call_off",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1",
+              "BEGIN",
+              "UPDATE events SET events.called_off_at = '2027-04-12 01:00:00' WHERE events.id = 7",
+              "COMMIT"
+            ],
+            "status": 303,
+            "location": "/events/7",
+            "screen": ""
+          },
+          {
+            "sent": "GET /events/7",
+            "handled": "GET /events/7",
+            "action": "events#show",
+            "sql": [
+              "SELECT events.* FROM events WHERE events.id = 7 LIMIT 1"
+            ],
+            "status": 200,
+            "screen": "<nav>\n<a href=\"/events\">イベント一覧</a>\n<a href=\"/events/new\">新規作成</a>\n</nav>\n<p role=\"status\">イベントを中止にしました。</p>\n<main>\n<h1>夜の天体観測会</h1>\n<p>このイベントは中止になりました。</p>\n<p>8月21日 19:00〜21:00</p>\n<p>定員　3人</p>\n<p>\n<a href=\"/events/7/edit\">編集</a>\n<a href=\"/events/7/delete\">削除・中止</a>\n</p>\n</main>"
+          }
+        ],
+        "events": [
+          [
+            7,
+            "夜の天体観測会",
+            "2027-04-12 10:00:00"
+          ],
+          [
+            8,
+            "星空写真教室",
+            null
+          ],
+          [
+            9,
+            "秋の写真教室",
+            null
+          ]
+        ],
+        "reservations": [
+          [
+            1,
+            7,
+            "青木 葵"
+          ],
+          [
+            2,
+            7,
+            "伊藤"
+          ],
+          [
+            3,
+            8,
+            "森"
+          ]
+        ]
+      }
+    }
+  },
+  "late": {
+    "status": 500,
+    "error": "ActiveRecord::InvalidForeignKey",
+    "kept": 1,
+    "sql": [
+      "SELECT events.* FROM events WHERE events.id = 9 LIMIT 1",
+      "BEGIN",
+      "SELECT 1 AS one FROM reservations WHERE reservations.event_id = 9 LIMIT 1",
+      "INSERT INTO reservations (event_id, name) VALUES (9, '佐藤')",
+      "DELETE FROM events WHERE events.id = 9",
+      "ROLLBACK"
+    ]
+  },
+  "raised": {
+    "true": [
+      "Title",
+      "I18n::MissingTranslationData"
+    ],
+    ":strict": [
+      "I18n::MissingTranslationData",
+      "I18n::MissingTranslationData"
+    ]
+  },
+  "specs": {
+    "none": [
+      [
+        "終了日時を21時に直せる",
+        "passed"
+      ],
+      [
+        "終了が開始より前なら保存せず、理由を表示する",
+        "passed"
+      ],
+      [
+        "予約があるイベントは削除せず、予約も残す",
+        "passed"
+      ]
+    ],
+    "params": [
+      [
+        "終了日時を21時に直せる",
+        "failed"
+      ],
+      [
+        "終了が開始より前なら保存せず、理由を表示する",
+        "failed"
+      ],
+      [
+        "予約があるイベントは削除せず、予約も残す",
+        "passed"
+      ]
+    ],
+    "order": [
+      [
+        "終了日時を21時に直せる",
+        "passed"
+      ],
+      [
+        "終了が開始より前なら保存せず、理由を表示する",
+        "failed"
+      ],
+      [
+        "予約があるイベントは削除せず、予約も残す",
+        "passed"
+      ]
+    ],
+    "dependent": [
+      [
+        "終了日時を21時に直せる",
+        "passed"
+      ],
+      [
+        "終了が開始より前なら保存せず、理由を表示する",
+        "passed"
+      ],
+      [
+        "予約があるイベントは削除せず、予約も残す",
+        "failed"
+      ]
+    ]
+  }
+}

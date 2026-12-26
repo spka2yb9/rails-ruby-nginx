@@ -16,7 +16,7 @@ require_relative "correction"
 require_relative "repair_payments"
 require_relative "inquire_payments_job"
 CorrectionTable.create
-# 第32章で追加したユニークインデックス。同じ会員は、1つのイベントの予約を1件しか確定できない。
+# 第38章で追加したユニークインデックス。同じ会員は、1つのイベントの予約を1件しか確定できない。
 ActiveRecord::Migration.suppress_messages { CombinedChange.migrate(:up) }
 Reservation.reset_column_information
 require "active_support/testing/time_helpers"

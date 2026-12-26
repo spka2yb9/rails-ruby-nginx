@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { cutPointOptions, pickCutPoint, requestData, told, waits, type CutPoint } from '../../labs/notices/idempotency'
 import { CutPointLab, DeliveryLab, PaceLab, ResendLab, type DeliveryView, type PaceView, type ResendView } from './IdempotencyLab'
@@ -28,7 +28,7 @@ export function ResendSafely({ tab }: ChapterProps) {
   const [trouble, setTrouble] = useState<DeliveryView>({ scene: 'after', action: 'blind' })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <CutPointLab cut={cut} select={setCut} />
         ) : tab === 1 ? (
@@ -38,12 +38,12 @@ export function ResendSafely({ tab }: ChapterProps) {
         ) : (
           <DeliveryLab view={trouble} select={setTrouble} />
         )}
-      </div>
-      <Reading id="45" tab={tab}>
+      </Panel>
+      <Reading id="57" tab={tab}>
         <>
           <h2>「申し込めませんでした」と表示されたのに、名簿に名前があった</h2>
           <p>
-            市民講座の案内サイトから申し込んだ伊藤さんに、「申し込めませんでした」という画面が表示されました。ところが、主催者の名簿には伊藤さんの予約があります。案内サイトは第39章で作成したAPIを使って、予約サービスに申し込みを送信しています。
+            市民講座の案内サイトから申し込んだ伊藤さんに、「申し込めませんでした」という画面が表示されました。ところが、主催者の名簿には伊藤さんの予約があります。案内サイトは第49章で作成したAPIを使って、予約サービスに申し込みを送信しています。
           </p>
           {show('レスポンスが届く前に、接続が切れた場合を見る', () => setCut('after'))}
           <p>
@@ -100,7 +100,7 @@ export function ResendSafely({ tab }: ChapterProps) {
           </p>
           {show('1回目と同じリクエストをそのまま送信した場合を見る', () => setResend({ key: 'none', scene: 'lost' }))}
           <p>
-            第32章で追加したユニーク制約によって、予約は1件のままでした。それでも、案内サイトに返ったのは <code>already_booked</code>{' '}
+            第38章で追加したユニーク制約によって、予約は1件のままでした。それでも、案内サイトに返ったのは <code>already_booked</code>{' '}
             です。ほかの申し込み経路で先に予約していたのか、1回目のリクエストが成功していたのかを区別できません。予約番号も分からないままです。
           </p>
           {show('予約をキャンセルした後に、リトライが届いた場合を見る', () => setResend({ key: 'none', scene: 'cancelled' }))}
@@ -135,12 +135,12 @@ export function ResendSafely({ tab }: ChapterProps) {
             2回目のリクエストで同じキーの行を追加しようとすると、<code>api_client_id</code>{' '}
             とキーの組に設定したユニークインデックスによって、重複のエラーになります。そのときは保存済みの行を読み込み、1回目の予約を返します。同時に届いた場合も、MySQLが2回目の <code>INSERT</code>{' '}
             を待たせるので、1回目がコミットされてから判定できます。<code>|| raise</code>{' '}
-            は第32章と同じ書き方で、キーの行が見つからなければ、元の例外を呼び出し元に伝えます。
+            は第38章と同じ書き方で、キーの行が見つからなければ、元の例外を呼び出し元に伝えます。
           </p>
           <CodeBlock title="app/controllers/api/v1/reservations_controller.rb" lang="rb" code={extractRegion(controller, 'create')} />
           <p>
             <code>book</code> は予約の受付処理を呼び出すメソッド、<code>render_reservation</code>{' '}
-            は予約をJSONで返すメソッドです。どちらも第39章で <code>create</code> に書いた処理を切り出したものです。
+            は予約をJSONで返すメソッドです。どちらも第49章で <code>create</code> に書いた処理を切り出したものです。
           </p>
           {show('同じキーを付けてリトライした場合を見る', () => setResend({ key: 'same', scene: 'lost' }))}
           <p>
@@ -185,7 +185,7 @@ export function ResendSafely({ tab }: ChapterProps) {
         <>
           <h2>復旧したサーバーに、20件のリトライが集中した</h2>
           <p>
-            SMTPサーバーが2分間停止し、その間に20件のジョブが失敗しました。上の画面はリトライの間隔によって結果がどう変わるかを計算したシミュレーションです。20件のジョブは同時に始まり、どれも5回で終了します。サーバーが停止している間は必ず失敗し、復旧すれば必ず送信できるものとします。
+            SMTPサーバーが2分間停止し、その間に20件のジョブが失敗しました。実習の画面はリトライの間隔によって結果がどう変わるかを計算したシミュレーションです。20件のジョブは同時に始まり、どれも5回で終了します。サーバーが停止している間は必ず失敗し、復旧すれば必ず送信できるものとします。
           </p>
           {show('1秒ごとにリトライした場合を見る', () => setPace({ pace: 'now', outage: '120' }))}
           <p>
@@ -197,15 +197,18 @@ export function ResendSafely({ tab }: ChapterProps) {
           </p>
           <h3>バックオフとジッター</h3>
           <p>
-            Active Jobの <code>retry_on</code> ではリトライのたびに間隔を延ばせます。この方法をバックオフと呼びます。
+            Active Jobの <code>retry_on</code>{' '}
+            ではリトライのたびに間隔を延ばせます。この方法をバックオフと呼びます。1件の予約に1つのジョブを使う、第55章の{' '}
+            <code>ConfirmationJob</code> で試しました。
           </p>
           <CodeBlock title="app/jobs/confirmation_job.rb" lang="rb" code={extractRegion(dispatch, 'retry')} />
           <p>
-            <code>retry_on</code> には、リトライする例外、間隔、回数を指定します。<code>do</code>{' '}
-            から始まるブロックは、5回とも失敗したときに実行する処理です。第43章で追加した、予約のステータスを確認する行は省略しています。
+            <code>retry_on</code> にはリトライする例外、間隔、回数を指定します。<code>do</code>{' '}
+            から始まるブロックは、5回とも失敗したときに実行する処理です。第55章で追加した、予約のステータスを確認する行は省略しています。
           </p>
           <p>
-            <code>:polynomially_longer</code> を指定して失敗させ続けると、次のリトライまでの間隔は{waits.join('秒、')}
+            <code>:polynomially_longer</code>（Rails 7.0までは <code>:exponentially_longer</code>
+            ）を指定して失敗させ続けると、次のリトライまでの間隔は{waits.join('秒、')}
             秒と延びました。この実行記録では間隔に加えるランダムな時間を0にしています。デフォルトではそれぞれの間隔に、最大{requestData.jitter * 100}%のランダムな時間が加わります。この時間をジッターと呼びます。
           </p>
           {show('バックオフとジッターを使った場合を見る', () => setPace({ pace: 'spread', outage: '120' }))}
@@ -218,6 +221,9 @@ export function ResendSafely({ tab }: ChapterProps) {
             のブロックを書かないと、5回目の失敗で発生した例外がSidekiqにも渡されます。Sidekiqのデフォルトでは約20日にわたって25回リトライします。Active Jobの後にSidekiqのリトライが続くので、指定した5回では終わりません。どちらでリトライするかを1つに決めます。<code>Net::ReadTimeout</code>{' '}
             のように <code>retry_on</code>{' '}
             に書いていない例外も、Sidekiqに渡されてリトライされます。
+          </p>
+          <p>
+            Sidekiqのリトライも上限に達すると、ジョブはデッドセットに移り、自動では実行されなくなります。第55章で用意した管理画面の「デッド」（英語の表示では「Dead」）で内容を確認し、原因を直した後で再実行します。デフォルトでは約6か月を過ぎたジョブと、1万件を超えた分の古いジョブは削除されます。デッドセットの件数が増えたら通知するように設定し、消える前に対応しましょう。
           </p>
           <h3>リトライする失敗と上限</h3>
           <p>同じ内容を再送すると、結果が変わる失敗と変わらない失敗があります。</p>
@@ -236,7 +242,7 @@ export function ResendSafely({ tab }: ChapterProps) {
           </p>
           {show('サーバーが10分間停止した場合を見る', () => setPace({ pace: 'spread', outage: '600' }))}
           <p>
-            もっと長い停止にも対応できるように、第44章で作った <code>DispatchMessagesJob</code>{' '}
+            もっと長い停止にも対応できるように、第56章で作った <code>DispatchMessagesJob</code>{' '}
             を次のように変更し、間隔を最長2時間まで延ばします。
           </p>
           <CodeBlock title="app/models/outbound_message.rb（一部）" lang="rb" code={extractRegion(dispatch, 'due')} />
@@ -251,7 +257,7 @@ export function ResendSafely({ tab }: ChapterProps) {
             分後に再送し、5回で終わりました。イベントが始まった後は、1回目でも送信しません。開催日時を過ぎてから予約確認メールが届いても、参加者の役には立たないからです。
           </p>
           <p>
-            5回送信しても完了しないメッセージはテーブルに残ります。第44章で <code>pending</code> と <code>unknown</code>{' '}
+            5回送信しても完了しないメッセージはテーブルに残ります。第56章で <code>pending</code> と <code>unknown</code>{' '}
             の行を検索したSQLに、<code>attempts &gt;= 5</code> の条件を追加して検索し、担当者が確認します。
           </p>
           <Decision
@@ -260,7 +266,7 @@ export function ResendSafely({ tab }: ChapterProps) {
             options={[
               [
                 '500件をすぐに再送する',
-                '復旧したばかりのシステムに、普段の1時間分のリクエストが一度に届きます。また停止すると、どこまで受け付けられたかを調べ直すことになります。',
+                '復旧したばかりのシステムに、ふだんの1時間分のリクエストが一度に届きます。また停止すると、どこまで受け付けられたかを調べ直すことになります。',
               ],
               [
                 '数件を送信して確認し、残りを少しずつ送信する',
@@ -272,8 +278,8 @@ export function ResendSafely({ tab }: ChapterProps) {
         <>
           <h2>送信できたか分からない通知を、再送してよいか</h2>
           <p>
-            第44章では <code>unknown</code>{' '}
-            の行を自動では再送しないと決めました。再送されたメールを1通にまとめる仕組みが、SMTPにはないからです。そこで、同じ冪等キーのリクエストを1回として扱うメール配信サービスに切り替えました。HTTPでリクエストを送信し、メールごとのIDを受け取ります。
+            第56章では <code>unknown</code>{' '}
+            の行を自動では再送しないと決めました。再送されたメールを1通にまとめる仕組みが、SMTPにはないからです。そこで、同じ冪等キーのリクエストを1回として扱う配信サービスを選び、SMTPの代わりにHTTPのAPIで送信するように変更しました。レスポンスで、受け付けたメールのIDを受け取ります。
           </p>
           <CodeBlock title="app/models/delivery_service.rb（一部）" lang="rb" code={extractRegion(delivery, 'service')} />
           <CodeBlock title="app/models/outbound_message.rb（一部）" lang="rb" code={extractRegion(delivery, 'message')} />
@@ -282,8 +288,11 @@ export function ResendSafely({ tab }: ChapterProps) {
             でリクエストを送信する小さなモジュールで、<code>port</code>{' '}
             は教材用に起動した配信サービスのポート番号です。今度は予約サービスが冪等キーを生成する側になりました。メッセージの <code>id</code>{' '}
             は送信する前に決まっているので、そこからキーを生成しました。同じメッセージなら、何度再送しても同じキーになります。<code>settle</code>{' '}
-            はレスポンスのステータスコードに応じて <code>state</code> を更新します。第44章の <code>claim</code>{' '}
+            はレスポンスのステータスコードに応じて <code>state</code> を更新します。第56章の <code>claim</code>{' '}
             は使っていません。2つのワーカーが同時に送信しても、同じキーなら配信サービスは1回として扱うからです。
+          </p>
+          <p>
+            メーラーから送信しなくなったので、第54章で <code>before_deliver</code> に書いた、送信を止めた宛先の確認は実行されません。この確認は第59章で、送信できる条件に加えます。
           </p>
           {show('キーを付けずに再送した場合を見る', () => setTrouble({ scene: 'after', action: 'blind' }))}
           <p>キーを付けないと、配信サービスは別のリクエストだと判定します。伊藤さんにメールが2通届きます。</p>
@@ -308,7 +317,7 @@ export function ResendSafely({ tab }: ChapterProps) {
           {show('拒否された宛先に再送した場合を見る', () => setTrouble({ scene: 'refused', action: 'keyed' }))}
           <p>
             再送しても422が返り、<code>state</code> は <code>failed</code>{' '}
-            のままです。宛先を修正する必要があるので、担当者が本人に確認します。3つの対応は、次の条件で選びます。
+            のままです。宛先を修正する必要があるので、担当者が本人に確認します。3つの対応は次の条件で選びます。
           </p>
           <Rows
             label="対応の使い分け"
@@ -342,9 +351,6 @@ export function ResendSafely({ tab }: ChapterProps) {
             </li>
             <li>調べた記録、変更した行、理由を、問い合わせの記録に残す</li>
           </ol>
-          <p>
-            確認メールが2通届いても、参加者に謝れば済みます。では、参加費を2回請求してしまったらどうでしょうか。決済を扱う外部サービスとの連携は、次の章で扱います。
-          </p>
           <Decision
             label="督促状の発送"
             hint="図書館は督促状の印刷と発送を、外部の会社のAPIで依頼しています。依頼の途中で接続が切れました。このAPIは冪等キーに対応しておらず、結果を問い合わせる方法もありません。どうしますか。"
@@ -359,6 +365,9 @@ export function ResendSafely({ tab }: ChapterProps) {
               ],
             ]}
           />
+          <p>
+            確認メールが2通届いても、参加者に謝れば済みます。では、参加費を2回請求してしまったらどうでしょうか。決済を扱う外部サービスとの連携は、次の章で扱います。
+          </p>
         </>
       </Reading>
     </>

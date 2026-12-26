@@ -1,0 +1,10 @@
+<%= @reservation.name %> 様
+
+予約しているイベントの日時をお知らせします。
+
+イベント　<%= @event.title %>
+開催日時　<%= l @event.starts_at, format: :mail %>（日本時間）
+予約番号　<%= @reservation.id %>
+
+予約の確認
+<%= reservation_url(@reservation) %>

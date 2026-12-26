@@ -28,6 +28,7 @@ import {
   sizeOf,
 } from '../src/labs/windows/roster'
 import { accessSteps, apiData, broken, describeLimit, pickAccess, pickAnswer, pickLimit, shownBy } from '../src/labs/windows/api'
+import { appChanges, changedBody, describeFetch, fetchWays, graphData, pickFetch, pickQuery, pickRun, shortSql, specData } from '../src/labs/windows/apiSpecs'
 import {
   describeDesign,
   describeStory,
@@ -65,11 +66,14 @@ import {
   specRows as bugRows,
   terminal,
 } from '../src/labs/windows/flaky'
+import { contrast, contrastRatio, describeLook, looks, passes, pickRepeat, scaleOf, speeds, systemData, waited, ways } from '../src/labs/windows/systemSpec'
 import { lineCount, splitPatch } from '../src/labs/windows/trial'
 
 const read = (path: string) => readFileSync('examples/' + path, 'utf8')
+import slow from '../examples/slow_specs/records.json'
+import pages from '../examples/accessibility/records.json'
 
-describe('第37章の受付処理の置き場所', () => {
+describe('第47章の受付処理の置き場所', () => {
   it('本人の画面だけを修正すると、残りの2つから申し込める', () => {
     expect(stillOpen('none')).toEqual(['本人の画面', '主催者の代理入力', 'CSVのインポート'])
     expect(stillOpen('pause_web')).toEqual(['主催者の代理入力', 'CSVのインポート'])
@@ -126,7 +130,7 @@ describe('第37章の受付処理の置き場所', () => {
   })
 })
 
-describe('第38章の名簿のインポート', () => {
+describe('第48章の名簿のインポート', () => {
   it('文字コードをそろえてから読むと、どの名簿も読める', () => {
     for (const { value } of sheets) expect(describeReading(value, 'text').good).toBe(true)
     expect(describeReading('quoted', 'split').text).toContain('名前が途中で切れ')
@@ -171,7 +175,7 @@ describe('第38章の名簿のインポート', () => {
   })
 })
 
-describe('第39章の予約API', () => {
+describe('第49章の予約API', () => {
   it('同じ申し込みに、画面はHTML、APIはJSONを返し、残る予約は同じになる', () => {
     const status = (scene: 'open' | 'full' | 'blank' | 'again') => [pickAnswer(scene, 'web').status, pickAnswer(scene, 'api').status]
     expect([status('open'), status('full'), status('blank'), status('again')]).toEqual([[303, 201], [409, 409], [422, 422], [409, 409]])
@@ -195,6 +199,39 @@ describe('第39章の予約API', () => {
     expect(JSON.stringify(apiData)).not.toMatch(/[0-9a-f]{64}/)
   })
 
+  it('仕様書と照合したときだけ、名前、型、エラーコードの違いでテストが失敗する', () => {
+    const failures = (check: 'status' | 'schema') => appChanges.map(({ value }) => pickRun(value, check).filter((r) => r.error).length)
+    expect(failures('status')).toEqual([0, 0, 0, 0, 0])
+    expect(failures('schema')).toEqual([0, 1, 1, 1, 0])
+    expect(pickRun('rename', 'schema')[0].message).toMatch(/missing required parameters: id \(docs\/openapi\.yaml:71\)$/)
+    expect(pickRun('newcode', 'schema')[2].message).toContain('"paused" isn\'t part of the enum')
+    expect(JSON.parse(changedBody('newcode').body).error.code).toBe('paused')
+    expect(JSON.parse(changedBody('add').body).reservation.source).toBe('api')
+    expect(JSON.stringify(specData)).not.toMatch(/\/tmp|\/home|[0-9a-f]{64}/)
+  })
+
+  it('同じ画面のデータを取得する方法によって、リクエストとSQLの数が変わる', () => {
+    expect(fetchWays.map(({ value }) => [pickFetch(value).requests.length, pickFetch(value).sql.length])).toEqual([[4, 7], [1, 2], [1, 4], [1, 2]])
+    expect(describeFetch('resources')).toBe('リクエストは4回、受け取ったデータは合計984バイト、発行したSQLは7本です。')
+    // どの方法でも、画面に並べる名前は同じになる。
+    const names = (way: 'graphql' | 'batched') =>
+      JSON.parse(pickFetch(way).requests[0].body).data.events.map((e: { title: string; reservations: { name: string }[] }) => ({
+        title: e.title,
+        names: e.reservations.map((r) => r.name),
+      }))
+    const screen = JSON.parse(pickFetch('screen').requests[0].body)
+    expect([names('graphql'), names('batched')]).toEqual([screen, screen])
+    expect(shortSql(pickFetch('batched').sql[1])).toBe("SELECT * FROM reservations WHERE status = 'confirmed' AND event_id IN (7, 9, 12) ORDER BY id ASC")
+  })
+
+  it('誤ったクエリと深すぎるクエリにも200を返し、SQLは発行しない', () => {
+    expect(graphData.queries.map((q) => [q.kind, q.status, q.sql])).toEqual([['ok', 200, 2], ['typo', 200, 0], ['deep', 200, 0]])
+    expect(JSON.parse(pickQuery('typo').body).data).toBeUndefined()
+    expect(pickQuery('deep').body).toContain('exceeds max depth of 5')
+    const sizes = graphData.nested.map((n) => n.bytes)
+    sizes.slice(1).forEach((b, i) => expect(b / sizes[i]).toBeGreaterThan(2.5))
+  })
+
   it('数える単位によって、429になる案内サイトが変わる', () => {
     expect(pickLimit('address').calls.map((c) => c.status)).toEqual([201, 201, 429, 201])
     expect(pickLimit('client').calls.map((c) => c.status)).toEqual([201, 201, 201, 429])
@@ -211,7 +248,7 @@ describe('第39章の予約API', () => {
   })
 })
 
-describe('第40章の設計案の比較', () => {
+describe('第51章の設計案の比較', () => {
   it('真偽値の3つのカラムでは矛盾した表示になり、状態の1つのカラムではエラーになる', () => {
     const last = (way: 'flags' | 'state', story: (typeof stories)[number]['value']) => pickSteps(way, story).at(-1)!
     const wanted = { clean: '完了', retry: '完了', again: '完了', skip: '待機中' }
@@ -258,7 +295,7 @@ describe('第40章の設計案の比較', () => {
   })
 })
 
-describe('第41章のテストの設計', () => {
+describe('第52章のテストの設計', () => {
   it('作り方ごとのINSERTの回数と、残る行数が本文に合う', () => {
     expect((['build', 'build_stubbed', 'create'] as const).map(inserted)).toEqual([0, 0, 4])
     expect(pickData('build', 'none').persisted).toBe(false)
@@ -302,6 +339,59 @@ describe('第41章のテストの設計', () => {
     expect(JSON.stringify(runData) + JSON.stringify(flakyData)).not.toMatch(/\/home|\/tmp|LAB_PASSWORD/)
   })
 
+  it('ボタンを押した後の確認は、画面の文字を待つときだけ、処理時間がばらついても成功する', () => {
+    const counts = Object.fromEntries(ways.map((w) => [w.value, speeds.map((s) => passes({ way: w.value, speed: s.value }))]))
+    expect(counts.now[0]).toBeGreaterThan(0)
+    expect(counts.now[0]).toBeLessThan(10)
+    expect(counts.now.slice(1)).toEqual([0, 0])
+    expect(counts.sleep[0]).toBe(10)
+    expect(counts.sleep[1]).toBeGreaterThan(0)
+    expect(counts.sleep[1]).toBeLessThan(10)
+    expect(counts.sleep[2]).toBe(0)
+    expect(counts.text).toEqual([10, 10, 0])
+    for (const way of ['now', 'sleep', 'text'] as const)
+      for (const { value: speed } of speeds) {
+        const { runs, message } = pickRepeat({ way, speed })
+        expect(runs).toHaveLength(10)
+        // 予約を保存した後に確認した回だけが成功する。
+        expect(runs.map((r) => r.passed)).toEqual(runs.map((r) => r.saved <= r.checked))
+        expect(Math.max(...runs.map((r) => r.checked))).toBeLessThanOrEqual(scaleOf({ way, speed }))
+        expect(message === null).toBe(runs.every((r) => r.passed))
+      }
+    for (const r of pickRepeat({ way: 'text', speed: 'slow' }).runs) expect(Math.abs(r.checked - 2000)).toBeLessThan(400)
+    expect(waited({ way: 'sleep', speed: 'fast' })).toBeGreaterThanOrEqual(1000)
+    expect(waited({ way: 'text', speed: 'fast' })).toBeLessThan(200)
+    expect(systemData.same_connection).toEqual([true])
+    expect(systemData.system_milliseconds).toBeGreaterThan(systemData.request_milliseconds * 10)
+  })
+
+  it('画面のJavaScriptの間違いは、システムスペックだけが見つける', () => {
+    const passed = (output: string) => output.includes('1 example, 0 failures')
+    expect(Object.values(systemData.apps).every((a) => passed(a.requests))).toBe(true)
+    expect(Object.entries(systemData.apps).flatMap(([name, a]) => (passed(a.system) ? [name] : []))).toEqual(['before', 'script', 'no_token_default'])
+    expect(systemData.apps.params.system).toContain('expected to find text "受け付けました"')
+    expect(systemData.apps.params.console.join()).toContain("reading 'value'")
+    expect(systemData.apps.page_default.console.join()).toContain("reading 'content'")
+    expect(JSON.stringify(systemData)).not.toMatch(/\/home|\/tmp\/|127\.0\.0\.1|LAB_PASSWORD/)
+  })
+
+  it('画面を調べるテストは、文字の色の問題だけを見つける', () => {
+    const passed = (output: string) => output.includes('1 example, 0 failures')
+    expect(Object.values(pages).every((p) => passed(p.booking))).toBe(true)
+    expect([passed(pages.before.page), passed(pages.fixed.page)]).toEqual([true, true])
+    expect(contrast).toContain('color contrast of 1.97')
+    expect(contrast).toMatch(/4\.5:1$/)
+    expect(pages.design.page.match(/dequeuniversity/g)).toHaveLength(1)
+  })
+
+  it('実習のコントラスト比は、検査の出力とWCAGの例に合う', () => {
+    const { text, back } = looks.find((l) => l.value === 'design')!
+    expect(pages.design.page).toContain(`contrast of ${contrastRatio(text, back)} (foreground color: ${text}, background color: ${back}`)
+    expect([contrastRatio('#000000', '#ffffff'), contrastRatio('#ffffff', '#ffffff')]).toEqual([21, 1])
+    expect(looks.map((l) => describeLook({ look: l.value, name: '青木 葵' }).good)).toEqual([true, false, true])
+    expect(describeLook({ look: 'design', name: '' }).rows.filter((r) => !r.fit)).toHaveLength(3)
+  })
+
   it('履歴の不具合だけは、テストを追加するまで見つからない', () => {
     expect(found('none', true)).toEqual([])
     expect(found('capacity', false).map((f) => f.layer)).toEqual(['予約の受付処理', '画面とAPI'])
@@ -310,4 +400,10 @@ describe('第41章のテストの設計', () => {
     expect(found('actor', true)).toEqual([{ layer: '予約の受付処理', name: actorTest }])
     expect(bugRows.at(-1)!.slice(1)).toEqual(['なし', 'テストがない'])
   })
+})
+
+it('必要なテストだけで予約を作ると、INSERTも所要時間も減る', () => {
+  expect(slow.before.factories).toMatch(/account\s+209\s/)
+  expect(slow.after.inserts).toBeLessThan(slow.before.inserts / 3)
+  expect(slow.after.seconds).toBeLessThan(slow.before.seconds / 2)
 })

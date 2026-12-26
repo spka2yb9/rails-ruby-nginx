@@ -10,23 +10,32 @@ trap 'stop_nginx; stop_puma; [[ -z "$silent" ]] || kill "$silent"; rm -rf -- "$w
 need_free 8080 9292 9294
 cd "$work"; prepare_nginx
 bundle exec ruby "$here/../route/seed.rb"
-configure() { sed "s/PORT/$1/; s/BUFFERING/$2/" "$here/nginx.conf" > nginx.conf; [[ -z "${3:-}" ]] || sed -i '/#region rosters/,/#endregion/d' nginx.conf; }
+configure() { sed "s/PORT/$1/; s/BUFFERING/$2/; s#FILES#$work#" "$here/nginx.conf" > nginx.conf; [[ -z "${3:-}" ]] || sed -i '/#region rosters/,/#endregion/d' nginx.conf; }
 send() { curl -q --noproxy '*' --max-time 12 -sS -H 'Host: events.example.com' "$@"; }
 clean() { : > app.events; : > rails.log; : > logs/access.log; : > logs/clock.log; : > logs/error.log; }
 site=http://127.0.0.1:8080
 export RAILS_LOG_FILE="$work/rails.log"
 
-# 1　proxy_buffering を切り替え、回線の遅いユーザーとほかのユーザーのリクエストを同時に送る。スレッドは1本。
-for buffering in on off; do
-  configure 9292 $buffering
+# 1　写真の送信方法を切り替え、回線の遅いユーザーとほかのユーザーのリクエストを同時に送る。スレッドは1本。
+#    accel では、Railsがファイルの場所だけを返し、Nginxが同じ大きさのファイルを読み込んで送信する。
+mkdir -p private/photos; head -c 104848000 /dev/zero > private/photos/12.zip
+for buffering in on off accel; do
+  path=photos.zip; [[ $buffering != accel ]] || path=photos
+  configure 9292 "${buffering/accel/on}"
   start_puma puma.log -t 1:1 -b tcp://127.0.0.1:9292 "$here/config.ru"
-  start_nginx; send -o /dev/null "$site/events/12"; clean
+  # 起動して最初のリクエストだけにかかる時間を含めないように、同じURLを一度ずつ開いてから測る。
+  start_nginx; for url in events/12 "events/12/$path"; do send -o /dev/null -H 'X-Member: 5' "$site/$url"; done; clean
   start=$(date +%s.%N)
-  send -o /dev/null --limit-rate 40M "$site/events/12/photos.zip" & slow=$!
+  send -o "photos.$buffering" -H 'X-Member: 5' --limit-rate 40M "$site/events/12/$path" & slow=$!
   sleep 0.5; asked=$(date +%s.%N)
   send -o /dev/null "$site/events/12"; served=$(date +%s.%N)
   wait $slow; received=$(date +%s.%N)
+  [[ $(stat -c %s "photos.$buffering") -eq 104848000 ]]; rm "photos.$buffering"
   { echo "$start start"; echo "$asked asked"; echo "$served served"; echo "$received received"; cat app.events; } > "buffer.$buffering"
+  if [[ $buffering == accel ]]; then
+    # ログインしていない人のリクエストと、ファイルの場所を直接指定したリクエスト
+    for url in events/12/photos private/photos/12.zip; do send -o /dev/null -w '%{http_code}\n' "$site/$url"; done > guard
+  fi
   stop_nginx; stop_puma
 done
 

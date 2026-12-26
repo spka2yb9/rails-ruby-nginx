@@ -146,22 +146,36 @@ CHANGES = {
   "drop" => "DROP COLUMN note",
   "index" => "ADD INDEX index_reservations_on_status (status)",
   "null" => "MODIFY name VARCHAR(255) NULL",
+  "must" => "MODIFY note VARCHAR(255) NOT NULL",
   "longer" => "MODIFY note VARCHAR(500)",
   "type" => "MODIFY note TEXT",
   "check" => "ADD CONSTRAINT note_length CHECK (CHAR_LENGTH(note) < 200)",
   "foreign" => "ADD CONSTRAINT to_event FOREIGN KEY (event_id) REFERENCES events (id)"
 }.freeze
+trial = lambda do
+  watch.execute("DROP TABLE IF EXISTS trial")
+  watch.execute("CREATE TABLE trial LIKE reservations")
+  watch.execute("INSERT INTO trial SELECT * FROM reservations LIMIT 100")
+  # 1行だけNULLにする。NOT NULL に変更する前に、値を入れておく。
+  watch.execute("UPDATE trial SET note = COALESCE(note, '')")
+  watch.execute("UPDATE trial SET note = NULL LIMIT 1")
+end
 data[:ddl] = CHANGES.map do |key, change|
   tries = ["ALGORITHM=INSTANT", "ALGORITHM=INPLACE, LOCK=NONE", "ALGORITHM=COPY, LOCK=NONE", "ALGORITHM=COPY, LOCK=SHARED"].map do |how|
-    watch.execute("DROP TABLE IF EXISTS trial")
-    watch.execute("CREATE TABLE trial LIKE reservations")
-    watch.execute("INSERT INTO trial SELECT * FROM reservations LIMIT 100")
+    trial.call
+    watch.execute("UPDATE trial SET note = '' WHERE note IS NULL") if key == "must"
     watch.execute("ALTER TABLE trial #{change}, #{how}")
     {how:, ok: true}
   rescue ActiveRecord::StatementInvalid => e
     {how:, ok: false, error: error_of(e)}
   end
   {key:, change:, tries:}
+end
+trial.call
+data[:left] = begin
+  watch.execute("ALTER TABLE trial #{CHANGES["must"]}, ALGORITHM=INPLACE, LOCK=NONE")
+rescue ActiveRecord::StatementInvalid => e
+  error_of(e)
 end
 watch.execute("USE rails_lab_recording")
 

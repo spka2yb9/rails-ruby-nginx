@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { changeData, groups, picked, splitChange, type Turn, type Way } from '../src/labs/lead/largeChange'
 import { handOver, investigate, openEvidence, reviewData, reviewRound, situations, totals, type Item } from '../src/labs/lead/review'
 
 const passed = (name: keyof typeof reviewData.designs) => [...reviewData.designs[name].seat, ...reviewData.designs[name].accept].map((e) => e.passed)
 const needed: Item[] = ['normal', 'look', 'stop', 'manual', 'call']
 
-describe('第76章の設計レビューと引き継ぎ', () => {
+describe('第99章の設計レビューと引き継ぎ', () => {
   it('仮予約を作る案は、承諾の期限とマイページの表示のテストに失敗し、修正すると成功する', () => {
     expect(passed('held')).toEqual([true, true, true, true, true, false, false])
     expect(passed('fixed').every(Boolean) && passed('seats').every(Boolean)).toBe(true)
@@ -54,6 +55,45 @@ describe('第76章の設計レビューと引き継ぎ', () => {
     expect(investigate('answer', 'second').good).toBe(false)
     expect(investigate('steps', 'second').queries.map((q) => q.sql)).toEqual([reviewData.inquiries.second.booking.sql])
     expect(investigate('steps', 'first').queries.map((q) => q.rows[0][0])).toEqual(['5401', '5420'])
+  })
+
+  it('届いた差分の数とテストの結果が、本文の説明と一致する', () => {
+    const { arrived, merged, units } = changeData
+    expect(totals(arrived.files)).toEqual({ files: 20, added: 227, removed: 2 })
+    expect(groups.map((g) => g.files)).toEqual([4, 4, 5, 2, 1, 4])
+    expect(arrived.tests).toHaveLength(11)
+    expect([arrived.checks, merged.checks].map((c) => c.filter((t) => t.passed).length)).toEqual([0, 3])
+    // 回答が20件のとき。1件につき1本増えるSQLを、1本にまとめた。
+    expect([arrived.queries.length, merged.queries.length]).toEqual([25, 6])
+    expect(units.map((u) => u.tests)).toEqual([3, 4, 5, 3, 0])
+    // 2つ目のブランチは1つ目から作るので、2つ目の変更だけが差分に入る
+    expect(units[1].files.some((f) => f.file.includes('migrate'))).toBe(false)
+  })
+
+  it('本文に載せたgitの出力は、回答の画面の行だけを取り出している', () => {
+    expect(picked.split('\n').filter((l) => l.startsWith('('))).toHaveLength(3)
+    expect(picked).toMatch(/survey_answer, only[^]*\? y\n.*:survey, only.*\n.*\? n$/)
+    expect(changeData.stack[0].out.at(-1)).toContain('refs/heads/survey-answers')
+    expect(changeData.squash.map((s) => s.out.length)).toEqual([2, 1, 1])
+  })
+
+  it('使える単位で分けたときだけ、デザインの確認を待たずにマージでき、主催者が回答を見る画面だけを取り消せる', () => {
+    const outcome = (way: Way, turn: Turn) => {
+      const got = splitChange(way, turn)
+      return [got.rows.map((r) => r.merged.slice(8)).join(' '), got.ready.slice(8), got.good]
+    }
+    expect((['one', 'layers', 'units'] as const).map((w) => outcome(w, 'smooth'))).toEqual([
+      ['13', '16', true],
+      ['13 13 13', '16', true],
+      ['13 13 13 16 13', '16', true],
+    ])
+    expect((['one', 'layers', 'units'] as const).map((w) => outcome(w, 'layout'))).toEqual([
+      ['19', '20', false],
+      ['13 19 19', '20', false],
+      ['13 13 13 16 19', '16', true],
+    ])
+    expect((['one', 'layers', 'units'] as const).map((w) => outcome(w, 'revert')[2])).toEqual([false, false, true])
+    expect(splitChange('units', 'revert').rows.filter((r) => r.back)).toHaveLength(1)
   })
 
   it('引き継ぎ文の項目と実行した手順によって、対応できる状況の数が変わる', () => {

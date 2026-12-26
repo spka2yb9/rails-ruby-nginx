@@ -1,0 +1,5 @@
+target :app do
+  check "lib"
+  signature "sig"
+  implicitly_returns_nil!
+end

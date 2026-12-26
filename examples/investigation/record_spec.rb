@@ -1,11 +1,11 @@
 require_relative "../member_setup"
 require_relative "roster_controller"
 
-# 第12〜17章のテストでは、例外をそのままテストに返す。ここではRailsが例外から作るHTTPレスポンスも調べる。
+# 第13〜18章のテストでは、例外をそのままテストに返す。ここではRailsが例外から作るHTTPレスポンスも調べる。
 MemberApp.env_config["action_dispatch.show_exceptions"] = :all
 MemberApp.env_config["action_dispatch.show_detailed_exceptions"] = false
 
-# 第15章で青木さんが申し込み直した直後の状態を作る。変数の値を記録するのは架空の名簿だけ。
+# 第16章で青木さんが申し込み直した直後の状態を作る。変数の値を記録するのは架空の名簿だけ。
 password = SecureRandom.hex(20)
 %w[ito aoki host other].each_with_index do |name, i|
   Account.create!(id: i+1, email: "#{name}@example.test", password: password)

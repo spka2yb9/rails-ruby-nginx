@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第46章までのアプリのうち、返金に関係する部分だけを用意する。決済側のデータは、同じDBにも別のDBにも置ける。
+# 第58章までのアプリのうち、返金に関係する部分だけを用意する。決済側のデータは、同じDBにも別のDBにも置ける。
 require "active_job/railtie"
 require_relative "../member_setup"
 require_relative "../idempotency/relay"
@@ -75,7 +75,7 @@ module Tables
   end
 end
 
-# designs/ の構成を読み込む。第17章のモデルに加えるファイルはloadで、残りはRailsと同じZeitwerkで読み込む。
+# designs/ の構成を読み込む。第18章のモデルに加えるファイルはloadで、残りはRailsと同じZeitwerkで読み込む。
 module Design
   def self.load(dir)
     reopened = Dir["#{dir}/{,events/}app/models/{reservation,event}.rb"]

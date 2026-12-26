@@ -1,4 +1,4 @@
-import { CalendarClock, Database, FileWarning, Gem, KeyRound } from 'lucide-react'
+import { CalendarClock, Database, FileWarning, Gem, KeyRound, RefreshCw } from 'lucide-react'
 import { CodeBlock } from '../../components/code'
 import { Check, Choice, Range } from '../../components/controls'
 import { Lab } from '../../components/Lab'
@@ -32,6 +32,9 @@ import {
   type Stage,
   type Version,
 } from '../../labs/lead/upgrade'
+import { pickRubyAudit, rubyVersions, type RubyVersion } from '../../labs/lead/rubyAudit'
+import { describeUpdate, momentsOf, pickUpdate, restarts, type Moment, type Restart } from '../../labs/lead/serverUpdate'
+import { Spans, Verdicts } from '../waiting/parts'
 import { PatchView, SpecBoard } from '../windows/parts'
 import { CodeLines, Schedule } from './parts'
 
@@ -115,6 +118,86 @@ export function SupportLab({ view, select }: { view: Support; select: (view: Par
           <Rows label="予約サービスが対象になるか" columns={['脆弱性', '対象になるアプリ', '修正されたバージョン', '予約サービス']} rows={got.rows} empty="用意した2件に当てはまるgemはありません" />
           <p className="lab-note">照合した脆弱性のデータは、実習用に用意した2件だけです。写真のアップロードは、判定の違いを調べるための仮の条件です。</p>
         </>
+      )}
+    </Lab>
+  )
+}
+
+export function RubyAuditLab({ ruby, select }: { ruby: RubyVersion; select: (v: RubyVersion) => void }) {
+  const audit = pickRubyAudit(ruby)
+  return (
+    <Lab
+      title="Rubyのバージョンを、公開された脆弱性と照合する"
+      icon={Gem}
+      badge="実行記録"
+      options={<Choice label="使っているRuby" options={rubyVersions} value={ruby} onChange={select} />}
+      tone={audit.count ? 'bad' : 'good'}
+      result={audit.result}
+    >
+      <CodeBlock title={audit.count ? `ruby-audit check の出力（${audit.count}件のうち1件）` : 'ruby-audit check の出力'} lang="txt" code={audit.output} />
+      {audit.count > 0 && (
+        <Verdicts
+          label="対象になる条件と予約サービス"
+          columns={['件数', '対象になるアプリ', '予約サービス']}
+          rows={audit.rows.map(({ count, app, ours, hit }) => ({ cells: [`${count}件`, app, ours], fit: !hit }))}
+        />
+      )}
+    </Lab>
+  )
+}
+
+export interface Update {
+  restart: Restart
+  moment: Moment
+}
+
+export function ServerUpdateLab({ view: { restart, moment }, select }: { view: Update; select: (view: Update) => void }) {
+  const { seconds, failed, files, rows, needrestart } = pickUpdate(restart, moment)
+  const [text, tone] = describeUpdate(restart, moment)
+  return (
+    <Lab
+      title="自動更新の前後で、使われているOpenSSLとカーネルを比べる"
+      icon={RefreshCw}
+      badge="実行記録"
+      options={
+        <>
+          <Choice
+            label="更新した後のNginxとPuma"
+            options={restarts}
+            value={restart}
+            onChange={(v) => select({ restart: v, moment: momentsOf(v).some((m) => m.value === moment) ? moment : 'upgraded' })}
+          />
+          <Choice label="いつの状態か" options={momentsOf(restart)} value={moment} onChange={(v) => select({ restart, moment: v })} />
+        </>
+      }
+      tone={tone}
+      result={text}
+    >
+      <Verdicts
+        label="インストールされたバージョンと使われているバージョン"
+        columns={['対象', 'インストールされたバージョン', '使われているバージョン']}
+        rows={rows.map(({ name, installed, used, fit }) => ({ cells: [name, installed, used], fit }))}
+      />
+      <CodeBlock title="Pumaが開いているOpenSSLのファイル" lang="txt" code={files.join('\n')} />
+      <CodeBlock title="sudo needrestart -b の出力（一部）" lang="txt" code={needrestart.join('\n')} />
+      {moment === 'upgraded' && (
+        <Spans
+          label="更新している間に送ったリクエスト"
+          unit="秒"
+          end={seconds}
+          rows={[
+            {
+              name: '結果',
+              spans: failed
+                ? [
+                    { name: '成功', from: 0, to: failed.from, tone: 1 },
+                    { name: '失敗', from: failed.from, to: failed.to, tone: 4 },
+                    { name: '成功', from: failed.to, to: seconds, tone: 1 },
+                  ]
+                : [{ name: '成功', from: 0, to: seconds, tone: 1 }],
+            },
+          ]}
+        />
       )}
     </Lab>
   )

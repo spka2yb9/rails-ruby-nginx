@@ -1,0 +1,5119 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "saves": {
+    "tables": {
+      "schedule_items": [
+        "id",
+        "event_id",
+        "starts_at",
+        "title"
+      ]
+    },
+    "sent": {
+      "blank": [
+        {
+          "id": "1",
+          "starts_at": "2027-08-21T19:10",
+          "title": "受付と説明"
+        },
+        {
+          "id": "2",
+          "starts_at": "2027-08-21T19:40",
+          "title": ""
+        },
+        {
+          "id": "3",
+          "starts_at": "2027-08-21T20:25",
+          "title": "星座の話"
+        }
+      ],
+      "good": [
+        {
+          "id": "1",
+          "starts_at": "2027-08-21T19:10",
+          "title": "受付と説明"
+        },
+        {
+          "id": "2",
+          "starts_at": "2027-08-21T19:40",
+          "title": "月の観察"
+        },
+        {
+          "id": "3",
+          "starts_at": "2027-08-21T20:25",
+          "title": "星座の話"
+        }
+      ]
+    },
+    "runs": {
+      "rows": {
+        "blank": {
+          "status": 422,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:10",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:25",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND events.id = 7 LIMIT 1"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id = 1 ORDER BY schedule_items.starts_at ASC LIMIT 1"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 19:10' WHERE schedule_items.id = 1"
+            },
+            {
+              "sql": "COMMIT"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id = 2 ORDER BY schedule_items.starts_at ASC LIMIT 1"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "ROLLBACK"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id = 3 ORDER BY schedule_items.starts_at ASC LIMIT 1"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 20:25' WHERE schedule_items.id = 3"
+            },
+            {
+              "sql": "COMMIT"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 ORDER BY schedule_items.starts_at ASC"
+            }
+          ],
+          "screen": {
+            "errors": [],
+            "rows": [
+              {
+                "starts_at": "19:10",
+                "title": "受付と説明",
+                "errors": []
+              },
+              {
+                "starts_at": "19:30",
+                "title": "月の観察",
+                "errors": []
+              },
+              {
+                "starts_at": "20:25",
+                "title": "星座の話",
+                "errors": []
+              }
+            ]
+          }
+        },
+        "good": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:10",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:40",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:25",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND events.id = 7 LIMIT 1"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id = 1 ORDER BY schedule_items.starts_at ASC LIMIT 1"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 19:10' WHERE schedule_items.id = 1"
+            },
+            {
+              "sql": "COMMIT"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id = 2 ORDER BY schedule_items.starts_at ASC LIMIT 1"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 19:40' WHERE schedule_items.id = 2"
+            },
+            {
+              "sql": "COMMIT"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id = 3 ORDER BY schedule_items.starts_at ASC LIMIT 1"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 20:25' WHERE schedule_items.id = 3"
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ]
+        }
+      },
+      "top": {
+        "blank": {
+          "status": 422,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND events.id = 7 LIMIT 1"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "ROLLBACK"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 ORDER BY schedule_items.starts_at ASC"
+            }
+          ],
+          "screen": {
+            "errors": [
+              "進行表の内容を入力してください"
+            ],
+            "rows": [
+              {
+                "starts_at": "19:10",
+                "title": "受付と説明",
+                "errors": []
+              },
+              {
+                "starts_at": "19:40",
+                "title": "",
+                "errors": []
+              },
+              {
+                "starts_at": "20:25",
+                "title": "星座の話",
+                "errors": []
+              }
+            ]
+          }
+        },
+        "good": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:10",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:40",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:25",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND events.id = 7 LIMIT 1"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 19:10' WHERE schedule_items.id = 1"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 19:40' WHERE schedule_items.id = 2"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 20:25' WHERE schedule_items.id = 3"
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ]
+        }
+      },
+      "each": {
+        "blank": {
+          "status": 422,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND events.id = 7 LIMIT 1"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "ROLLBACK"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 ORDER BY schedule_items.starts_at ASC"
+            }
+          ],
+          "screen": {
+            "errors": [],
+            "rows": [
+              {
+                "starts_at": "19:10",
+                "title": "受付と説明",
+                "errors": []
+              },
+              {
+                "starts_at": "19:40",
+                "title": "",
+                "errors": [
+                  "内容を入力してください"
+                ]
+              },
+              {
+                "starts_at": "20:25",
+                "title": "星座の話",
+                "errors": []
+              }
+            ]
+          }
+        },
+        "good": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:10",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:40",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:25",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "SELECT events.* FROM events WHERE events.organizer_id = 4 AND events.id = 7 LIMIT 1"
+            },
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 19:10' WHERE schedule_items.id = 1"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 19:40' WHERE schedule_items.id = 2"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 20:25' WHERE schedule_items.id = 3"
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "fields": [
+    {
+      "type": "datetime-local",
+      "name": "event[schedule_items_attributes][0][starts_at]",
+      "value": "2027-08-21T19:00"
+    },
+    {
+      "type": "text",
+      "name": "event[schedule_items_attributes][0][title]",
+      "value": "受付と説明"
+    },
+    {
+      "type": "hidden",
+      "name": "event[schedule_items_attributes][0][_destroy]",
+      "value": "0"
+    },
+    {
+      "type": "checkbox",
+      "name": "event[schedule_items_attributes][0][_destroy]",
+      "value": "1"
+    },
+    {
+      "type": "hidden",
+      "name": "event[schedule_items_attributes][0][id]",
+      "value": "1"
+    },
+    {
+      "type": "datetime-local",
+      "name": "event[schedule_items_attributes][1][starts_at]",
+      "value": "2027-08-21T19:30"
+    },
+    {
+      "type": "text",
+      "name": "event[schedule_items_attributes][1][title]",
+      "value": "月の観察"
+    },
+    {
+      "type": "hidden",
+      "name": "event[schedule_items_attributes][1][_destroy]",
+      "value": "0"
+    },
+    {
+      "type": "checkbox",
+      "name": "event[schedule_items_attributes][1][_destroy]",
+      "value": "1"
+    },
+    {
+      "type": "hidden",
+      "name": "event[schedule_items_attributes][1][id]",
+      "value": "2"
+    },
+    {
+      "type": "datetime-local",
+      "name": "event[schedule_items_attributes][2][starts_at]",
+      "value": "2027-08-21T20:15"
+    },
+    {
+      "type": "text",
+      "name": "event[schedule_items_attributes][2][title]",
+      "value": "星座の話"
+    },
+    {
+      "type": "hidden",
+      "name": "event[schedule_items_attributes][2][_destroy]",
+      "value": "0"
+    },
+    {
+      "type": "checkbox",
+      "name": "event[schedule_items_attributes][2][_destroy]",
+      "value": "1"
+    },
+    {
+      "type": "hidden",
+      "name": "event[schedule_items_attributes][2][id]",
+      "value": "3"
+    },
+    {
+      "type": "datetime-local",
+      "name": "event[schedule_items_attributes][3][starts_at]",
+      "value": ""
+    },
+    {
+      "type": "text",
+      "name": "event[schedule_items_attributes][3][title]",
+      "value": ""
+    },
+    {
+      "type": "hidden",
+      "name": "event[schedule_items_attributes][3][_destroy]",
+      "value": "0"
+    },
+    {
+      "type": "checkbox",
+      "name": "event[schedule_items_attributes][3][_destroy]",
+      "value": "1"
+    }
+  ],
+  "permits": {
+    "tables": {
+      "schedule_items": [
+        "id",
+        "event_id",
+        "starts_at",
+        "title"
+      ]
+    },
+    "sent": {
+      "edit": [
+        {
+          "id": "1",
+          "starts_at": "2027-08-21T19:00",
+          "title": "受付と説明"
+        },
+        {
+          "id": "2",
+          "starts_at": "2027-08-21T19:20",
+          "title": "月の観察"
+        },
+        {
+          "id": "3",
+          "starts_at": "2027-08-21T20:15",
+          "title": "星座の話"
+        }
+      ],
+      "remove": [
+        {
+          "id": "1",
+          "starts_at": "2027-08-21T19:00",
+          "title": "受付と説明"
+        },
+        {
+          "id": "2",
+          "starts_at": "2027-08-21T19:30",
+          "title": "月の観察"
+        },
+        {
+          "id": "3",
+          "starts_at": "2027-08-21T20:15",
+          "title": "星座の話",
+          "_destroy": "1"
+        }
+      ],
+      "photo": [
+        {
+          "id": "4",
+          "starts_at": "2027-08-21T19:00",
+          "title": "中止"
+        },
+        {
+          "id": "2",
+          "starts_at": "2027-08-21T19:30",
+          "title": "月の観察"
+        },
+        {
+          "id": "3",
+          "starts_at": "2027-08-21T20:15",
+          "title": "星座の話"
+        }
+      ],
+      "move": [
+        {
+          "id": "1",
+          "starts_at": "2027-08-21T19:00",
+          "title": "受付と説明"
+        },
+        {
+          "id": "2",
+          "starts_at": "2027-08-21T19:30",
+          "title": "月の観察"
+        },
+        {
+          "id": "3",
+          "starts_at": "2027-08-21T20:15",
+          "title": "星座の話",
+          "event_id": "8"
+        }
+      ]
+    },
+    "lists": {
+      "no_id": "[[:starts_at, :title, :_destroy]]",
+      "screen": "[[:id, :starts_at, :title, :_destroy]]",
+      "event_id": "[[:id, :event_id, :starts_at, :title, :_destroy]]",
+      "single": "[:id, :starts_at, :title, :_destroy]"
+    },
+    "runs": {
+      "no_id": {
+        "edit": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ],
+              [
+                "5",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "6",
+                "7",
+                "8/21 19:20",
+                "月の観察"
+              ],
+              [
+                "7",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": [
+            "INSERT",
+            "INSERT",
+            "INSERT"
+          ]
+        },
+        "remove": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ],
+              [
+                "5",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "6",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title",
+              "_destroy"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": [
+            "INSERT",
+            "INSERT"
+          ]
+        },
+        "photo": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ],
+              [
+                "5",
+                "7",
+                "8/21 19:00",
+                "中止"
+              ],
+              [
+                "6",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "7",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": [
+            "INSERT",
+            "INSERT",
+            "INSERT"
+          ]
+        },
+        "move": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ],
+              [
+                "5",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "6",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "7",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": [
+            "INSERT",
+            "INSERT",
+            "INSERT"
+          ]
+        }
+      },
+      "screen": {
+        "edit": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:20",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": [
+            "UPDATE"
+          ]
+        },
+        "remove": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title",
+              "_destroy"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": [
+            "DELETE"
+          ]
+        },
+        "photo": {
+          "status": 404,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": []
+        },
+        "move": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": []
+        }
+      },
+      "event_id": {
+        "edit": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:20",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": [
+            "UPDATE"
+          ]
+        },
+        "remove": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title",
+              "_destroy"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": [
+            "DELETE"
+          ]
+        },
+        "photo": {
+          "status": 404,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": []
+        },
+        "move": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "8",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "id",
+              "event_id",
+              "starts_at",
+              "title"
+            ],
+            [
+              "starts_at",
+              "title"
+            ]
+          ],
+          "writes": [
+            "UPDATE"
+          ]
+        }
+      },
+      "single": {
+        "edit": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [],
+          "writes": []
+        },
+        "remove": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [],
+          "writes": []
+        },
+        "photo": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [],
+          "writes": []
+        },
+        "move": {
+          "status": 303,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "permitted": [],
+          "writes": []
+        }
+      }
+    }
+  },
+  "kept_blank": {
+    "status": 422,
+    "screen": {
+      "errors": [],
+      "rows": [
+        {
+          "starts_at": "19:00",
+          "title": "受付と説明",
+          "errors": []
+        },
+        {
+          "starts_at": "19:20",
+          "title": "月の観察",
+          "errors": []
+        },
+        {
+          "starts_at": "20:15",
+          "title": "星座の話",
+          "errors": []
+        },
+        {
+          "starts_at": null,
+          "title": "",
+          "errors": [
+            "開始時刻を入力してください",
+            "内容を入力してください"
+          ]
+        }
+      ]
+    }
+  },
+  "other_event": 404,
+  "checks": {
+    "tables": {
+      "schedule_items": [
+        "id",
+        "event_id",
+        "starts_at",
+        "title"
+      ]
+    },
+    "sent": {
+      "same": [
+        {
+          "id": "1",
+          "starts_at": "2027-08-21T19:00",
+          "title": "受付と説明"
+        },
+        {
+          "id": "2",
+          "starts_at": "2027-08-21T20:00",
+          "title": "月の観察"
+        },
+        {
+          "id": "3",
+          "starts_at": "2027-08-21T20:00",
+          "title": "星座の話"
+        }
+      ],
+      "swap": [
+        {
+          "id": "1",
+          "starts_at": "2027-08-21T19:00",
+          "title": "受付と説明"
+        },
+        {
+          "id": "2",
+          "starts_at": "2027-08-21T20:15",
+          "title": "月の観察"
+        },
+        {
+          "id": "3",
+          "starts_at": "2027-08-21T19:30",
+          "title": "星座の話"
+        }
+      ],
+      "replace": [
+        {
+          "id": "1",
+          "starts_at": "2027-08-21T19:00",
+          "title": "受付と説明"
+        },
+        {
+          "id": "2",
+          "starts_at": "2027-08-21T19:30",
+          "title": "月の観察"
+        },
+        {
+          "id": "3",
+          "starts_at": "2027-08-21T20:15",
+          "title": "星座の話",
+          "_destroy": "1"
+        },
+        {
+          "starts_at": "2027-08-21T20:15",
+          "title": "天の川の話"
+        }
+      ]
+    },
+    "runs": {
+      "none": {
+        "same": {
+          "value": true,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 20:00",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:00",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 20:00' WHERE schedule_items.id = 2",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 20:00",
+                    "月の観察"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "8/21 20:15",
+                    "星座の話"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 20:00' WHERE schedule_items.id = 3",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 20:00",
+                    "月の観察"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "8/21 20:00",
+                    "星座の話"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "errors": [],
+          "rows": [
+            {
+              "title": "受付と説明",
+              "errors": []
+            },
+            {
+              "title": "月の観察",
+              "errors": []
+            },
+            {
+              "title": "星座の話",
+              "errors": []
+            }
+          ]
+        },
+        "swap": {
+          "value": true,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 20:15",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 19:30",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 20:15' WHERE schedule_items.id = 2",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 20:15",
+                    "月の観察"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "8/21 20:15",
+                    "星座の話"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 19:30' WHERE schedule_items.id = 3",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 20:15",
+                    "月の観察"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "8/21 19:30",
+                    "星座の話"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "errors": [],
+          "rows": [
+            {
+              "title": "受付と説明",
+              "errors": []
+            },
+            {
+              "title": "星座の話",
+              "errors": []
+            },
+            {
+              "title": "月の観察",
+              "errors": []
+            }
+          ]
+        },
+        "replace": {
+          "value": true,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ],
+              [
+                "5",
+                "7",
+                "8/21 20:15",
+                "天の川の話"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "DELETE FROM schedule_items WHERE schedule_items.id = 3",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 19:30",
+                    "月の観察"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "INSERT INTO schedule_items (event_id, starts_at, title) VALUES (7, '8/21 20:15', '天の川の話')",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 19:30",
+                    "月の観察"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "8/21 20:15",
+                    "天の川の話"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "errors": [],
+          "rows": [
+            {
+              "title": "受付と説明",
+              "errors": []
+            },
+            {
+              "title": "月の観察",
+              "errors": []
+            },
+            {
+              "title": "天の川の話",
+              "errors": []
+            }
+          ]
+        }
+      },
+      "uniqueness": {
+        "same": {
+          "value": true,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 20:00",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:00",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "SELECT 1 AS one FROM schedule_items WHERE schedule_items.starts_at = '8/21 20:00' AND schedule_items.id != 2 AND schedule_items.event_id = 7 LIMIT 1"
+            },
+            {
+              "sql": "SELECT 1 AS one FROM schedule_items WHERE schedule_items.starts_at = '8/21 20:00' AND schedule_items.id != 3 AND schedule_items.event_id = 7 LIMIT 1"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 20:00' WHERE schedule_items.id = 2",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 20:00",
+                    "月の観察"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "8/21 20:15",
+                    "星座の話"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 20:00' WHERE schedule_items.id = 3",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 20:00",
+                    "月の観察"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "8/21 20:00",
+                    "星座の話"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "errors": [],
+          "rows": [
+            {
+              "title": "受付と説明",
+              "errors": []
+            },
+            {
+              "title": "月の観察",
+              "errors": []
+            },
+            {
+              "title": "星座の話",
+              "errors": []
+            }
+          ]
+        },
+        "swap": {
+          "value": false,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "SELECT 1 AS one FROM schedule_items WHERE schedule_items.starts_at = '8/21 20:15' AND schedule_items.id != 2 AND schedule_items.event_id = 7 LIMIT 1"
+            },
+            {
+              "sql": "SELECT 1 AS one FROM schedule_items WHERE schedule_items.starts_at = '8/21 19:30' AND schedule_items.id != 3 AND schedule_items.event_id = 7 LIMIT 1"
+            },
+            {
+              "sql": "ROLLBACK"
+            }
+          ],
+          "errors": [
+            "開始時刻はすでに存在します",
+            "開始時刻はすでに存在します"
+          ],
+          "rows": [
+            {
+              "title": "受付と説明",
+              "errors": []
+            },
+            {
+              "title": "月の観察",
+              "errors": [
+                "開始時刻はすでに存在します"
+              ]
+            },
+            {
+              "title": "星座の話",
+              "errors": [
+                "開始時刻はすでに存在します"
+              ]
+            }
+          ]
+        },
+        "replace": {
+          "value": false,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "SELECT 1 AS one FROM schedule_items WHERE schedule_items.starts_at = '8/21 20:15' AND schedule_items.event_id = 7 LIMIT 1"
+            },
+            {
+              "sql": "ROLLBACK"
+            }
+          ],
+          "errors": [
+            "開始時刻はすでに存在します"
+          ],
+          "rows": [
+            {
+              "title": "受付と説明",
+              "errors": []
+            },
+            {
+              "title": "月の観察",
+              "errors": []
+            },
+            {
+              "title": "星座の話",
+              "errors": []
+            },
+            {
+              "title": "天の川の話",
+              "errors": [
+                "開始時刻はすでに存在します"
+              ]
+            }
+          ]
+        }
+      },
+      "event": {
+        "same": {
+          "value": false,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "ROLLBACK"
+            }
+          ],
+          "errors": [
+            "同じ開始時刻の行があります"
+          ],
+          "rows": [
+            {
+              "title": "受付と説明",
+              "errors": []
+            },
+            {
+              "title": "月の観察",
+              "errors": [
+                "開始時刻がほかの行と同じです"
+              ]
+            },
+            {
+              "title": "星座の話",
+              "errors": [
+                "開始時刻がほかの行と同じです"
+              ]
+            }
+          ]
+        },
+        "swap": {
+          "value": true,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 20:15",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 19:30",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 20:15' WHERE schedule_items.id = 2",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 20:15",
+                    "月の観察"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "8/21 20:15",
+                    "星座の話"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "UPDATE schedule_items SET schedule_items.starts_at = '8/21 19:30' WHERE schedule_items.id = 3",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 20:15",
+                    "月の観察"
+                  ],
+                  [
+                    "3",
+                    "7",
+                    "8/21 19:30",
+                    "星座の話"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "errors": [],
+          "rows": [
+            {
+              "title": "受付と説明",
+              "errors": []
+            },
+            {
+              "title": "月の観察",
+              "errors": []
+            },
+            {
+              "title": "星座の話",
+              "errors": []
+            }
+          ]
+        },
+        "replace": {
+          "value": true,
+          "before": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "3",
+                "7",
+                "8/21 20:15",
+                "星座の話"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ]
+            ]
+          },
+          "after": {
+            "schedule_items": [
+              [
+                "1",
+                "7",
+                "8/21 19:00",
+                "受付と説明"
+              ],
+              [
+                "2",
+                "7",
+                "8/21 19:30",
+                "月の観察"
+              ],
+              [
+                "4",
+                "8",
+                "8/28 13:00",
+                "カメラの使い方"
+              ],
+              [
+                "5",
+                "7",
+                "8/21 20:15",
+                "天の川の話"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "sql": "BEGIN"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 AND schedule_items.id IN (1, 2, 3) ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "SELECT schedule_items.* FROM schedule_items WHERE schedule_items.event_id = 7 ORDER BY schedule_items.starts_at ASC"
+            },
+            {
+              "sql": "DELETE FROM schedule_items WHERE schedule_items.id = 3",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 19:30",
+                    "月の観察"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "INSERT INTO schedule_items (event_id, starts_at, title) VALUES (7, '8/21 20:15', '天の川の話')",
+              "rows": {
+                "schedule_items": [
+                  [
+                    "1",
+                    "7",
+                    "8/21 19:00",
+                    "受付と説明"
+                  ],
+                  [
+                    "2",
+                    "7",
+                    "8/21 19:30",
+                    "月の観察"
+                  ],
+                  [
+                    "4",
+                    "8",
+                    "8/28 13:00",
+                    "カメラの使い方"
+                  ],
+                  [
+                    "5",
+                    "7",
+                    "8/21 20:15",
+                    "天の川の話"
+                  ]
+                ]
+              }
+            },
+            {
+              "sql": "COMMIT"
+            }
+          ],
+          "errors": [],
+          "rows": [
+            {
+              "title": "受付と説明",
+              "errors": []
+            },
+            {
+              "title": "月の観察",
+              "errors": []
+            },
+            {
+              "title": "天の川の話",
+              "errors": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  "facts": {
+    "unique_index": {
+      "class": "ActiveRecord::RecordNotUnique",
+      "message": "Mysql2::Error: Duplicate entry '7-2027-08-21 11:15:00.000000' for key 'schedule_items.index_schedule_items_on_event_id_and_starts_at'"
+    },
+    "same_time": [
+      [
+        "19:00",
+        "受付と説明",
+        false
+      ],
+      [
+        "19:30",
+        "月の観察",
+        false
+      ],
+      [
+        "20:15",
+        "星座の話",
+        true
+      ],
+      [
+        "20:15",
+        "天の川の話",
+        false
+      ]
+    ],
+    "early": {
+      "saved": false,
+      "errors": [
+        "同じ開始時刻の行があります"
+      ],
+      "rows": [
+        [],
+        [],
+        []
+      ]
+    },
+    "rows_only": {
+      "saved": true,
+      "errors": [],
+      "rows": [
+        [],
+        [
+          "開始時刻がほかの行と同じです"
+        ],
+        [
+          "開始時刻がほかの行と同じです"
+        ]
+      ]
+    },
+    "two_editors": {
+      "saved": [
+        true,
+        true
+      ],
+      "rows": [
+        [
+          "1",
+          "7",
+          "8/21 19:00",
+          "受付と説明"
+        ],
+        [
+          "2",
+          "7",
+          "8/21 19:30",
+          "月の観察"
+        ],
+        [
+          "3",
+          "7",
+          "8/21 20:15",
+          "星座の話"
+        ],
+        [
+          "5",
+          "7",
+          "8/21 20:45",
+          "質問の時間"
+        ],
+        [
+          "6",
+          "7",
+          "8/21 20:45",
+          "片付け"
+        ]
+      ]
+    },
+    "locked_editors": {
+      "saved": [
+        true,
+        false
+      ],
+      "errors": [
+        "同じ開始時刻の行があります"
+      ]
+    },
+    "model_rule": {
+      "saved": false,
+      "errors": [
+        "予約名は10文字以内で入力してください"
+      ],
+      "accounts": 0
+    }
+  },
+  "signups": {
+    "tables": {
+      "accounts": [
+        "id",
+        "email"
+      ],
+      "reservations": [
+        "id",
+        "account_id",
+        "name",
+        "status"
+      ]
+    },
+    "sent": {
+      "open": {
+        "booked": [
+          1,
+          2
+        ],
+        "email": "takahashi@example.com",
+        "name": "高橋"
+      },
+      "full": {
+        "booked": [
+          1,
+          2,
+          3
+        ],
+        "email": "takahashi@example.com",
+        "name": "高橋"
+      },
+      "blank": {
+        "booked": [
+          1,
+          2
+        ],
+        "email": "",
+        "name": ""
+      },
+      "twice": {
+        "booked": [
+          1
+        ],
+        "email": "takahashi@example.com",
+        "name": "高橋"
+      }
+    },
+    "runs": {
+      "steps": {
+        "open": [
+          {
+            "label": "送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 303,
+                "errors": []
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ],
+                [
+                  "6",
+                  "takahashi@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "6",
+                  "高橋",
+                  "confirmed"
+                ]
+              ]
+            }
+          }
+        ],
+        "full": [
+          {
+            "label": "1回目の送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 422,
+                "errors": [
+                  "満席か、受付が終了しています"
+                ]
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ],
+                [
+                  "6",
+                  "takahashi@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "confirmed"
+                ]
+              ]
+            }
+          },
+          {
+            "label": "森さんのキャンセル後に、2回目の送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ],
+                [
+                  "6",
+                  "takahashi@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "cancelled"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 422,
+                "errors": [
+                  "メールアドレスはすでに存在します"
+                ]
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ],
+                [
+                  "6",
+                  "takahashi@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "cancelled"
+                ]
+              ]
+            }
+          }
+        ],
+        "blank": [
+          {
+            "label": "送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 422,
+                "errors": [
+                  "メールアドレスを入力してください"
+                ]
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ]
+              ]
+            }
+          }
+        ],
+        "twice": [
+          {
+            "label": "同時に届いた2つのリクエスト",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 303,
+                "errors": []
+              },
+              {
+                "status": 500,
+                "errors": [
+                  "ActiveRecord::RecordNotUnique"
+                ]
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ],
+                [
+                  "6",
+                  "takahashi@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "6",
+                  "高橋",
+                  "confirmed"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "transaction": {
+        "open": [
+          {
+            "label": "送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 303,
+                "errors": []
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ],
+                [
+                  "6",
+                  "takahashi@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "6",
+                  "高橋",
+                  "confirmed"
+                ]
+              ]
+            }
+          }
+        ],
+        "full": [
+          {
+            "label": "1回目の送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 422,
+                "errors": [
+                  "満席か、受付が終了しています"
+                ]
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "confirmed"
+                ]
+              ]
+            }
+          },
+          {
+            "label": "森さんのキャンセル後に、2回目の送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "cancelled"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 303,
+                "errors": []
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ],
+                [
+                  "7",
+                  "takahashi@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "cancelled"
+                ],
+                [
+                  "4",
+                  "7",
+                  "高橋",
+                  "confirmed"
+                ]
+              ]
+            }
+          }
+        ],
+        "blank": [
+          {
+            "label": "送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 422,
+                "errors": [
+                  "メールアドレスを入力してください"
+                ]
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ]
+              ]
+            }
+          }
+        ],
+        "twice": [
+          {
+            "label": "同時に届いた2つのリクエスト",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 303,
+                "errors": []
+              },
+              {
+                "status": 500,
+                "errors": [
+                  "ActiveRecord::RecordNotUnique"
+                ]
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ],
+                [
+                  "6",
+                  "takahashi@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "6",
+                  "高橋",
+                  "confirmed"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "form": {
+        "open": [
+          {
+            "label": "送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 303,
+                "errors": []
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ],
+                [
+                  "6",
+                  "takahashi@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "6",
+                  "高橋",
+                  "confirmed"
+                ]
+              ]
+            }
+          }
+        ],
+        "full": [
+          {
+            "label": "1回目の送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 422,
+                "errors": [
+                  "満席か、受付が終了しています"
+                ]
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "confirmed"
+                ]
+              ]
+            }
+          },
+          {
+            "label": "森さんのキャンセル後に、2回目の送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "cancelled"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 303,
+                "errors": []
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ],
+                [
+                  "7",
+                  "takahashi@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ],
+                [
+                  "3",
+                  "3",
+                  "森",
+                  "cancelled"
+                ],
+                [
+                  "4",
+                  "7",
+                  "高橋",
+                  "confirmed"
+                ]
+              ]
+            }
+          }
+        ],
+        "blank": [
+          {
+            "label": "送信",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 422,
+                "errors": [
+                  "メールアドレスを入力してください",
+                  "予約名を入力してください"
+                ]
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "2",
+                  "青木 葵",
+                  "confirmed"
+                ]
+              ]
+            }
+          }
+        ],
+        "twice": [
+          {
+            "label": "同時に届いた2つのリクエスト",
+            "before": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ]
+              ]
+            },
+            "screens": [
+              {
+                "status": 303,
+                "errors": []
+              },
+              {
+                "status": 422,
+                "errors": [
+                  "メールアドレスはすでに存在します"
+                ]
+              }
+            ],
+            "after": {
+              "accounts": [
+                [
+                  "1",
+                  "ito@example.com"
+                ],
+                [
+                  "2",
+                  "aoki@example.com"
+                ],
+                [
+                  "3",
+                  "mori@example.com"
+                ],
+                [
+                  "4",
+                  "host@example.com"
+                ],
+                [
+                  "5",
+                  "other@example.com"
+                ],
+                [
+                  "6",
+                  "takahashi@example.com"
+                ]
+              ],
+              "reservations": [
+                [
+                  "1",
+                  "1",
+                  "伊藤",
+                  "confirmed"
+                ],
+                [
+                  "2",
+                  "6",
+                  "高橋",
+                  "confirmed"
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "specs": {
+    "nested": [
+      {
+        "name": "空席があれば、会員と予約を保存する",
+        "group": "会員登録と申し込み",
+        "passed": true,
+        "message": null
+      },
+      {
+        "name": "変更履歴に booked を追加する",
+        "group": "会員登録と申し込み",
+        "passed": false,
+        "message": "expected: \"booked\"\n     got: nil\n(compared using ==)"
+      },
+      {
+        "name": "満席なら、会員も予約も保存しない",
+        "group": "会員登録と申し込み",
+        "passed": false,
+        "message": "expected: {account: false, reservation: false}\n     got: {account: true, reservation: true}\n(compared using ==)\nDiff:\n@@ -1,2 +1,2 @@\n-:account => false,\n-:reservation => false,\n+:account => true,\n+:reservation => true,"
+      },
+      {
+        "name": "受付の終了後なら、会員も予約も保存しない",
+        "group": "会員登録と申し込み",
+        "passed": false,
+        "message": "expected: {account: false, reservation: false}\n     got: {account: true, reservation: true}\n(compared using ==)\nDiff:\n@@ -1,2 +1,2 @@\n-:account => false,\n-:reservation => false,\n+:account => true,\n+:reservation => true,"
+      },
+      {
+        "name": "予約名が空なら、会員も予約も保存しない",
+        "group": "会員登録と申し込み",
+        "passed": true,
+        "message": null
+      }
+    ],
+    "steps": [
+      {
+        "name": "空席があれば、会員と予約を保存する",
+        "group": "会員登録と申し込み",
+        "passed": true,
+        "message": null
+      },
+      {
+        "name": "変更履歴に booked を追加する",
+        "group": "会員登録と申し込み",
+        "passed": true,
+        "message": null
+      },
+      {
+        "name": "満席なら、会員も予約も保存しない",
+        "group": "会員登録と申し込み",
+        "passed": false,
+        "message": "expected: {account: false, reservation: false}\n     got: {account: true, reservation: false}\n(compared using ==)\nDiff:\n@@ -1,2 +1,2 @@\n-:account => false,\n+:account => true,\n :reservation => false,"
+      },
+      {
+        "name": "受付の終了後なら、会員も予約も保存しない",
+        "group": "会員登録と申し込み",
+        "passed": false,
+        "message": "expected: {account: false, reservation: false}\n     got: {account: true, reservation: false}\n(compared using ==)\nDiff:\n@@ -1,2 +1,2 @@\n-:account => false,\n+:account => true,\n :reservation => false,"
+      },
+      {
+        "name": "予約名が空なら、会員も予約も保存しない",
+        "group": "会員登録と申し込み",
+        "passed": false,
+        "message": "expected: {account: false, reservation: false}\n     got: {account: true, reservation: false}\n(compared using ==)\nDiff:\n@@ -1,2 +1,2 @@\n-:account => false,\n+:account => true,\n :reservation => false,"
+      }
+    ],
+    "form": [
+      {
+        "name": "空席があれば、会員と予約を保存する",
+        "group": "会員登録と申し込み",
+        "passed": true,
+        "message": null
+      },
+      {
+        "name": "変更履歴に booked を追加する",
+        "group": "会員登録と申し込み",
+        "passed": true,
+        "message": null
+      },
+      {
+        "name": "満席なら、会員も予約も保存しない",
+        "group": "会員登録と申し込み",
+        "passed": true,
+        "message": null
+      },
+      {
+        "name": "受付の終了後なら、会員も予約も保存しない",
+        "group": "会員登録と申し込み",
+        "passed": true,
+        "message": null
+      },
+      {
+        "name": "予約名が空なら、会員も予約も保存しない",
+        "group": "会員登録と申し込み",
+        "passed": true,
+        "message": null
+      }
+    ]
+  }
+}

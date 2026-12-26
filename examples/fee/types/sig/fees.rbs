@@ -1,0 +1,14 @@
+class Kind
+  attr_reader name: String
+  attr_reader price: Integer
+
+  def initialize: (String, Integer) -> void
+  def fee: (Integer) -> Integer
+end
+
+class FeeTable
+  KINDS: Array[Kind]
+
+  def search: (String) -> Kind?
+  def total: (String, Integer) -> Integer
+end

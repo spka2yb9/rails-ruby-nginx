@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第31章で実行する、残席数の計算と申し込みの処理。
+# 第37章で実行する、残席数の計算と申し込みの処理。
 class Event
   #region relation
   has_many :confirmed_reservations, -> { confirmed }, class_name: "Reservation"

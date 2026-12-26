@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第15章までのアプリに、仮予約の期限と申し込みの日時を加える。
+# 第16章までのアプリに、仮予約の期限と申し込みの日時を加える。
 require_relative "../member_setup"
 ActiveRecord::Schema.define do
   add_column :reservations, :held_until, :datetime

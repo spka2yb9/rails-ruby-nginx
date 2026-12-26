@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第66章のアプリで完了画面のテストを実行する。環境変数 FIXED を指定すると、修正したコードを読み込む。
+# 第86章のアプリで完了画面のテストを実行する。環境変数 FIXED を指定すると、修正したコードを読み込む。
 require "rack"
 ENV["RAILS_LOG_FILE"] = File::NULL
 Rack::Builder.parse_file(File.join(__dir__, "../full_disk/config.ru"))

@@ -1,0 +1,358 @@
+{
+  "specs": {
+    "complete": {
+      "all": {
+        "command": "bundle exec rspec",
+        "output": "...\n\nFinished in 0.1秒 (files took 0.1秒 to load)\n3 examples, 0 failures",
+        "ok": true
+      },
+      "documentation": {
+        "command": "bundle exec rspec --format documentation",
+        "output": "\n募集ページ\n  イベント名を表示する\n  開催日と開始・終了時刻を表示する\n  URLを間違えたとき\n    404を返す\n\nFinished in 0.1秒 (files took 0.1秒 to load)\n3 examples, 0 failures",
+        "ok": true
+      },
+      "line": {
+        "command": "bundle exec rspec spec/requests/notices_spec.rb:12",
+        "output": "Run options: include {locations: {\"./spec/requests/notices_spec.rb\" => [12]}}\n.\n\nFinished in 0.1秒 (files took 0.1秒 to load)\n1 example, 0 failures",
+        "ok": true
+      }
+    },
+    "missing": {
+      "all": {
+        "command": "bundle exec rspec",
+        "output": ".F.\n\nFailures:\n\n  1) 募集ページ 開催日と開始・終了時刻を表示する\n     Failure/Error: expect(response.body).to include(\"8月21日 19:00〜21:00\")\n\n       expected \"<h1>夜の天体観測会</h1>\\n<p></p>\\n\" to include \"8月21日 19:00〜21:00\"\n       Diff:\n       @@ -1 +1,2 @@\n       -8月21日 19:00〜21:00\n       +<h1>夜の天体観測会</h1>\n       +<p></p>\n     # ./spec/requests/notices_spec.rb:13:in 'block (2 levels) in <top (required)>'\n\nFinished in 0.1秒 (files took 0.1秒 to load)\n3 examples, 1 failure\n\nFailed examples:\n\nrspec ./spec/requests/notices_spec.rb:12 # 募集ページ 開催日と開始・終了時刻を表示する",
+        "ok": false
+      },
+      "documentation": {
+        "command": "bundle exec rspec --format documentation",
+        "output": "\n募集ページ\n  イベント名を表示する\n  開催日と開始・終了時刻を表示する (FAILED - 1)\n  URLを間違えたとき\n    404を返す\n\nFailures:\n\n  1) 募集ページ 開催日と開始・終了時刻を表示する\n     Failure/Error: expect(response.body).to include(\"8月21日 19:00〜21:00\")\n\n       expected \"<h1>夜の天体観測会</h1>\\n<p></p>\\n\" to include \"8月21日 19:00〜21:00\"\n       Diff:\n       @@ -1 +1,2 @@\n       -8月21日 19:00〜21:00\n       +<h1>夜の天体観測会</h1>\n       +<p></p>\n     # ./spec/requests/notices_spec.rb:13:in 'block (2 levels) in <top (required)>'\n\nFinished in 0.1秒 (files took 0.1秒 to load)\n3 examples, 1 failure\n\nFailed examples:\n\nrspec ./spec/requests/notices_spec.rb:12 # 募集ページ 開催日と開始・終了時刻を表示する",
+        "ok": false
+      },
+      "line": {
+        "command": "bundle exec rspec spec/requests/notices_spec.rb:12",
+        "output": "Run options: include {locations: {\"./spec/requests/notices_spec.rb\" => [12]}}\nF\n\nFailures:\n\n  1) 募集ページ 開催日と開始・終了時刻を表示する\n     Failure/Error: expect(response.body).to include(\"8月21日 19:00〜21:00\")\n\n       expected \"<h1>夜の天体観測会</h1>\\n<p></p>\\n\" to include \"8月21日 19:00〜21:00\"\n       Diff:\n       @@ -1 +1,2 @@\n       -8月21日 19:00〜21:00\n       +<h1>夜の天体観測会</h1>\n       +<p></p>\n     # ./spec/requests/notices_spec.rb:13:in 'block (2 levels) in <top (required)>'\n\nFinished in 0.1秒 (files took 0.1秒 to load)\n1 example, 1 failure\n\nFailed examples:\n\nrspec ./spec/requests/notices_spec.rb:12 # 募集ページ 開催日と開始・終了時刻を表示する",
+        "ok": false
+      }
+    }
+  },
+  "migrations": {
+    "edit": {
+      "mine": {
+        "before": [
+          "id",
+          "title",
+          "schedule",
+          "capasity"
+        ],
+        "logs": [
+          {
+            "command": "bin/rails db:migrate",
+            "output": "",
+            "ok": true
+          }
+        ],
+        "columns": [
+          "id",
+          "title",
+          "schedule",
+          "capasity"
+        ],
+        "versions": [
+          "20270401090000"
+        ]
+      },
+      "applied": {
+        "before": [
+          "id",
+          "title",
+          "schedule",
+          "capasity"
+        ],
+        "logs": [
+          {
+            "command": "bin/rails db:migrate",
+            "output": "",
+            "ok": true
+          }
+        ],
+        "columns": [
+          "id",
+          "title",
+          "schedule",
+          "capasity"
+        ],
+        "versions": [
+          "20270401090000"
+        ]
+      },
+      "pending": {
+        "before": [],
+        "logs": [
+          {
+            "command": "bin/rails db:migrate",
+            "output": "== 20270401090000 CreateEvents: migrating =====================================\n-- create_table(:events)\n   -> 0.02s\n== 20270401090000 CreateEvents: migrated (0.02s) ============================",
+            "ok": true
+          }
+        ],
+        "columns": [
+          "id",
+          "title",
+          "schedule",
+          "capacity"
+        ],
+        "versions": [
+          "20270401090000"
+        ]
+      }
+    },
+    "rollback": {
+      "mine": {
+        "before": [
+          "id",
+          "title",
+          "schedule",
+          "capasity"
+        ],
+        "logs": [
+          {
+            "command": "bin/rails db:rollback",
+            "output": "== 20270401090000 CreateEvents: reverting =====================================\n-- drop_table(:events)\n   -> 0.02s\n== 20270401090000 CreateEvents: reverted (0.02s) ============================",
+            "ok": true
+          },
+          {
+            "command": "bin/rails db:migrate",
+            "output": "== 20270401090000 CreateEvents: migrating =====================================\n-- create_table(:events)\n   -> 0.02s\n== 20270401090000 CreateEvents: migrated (0.02s) ============================",
+            "ok": true
+          }
+        ],
+        "columns": [
+          "id",
+          "title",
+          "schedule",
+          "capacity"
+        ],
+        "versions": [
+          "20270401090000"
+        ]
+      },
+      "applied": {
+        "before": [
+          "id",
+          "title",
+          "schedule",
+          "capasity"
+        ],
+        "logs": [
+          {
+            "command": "bin/rails db:migrate",
+            "output": "",
+            "ok": true
+          }
+        ],
+        "columns": [
+          "id",
+          "title",
+          "schedule",
+          "capasity"
+        ],
+        "versions": [
+          "20270401090000"
+        ]
+      },
+      "pending": {
+        "before": [],
+        "logs": [
+          {
+            "command": "bin/rails db:migrate",
+            "output": "== 20270401090000 CreateEvents: migrating =====================================\n-- create_table(:events)\n   -> 0.02s\n== 20270401090000 CreateEvents: migrated (0.02s) ============================",
+            "ok": true
+          }
+        ],
+        "columns": [
+          "id",
+          "title",
+          "schedule",
+          "capacity"
+        ],
+        "versions": [
+          "20270401090000"
+        ]
+      }
+    },
+    "add": {
+      "mine": {
+        "before": [
+          "id",
+          "title",
+          "schedule",
+          "capasity"
+        ],
+        "logs": [
+          {
+            "command": "bin/rails db:migrate",
+            "output": "== 20270402090000 RenameCapasityToCapacity: migrating =========================\n-- rename_column(:events, :capasity, :capacity)\n   -> 0.02s\n== 20270402090000 RenameCapasityToCapacity: migrated (0.02s) ================",
+            "ok": true
+          }
+        ],
+        "columns": [
+          "id",
+          "title",
+          "schedule",
+          "capacity"
+        ],
+        "versions": [
+          "20270401090000",
+          "20270402090000"
+        ]
+      },
+      "applied": {
+        "before": [
+          "id",
+          "title",
+          "schedule",
+          "capasity"
+        ],
+        "logs": [
+          {
+            "command": "bin/rails db:migrate",
+            "output": "== 20270402090000 RenameCapasityToCapacity: migrating =========================\n-- rename_column(:events, :capasity, :capacity)\n   -> 0.02s\n== 20270402090000 RenameCapasityToCapacity: migrated (0.02s) ================",
+            "ok": true
+          }
+        ],
+        "columns": [
+          "id",
+          "title",
+          "schedule",
+          "capacity"
+        ],
+        "versions": [
+          "20270401090000",
+          "20270402090000"
+        ]
+      },
+      "pending": {
+        "before": [],
+        "logs": [
+          {
+            "command": "bin/rails db:migrate",
+            "output": "== 20270401090000 CreateEvents: migrating =====================================\n-- create_table(:events)\n   -> 0.02s\n== 20270401090000 CreateEvents: migrated (0.02s) ============================\n\n== 20270402090000 RenameCapasityToCapacity: migrating =========================\n-- rename_column(:events, :capasity, :capacity)\n   -> 0.02s\n== 20270402090000 RenameCapasityToCapacity: migrated (0.02s) ================",
+            "ok": true
+          }
+        ],
+        "columns": [
+          "id",
+          "title",
+          "schedule",
+          "capacity"
+        ],
+        "versions": [
+          "20270401090000",
+          "20270402090000"
+        ]
+      }
+    }
+  },
+  "missing": "Mysql2::Error: Column 'title' cannot be null (ActiveRecord::NotNullViolation)",
+  "status": [
+    {
+      "command": "bin/rails db:migrate:status",
+      "output": "\ndatabase: rails_lab_recording\n\n Status   Migration ID    Migration Name\n--------------------------------------------------\n   up     20270401090000  Create events\n  down    20270402090000  Rename capasity to capacity",
+      "ok": true
+    },
+    {
+      "command": "bin/rails db:migrate:status",
+      "output": "\ndatabase: rails_lab_recording\n\n Status   Migration ID    Migration Name\n--------------------------------------------------\n   up     20270401090000  Create events\n   up     20270402090000  Rename capasity to capacity",
+      "ok": true
+    }
+  ],
+  "schema": "# This file is auto-generated from the current state of the database. Instead\n# of editing this file, please use the migrations feature of Active Record to\n# incrementally modify your database, and then regenerate this schema definition.\n#\n# This file is the source Rails uses to define your schema when running `bin/rails\n# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to\n# be faster and is potentially less error prone than running all of your\n# migrations from scratch. Old migrations may fail to apply correctly if those\n# migrations use external dependencies or application code.\n#\n# It's strongly recommended that you check this file into your version control system.\n\nActiveRecord::Schema[8.1].define(version: 2027_04_02_090000) do\n  create_table \"events\", charset: \"utf8mb4\", collation: \"utf8mb4_0900_ai_ci\", force: :cascade do |t|\n    t.integer \"capacity\", null: false\n    t.string \"schedule\", null: false\n    t.string \"title\", null: false\n  end\nend\n",
+  "irreversible": {
+    "command": "bin/rails db:rollback",
+    "output": "bin/rails aborted!\nStandardError: An error has occurred, all later migrations canceled: (StandardError)\n\n\n\nremove_column is only reversible if given a type.\n\n/night_sky/db/migrate/20270403090000_remove_schedule_from_events.rb:3:in 'RemoveScheduleFromEvents#change'\n\nCaused by:\nActiveRecord::IrreversibleMigration:  (ActiveRecord::IrreversibleMigration)\n\nremove_column is only reversible if given a type.\n\n/night_sky/db/migrate/20270403090000_remove_schedule_from_events.rb:3:in 'RemoveScheduleFromEvents#change'\nTasks: TOP => db:rollback\n(See full trace by running task with --trace)\n== 20270403090000 RemoveScheduleFromEvents: reverting =========================",
+    "ok": false
+  },
+  "rebuild": {
+    "development": {
+      "seed": true,
+      "before": [
+        "画面の確認用",
+        "夜の天体観測会"
+      ],
+      "reset": {
+        "command": "bin/rails db:reset",
+        "output": "Dropped database 'night_sky_development'\nDropped database 'night_sky_test'\nCreated database 'night_sky_development'\nCreated database 'night_sky_test'",
+        "ok": true
+      },
+      "after": [
+        "夜の天体観測会"
+      ]
+    },
+    "production": {
+      "seed": true,
+      "before": [
+        "画面の確認用",
+        "夜の天体観測会"
+      ],
+      "reset": {
+        "command": "bin/rails db:reset",
+        "output": "bin/rails aborted!\nActiveRecord::ProtectedEnvironmentError: You are attempting to run a destructive action against your 'production' database. (ActiveRecord::ProtectedEnvironmentError)\nIf you are sure you want to continue, run the same command with the environment variable:\nDISABLE_DATABASE_ENVIRONMENT_CHECK=1\n\nTasks: TOP => db:reset => db:drop => db:check_protected_environments\n(See full trace by running task with --trace)",
+        "ok": false
+      },
+      "after": [
+        "画面の確認用",
+        "夜の天体観測会"
+      ]
+    },
+    "staging": {
+      "seed": true,
+      "before": [
+        "画面の確認用",
+        "夜の天体観測会"
+      ],
+      "reset": {
+        "command": "bin/rails db:reset",
+        "output": "Dropped database 'night_sky_staging'\nCreated database 'night_sky_staging'",
+        "ok": true
+      },
+      "after": [
+        "夜の天体観測会"
+      ]
+    }
+  },
+  "console": {
+    "opening": "Loading development environment (Rails 8.1.2)",
+    "results": {
+      "Event.count": "Event Count (0.5ms)  SELECT COUNT(*) FROM `events`\n=> 2",
+      "Event.find(8)": "Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`id` = 8 LIMIT 1\n=> \n#<Event:0x000071a2\n id: 8,\n title: \"星空写真教室\",\n schedule: \"8月28日 18:00〜20:00\",\n capacity: 6>",
+      "Event.find(8).title": "Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`id` = 8 LIMIT 1\n=> \"星空写真教室\"",
+      "Event.find(99)": "Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`id` = 99 LIMIT 1\n(night-sky):4:in '<top (required)>': Couldn't find Event with 'id'=99 (ActiveRecord::RecordNotFound)",
+      "Event.find_by(title: \"星空写真教室\")": "Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`title` = '星空写真教室' LIMIT 1\n=> \n#<Event:0x000071a2\n id: 8,\n title: \"星空写真教室\",\n schedule: \"8月28日 18:00〜20:00\",\n capacity: 6>",
+      "Event.find_by(title: \"音楽会\")": "Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`title` = '音楽会' LIMIT 1\n=> nil",
+      "Event.find_by(title: \"音楽会\").title": "Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`title` = '音楽会' LIMIT 1\n(night-sky):7:in '<top (required)>': undefined method 'title' for nil (NoMethodError)",
+      "Event.where(title: \"星空写真教室\")": "Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`title` = '星空写真教室' /* loading for pp */ LIMIT 11\n=> \n[#<Event:0x000071a2\n  id: 8,\n  title: \"星空写真教室\",\n  schedule: \"8月28日 18:00〜20:00\",\n  capacity: 6>]",
+      "Event.where(title: \"音楽会\")": "Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`title` = '音楽会' /* loading for pp */ LIMIT 11\n=> []",
+      "Event.where(title: \"星空写真教室\").title": "(night-sky):10:in '<top (required)>': undefined method 'title' for an instance of ActiveRecord::Relation (NoMethodError)",
+      "Event.where(title: \"星空写真教室\").first.title": "Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`title` = '星空写真教室' ORDER BY `events`.`id` ASC LIMIT 1\n=> \"星空写真教室\""
+    }
+  },
+  "changes": {
+    "sandbox": {
+      "opening": "Loading development environment in sandbox (Rails 8.1.2)\nAny modifications you make will be rolled back on exit",
+      "results": {
+        "event = Event.find(8)": "TRANSACTION (0.5ms)  BEGIN\n  TRANSACTION (0.5ms)  SAVEPOINT active_record_1\n  TRANSACTION (0.5ms)  SAVEPOINT active_record_2\n  Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`id` = 8 LIMIT 1\n=> \n#<Event:0x000071a2\n...",
+        "event.update(capacity: 8)": "TRANSACTION (0.5ms)  SAVEPOINT active_record_3\n  TRANSACTION (0.5ms)  SAVEPOINT active_record_4\n  Event Update (0.5ms)  UPDATE `events` SET `events`.`capacity` = 8 WHERE `events`.`id` = 8\n  TRANSACTION (0.5ms)  RELEASE SAVEPOINT active_record_4\n=> true",
+        "Event.find(8).capacity": "TRANSACTION (0.5ms)  SAVEPOINT active_record_4\n  Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`id` = 8 LIMIT 1\n=> 8"
+      },
+      "after": 6
+    },
+    "console": {
+      "opening": "Loading development environment (Rails 8.1.2)",
+      "results": {
+        "event = Event.find(8)": "Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`id` = 8 LIMIT 1\n=> \n#<Event:0x000071a2\n...",
+        "event.update(capacity: 8)": "TRANSACTION (0.5ms)  BEGIN\n  Event Update (0.5ms)  UPDATE `events` SET `events`.`capacity` = 8 WHERE `events`.`id` = 8\n  TRANSACTION (0.5ms)  COMMIT\n=> true",
+        "Event.find(8).capacity": "Event Load (0.5ms)  SELECT `events`.* FROM `events` WHERE `events`.`id` = 8 LIMIT 1\n=> 8"
+      },
+      "after": 8
+    }
+  }
+}

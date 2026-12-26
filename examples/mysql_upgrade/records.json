@@ -1,0 +1,623 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "shell": "8.4.10",
+  "versions": {
+    "8.0": "8.0.39",
+    "8.4": "8.4.13"
+  },
+  "migration": {
+    "remove_first": "Cannot drop index 'index_courses_on_code': needed in a foreign key constraint",
+    "indexes": [
+      {
+        "name": "index_courses_on_code_unique",
+        "unique": true
+      }
+    ]
+  },
+  "stages": {
+    "as_is": {
+      "runs": {
+        "8.0": {
+          "schema": null,
+          "tests": [
+            {
+              "name": "受講を申し込める",
+              "error": null
+            },
+            {
+              "name": "講座ごとの申し込み数を数える",
+              "error": null
+            },
+            {
+              "name": "選考を通過した人数を数える",
+              "error": null
+            }
+          ]
+        },
+        "8.4": {
+          "schema": "Failed to add the foreign key constraint. Missing unique key for constraint 'fk_enrollments_courses' in the referenced table 'courses'",
+          "tests": []
+        }
+      },
+      "check": {
+        "checks": 12,
+        "errors": 0,
+        "found": [
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "binlog_transaction_dependency_tracking",
+            "text": "default value will change from COMMIT_ORDER to WRITESET."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "group_replication_consistency",
+            "text": "default value will change from EVENTUAL to BEFORE_ON_PRIMARY_FAILOVER."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "group_replication_exit_state_action",
+            "text": "default value will change from READ_ONLY to OFFLINE_MODE."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_adaptive_hash_index",
+            "text": "default value will change from ON to OFF."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_buffer_pool_in_core_file",
+            "text": "default value will change from ON to OFF."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_buffer_pool_instances",
+            "text": "default value will change from 8 (or 1 if innodb_buffer_pool_size < 1GB) to MAX(1, #vcpu/4)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_change_buffering",
+            "text": "default value will change from all to none."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_doublewrite_files",
+            "text": "default value will change from innodb_buffer_pool_instances * 2 to 2."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_doublewrite_pages",
+            "text": "default value will change from innodb_write_io_threads to 128."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_flush_method",
+            "text": "default value will change from fsynch (unix) or unbuffered (windows) to O_DIRECT."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_io_capacity",
+            "text": "default value will change from 200 to 10000."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_io_capacity_max",
+            "text": "default value will change from 200 to 2 x innodb_io_capacity."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_log_buffer_size",
+            "text": "default value will change from 16777216 (16MB) to 67108864 (64MB)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_log_writer_threads",
+            "text": "default value will change from ON to OFF ( if #vcpu <= 32 )."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_numa_interleave",
+            "text": "default value will change from OFF to ON."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_page_cleaners",
+            "text": "default value will change from 4 to innodb_buffer_pool_instances."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_parallel_read_threads",
+            "text": "default value will change from 4 to MAX(#vcpu/8, 4)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_purge_threads",
+            "text": "default value will change from 4 to 1 ( if #vcpu <= 16 )."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_read_io_threads",
+            "text": "default value will change from 4 to MAX(#vcpu/2, 4)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_redo_log_capacity",
+            "text": "default value will change from 104857600 (100MB) to MIN ( #vcpu/2, 16 )GB."
+          },
+          {
+            "check": "foreignKeyReferences",
+            "title": "Checks for foreign keys not referencing a full unique index",
+            "level": "Warning",
+            "object": "courses_app.fk_enrollments_courses",
+            "text": "invalid foreign key defined as 'enrollments(course_code)' references a non unique key at table 'courses'."
+          },
+          {
+            "check": "authMethodUsage",
+            "title": "Check for deprecated or invalid user authentication methods.",
+            "level": "Warning",
+            "object": "courses@%",
+            "text": "The following users are using the 'mysql_native_password' authentication method which is deprecated as of MySQL 8.0.34 and will be removed in a future release.\nConsider switching the users to a different authentication method (i.e. caching_sha2_password).\nThe 'mysql_native_password' authentication type is disabled by default in MySQL 8.4, but can still be enabled by setting loose_mysql_native_password=ON."
+          },
+          {
+            "check": "invalidPrivileges",
+            "title": "Checks for user privileges that will be removed",
+            "level": "Notice",
+            "object": "'root'@'%'",
+            "text": "The user 'root'@'%' has the following privileges that will be removed as part of the upgrade process: SET_USER_ID"
+          },
+          {
+            "check": "invalidPrivileges",
+            "title": "Checks for user privileges that will be removed",
+            "level": "Notice",
+            "object": "'root'@'localhost'",
+            "text": "The user 'root'@'localhost' has the following privileges that will be removed as part of the upgrade process: SET_USER_ID"
+          }
+        ]
+      }
+    },
+    "indexed": {
+      "runs": {
+        "8.0": {
+          "schema": null,
+          "tests": [
+            {
+              "name": "受講を申し込める",
+              "error": null
+            },
+            {
+              "name": "講座ごとの申し込み数を数える",
+              "error": null
+            },
+            {
+              "name": "選考を通過した人数を数える",
+              "error": null
+            }
+          ]
+        },
+        "8.4": {
+          "schema": null,
+          "tests": [
+            {
+              "name": "受講を申し込める",
+              "error": null
+            },
+            {
+              "name": "講座ごとの申し込み数を数える",
+              "error": null
+            },
+            {
+              "name": "選考を通過した人数を数える",
+              "error": "You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'qualify = 1 GROUP BY course_code'"
+            }
+          ]
+        }
+      },
+      "check": {
+        "checks": 12,
+        "errors": 0,
+        "found": [
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "binlog_transaction_dependency_tracking",
+            "text": "default value will change from COMMIT_ORDER to WRITESET."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "group_replication_consistency",
+            "text": "default value will change from EVENTUAL to BEFORE_ON_PRIMARY_FAILOVER."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "group_replication_exit_state_action",
+            "text": "default value will change from READ_ONLY to OFFLINE_MODE."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_adaptive_hash_index",
+            "text": "default value will change from ON to OFF."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_buffer_pool_in_core_file",
+            "text": "default value will change from ON to OFF."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_buffer_pool_instances",
+            "text": "default value will change from 8 (or 1 if innodb_buffer_pool_size < 1GB) to MAX(1, #vcpu/4)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_change_buffering",
+            "text": "default value will change from all to none."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_doublewrite_files",
+            "text": "default value will change from innodb_buffer_pool_instances * 2 to 2."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_doublewrite_pages",
+            "text": "default value will change from innodb_write_io_threads to 128."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_flush_method",
+            "text": "default value will change from fsynch (unix) or unbuffered (windows) to O_DIRECT."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_io_capacity",
+            "text": "default value will change from 200 to 10000."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_io_capacity_max",
+            "text": "default value will change from 200 to 2 x innodb_io_capacity."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_log_buffer_size",
+            "text": "default value will change from 16777216 (16MB) to 67108864 (64MB)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_log_writer_threads",
+            "text": "default value will change from ON to OFF ( if #vcpu <= 32 )."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_numa_interleave",
+            "text": "default value will change from OFF to ON."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_page_cleaners",
+            "text": "default value will change from 4 to innodb_buffer_pool_instances."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_parallel_read_threads",
+            "text": "default value will change from 4 to MAX(#vcpu/8, 4)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_purge_threads",
+            "text": "default value will change from 4 to 1 ( if #vcpu <= 16 )."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_read_io_threads",
+            "text": "default value will change from 4 to MAX(#vcpu/2, 4)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_redo_log_capacity",
+            "text": "default value will change from 104857600 (100MB) to MIN ( #vcpu/2, 16 )GB."
+          },
+          {
+            "check": "authMethodUsage",
+            "title": "Check for deprecated or invalid user authentication methods.",
+            "level": "Warning",
+            "object": "courses@%",
+            "text": "The following users are using the 'mysql_native_password' authentication method which is deprecated as of MySQL 8.0.34 and will be removed in a future release.\nConsider switching the users to a different authentication method (i.e. caching_sha2_password).\nThe 'mysql_native_password' authentication type is disabled by default in MySQL 8.4, but can still be enabled by setting loose_mysql_native_password=ON."
+          },
+          {
+            "check": "invalidPrivileges",
+            "title": "Checks for user privileges that will be removed",
+            "level": "Notice",
+            "object": "'root'@'%'",
+            "text": "The user 'root'@'%' has the following privileges that will be removed as part of the upgrade process: SET_USER_ID"
+          },
+          {
+            "check": "invalidPrivileges",
+            "title": "Checks for user privileges that will be removed",
+            "level": "Notice",
+            "object": "'root'@'localhost'",
+            "text": "The user 'root'@'localhost' has the following privileges that will be removed as part of the upgrade process: SET_USER_ID"
+          }
+        ]
+      }
+    },
+    "fixed": {
+      "runs": {
+        "8.0": {
+          "schema": null,
+          "tests": [
+            {
+              "name": "受講を申し込める",
+              "error": null
+            },
+            {
+              "name": "講座ごとの申し込み数を数える",
+              "error": null
+            },
+            {
+              "name": "選考を通過した人数を数える",
+              "error": null
+            }
+          ]
+        },
+        "8.4": {
+          "schema": null,
+          "tests": [
+            {
+              "name": "受講を申し込める",
+              "error": null
+            },
+            {
+              "name": "講座ごとの申し込み数を数える",
+              "error": null
+            },
+            {
+              "name": "選考を通過した人数を数える",
+              "error": null
+            }
+          ]
+        }
+      },
+      "check": {
+        "checks": 12,
+        "errors": 0,
+        "found": [
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "binlog_transaction_dependency_tracking",
+            "text": "default value will change from COMMIT_ORDER to WRITESET."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "group_replication_consistency",
+            "text": "default value will change from EVENTUAL to BEFORE_ON_PRIMARY_FAILOVER."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "group_replication_exit_state_action",
+            "text": "default value will change from READ_ONLY to OFFLINE_MODE."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_adaptive_hash_index",
+            "text": "default value will change from ON to OFF."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_buffer_pool_in_core_file",
+            "text": "default value will change from ON to OFF."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_buffer_pool_instances",
+            "text": "default value will change from 8 (or 1 if innodb_buffer_pool_size < 1GB) to MAX(1, #vcpu/4)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_change_buffering",
+            "text": "default value will change from all to none."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_doublewrite_files",
+            "text": "default value will change from innodb_buffer_pool_instances * 2 to 2."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_doublewrite_pages",
+            "text": "default value will change from innodb_write_io_threads to 128."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_flush_method",
+            "text": "default value will change from fsynch (unix) or unbuffered (windows) to O_DIRECT."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_io_capacity",
+            "text": "default value will change from 200 to 10000."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_io_capacity_max",
+            "text": "default value will change from 200 to 2 x innodb_io_capacity."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_log_buffer_size",
+            "text": "default value will change from 16777216 (16MB) to 67108864 (64MB)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_log_writer_threads",
+            "text": "default value will change from ON to OFF ( if #vcpu <= 32 )."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_numa_interleave",
+            "text": "default value will change from OFF to ON."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_page_cleaners",
+            "text": "default value will change from 4 to innodb_buffer_pool_instances."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_parallel_read_threads",
+            "text": "default value will change from 4 to MAX(#vcpu/8, 4)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_purge_threads",
+            "text": "default value will change from 4 to 1 ( if #vcpu <= 16 )."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_read_io_threads",
+            "text": "default value will change from 4 to MAX(#vcpu/2, 4)."
+          },
+          {
+            "check": "sysVarsNewDefaults",
+            "title": "System variables with new default values",
+            "level": "Warning",
+            "object": "innodb_redo_log_capacity",
+            "text": "default value will change from 104857600 (100MB) to MIN ( #vcpu/2, 16 )GB."
+          },
+          {
+            "check": "invalidPrivileges",
+            "title": "Checks for user privileges that will be removed",
+            "level": "Notice",
+            "object": "'root'@'%'",
+            "text": "The user 'root'@'%' has the following privileges that will be removed as part of the upgrade process: SET_USER_ID"
+          },
+          {
+            "check": "invalidPrivileges",
+            "title": "Checks for user privileges that will be removed",
+            "level": "Notice",
+            "object": "'root'@'localhost'",
+            "text": "The user 'root'@'localhost' has the following privileges that will be removed as part of the upgrade process: SET_USER_ID"
+          }
+        ]
+      }
+    }
+  },
+  "generated": "SELECT COUNT(*), `enrollments`.`course_code` FROM `enrollments` WHERE `enrollments`.`qualify` = TRUE GROUP BY `enrollments`.`course_code`"
+}

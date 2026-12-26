@@ -2,6 +2,12 @@ import records from '../../../examples/forward/records.json'
 
 export const forwardData = records
 
+/** 転送先が2台とも停止したときのエラーログ。クライアントなどの項目は省く。 */
+export const stoppedLog = records.stopped
+  .slice(0, 3)
+  .map((line) => line.replace(/, client: .*, upstream: ("[^"]*").*/, ',\n        upstream: $1'))
+  .join('\n')
+
 export const urls = [
   { value: '/events/12', label: '/events/12' },
   { value: '/events/12/photo.png', label: '/events/12/photo.png' },
@@ -15,8 +21,9 @@ export const hosts = [
 ] as const
 export type Host = (typeof hosts)[number]['value']
 export const keeps = [
-  { value: 'no', label: '追加していない' },
-  { value: 'yes', label: '追加した' },
+  { value: 'no', label: '変更前' },
+  { value: 'yes', label: '^~ を追加' },
+  { value: 'try', label: 'try_files を使う' },
 ] as const
 export type Keep = (typeof keeps)[number]['value']
 export interface Pick {
@@ -33,10 +40,27 @@ const blocks = [
   { name: '/', kind: 'prefix', value: '/', to: 'Pumaに転送' },
 ] as const
 
+/** public にファイルがあるパス。try_files はファイルを返し、ほかのパスは @puma に進む。 */
+const inPublic = (url: Url) => url === '/assets/app.css'
+const tryBlocks = (file: boolean) => [
+  {
+    name: '/',
+    to: 'public のファイルを返す',
+    note: file ? 'public に同じパスのファイルがあるので、それを返す' : 'public に同じパスのファイルがないので、@puma に進む',
+    chosen: file,
+  },
+  { name: '@puma', to: 'Pumaに転送', note: file ? '使わない' : 'try_files から呼び出された', chosen: !file },
+]
+
 /** Nginxが location を選ぶ順番を再現する。完全一致、最も長い前方一致、正規表現の順に調べる。 */
 export function choose({ url, host, keep }: Pick) {
+  const known = host === 'events.example.com'
+  if (keep === 'try') {
+    const rows = tryBlocks(inPublic(url)).map((b) => (known ? b : { ...b, note: '調べない', chosen: false }))
+    return { rows, chosen: rows.find((b) => b.chosen) }
+  }
   const list = blocks.filter((b) => keep === 'yes' || b.kind !== 'stop')
-  if (host !== 'events.example.com')
+  if (!known)
     return { rows: list.map((b) => ({ ...b, note: '調べない', chosen: false })), chosen: undefined }
   const exact = list.find((b) => b.kind === 'exact' && b.value === url)
   const prefix = list
@@ -95,7 +119,7 @@ export const turnRows = (state: PoolState) =>
 
 export const settings = [
   { value: 'none', label: 'ヘッダーの設定なし' },
-  { value: 'same', label: '第22章と同じ' },
+  { value: 'same', label: '第24章と同じ' },
   { value: 'trust', label: 'ロードバランサーだけを信頼' },
   { value: 'anyone', label: 'すべての接続元を信頼' },
 ] as const

@@ -1,0 +1,2 @@
+0 3 * * * courses cd /var/www/courses && bin/rails enrollments:purge
+0 6 * * * vendor01 /home/vendor01/bin/send_roster.sh

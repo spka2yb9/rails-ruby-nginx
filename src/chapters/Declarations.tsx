@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { useState } from 'react'
 import { Hint, Reading } from '../components/Lesson'
 import { Decision, Rows } from '../components/Workshop'
 import { CodeBlock } from '../components/code'
+import { Panel, usePanel } from '../components/Lab'
 import type { ChapterProps } from '../desk'
 import { full, sampleFor, type View } from '../labs/declarations'
 import { DeclarationsLab, RubyMethodLab } from './DeclarationLab'
@@ -14,36 +14,24 @@ const scope = 'scope :confirmed, -> { where(status: "confirmed") }'
 const declaration = 'class Reservation < ActiveRecord::Base\n  ' + scope + '\nend'
 
 export function Declarations({ tab }: ChapterProps) {
-  const lab = useRef<HTMLDivElement>(null)
+  const { panel, show } = usePanel()
   const [view, select] = useState<View>({ ...full, call: 'roster' })
-  function tryIt(label: string, preset?: Partial<View>) {
-    return (
-      <button
-        onClick={() => {
-          if (preset) select({ ...full, call: 'roster', ...preset })
-          lab.current?.focus({ preventScroll: true })
-          lab.current?.scrollIntoView({ block: 'start' })
-        }}
-      >
-        {label}
-        <ChevronRight size={16} />
-      </button>
-    )
-  }
+  const tryIt = (label: string, preset?: Partial<View>) =>
+    show(label, () => preset && select({ ...full, call: 'roster', ...preset }))
   return (
     <>
-      <div className="server-panel" ref={lab} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab < 2 ? (
           <RubyMethodLab key={tab} closure={tab === 1} />
         ) : (
           <DeclarationsLab view={view} select={select} />
         )}
-      </div>
-      <Reading id="27" tab={tab}>
+      </Panel>
+      <Reading id="29" tab={tab}>
         <>
           <h2>クラスのEventとインスタンスのevent</h2>
           <p>
-            第26章では名簿を作る式の最後にある <code>pluck</code>{' '}
+            第28章では名簿を作る式の最後にある <code>pluck</code>{' '}
             を調べました。今度はその前の部分を見てみましょう。
           </p>
           <CodeBlock
@@ -58,7 +46,7 @@ export function Declarations({ tab }: ChapterProps) {
             というメソッドは、いつ、どこで定義されたのでしょうか。
           </p>
           <p>
-            まずRailsを使わずに、定義の書き方によってメソッドを呼び出せる対象がどう変わるかを調べましょう。上の実習の{' '}
+            まずRailsを使わずに、定義の書き方によってメソッドを呼び出せる対象がどう変わるかを調べましょう。実習の{' '}
             <code>Event</code> はRailsの機能を持たない普通のRubyのクラスです。
           </p>
           {tryIt('headingメソッドの実習を開く')}
@@ -94,7 +82,7 @@ export function Declarations({ tab }: ChapterProps) {
             と書くと、Eventというオブジェクトに直接メソッドを定義できます。このように特定のオブジェクトだけに定義したメソッドを特異メソッドと呼びます。クラスに定義した特異メソッドはクラスメソッドと呼びます。
           </p>
           <p>
-            第26章で使った <code>owner</code> で定義元を調べると、<code>def heading</code> では{' '}
+            第28章で使った <code>owner</code> で定義元を調べると、<code>def heading</code> では{' '}
             <code>Event</code>、<code>def self.heading</code> では <code>{'#<Class:Event>'}</code>{' '}
             になります。後者はEventの特異メソッドが定義される場所で、特異クラスと呼びます。
           </p>
@@ -115,16 +103,15 @@ export function Declarations({ tab }: ChapterProps) {
             code={'["受付", "本部"].map { |place| place + "名簿" }\n# => ["受付名簿", "本部名簿"]'}
           />
           <p>
-            <code>map</code>{' '}
-            は配列の要素を1つずつ取り出して処理し、その結果を新しい配列にまとめます。波かっこで囲んでメソッドに渡しているひとまとまりの処理がブロックです。取り出した要素は{' '}
-            <code>|place|</code> で受け取ります。ブロックは <code>do</code> と <code>end</code>{' '}
-            で囲むこともできます。
+            第13章で使った <code>map</code>{' '}
+            は、配列の要素を1つずつ取り出して処理し、その結果を新しい配列にまとめます。波かっこで囲んでメソッドに渡しているひとまとまりの処理がブロックです。取り出した要素は{' '}
+            <code>|place|</code> で受け取ります。
           </p>
           <h3>Procとラムダ</h3>
           <p>
             <code>{'-> { prefix + "名簿" }'}</code>{' '}
-            と書くと、処理をオブジェクトにして変数に代入できます。このオブジェクトのクラスは{' '}
-            <code>Proc</code> で、ここで作ったのはラムダと呼ばれる種類のProcです。実習の5行目では変数の <code>label</code>{' '}
+            と書くと、処理をオブジェクトにして変数に代入できます。このオブジェクトのクラスは <code>Proc</code>{' '}
+            で、ここで作ったのはラムダと呼ばれる種類のProcです。実習の5行目では変数の <code>label</code>{' '}
             に代入しています。中の処理は <code>label.call</code> を呼び出したときに実行されます。
           </p>
           {tryIt('7行目を書き換えて、2回の結果を比べる')}
@@ -155,7 +142,7 @@ export function Declarations({ tab }: ChapterProps) {
           <h2>scopeで検索条件に名前を付ける</h2>
           <p>
             ここからはRailsのActive
-            RecordとMySQLで実行した結果を使います。予約のデータは、第15章で青木さんが申し込み直した後と同じ状態です。
+            RecordとMySQLで実行した結果を使います。予約のデータは、第16章で青木さんが申し込み直した後と同じ状態です。
           </p>
           <Rows
             label="reservationsテーブルの4件"
@@ -174,9 +161,8 @@ export function Declarations({ tab }: ChapterProps) {
           {tryIt('confirmed がない状態から試す', { scope: 'none', call: 'all' })}
           <CodeBlock title="Reservationにconfirmedスコープを定義する" lang="rb" code={declaration} />
           <p>
-            Active Recordでは名前を付けて再利用できる検索条件をスコープと呼びます。ここでは{' '}
-            <code>scope</code> というメソッドに、<code>:confirmed</code>{' '}
-            という名前と、検索条件を書いたラムダを渡しました。
+            Active Recordでは名前を付けて再利用できる検索条件をスコープと呼びます。ここでは <code>scope</code>{' '}
+            というメソッドに、<code>:confirmed</code> という名前と、検索条件を書いたラムダを渡しました。
           </p>
           <p>
             クラスの中に書いた <code>scope</code>{' '}
@@ -202,8 +188,8 @@ export function Declarations({ tab }: ChapterProps) {
             code={recorded.all.method!.source}
           />
           <p>
-            <code>singleton_class</code> は、最初の節で説明した特異クラスを返すメソッドです。そこに <code>define_method</code>{' '}
-            でメソッドを定義するので、<code>Reservation.confirmed</code>{' '}
+            <code>singleton_class</code> は最初の節で説明した特異クラスを返すメソッドです。そこに{' '}
+            <code>define_method</code> でメソッドを定義するので、<code>Reservation.confirmed</code>{' '}
             のようにクラスに対して呼び出せます。ここでの <code>name</code> は <code>:confirmed</code> です。
             <code>*args</code> は呼び出すときに渡された引数をまとめて受け取ります。
           </p>
@@ -225,14 +211,14 @@ export function Declarations({ tab }: ChapterProps) {
             code={concern + '\n\nclass Reservation < ActiveRecord::Base\n  include ForRoster\nend'}
           />
           <p>
-            第26章では <code>include</code>{' '}
+            第28章では <code>include</code>{' '}
             でモジュールのメソッドをクラスに組み込みました。ForRosterに書かれているのはメソッドではなく、クラスに組み込まれたときに実行する処理です。
           </p>
           <h3>includedブロックが実行されるとき</h3>
           <p>
             Active SupportはRailsのさまざまな場所で使う機能を集めたライブラリです。その1つに{' '}
             <code>ActiveSupport::Concern</code> があります。<code>extend</code>{' '}
-            は、モジュールのメソッドを特定のオブジェクトに追加するメソッドです。ここではForRoster自身に追加するので、ForRosterの中で{' '}
+            はモジュールのメソッドを特定のオブジェクトに追加するメソッドです。ここではForRoster自身に追加するので、ForRosterの中で{' '}
             <code>included</code> にブロックを渡せるようになります。<code>included do</code>{' '}
             から始まるブロックは、この時点では登録されるだけで、実行されません。
           </p>
@@ -243,8 +229,8 @@ export function Declarations({ tab }: ChapterProps) {
           </p>
           {tryIt('モジュールに書いたときの結果と定義元を見る', { scope: 'concern', call: 'all' })}
           <p>
-            「モデルに書く」と「モジュールに書く」を切り替えましょう。予約番号もSQLも{' '}
-            <code>confirmed</code> の定義元も同じです。<code>source_location</code>{' '}
+            「モデルに書く」と「モジュールに書く」を切り替えましょう。予約番号もSQLも <code>confirmed</code>{' '}
+            の定義元も同じです。<code>source_location</code>{' '}
             で分かるのは、Railsがメソッドを定義した行です。検索条件がどのファイルに書かれているかは、その行だけでは分かりません。
           </p>
           <CodeBlock
@@ -254,7 +240,12 @@ export function Declarations({ tab }: ChapterProps) {
           />
           <p>
             自分のアプリでスコープの定義を探すときは、<code>scope :confirmed</code>{' '}
-            のような行だけでなく、モデルが <code>include</code> しているモジュールも調べます。この節のForRosterは説明のために作った例で、予約アプリではReservationに直接書いています。
+            のような行だけでなく、モデルが <code>include</code>{' '}
+            しているモジュールも調べます。この節のForRosterは説明のために作った例で、予約アプリではReservationに直接書いています。
+          </p>
+          <p>
+            行数の多いモデルをいくつかのモジュールに分けると、1つのファイルは短くなります。ただし、<code>include</code>{' '}
+            したモデルには同じメソッドがすべて残るので、変更したときに影響を調べる範囲は変わりません。
           </p>
         </>
         <>
@@ -318,7 +309,7 @@ export function Declarations({ tab }: ChapterProps) {
           </Hint>
           <Decision
             label="出荷予定の注文を調べる"
-            hint="倉庫ごとの出荷予定表に、別の倉庫の注文が混ざりました。Order.ready で出荷待ちの注文には絞り込めています。次に調べるのはどれでしょう。"
+            hint="通販サイトで、倉庫ごとの出荷予定表に別の倉庫の注文が混ざりました。Order.ready で出荷待ちの注文には絞り込めています。次に調べるのはどれでしょう。"
             options={[
               [
                 'ready スコープに書いた、出荷状態の条件を見直す',

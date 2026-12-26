@@ -1,0 +1,5 @@
+<%# event_time の表記に曜日を足した（2027年7月8日） %>
+<article class="card">
+  <h2><%= link_to event.title, event_path(event) %></h2>
+  <p><%= event_time(event) %>　解説員 <%= event.guides.map(&:name).join("、") %></p>
+</article>

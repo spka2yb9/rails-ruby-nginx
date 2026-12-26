@@ -622,13 +622,13 @@
       "status": 0
     },
     {
-      "ruby": "3.4.8",
+      "ruby": "3.4.13",
       "gemfile": "before",
       "output": "badges.rb:1: warning: csv was loaded from the standard library, but is not part of the default gems starting from Ruby 3.4.0.\nYou can add csv to your Gemfile or gemspec to silence this warning.\nbundled_gems.rb:82:in 'Kernel.require': cannot load such file -- csv (LoadError)\n\tfrom bundled_gems.rb:82:in 'block (2 levels) in Kernel#replace_require'\n\tfrom badges.rb:1:in '<main>'",
       "status": 1
     },
     {
-      "ruby": "3.4.8",
+      "ruby": "3.4.13",
       "gemfile": "after",
       "output": "伊藤,A001\n青木 葵,A002\n{name: \"伊藤\", code: \"A001\"}",
       "status": 0

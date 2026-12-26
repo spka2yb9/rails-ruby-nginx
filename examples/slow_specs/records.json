@@ -1,0 +1,16 @@
+{
+  "rspec": "3.13.7",
+  "test_prof": "1.7.1",
+  "before": {
+    "inserts": 418,
+    "seconds": 2.13,
+    "profile": "Top 3 slowest examples (1.49 seconds, 69.9% of total time):\n  Roster 51件目は、2ページ目に表示する\n    0.54992 seconds ./spec/models/roster_spec.rb:8\n  Roster 予約した順番に表示する\n    0.49425 seconds ./spec/models/roster_spec.rb:21\n  Roster 取り消した予約は、表示しない\n    0.44364 seconds ./spec/models/roster_spec.rb:16",
+    "factories": "Factories usage\n\n Total: 418\n Total top-level: 209\n Total time: 00:02.108 (out of 00:02.542)\n Total uniq factories: 3\n\n   name             total    top-level    total time    time per call    top-level time\n\n   account            209            0       1.2148s          0.0058s           0.0000s\n   reservation        205          205       2.0578s          0.0100s           2.0578s\n   event                4            4       0.0504s          0.0126s           0.0504s"
+  },
+  "after": {
+    "inserts": 116,
+    "seconds": 0.73326,
+    "profile": "Top 3 slowest examples (0.53726 seconds, 73.3% of total time):\n  Roster 51件目は、2ページ目に表示する\n    0.48299 seconds ./spec/models/roster_spec.rb:7\n  Roster 予約した順番に表示する\n    0.03316 seconds ./spec/models/roster_spec.rb:21\n  Roster 取り消した予約は、表示しない\n    0.02112 seconds ./spec/models/roster_spec.rb:16",
+    "factories": "Factories usage\n\n Total: 116\n Total top-level: 58\n Total time: 00:00.432 (out of 00:00.696)\n Total uniq factories: 3\n\n   name             total    top-level    total time    time per call    top-level time\n\n   account             58            0       0.2322s          0.0040s           0.0000s\n   reservation         54           54       0.3891s          0.0072s           0.3891s\n   event                4            4       0.0435s          0.0109s           0.0435s"
+  }
+}

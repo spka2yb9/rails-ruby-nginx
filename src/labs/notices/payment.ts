@@ -177,50 +177,87 @@ export function arrivalResult(scene: Arrival): Result {
   }
 }
 
-export const changeOptions = [
+/** 「返金と照合」の節で試す状況と、「決済のテスト」の節で試す状況。 */
+export const checkedOptions = [
   { value: 'lost', label: '通知が届かなかった' },
   { value: 'refund', label: '返金する前にジョブが停止した' },
+  { value: 'key', label: '冪等キーを送り忘れた' },
+] as const
+export const testedOptions = [
+  { value: 'key', label: '冪等キーを送り忘れた' },
+  { value: 'down', label: '決済サービスが停止した' },
   { value: 'renamed', label: 'paid が succeeded に変わった' },
   { value: 'added', label: '手数料の項目が追加された' },
 ] as const
-export type Change = (typeof changeOptions)[number]['value']
+export type Checked = (typeof checkedOptions)[number]['value']
+export type Tested = (typeof testedOptions)[number]['value']
+type Change = Checked | Tested
+export const changeOptions: { value: Change; label: string }[] = [...checkedOptions.slice(0, 2), ...testedOptions]
 export const toolOptions = [
   { value: 'stub', label: 'スタブを使うテスト' },
+  { value: 'http', label: 'WebMockを使うテスト' },
   { value: 'contract', label: '契約テスト' },
   { value: 'reconcile', label: '毎日の照合' },
 ] as const
 export type Tool = (typeof toolOptions)[number]['value']
 export const pickChange = (scene: Change) => records.changes.find((c) => c.scene === scene)!
-export const specRows = (scene: Change, tool: 'stub' | 'contract') =>
-  pickChange(scene).tests[tool].map((t) => ({ ...t, name: t.name.replace(/^Checkout /, '').replace(' behaves like ミナト決済のレスポンス ', '　') }))
+export const specRows = (scene: Change, tool: Exclude<Tool, 'reconcile'>) =>
+  pickChange(scene).tests[tool].map((t) => ({ ...t, name: t.name.replace(/^(Checkout|Payment) /, '').replace(' behaves like ミナト決済のレスポンス ', '　') }))
+/** ミナト決済の一覧を1行ずつ予約サービスの決済と並べ、一覧にない決済を最後に加える。 */
 export function reconcileRows(scene: Change) {
   const { ours, theirs, differences } = pickChange(scene)
-  return ours.map((o) => {
-    const their = theirs.find((t) => t.reference === o.reference)!
-    return [`${o.reference}　${o.name}`, o.state, o.seat, `${their.id}　${their.status}`, (differences as string[]).includes(o.reference) ? '不一致' : '一致']
-  })
+  const row = (reference: string, id: string, their: string) => {
+    const our = ours.find((o) => o.reference === reference)!
+    return [`${reference}　${our.name}`, our.state, our.seat, their, (differences as string[]).includes(id) ? '不一致' : '一致']
+  }
+  return [
+    ...theirs.map((t) => row(t.reference, t.id, `${t.id}　${t.status}`)),
+    ...ours.filter((o) => !theirs.some((t) => t.reference === o.reference)).map((o) => row(o.reference, o.reference, '記録なし')),
+  ]
 }
 export const found = (scene: Change, tool: Tool) =>
   tool === 'reconcile' ? pickChange(scene).differences.length > 0 : pickChange(scene).tests[tool].some((t) => !t.passed)
-export function changeResult(scene: Change, tool: Tool): { tone?: 'good' | 'bad'; text: string } {
-  if (tool === 'reconcile') {
-    const { differences, after } = pickChange(scene)
-    if (!differences.length) return { text: '不一致はありません。追加された項目は使っていないので、予約にも決済にも影響しません。' }
-    return after.left
-      ? { tone: 'good', text: `${differences.length}件の不一致が見つかりました。もう一度問い合わせても、コードを修正するまで ${after.ours.state} のままです。` }
-      : {
-          tone: 'good',
-          text: `1件の不一致が見つかりました。${scene === 'refund' ? '返金のジョブをもう一度実行する' : 'もう一度問い合わせる'}と、決済は ${after.ours.state}、予約は ${after.ours.seat} になりました。`,
-        }
+interface Outcome {
+  tone?: 'good' | 'bad'
+  text: string
+}
+export function reconcileResult(scene: Change): Outcome {
+  const { differences, after } = pickChange(scene)
+  const { state, seat } = after.ours
+  const count = `${differences.length}件の不一致が見つかりました。`
+  switch (scene) {
+    case 'added':
+      return { text: '不一致はありません。追加された項目は使っていないので、予約にも決済にも影響しません。' }
+    case 'key':
+      return { tone: 'bad', text: `${count}予約サービスにIDのない ${differences[0]} は、もう一度問い合わせても残ります。担当者が500円を返金します。` }
+    case 'renamed':
+      return { tone: 'bad', text: `${count}もう一度問い合わせても、コードを修正するまで ${state} のままです。` }
+    default:
+      return { tone: 'good', text: `${count}${scene === 'refund' ? '返金のジョブをもう一度実行する' : 'もう一度問い合わせる'}と、決済は ${state}、予約は ${seat} になりました。` }
   }
-  const failed = pickChange(scene).tests[tool].filter((t) => !t.passed).length
-  if (failed) return { tone: 'good', text: `テスト環境のレスポンスがスタブと違うので、${failed}件が失敗しました。` }
-  if (scene === 'added') return { text: 'すべて成功しました。使わない項目が追加されても、コードを修正する必要はありません。' }
-  return {
-    tone: 'bad',
-    text:
-      scene === 'renamed'
-        ? 'すべて成功しました。スタブは今も paid を返すので、ミナト決済の変更に気づけません。'
-        : 'すべて成功しました。テストは本番のデータを読まないので、この不整合は見つかりません。',
-  }
+}
+const notes: Record<Tested, Record<Exclude<Tool, 'reconcile'>, string>> = {
+  key: {
+    stub: 'Minato をすべて置き換えているので、冪等キーを送り忘れても気づけません。',
+    http: '送信しようとしたヘッダーに、Idempotency-Key がありません。',
+    contract: '同じキーを渡したのに、別の請求になりました。',
+  },
+  down: {
+    stub: 'スタブは必ずレスポンスを返すので、停止した場合の動作は確認できません。',
+    http: '結果が分からないときの処理が抜けているので、決済は processing のまま残ります。',
+    contract: 'テスト環境が動いている間は、停止した場合の動作を確認できません。',
+  },
+  renamed: {
+    stub: 'スタブは今も paid を返すので、ミナト決済の変更に気づけません。',
+    http: '登録したレスポンスも paid のままなので、ミナト決済の変更に気づけません。',
+    contract: 'テスト環境のレスポンスが、スタブのレスポンスと違います。',
+  },
+  added: { stub: '', http: '', contract: '' },
+}
+export function testResult(scene: Tested, tool: Tool): Outcome {
+  if (tool === 'reconcile') return reconcileResult(scene)
+  const tests = pickChange(scene).tests[tool]
+  const failed = tests.filter((t) => !t.passed).length
+  if (scene === 'added') return { text: `${tests.length}件とも成功しました。使わない項目が追加されても、コードを修正する必要はありません。` }
+  return { tone: failed ? 'good' : 'bad', text: `${failed ? `${tests.length}件のうち${failed}件が失敗しました。` : `${tests.length}件とも成功しました。`}${notes[scene][tool]}` }
 }

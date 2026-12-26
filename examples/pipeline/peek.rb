@@ -1,0 +1,1 @@
+puts "AWS_SECRET_ACCESS_KEY を読み取れました" if ENV["AWS_SECRET_ACCESS_KEY"]

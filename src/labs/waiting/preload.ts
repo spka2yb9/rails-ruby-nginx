@@ -1,7 +1,16 @@
+import allocator from '../../../examples/allocator/records.json'
 import records from '../../../examples/preload/records.json'
 import type { Beat } from '../../components/Lab'
 
 export const preloadData = records
+const allocators: Record<string, string> = {
+  glibc: 'デフォルト（glibc）',
+  arena: 'デフォルト（MALLOC_ARENA_MAX=2）',
+  jemalloc: 'jemalloc',
+}
+/** メモリの割り当て方ごとの、起動した後と、最後のリクエストを処理した後のRSS。 */
+export const allocatorRows = allocator.runs.map((r) => [allocators[r.allocator], `${r.rss[0]}MB`, `${r.rss.at(-1)}MB`])
+export const allocatorRequests = allocator.requests.at(-1)!
 
 export const preloads = [
   { value: 'yes', label: 'マスタープロセスが読み込む' },

@@ -38,6 +38,9 @@ import {
   trace,
   troubleRows,
 } from '../src/labs/waiting/gateway'
+import { gaps, pickReuse, reuseData, type Keepalive } from '../src/labs/waiting/reuse'
+import unixSocket from '../examples/unix_socket/records.json'
+import ports from '../examples/ports/records.json'
 import {
   crashBeats,
   pickKind,
@@ -48,8 +51,18 @@ import {
   threadsData,
   victim,
 } from '../src/labs/waiting/threads'
-import { pickLoad, pickMemory, pickStart, pickViewer, preloadData } from '../src/labs/waiting/preload'
+import {
+  allocatorRequests,
+  allocatorRows,
+  pickLoad,
+  pickMemory,
+  pickStart,
+  pickViewer,
+  preloadData,
+} from '../src/labs/waiting/preload'
+import { pickWay, sceneOf, shortage, ways as memoryWays } from '../src/labs/waiting/memory'
 import * as status from '../src/labs/waiting/status'
+import { callModes, pickCall, weatherData } from '../src/labs/waiting/weather'
 import {
   check,
   clues,
@@ -61,7 +74,7 @@ import {
   samples,
 } from '../src/labs/waiting/pool'
 
-describe('第47章のリクエストの経路と権限', () => {
+describe('第61章のリクエストの経路と権限', () => {
   it('ユーザーの操作とサーバーの状態によって、経路とログが変わる', () => {
     const ends = (v: Parameters<typeof hops>[0], s: Parameters<typeof hops>[1]) => hops(v, s).map((h) => h.to)
     expect(ends('asset', 'ok')).toEqual(['dns', 'lb', 'nginx1', 'browser'])
@@ -121,7 +134,7 @@ describe('第47章のリクエストの経路と権限', () => {
   })
 })
 
-describe('第48章のリバースプロキシ', () => {
+describe('第62章のリバースプロキシ', () => {
   it('location を選ぶ順番の説明が、実行結果と一致する', () => {
     for (const { value: url } of urls)
       for (const { value: host } of hosts)
@@ -136,6 +149,11 @@ describe('第48章のリバースプロキシ', () => {
     expect(
       pickLocation({ url: '/events/12/photo.png', host: 'events.example.com', keep: 'yes' }).status,
     ).toBe('200')
+    // try_files では、消えたCSSへのリクエストもPumaに届く
+    const lost = (keep: string) =>
+      forwardData.locations.find((l) => l.path === '/assets/old.css' && l.host === 'events.example.com' && l.keep === keep)
+    expect(lost('yes')).toMatchObject({ status: '404', location: '~* png|css|js' })
+    expect(lost('try')).toMatchObject({ status: '404', location: '@puma' })
   })
   it('末尾のスラッシュでパスが変わり、転送先が停止していると別の転送先に再送する', () => {
     expect(rewrites.map((r) => [r.location, r.target, r.status, r.path])).toEqual([
@@ -177,12 +195,23 @@ describe('第48章のリバースプロキシ', () => {
   })
 })
 
-describe('第49章のレスポンスの遅れとエラー', () => {
+describe('第63章のレスポンスの遅れとエラー', () => {
   it('バッファリングを有効にすると、Pumaが書き出す時間とほかのユーザーの待ち時間が短くなる', () => {
     const [on, off] = [bufferPick('on'), bufferPick('off')]
     expect(on.held * 3).toBeLessThan(off.held)
     expect(on.wait * 3).toBeLessThan(off.wait)
     expect(Math.abs(on.rows[0].spans[0].to - off.rows[0].spans[0].to)).toBeLessThan(200)
+  })
+  it('Nginxがファイルを送信すると、Pumaのスレッドはすぐに空き、ログインなしではダウンロードできない', () => {
+    const [on, accel] = [bufferPick('on'), bufferPick('accel')]
+    expect(accel.held * 10).toBeLessThan(on.held)
+    expect(Math.abs(on.rows[0].spans[0].to - accel.rows[0].spans[0].to)).toBeLessThan(200)
+    expect(gatewayData.guard).toEqual([401, 404])
+  })
+  it('接続を使い回すと、接続元のポート番号が足りなくならない', () => {
+    expect(ports.runs.map((r) => [r.way, r.done, r.waiting])).toEqual([['each', 100, 101], ['reuse', 300, 1]])
+    expect(ports.runs[0].error).toContain('EADDRNOTAVAIL')
+    expect(ports.usual).toEqual([32768, 60999])
   })
   it('サイズの上限を超えたリクエストはRailsに届かず、413になる', () => {
     expect(gatewayData.sizes.map((s) => [s.status, s.reached])).toEqual([
@@ -220,13 +249,41 @@ describe('第49章のレスポンスの遅れとエラー', () => {
     expect(troubleRows('read')[2].spans[0].to).toBeGreaterThan(troubleRows('read')[0].spans[0].to)
     expect(JSON.stringify(gatewayData)).not.toMatch(/\/home|\/tmp/)
   })
+  it('Nginxが閉じた直後に送ったときだけレスポンスが返らず、ログにも残らない', () => {
+    const second = (t: Keepalive) => gaps.map((g) => pickReuse(t, g.value).second)
+    expect(second('5s')).toEqual([200, null, 200])
+    expect(second('75s')).toEqual([200, 200, 200])
+    expect(gaps.map((g) => pickReuse('5s', g.value).reused)).toEqual([true, true, false])
+    expect(pickReuse('5s', '5').events.map((e) => e.at)).toEqual([4.95, 5, 5.05])
+    expect(pickReuse('5s', '5').log).toHaveLength(1)
+    const [first, next] = pickReuse('5s', '8').log.map((l) => l.split(' ')[0])
+    expect(first).not.toBe(next)
+    for (const b of reuseData.burst) expect(b['200'] + (b.closed ?? 0)).toBe(b.count)
+    expect(reuseData.burst.map((b) => b.closed ?? 0)).toEqual([0, 11, 0, 0])
+    expect(Object.keys(reuseData.burst[1].errors)[1]).toBe('[alert] 20 worker_connections are not enough')
+    expect(reuseData.warning).toContain('4096 worker_connections exceed open file resource limit: 1024')
+    expect(reuseData.limited.message).toContain('Too many open files')
+    expect(reuseData.limited.lines).toBeGreaterThan(10000)
+  })
   it('サンプルごとに、ログの内容と一致する場所は1つだけになる', () => {
     const fit = incidents.map((i) => sources.filter((s) => trace(i.value, s.value).fits).map((s) => s.value))
     expect(fit).toEqual([['nginx'], ['rails'], ['nginx'], ['lb'], ['lb']])
   })
+  it('ソケットのファイルに接続できない原因は、エラーログの番号で区別できる', () => {
+    const number = (error = '') => /\((\d+): /.exec(error)?.[1]
+    expect(unixSocket.cases.map((c) => [c.name, c.status, number(c.error ?? ''), c.left.length])).toEqual([
+      ['ok', 200, undefined, 1],
+      ['stopped', 502, '2', 0],
+      ['killed', 502, '111', 1],
+      ['denied', 502, '13', 1],
+    ])
+    const [file, port] = unixSocket.full
+    expect([file.kind, file.statuses['502'], number(Object.keys(file.errors)[0])]).toEqual(['unix', 5, '11'])
+    expect([port.kind, port.statuses['200']]).toEqual(['tcp', 8])
+  })
 })
 
-describe('第50章のPumaの並行処理', () => {
+describe('第64章のPumaの並行処理', () => {
   it('終了したワーカーの代わりを、同じマスタープロセスが起動する', () => {
     expect(processes.before.map((p) => p[1] === processes.before[0][0])).toEqual([false, true, true])
     expect(processes.after.map((p) => p[0])).not.toContain(victim)
@@ -266,7 +323,7 @@ describe('第50章のPumaの並行処理', () => {
   })
 })
 
-describe('第51章のPumaの起動方法', () => {
+describe('第65章のPumaの起動方法', () => {
   it('設定の組み合わせで、読み込む回数とタイミングが変わる', () => {
     const [yes, no] = ['yes', 'no'] as const
     const sum = (preload: 'yes' | 'no', eager: 'yes' | 'no') => {
@@ -293,11 +350,48 @@ describe('第51章のPumaの起動方法', () => {
     expect(pss[2]).toBeGreaterThan(pss[0] + 20)
     expect(pss[3]).toBeGreaterThan(pss[2])
   })
+  it('短い測定では、jemallocのほうがメモリを多く使った', () => {
+    expect(allocatorRows).toHaveLength(3)
+    const [glibc, , jemalloc] = allocatorRows.map((r) => parseInt(r[2]))
+    expect(jemalloc).toBeGreaterThan(glibc)
+    expect(allocatorRequests).toBe(2000)
+  })
   it('マスタープロセスで用意すると接続が共有されてスレッドが止まり、ワーカーで用意すると起きない', () => {
     const [parent, worker] = [pickStart('parent'), pickStart('worker')]
     expect([parent.wrong > 0, parent.alive, parent.moved, parent.lost]).toEqual([true, [false], [false], 0])
     expect(parent.warning[0]).toContain('WARNING: Detected 1 Thread')
     expect([worker.wrong, worker.alive, worker.moved, worker.warning]).toEqual([0, [true], [true], []])
+  })
+  it('メモリが足りなくなったときに止まる範囲は、systemdの設定とCSVの書き方で変わる', () => {
+    const [stop, keep, lines, two, limit] = memoryWays.map((w) => sceneOf(w.value))
+    const said = (s: typeof stop, text: string) => s.journal.find((j) => j.text.includes(text))
+    expect([stop.policy, stop.restarts, keep.policy, keep.restarts]).toEqual(['stop', 1, 'continue', 0])
+    const [failed, restart] = [said(stop, "Failed with result 'oom-kill'")!, said(stop, 'Scheduled restart job')!]
+    expect(Math.round(restart.at - failed.at)).toBe(3)
+    expect(stop.pages.failed).toBeGreaterThan(keep.pages.failed + 50)
+    expect([keep, two].every((s) => s.kills.length > 0 && !said(s, 'Failed with result'))).toBe(true)
+    // 空きメモリがなくなってから強制終了までは、ほとんど応答しない。
+    expect(stop.kills[0].at).toBeGreaterThan(shortage('stop')[0].from)
+    expect(stop.unfinished).toBeGreaterThan(0)
+    // 1行ずつ書き出すと、4件とも保存できる。上限を決めると、おもにCSVが失敗する。
+    const saved = (s: typeof stop) => s.exports.filter((e) => e.status === '200').length
+    expect([lines.kills.length, lines.pages.failed, saved(lines)]).toEqual([0, 0, 4])
+    expect(limit.pages.failed).toBeLessThan(5)
+    expect(saved(limit)).toBeLessThan(2)
+    // 空きがなくなったときだけ、ディスクから大量に読み直す（1秒に100MB以上）。
+    const heaviest = (s: typeof stop) => Math.max(...s.reads.slice(2))
+    expect(heaviest(stop)).toBeGreaterThan(100_000)
+    expect([lines, limit].map(heaviest).every((kb) => kb < 5_000)).toBe(true)
+    expect(limit.kills.every((k) => k.text.startsWith('Memory cgroup out of memory'))).toBe(true)
+    expect(limit.lowest).toBeGreaterThan(300)
+    expect(memoryWays.filter((w) => pickWay(w.value).ok).map((w) => w.value)).toEqual(['lines'])
+    // 帯は、強制終了と再起動の時刻で区切る。
+    for (const { value } of memoryWays)
+      for (const { spans } of pickWay(value).rows) for (const { from, to } of spans) expect(to).toBeGreaterThanOrEqual(from)
+    // systemdがPuma全体を停止した間は、どのワーカーの帯も途切れる。
+    const booted = said(stop, 'booted in')!.at
+    for (const { spans } of pickWay('stop').rows.filter((r) => r.name.startsWith('ワーカー')))
+      expect([spans.length, spans[0].to <= failed.at, spans[1].from >= booted]).toEqual([2, true, true])
   })
   it('CurrentAttributes を使った場合だけ、別の人の名前が表示されない', () => {
     const ok = (['shared', 'thread', 'current'] as const).map((s) =>
@@ -312,7 +406,7 @@ describe('第51章のPumaの起動方法', () => {
   })
 })
 
-describe('第52章のDBコネクション待ち', () => {
+describe('第66章のDBコネクション待ち', () => {
   it('トランザクションと connection は、レスポンスを待つ間もコネクションを占有する', () => {
     const held = (s: 'each' | 'within' | 'connection' | 'block') => pickStyle(s).held
     for (const s of ['within', 'connection'] as const) expect(held(s)).toBeGreaterThan(600)
@@ -373,7 +467,19 @@ describe('第52章のDBコネクション待ち', () => {
   })
 })
 
-describe('第53章のPumaの状態', () => {
+describe('第67章のPumaの状態', () => {
+  it('Puma 6では、待っているリクエストがbacklogではなくRecv-Qに数えられる', () => {
+    const waiting = unixSocket.queue.map((q) => [
+      q.puma,
+      Number(q.ss.split('\n')[1].split(/\s+/)[1]),
+      q.workers.reduce((sum, w) => sum + w.backlog, 0),
+    ])
+    expect(waiting).toEqual([
+      ['6.6.1', 4, 0],
+      ['7.2.0', 0, 4],
+    ])
+    expect(unixSocket.queue.flatMap((q) => q.workers.map((w) => w.pool_capacity))).toEqual([0, 0, 0, 0])
+  })
   it('stateファイルを読めるユーザーだけが、Pumaを停止できる', () => {
     const out = (p: 'default' | 'narrow', a: 'deploy' | 'report') =>
       status.pickPermission(p, a).commands.map((c) => c.output)
@@ -421,5 +527,22 @@ describe('第53章のPumaの状態', () => {
     const cmds = status.cases.map((c) => status.caseCommands(c.value).map((x) => x.cmd))
     expect(new Set(cmds.map((c) => c.join())).size).toBe(1)
     expect(JSON.stringify(status.statusData)).not.toMatch(/\/home|\/tmp|control_auth_token: [0-9a-f]/)
+  })
+  it('外部サービスの遅れは、呼び出しを使わない申し込みも待たせる', () => {
+    const { threads_doing: doing, retried } = weatherData
+    expect(doing.single).toHaveLength(5)
+    for (const lines of doing.single) expect(lines).toEqual(doing.single[0])
+    expect(doing.single[0].at(-1)).toBe("app/models/weather_forecast.rb:5:in 'WeatherForecast.fetch'")
+    expect(doing.cluster).toEqual([])
+    expect(retried).toEqual([2, 1])
+
+    const [none, limited, breaker] = callModes.map((m) => pickCall(m.value))
+    for (const r of [none, limited, breaker]) expect([r.page.sent, r.booking.sent]).toEqual([48, 12])
+    for (const { spans } of none.lanes) expect(spans.find((s) => s.name === '募集ページ')!.from).toBeLessThan(1000)
+    expect([none, limited, breaker].map((r) => r.booking.got)).toEqual([2, 12, 12])
+    expect(limited.booking.longest).toBeGreaterThan(3000)
+    expect(breaker.booking.longest).toBeLessThan(1000)
+    expect(breaker.page.got).toBe(48)
+    expect(breaker.called).toBeLessThan(10)
   })
 })

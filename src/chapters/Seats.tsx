@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { useState } from 'react'
 import type { ChapterProps } from '../desk'
 import { Hint, Reading } from '../components/Lesson'
 import { CodeBlock, extractRegion } from '../components/code'
 import { Decision, Rows } from '../components/Workshop'
+import { Panel, usePanel } from '../components/Lab'
 import { firstTickets, seatData, seatQueries, type Operator, type Ticket } from '../labs/seats'
 import { CountLab, JudgeLab, SeatLab, type CountView, type SeatState } from './SeatsLab'
 import seats from '../../examples/seats/seats.rb?raw'
@@ -14,7 +14,7 @@ const firstStates = (tickets: Ticket[]): SeatState[] =>
   [0, 1, 2].map((tab) => ({ tickets, code: seatQueries.find((q) => q.tab === tab)!.sql }))
 
 export function Seats({ tab }: ChapterProps) {
-  const lab = useRef<HTMLDivElement>(null)
+  const { panel, show } = usePanel()
   const [states, setStates] = useState(() => firstStates(firstTickets))
   const [count, setCount] = useState<CountView>({ way: 'each', total: 3 })
   const [operator, setOperator] = useState<Operator>('==')
@@ -26,24 +26,10 @@ export function Seats({ tab }: ChapterProps) {
         code: i === tab && next.code !== undefined ? next.code : s.code,
       })),
     )
-  function show(label: string, action?: () => void) {
-    return (
-      <button
-        onClick={() => {
-          action?.()
-          lab.current?.focus({ preventScroll: true })
-          lab.current?.scrollIntoView({ block: 'start' })
-        }}
-      >
-        {label}
-        <ChevronRight size={16} />
-      </button>
-    )
-  }
   const query = (label: string, name: string) => show(label, () => change({ code: sqlOf(name) }))
   return (
     <>
-      <div className="server-panel" ref={lab} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 3 ? (
           <CountLab view={count} select={setCount} />
         ) : tab === 4 ? (
@@ -51,12 +37,12 @@ export function Seats({ tab }: ChapterProps) {
         ) : (
           <SeatLab key={tab} tab={tab} state={states[tab]} change={change} />
         )}
-      </div>
-      <Reading id="31" tab={tab}>
+      </Panel>
+      <Reading id="37" tab={tab}>
         <>
           <h2>名簿は2人なのに、募集ページは満席だった</h2>
           <p>
-            夜の天体観測会の定員は3人です。募集ページを公開した日の夕方、主催者から「名簿には伊藤さんと青木さんの2人しかいないのに、募集ページは満席になっています」と連絡がありました。
+            夜の天体観測会の定員は3人です。募集ページに残席数を表示したところ、公開した日の夕方に主催者から「名簿には伊藤さんと青木さんの2人しかいないのに、募集ページは満席になっています」と連絡がありました。
           </p>
           <p>
             空席数（残席数）は「定員 − 予約した人数」で計算します。定員は <code>events</code>{' '}
@@ -77,7 +63,7 @@ export function Seats({ tab }: ChapterProps) {
             には、行を並べる順番に使うカラムを指定します。
           </p>
           <p>
-            次のボタンを押すと、上の画面の入力欄にこのSQLが入ります。続けて「SQLを実行」を押し、結果を確認してください。
+            次のボタンを押すと、実習の入力欄にこのSQLが入ります。続けて「SQLを実行」を押し、結果を確認してください。
           </p>
           {query('2つのテーブルを結合するSQLを試す', '2つのテーブルを結合する')}
           <p>
@@ -133,14 +119,14 @@ export function Seats({ tab }: ChapterProps) {
         <>
           <h2>キャンセルした予約まで数えていた</h2>
           <p>
-            第15章では、キャンセルした予約のレコードを削除せず、<code>status</code> を{' '}
+            第16章では、キャンセルした予約のレコードを削除せず、<code>status</code> を{' '}
             <code>cancelled</code> に更新しました。名簿に表示するのは <code>confirmed</code>{' '}
             の予約だけです。一方、募集ページは次のSQLで、すべての予約を数えていました。
           </p>
           <CodeBlock title="募集ページが発行していたSQL" lang="sql" code={sqlOf('すべての予約を引く')} />
           {query('募集ページと同じSQLを試す', 'すべての予約を引く')}
           <p>
-            夜の天体観測会の残席数は、名簿から計算すると1ですが、SQLの結果は0です。上の画面で予約番号1の{' '}
+            夜の天体観測会の残席数は、名簿から計算すると1ですが、SQLの結果は0です。実習で予約番号1の{' '}
             <code>status</code> を <code>confirmed</code>{' '}
             に変えて実行すると、予約中が3件になり、どちらも0で一致します。キャンセルした予約が1件もなければ、この不具合には気づけません。
           </p>
@@ -205,7 +191,7 @@ export function Seats({ tab }: ChapterProps) {
         <>
           <h2>変更履歴も結合したら、また満席になった</h2>
           <p>
-            修正から数日後、主催者から「予約した後に名前を変更した人も分かるようにしてほしい」と要望がありました。第15章で作成した変更履歴の{' '}
+            修正から数日後、主催者から「予約した後に名前を変更した人も分かるようにしてほしい」と要望がありました。第16章で作成した変更履歴の{' '}
             <code>booking_changes</code>{' '}
             テーブルも結合したところ、夜の天体観測会がまた満席になりました。
           </p>
@@ -282,7 +268,7 @@ export function Seats({ tab }: ChapterProps) {
           {show('30件のイベントをまとめて集計する書き方を見る', () => setCount({ way: 'group', total: 30 }))}
           <p>
             <code>group(:event_id).count</code>{' '}
-            はイベントIDをキー、人数を値にしたハッシュを返します。イベントが30件でもSQLは2本です。予約のないイベントはハッシュに含まれないので、
+            は第33章で使った集計の書き方で、イベントIDをキー、人数を値にしたハッシュを返します。イベントが30件でもSQLは2本です。予約のないイベントはハッシュに含まれないので、
             <code>fetch(event.id, 0)</code> と書き、キーがなければ0を返すようにします。
           </p>
           <h3>left_joins に追加した条件はどこに入るか</h3>
@@ -306,8 +292,8 @@ export function Seats({ tab }: ChapterProps) {
           />
           <p>
             <code>-&gt; {'{ confirmed }'}</code> は関連付けで取得するレコードを絞り込む条件です。
-            <code>confirmed_reservations</code>{' '}
-            という名前からはモデル名を推測できないので、<code>class_name</code> で指定します。
+            <code>confirmed_reservations</code> という名前からはモデル名を推測できないので、第13章の <code>hosted_events</code>{' '}
+            と同じように <code>class_name</code> で指定します。
           </p>
           {show('予約中だけの関連付けを結合する書き方を見る', () => setCount({ way: 'on', total: 3 }))}
           <p>
@@ -330,7 +316,8 @@ export function Seats({ tab }: ChapterProps) {
           </p>
           <p>
             予約から計算できる人数を別のカラムにも保存しているので、2つの値がずれることがあります。<code>counter_cache</code>{' '}
-            を使うなら、ステータスを変えるすべての処理でカラムも更新し、ずれを見つけて修正する手順も用意します。今の予約件数なら、必要なときに数えれば足ります。
+            を使うなら、ステータスを変えるすべての処理でカラムも更新し、ずれを見つけて修正する手順も用意します。counter_cultureというgemなら、<code>status</code>{' '}
+            が変わったときも人数を増減するように設定でき、数え直してずれを直すメソッドもあります。今の予約件数なら、必要なときに数えれば足ります。
           </p>
         </>
         <>
@@ -345,7 +332,7 @@ export function Seats({ tab }: ChapterProps) {
             code={extractRegion(seats, 'create')}
           />
           <p>
-            満席なら409を返し、予約を保存しません。409は第15章でも使ったステータスコードで、「今の状態では受け付けられない」ことを表します。残席数の計算にも申し込みの判定にも、名簿と同じ{' '}
+            満席なら409を返し、予約を保存しません。409は第15章で使ったステータスコードで、「今の状態では受け付けられない」ことを表します。残席数の計算にも申し込みの判定にも、名簿と同じ{' '}
             <code>confirmed</code> を使います。
           </p>
           <h3>予約人数が定員を超えている場合</h3>
@@ -389,7 +376,7 @@ export function Seats({ tab }: ChapterProps) {
           />
           <h3>この判定で防げること、防げないこと</h3>
           <p>
-            1人ずつ申し込む場合は、この判定で定員を守れます。しかし、2人がほぼ同時に申し込むと、どちらの処理も「残り1席」と判定してから保存することがあります。その対策は第34章で扱います。
+            1人ずつ申し込む場合は、この判定で定員を守れます。しかし、2人がほぼ同時に申し込むと、どちらの処理も「残り1席」と判定してから保存することがあります。その対策は第40章で扱います。
           </p>
           <p>
             次の章では、人数の数え方が正しくても名簿がおかしくなる例を調べます。同じ人が名簿に2回載っていました。

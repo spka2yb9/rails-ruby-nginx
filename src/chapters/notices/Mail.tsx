@@ -2,17 +2,43 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Hint, Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { errorName, mailData } from '../../labs/notices/mail'
-import { BuildLab, DraftLab, SendLab, TraceLab, type BuildView, type DraftView, type SendView, type TraceView } from './MailLab'
+import { outcomeRows, pickDomain, routeOptions, zone } from '../../labs/notices/domain'
+import { stopData, stopTable } from '../../labs/notices/stops'
+import { linkRows, type AddressView } from '../../labs/notices/address'
+import {
+  AddressLab,
+  BuildLab,
+  DomainLab,
+  DraftLab,
+  SendLab,
+  StopLab,
+  TraceLab,
+  type BuildView,
+  type DomainView,
+  type DraftView,
+  type SendView,
+  type StopView,
+  type TraceView,
+} from './MailLab'
 import mailer from '../../../examples/confirmation_mail/mailer.rb?raw'
 import text from '../../../examples/confirmation_mail/views/reservation_mailer/confirmed.text.erb?raw'
 import draft from '../../../examples/confirmation_mail/views/draft_mailer/time.text.erb?raw'
 import locale from '../../../examples/confirmation_mail/ja.yml?raw'
 import spec from '../../../examples/confirmation_mail/record_spec.rb?raw'
+import stops from '../../../examples/mail_stops/app.rb?raw'
+import stopRoutes from '../../../examples/mail_stops/record_spec.rb?raw'
+import address from '../../../examples/email_change/app.rb?raw'
 
 const { drafts } = mailData
+/** 78文字を超えるヘッダーの行を、空白の位置で折り返す。 */
+const fold = (line: string): string => {
+  const at = line.length > 78 ? line.lastIndexOf(' ', 78) : -1
+  return at < 5 ? line : `${line.slice(0, at)}\n${fold('    ' + line.slice(at + 1))}`
+}
+const dns = (...names: (keyof typeof zone)[]) => names.map((name) => `${name}.  TXT\n  "${zone[name]}"`).join('\n\n')
 
 export function ConfirmationMail({ tab }: ChapterProps) {
   const { panel, show } = usePanel()
@@ -20,20 +46,29 @@ export function ConfirmationMail({ tab }: ChapterProps) {
   const [point, setPoint] = useState<DraftView>({ point: 'time', draft: 'before' })
   const [send, setSend] = useState<SendView>({ answer: 'accepted', errors: 'raise' })
   const [trace, setTrace] = useState<TraceView>({ fate: 'gone', depth: '1' })
+  const [domain, setDomain] = useState<DomainView>({ setting: 'none', route: 'app' })
+  const [stop, setStop] = useState<StopView>({ scene: 'gone', code: 'before' })
+  const [change, setChange] = useState<AddressView>({ timing: 'now', password: 'silent', scene: 'typo' })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <BuildLab view={build} select={setBuild} />
         ) : tab === 1 ? (
           <DraftLab view={point} select={setPoint} />
         ) : tab === 2 ? (
           <SendLab view={send} select={setSend} />
-        ) : (
+        ) : tab === 3 ? (
           <TraceLab view={trace} select={setTrace} />
+        ) : tab === 4 ? (
+          <DomainLab view={domain} select={setDomain} />
+        ) : tab === 5 ? (
+          <StopLab view={stop} select={setStop} />
+        ) : (
+          <AddressLab view={change} select={setChange} />
         )}
-      </div>
-      <Reading id="42" tab={tab}>
+      </Panel>
+      <Reading id="54" tab={tab}>
         <>
           <h2>「予約できていますか」という問い合わせ</h2>
           <p>
@@ -41,7 +76,7 @@ export function ConfirmationMail({ tab }: ChapterProps) {
             <code>confirmed</code> です。伊藤さんが後から自分で確認できるように、予約番号と開催日時をメールでも送ることにします。
           </p>
           <p>
-            メールは差出人、宛先、件名、本文をまとめたデータです。アプリはメールを作成し、配信を担当するSMTPサーバーに送信します。SMTPはメールを送信するときに使うプロトコルです。RailsではAction Mailerを使って、メールを作成し、SMTPサーバーに送信します。
+            第51章では <code>Net::SMTP</code> を使い、宛先と短い文だけをSMTPサーバーに送りました。予約確認メールには差出人と件名を付け、本文に開催日時やリンクも書きます。RailsのAction Mailerを使うと、これらをまとめたメールを作成し、SMTPサーバーに送信できます。SMTPはメールを送信するときに使うプロトコルの名前です。この章でも、本人の画面から申し込んだときのメールだけを扱います。
           </p>
           <CodeBlock title="app/mailers/reservation_mailer.rb" lang="rb" code={extractRegion(mailer, 'mailer')} />
           <p>
@@ -50,7 +85,7 @@ export function ConfirmationMail({ tab }: ChapterProps) {
             <code>default</code> で指定しました。本文はメソッドと同じ名前のテンプレートから作成します。下のテンプレートにある <code>in_time_zone</code>、<code>l</code>、<code>reservation_url</code>{' '}
             は次の節で説明します。
           </p>
-          <CodeBlock title="app/views/reservation_mailer/confirmed.text.erb" lang="txt" code={text.trim()} />
+          <CodeBlock title="app/views/reservation_mailer/confirmed.text.erb" lang="erb" code={text.trim()} />
           <h3>HTML形式とテキスト形式</h3>
           <p>
             メールの本文には表やリンクを使えるHTML形式と、文字だけのテキスト形式があります。<code>confirmed.html.erb</code> と{' '}
@@ -74,7 +109,7 @@ export function ConfirmationMail({ tab }: ChapterProps) {
           <CodeBlock title="app/controllers/reservations_controller.rb" lang="rb" code={extractRegion(mailer, 'create')} />
           <p>
             <code>BookingIntake.call</code>{' '}
-            は第37章で作成した予約の受付処理です。予約をコミットしてから戻り値を返すので、次の行でメールを送信すれば、保存されなかった予約の確認メールを送ることはありません。
+            は第47章で作成した予約の受付処理です。予約をコミットしてから戻り値を返すので、次の行でメールを送信すれば、保存されなかった予約の確認メールを送ることはありません。
           </p>
           <p>
             <code>ReservationMailer.confirmed(reservation)</code>{' '}
@@ -100,27 +135,28 @@ export function ConfirmationMail({ tab }: ChapterProps) {
         <>
           <h2>開催日時が「10:00 UTC」と表示された</h2>
           <p>
-            最初に作成したテンプレートは日時の値をそのまま埋め込んでいました。<code>config.time_zone</code>{' '}
-            を設定していない状態で試しに送信すると、19時に始まるイベントの開催日時が10時と書かれていました。
+            最初に作成したテンプレートは日時の値をそのまま埋め込んでいました。メールの動作を試すために用意した小さなアプリには、第12章で設定した{' '}
+            <code>config.time_zone</code> がありません。このアプリから送信すると、19時に始まるイベントの開催日時が10時と書かれていました。
           </p>
-          <CodeBlock title="app/views/reservation_mailer/confirmed.text.erb（修正前）" lang="txt" code={draft.trim()} />
+          <CodeBlock title="app/views/reservation_mailer/confirmed.text.erb（修正前）" lang="erb" code={draft.trim()} />
           {show('日時をそのまま埋め込む', () => setPoint({ point: 'time', draft: 'before' }))}
           <p>
-            第14章で説明したように、データベースには日時をUTCで保存しています。Railsは読み込んだ日時を <code>config.time_zone</code>{' '}
-            で設定したタイムゾーンに変換しますが、この設定がなければUTCのままです。第14章のように <code>Tokyo</code> を設定していても、表示されるのは{' '}
+            第15章で説明したように、データベースには日時をUTCで保存しています。Railsは読み込んだ日時を <code>config.time_zone</code>{' '}
+            で設定したタイムゾーンに変換しますが、この設定がなければUTCのままです。<code>Tokyo</code> を設定しても、表示されるのは{' '}
             <code>{drafts.tokyo.replace('開催日時　', '')}</code> で、読みやすい書式ではありません。
           </p>
           <p>
-            そこで、日本時間に変換してから、日時の書式を指定して表示します。書式は言語ごとの設定ファイルに定義します。
-            <code>config.i18n.default_locale</code> に <code>:ja</code> を設定すると、次の <code>ja.yml</code> の書式が使われます。
+            そこで、日本時間に変換してから、日時の書式を指定して表示します。第12章と同じように、書式は <code>ja.yml</code>{' '}
+            に定義します。
           </p>
           <CodeBlock title="config/locales/ja.yml" lang="yml" code={locale.trim()} />
           {show('日本時間と曜日を表示する', () => setPoint({ point: 'time', draft: 'after' }))}
           <p>
-            テンプレートの <code>in_time_zone("Tokyo")</code> は、日時を日本時間に変換するメソッドです。<code>l</code> は第14章の{' '}
-            <code>I18n.l</code> と同じで、日時を <code>ja.yml</code> で定義した書式の文字列に変換します。書式の <code>%a</code> は{' '}
-            <code>abbr_day_names</code> の曜日に置き換わります。<code>%-m</code> にある <code>-</code>{' '}
-            は、先頭の0を省く指定です。
+            テンプレートの <code>in_time_zone("Tokyo")</code>{' '}
+            は、日時を日本時間に変換するメソッドです。予約サービスでは <code>config.time_zone</code>{' '}
+            を設定済みですが、本文に「日本時間」と書くので、設定が変わっても食い違わないように、テンプレートでも変換します。<code>l</code>{' '}
+            は、第12章と同じように、日時を <code>ja.yml</code> で定義した書式の文字列に変換します。書式の <code>%a</code> は{' '}
+            <code>abbr_day_names</code> の曜日に置き換わります。
           </p>
           <p>
             メールは転送されたり、何日も後に読み返されたりします。年、曜日、「日本時間」まで書いておけば、メールだけを読んでも開催日時を取り違えません。
@@ -144,6 +180,10 @@ export function ConfirmationMail({ tab }: ChapterProps) {
             この設定がないと、<code>reservation_url</code> も <code>Missing host to link to!</code>{' '}
             というエラーになります。コントローラーは受信したリクエストからホスト名を取得できますが、メーラーはリクエストを参照できません。
           </p>
+          <p>
+            送信に使うSMTPサーバーは同じファイルの <code>config.action_mailer.smtp_settings</code>{' '}
+            に、ホスト名、ポート番号、ユーザー名、パスワードで指定します。指定しなければ、Railsを実行しているサーバーの25番ポートに接続します。パスワードは第17章で使ったcredentialsに保存し、このファイルには書きません。
+          </p>
           <h3>複数の参加者に送るときの宛先</h3>
           <p>
             悪天候でイベントを中止するときは、予約中の全員にメールで通知します。一度に送信しようとして、宛先に全員のメールアドレスを指定しました。
@@ -151,13 +191,35 @@ export function ConfirmationMail({ tab }: ChapterProps) {
           <CodeBlock title="app/mailers/event_mailer.rb（修正前）" lang="rb" code={extractRegion(mailer, 'together')} />
           {show('全員のメールアドレスを1通の宛先に指定する', () => setPoint({ point: 'to', draft: 'before' }))}
           <p>
-            メールを受信した人には、ほかの参加者のメールアドレスも見えます。第13章では名簿に表示する項目を予約番号と名前だけに絞りました。名簿にも載せていないメールアドレスを、このメールで参加者全員に公開したことになります。送信したメールは取り消せません。
+            メールを受信した人には、ほかの参加者のメールアドレスも見えます。第14章では名簿に表示する項目を予約番号と名前だけに絞りました。名簿にも載せていないメールアドレスを、このメールで参加者全員に公開したことになります。送信したメールは取り消せません。
           </p>
           <CodeBlock title="app/mailers/event_mailer.rb" lang="rb" code={extractRegion(mailer, 'each')} />
           {show('1人に1通ずつ作成する', () => setPoint({ point: 'to', draft: 'after' }))}
           <p>
-            引数をイベントから予約に変更しました。呼び出す側では、<code>confirmed</code>{' '}
+            引数をイベントから予約に変更しました。呼び出す側では <code>confirmed</code>{' '}
             の予約を1件ずつ渡し、1人に1通ずつメールを作成します。途中で送信に失敗しても、誰まで送信したかを予約ごとに調べられます。
+          </p>
+          <h3>ブラウザでメールの表示を確認する</h3>
+          <p>
+            テンプレートを直すたびにメールを送信しなくても、Action Mailerのプレビューを使えば、開発環境のブラウザで表示を確認できます。次のクラスを作り、
+            <code>http://localhost:3000/rails/mailers</code> を開きます。
+          </p>
+          <CodeBlock
+            title="spec/mailers/previews/reservation_mailer_preview.rb"
+            lang="rb"
+            code={'class ReservationMailerPreview < ActionMailer::Preview\n  def confirmed = ReservationMailer.confirmed(Reservation.first)\nend'}
+          />
+          <p>
+            一覧から <code>confirmed</code>{' '}
+            を選ぶと、開発環境のデータベースにある予約の値で、HTML形式とテキスト形式を切り替えて表示できます。本番環境では、このURLは404になります。
+          </p>
+          <p>
+            申し込みの画面を操作して、実際に作成されたメールを見たいときは、letter_openerというgemを使えます。
+            <code>Gemfile</code> の <code>development</code> グループに追加し、
+            <code>config/environments/development.rb</code> に{' '}
+            <code>config.action_mailer.delivery_method = :letter_opener</code>{' '}
+            と書くと、メールを送信せずにブラウザで開きます。コンテナの中で動かしていてブラウザが開かないときは、
+            <code>tmp/letter_opener</code> に保存されたHTMLファイルを開いてください。
           </p>
           <h3>メールの内容をテストするRSpec</h3>
           <p>
@@ -167,7 +229,7 @@ export function ConfirmationMail({ tab }: ChapterProps) {
           </p>
           <CodeBlock title="spec/mailers/reservation_mailer_spec.rb" lang="rb" code={extractRegion(spec, 'spec')} />
           <p>
-            <code>ticket</code> は、このテストのために作成した伊藤さんの予約です。<code>text_part</code> はテキスト形式、
+            <code>ticket</code> はこのテストのために作成した伊藤さんの予約です。<code>text_part</code> はテキスト形式、
             <code>html_part</code> はHTML形式の本文で、送信用にエンコードされた文字列を <code>decoded</code>{' '}
             で元に戻します。日時とリンクは両方の本文でテストしているので、片方のテンプレートだけを修正すると、このテストは失敗します。
           </p>
@@ -231,7 +293,7 @@ export function ConfirmationMail({ tab }: ChapterProps) {
           <Hint>
             この行が出力されるのは、ログレベルが <code>debug</code>{' '}
             のときだけです。Railsの本番環境のデフォルトは <code>info</code>{' '}
-            なので、何も出力されません。メールの送信状況を後から調べるには、予約番号と送信結果をアプリで記録します。記録するテーブルは第44章で作成します。
+            なので、何も出力されません。メールの送信状況を後から調べるには、予約番号と送信結果をアプリで記録します。記録するテーブルは第56章で作成します。
           </Hint>
           <h3>レスポンスが返らない場合</h3>
           <p>SMTPサーバーがレスポンスを返す前に、通信が途切れることもあります。</p>
@@ -254,7 +316,7 @@ export function ConfirmationMail({ tab }: ChapterProps) {
             ]}
           />
           <p>
-            予約は確定しているので、メールの送信結果に関係なく完了画面を表示したいところです。そのために、第43章でメールの送信をバックグラウンドジョブにします。
+            予約は確定しているので、メールの送信結果に関係なく完了画面を表示したいところです。そのために、第55章でメールの送信をバックグラウンドジョブにします。
           </p>
           <Decision
             label="注文確認メールの送信エラー"
@@ -278,7 +340,7 @@ export function ConfirmationMail({ tab }: ChapterProps) {
             と出力されていたので、担当者は「送信しました」と答えました。ところが、伊藤さんにはまだメールが届いていません。
           </p>
           <p>
-            この節では、ログレベルを <code>debug</code>、<code>raise_delivery_errors</code> を <code>true</code>{' '}
+            この節ではログレベルを <code>debug</code>、<code>raise_delivery_errors</code> を <code>true</code>{' '}
             に設定しています。<code>Delivered mail</code> と出力されていれば、SMTPサーバーはメールを受け付けています。
           </p>
           <p>アプリが送信したメールは、本人に直接届くわけではなく、いくつかのサーバーを経由します。</p>
@@ -331,6 +393,9 @@ export function ConfirmationMail({ tab }: ChapterProps) {
             という識別子が付きます。SMTPサーバーのログにも同じ値が残っていれば、時刻や宛先で検索するより正確に、1通のメールを追跡できます。ただし、Amazon
             SESのように、この値を自分で付け直す配信サービスもあります。その場合は、配信サービスが返したIDを記録しておきます。
           </Hint>
+          <p>
+            宛先のメールアドレスはSMTPサーバーのログと配信サービスにも残ります。第17章で作った保存場所の一覧に、この2つの場所となくなる時期を書き足しておきます。
+          </p>
           <Decision
             label="会議の案内"
             hint="会議室の予約システムで、取引先から「案内のメールが届いていない」と連絡がありました。SMTPサーバーのログには、取引先のメールサーバーが受信したと記録されています。どう対応しますか。"
@@ -345,6 +410,374 @@ export function ConfirmationMail({ tab }: ChapterProps) {
               ],
             ]}
           />
+        </>
+        <>
+          <h2>本物の確認メールが迷惑メールに入っていた</h2>
+          <p>
+            伊藤さんの問い合わせの後も「確認メールが迷惑メールフォルダに入っていた」という連絡が続きました。どのメールも、宛先のメールサーバーは受信しています。
+          </p>
+          <p>
+            メールの差出人には、送信する側が好きなメールアドレスを書けます。別の人が <code>booking@events.example.com</code>{' '}
+            を差出人にしたメールを送信することもできます。そこで、受信するメールサーバーは、差出人のドメインの持ち主が送信を認めたメールかどうかを確認します。確認できないメールは迷惑メールとして扱われたり、受信を拒否されたりします。
+          </p>
+          <p>
+            確認に使う情報は、ドメインの持ち主がDNSに登録しておきます。第24章ではDNSを使い、ホスト名からIPアドレスを調べました。DNSには文字列を公開するTXTレコードもあり、メールを受信したサーバーはこの内容を参照します。
+          </p>
+          {show('何も登録していない場合を見る', () => setDomain({ setting: 'none', route: 'app' }))}
+          <p>
+            <code>events.example.com</code>{' '}
+            には何も登録していませんでした。「なりすまし」に切り替えても、結果は変わりません。送信元のIPアドレスは違いますが、どちらが本物なのかを受信するサーバーが調べる方法はありません。
+          </p>
+          <h3>SPFによる送信サーバーの登録</h3>
+          <p>SPFはそのドメインのメールを送信するサーバーを、DNSに登録しておく仕組みです。予約サービスのSMTPサーバーのIPアドレスを登録します。</p>
+          <CodeBlock title="DNSに登録するTXTレコード（SPF）" lang="txt" code={dns('events.example.com')} />
+          {show('SPFを登録した場合を見る', () => setDomain({ setting: 'spf', route: 'app' }))}
+          <p>
+            予約サービスから送信したメールは <code>pass</code> になりました。<code>-all</code> は登録していないサーバーから届いたメールを <code>fail</code>{' '}
+            にする指定なので、なりすましは <code>fail</code> です。
+          </p>
+          <p>
+            1つのドメインに登録できるSPFのレコードは1つだけです。社内のメールなどのレコードがすでにあれば、2つ目を足さずに、その行に <code>ip4:</code>{' '}
+            や <code>include:</code> を書き加えます。2つあると確認の結果が <code>permerror</code>{' '}
+            というエラーになり、それまで届いていた社内のメールまで失敗します。
+          </p>
+          <p>
+            「転送されたメール」に切り替えると、こちらも <code>fail</code>{' '}
+            になります。以前のメールアドレスに届いたメールを、新しいメールアドレスに転送している人がいるとします。受信するサーバーに接続するのは転送したサーバーなので、IPアドレスが登録した値と一致しません。
+          </p>
+          <h3>DKIMによるメールの署名</h3>
+          <p>
+            DKIMは、送信するサーバーがメールの本文と、差出人や件名などのヘッダーに署名を付ける仕組みです。署名には送信するサーバーだけが持つ秘密鍵を使い、署名を検証するための公開鍵をDNSに登録します。
+          </p>
+          <CodeBlock
+            title="DNSに登録するTXTレコード（DKIM。公開鍵は途中まで）"
+            lang="txt"
+            code={dns('app._domainkey.events.example.com', 'haishin._domainkey.events.example.com')}
+          />
+          <p>
+            <code>app</code> は予約サービスのSMTPサーバー、<code>haishin</code>{' '}
+            はこの後で使う配信サービスの公開鍵です。署名はメールの一部なので、転送された後も残ります。本文が書き換えられていなければ、転送した先のサーバーでも検証に成功します。
+          </p>
+          <h3>DMARCによる扱いの指定</h3>
+          <p>
+            確認メールの送信を、外部の配信サービスに切り替えることにしました。SPFを登録しただけの状態で、配信サービスから送信します。
+          </p>
+          {show('配信サービスから送信した場合を見る', () => setDomain({ setting: 'spf', route: 'haishin' }))}
+          <p>
+            SPFの結果は <code>pass</code> です。ただし、確認したのは配信サービスのドメイン <code>mail.haishin.example</code> でした。SPFが調べるのは、SMTPの <code>MAIL FROM</code>{' '}
+            で渡したメールアドレスのドメインです。伊藤さんの画面に表示される差出人のドメインとは限りません。
+          </p>
+          <p>
+            DMARCは、SPFかDKIMで確認したドメインが差出人のドメインと一致するかを調べる仕組みです。一致しなかったメールの扱いを、ドメインの持ち主が <code>p</code> で指定します。
+          </p>
+          <CodeBlock title="DNSに登録するTXTレコード（DMARC）" lang="txt" code={dns('_dmarc.events.example.com')} />
+          <Rows
+            label="pに指定する値"
+            columns={['p の値', '一致しなかったメールの扱い']}
+            rows={[
+              ['none', '扱いを指定しない。結果の報告だけを受け取る'],
+              ['quarantine', '迷惑メールとして扱うように求める'],
+              ['reject', '受信を拒否するように求める'],
+            ]}
+          />
+          {show('署名を付けずに、拒否を指定した場合を見る', () => setDomain({ setting: 'unsigned', route: 'haishin' }))}
+          <p>
+            なりすましだけでなく、配信サービスから送信した本物のメールも拒否されます。DKIMの署名を付けていないため、差出人のドメインと一致するものがありません。転送されたメールも同じ理由で拒否されます。
+          </p>
+          <p>
+            このような間違いに気づけるように、最初は <code>p=none</code> を登録します。受信したサーバーは送信元のIPアドレスごとに件数と確認の結果を集計し、<code>rua</code>{' '}
+            に書いたメールアドレスへ報告します。報告を読んで、本物のメールを送信しているのに確認に失敗しているサーバーを探し、署名やDNSの登録を直します。失敗がなくなってから <code>quarantine</code>、<code>reject</code>{' '}
+            の順に変更します。
+          </p>
+          {show('3つとも登録した場合を見る', () => setDomain({ setting: 'all', route: 'forwarded' }))}
+          <p>
+            転送されたメールのSPFは <code>fail</code>{' '}
+            のままですが、DKIMの署名が差出人のドメインと一致したので、DMARCは <code>pass</code> になりました。受信したサーバーは確認の結果をメールのヘッダーに書き加えます。
+          </p>
+          <CodeBlock title="受信したメールのヘッダー（一部。長い行は折り返した）" lang="txt" code={pickDomain('all', 'forwarded').header.split('\n').map(fold).join('\n')} />
+          <p>
+            「迷惑メールに入る」と問い合わせを受けたら、自分宛てにも同じメールを送信し、<code>Authentication-Results</code>{' '}
+            を調べてください。Gmailでは「メッセージのソースを表示」で開けます。登録した情報ごとの結果は次の表のとおりです。
+          </p>
+          <Rows label="登録した情報と送信元ごとの、DMARCの結果" columns={['DNSに登録した情報', ...routeOptions.map((r) => r.label)]} rows={outcomeRows} />
+          <p>
+            差出人のドメインを確認できても、受信トレイに入るとは限りません。迷惑メールとして報告された割合や、本文の内容も判定に使われます。
+          </p>
+          <Hint>
+            Gmailは個人のアカウント宛てに送信するすべての人に、SPFかDKIMの設定を求めています。1日に5,000通以上を送信する場合は、SPF、DKIM、DMARCの3つが必要です（2026年12月24日に確認）。Amazon
+            SESは送信するメールにDKIMの署名を付けるので、発行された公開鍵のレコードを自分のドメインのDNSに登録します。<code>MAIL FROM</code>{' '}
+            のドメインはデフォルトではSESのものです。自分のドメインに変更すると、SPFでも差出人のドメインと一致します。
+          </Hint>
+          <Decision
+            label="なりすましのメールの対策"
+            hint="通販サイトのドメインを差出人にした、なりすましのメールが見つかりました。注文確認メールは自社のサーバーから、セールの案内は外部の配信サービスから送信しています。登録しているのはSPFだけです。今日、何を登録しますか。"
+            options={[
+              [
+                'DMARCを p=reject で登録する',
+                'なりすましのメールは拒否されます。配信サービスが送信するセールの案内も、差出人のドメインと一致しないので拒否されます。注文確認メールも、転送している人には届きません。',
+              ],
+              [
+                '2つの送信元でDKIMの署名を設定し、DMARCを p=none で登録する',
+                '報告を読むと、本物のメールが確認に成功しているかを調べられます。なりすましのメールはまだ拒否されないので、注文した人には公式の差出人と、確認する方法をサイトで知らせます。',
+              ],
+            ]}
+          />
+        </>
+        <>
+          <h2>届かない宛先に送信を続け、配信サービスから警告された</h2>
+          <p>
+            配信サービスを使い始めて1か月後、「バウンスした割合が高くなっています」と警告が届きました。メールアドレスを変えた人や、入力を間違えた人にも、予約や変更のたびにメールを送信していたからです。
+          </p>
+          <p>
+            存在しない宛先に何度も送信すると、迷惑メールの業者と区別できなくなります。配信サービスはこの割合が高いアカウントの送信を停止することがあります。停止されると、新しく予約した人にも確認メールが届きません。Amazon
+            SESはバウンスした割合を2%未満、迷惑メールとして報告された割合を0.1%未満に保つように勧めています。第53章で調べたように、存在しないアドレスで大量に会員登録されたときも、バウンスした割合が上がります。
+          </p>
+          <h3>送信を止める宛先を記録する</h3>
+          <p>
+            配信サービスはバウンスや迷惑メールの報告があったことを、HTTPのリクエストなどで通知します。通知を受け取るURLの作り方と送信元の確認は第58章で扱うので、ここでは受け取った通知を使って送信を止める処理だけを作ります。
+          </p>
+          <CodeBlock title="バウンスの通知（Amazon SESの形式。一部）" lang="json" code={JSON.stringify(stopData.notice, null, 2)} />
+          <CodeBlock title="db/migrate/20270610000000_create_mail_stops.rb（テーブル定義の部分）" lang="rb" code={extractRegion(stops, 'table')} />
+          <CodeBlock title="app/models/delivery_notice.rb" lang="rb" code={extractRegion(stops, 'receive')} />
+          <p>
+            <code>receive</code> には、JSONをハッシュに変換し、第49章で使った <code>deep_symbolize_keys</code>{' '}
+            でキーをシンボルにしてから渡します。<code>Permanent</code> は、宛先が存在しない場合のように、再送しても届かないエラーです。受信トレイがいっぱいの場合は <code>Transient</code>{' '}
+            と通知されます。時間を置けば届くことがあるので、送信を止めません。
+          </p>
+          <CodeBlock title="app/models/mail_stop.rb と app/mailers/application_mailer.rb" lang="rb" code={extractRegion(stops, 'stop')} />
+          <p>
+            <code>before_deliver</code> に書いた処理は、メールを送信する直前に実行されます。<code>throw :abort</code>{' '}
+            は送信を中止する書き方です。すべてのメーラーが継承するクラスに書いたので、画面やジョブのどこから送信しても、この確認が実行されます。<code>intersect?</code>{' '}
+            は、2つの配列に同じ要素があるかを調べるメソッドです。
+          </p>
+          <p>
+            <code>before_deliver</code> はRails 7.1で追加されました。7.0までのアプリでは、送信の直前に呼び出されるクラスを{' '}
+            <code>register_interceptor</code> で登録し、<code>delivering_email</code> メソッドの中で{' '}
+            <code>message.perform_deliveries = false</code> として送信を中止します。
+          </p>
+          {show('宛先が存在しなかった後の送信を見る', () => setStop({ scene: 'gone', code: 'after' }))}
+          <p>
+            送信を止めると、本人には確認メールが届かない理由が分かりません。会員が自分の予約を確認するマイページに「メールを届けられませんでした。メールアドレスを確認してください」と表示します。新しいメールアドレスは <code>mail_stops</code>{' '}
+            にないので、変更した後はこれまでどおりに送信できます。
+          </p>
+          <h3>お知らせのメールを停止できるようにする</h3>
+          <p>
+            主催者から「過去の参加者に次のイベントを知らせたい」と依頼がありました。予約確認メールは予約した人に必要な連絡です。お知らせを受け取るかどうかは、本人に選んでもらいます。申し込み画面に「次のイベントのお知らせを受け取る」というチェックボックスを追加し、最初は選択していない状態にします。選択した会員と日時を保存し、お知らせはその会員だけに送ります。
+          </p>
+          <CodeBlock title="app/models/account.rb と app/mailers/news_mailer.rb（一部）" lang="rb" code={extractRegion(stops, 'news')} />
+          <p>
+            <code>generates_token_for</code>{' '}
+            は会員のIDと用途を含む署名付きのトークンを作る機能です。トークンを受け取ったサーバーは署名を検証し、どの会員の手続きかを調べます。ログインしていなくても停止でき、番号を書き換えてほかの人のお知らせを止めることはできません。有効期限を指定していないので、以前に届いたメールからも停止できます。
+          </p>
+          <p>
+            <code>generates_token_for</code> はRails 7.1で追加されました。7.0までのアプリではIDに用途を付けて署名する{' '}
+            <code>signed_id</code> を使えます。
+          </p>
+          <p>
+            <code>List-Unsubscribe</code> と <code>List-Unsubscribe-Post</code>{' '}
+            は、配信を停止するURLをメールソフトに伝えるヘッダーです。対応しているメールソフトは停止のボタンを表示し、押されるとこのURLに <code>POST</code>{' '}
+            を送信します。仕様では、この2つのヘッダーもDKIMの署名の対象に含めることになっています。Gmailは、1日に5,000通を超えて送る場合に、お知らせのメールにこの2つを付けることを求めています。
+          </p>
+          <h3>リンクの自動検査</h3>
+          <p>最初に公開したコードでは、本文のリンクを開いただけでお知らせを停止していました。</p>
+          <CodeBlock title="app/controllers/unsubscribes_controller.rb（修正前）" lang="rb" code={extractRegion(stops, 'draft')} />
+          {show('リンクが自動で検査された場合を見る', () => setStop({ scene: 'scanned', code: 'before' }))}
+          <p>
+            会社のメールサーバーには、危険なページにつながらないかを調べるために、メールに書かれたリンクを自動で開くものがあります。本人がメールを読む前に、お知らせが停止していました。
+          </p>
+          <CodeBlock title="config/routes.rb（一部）" lang="rb" code={extractRegion(stopRoutes, 'routes')} />
+          <CodeBlock title="app/controllers/unsubscribes_controller.rb" lang="rb" code={extractRegion(stops, 'unsubscribe')} />
+          <p>
+            <code>GET</code> ではボタンのある画面を表示し、<code>POST</code>{' '}
+            を受け取ったときだけ停止するように修正しました。メールソフトが送信するリクエストにはCSRFトークンがないので、<code>create</code>{' '}
+            だけ検証を省略し、URLのトークンで本人を確認します。
+          </p>
+          {show('修正したコードで、リンクが検査された場合を見る', () => setStop({ scene: 'scanned', code: 'after' }))}
+          <p>前のメールで起きたことによって、次に送信するメールは次のように変わります。</p>
+          <Rows label="前のメールの結果と、次の送信" columns={['前のメールで起きたこと', '予約確認メール', '次のイベントのお知らせ']} rows={stopTable} />
+          <p>
+            お知らせを迷惑メールとして報告されると、同じ宛先には予約確認メールも送れなくなります。停止の手続きが簡単なら、報告する代わりに停止してもらえます。お知らせの差出人には別のサブドメインを使い、件名と差出人の名前で何のメールかを分かるようにします。
+          </p>
+          <Hint>
+            日本では特定電子メール法により、広告や宣伝のメールを送るには、原則として事前の同意が必要です。同意があったことの記録を保存し、メールには送信者の氏名や名称と、停止を申し込む方法を表示します。停止を申し込んだ人には送信できません。運用を始める前に、法務の担当者にも確認してください。なお、Gmailは迷惑メールとして報告した人をAmazon
+            SESに知らせません。割合はGoogleのPostmaster Toolsで調べます。
+          </Hint>
+          <Decision
+            label="学習塾のメール"
+            hint="学習塾では授業の日程変更の連絡と夏期講習の案内を同じ差出人から保護者に送っています。案内が増えてから、迷惑メールとして報告する保護者が増えました。どのように変えますか。"
+            options={[
+              [
+                '夏期講習の案内を送る回数を減らす',
+                '新しく報告する人は減ると考えられます。すでに報告した保護者には日程変更の連絡も届いていないかもしれません。送信を止めた宛先を調べ、電話などで連絡します。',
+              ],
+              [
+                '案内の差出人を分け、停止の手続きを付ける',
+                '日程変更の連絡を受け取ったまま、案内だけを停止できます。配信サービスによっては、報告された宛先への送信がアカウント全体で止まるので、2種類のメールの止まり方を確認しておきます。',
+              ],
+            ]}
+          />
+          <p>次の節では、会員が自分でメールアドレスを変更する画面を作ります。</p>
+        </>
+        <>
+          <h2>メールアドレスの入力を間違えるとログインできなくなる</h2>
+          <p>
+            メールが届かない人に「メールアドレスを確認してください」と表示することにしたので、会員が自分で変更できる画面も作ります。最初に書いたコードは、入力されたメールアドレスをすぐに保存していました。
+          </p>
+          <CodeBlock title="app/controllers/emails_controller.rb（修正前）" lang="rb" code={extractRegion(address, 'draft')} />
+          <p>
+            公開する前に、ステージングサーバーで3つの場面を試します。1つ目は入力の間違いです。伊藤さんは{' '}
+            <code>ito@new.example.test</code> に変えるつもりで、<code>ito@nwe.example.test</code> と入力しました。
+          </p>
+          {show('入力した値をすぐに保存した場合を見る', () => setChange({ timing: 'now', password: 'silent', scene: 'typo' }))}
+          <p>
+            予約サービスにはメールアドレスでログインします。伊藤さんは変える前のアドレスでも、変えたつもりのアドレスでもログインできません。パスワードを再設定しようとしても、リンクは間違えた宛先に届きます。
+          </p>
+          <h3>届いたことを確認してから変更する</h3>
+          <p>
+            入力されたメールアドレスは <code>accounts</code> テーブルに追加した <code>new_email</code>{' '}
+            カラムに保存します。そのアドレスに届いたリンクを本人が開いたら、<code>email</code> に移します。
+          </p>
+          <CodeBlock title="app/models/account.rb（追加する部分）" lang="rb" code={extractRegion(address, 'account')} />
+          <p>
+            <code>generates_token_for</code>{' '}
+            は前の節で使った、署名付きのトークンを作る機能です。今度は1時間の期限とブロックを指定しました。ブロックの値はトークンに含まれ、リンクを開いたときの値と違えば無効になります。変更が終わると{' '}
+            <code>new_email</code> は <code>NULL</code> に戻るので、同じリンクは1回しか使えません。
+          </p>
+          <p>
+            トークンには署名が付いていますが、暗号化はされていません。リンクを受け取った人は、含まれている値を読めます。ブロックに <code>email</code>{' '}
+            も書くと、伊藤さんの今のアドレスが、間違えた宛先の人に知られてしまいます。
+          </p>
+          <p>
+            <code>normalizes</code> は第47章で使った、代入した値を整える機能です。ここでは前後の空白を取り除き、小文字にそろえます。
+            <code>URI::MailTo::EMAIL_REGEXP</code>{' '}
+            はRubyに用意されている、メールアドレスの形式を表す正規表現です。<code>format</code>{' '}
+            のバリデーションは、値がこの形式と一致しなければエラーにします。
+          </p>
+          <CodeBlock title="app/controllers/new_emails_controller.rb" lang="rb" code={extractRegion(address, 'confirm')} />
+          <p>
+            リンクが自動で検査されても変わらないように、前の節と同じく <code>GET</code> ではボタンを表示し、
+            <code>POST</code> で変更します。
+          </p>
+          <p>
+            リンクを開いた人にはログインも求めます。間違えた宛先がほかの人のメールアドレスかもしれないからです。リンクだけで変更できると、受け取った人がボタンを押し、パスワードを再設定して伊藤さんとしてログインできるようになります。スマートフォンでメールを開いた場合など、まだログインしていなければ、第53章の{' '}
+            <code>return_to</code> を使い、ログインした後にこの画面へ戻します。
+          </p>
+          {show('届いたことを確認する場合を見る', () => setChange({ timing: 'confirmed', password: 'silent', scene: 'typo' }))}
+          <p>
+            <code>email</code>{' '}
+            は変わらなかったので、伊藤さんは今までどおりログインできます。変更の画面には入力した <code>new_email</code>{' '}
+            を表示し、間違いに気づけるようにします。表の2行目は今のメールアドレスに送った通知で、次の場面で説明します。
+          </p>
+          <p>
+            前の節の <code>mail_stops</code> はメールアドレスごとの記録なので、お知らせを停止した人がアドレスを変更すると、またお知らせが届きます。そこで <code>confirm_new_email!</code>{' '}
+            では、前のアドレスに <code>unsubscribed</code> の行があれば、新しいアドレスの行も追加しています。
+          </p>
+          <h3>ログインしたままのパソコンで他人が変更する</h3>
+          <p>
+            2つ目は、伊藤さんが図書館の共有のパソコンでログアウトを忘れた場面です。次に使った人が自分のメールアドレスを入力しました。
+          </p>
+          {show('他人が操作した場合を見る', () => setChange({ timing: 'confirmed', password: 'silent', scene: 'shared' }))}
+          <p>
+            入力したのはその人自身のアドレスなので、リンクもその人に届きます。同じパソコンで開けば、伊藤さんとしてログインしたままなので、変更まで終わります。その後でパスワードを再設定すれば、どの端末からでもログインできます。
+          </p>
+          <p>そこで、新しいメールアドレスと一緒に、今のパスワードも入力してもらいます。</p>
+          <CodeBlock title="app/controllers/emails_controller.rb" lang="rb" code={extractRegion(address, 'update')} />
+          <p>
+            <code>AccountMailer</code> には確認のリンクを送る <code>confirm_new_email</code>{' '}
+            など、3種類のメールを作るメソッドを書きました。<code>if</code> で送るメールを変えている理由は、次の場面で説明します。
+          </p>
+          <p>
+            <code>password_challenge</code> は <code>has_secure_password</code>{' '}
+            を書いたモデルで使える属性です。値を入れて保存しようとすると、保存されているパスワードと一致するかをバリデーションで確認します。
+            <code>nil</code>{' '}
+            のときは確認しないので、項目を送信しなければ、今のパスワードを知らなくても変更できてしまいます。これを防ぐために、
+            <code>with_defaults</code> で空文字を指定しています。
+          </p>
+          <p>
+            <code>password_challenge</code> はRails 7.1で追加されました。7.0までのアプリでは{' '}
+            <code>@account.authenticate(params[:current_password])</code> で確認します。
+          </p>
+          {show('今のパスワードを聞いた場合を見る', () => setChange({ timing: 'confirmed', password: 'asked', scene: 'shared' }))}
+          <p>
+            他人は今のパスワードを知らないので、変更できません。加えて、今のアドレスにも「メールアドレスの変更を受け付けました」と送ります。心当たりがなければ、本人がパスワードを再設定します。第13章で作った再設定の処理には{' '}
+            <code>new_email: nil</code> を加え、確認が終わっていない変更も取り消されるようにしました。
+          </p>
+          <CodeBlock title="app/models/account.rb（パスワードの再設定）" lang="rb" code={extractRegion(address, 'password_reset')} />
+          <Hint>
+            OWASPの資料は、パスワードだけでログインするサービスなら、今のアドレスに届いたリンクも開いてもらうように勧めています。予約サービスでは、今のアドレスを使えなくなったために変更する人が多いので、通知だけにしました。今のアドレスを使えず、パスワードも忘れた人は、この画面では変更できません。問い合わせを受けたときに本人かどうかを確認する方法を、主催者と決めておきます。
+          </Hint>
+          <h3>登録済みのメールアドレスを入力する</h3>
+          <p>
+            3つ目は、伊藤さんが青木さんのアドレスを入力した場面です。
+          </p>
+          {show('修正前のコードで、青木さんのアドレスを入力した場合を見る', () =>
+            setChange({ timing: 'now', password: 'silent', scene: 'taken' }),
+          )}
+          <p>
+            <code>email</code>{' '}
+            にはユニークインデックスがあるので、変更はできません。ただし、画面の表示から青木さんが会員だと分かります。第45章の会員登録で説明した方法と同じように、画面には確認のメールを送ったことだけを表示し、登録済みであることは青木さんへのメールで知らせます。
+          </p>
+          {show('修正したコードで、青木さんのアドレスを入力した場合を見る', () =>
+            setChange({ timing: 'confirmed', password: 'asked', scene: 'taken' }),
+          )}
+          <p>
+            画面の表示は、登録されていないアドレスを入力した場合と同じになりました。
+          </p>
+          <p>
+            リンクを送った後に、別の会員が同じアドレスを登録することもあります。その場合はボタンを押したときに{' '}
+            <code>RecordNotUnique</code> が発生するので、もう一度、変更を申し込んでもらいます。
+          </p>
+          <p>
+            この画面を使うと、他人のアドレスにも確認のメールを送れます。何度も送れないように、第17章で使った{' '}
+            <code>rate_limit</code> で回数を制限します。
+          </p>
+          <h3>リンクが使える条件をテストする</h3>
+          <p>
+            公開する前に、リンクを開く人と時期を変えて、変更されるかを確認しました。自動の検査は <code>GET</code>
+            、ほかはボタンを押したときの <code>POST</code> の結果です。記録に使ったアプリは、ログインしていない人をログイン画面へ移さず、第13章と同じように401を返します。
+          </p>
+          <Rows label="リンクを開いた条件と結果" columns={['リンクを開いた条件', 'ステータスコード', 'メールアドレス']} rows={linkRows} />
+          <h3>Deviseを使っているアプリ</h3>
+          <p>
+            Deviseにも、届いたことを確認してから変更する機能があります。引き継いだアプリでは次の表の設定を確認します。
+          </p>
+          <Rows
+            label="Devise 5.0でメールアドレスを変更するときの動作"
+            columns={['確認すること', 'Devise 5.0の動作']}
+            rows={[
+              [
+                '新しいアドレスに届いたことを確認するか',
+                'モデルに :confirmable を加え、reconfirmable が true なら確認する。それまでは unconfirmed_email に保存する',
+              ],
+              ['今のパスワードを聞くか', '標準の変更画面では聞く'],
+              ['今のアドレスにも知らせるか', 'send_email_changed_notification を true にすると知らせる。デフォルトは false'],
+              ['リンクの期限', 'confirm_within で指定する。デフォルトは無期限'],
+              ['リンクを開いた人にログインを求めるか', '求めない。開いただけで変更が終わる'],
+            ]}
+          />
+          <p>
+            第13章で調べた写真クラブの会員サイトは、<code>:confirmable</code>{' '}
+            を使っていません。入力を間違えた会員はそのままログインできなくなります。<code>:confirmable</code>{' '}
+            を加えるときは、先に今の会員の <code>confirmed_at</code>{' '}
+            に日時を入れておきます。空のままだと、今の会員も確認が済んでいないと判定され、全員がログインできなくなるからです。
+          </p>
+          <Decision
+            label="給与の振込口座の変更"
+            hint="社員が給与の振込口座を自分で変更できる画面を作ります。このアプリは一度ログインすると2週間使えます。変更するときに何を確認しますか。"
+            options={[
+              [
+                'ログインしているので、変更した後にメールで知らせる',
+                'ログインしたままのパソコンを使えば、他人でも口座を変更できます。本人がメールに気づくのが振り込みの後なら、お金が戻らないかもしれません。',
+              ],
+              [
+                '今のパスワードを聞き、本人に知らせてから次の給与に反映する',
+                '変更する直前に、本人かどうかを確認できます。反映するまでに日数があれば、心当たりのない変更を取り消せます。第93章で扱う確認コードも候補になります。',
+              ],
+            ]}
+          />
+          <p>
+            これで、会員が自分でメールアドレスを直せるようになりました。次の章では、メールの送信に時間がかかる日でも、完了画面をすぐに表示できるようにします。
+          </p>
         </>
       </Reading>
     </>

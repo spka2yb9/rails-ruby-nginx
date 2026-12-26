@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "第54章の記録用。受信側のメールサーバーが行う、SPF、DKIM、DMARCの判定を実行する。",
+  "dependencies": {
+    "mailauth": "8.2.3"
+  }
+}

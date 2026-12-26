@@ -1,0 +1,84 @@
+{
+  "version": "3.21.0",
+  "defaults": [
+    "weekly",
+    "su root adm",
+    "rotate 4",
+    "create",
+    "include /etc/logrotate.d"
+  ],
+  "runs": [
+    {
+      "name": "rename",
+      "status": 0,
+      "error": "",
+      "written": 2981,
+      "kept": 2981,
+      "after": 0,
+      "old_last": 2981,
+      "size": 0,
+      "files": [
+        "production.log",
+        "production.log.1"
+      ]
+    },
+    {
+      "name": "no_su",
+      "status": 0,
+      "error": "",
+      "written": 3337,
+      "kept": 3130,
+      "after": 1559,
+      "old_last": 1571,
+      "size": 54565,
+      "files": [
+        "production.log",
+        "production.log.1"
+      ]
+    },
+    {
+      "name": "no_global_su",
+      "status": 1,
+      "error": "error: skipping \"/srv/events/shared/log/production.log\" because parent directory has insecure permissions (It's world writable or writable by group which is not \"root\") Set \"su\" directive in config file to tell logrotate which user/group should be used for rotation.",
+      "written": 2918,
+      "kept": 2918,
+      "after": 2918,
+      "old_last": null,
+      "size": 120101020,
+      "files": [
+        "production.log"
+      ]
+    },
+    {
+      "name": "copytruncate",
+      "status": 0,
+      "error": "",
+      "written": 3103,
+      "kept": 2977,
+      "after": 1568,
+      "old_last": 1409,
+      "size": 54880,
+      "files": [
+        "production.log",
+        "production.log.1"
+      ]
+    }
+  ],
+  "kept_files": [
+    "production.log",
+    "production.log.1",
+    "production.log.2.gz",
+    "production.log.3.gz",
+    "production.log.4.gz",
+    "production.log.5.gz",
+    "production.log.6.gz",
+    "production.log.7.gz",
+    "production.log.8.gz",
+    "production.log.9.gz",
+    "production.log.10.gz",
+    "production.log.11.gz",
+    "production.log.12.gz",
+    "production.log.13.gz",
+    "production.log.14.gz"
+  ]
+}

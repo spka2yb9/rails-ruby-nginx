@@ -1,7 +1,9 @@
-import { Braces, Gauge, KeyRound, Replace } from 'lucide-react'
+import { Braces, FileCheck, Gauge, KeyRound, Replace, Workflow } from 'lucide-react'
 import { Rows } from '../../components/Workshop'
 import { Choice } from '../../components/controls'
 import { Lab } from '../../components/Lab'
+import { SqlList } from '../lead/parts'
+import { SpecBoard } from './parts'
 import {
   accessSteps,
   answerText,
@@ -27,6 +29,20 @@ import {
   type Scene,
   type Token,
 } from '../../labs/windows/api'
+import {
+  appChanges,
+  changedBody,
+  checkWays,
+  describeFetch,
+  describeRun,
+  fetchWays,
+  pickFetch,
+  pickRun,
+  shortSql,
+  type AppChange,
+  type CheckWay,
+  type FetchWay,
+} from '../../labs/windows/apiSpecs'
 
 const Http = ({ label, text }: { label: string; text: string }) => (
   <>
@@ -147,6 +163,70 @@ export function ChangeLab({ view, select }: { view: ChangeView; select: (v: Chan
             </section>
           )
         })}
+      </div>
+    </Lab>
+  )
+}
+
+export interface SpecView {
+  change: AppChange
+  check: CheckWay
+}
+export function SpecLab({ view, select }: { view: SpecView; select: (v: SpecView) => void }) {
+  const results = pickRun(view.change, view.check)
+  const failed = results.find((r) => r.error)
+  const response = changedBody(view.change)
+  return (
+    <Lab
+      title="レスポンスを変えてテストを実行する"
+      icon={FileCheck}
+      badge="実行記録"
+      options={
+        <>
+          <Choice label="予約アプリの変更" options={appChanges} value={view.change} onChange={(change) => select({ ...view, change })} />
+          <Choice label="テストで確認する内容" options={checkWays} value={view.check} onChange={(check) => select({ ...view, check })} />
+        </>
+      }
+      tone={failed || view.change === 'none' ? 'good' : 'bad'}
+      result={describeRun(view.change, view.check)}
+    >
+      <div className="http-pair">
+        <section>
+          <h3>「{response.name}」のレスポンス</h3>
+          <Http label="本文" text={response.body} />
+        </section>
+        <section>
+          <SpecBoard
+            label="リクエストスペックの結果"
+            groups={[{ title: 'テストの結果', examples: results.map((r) => ({ name: r.name, passed: !r.error })) }]}
+          />
+          {failed && <Http label="失敗した理由" text={failed.message!} />}
+        </section>
+      </div>
+    </Lab>
+  )
+}
+
+export function FetchLab({ way, select }: { way: FetchWay; select: (v: FetchWay) => void }) {
+  const { requests, sql } = pickFetch(way)
+  return (
+    <Lab
+      title="イベントの名前と参加者の名前を取得する"
+      icon={Workflow}
+      badge="実行記録"
+      options={<Choice label="取得の方法" options={fetchWays} value={way} onChange={select} />}
+      result={describeFetch(way)}
+    >
+      <div className="http-pair">
+        <section>
+          <h3>アプリが送ったリクエスト</h3>
+          <Rows label="リクエストとレスポンスの大きさ" columns={['リクエスト', 'レスポンス']} rows={requests.map((r) => [r.line, `${r.bytes}バイト`])} />
+          <Http label="1回目のレスポンスの本文" text={requests[0].body} />
+        </section>
+        <section>
+          <h3>予約アプリが発行したSQL</h3>
+          <SqlList sql={sql.map(shortSql)} />
+        </section>
       </div>
     </Lab>
   )

@@ -1,0 +1,414 @@
+{
+  "modes": {
+    "plain": {
+      "select": "ぜんそくがあるので、吸入器を持って行きます",
+      "parameters": "Parameters: {\"reservation\" => {\"name\" => \"[FILTERED]\", \"note\" => \"[FILTERED]\"}}",
+      "sql": "INSERT INTO `reservations` (`name`, `note`) VALUES ('森', 'ぜんそくがあるので、吸入器を持って行きます')",
+      "screen": "ぜんそくがあるので、吸入器を持って行きます",
+      "inspect": "#<Reservation id: 3, name: [FILTERED], note: [FILTERED]>",
+      "note": "ぜんそくがあるので、吸入器を持って行きます",
+      "filters": [
+        "(?-mix:(?i:name)|(?i:note))"
+      ],
+      "where": [
+        1,
+        2
+      ],
+      "like": [
+        1,
+        2
+      ],
+      "where_sql": "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`note` = '双眼鏡を借りたい'",
+      "same": [
+        [
+          1,
+          2
+        ]
+      ],
+      "dump": "INSERT INTO `reservations` VALUES (3,'森','ぜんそくがあるので、吸入器を持って行きます');"
+    },
+    "encrypted": {
+      "select": "{\"p\":\"LU86TK5N8EE0Z0DZbGn7UlHMtpqc8kO6AWtuDoM9+NcX0D2CpXZlyQXh10L1iwlxbppRbNSYrO7K815fgsgG\",\"h\":{\"iv\":\"AZWK00f/xwkNBg3I\",\"at\":\"louO7bPZ77eTi6QKSymFig==\"}}",
+      "parameters": "Parameters: {\"reservation\" => {\"name\" => \"[FILTERED]\", \"note\" => \"[FILTERED]\"}}",
+      "sql": "INSERT INTO `reservations` (`name`, `note`) VALUES ('森', '{\\\"p\\\":\\\"LU86TK5N8EE0Z0DZbGn7UlHMtpqc8kO6AWtuDoM9+NcX0D2CpXZlyQXh10L1iwlxbppRbNSYrO7K815fgsgG\\\",\\\"h\\\":{\\\"iv\\\":\\\"AZWK00f/xwkNBg3I\\\",\\\"at\\\":\\\"louO7bPZ77eTi6QKSymFig==\\\"}}')",
+      "screen": "ぜんそくがあるので、吸入器を持って行きます",
+      "inspect": "#<Reservation id: 3, name: [FILTERED], note: [FILTERED]>",
+      "note": "ぜんそくがあるので、吸入器を持って行きます",
+      "filters": [
+        "(?-mix:(?i:name)|(?i:note))",
+        "(?-mix:(?i:reservation\\.note)|(?i:reservation\\.name))"
+      ],
+      "where": [],
+      "like": [],
+      "where_sql": "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`note` = '{\\\"p\\\":\\\"fQDOsn4Mv7PZ7Zt3yyNpvqLrAEOsSRSU\\\",\\\"h\\\":{\\\"iv\\\":\\\"vmWapGu6rhJNexnR\\\",\\\"at\\\":\\\"JFcs7Gs/Wm2ZT/FOD8Dc6w==\\\"}}'",
+      "same": [],
+      "dump": "INSERT INTO `reservations` VALUES (3,'森','{\\\"p\\\":\\\"LU86TK5N8EE0Z0DZbGn7UlHMtpqc8kO6AWtuDoM9+NcX0D2CpXZlyQXh10L1iwlxbppRbNSYrO7K815fgsgG\\\",\\\"h\\\":{\\\"iv\\\":\\\"AZWK00f/xwkNBg3I\\\",\\\"at\\\":\\\"louO7bPZ77eTi6QKSymFig==\\\"}}');"
+    },
+    "deterministic": {
+      "select": "{\"p\":\"o/ey2+lYbVL5JP4X50491tDBqkPjpZeswjuEcjZXx3O7X/Z457hHcXBqsNL/20KUNsRt51AcHYDlNnaEcOhb\",\"h\":{\"iv\":\"uxZM20sI0vokKqwb\",\"at\":\"VzTCapjFfuxQc2MFYI5dLA==\"}}",
+      "parameters": "Parameters: {\"reservation\" => {\"name\" => \"[FILTERED]\", \"note\" => \"[FILTERED]\"}}",
+      "sql": "INSERT INTO `reservations` (`name`, `note`) VALUES ('森', '{\\\"p\\\":\\\"o/ey2+lYbVL5JP4X50491tDBqkPjpZeswjuEcjZXx3O7X/Z457hHcXBqsNL/20KUNsRt51AcHYDlNnaEcOhb\\\",\\\"h\\\":{\\\"iv\\\":\\\"uxZM20sI0vokKqwb\\\",\\\"at\\\":\\\"VzTCapjFfuxQc2MFYI5dLA==\\\"}}')",
+      "screen": "ぜんそくがあるので、吸入器を持って行きます",
+      "inspect": "#<Reservation id: 3, name: [FILTERED], note: [FILTERED]>",
+      "note": "ぜんそくがあるので、吸入器を持って行きます",
+      "filters": [
+        "(?-mix:(?i:name)|(?i:note))",
+        "(?-mix:(?i:reservation\\.note)|(?i:reservation\\.name))"
+      ],
+      "where": [
+        1,
+        2
+      ],
+      "like": [],
+      "where_sql": "SELECT `reservations`.* FROM `reservations` WHERE `reservations`.`note` = '{\\\"p\\\":\\\"m6x3BEpbECR1kBI7a1vJoLdjyR+bKVYG\\\",\\\"h\\\":{\\\"iv\\\":\\\"JccUraLmrpwKXri4\\\",\\\"at\\\":\\\"O1422x4wLU/Pw+nHYPVfyg==\\\"}}'",
+      "same": [
+        [
+          1,
+          2
+        ]
+      ],
+      "dump": "INSERT INTO `reservations` VALUES (3,'森','{\\\"p\\\":\\\"o/ey2+lYbVL5JP4X50491tDBqkPjpZeswjuEcjZXx3O7X/Z457hHcXBqsNL/20KUNsRt51AcHYDlNnaEcOhb\\\",\\\"h\\\":{\\\"iv\\\":\\\"uxZM20sI0vokKqwb\\\",\\\"at\\\":\\\"VzTCapjFfuxQc2MFYI5dLA==\\\"}}');"
+    }
+  },
+  "migration": {
+    "states": {
+      "before": {
+        "raw": [
+          [
+            1,
+            "双眼鏡を借りたい"
+          ],
+          [
+            2,
+            "双眼鏡を借りたい"
+          ],
+          [
+            3,
+            "ぜんそくがあるので、吸入器を持って行きます"
+          ]
+        ],
+        "read": {
+          "plain": [
+            [
+              1,
+              "双眼鏡を借りたい"
+            ],
+            [
+              2,
+              "双眼鏡を借りたい"
+            ],
+            [
+              3,
+              "ぜんそくがあるので、吸入器を持って行きます"
+            ]
+          ],
+          "encrypted": [
+            [
+              1,
+              "ActiveRecord::Encryption::Errors::Decryption (ActiveRecord::Encryption::Errors::Decryption)"
+            ],
+            [
+              2,
+              "ActiveRecord::Encryption::Errors::Decryption (ActiveRecord::Encryption::Errors::Decryption)"
+            ],
+            [
+              3,
+              "ActiveRecord::Encryption::Errors::Decryption (ActiveRecord::Encryption::Errors::Decryption)"
+            ]
+          ],
+          "migrating": [
+            [
+              1,
+              "双眼鏡を借りたい"
+            ],
+            [
+              2,
+              "双眼鏡を借りたい"
+            ],
+            [
+              3,
+              "ぜんそくがあるので、吸入器を持って行きます"
+            ]
+          ]
+        },
+        "left": 3
+      },
+      "during": {
+        "raw": [
+          [
+            1,
+            "双眼鏡を借りたい"
+          ],
+          [
+            2,
+            "双眼鏡を借りたい"
+          ],
+          [
+            3,
+            "ぜんそくがあるので、吸入器を持って行きます"
+          ],
+          [
+            4,
+            "{\"p\":\"onutKaJGiiPG7dA53TxUikYc1otwCwcVuBEWk3Kj\",\"h\":{\"iv\":\"sPfvgbCKSor5KNKL\",\"at\":\"28ZoKl/miIYHsnOhjlap1Q==\"}}"
+          ]
+        ],
+        "read": {
+          "plain": [
+            [
+              1,
+              "双眼鏡を借りたい"
+            ],
+            [
+              2,
+              "双眼鏡を借りたい"
+            ],
+            [
+              3,
+              "ぜんそくがあるので、吸入器を持って行きます"
+            ],
+            [
+              4,
+              "{\"p\":\"onutKaJGiiPG7dA53TxUikYc1otwCwcVuBEWk3Kj\",\"h\":{\"iv\":\"sPfvgbCKSor5KNKL\",\"at\":\"28ZoKl/miIYHsnOhjlap1Q==\"}}"
+            ]
+          ],
+          "encrypted": [
+            [
+              1,
+              "ActiveRecord::Encryption::Errors::Decryption (ActiveRecord::Encryption::Errors::Decryption)"
+            ],
+            [
+              2,
+              "ActiveRecord::Encryption::Errors::Decryption (ActiveRecord::Encryption::Errors::Decryption)"
+            ],
+            [
+              3,
+              "ActiveRecord::Encryption::Errors::Decryption (ActiveRecord::Encryption::Errors::Decryption)"
+            ],
+            [
+              4,
+              "星座早見盤も借りたい"
+            ]
+          ],
+          "migrating": [
+            [
+              1,
+              "双眼鏡を借りたい"
+            ],
+            [
+              2,
+              "双眼鏡を借りたい"
+            ],
+            [
+              3,
+              "ぜんそくがあるので、吸入器を持って行きます"
+            ],
+            [
+              4,
+              "星座早見盤も借りたい"
+            ]
+          ]
+        },
+        "left": 3
+      },
+      "after": {
+        "raw": [
+          [
+            1,
+            "{\"p\":\"DWyor4iR5Nf5xxxDAtk+LX0XZDoFIs9g\",\"h\":{\"iv\":\"DIstHXopglnDCKmz\",\"at\":\"AKlmPiIzfIpzwRXCOLTfTw==\"}}"
+          ],
+          [
+            2,
+            "{\"p\":\"K0EqSLBi+k8IZ0PEamjoUlLEtpmI8kOQ\",\"h\":{\"iv\":\"AZWK00f/xwkNBg3I\",\"at\":\"HXhcsgUy6Do9xPy65Z6OLw==\"}}"
+          ],
+          [
+            3,
+            "{\"p\":\"DMZJbC7Xzad7lKVExga/Gqh4nbmLsJCQeInHyKLWoa//vGrd3WjRFH5gQ74Rnhi34O8nhjYdBDuUQq3fMkCh\",\"h\":{\"iv\":\"kqkdP+I7frlkJ6qZ\",\"at\":\"IzH2Z7BeZmAeuc4ob3MbSg==\"}}"
+          ],
+          [
+            4,
+            "{\"p\":\"fhfdsFgXsKvR5r9uyThSvqLjBkKsSReax1zFbRA4\",\"h\":{\"iv\":\"vmWapGu6rhJNexnR\",\"at\":\"phezMVJSIYUOuLFh/uFVdQ==\"}}"
+          ]
+        ],
+        "read": {
+          "plain": [
+            [
+              1,
+              "{\"p\":\"DWyor4iR5Nf5xxxDAtk+LX0XZDoFIs9g\",\"h\":{\"iv\":\"DIstHXopglnDCKmz\",\"at\":\"AKlmPiIzfIpzwRXCOLTfTw==\"}}"
+            ],
+            [
+              2,
+              "{\"p\":\"K0EqSLBi+k8IZ0PEamjoUlLEtpmI8kOQ\",\"h\":{\"iv\":\"AZWK00f/xwkNBg3I\",\"at\":\"HXhcsgUy6Do9xPy65Z6OLw==\"}}"
+            ],
+            [
+              3,
+              "{\"p\":\"DMZJbC7Xzad7lKVExga/Gqh4nbmLsJCQeInHyKLWoa//vGrd3WjRFH5gQ74Rnhi34O8nhjYdBDuUQq3fMkCh\",\"h\":{\"iv\":\"kqkdP+I7frlkJ6qZ\",\"at\":\"IzH2Z7BeZmAeuc4ob3MbSg==\"}}"
+            ],
+            [
+              4,
+              "{\"p\":\"fhfdsFgXsKvR5r9uyThSvqLjBkKsSReax1zFbRA4\",\"h\":{\"iv\":\"vmWapGu6rhJNexnR\",\"at\":\"phezMVJSIYUOuLFh/uFVdQ==\"}}"
+            ]
+          ],
+          "encrypted": [
+            [
+              1,
+              "双眼鏡を借りたい"
+            ],
+            [
+              2,
+              "双眼鏡を借りたい"
+            ],
+            [
+              3,
+              "ぜんそくがあるので、吸入器を持って行きます"
+            ],
+            [
+              4,
+              "星座早見盤も借りたい"
+            ]
+          ],
+          "migrating": [
+            [
+              1,
+              "双眼鏡を借りたい"
+            ],
+            [
+              2,
+              "双眼鏡を借りたい"
+            ],
+            [
+              3,
+              "ぜんそくがあるので、吸入器を持って行きます"
+            ],
+            [
+              4,
+              "星座早見盤も借りたい"
+            ]
+          ]
+        },
+        "left": 0
+      }
+    },
+    "encrypt_sql": [
+      "UPDATE `reservations` SET `reservations`.`note` = '{\\\"p\\\":\\\"DWyor4iR5Nf5xxxDAtk+LX0XZDoFIs9g\\\",\\\"h\\\":{\\\"iv\\\":\\\"DIstHXopglnDCKmz\\\",\\\"at\\\":\\\"AKlmPiIzfIpzwRXCOLTfTw==\\\"}}' WHERE `reservations`.`id` = 1",
+      "UPDATE `reservations` SET `reservations`.`note` = '{\\\"p\\\":\\\"K0EqSLBi+k8IZ0PEamjoUlLEtpmI8kOQ\\\",\\\"h\\\":{\\\"iv\\\":\\\"AZWK00f/xwkNBg3I\\\",\\\"at\\\":\\\"HXhcsgUy6Do9xPy65Z6OLw==\\\"}}' WHERE `reservations`.`id` = 2",
+      "UPDATE `reservations` SET `reservations`.`note` = '{\\\"p\\\":\\\"DMZJbC7Xzad7lKVExga/Gqh4nbmLsJCQeInHyKLWoa//vGrd3WjRFH5gQ74Rnhi34O8nhjYdBDuUQq3fMkCh\\\",\\\"h\\\":{\\\"iv\\\":\\\"kqkdP+I7frlkJ6qZ\\\",\\\"at\\\":\\\"IzH2Z7BeZmAeuc4ob3MbSg==\\\"}}' WHERE `reservations`.`id` = 3",
+      "UPDATE `reservations` SET `reservations`.`note` = '{\\\"p\\\":\\\"fhfdsFgXsKvR5r9uyThSvqLjBkKsSReax1zFbRA4\\\",\\\"h\\\":{\\\"iv\\\":\\\"vmWapGu6rhJNexnR\\\",\\\"at\\\":\\\"phezMVJSIYUOuLFh/uFVdQ==\\\"}}' WHERE `reservations`.`id` = 4"
+    ],
+    "reverted": {
+      "raw": [
+        [
+          1,
+          "双眼鏡を借りたい"
+        ],
+        [
+          2,
+          "双眼鏡を借りたい"
+        ],
+        [
+          3,
+          "ぜんそくがあるので、吸入器を持って行きます"
+        ],
+        [
+          4,
+          "星座早見盤も借りたい"
+        ]
+      ],
+      "read": [
+        [
+          1,
+          "双眼鏡を借りたい"
+        ],
+        [
+          2,
+          "双眼鏡を借りたい"
+        ],
+        [
+          3,
+          "ぜんそくがあるので、吸入器を持って行きます"
+        ],
+        [
+          4,
+          "星座早見盤も借りたい"
+        ]
+      ],
+      "left": 4
+    },
+    "keys": {
+      "old": [
+        [
+          1,
+          "双眼鏡を借りたい"
+        ],
+        [
+          5,
+          "ActiveRecord::Encryption::Errors::Decryption (ActiveRecord::Encryption::Errors::Decryption)"
+        ]
+      ],
+      "both": [
+        [
+          1,
+          "双眼鏡を借りたい"
+        ],
+        [
+          5,
+          "寝袋を借りたい"
+        ]
+      ],
+      "new": [
+        [
+          1,
+          "ActiveRecord::Encryption::Errors::Decryption (ActiveRecord::Encryption::Errors::Decryption)"
+        ],
+        [
+          5,
+          "寝袋を借りたい"
+        ]
+      ]
+    },
+    "unnoticed": "{\"p\":\"44Br81aTG6nX+uVFGqNTstJzHvGUsTuB\",\"h\":{\"iv\":\"8U7o/jQnM9fISnwi\",\"at\":\"LRye1kcxVdWkckMbSjOpLg==\"}}",
+    "rotated": [
+      [
+        1,
+        "双眼鏡を借りたい"
+      ],
+      [
+        5,
+        "寝袋を借りたい"
+      ]
+    ],
+    "scheme": {
+      "without": "ActiveRecord::Encryption::Errors::Decryption (ActiveRecord::Encryption::Errors::Decryption)",
+      "with": "防寒着を借りたい"
+    },
+    "fixed_key": "Deterministic encryption keys can't be rotated",
+    "missing_key": "Missing Active Record encryption credential: active_record_encryption.primary_key",
+    "column": {
+      "sizes": [
+        [
+          8,
+          102
+        ],
+        [
+          21,
+          154
+        ],
+        [
+          51,
+          255
+        ],
+        [
+          52,
+          259
+        ],
+        [
+          75,
+          307
+        ]
+      ],
+      "limit": 51,
+      "fits": null,
+      "error": "ActiveRecord::ValueTooLong: Mysql2::Error: Data too long for column 'note' at row 1",
+      "after_text": null
+    }
+  }
+}

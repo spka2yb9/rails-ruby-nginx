@@ -1,0 +1,6 @@
+<h1>イベント一覧</h1>
+<ul>
+  <% @events.each do |event| %>
+    <li><%= link_to event.title, event %>　<%= event_schedule(event) %></li>
+  <% end %>
+</ul>

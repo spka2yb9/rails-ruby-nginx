@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第12〜17章の小さなアプリ。後の章でも、この設定とモデルを使って実行する。パスワードの再設定は、本人確認が終わった後の処理だけを実装する。
+# 第13〜18章の小さなアプリ。後の章でも、この設定とモデルを使って実行する。パスワードの再設定は、本人確認が終わった後の処理だけを実装する。
 class Account < ActiveRecord::Base
   #region account
   has_secure_password

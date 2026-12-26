@@ -1,0 +1,81 @@
+/* 第94章　申し込みの表、一緒に保存する範囲、ファイルの一覧 */
+.head-count,
+.note-files table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.45;
+}
+/* 12行の表と結果の文が、固定した実習の高さに収まるようにする。 */
+.head-count th,
+.head-count td,
+.note-files th,
+.note-files td {
+  padding: 2px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.head-count td {
+  color: var(--fg-muted);
+}
+.head-count .on td {
+  background: #edf8f5;
+  color: #15594f;
+}
+.note-files td:first-child {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.bounds {
+  margin: 0 0 14px;
+}
+.bounds figcaption {
+  margin-bottom: 6px;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.bounds ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bounds .order {
+  gap: 8px 6px;
+}
+.bounds li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bounds .order li:not(:last-child)::after {
+  color: var(--fg-muted);
+  content: '→';
+}
+.bounds li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+}
+.bounds .outside > div {
+  border: 2px dashed #b97820;
+}
+/* 図と4行の表と結果の文が、固定した実習の高さに収まるようにする。 */
+.bounds ~ .verdicts :is(th, td) {
+  padding-block: 7px;
+}
+.bounds span {
+  padding: 1px 10px;
+  border-radius: 6px;
+  background: #eef1fb;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.bounds .outside span {
+  background: #fdf3e3;
+}

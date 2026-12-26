@@ -1,5 +1,5 @@
 /**
- * 第65〜70章で共通に使う障害の記録（架空の事例）。時刻はすべて2027年7月10日の日本時間。
+ * 第85〜90章で共通に使う障害の記録（架空の事例）。時刻はすべて2027年7月10日の日本時間。
  * 時刻、件数、予約番号はこのファイルで決め、各章はここから読む。
  */
 export const booking = { id: 12, title: '流星群の観測会', capacity: 300, fee: 500 } as const
@@ -25,7 +25,7 @@ export interface Moment {
   code?: string
 }
 
-/** 完了画面の500（第65・66章） */
+/** 完了画面の500（第85・86章） */
 export const pageTrouble: Moment[] = [
   {
     key: 'full',
@@ -102,7 +102,7 @@ export const pageTrouble: Moment[] = [
   { key: 'mail', at: '13:30', source: 'act', who: '連絡担当', text: '500を受け取った人に、予約が完了していることをメールで伝えました。' },
 ]
 
-/** 誤ったSQLと復元（第67・68章） */
+/** 誤ったSQLと復元（第87・88章） */
 export const dataTrouble: Moment[] = [
   {
     key: 'wrong',

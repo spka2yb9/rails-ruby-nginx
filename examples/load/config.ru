@@ -19,7 +19,9 @@ class ReservationsController < ApplicationController
     event = Event.find(params[:event_id])
     return head :forbidden unless MemberService.active?(@account)
 
-    reservation = BookingIntake.call(event:, account: @account, name: params[:name], source: "web")
+    reservation = BookingIntake.call(
+      event:, account: @account, name: params[:name], source: "web"
+    )
     redirect_to "/reservations/#{reservation.id}", status: :see_other
   end
   #endregion

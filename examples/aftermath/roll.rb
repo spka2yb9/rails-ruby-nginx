@@ -8,7 +8,8 @@ namespace :puma do
         execute :bundle, :exec, :pumactl, "-S", state, "phased-restart"
         done = fetch(:puma_checks, 30).times.any? do
           sleep 1
-          stats = JSON.parse(capture(:bundle, :exec, :pumactl, "-S", state, "stats").lines.last)
+          lines = capture(:bundle, :exec, :pumactl, "-S", state, "stats").lines
+          stats = JSON.parse(lines.last)
           head = capture(:curl, "-sI", "http://127.0.0.1:9292/events/7")
           stats["booted_workers"] == stats["workers"] &&
             stats["old_workers"].zero? && head.include?(want)

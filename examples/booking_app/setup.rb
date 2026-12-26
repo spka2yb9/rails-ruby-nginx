@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 第75〜78章で実行する例の共通の準備。第46章までのカラムとテーブルを、第15章のアプリに追加する。
+# 第98〜104章で実行する例の共通の準備。第58章までのカラムとテーブルを、第16章のアプリに追加する。
 # 一般的なRailsアプリと同じように、member_service.rb のモデルにも ApplicationRecord を継承させる。
 service = File.expand_path("../member_service.rb", __dir__)
 $LOADED_FEATURES << service

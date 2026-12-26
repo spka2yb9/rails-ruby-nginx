@@ -459,8 +459,9 @@
   background: #eff8f5;
   color: #176352;
 }
-.pluck-timing h4 {
+.pluck-timing h3 {
   margin: 0 0 8px;
+  color: inherit;
   font-size: 14px;
 }
 article .pluck-timing pre:not(.code-pre) {

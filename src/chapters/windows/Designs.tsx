@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ChapterProps } from '../../desk'
 import { Reading } from '../../components/Lesson'
 import { CodeBlock, extractRegion } from '../../components/code'
-import { usePanel } from '../../components/Lab'
+import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { moveRows, sizeRows, specRows, typoRows, type Plan, type Target } from '../../labs/windows/designs'
 import { DesignLab, MailboxLab, PlanLab, StateLab, type DesignView, type StateView } from './DesignsLab'
@@ -38,7 +38,7 @@ export function Designs({ tab }: ChapterProps) {
   const [plan, setPlan] = useState<Plan>({ kiosk: 1, place: 1, summary: 1 })
   return (
     <>
-      <div className="server-panel" ref={panel} tabIndex={-1}>
+      <Panel ref={panel}>
         {tab === 0 ? (
           <StateLab view={status} select={setStatus} />
         ) : tab === 1 ? (
@@ -48,15 +48,15 @@ export function Designs({ tab }: ChapterProps) {
         ) : (
           <PlanLab plan={plan} select={setPlan} />
         )}
-      </div>
-      <Reading id="40" tab={tab}>
+      </Panel>
+      <Reading id="51" tab={tab}>
         <>
           <h2>再実行したインポートが「失敗」のまま表示される</h2>
           <p>
-            第38章で作った名簿のインポートに、進行状況の表示を追加することになりました。画面には「処理中」「失敗」「完了」のどれかを表示し、まだ始めていなければ「待機中」と表示します。
+            第48章で作った名簿のインポートに、進行状況の表示を追加することになりました。画面には「処理中」「失敗」「完了」のどれかを表示し、まだ始めていなければ「待機中」と表示します。
           </p>
           <p>
-            第38章では、インポートの状態を <code>state</code>{' '}
+            第48章ではインポートの状態を <code>state</code>{' '}
             という1つのカラムに保存しました。ここでは練習用のテーブルを作り、状態ごとに真偽値（<code>true</code> か{' '}
             <code>false</code>）のカラムを用意した場合と比べます。
           </p>
@@ -77,7 +77,7 @@ export function Designs({ tab }: ChapterProps) {
           </p>
           <h3>状態を1つのカラムに保存する</h3>
           <p>
-            「失敗」と「完了」は同時に成り立ちません。同時に成り立たない値を、第38章の <code>state</code>{' '}
+            「失敗」と「完了」は同時に成り立ちません。同時に成り立たない値を、第48章の <code>state</code>{' '}
             のように1つのカラムにまとめると、矛盾した行を保存できなくなります。次のコードでは、どの状態からどの状態に変えてよいかも決めています。
           </p>
           <CodeBlock title="app/models/state_import.rb（状態を表す1つのカラム）" lang="rb" code={extractRegion(state, 'state')} />
@@ -96,25 +96,28 @@ export function Designs({ tab }: ChapterProps) {
           <p>
             「エラー」の組み合わせでは例外が発生し、行は更新されません。操作を追加する前にこの表を埋めると、「完了したインポートをもう一度開始してよいか」のような、仕様の決め忘れに気づけます。
           </p>
+          <p>
+            第48章のように処理の途中でプロセスが止まると、状態は「処理中」のまま残ります。この表では「処理中」から開始できません。ほかに動いている処理がないことを確認し、「失敗」に変えてから、もう一度開始します。
+          </p>
           {show('開始していないインポートを完了にする', () => setStatus({ way: 'state', story: 'skip' }))}
           <p>
             1行も処理していないインポートは「待機中」のままです。<code>with_lock</code>{' '}
-            は現在の状態を確認してから更新するまで、行をロックします。ロックがないと、2つのプロセスが同時に「待機中」を読み取り、両方がインポートを開始することがあります。第35章でキャンセルの履歴が2件になったのと同じ原因です。
+            は現在の状態を確認してから更新するまで、行をロックします。ロックがないと、2つのプロセスが同時に「待機中」を読み取り、両方がインポートを開始することがあります。第41章でキャンセルの履歴が2件になったのと同じ原因です。
           </p>
           <h3>打ち間違えた値を保存しない</h3>
           <p>
             文字列のカラムにはどんな文字列でも保存できます。<code>finished</code> を <code>finish</code>{' '}
             と打ち間違えた更新を、3通りの書き方で試しました。カラムを用意しただけの場合、上の <code>StateImport</code>{' '}
-            のように <code>validates</code> を書いた場合、次のように <code>enum</code> を書いた場合です。
+            のように <code>validates</code> を書いた場合、第44章で使った <code>enum</code> を書いた場合です。
           </p>
           <CodeBlock title="enum に値の一覧を書くコード" lang="rb" code={extractRegion(record, 'enum')} />
           <Rows label="finishと打ち間違えた更新" columns={['書き方', '結果', '保存されている値']} rows={typoRows} />
           <p>
             <code>validates</code> に書いた <code>inclusion</code>{' '}
             は、一覧にない値をエラーにするバリデーションです。バリデーションがないと、どの表示にも当てはまらない値も保存できてしまいます。<code>enum</code>{' '}
-            はカラムに保存できる値の一覧をモデルに書くRailsの機能です。一覧にない値を代入すると、保存する前に{' '}
-            <code>ArgumentError</code> が発生します。<code>import.finished?</code>{' '}
-            のように、値を判定するメソッドも定義されます。
+            では、一覧にない値を代入した行で <code>ArgumentError</code> が発生します。第44章のように{' '}
+            <code>validate: true</code>{' '}
+            を付けると、代入しても例外は発生せず、保存するときのバリデーションでエラーになります。
           </p>
           <Decision
             label="図書館の本の状態"
@@ -134,7 +137,7 @@ export function Designs({ tab }: ChapterProps) {
         <>
           <h2>申し込み経路ごとに、通知する相手と文面が違う</h2>
           <p>
-            予約が入ったことを、参加者や主催者に通知することになりました。通知の内容は第39章までに増えた4つの申し込み経路ごとに違います。この節では、誰に何を通知するかを扱います。件名と本文のある予約確認メールは第42章で作ります。
+            予約が入ったことを、参加者や主催者に通知することになりました。通知の内容は第49章までに増えた4つの申し込み経路ごとに違います。この節では、誰に何を通知するかを扱います。件名と本文のある予約確認メールは第54章で作ります。
           </p>
           <Rows
             label="申し込み経路ごとの通知"
@@ -155,6 +158,9 @@ export function Designs({ tab }: ChapterProps) {
             別のクラスの名前をコードに書いたり、そのメソッドを呼び出したりすることを、そのクラスに依存するといいます。通知の処理は予約の内容を読み取るので、予約に依存します。反対に、予約の受付処理からは通知の処理を呼び出しません。依存の向きを一方向にしておけば、文面をこれから何度変えても、受付処理を修正せずに済みます。
           </p>
           <h3>3つの設計案</h3>
+          <p>
+            第36章では、種類によって違うのが値だけなら表、計算の手順ならクラスを選びました。通知では文面だけでなく、送る相手と件数も申し込み経路によって違います。そこで、表にはまとめず、次の3つの案を比べます。
+          </p>
           <p>案Aでは申し込み経路による分岐を1か所に書きます。</p>
           <CodeBlock title="案A　app/models/booking_notice.rb" lang="rb" code={extractRegion(byCase, 'deliver')} />
           <p>
@@ -162,13 +168,14 @@ export function Designs({ tab }: ChapterProps) {
             は宛先と文面を渡すと通知を送るメソッドです。この節のテストでは、送信する代わりに宛先と文面を配列に記録しています。
           </p>
           <p>
-            案Bでは申し込み経路ごとにクラスを作り、予約の <code>source</code> に合うクラスを選びます。
+            案Bでは、第36章のストラテジーパターンのように申し込み経路ごとにクラスを作り、予約の <code>source</code>{' '}
+            に合うクラスを選びます。
             <code>constantize</code> は文字列と同じ名前のクラスを返すRailsのメソッドです。
           </p>
           <CodeBlock title="案B　app/models/booking_notice.rb" lang="rb" code={extractRegion(byClass, 'deliver')} />
           <CodeBlock title="案B　app/models/host_notice.rb" lang="rb" code={extractRegion(hostNotice, 'deliver')} />
           <p>
-            案Cには通知を選ぶ処理がありません。コントローラーと、名簿を登録するクラスに、通知の文面を直接書きます。名簿を登録するクラスには、どの案でも第37章の{' '}
+            案Cには通知を選ぶ処理がありません。コントローラーと、名簿を登録するクラスに、通知の文面を直接書きます。名簿を登録するクラスには、どの案でも第47章の{' '}
             <code>RosterRegistration</code> を使います。行ごとの結果を保存しないので、通知の書き方だけを比べられます。
           </p>
           <CodeBlock
@@ -191,7 +198,7 @@ export function Designs({ tab }: ChapterProps) {
           <p>3つの文面が同じファイルに並んでいるので、変更したファイルは1つだけです。</p>
           {show('案Cで、文面に集合場所を追加する', () => setDesign({ design: 'by_caller', request: 'place' }))}
           <p>
-            案Cでは3つのファイルに同じ変更を書きました。どれか1つを忘れても予約は成功し、例外も発生しません。第37章で受付を停止したときと同じ種類の修正漏れです。案Bでも3つのファイルを変更しました。
+            案Cでは3つのファイルに同じ変更を書きました。どれか1つを忘れても予約は成功し、例外も発生しません。第47章で受付を停止したときと同じ種類の修正漏れです。案Bでも3つのファイルを変更しました。
           </p>
           <h3>1つの申し込み経路だけを変える</h3>
           <p>CSVのインポートでは参加者への通知をやめ、主催者に結果を1通だけ送ることにします。</p>
@@ -220,7 +227,8 @@ export function Designs({ tab }: ChapterProps) {
         <>
           <h2>開発中やテストでも、本物のサーバーにメールを送ってしまう</h2>
           <p>
-            通知の内容が決まったので、実際にメールを送信する処理を追加します。担当者は送信用のオブジェクトをメソッドの中で作りました。説明を短くするため、この節では本人の画面から申し込んだときの通知だけを扱います。
+            通知の内容が決まったので、実際にメールを送信する処理を追加します。担当者は送信用のオブジェクトをメソッドの中で作りました。説明を短くするため、この節では本人の画面から申し込んだときの通知だけを扱います。Railsでメールを送るときに使うAction
+            Mailerは、第54章で紹介します。
           </p>
           <CodeBlock title="app/models/booking_notice.rb" lang="rb" code={extractRegion(inside, 'deliver')} />
           <p>
@@ -255,7 +263,7 @@ export function Designs({ tab }: ChapterProps) {
           </p>
           {show('停止中のSMTPサーバーに送る', () => setTarget('stopped'))}
           <p>
-            予約はコミット済みです。例外が発生したのは、その後のメールの送信です。コントローラーで何も対処しなければ、予約できた参加者にエラー画面を表示してしまいます。送信に失敗したときの扱いは第42章から順に決めます。
+            予約はコミット済みです。例外が発生したのは、その後のメールの送信です。コントローラーで何も対処しなければ、予約できた参加者にエラー画面を表示してしまいます。送信に失敗したときの扱いは第54章から順に決めます。
           </p>
           <h3>テストの準備を比べる</h3>
           <p>
@@ -307,7 +315,7 @@ export function Designs({ tab }: ChapterProps) {
               ],
               [
                 '引数 now で受け取り、省略されたら Time.current を使う',
-                '14時44分と14時45分を順に渡すだけでテストできます。画面から呼び出すコードはこれまでと同じで、時刻を渡す必要がありません。',
+                '第15章の open_for_changes? と同じ書き方です。14時44分と14時45分を順に渡すだけでテストできます。画面から呼び出すコードはこれまでと同じで、時刻を渡す必要がありません。',
               ],
             ]}
           />
@@ -342,9 +350,13 @@ export function Designs({ tab }: ChapterProps) {
           <p>
             設計原則の名前だけでは案を選べません。これからありそうな仕様変更を主催者に聞き、その変更に少ない手間で対応できる案を選びます。
           </p>
+          <p>
+            単一責任の原則はSOLIDとまとめて呼ばれる5つの原則の1つです。ほかに、開放閉鎖の原則、リスコフの置換原則、インターフェース分離の原則、依存性逆転の原則があります。「DI（依存性の注入）」の節で、通知の処理がSMTPのクラスを直接使わず、送信用のオブジェクトを引数で受け取るようにした変更は、依存性逆転の原則に沿っています。
+          </p>
           <h3>採用しなかった理由も残す</h3>
           <p>
-            主催者によると、今後の半年は、雨天時の案内と持ち物を参加者への文面に追加したいそうです。申し込み経路を増やす予定はありません。この教材では案Aを選び、次のように記録しました。
+            主催者によると、今後の半年は、雨天時の案内と持ち物を参加者への文面に追加したいそうです。申し込み経路を増やす予定はありません。<code>case</code>{' '}
+            が1か所だけで、種類もほとんど増えないなら、そのまま残すという第36章の基準にも合います。この教材では案Aを選び、次のように記録しました。
           </p>
           <CodeBlock title="設計案を比べた記録（例）" lang="txt" code={note} />
           <p>
@@ -352,7 +364,7 @@ export function Designs({ tab }: ChapterProps) {
           </p>
           <h3>比較にかける時間</h3>
           <p>
-            この章で3つの案をすべて実装したのは、差を数えて見せるためです。普段の仕事では最もありそうな仕様変更を1つ選び、案ごとに変更するファイルを書き出すだけでも比べられます。書き出しても差がなければ、チームが読み慣れている書き方を選びます。
+            この章で3つの案をすべて実装したのは、差を数えて見せるためです。ふだんの仕事では最もありそうな仕様変更を1つ選び、案ごとに変更するファイルを書き出すだけでも比べられます。書き出しても差がなければ、チームが読み慣れている書き方を選びます。
           </p>
           <Decision
             label="返却期限の計算"

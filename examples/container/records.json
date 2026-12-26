@@ -1,0 +1,432 @@
+{
+  "cache": {
+    "all_first.gem": [
+      {
+        "cached": true,
+        "line": "WORKDIR /app",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": null
+      },
+      {
+        "cached": false,
+        "line": "COPY . .",
+        "stage": null
+      },
+      {
+        "cached": false,
+        "line": "RUN bundle install",
+        "stage": null
+      }
+    ],
+    "all_first.none": [
+      {
+        "cached": true,
+        "line": "WORKDIR /app",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "COPY . .",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "RUN bundle install",
+        "stage": null
+      }
+    ],
+    "all_first.view": [
+      {
+        "cached": true,
+        "line": "WORKDIR /app",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": null
+      },
+      {
+        "cached": false,
+        "line": "COPY . .",
+        "stage": null
+      },
+      {
+        "cached": false,
+        "line": "RUN bundle install",
+        "stage": null
+      }
+    ],
+    "gems_first.gem": [
+      {
+        "cached": true,
+        "line": "WORKDIR /app",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": null
+      },
+      {
+        "cached": false,
+        "line": "COPY Gemfile Gemfile.lock ./",
+        "stage": null
+      },
+      {
+        "cached": false,
+        "line": "RUN bundle install",
+        "stage": null
+      },
+      {
+        "cached": false,
+        "line": "COPY . .",
+        "stage": null
+      }
+    ],
+    "gems_first.none": [
+      {
+        "cached": true,
+        "line": "WORKDIR /app",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "COPY Gemfile Gemfile.lock ./",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "RUN bundle install",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "COPY . .",
+        "stage": null
+      }
+    ],
+    "gems_first.view": [
+      {
+        "cached": true,
+        "line": "WORKDIR /app",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "COPY Gemfile Gemfile.lock ./",
+        "stage": null
+      },
+      {
+        "cached": true,
+        "line": "RUN bundle install",
+        "stage": null
+      },
+      {
+        "cached": false,
+        "line": "COPY . .",
+        "stage": null
+      }
+    ],
+    "two_stages.gem": [
+      {
+        "cached": true,
+        "line": "WORKDIR /app",
+        "stage": "base"
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": "base"
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": "build"
+      },
+      {
+        "cached": false,
+        "line": "COPY Gemfile Gemfile.lock ./",
+        "stage": "build"
+      },
+      {
+        "cached": false,
+        "line": "RUN bundle install",
+        "stage": "build"
+      },
+      {
+        "cached": false,
+        "line": "COPY . .",
+        "stage": "build"
+      },
+      {
+        "cached": true,
+        "line": "RUN useradd --uid 1000 --create-home rails",
+        "stage": "final"
+      },
+      {
+        "cached": false,
+        "line": "COPY --from=build /gems /gems",
+        "stage": "final"
+      },
+      {
+        "cached": false,
+        "line": "COPY --from=build --chown=rails:rails /app /app",
+        "stage": "final"
+      }
+    ],
+    "two_stages.none": [
+      {
+        "cached": true,
+        "line": "WORKDIR /app",
+        "stage": "base"
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": "base"
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": "build"
+      },
+      {
+        "cached": true,
+        "line": "COPY Gemfile Gemfile.lock ./",
+        "stage": "build"
+      },
+      {
+        "cached": true,
+        "line": "RUN bundle install",
+        "stage": "build"
+      },
+      {
+        "cached": true,
+        "line": "COPY . .",
+        "stage": "build"
+      },
+      {
+        "cached": true,
+        "line": "RUN useradd --uid 1000 --create-home rails",
+        "stage": "final"
+      },
+      {
+        "cached": true,
+        "line": "COPY --from=build /gems /gems",
+        "stage": "final"
+      },
+      {
+        "cached": true,
+        "line": "COPY --from=build --chown=rails:rails /app /app",
+        "stage": "final"
+      }
+    ],
+    "two_stages.view": [
+      {
+        "cached": true,
+        "line": "WORKDIR /app",
+        "stage": "base"
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": "base"
+      },
+      {
+        "cached": true,
+        "line": "RUN apt-get update && apt-get install -y --no-install-recomm",
+        "stage": "build"
+      },
+      {
+        "cached": true,
+        "line": "COPY Gemfile Gemfile.lock ./",
+        "stage": "build"
+      },
+      {
+        "cached": true,
+        "line": "RUN bundle install",
+        "stage": "build"
+      },
+      {
+        "cached": false,
+        "line": "COPY . .",
+        "stage": "build"
+      },
+      {
+        "cached": true,
+        "line": "RUN useradd --uid 1000 --create-home rails",
+        "stage": "final"
+      },
+      {
+        "cached": true,
+        "line": "COPY --from=build /gems /gems",
+        "stage": "final"
+      },
+      {
+        "cached": false,
+        "line": "COPY --from=build --chown=rails:rails /app /app",
+        "stage": "final"
+      }
+    ]
+  },
+  "hello": {
+    "host": "ruby 3.4.8",
+    "os": "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"",
+    "ruby": "ruby 3.4.13"
+  },
+  "migrate_each": [
+    {
+      "code": 0,
+      "error": "",
+      "ready": "200"
+    },
+    {
+      "code": 1,
+      "error": "Cannot run migrations because another migration process is currently running.",
+      "ready": ""
+    },
+    {
+      "code": 1,
+      "error": "Cannot run migrations because another migration process is currently running.",
+      "ready": ""
+    }
+  ],
+  "migrate_once": [
+    {
+      "code": 0,
+      "error": "",
+      "ready": "200"
+    },
+    {
+      "code": 0,
+      "error": "",
+      "ready": "200"
+    },
+    {
+      "code": 0,
+      "error": "",
+      "ready": "200"
+    }
+  ],
+  "secrets": {
+    "arg": "RUN |1 GEM_TOKEN=dummy-token-5f2c /bin/sh -c BUNDLE_GEMS__EXAMPLE__COM=\"$GEM_TOKEN\" bundle install # buildkit",
+    "removed": {
+      "files": [],
+      "layers_with_key": 1
+    },
+    "secret": "RUN /bin/sh -c BUNDLE_GEMS__EXAMPLE__COM=\"$(cat /run/secrets/gem_token)\" bundle install # buildkit"
+  },
+  "signals": {
+    "exec_form": {
+      "after": "000 7",
+      "before": "200 0",
+      "code": 1,
+      "first": "puma 7.2.0 (tcp://0.0.0.0:9292) [app]"
+    },
+    "script": {
+      "after": "000 52",
+      "before": "200 0",
+      "code": 137,
+      "first": "/bin/sh bin/start"
+    },
+    "script_exec": {
+      "after": "000 7",
+      "before": "200 0",
+      "code": 1,
+      "first": "puma 7.2.0 (tcp://0.0.0.0:9292) [app]"
+    },
+    "shell_form": {
+      "after": "000 52",
+      "before": "200 0",
+      "code": 137,
+      "first": "/bin/sh -c bundle exec puma -C config/puma.rb"
+    }
+  },
+  "size": {
+    "one": {
+      "app": 0,
+      "apt": 350,
+      "base": 160,
+      "gem": 100
+    },
+    "two": {
+      "app": 0,
+      "apt": 0,
+      "base": 160,
+      "gem": 70
+    }
+  },
+  "web": {
+    "bind": {
+      "all": "200",
+      "local": "000"
+    },
+    "logs": {
+      "file": {
+        "after_replace": [],
+        "docker_logs": [],
+        "in_file": [
+          "Started GET \"/events/7\"",
+          "Processing by EventsController#show as */*",
+          "Parameters: {\"id\" => \"7\"}",
+          "Rendered layout layouts/application.html.erb",
+          "Completed 200 OK"
+        ]
+      },
+      "stdout": {
+        "docker_logs": [
+          "Started GET \"/events/7\"",
+          "Processing by EventsController#show as */*",
+          "Parameters: {\"id\" => \"7\"}",
+          "Rendered layout layouts/application.html.erb",
+          "Completed 200 OK"
+        ]
+      }
+    },
+    "photo": {
+      "upload": [
+        "201",
+        "200",
+        "404"
+      ],
+      "volume": [
+        "201",
+        "200",
+        "200",
+        "404"
+      ]
+    },
+    "user": {
+      "rails": {
+        "app": "written",
+        "system": "denied",
+        "user": "rails"
+      },
+      "root": {
+        "app": "written",
+        "system": "written",
+        "user": "root"
+      }
+    }
+  }
+}

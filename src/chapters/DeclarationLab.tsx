@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronRight, Code2, RotateCcw } from 'lucide-react'
+import { breakable } from '../components/breakable'
 import { Execute, Workshop } from '../components/Workshop'
 import { Choice } from '../components/controls'
 import { useRunner } from '../labs/useRunner'
@@ -160,7 +161,9 @@ export function RubyMethodLab({ closure }: { closure: boolean }) {
                       </div>
                     ))}
                   </div>
-                  <p>結果を予想してから「Rubyを実行」を押してください。左のコードの入力欄は書き換えられます。</p>
+                  <p>
+                    結果を予想してから「Rubyを実行」を押してください。左のコードの入力欄は書き換えられます。
+                  </p>
                 </>
               ))
             )}
@@ -238,7 +241,7 @@ export function DeclarationsLab({ view, select }: { view: View; select: (v: View
                 onClick={() => select({ ...view, call: key })}
                 aria-pressed={view.call === key}
               >
-                <code>{label}</code>
+                <code>{breakable(label)}</code>
                 <span className={data[key].missing ? 'missing' : ''}>{summary(data[key])}</span>
                 <ChevronRight size={14} />
               </button>
@@ -249,7 +252,7 @@ export function DeclarationsLab({ view, select }: { view: View; select: (v: View
       <div className="probe-output" aria-live="polite">
         <div>
           <h3>実行した式</h3>
-          <pre>{code}</pre>
+          <pre>{breakable(code)}</pre>
           {selected.missing ? (
             <div className="probe-failure">NoMethodError　{selected.missing}</div>
           ) : (
@@ -273,7 +276,7 @@ export function DeclarationsLab({ view, select }: { view: View; select: (v: View
               <h4>定義元　{expression}</h4>
               <code>{method.owner}</code>
               <code>
-                {method.file}:{method.line}
+                {breakable(method.file)}:{method.line}
               </code>
               <code>{method.source}</code>
             </div>

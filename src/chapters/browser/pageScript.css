@@ -1,0 +1,97 @@
+/* 第50章　Consoleの文、開いたままの画面、Pumaのスレッド */
+.console-text {
+  margin: 6px 0 0;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: #19233c;
+  color: #eef2ff;
+  font: 12.5px/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.console-text.error {
+  background: #3b1f2b;
+  color: #ffd9d4;
+}
+.seats-change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+.seats-change b {
+  margin-left: 8px;
+}
+.thread-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.thread-slots li {
+  padding: 12px 14px;
+  border: 1px solid #9fd3c2;
+  border-radius: 9px;
+  background: #edf8f5;
+  color: #15594f;
+}
+.thread-slots li.busy {
+  border-color: #e3a99e;
+  background: #fdeeea;
+  color: #a23623;
+}
+.thread-slots li.loop {
+  grid-column: 1 / -1;
+  border: 1px dashed #9db0e6;
+  background: #edf2ff;
+  color: #2645a4;
+}
+.thread-slots b,
+.thread-slots small {
+  display: block;
+}
+.send-results,
+.cross-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+.cross-results {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+}
+.page-record h4 {
+  margin: 14px 0 6px;
+}
+.page-record * + h3 {
+  margin-top: 14px;
+}
+.page-record :is(h3, h4) + :not(h4) {
+  margin-top: 0;
+}
+.exchanges code {
+  display: block;
+  padding-left: 1.2em;
+  background: none;
+  font-size: 12px;
+  line-height: 1.65;
+  text-indent: -1.2em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.exchanges td {
+  vertical-align: top;
+}
+.exchanges td.good,
+.exchanges td.bad {
+  color: #17654f;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.exchanges td.bad {
+  color: #a23623;
+}
+.style-patches .proposal span {
+  padding-block: 0;
+}

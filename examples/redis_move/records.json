@@ -1,0 +1,65 @@
+{
+  "versions": {
+    "sidekiq": "7.3.10",
+    "sidekiq-cron": "2.3.1"
+  },
+  "loaded": {
+    "waiting": 3,
+    "scheduled": 2,
+    "retry": 1
+  },
+  "ways": {
+    "swap": {
+      "left": {
+        "waiting": 3,
+        "scheduled": 2,
+        "retry": 1
+      },
+      "executed": {
+        "waiting": 0,
+        "scheduled": 0,
+        "retry": 0,
+        "new": 1
+      },
+      "cron": [
+        1
+      ]
+    },
+    "both": {
+      "left": {
+        "waiting": 0,
+        "scheduled": 0,
+        "retry": 0
+      },
+      "executed": {
+        "waiting": 3,
+        "scheduled": 2,
+        "retry": 1,
+        "new": 1
+      },
+      "cron": [
+        2
+      ]
+    },
+    "ordered": {
+      "left": {
+        "waiting": 0,
+        "scheduled": 0,
+        "retry": 0
+      },
+      "executed": {
+        "waiting": 3,
+        "scheduled": 2,
+        "retry": 1,
+        "new": 1
+      },
+      "cron": [
+        1
+      ]
+    }
+  },
+  "cluster": {
+    "left": 1,
+    "error": "Error fetching job: CROSSSLOT Keys in request don't hash to the same slot"
+  }
+}

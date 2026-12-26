@@ -1,0 +1,242 @@
+{
+  "ruby": "3.4.8",
+  "rails": "8.1.2",
+  "mysql": "8.4.13",
+  "scenes": [
+    {
+      "timing": "now",
+      "password": "silent",
+      "scene": "typo",
+      "message": "メールアドレスを変更しました",
+      "mails": [],
+      "account": {
+        "email": "ito@nwe.example.test",
+        "new_email": null
+      },
+      "login": false
+    },
+    {
+      "timing": "now",
+      "password": "silent",
+      "scene": "shared",
+      "message": "メールアドレスを変更しました",
+      "mails": [],
+      "account": {
+        "email": "stranger@example.test",
+        "new_email": null
+      },
+      "login": false
+    },
+    {
+      "timing": "now",
+      "password": "silent",
+      "scene": "taken",
+      "message": "このメールアドレスは登録済みです",
+      "mails": [],
+      "account": {
+        "email": "ito@example.test",
+        "new_email": null
+      },
+      "login": true
+    },
+    {
+      "timing": "now",
+      "password": "asked",
+      "scene": "typo",
+      "message": "メールアドレスを変更しました",
+      "mails": [],
+      "account": {
+        "email": "ito@nwe.example.test",
+        "new_email": null
+      },
+      "login": false
+    },
+    {
+      "timing": "now",
+      "password": "asked",
+      "scene": "shared",
+      "message": "今のパスワードが正しくありません",
+      "mails": [],
+      "account": {
+        "email": "ito@example.test",
+        "new_email": null
+      },
+      "login": true
+    },
+    {
+      "timing": "now",
+      "password": "asked",
+      "scene": "taken",
+      "message": "このメールアドレスは登録済みです",
+      "mails": [],
+      "account": {
+        "email": "ito@example.test",
+        "new_email": null
+      },
+      "login": true
+    },
+    {
+      "timing": "confirmed",
+      "password": "silent",
+      "scene": "typo",
+      "message": "ito@nwe.example.test に確認のメールを送りました",
+      "mails": [
+        [
+          "ito@nwe.example.test",
+          "メールアドレスの確認"
+        ],
+        [
+          "ito@example.test",
+          "メールアドレスの変更を受け付けました"
+        ]
+      ],
+      "account": {
+        "email": "ito@example.test",
+        "new_email": "ito@nwe.example.test"
+      },
+      "login": true
+    },
+    {
+      "timing": "confirmed",
+      "password": "silent",
+      "scene": "shared",
+      "message": "stranger@example.test に確認のメールを送りました",
+      "mails": [
+        [
+          "stranger@example.test",
+          "メールアドレスの確認"
+        ],
+        [
+          "ito@example.test",
+          "メールアドレスの変更を受け付けました"
+        ]
+      ],
+      "account": {
+        "email": "stranger@example.test",
+        "new_email": null
+      },
+      "login": false
+    },
+    {
+      "timing": "confirmed",
+      "password": "silent",
+      "scene": "taken",
+      "message": "aoki@example.test に確認のメールを送りました",
+      "mails": [
+        [
+          "aoki@example.test",
+          "このメールアドレスは登録済みです"
+        ],
+        [
+          "ito@example.test",
+          "メールアドレスの変更を受け付けました"
+        ]
+      ],
+      "account": {
+        "email": "ito@example.test",
+        "new_email": "aoki@example.test"
+      },
+      "login": true
+    },
+    {
+      "timing": "confirmed",
+      "password": "asked",
+      "scene": "typo",
+      "message": "ito@nwe.example.test に確認のメールを送りました",
+      "mails": [
+        [
+          "ito@nwe.example.test",
+          "メールアドレスの確認"
+        ],
+        [
+          "ito@example.test",
+          "メールアドレスの変更を受け付けました"
+        ]
+      ],
+      "account": {
+        "email": "ito@example.test",
+        "new_email": "ito@nwe.example.test"
+      },
+      "login": true
+    },
+    {
+      "timing": "confirmed",
+      "password": "asked",
+      "scene": "shared",
+      "message": "今のパスワードが正しくありません",
+      "mails": [],
+      "account": {
+        "email": "ito@example.test",
+        "new_email": null
+      },
+      "login": true
+    },
+    {
+      "timing": "confirmed",
+      "password": "asked",
+      "scene": "taken",
+      "message": "aoki@example.test に確認のメールを送りました",
+      "mails": [
+        [
+          "aoki@example.test",
+          "このメールアドレスは登録済みです"
+        ],
+        [
+          "ito@example.test",
+          "メールアドレスの変更を受け付けました"
+        ]
+      ],
+      "account": {
+        "email": "ito@example.test",
+        "new_email": "aoki@example.test"
+      },
+      "login": true
+    }
+  ],
+  "links": [
+    {
+      "name": "ok",
+      "status": 302,
+      "email": "ito@new.example.test"
+    },
+    {
+      "name": "late",
+      "status": 404,
+      "email": "ito@example.test"
+    },
+    {
+      "name": "twice",
+      "status": 404,
+      "email": "ito@new.example.test"
+    },
+    {
+      "name": "replaced",
+      "status": 404,
+      "email": "ito@example.test"
+    },
+    {
+      "name": "reset",
+      "status": 404,
+      "email": "ito@example.test"
+    },
+    {
+      "name": "scanned",
+      "status": 200,
+      "email": "ito@example.test"
+    },
+    {
+      "name": "guest",
+      "status": 401,
+      "email": "ito@example.test"
+    },
+    {
+      "name": "other",
+      "status": 404,
+      "email": "ito@example.test"
+    }
+  ],
+  "meanwhile": {
+    "message": "変更できませんでした。もう一度申し込んでください",
+    "email": "ito@example.test"
+  }
+}

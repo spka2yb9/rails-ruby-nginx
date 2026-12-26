@@ -1,5 +1,8 @@
 import { rubyExercise, type RubyExercise } from './investigateRuby'
 import { readTables, runSteps, type StepResult, type Table } from './sqlSteps'
+import { readExamples, rubyProgram, type Example, type RubyTask } from './tasks'
+import setSource from './ruby/set.rb?raw'
+import specSource from './ruby/spec.rb?raw'
 import rubyUrl from '@ruby/3.4-wasm-wasi/dist/ruby.wasm?url'
 import sqliteUrl from 'sql.js/dist/sql-wasm.wasm?url'
 
@@ -7,6 +10,7 @@ export type Run =
   | RubyExercise
   | { lang: 'Ruby'; code: string; name: string; title?: boolean }
   | { lang: 'Ruby'; code: string; deadline: true }
+  | { lang: 'Ruby'; code: string; file: string; support?: RubyTask['support']; spec?: RubyTask['spec'] }
   | { lang: 'SQL'; code: string; names: string[] }
   | { lang: 'SQL'; code: string; events: true; previous?: Uint8Array }
   | { lang: 'SQL'; setup: string; steps: string[] }
@@ -20,6 +24,9 @@ export interface Result {
   rows?: string[][]
   tables?: Table[]
   steps?: StepResult[]
+  /** 課題のコードが出力した文字と、テストの結果 */
+  printed?: string
+  examples?: Example[]
 }
 
 async function ruby(input: Extract<Run, { lang: 'Ruby' }>): Promise<Result> {
@@ -28,7 +35,9 @@ async function ruby(input: Extract<Run, { lang: 'Ruby' }>): Promise<Result> {
   const condition =
     /^!?\s*name(?:\.(?:strip|lstrip|rstrip))?(?:\.empty\?|(?:\.(?:length|size|bytesize))\s*(?:>=?|<=?|==|!=)\s*\d{1,4})$/
   let example: string | undefined
-  if ('exercise' in input) {
+  if ('file' in input) {
+    example = rubyProgram({ spec: specSource, set: setSource }, input)
+  } else if ('exercise' in input) {
     example = rubyExercise(input)
   } else if ('deadline' in input) {
     if (!/^now[ \t]*(?:<=?|>=?|==|!=)[ \t]*closes_at$/.test(code.trim()))
@@ -48,6 +57,7 @@ async function ruby(input: Extract<Run, { lang: 'Ruby' }>): Promise<Result> {
     consolePrint: false,
   })
   const version = 'Ruby ' + vm.eval('RUBY_VERSION').toString()
+  if ('file' in input) return { version, ...readExamples(vm.eval(example!).toString()) }
   if ('exercise' in input) return { version, text: vm.eval(example!).toString() }
   if ('deadline' in input) {
     const decisions = [-1, 0, 1].map((offset) => {

@@ -1,0 +1,6 @@
+<h1>持ち物のお知らせ</h1>
+<%= form_with model: @announcement, url: host_event_announcement_path(@event), method: :patch do |form| %>
+  <%= form.label :body, "募集ページに表示する文" %>
+  <%= form.text_area :body %>
+  <%= form.submit "保存する" %>
+<% end %>
