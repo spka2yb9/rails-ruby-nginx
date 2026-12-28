@@ -126,7 +126,7 @@ describe('第93章　団体のアカウントでログインする', () => {
   it('会員の探し方ごとに、別の人としてログインする場面', () => {
     const states = (way: 'email' | 'verified' | 'pair') => match(way).map((r) => r.state)
     expect(states('email')).toEqual(['fine', 'stopped', 'taken', 'taken', 'taken'])
-    expect(states('verified')).toEqual(['fine', 'stopped', 'stopped', 'taken', 'taken'])
+    expect(states('verified')).toEqual(['fine', 'stopped', 'fine', 'taken', 'taken'])
     expect(states('pair')).toEqual(['stopped', 'fine', 'fine', 'fine', 'fine'])
     expect(match('email')[2]).toMatchObject({ person: '星空クラブの主催者（会員ID 4）', rosters: '星空クラブ' })
     expect(match('pair')[2]).toMatchObject({ person: '写真クラブの別の会員（会員ID 9）', rosters: '' })

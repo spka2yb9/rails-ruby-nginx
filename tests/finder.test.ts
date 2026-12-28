@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import codes from '../src/search-code.json'
 import bodies from '../src/search.json'
-import { collect, find } from '../src/finder'
+import { collect, excerpt, find } from '../src/finder'
 
 const sections = collect(bodies, codes)
 const paths = (text: string) => find(text, sections).hits.map((s) => s.lesson.id + '/' + s.j)
@@ -40,6 +40,14 @@ describe('検索', () => {
       ['Mysql2::Error::ConnectionError: Lost connection to MySQL server during query', 'MySQLに接続できない、接続が途中で切れる'],
     ])
       expect(find(text, sections).asked[0]?.title, text).toBe(title)
+  })
+
+  it('抜き書きは、文の初めが近ければそこから、遠ければ単語の初めから始める', () => {
+    const from = (body: string) => excerpt({ ...sections[0], body }, ['接続'])
+    expect(from('Nginxの設定です。先週、使っていない接続を早く閉じるようにした。')).toBe('先週、使っていない接続を早く閉じるようにした。…')
+    expect(from('NginxとPumaとMySQLの設定を順に見てから、keepalive_timeout を短くして接続を早く閉じるようにした。')).toBe(
+      '…keepalive_timeout を短くして接続を早く閉じるようにした。…',
+    )
   })
 
   it('近いものを表示するときは、別の語の一部に一致する短い英単語に印を付けない', () => {

@@ -76,7 +76,7 @@ export function databases(moment: Moment, minutes: number) {
     fit: moment !== 'during' && !added,
     result:
       moment === 'before'
-        ? '本番の変更は、8.4のDBにも続けて反映されています。'
+        ? '本番の変更は8.4のDBにも続けて反映されています。'
         : moment === 'during'
           ? '両方のDBへの書き込みを止め、残りの変更が反映されるのを待っています。この間の申し込みはエラーになります。'
           : added

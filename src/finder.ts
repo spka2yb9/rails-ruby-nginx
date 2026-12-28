@@ -3,13 +3,13 @@ import { requests, type Entry } from './skills'
 
 type Texts = Record<string, string[]>
 
-/** 節ごとに、検索する文字をまとめる。codes は、本文のコードの枠にある文字。 */
+/** 節ごとに、検索する文字をまとめる。codes は、本文のコードの枠にある文字。章の紹介文は、関係のない節が並ばないように最初の節だけに入れる。 */
 export const collect = (bodies: Texts, codes: Texts) =>
   lessons.flatMap((lesson) =>
     lesson.sections.map((name, j) => {
       const body = bodies[lesson.id]?.[j] ?? ''
       const code = codes[lesson.id]?.[j] ?? ''
-      const prose = [lesson.title, lesson.intro, name, lesson.terms[j], body].join(' ').toLowerCase()
+      const prose = [lesson.title, j ? '' : lesson.intro, name, lesson.terms[j], body].join(' ').toLowerCase()
       return { lesson, name, j, body, code, prose, all: prose + ' ' + code.toLowerCase() }
     }),
   )
@@ -74,4 +74,19 @@ export function find(text: string, sections: Section[]) {
   // 印は語の一部にも付くので、「Too」の「To」に付かないように3文字以下の英数字を除く。
   const marks = [...nearHits.words, ...nearAsked.words].filter((w) => !/^[a-z0-9]{1,3}$/.test(w))
   return { asked: nearAsked.items, hits: nearHits.items, words: marks, near: true }
+}
+
+/** 語の前後を抜き書きする。本文になければコードの枠から、どちらにもなければ章の題を返す。 */
+export function excerpt({ body, code, lesson }: Section, words: string[]) {
+  for (const word of words)
+    for (const source of [body, code]) {
+      const at = source.toLowerCase().indexOf(word)
+      if (at < 0) continue
+      // 文の初めが近ければそこから、遠ければ手前の単語の初めから書く。
+      const sentence = source.lastIndexOf('。', at) + 1
+      const near = at - sentence <= 36
+      const from = near ? sentence : segmenter.segment(source).containing(at - 18)!.index
+      return (near ? '' : '…') + source.slice(from, from + 68).trim() + '…'
+    }
+  return lesson.title
 }

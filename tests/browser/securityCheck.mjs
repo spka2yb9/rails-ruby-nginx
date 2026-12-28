@@ -5,7 +5,7 @@ export async function check({ click, choose, goto, text, page, assert }) {
   await click('深刻度の順に直す計画を見る')
   await text('.request-lab .bad', '公開した後に困る報告は1件です（報告1）')
   await choose('直さない')
-  await text('.request-lab .good', '再現した被害は、公開した後には起きません')
+  await text('.request-lab .good', '再現した被害は公開した後には起きません')
   await click('4　写真のURLで社内の情報を読める')
   await choose('機能を公開から外す')
   await text('.triage .effect', '写真のURLを受け取らない')

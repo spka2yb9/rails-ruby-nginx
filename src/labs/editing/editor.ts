@@ -109,7 +109,7 @@ export const noticed = (outcome: Outcome, way: FlashWay) =>
   pickFlash(outcome, way).screens.map((html) => /role="(status|alert)"/.test(html))
 export function describeFlash(outcome: Outcome, way: FlashWay) {
   const [now, next] = noticed(outcome, way)
-  if (now && next) return 'エラーの通知が、次に開いた一覧にも残っています。'
+  if (now && next) return 'エラーの通知が次に開いた一覧にも残っています。'
   return now ? '通知は送信した直後の画面にだけ表示されました。' : '通知はどちらの画面にも表示されませんでした。'
 }
 

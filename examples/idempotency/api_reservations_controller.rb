@@ -8,9 +8,11 @@ class Api::V1::ReservationsController < ActionController::API
 
   #region create
   def create
-    event = Event.find(params[:event_id])
+    event = @client.organizer.hosted_events.find(params[:event_id])
     input = params.expect(reservation: [:email, :name])
-    guest = Account.find_by!(email: input[:email])
+    guest = Account.find_by(email: input[:email])
+    return refuse(422, "no_account") unless guest
+
     key = request.headers["Idempotency-Key"]
     return render_reservation(book(event, guest, input)) unless key
 
@@ -34,6 +36,8 @@ class Api::V1::ReservationsController < ActionController::API
   end
 
   private
+
+  def refuse(status, code) = render(json: {error: {code:, message: "このメールアドレスの会員がいません"}}, status:)
 
   def book(event, account, input) = BookingIntake.call(event:, account:, name: input[:name], source: "api")
 

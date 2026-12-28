@@ -16,5 +16,18 @@ aws s3api create-bucket --bucket events-rosters --create-bucket-configuration Lo
 # S3は2023年1月から、何も設定しなくても AES256 で暗号化する。Motoにはこのデフォルトがないので、同じ設定を加える
 aws s3api put-bucket-encryption --bucket events-rosters \
   --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+# チームの2人は多要素認証を設定している。前にチームを離れた人のユーザーも残っている
+seed=$(mktemp)
+for user in kato matsumoto ishii; do
+  aws iam create-user --user-name "$user" >/dev/null
+  aws iam create-login-profile --user-name "$user" --password "$(openssl rand -hex 12)" >/dev/null
+  if [[ $user == ishii ]]; then aws iam create-access-key --user-name "$user" >/dev/null; continue; fi
+  device=$(aws iam create-virtual-mfa-device --virtual-mfa-device-name "$user" --outfile "$seed" \
+    --bootstrap-method Base32StringSeed | jq -r .VirtualMFADevice.SerialNumber)
+  aws iam enable-mfa-device --user-name "$user" --serial-number "$device" --authentication-code1 123456 --authentication-code2 654321
+done
+rm -f "$seed"
+aws iam generate-credential-report >/dev/null
 region() { sed -n "/^#region $1$/,/^#endregion$/p" "$here/check.sh" | bash | sed 's/^ *//'; }
-jq -n --arg db "$(region db)" --arg bucket "$(region bucket)" '{db: $db, bucket: $bucket}' >"$here/records.json"
+jq -n --arg db "$(region db)" --arg bucket "$(region bucket)" --arg users "$(region users)" \
+  '{db: $db, bucket: $bucket, users: $users}' >"$here/records.json"

@@ -15,7 +15,8 @@ MemberApp.routes.draw { post "/api/v1/events/:event_id/reservations", to: "api/v
 MemberApp.routes.finalize!
 
 TOKEN = SecureRandom.hex(32)
-SITE = ApiClient.create!(name: "市民講座の案内サイト", token_digest: ApiClient.digest(TOKEN))
+prepare_booking
+SITE = ApiClient.create!(name: "市民講座の案内サイト", token_digest: ApiClient.digest(TOKEN), organizer_id: 4)
 API = WebServer.run(MemberApp)
 WIRE = Relay.new(API)
 SERVICE = FakeDelivery.new
@@ -106,6 +107,17 @@ RSpec.describe "リトライによる二重処理を防ぐ", order: :defined do
       [true, "changed"] => [["HTTP 201", "HTTP 422"], 1, 1], [true, "full"] => [["HTTP 409", "HTTP 201"], 1, 1],
       [true, "twice"] => [["HTTP 201", "HTTP 201"], 1, 1]
     )
+  end
+
+  it "担当ではないイベントと、会員がいないメールアドレスでは予約しない" do
+    code = lambda do |email|
+      Call.json(API, "post", "/api/v1/events/7/reservations", {reservation: {email:, name: "伊藤"}},
+                Host: "www.example.com", Authorization: "Bearer #{TOKEN}", "Idempotency-Key": '"check"').code
+    end
+    expect(code["nobody@example.test"]).to eq("422")
+    Event.find(7).update!(organizer_id: 3)
+    expect(code["ito@example.test"]).to eq("404")
+    expect([Reservation.count, RequestKey.count]).to eq([0, 0])
   end
 
   it "確認メールのリクエストが失敗した後の対応を比べる" do

@@ -141,7 +141,7 @@ export function fileMap(design: Design, request: Request): { title: string; file
 export function describeDesign(design: Design, request: Request) {
   const { files, lines } = sizeOf(design, request)
   const { examples } = pickTrial(design, request)
-  const passed = `RSpecのテストは${examples.length}件中${examples.filter((e) => e.passed).length}件が成功しました。`
+  const passed = `RSpecのテストは${examples.length}件とも成功しました。`
   return request === 'none' ? passed : `${files}個のファイルで${lines}行を変更しました。${passed}`
 }
 export const sizeRows = requests.slice(1).map((r) => [

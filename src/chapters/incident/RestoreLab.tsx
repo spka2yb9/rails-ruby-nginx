@@ -69,7 +69,7 @@ export function ReplicaLab({ change, select }: { change: Change; select: (v: Cha
       badge="実行記録"
       options={<Choice label="操作" options={changes} value={change} onChange={select} />}
     >
-      <Journey id={change} names={['アプリや担当者', 'db01', 'db02']} beats={replicate(change)} start="「次へ」を押すと、書き込みから順に表示します。">
+      <Journey id={change} names={['アプリや担当者', 'db01', 'db02']} beats={replicate(change)} start="「次へ」を押すと、最初の操作から順に表示します。">
         {(_, end) => end && <Rows label="最後のデータベースの内容" columns={['サーバー', '流星群の観測会の予約']} rows={serverRows(change)} />}
       </Journey>
     </Lab>

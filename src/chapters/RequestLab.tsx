@@ -149,7 +149,7 @@ export function RouteLab({ view, select }: { view: RouteView; select: (v: RouteV
           <Route />
           どのルートに一致するかを調べる
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="route-options">
         <Choice
@@ -230,7 +230,7 @@ export function JourneyLab({ name, select }: { name: RequestName; select: (name:
           <Waypoints />
           リクエストがどこまで届いたかを調べる
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="request-choices" role="group" aria-label="送ったリクエスト">
         {requests.map((r) => {

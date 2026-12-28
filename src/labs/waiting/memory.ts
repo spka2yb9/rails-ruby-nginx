@@ -1,7 +1,7 @@
 import records from '../../../examples/low_memory/records.json'
 import type { SpanRow } from '../../chapters/waiting/parts'
 
-/* 第65章　メモリ不足。メモリが2GBの使い捨ての仮想マシンで、CSVの出力を4回始めた記録を使う。 */
+/* 第65章 メモリ不足。メモリが2GBの使い捨ての仮想マシンで、CSVの出力を4回始めた記録を使う。 */
 export const ways = [
   { value: 'stop', label: 'デフォルト（ワーカー4つ）' },
   { value: 'continue', label: 'OOMPolicy=continue' },

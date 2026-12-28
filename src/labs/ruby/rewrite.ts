@@ -38,7 +38,7 @@ end`,
     },
     guard: {
       label: '早めに返す',
-      ask: '高校生以下かどうかを調べる行は、何行目にあるでしょうか。',
+      ask: '高校生以下かどうかを調べる行は何行目にあるでしょうか。',
       code: earlyReturn.trimEnd(),
     },
     table: {
@@ -117,7 +117,7 @@ puts "持ち物　#{kind.document}"`,
     },
     classes: {
       label: '計算が違う種類',
-      ask: '10人で早期に申し込みます。16行目の kind.fee は、どのクラスのメソッドを実行するでしょうか。',
+      ask: '10人で早期に申し込みます。16行目の kind.fee はどのクラスのメソッドを実行するでしょうか。',
       code: `Personal = Data.define(:label, :price) do
   def fee(people, early:)
     yen = price * people
@@ -193,7 +193,7 @@ ${slip}`,
     },
     card: {
       label: '表示を分ける',
-      ask: '受付の画面では、名前に「さん」を付けます。最後の行の booking.name にも「さん」が付くでしょうか。',
+      ask: '受付の画面では名前に「さん」を付けます。最後の行の booking.name にも「さん」が付くでしょうか。',
       code: `class Booking
   attr_reader :name, :kind, :camera
   def initialize(name, kind, camera: false)
@@ -242,7 +242,8 @@ export const lints: Record<Lint, { label: string; command: string }> = {
   safe: { label: '-a で直す', command: 'bin/rubocop -a' },
   all: { label: '-A で直す', command: 'bin/rubocop -A' },
   fixed: { label: '読んで直す', command: 'bin/rubocop' },
-  todo: { label: 'todo に記録する', command: 'bin/rubocop --auto-gen-config' },
+  // 記録した出力は、todo を作った後にもう一度調べたときのもの。
+  todo: { label: 'todo に記録する', command: 'bin/rubocop --auto-gen-config\n$ bin/rubocop' },
 }
 export interface Offense {
   line: string

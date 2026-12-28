@@ -5,7 +5,7 @@
 require "json"
 
 SYMBOLS = {%w[create] => "+", %w[update] => "~", %w[delete] => "-", %w[delete create] => "-/+", %w[create delete] => "+/-"}.freeze
-SHOWN = %w[id ami instance_type cidr_ipv4 description storage_encrypted from_port to_port ip_protocol security_group_id].freeze
+SHOWN = %w[id ami instance_type cidr_ipv4 description storage_encrypted from_port to_port ip_protocol security_group_id desired_count task_definition].freeze
 
 def clean(text)
   numbers = Hash.new { |all, id| all[id] = all.count { |known, _| known[/\A\D+-/] == id[/\A\D+-/] } + 1 }

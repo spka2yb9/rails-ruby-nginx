@@ -11,6 +11,8 @@ import { capacity, editReservation, initialLedger, mine, participants, type Edit
 import data from '../../../examples/member_records.json'
 import zones from '../../../examples/clock_zones/records.json'
 import service from '../../../examples/member_service.rb?raw'
+import statusColumn from '../../../examples/member_tables/db/migrate/20270411000000_add_status_to_reservations.rb?raw'
+import historyTable from '../../../examples/member_tables/db/migrate/20270411010000_create_booking_changes.rb?raw'
 import spec from '../../../examples/member_spec.rb?raw'
 
 const positions = ['1秒前', 'ちょうど', '1秒後']
@@ -311,16 +313,19 @@ export function Deadline({ tab }: ChapterProps) {
             hint="旅館の予約サイトで、宿泊の3日前の日付まではキャンセル料がかからないと決まりました。サーバーのタイムゾーンはUTC、Railsのタイムゾーンは東京です。checkin_on は宿泊する日付、checkin_at はその日の15時を表します。無料でキャンセルできる条件をどう書きますか。"
             options={[
               [
-                'Date.current <= checkin_on - 3',
-                '日付から3を引くと、3日前の日付になります。日付で決めた仕様を、日付のまま比べられます。8月21日に泊まる予約なら、日本時間の18日が終わるまで無料です。旅館の担当者には「18日の23時59分までは無料、19日の0時から有料」のように、日時に直して確認します。',
-              ],
-              [
                 'Date.today <= checkin_on - 3',
                 'UTCのサーバーでは、日本の8月19日8時にも18日の日付が返り、21日に泊まる予約がまだ無料と判定されました。タイムゾーンが日本時間のPCでは仕様どおりの結果になるので、公開するまで気づかないかもしれません。',
+                false,
               ],
               [
                 'Time.current <= checkin_at - 72.hours',
                 '8月21日に泊まる予約では、チェックインの72時間前は18日の15時です。18日の20時にキャンセルすると、日付では3日前なのに有料と判定されました。期限を時間で数える仕様なら、この式が合います。',
+                false,
+              ],
+              [
+                'Date.current <= checkin_on - 3',
+                '日付から3を引くと、3日前の日付になります。日付で決めた仕様を、日付のまま比べられます。8月21日に泊まる予約なら、日本時間の18日が終わるまで無料です。旅館の担当者には「18日の23時59分までは無料、19日の0時から有料」のように、日時に直して確認します。',
+                true,
               ],
             ]}
           />
@@ -472,10 +477,14 @@ export function Changes({ tab, desk }: ChapterProps) {
           </p>
           <h3>レコードの削除とステータスの変更</h3>
           <p>
-            SQLの <code>DELETE</code> はレコードを削除します。今回は <code>UPDATE</code> で{' '}
-            <code>status</code> カラムの値を、予約中を表す <code>confirmed</code>{' '}
-            からキャンセル済みを表す <code>cancelled</code>{' '}
-            に変更します。このように、データが今どの段階にあるかを表す値をステータスと呼びます。
+            SQLの <code>DELETE</code> はレコードを削除します。今回は削除せずに、予約が今どの段階にあるかを表す{' '}
+            <code>status</code> カラムを追加します。このような値をステータスと呼びます。
+          </p>
+          <CodeBlock lang="rb" title="db/migrate/20270411000000_add_status_to_reservations.rb" code={statusColumn.trim()} />
+          <p>
+            予約中を表す <code>confirmed</code>{' '}
+            をデフォルトにしたので、登録済みの予約も予約中になります。キャンセルするときは、この値を <code>UPDATE</code>{' '}
+            で、キャンセル済みを表す <code>cancelled</code> に変更します。
           </p>
           <p>
             第12章では、間違えて作ったデータのうち、まだ誰も使っていないものだけを削除することにしました。予約はこれに当てはまりません。本人は予約番号を知っていて、変更履歴も予約番号1を参照しています。レコードを削除すると、問い合わせを受けても何が起きたのかを調べられません。
@@ -504,12 +513,14 @@ export function Changes({ tab, desk }: ChapterProps) {
             hint="フリーマーケットのアプリに、書きかけの出品を捨てるボタンを作ります。書きかけの出品を見られるのは本人だけで、コメントも購入も付きません。ボタンを押したとき、出品のレコードをどうしますか。"
             options={[
               [
-                'DELETEで削除する',
-                '本人のほかに見た人はなく、参照しているデータもないので、残しても使い道がありません。出品の一覧や件数を調べるSQLに、捨てたレコードを除く条件を足さずに済みます。押し間違いに備えて、削除する前に確認の画面を表示します。',
-              ],
-              [
                 'ステータスを「破棄」に変えて残す',
                 '出品を検索するすべてのSQLに、破棄したレコードを除く条件が必要になります。1か所でも書き忘れると、捨てたはずの出品が画面に表示されます。「間違えて捨てた出品を戻したい」という要望があるなら、戻せる期間を決めて残します。',
+                false,
+              ],
+              [
+                'DELETEで削除する',
+                '本人のほかに見た人はなく、参照しているデータもないので、残しても使い道がありません。出品の一覧や件数を調べるSQLに、捨てたレコードを除く条件を足さずに済みます。押し間違いに備えて、削除する前に確認の画面を表示します。',
+                true,
               ],
             ]}
           />
@@ -517,8 +528,38 @@ export function Changes({ tab, desk }: ChapterProps) {
         <>
           <h2>予約の変更と履歴の追加をまとめる</h2>
           <p>
-            予約のレコードから分かるのは現在の内容だけです。履歴のテーブルには、誰がいつどの予約をどう変更したかを1件ずつ追加します。たとえば名前を訂正すると、予約の件数は変わらず、履歴が1件増えます。
+            予約のレコードから分かるのは現在の内容だけです。誰がいつどの予約をどう変更したかは、履歴のテーブルに1件ずつ追加します。たとえば名前を訂正すると、予約の件数は変わらず、履歴が1件増えます。
           </p>
+          <CodeBlock lang="rb" title="db/migrate/20270411010000_create_booking_changes.rb" code={historyTable.trim()} />
+          <p>
+            <code>actor</code> は操作した人です。後の章では、主催者も本人の予約をキャンセルできるようにします。そのときに誰が操作したかを区別できるように、予約の{' '}
+            <code>account_id</code> とは別に保存します。<code>action</code>{' '}
+            には操作の名前を入れます。この章で使うのは、予約したときの <code>booked</code>、名前を変えたときの{' '}
+            <code>renamed</code>、キャンセルしたときの <code>cancelled</code> です。いつ操作したかは{' '}
+            <code>created_at</code> に入ります。
+          </p>
+          <CodeBlock
+            lang="rb"
+            title="app/models/reservation.rb に追加する行と app/models/booking_change.rb"
+            code={`class Reservation < ApplicationRecord
+  class Closed < StandardError; end
+  class Conflict < StandardError; end
+
+  has_many :changes_log, class_name: "BookingChange"
+end
+
+class BookingChange < ApplicationRecord
+  belongs_to :reservation
+  belongs_to :actor, class_name: "Account"
+end`}
+          />
+          <p>
+            <code>reservation.changes_log</code> で、その予約の履歴を取得できます。関連付けの名前を{' '}
+            <code>changes</code> にすると、<code>ArgumentError</code>{' '}
+            が発生します。Railsのモデルには、まだ保存していない変更を返す <code>changes</code>{' '}
+            というメソッドが初めからあり、名前が重なるからです。
+          </p>
+          <h3>途中で失敗したら、両方を取り消す</h3>
           <p>
             予約だけが変わって履歴が残らないと、後から操作を調べられません。そこで、一連の変更をまとめてコミットし、途中で失敗したら取り消せるようにします。このまとまりをトランザクション、変更を取り消すことをロールバックと呼びます。
           </p>
@@ -617,16 +658,19 @@ export function Changes({ tab, desk }: ChapterProps) {
             hint="ヨガ教室の予約サイトで、担当者が会員の予約を間違えてキャンセルしました。会員にはキャンセルのメールが自動で届いています。1分後に気づき、席はまだ空いています。どう直しますか。"
             options={[
               [
-                '同じ番号を予約中に戻し、担当者が戻したことを履歴に追加する',
-                '会員の申し込みは変わっていないので、予約番号も変えません。キャンセルと戻した操作の両方が履歴に残り、メールが届いた理由も説明できます。会員には予約が有効なことを連絡します。',
-              ],
-              [
                 '会員に連絡し、もう一度申し込んでもらう',
                 '席は確保できますが、間違えたのは教室なのに会員の手間が増えます。会員が気づくまでの間に満席になることもあります。会員の都合でキャンセルした後なら、申し込み直してもらいます。',
+                false,
               ],
               [
                 '履歴からキャンセルの行を削除し、予約中に戻す',
                 '画面はキャンセルする前と同じになりますが、届いたメールの理由を後から調べられません。担当者の操作の間違いが何回起きているかも数えられなくなります。間違えた操作も履歴に残します。',
+                false,
+              ],
+              [
+                '同じ番号を予約中に戻し、担当者が戻したことを履歴に追加する',
+                '会員の申し込みは変わっていないので、予約番号も変えません。キャンセルと戻した操作の両方が履歴に残り、メールが届いた理由も説明できます。会員には予約が有効なことを連絡します。',
+                true,
               ],
             ]}
           />

@@ -22,7 +22,8 @@ end
 class Payment
   def charge(card, key: idempotency_key)
     apply(Minato.charge(amount:, reference:, card:, key:))
-  rescue Timeout::Error, EOFError, SystemCallError, Minato::Unavailable
+  rescue Timeout::Error, EOFError, SystemCallError, SocketError,
+         OpenSSL::SSL::SSLError, Minato::Unavailable
     Payment.where(id:, state: "processing").update_all(state: "unknown")
     reload
   end

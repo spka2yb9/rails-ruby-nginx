@@ -61,7 +61,9 @@ function Teams({ look }: { look: Look }) {
       <p>
         {shared
           ? `teams に並んでいるのは、同じ1つの配列です。${boxes.length}つの班のどれに追加しても、すべての班に表示されます。`
-          : `${boxes.length}つの班は、それぞれ別の配列です。`}
+          : boxes.length > 1
+            ? `${boxes.length}つの班はそれぞれ別の配列です。`
+            : '班は1つです。'}
       </p>
     </div>
   )

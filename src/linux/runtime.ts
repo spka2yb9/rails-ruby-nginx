@@ -444,7 +444,7 @@ export class LinuxRuntime {
       this.popUser();
       return { stdout: (login ? 'logout\n' : 'exit\n') + (via ? `Connection to ${via} closed.\n` : ''), stderr: '', exitCode: 0 };
     }
-    return { stdout: '', stderr: `${DIM}[学習環境] ここからはログアウトできません。やり直すときはリセットボタンを使ってください。${R}\n`, exitCode: 1 };
+    return { stdout: '', stderr: `${DIM}[学習環境] ここからはログアウトできません。「最初に戻す」を押すと、やり直せます。${R}\n`, exitCode: 1 };
   }
 
   onCommand(fn: (e: CommandEvent) => void): () => void {

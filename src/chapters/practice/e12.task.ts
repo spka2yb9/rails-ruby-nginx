@@ -170,8 +170,7 @@ end`,
   end
 
   it "途中で止めても、次の実行で続きを更新する" do
-    answers = [false, true]
-    run(size: 2, stop: -> { answers.shift })
+    run(size: 2, stop: -> { table.sizes.any? })
     expect(ids).to eq([1, 1, nil, nil])
 
     run(size: 2)

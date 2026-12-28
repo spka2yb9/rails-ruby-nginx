@@ -11,12 +11,16 @@ import scan from '../examples/secret_scan/records.json'
 import first from '../examples/first_commands/records.json'
 import large from '../examples/large_csv/records.json'
 import rotated from '../examples/log_rotation/records.json'
+import passwords from '../examples/old_passwords/records.json'
 import redis from '../examples/redis_memory/records.json'
 import repo from '../examples/repo_access/records.json'
 import retained from '../examples/retained_objects/records.json'
+import sheet from '../examples/security_sheet/records.json'
 import { moments, placesOf, secretsData } from '../src/labs/delivery/secrets'
 import { noteError } from '../src/labs/growth/charset'
 import { idData, mismatch, orphan, outOfRange } from '../src/labs/idLimit'
+import { crawlerLog, crawlerRows, crawlerWays } from '../src/labs/measure/crawlers'
+import { migrationData } from '../src/labs/lead/migration'
 import { planRecord, planRun } from '../src/labs/measure/planChange'
 import { moveData, moveRows } from '../src/labs/measure/redis'
 import { columnRows } from '../src/labs/members/policy'
@@ -264,6 +268,12 @@ describe('本文に書いた数値と、実行記録の数値', () => {
     expect(twoPasswords.connected).toBe('ok')
   })
 
+  it('第89章　チームを離れた石井さんだけが、多要素認証なしでAWSを操作できる', () => {
+    const [head, ...users] = sheet.users.split('\n').map((line) => line.split(','))
+    expect(head).toEqual(['user', 'password_enabled', 'mfa_active', 'access_key_1_active', 'access_key_2_active'])
+    expect(users.filter((user) => user[2] === 'false')).toEqual([['ishii', 'true', 'false', 'true', 'false']])
+  })
+
   it('第76章　変えた値は、Pumaを停止して起動したときだけ届き、取り出せなければ前の値か起動しないかになる', () => {
     const reached = (at: (typeof moments)[number]['value']) => placesOf(at).map(({ value }) => value)
     expect(moments.map(({ value }) => reached(value))).toEqual([
@@ -282,6 +292,36 @@ describe('本文に書いた数値と、実行記録の数値', () => {
     expect([quote.status > 0, quote.file]).toEqual([true, 'after'])
     says('76/5', `起動には${Math.round(seconds.offline)}秒`, `デフォルトでは${Math.round(seconds.unlimited)}秒`)
     expect(secretsData.unlimited_log).toContain('start-pre operation timed out')
+  })
+
+  it('第84章　クローラーごとに数えたときだけ、ほかの人を止めずにクローラーを減らせる', () => {
+    expect(crawlerWays.map(({ value }) => crawlerRows(value).map((row) => row.fit))).toEqual([
+      [false, true, true],
+      [false, false, true],
+      [false, true, true],
+      [true, true, true],
+    ])
+    expect(crawlerRows('address')[1].cells[3]).toBe('29件が開けない')
+    // 1分間に4,800件のうち、ブラウザから開いた人は600件で、8倍になっている
+    const counts = [...crawlerLog.agents.matchAll(/^ +(\d+) /gm)].map(([, n]) => Number(n))
+    expect(counts.slice(0, 2)).toEqual([3600, 600])
+    expect((crawlerLog.total - 3600 - 600) * 8).toBe(crawlerLog.total)
+    expect(crawlerLog.sources).toMatch(/^ +900 203\.0\.113\.80\n +225 66\./)
+    expect((3600 - 900) / 225).toBe(12)
+    expect(crawlerLog.last_week.slice(-10) > '2071-03-16').toBe(true)
+    says('84/6', '1分間に届いた4,800件', '3,300件', '1秒に55件', '約28本', '12個のIPアドレスからは225件ずつ')
+  })
+
+  it('第92章　bcryptの値はそのまま、MD5の値は計算し直して、前のパスワードを引き継げる', () => {
+    const { logins, alias } = passwords
+    for (const prefix of ['$2y$', '$2a$', '$2b$'] as const) expect(logins[prefix]).toEqual(['ログインできる', 'ログインできない'])
+    // 正しいパスワード、置き換えた後の2回目、MD5の値そのもの
+    expect(logins.md5).toEqual(['ログインできる', 'ログインできる', 'ログインできない'])
+    expect(logins.md5_as_is).toEqual(['BCrypt::Errors::InvalidHash'])
+    expect(alias).toEqual([false, 'Account']) // authenticate は、上書きしたメソッドを呼び出さない
+    const { first, second } = migrationData.runs
+    const each = (second.seconds - first.seconds) / second.numbers.members.moved
+    says('92/5', `1人あたり約${each.toFixed(2)}秒`, `会員が12万人いれば${Math.round((each * 120_000) / 3600)}時間ほど`)
   })
 
   it('第82章　前のRedisのジョブは、つないだSidekiqを残したときだけ実行され、定期実行は1つに絞る', () => {

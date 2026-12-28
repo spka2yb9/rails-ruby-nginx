@@ -52,7 +52,7 @@ export function MatchLab({ view, select }: { view: MatchView; select: (v: MatchV
       options={
         <>
           <Choice label="動いているバージョン" options={versions} value={view.version} onChange={(version) => select({ ...view, version })} />
-          <Choice label="変更後のテーブルのカラム" options={tables} value={view.table} onChange={(table) => select({ ...view, table })} />
+          <Choice label="テーブルのカラム" options={tables} value={view.table} onChange={(table) => select({ ...view, table })} />
         </>
       }
       tone={works(view.version, view.table) ? 'good' : 'bad'}
@@ -172,7 +172,7 @@ export function FillLab({ way, select }: { way: Way; select: (v: Way) => void })
         {
           once: '双眼鏡と関係のない森さんの更新が、バックフィルのコミットを待ちました。',
           batches: `途中で中断しても、残りから再開できました。変換できない${Object.values(w.others ?? {}).reduce((a, b) => a + b, 0)}件は NULL のままです。`,
-          read: '貸し出しを取り消した青木さんが、借りる人に戻りました。',
+          read: '貸し出しを取り消した青木さんが借りる人に戻りました。',
         }[way]
       }
     >

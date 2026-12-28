@@ -62,10 +62,10 @@ export function FileLab({ view, select }: { view: FileView; select: (v: FileView
       tone={open ? 'bad' : 'good'}
       result={
         open
-          ? '集計用のユーザーが、本番環境のPumaを停止できます。'
+          ? '集計用のユーザーが本番環境のPumaを停止できます。'
           : r.refused
-            ? '集計用のユーザーは、stateファイルを読むことも、Pumaを停止することもできません。'
-            : 'deploy ユーザーは、stateファイルを読み、Pumaを停止できます。'
+            ? '集計用のユーザーはstateファイルを読むことも、Pumaを停止することもできません。'
+            : 'deploy ユーザーはstateファイルを読み、Pumaを停止できます。'
       }
     >
       <Console
@@ -225,7 +225,7 @@ export function WeatherLab({ mode, select }: { mode: CallMode; select: (v: CallM
       </p>
       <Rows
         label="送ったリクエストの結果"
-        columns={['リクエスト', '送った数', '10秒以内に返った数', '最も長い待ち時間', '天気予報サービスの呼び出し']}
+        columns={['リクエスト', '送った数', '10秒以内に返った数', 'そのうち最も長い待ち時間', '天気予報サービスの呼び出し']}
         rows={[
           ['募集ページ', `${page.sent}件`, `${page.got}件`, n(page.longest) + 'ミリ秒', `${called}回`],
           ['申し込み', `${booking.sent}件`, `${booking.got}件`, n(booking.longest) + 'ミリ秒', 'なし'],

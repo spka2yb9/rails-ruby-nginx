@@ -50,12 +50,13 @@ export function OldUrls({ show, select }: Props) {
         前のシステムの番号と予約サービスのイベントIDの対応は、移行したときに <code>legacy_rows</code>{' '}
         に残しました。このテーブルを使って、観察会ごとに転送します。
       </p>
-      <CodeBlock title="config/routes.rb（一部）" lang="rb" code={extractRegion(routes, 'routes')} />
+      <CodeBlock title="config/routes.rb（先頭に書く行）" lang="rb" code={extractRegion(routes, 'routes')} />
       <CodeBlock title="app/controllers/old_pages_controller.rb" lang="rb" code={extractRegion(controller, 'controller')} />
       <p>
         ルートの <code>constraints host:</code>{' '}
         は、前のホスト名に届いたリクエストだけをこのコントローラーに渡す指定です。<code>get "*path"</code>{' '}
-        は上の2行に一致しなかったURLをすべて受け取ります。<code>format: false</code> を付けると、<code>/photo.jpg</code>{' '}
+        は上の2行に一致しなかったURLをすべて受け取ります。ルートは上から順に調べるので、予約サービスのルートより前に書きます。後ろに書くと、前のホスト名で <code>/</code>{' '}
+        を開いたときに、転送されずに予約サービスのトップページが表示されます。<code>format: false</code> を付けると、<code>/photo.jpg</code>{' '}
         のように拡張子の付いたURLにも、HTMLの404を返せます。
       </p>
       <p>
@@ -111,7 +112,7 @@ export function OldUrls({ show, select }: Props) {
       </p>
       <h3>転送を続ける期間</h3>
       <p>
-        Googleは、転送を少なくとも1年は続けるように勧めています。ほかのサイトのリンクやブックマークから開く人は、その後も残ります。里山クラブとは1年後に、前のホスト名に届いたリクエストの数をNginxのアクセスログで調べ、続けるかを決めることにしました。
+        Googleは、転送を少なくとも1年は続けるように勧めています。ほかのサイトのリンクやブックマークから開く人は、その後も残ります。里山クラブとは1年後に、前のホスト名に届いたリクエストの数をロードバランサーのアクセスログで調べ、続けるかを決めることにしました。
       </p>
       <p>
         転送をやめた後も、ドメインの契約は続けます。更新をやめたドメインは、一定の期間が過ぎると誰でも取得できます。前のURLへのリンクは残っているので、里山クラブを名乗る偽の予約ページを作られるおそれがあります。
@@ -123,10 +124,12 @@ export function OldUrls({ show, select }: Props) {
           [
             '更新をやめてもらう',
             '前のURLを開いた人は新しいサイトへ移動できなくなります。期間が過ぎれば、ほかの人がそのドメインを取得し、料理教室を名乗るページを作ることもできます。',
+            false,
           ],
           [
             '前のドメインに届いているリクエストを調べてから決める',
             'アクセスログを数えると、検索、ほかのサイトのリンク、ちらしのQRコードなど、どこから開かれているかの手がかりになります。開く人がいる間は転送を続け、いなくなった後も更新を続けることを勧めます。',
+            true,
           ],
         ]}
       />

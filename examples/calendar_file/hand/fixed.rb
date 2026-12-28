@@ -23,7 +23,7 @@ class EventCalendar
       DTSTART: utc(@event.starts_at),
       DTEND: utc(@event.ends_at),
       SUMMARY: text(@event.title),
-      DESCRIPTION: text(@event.announcement.body)
+      DESCRIPTION: text(@event.announcement&.body.to_s)
     }
   end
 

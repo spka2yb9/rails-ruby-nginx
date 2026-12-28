@@ -9,6 +9,7 @@ class Feature < ApplicationRecord
   #endregion
 
   def enabled_for?(account)
+    return percentage == 100 unless account
     return true if hosts? && account.host?
 
     Zlib.crc32("#{name}-#{account.id}") % 100 < percentage

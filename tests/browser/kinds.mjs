@@ -40,7 +40,7 @@ export async function check({ click, choose, goto, text, page, assert }) {
   await click('JSONカラムで、公開期限と日付を比べる')
   await text('.facts', 'String')
   await click('JSONカラムで、公開中の録画を探す')
-  await text('.request-lab .bad', '1,000件を読み、10件')
+  await text('.request-lab .bad', '1,000件をすべて読み、10件')
   await click('生成カラムを追加して、公開中の録画を探す')
   await text('.request-lab .good', '10件を読み、10件')
   await goto('44/4')

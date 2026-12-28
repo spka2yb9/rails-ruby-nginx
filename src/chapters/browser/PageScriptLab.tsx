@@ -123,7 +123,7 @@ export function SendLab({ view, select }: { view: SendView; select: (v: SendView
           ran
             ? '名前に書かれたJavaScriptが、主催者の画面で実行されました。'
             : text === name
-              ? '入力された文字が、そのまま表示されました。'
+              ? '入力された文字がそのまま表示されました。'
               : 'JavaScriptは実行されませんでしたが、名前も表示されていません。'
         }
       >

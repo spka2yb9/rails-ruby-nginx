@@ -87,7 +87,7 @@ export function WaitLab({ view, select }: { view: WaitView; select: (v: WaitView
       result={`平均は${seconds(average(arrived))}です。p${view.at}は短いほうから${rank}件目の${seconds(value)}で、これより時間がかかった申し込みは${arrived.filter((v) => v > value).length}件です。`}
     >
       <figure className="columns">
-        <figcaption>レスポンスタイム（秒、{short ? '短い順' : '届いた順'}）</figcaption>
+        <figcaption>レスポンスタイム（秒、{short ? '短い順' : '届いた順'}。0.1秒単位に丸めて表示）</figcaption>
         <ol>
           {shown.map((ms, i) => (
             <li key={i} className={i === here ? 'here' : ms > value ? 'over' : undefined}>

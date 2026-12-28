@@ -64,7 +64,7 @@ export function trace(target: Target, condition: Condition): Trace {
         connection:
           'IPアドレスは分かりましたが、8443番ポートへの接続を拒否されました。サーバーで待ち受けているポートを調べます。',
         certificate:
-          '8443番ポートには接続できました。証明書のホスト名 events.test が、URLの other.test と一致しないので、HTTPのリクエストを送る前に失敗しました。',
+          '8443番ポートには接続できました。証明書のホスト名 events.test がURLの other.test と一致しないので、HTTPのリクエストを送る前に失敗しました。',
         expired:
           '8443番ポートには接続できました。証明書のホスト名はURLと一致していますが、有効期限が切れているので、HTTPのリクエストを送る前に失敗しました。',
       }[condition],

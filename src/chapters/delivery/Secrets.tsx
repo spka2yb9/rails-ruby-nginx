@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { CodeBlock, extractRegion } from '../../components/code'
 import { Decision, Rows } from '../../components/Workshop'
 import { secretsData, type Moment } from '../../labs/delivery/secrets'
@@ -20,7 +20,7 @@ export function Secrets({ show, select }: { show: (label: string, action: () => 
         で接続できる人は全員が読めました。鍵を消しても、知られたパスワードは使えるままです。
       </p>
       <p>
-        そこで、DBのパスワードを変えることにしました。MySQLに新しいパスワードを追加し、3台のファイルを書き直してから、前のパスワードを使えなくします。しばらくすると、app02に届いたリクエストだけが500になりました。app02のファイルを書き直し忘れていて、Pumaが前のパスワードで接続しようとしていたからです。
+        そこで、DBのパスワードを変えることにしました。MySQLに新しいパスワードを追加し、全部のサーバーのファイルを書き直してから、前のパスワードを使えなくします。しばらくすると、app02に届いたリクエストだけが500になりました。app02のファイルを書き直し忘れていて、Pumaが前のパスワードで接続しようとしていたからです。
       </p>
       <p>
         直した後で調べると、同じファイルのコピーが、作った人のPCとチャットの昔のメッセージにも残っていました。
@@ -71,25 +71,30 @@ export function Secrets({ show, select }: { show: (label: string, action: () => 
       </p>
       <h3>Pumaを起動する直前に取り出す</h3>
       <p>
-        値を取り出して、<code>EnvironmentFile</code> で読める形に変えるスクリプトを、各サーバーに置きました。
+        値を取り出して、<code>EnvironmentFile</code> で読める形に変えるスクリプトを、各サーバーに置きました。使うコマンドのAWS CLIと <code>jq</code> も入れておきます。
       </p>
       <CodeBlock title="/usr/local/bin/events-secrets" lang="sh" code={script.trim()} />
       <Rows
         label="スクリプトの書き方と働き"
         columns={['書き方', '働き']}
         rows={[
-          [<code>set -euo pipefail</code>, '途中のコマンドが1つでも失敗したら、そこで終える'],
-          [<code>umask 027</code>, '作るファイルを、所有者とグループのほかは読めないようにする'],
-          [<code>install -d</code>, 'ディレクトリを作り、権限とグループを決める'],
-          [<code>--cli-connect-timeout 5</code>, '1回の接続を5秒であきらめる'],
+          [<code key="c">set -euo pipefail</code>, '途中のコマンドが1つでも失敗したら、そこで終える'],
+          [<code key="c">umask 027</code>, '作るファイルを、所有者とグループのほかは読めないようにする'],
+          [<code key="c">install -d</code>, 'ディレクトリを作り、権限とグループを決める'],
+          [<code key="c">--cli-connect-timeout 5</code>, '1回の接続を5秒であきらめる'],
           [
-            <code>jq</code>,
-            <>
+            <code key="c">jq</code>,
+            <Fragment key="d">
               JSONを <code>DB_PASSWORD='…'</code> という行に変える。<code>\u0027</code> は一重引用符を表す
-            </>,
+            </Fragment>,
           ],
-          [<code>chgrp deploy</code>, <>deployグループが読めるようにする。<code>bin/cron</code> もこのファイルを読む</>],
-          [<code>mv</code>, '全部の行を書き終えてから、前のファイルと置き換える'],
+          [
+            <code key="c">chgrp deploy</code>,
+            <Fragment key="d">
+              deployグループが読めるようにする。<code>bin/cron</code> もこのファイルを読む
+            </Fragment>,
+          ],
+          [<code key="c">mv</code>, '全部の行を書き終えてから、前のファイルと置き換える'],
         ]}
       />
       <p>
@@ -101,7 +106,7 @@ export function Secrets({ show, select }: { show: (label: string, action: () => 
       </p>
       <CodeBlock title="/etc/systemd/system/puma.service.d/secrets.conf" lang="systemd" code={service.trim()} />
       <p>
-        <code>ExecStartPre</code> は、<code>ExecStart</code> の前に実行するコマンドです。先頭の <code>+</code> は、
+        <code>ExecStartPre</code> は <code>ExecStart</code> の前に実行するコマンドです。先頭の <code>+</code> は、
         <code>User=deploy</code> を指定したサービスでもrootの権限で実行する指定です。<code>-</code>{' '}
         は失敗しても次へ進む指定です。2つ目の <code>test -s</code>{' '}
         は、ファイルがないか空のときに失敗します。こちらには <code>-</code>{' '}
@@ -136,16 +141,21 @@ export function Secrets({ show, select }: { show: (label: string, action: () => 
       <ol>
         <li>MySQLに新しいパスワードを追加し、前のパスワードも使えるままにする（第89章）</li>
         <li>Secrets Managerの値を、新しいパスワードに変える</li>
-        <li>サーバーを1台ずつ転送先から外し、PumaとSidekiqを停止して起動する</li>
+        <li>app01〜app03を1台ずつ転送先から外してPumaを停止して起動し、job01のSidekiqも停止して起動する</li>
         <li>すべてのサーバーが新しい値を使っているかを確認する</li>
         <li>前のパスワードを使えなくする</li>
       </ol>
-      <p>確認するときは、値を画面に表示せずに、値から計算したハッシュを比べます。</p>
+      <p>確認するときは値を画面に表示せずに、値から計算したハッシュを比べます。</p>
       <CodeBlock title="Pumaが使っている値のハッシュを調べる" lang="sh" code={extractRegion(hash, 'hash')} />
       <p>
         <code>/proc/&lt;PID&gt;/environ</code>{' '}
         には、プロセスを起動したときの環境変数が入っています。値を変える前に1回、起動し直した後にサーバーごとに1回実行します。12文字が前と変わり、3台とも同じなら、どのPumaも新しい値を使っています。
         <code>puma.service</code> を <code>sidekiq.service</code> に変えれば、Sidekiqも同じように調べられます。
+      </p>
+      <p>
+        新しい変数を加えるときも、先に2番と3番の操作で全部のサーバーに渡し、その後で、変数を使うコードをデプロイします。先にデプロイすると、phased
+        restartで起動した新しいワーカーには変数がありません。<code>ENV.fetch</code> で読むコードなら起動に失敗し、
+        <code>ENV["…"]</code> で読むコードなら <code>nil</code> のまま動きます。
       </p>
       <h3>取り出せなかったとき</h3>
       <p>
@@ -161,37 +171,49 @@ export function Secrets({ show, select }: { show: (label: string, action: () => 
       </p>
       <p>
         接続を待つ時間をスクリプトに書かないと、AWS CLIは1回に60秒待ちます。systemdは、デフォルトでは{Math.round(seconds.unlimited)}
-        秒たっても起動しないサービスを失敗にします。同じ条件で試すと、前のファイルがあってもPumaは起動しませんでした。
+        秒たっても起動しないサービスを失敗にします。指定を消して同じ操作を試すと、前のファイルがあってもPumaは起動しませんでした。
       </p>
       {show('接続できないまま新しいサーバーを起動する', () => select('blocked'))}
       <p>
         新しいサーバーには前のファイルがないので、Pumaは起動しませんでした。第23章の <code>Restart=on-failure</code>{' '}
-        で、3秒待つたびにやり直します。接続できるようにすると、次のやり直しで値を取り出して起動しました。Pumaが起動するまではヘルスチェックに失敗するので、このサーバーにリクエストは届きません。
+        により、失敗するたびに3秒待ってからやり直します。接続できるようにすると、次のやり直しで値を取り出して起動しました。Pumaが起動するまではヘルスチェックに失敗するので、このサーバーにリクエストは届きません。
       </p>
       <h3>今のファイルから移す</h3>
-      <p>3台を同時に切り替えると、間違えたときに受付が止まります。app03だけで試してから、残りの2台に進みます。</p>
+      <p>
+        全部のサーバーを同時に切り替えると、間違えたときに受付が止まります。app03だけで試してから、残りのサーバーに進みます。
+      </p>
       <ol>
         <li>
-          今の <code>production.env</code> からパスワードとキーを選び、Secrets Managerに登録する
+          今の <code>production.env</code> にあるパスワードとキー、第25章で共有した <code>config/master.key</code> の値を、Secrets
+          Managerに登録する
         </li>
         <li>
-          app03でスクリプトを実行し、変数の名前がそろっているかを <code>cut -d= -f1</code> で調べる
+          app01〜app03とjob01でスクリプトを実行し、作ったファイルに変数の名前がそろっているかを <code>cut -d= -f1</code>{' '}
+          で調べる
         </li>
         <li>
-          <code>bin/cron</code> と、デプロイで実行する <code>db:migrate</code> も、新しいファイルを読むようにする
+          <code>bin/cron</code>、デプロイで実行する <code>bin/rails</code>{' '}
+          のコマンド、コンソールを開くときのシェルも、新しいファイルを読むようにする。ファイルのないサーバーでは失敗するので、2番より先に行わない
         </li>
-        <li>app03を転送先から外してPumaとSidekiqを停止して起動し、申し込みとメールの送信を確認する</li>
-        <li>app01とapp02も切り替え、パスワードを書いた前のファイルとコピーを消す</li>
-        <li>コピーを読んだ人がいるかもしれないので、値をすべて新しく発行し直す</li>
+        <li>app03を転送先から外し、サービスの設定を追加してからPumaを停止して起動し、申し込めることを確認する</li>
+        <li>app01とapp02のPuma、job01のSidekiqの順に切り替え、メールの送信を確認する</li>
+        <li>
+          4台の <code>production.env</code> からパスワードとキーの行を消し、PCやチャットに残ったコピーも消す。
+          <code>config/master.key</code> は、<code>linked_files</code> の行を <code>config/deploy/staging.rb</code>{' '}
+          に移してデプロイした後に、4台から消す
+        </li>
+        <li>
+          コピーを読んだ人がいるかもしれないので、credentialsの中の値も含めて、すべて新しく発行し直す
+        </li>
       </ol>
       <p>
-        値を書き直す場所は、これで1か所になりました。ただし、<code>deploy</code>{' '}
+        値を書き直す場所はこれで1か所になりました。ただし、<code>deploy</code>{' '}
         で接続できる人は、Pumaが使う値を今も読めます。誰かがチームを離れた日には、鍵を消すだけでなく、値も変えます。
       </p>
       <p>
         値を第75章のParameter
         Storeに保存しているアプリでは、スクリプトの <code>aws secretsmanager</code>{' '}
-        で始まる3行を次の5行に置き換えます。残りはそのまま使えます。
+        で始まる3行を次の5行に置き換えます。IAMロールで許可する操作は <code>ssm:GetParametersByPath</code> に変えます。
       </p>
       <CodeBlock title="Parameter Storeから取り出す場合" lang="sh" code={extractRegion(store, 'fetch')} />
       <Decision
@@ -201,10 +223,12 @@ export function Secrets({ show, select }: { show: (label: string, action: () => 
           [
             '4台でphased restartを実行する',
             '受付を止めずにワーカーを入れ替えられますが、マスタープロセスが持っている前のキーを使い続けます。18時を過ぎると、SMSを送れなくなります。',
+            false,
           ],
           [
             '1台ずつ転送先から外し、停止して起動する',
             '起動する前に、新しいキーを取り出します。SMSを送るジョブを動かすSidekiqも、停止して起動します。4台のハッシュを比べ、テスト用の番号に1通送ってから18時を迎えます。',
+            true,
           ],
         ]}
       />

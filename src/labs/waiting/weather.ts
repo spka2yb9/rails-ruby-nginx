@@ -30,7 +30,7 @@ export function pickCall(mode: CallMode) {
         tone: event ? 4 : 1,
       })),
   }))
-  /** 天気予報サービスに実際に接続した回数。接続した呼び出しは、どれも1秒以上待つ。 */
-  const called = started.filter((r) => r.event && r.to - r.from > 900).length
+  /** 天気予報サービスに実際に接続した回数。接続した呼び出しは、どれも1秒以上待つ。10秒の時点で待っていた分も数える。 */
+  const called = started.filter((r) => r.event && (r.end === null || r.to - r.from > 900)).length
   return { page, booking, lanes, called }
 }

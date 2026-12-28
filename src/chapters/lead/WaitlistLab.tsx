@@ -85,7 +85,7 @@ export function OverlapLab({ overlap, lock, select }: { overlap: Overlap; lock: 
       result={got.result}
     >
       <p className="lab-note">SQLの日時はUTCです。日本時間は9時間後なので、09:00:01 は18時0分1秒を表します。</p>
-      <Journey id={overlap + lock} names={overlapLanes[overlap]} beats={got.beats} start={`${overlapStarts[overlap]}2つの操作は、まだ始まっていません。`}>
+      <Journey id={overlap + lock} names={overlapLanes[overlap]} beats={got.beats} start={`${overlapStarts[overlap]}2つの操作はまだ始まっていません。`}>
         {(_, end) => end && <Rows label="2つの操作が終わった後の席" columns={['定員', '確定した予約', '案内中の人', '席の合計']} rows={got.rows} />}
       </Journey>
     </Lab>

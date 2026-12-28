@@ -27,6 +27,7 @@ export const chapter: ChapterInfo = {
     ['GitHub　プッシュ保護', 'https://docs.github.com/en/code-security/concepts/secret-security/push-protection'],
     ['Betterleaks　Gitの履歴の検査', 'https://github.com/betterleaks/betterleaks/blob/v2.0.3/docs/scanning.md'],
     ['OWASP　脅威モデリング', 'https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html'],
+    ['FIRST　CVSSの使い方', 'https://www.first.org/cvss/v3.1/user-guide'],
     ['Cloudflare Turnstile　サーバーでの検証', 'https://developers.cloudflare.com/turnstile/get-started/server-side-validation/'],
     ['W3C　CAPTCHAとアクセシビリティ', 'https://www.w3.org/TR/turingtest/'],
   ],

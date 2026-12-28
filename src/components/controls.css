@@ -2,7 +2,8 @@
 .ctl { margin: 0; padding: 0; border: none; min-width: 0; }
 .ctl-range { display: grid; grid-template-columns: auto minmax(120px, 220px) auto; align-items: center; gap: 4px 10px; }
 .ctl-range label { color: var(--fg-muted); }
-.ctl-range input { width: 100%; accent-color: var(--accent); }
+/* 入力欄に共通の左右の余白があると、つまみが溝の端まで届かない。 */
+.ctl-range input { width: 100%; padding-inline: 0; accent-color: var(--accent); }
 .ctl-range output { font-variant-numeric: tabular-nums; min-width: 3em; white-space: nowrap; }
 .ctl-choice legend { color: var(--fg-muted); padding: 0; margin-bottom: 4px; float: left; width: 100%; }
 /* 選択肢の間の線は、選択肢ごとの影で描く。2行に折り返しても、線が途切れない。 */

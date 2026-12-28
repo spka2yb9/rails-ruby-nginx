@@ -204,7 +204,7 @@ export function PlanLab({ plan, select }: { plan: Plan; select: (v: Plan) => voi
       tone={r.over || waits ? 'bad' : 'good'}
       result={
         (r.over ? `コネクションは最大で${r.total}本になり、MySQLの上限の${plan.limit}本を超えます。` : '') +
-        (waits || (r.over ? '' : 'すべてのリクエストが、待たずにコネクションを使えます。'))
+        (waits || (r.over ? '' : 'すべてのリクエストが待たずにコネクションを使えます。'))
       }
     >
       <Bars
@@ -238,7 +238,7 @@ export function PlanLab({ plan, select }: { plan: Plan; select: (v: Plan) => voi
         ]}
       />
       <p>
-        どのリクエストも、開始から終了までコネクションを1本占有すると仮定します。リクエストは各ワーカーに均等に振り分けられます。
+        どのリクエストも開始から終了までコネクションを1本占有すると仮定します。リクエストは各ワーカーに均等に振り分けられます。
       </p>
     </Lab>
   )
@@ -255,9 +255,9 @@ export function TroubleLab({ trouble, select }: { trouble: Trouble; select: (v: 
       tone={log ? 'bad' : undefined}
       result={
         !log
-          ? '検索と保存は接続し直して成功し、ほかの2つは例外になりました。'
+          ? 'Event.count と Event.create! は接続し直して成功し、ほかの2つは例外になりました。'
           : trouble.endsWith('inside')
-            ? '接続し直さずに、例外を発生させました。'
+            ? 'トランザクションの途中なので、接続し直さずに例外を発生させました。'
             : `例外が発生するまでに${log.seconds}秒かかりました。`
       }
     >

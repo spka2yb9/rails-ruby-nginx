@@ -107,7 +107,7 @@ export function Spans({
                 style={{ left: at(s.from), width: `max(3px, ${at(s.to - s.from)})` }}
               />
             ))}
-            {now !== undefined && <b style={{ left: at(now) }} />}
+            {now !== undefined && <b style={{ left: `min(${at(now)}, 100% - 2px)` }} />}
           </div>
           <small className={brief ? 'visually-hidden' : undefined}>
             {r.spans.map((s, i) => (

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { glossary, lessons, parts, readRoute, reviewSections } from '../src/book'
+import { highlight } from '../src/components/code'
 import { freshDesk, saveGuest } from '../src/desk'
 import { requests, skills } from '../src/skills'
 import search from '../src/search.json'
@@ -59,10 +60,18 @@ describe('章の順序と参照先', () => {
     expect(new Set(glossary.map(([word]) => word)).size).toBe(glossary.length)
     for (const [label, meaning, path] of glossary) {
       expect(label.trim()).not.toBe('')
-      expect(meaning.trim()).not.toBe('')
+      expect(meaning, label).toMatch(/(です|ます|ません)(（第\d+章）)?。$/)
       expect(paths).toContain(path)
     }
   })
+})
+
+it('コードの中のメソッドの名前と、小文字の列名には、キーワードの色を付けない', () => {
+  const keywords = (code: string, lang: 'rb' | 'sql') =>
+    [...highlight(code, lang).matchAll(/token keyword">([^<]+)</g)].map((m) => m[1])
+  expect(keywords('return nil if ids.include?(a) || defined?(Foo)', 'rb')).toEqual(['return', 'nil', 'if', 'defined?'])
+  expect(keywords('(from..nil); a.class; b&.next; c.private?; Event.new; new(1)', 'rb')).toEqual(['nil'])
+  expect(keywords("SELECT status FROM users WHERE status = 'lent'", 'sql')).toEqual(['SELECT', 'FROM', 'WHERE'])
 })
 
 describe('章をまたいだ予約データの引き継ぎ', () => {

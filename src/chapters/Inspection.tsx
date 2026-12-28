@@ -11,7 +11,8 @@ import { InspectionLab } from './InspectionLab'
 import record from '../../examples/release_records.json'
 import spec from '../../examples/release/receipt_spec.rb?raw'
 
-const version = 'Rails.configuration.x.release = Rails.root.join("REVISION").read.strip'
+const version = `revision = Rails.root.join("REVISION")
+Rails.configuration.x.release = revision.exist? ? revision.read.strip : "-"`
 const header = 'response.set_header("X-Events-Release", Rails.configuration.x.release)'
 const dump =
   'mysqldump -h web01 -u recorder -p --default-character-set=utf8mb4 \\\n  --single-transaction --no-tablespaces --set-gtid-purged=OFF \\\n  events_staging > backup.sql'
@@ -59,7 +60,9 @@ export function InspectRelease({ tab }: ChapterProps) {
           <p>
             次のファイルを追加し、Railsの起動時にバージョンを読み込みます。<code>Rails.root</code>{' '}
             はこのアプリのディレクトリです。<code>join</code> でファイル名をつなげ、<code>read</code>{' '}
-            で内容を読み込み、<code>strip</code> で末尾の改行などを取り除きます。
+            で内容を読み込み、<code>strip</code> で末尾の改行などを取り除きます。<code>REVISION</code>{' '}
+            はデプロイしたときに作られるので、ローカルやCIにはありません。<code>exist?</code>{' '}
+            で調べ、なければ <code>-</code> を入れます。
           </p>
           <CodeBlock title="config/initializers/release.rb" lang="rb" code={version} />
           <p>
@@ -321,16 +324,19 @@ export function InspectRelease({ tab }: ChapterProps) {
             hint="予約の例とは、旧バージョンのアプリが現在のテーブルを読み込めるかどうかが違います。チームにどの対応を提案しますか。"
             options={[
               [
+                '注文を残し、現在のテーブルで納品書を作れるように修正したアプリを試す',
+                '注文を失わずに納品書の表示を直す方針です。最後の注文も含めて金額と宛名を照合し、受付を再開できるかを判断します。',
+                true,
+              ],
+              [
                 '予約のときと同じ手順で、すぐに旧バージョンのアプリを起動する',
                 '旧バージョンのアプリが使うカラムはすでに削除されています。コードだけを戻しても、納品書を作れません。',
+                false,
               ],
               [
                 'デプロイ前のバックアップで現在のデータベースを上書きする',
                 '最後の注文を失うおそれがあります。バックアップの内容は別のデータベースに復元して確認します。',
-              ],
-              [
-                '注文を残し、現在のテーブルで納品書を作れるように修正したアプリを試す',
-                '注文を失わずに納品書の表示を直す方針です。最後の注文も含めて金額と宛名を照合し、受付を再開できるかを判断します。',
+                false,
               ],
             ]}
           />

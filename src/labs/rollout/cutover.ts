@@ -36,7 +36,7 @@ export function after(stage: Stage) {
 export const stageNotes: Record<Stage, string> = {
   check: 'リポジトリにアクセスできることと、共有ディレクトリがあることを確認しました。',
   create: '新しいリリースにv3のファイルを配置し、共有ディレクトリへのシンボリックリンクを作成しました。',
-  prepare: 'gemを確認し、マイグレーションとアセットのプリコンパイルを実行しました。',
+  prepare: '3台でgemを確認しました。マイグレーションはapp01、アセットのプリコンパイルはapp01とapp02で実行しました。',
   switch: '3台の current を新しいリリースに切り替えました。Pumaはまだ前のバージョンで動いています。',
   restart: 'Pumaの再起動が完了するまで待ち、最後にjob01のSidekiqに終了を指示するシグナルを送りました。',
   finish: 'いつ、誰が、どのバージョンをデプロイしたかを、各サーバーの revisions.log に記録しました。',

@@ -115,7 +115,7 @@ export function DebtLab({ year, years, select }: { year: number; years: number; 
           <Range label="使い続ける年数" min={1} max={5} value={years} onChange={(v) => select(year, v)} format={(v) => v + '年'} />
         </>
       }
-      result={`${year * years > MAX ? '24回以上' : `あと${total}回`}変更するなら、合計の時間が最も短いのは「${best.name}」です。`}
+      result={`${year * years > MAX ? '24回以上変更するなら' : total ? `あと${total}回変更するなら` : 'もう変更しないなら'}、合計の時間が最も短いのは「${best.name}」です。`}
     >
       <figure className="debt-chart">
         <figcaption>
@@ -151,7 +151,7 @@ export function DebtLab({ year, years, select }: { year: number; years: number; 
       </figure>
       <Rows
         label={`${total}回変更した場合の時間`}
-        columns={['進め方', '最初にかかる時間', '変更のたびに余分にかかる時間', `${total}回分の合計`, '整理しない場合より短くなる回数']}
+        columns={['進め方', '最初にかかる時間', '変更ごとに余分にかかる時間', `${total}回分の合計`, '整理しない場合より短くなる回数']}
         rows={plans.map((p, i) => [p.name, p.cost + '時間', p.extra + '時間', hoursOf(p, total) + '時間', i ? breakEven(p) + '回から' : '―'])}
       />
     </Lab>
@@ -191,9 +191,11 @@ export function StepsLab({ way, select }: { way: Way; select: (v: Way) => void }
           ? `${examples.length}件のうち${failed.length}件が失敗しました。直したい不具合のテストは${failed.length - accident}件で、残りの${accident}件は変えるつもりのなかった動作です。`
           : failed.length
             ? `${failed.length}件が失敗しました。この手順を取り消し、直前のコミットに戻します。`
-            : now?.kind === '不具合の修正'
-              ? '期待値を変えたテストも含めて、8件とも成功しました。'
-              : 'テストを変えずに、8件とも成功しました。'
+            : !now
+              ? '8件とも成功しています。ここからコードを整理します。'
+              : now.kind === '不具合の修正'
+                ? '期待値を変えたテストも含めて、8件とも成功しました。'
+                : 'テストを変えずに、8件とも成功しました。'
       }
     >
       {small && <StepNav at={at} last={steps.length} move={move} />}

@@ -476,6 +476,9 @@
   .device {
     padding: 20px;
   }
+  .signin .panel-head {
+    padding-inline: 20px;
+  }
   .review-choices button {
     padding: 7px 8px;
   }

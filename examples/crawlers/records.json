@@ -1,0 +1,94 @@
+{
+  "nginx": "1.30.6",
+  "ways": {
+    "none": {
+      "crawler": {
+        "codes": {
+          "200": 40
+        },
+        "slowest": 0.0
+      },
+      "school": {
+        "codes": {
+          "200": 40
+        },
+        "slowest": 0.0
+      },
+      "people": {
+        "codes": {
+          "200": 20
+        },
+        "slowest": 0.0
+      }
+    },
+    "address": {
+      "crawler": {
+        "codes": {
+          "200": 40
+        },
+        "slowest": 1.5
+      },
+      "school": {
+        "codes": {
+          "200": 11,
+          "429": 29
+        },
+        "slowest": 5.0
+      },
+      "people": {
+        "codes": {
+          "200": 20
+        },
+        "slowest": 0.0
+      }
+    },
+    "forbidden": {
+      "crawler": {
+        "codes": {
+          "403": 40
+        },
+        "slowest": null
+      },
+      "school": {
+        "codes": {
+          "200": 40
+        },
+        "slowest": 0.0
+      },
+      "people": {
+        "codes": {
+          "200": 20
+        },
+        "slowest": 0.0
+      }
+    },
+    "crawler": {
+      "crawler": {
+        "codes": {
+          "200": 11,
+          "429": 29
+        },
+        "slowest": 5.0
+      },
+      "school": {
+        "codes": {
+          "200": 40
+        },
+        "slowest": 0.0
+      },
+      "people": {
+        "codes": {
+          "200": 20
+        },
+        "slowest": 0.0
+      }
+    }
+  },
+  "log": {
+    "total": 4800,
+    "agents": "   3600 Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)\n    600 ExampleBot/2.0 (+https://bot.example.net/about)\n    300 Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1",
+    "sources": "    900 203.0.113.80\n    225 66.249.66.9\n    225 66.249.66.8",
+    "weeks": 3300,
+    "last_week": "/events?from=2079-04-03"
+  }
+}

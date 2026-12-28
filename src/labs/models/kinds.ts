@@ -77,7 +77,7 @@ export function describeMessage(way: Way, work: Work): Told {
   if (work === 'link') return link.error ? [`${raised(link.error)}。`, 'bad'] : [`リンク先は ${link.value} です。`, 'good']
   if (work === 'switch')
     return switched.errors!.length
-      ? [`保存されません。エラーは ${switched.errors!.join('、')} です。`, 'good']
+      ? [`保存されません。エラーは${switched.errors!.map((e) => `「${e}」`).join('と')}です。`, 'good']
       : ['保存できましたが、join_url と recording_until は NULL のままです。', 'bad']
   const { error } = texts[1]
   return error
@@ -148,7 +148,9 @@ export function describeStorage(storage: Storage, job: Job): Told {
   if (job === 'fresh') return ['材料費と持ち物を保存できました。カラムは増やしていません。', 'good']
   if (job === 'typo') return ['綴りの違う join_ulr が保存され、参加URLは元のままです。', 'bad']
   if (job === 'expired') return [`値は ${kind} なので比べられます。結果は ${answer} です。`, 'good']
-  return [`1,000件のうち${read!.toLocaleString()}件を読み、${found}件が見つかりました。`, read! > found! ? 'bad' : 'good']
+  return read! > found!
+    ? [`${read!.toLocaleString()}件をすべて読み、${found}件が見つかりました。`, 'bad']
+    : [`1,000件のうち${read}件を読み、${found}件が見つかりました。`, 'good']
 }
 
 /* 会場とオンラインの同時開催を追加する */
@@ -221,8 +223,7 @@ export function describeChange(app: App, view: View): [text: string, tone?: 'goo
   if (view === 'convert') return [`写真教室の参加方法は「${convert.shown}」になりました。行の変化は、${touched(rows)}です。`, 'good']
   const possible = wrong.filter((w) => w.state !== 'none')
   const refused = possible.filter((w) => w.state === 'refused')
-  return [
-    `起こりうる${possible.length}通りのうち、MySQLが${refused.length}通りを拒否しました。`,
-    refused.length === possible.length ? 'good' : 'bad',
-  ]
+  return refused.length === possible.length
+    ? [`起こりうる${possible.length}通りを、MySQLがすべて拒否しました。`, 'good']
+    : [`起こりうる${possible.length}通りのうち、MySQLが${refused.length}通りを拒否しました。`, 'bad']
 }

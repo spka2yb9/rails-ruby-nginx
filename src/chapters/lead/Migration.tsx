@@ -5,6 +5,7 @@ import { patternRows, rehearse, type Run, type View } from '../../labs/lead/migr
 import table from '../../../examples/legacy_import/db/create_legacy_rows.rb?raw'
 import legacy from '../../../examples/legacy_import/lib/legacy_import.rb?raw'
 import patterns from '../../../examples/legacy_import/patterns.rb?raw'
+import passwords from '../../../examples/old_passwords/account.rb?raw'
 
 const took = (run: Run) => Math.round(rehearse(run).seconds)
 const code = (title: string, region: string) => <CodeBlock title={title} lang="rb" code={extractRegion(legacy, region)} />
@@ -41,6 +42,59 @@ export function Migration({ show, select }: Props) {
           ['予約の入金額', '新しいテーブル', '第58章のpaymentsの行はミナト決済の請求と対応しているので、そこには入れない'],
         ]}
       />
+      <p>
+        里山クラブの前のシステムには、お知らせを一斉に送る機能がありませんでした。お知らせを送っていたシステムから移すときは、断った人のメールアドレスと、受け取りに同意した日時も書き出します。断った人は第54章の{' '}
+        <code>mail_stops</code> に <code>unsubscribed</code> の行として追加します。同意の記録がない人には、お知らせを送りません。
+      </p>
+      <h3>保存されているパスワードの値を移す</h3>
+      <p>
+        里山クラブの前のシステムからはパスワードを書き出せませんでしたが、自社のアプリを作り直すときなどは、データベースに保存されている値を読めます。その場合は、会員がパスワードを決め直さなくて済むことがあります。移し方は値の形で決めます。
+      </p>
+      <Rows
+        label="保存されている値と移し方"
+        columns={['保存されている値', '移し方']}
+        rows={[
+          [
+            <>
+              <code>$2y$</code>、<code>$2a$</code>、<code>$2b$</code> のどれかで始まる60文字
+            </>,
+            <>
+              bcryptで計算した値なので、<code>password_digest</code> にそのまま保存する
+            </>,
+          ],
+          [
+            '0〜9とa〜fの32文字か40文字',
+            'MD5かSHA-1で計算した値と考えられる。前のシステムのコードで計算の方法を確かめ、この値をもう一度bcryptで計算して保存する',
+          ],
+          ['計算の方法が分からない値', '移さず、第13章の再設定の画面で決めてもらう'],
+        ]}
+      />
+      <p>
+        <code>$2y$</code> で始まるのは、PHPの <code>password_hash</code>{' '}
+        が作った値です。MD5とSHA-1は計算が速く、漏れた値から元のパスワードを調べやすいので、そのままでは保存しません。値の形は次のメソッドで見分けます。
+      </p>
+      <CodeBlock title="lib/legacy_import.rb（一部）" lang="rb" code={extractRegion(passwords, 'import')} />
+      <p>
+        MD5の値から作った会員は <code>md5_password</code> を <code>true</code>{' '}
+        にしておきます。ログインのときは、入力されたパスワードをMD5、bcryptの順に計算して、保存した値と比べます。
+      </p>
+      <CodeBlock title="app/models/account.rb（一部）" lang="rb" code={extractRegion(passwords, 'model')} />
+      <p>
+        第13章のログインで使った <code>authenticate_by</code> は、見つけた会員の <code>authenticate_password</code> を呼び出します。
+        <code>has_secure_password</code> が定義したこのメソッドを上書きし、元の処理は <code>super</code>{' '}
+        で呼び出しました。照合に成功したら、入力されたパスワードをbcryptだけで計算した値に置き換えます。前のシステムで決めたパスワードは15文字より短いことがあるので、このときだけバリデーションを実行しません。
+      </p>
+      <p>
+        ログインに <code>account.authenticate</code> を使っているアプリでは、<code>authenticate_password</code> に書き換えます。
+        <code>authenticate</code> は元のメソッドの別名なので、上書きした処理は実行されません。Deviseを使うアプリでは、値を <code>encrypted_password</code>{' '}
+        に保存します。移す先で <code>config.pepper</code>{' '}
+        を設定していると、パスワードの後ろにその文字列を付けて計算するので、移したbcryptの値では照合できません。会員のモデルに <code>:confirmable</code>{' '}
+        を加えていると、会員を保存しただけで本人に確認のメールが届きます。保存する前に <code>skip_confirmation!</code> を呼び出してください。
+      </p>
+      <p>
+        MD5の値を <code>password_digest</code> にそのまま入れても、保存はできます。しかし、ログインのときに <code>BCrypt::Errors::InvalidHash</code>{' '}
+        が発生します。CSVを書き出す前に、前のシステムにテスト用の会員を登録しておき、移した後に同じパスワードでログインできることを確かめます。
+      </p>
       <h3>前のシステムの番号を残す</h3>
       <p>
         移した結果は前のシステムの行と1行ずつ比べて確かめます。切り替えた後に「予約番号R1174の件で」と、前の番号で問い合わせが来ることもあります。そこで、前のシステムの1行につき1行を保存する <code>legacy_rows</code>{' '}
@@ -70,7 +124,8 @@ export function Migration({ show, select }: Props) {
       <p>
         予約の追加に、第47章の <code>BookingIntake</code>{' '}
         は使いません。締め切りを過ぎた観察会の予約を受け付けず、予約確認メールも送信するからです。移行のコードから直接追加し、
-        <code>source</code> には <code>legacy</code> と保存します。
+        <code>source</code> には <code>legacy</code>{' '}
+        と保存します。確認メールの送信予定がないので、第56章の通知漏れの検索では、APIからの予約と同じように除きます。
       </p>
       <h3>1回目のリハーサル</h3>
       <p>
@@ -183,7 +238,7 @@ export function Cutover({ show, select }: Props) {
         のまま残り、入金額も合いません。移し終えた行は番号を見て飛ばすので、後から変わった値は反映されないからです。取り消した人が名簿に残り、その分の席も空きません。
       </p>
       <p>
-        全部を移しても数分で終わるので、当日に前のシステムの受付を止めてから、1回で移すことにしました。移すのに数時間かかる量なら、前もって移したうえで、前のシステムの更新日時を使い、変わった行を当日に上書きします。
+        全部を移しても数分で終わるので、当日に前のシステムの受付を止めてから、1回で移すことにしました。パスワードの計算には1人あたり約0.25秒かかるので、会員が12万人いれば8時間ほどになります。このように長くかかるときは、前もって移したうえで、前のシステムの更新日時を使い、変わった行を当日に上書きします。
       </p>
       <p>観察会のない9月13日（月）の夜に切り替えます。</p>
       <Rows
@@ -210,6 +265,11 @@ export function Cutover({ show, select }: Props) {
         の行だけを削除します。リハーサルでは削除した後に2つの団体のイベント、予約、会員が移行の前と同じことを確かめました。前から会員だった2人のアカウントも残っています。
       </p>
       <p>
+        移した観察会は受付中のイベントなので、何もしなければ移した直後から募集ページの一覧に並びます。申し込みが1件でも入ると、<code>undo!</code>{' '}
+        は外部キー制約のエラーで失敗し、中止できません。<code>organizations</code>{' '}
+        に公開日時のカラムを追加し、21時に値を入れるまでは、一覧に表示せず申し込みも受け付けないようにしました。
+      </p>
+      <p>
         公開した後は、数件の不足が見つかっても前のシステムには戻さず、予約サービスのデータを直します。新しい予約が予約サービスだけに増えていくので、戻すとその予約が失われるからです。
       </p>
       <h3>前のシステムを残す期間</h3>
@@ -225,11 +285,13 @@ export function Cutover({ show, select }: Props) {
         options={[
           [
             '前のアプリに戻し、移行をやり直す',
-            '12件の予約は前のアプリにないので、戻す前に入力し直します。ほかの患者の予約が見えるなど、そのまま使い続けられない問題なら、この作業をしてでも戻します。',
+            '12件の予約は前のアプリにないので、戻す前に入力し直す作業が必要です。この作業をしてでも戻すのは、ほかの患者の予約が見えるなど、そのまま使い続けられない問題が起きたときです。',
+            false,
           ],
           [
             '新しいアプリのまま、足りない予約を追加する',
             '3件が移らなかった理由を調べ、同じ理由で足りない予約がほかにもないかを、前のアプリの全部の番号で確かめてから追加します。',
+            true,
           ],
         ]}
       />

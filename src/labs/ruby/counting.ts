@@ -27,7 +27,7 @@ puts count`,
     },
     count: {
       label: 'count',
-      ask: 'ブロックは、1人ごとにどんな値を返すでしょうか。',
+      ask: 'ブロックは1人ごとにどんな値を返すでしょうか。',
       code: `count = roster.count do |r|
   r.note == "双眼鏡を借りたい"
 end
@@ -54,7 +54,7 @@ p counts`,
     },
     zero: {
       label: 'Hash.new(0)',
-      ask: '10人のメモは、何種類に分かれるでしょうか。',
+      ask: '10人のメモは何種類に分かれるでしょうか。',
       code: `counts = Hash.new(0)
 roster.each do |r|
   counts[r.note] += 1
@@ -104,7 +104,7 @@ end`,
     },
     turn: {
       label: '順番に入れる',
-      ask: '5人目の佐藤さんは、何班に入るでしょうか。',
+      ask: '5人目の佐藤さんは何班に入るでしょうか。',
       code: `teams = Array.new(3) { [] }
 roster.each_with_index do |r, i|
   teams[i % 3] << r
@@ -126,7 +126,7 @@ end`,
     },
     split: {
       label: 'partition',
-      ask: '双眼鏡を借りる5人は、3つの班に何人ずつ入るでしょうか。',
+      ask: '双眼鏡を借りる5人は3つの班に何人ずつ入るでしょうか。',
       code: `borrow, others = roster.partition do |r|
   r.note.to_s.include?("双眼鏡")
 end

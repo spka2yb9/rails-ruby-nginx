@@ -50,7 +50,7 @@ describe('第17章 カラムの暗号化の記録', () => {
     ])
     expect(stages.map(({ value }) => migration.states[value].left)).toEqual([3, 3, 0])
     expect(summaryOf('encrypted', 'before')).toBe('3件のメモを復号できず、例外が発生しました。')
-    expect(summaryOf('plain', 'after')).toBe('4件のメモが、暗号文のまま画面に表示されました。')
+    expect(summaryOf('plain', 'after')).toBe('4件のメモが暗号文のまま画面に表示されました。')
     expect(summaryOf('migrating', 'during')).toBe('すべてのメモを読めました。テーブルには平文のメモが3件残っています。')
     expect(readNotes('encrypted', 'before')[0].shown).toBe(decryption)
     expect(migration.encrypt_sql).toHaveLength(4)

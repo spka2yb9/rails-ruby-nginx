@@ -113,7 +113,6 @@
 .replay-console .short {
   height: auto;
   min-height: 78px;
-  margin-top: 10px;
 }
 .replay-console .short pre {
   margin: 0;

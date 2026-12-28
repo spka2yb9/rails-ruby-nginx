@@ -4,8 +4,10 @@
 #region search
 words = ["佐々木", "sasaki@example.test"]
 Rails.application.eager_load!
-ApplicationRecord.descendants.each do |model|
-  model.find_each do |row|
+ActiveRecord::Base.descendants.each do |model|
+  next unless model.table_exists? && model.primary_key
+
+  model.unscoped.find_each do |row|
     row.attributes.each do |name, value|
       next unless words.any? { |word| value.to_s.include?(word) }
 

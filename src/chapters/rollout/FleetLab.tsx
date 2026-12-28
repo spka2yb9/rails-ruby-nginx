@@ -175,7 +175,7 @@ export function StopLab({ way, select }: { way: Stop; select: (v: Stop) => void 
         id={way}
         names={['森さんのブラウザ', 'ロードバランサー', 'app01のPuma']}
         beats={beats}
-        start="ロードバランサーは、3台のサーバーに順番にリクエストを転送しています。"
+        start="ロードバランサーは3台のサーバーに順番にリクエストを転送しています。"
       >
         {(at, end) => (
           <Rows
@@ -220,7 +220,7 @@ export function CanaryLab({ view, select }: { view: CanaryView; select: (v: Cana
       tone={enough ? 'good' : 'bad'}
       result={
         enough
-          ? `このエラー率なら、${percent(100 - missed)}の確率で1件以上のエラーが見つかります。`
+          ? `このエラー率なら、${missed < 0.5 ? 'ほぼ確実に' : `${percent(100 - missed)}の確率で`}1件以上のエラーが見つかります。`
           : `エラーになるバージョンなのに、${percent(missed)}の確率で1件もエラーが出ません。`
       }
     >

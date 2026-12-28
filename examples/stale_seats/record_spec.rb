@@ -267,7 +267,8 @@ RSpec.describe "募集ページの残席" do
     config = EventsApp.config
     #region store
     config.cache_store = :redis_cache_store, {
-      url: ENV.fetch("REDIS_URL"), read_timeout: 0.2, write_timeout: 0.2
+      url: ENV.fetch("REDIS_URL"),
+      connect_timeout: 0.2, read_timeout: 0.2, write_timeout: 0.2
     }
     #endregion
     short = ActiveSupport::Cache.lookup_store(*config.cache_store)

@@ -77,6 +77,10 @@ export function PageScript({ tab }: ChapterProps) {
             code={extractRegion(seatsController, 'show')}
           />
           <p>
+            <code>seats_left</code> は定員から予約中の人数を引いた値を返すメソッドです。<code>Event</code> に{' '}
+            <code>def seats_left = capacity - reservations.confirmed.count</code> と書いておきます。
+          </p>
+          <p>
             単数形の <code>resource</code>{' '}
             は、IDで選ぶ必要のないデータのルートを定義します。残席数はイベントごとに1つなので、URLは{' '}
             <code>/events/7/seats</code> です。ログインしていない人も募集ページを見るため、
@@ -221,12 +225,14 @@ export function PageScript({ tab }: ChapterProps) {
             hint="図書館の蔵書ページに、貸し出し中かどうかを1分ごとに更新する stock.js を追加しました。5分待っても画面は変わらず、Consoleにエラーもありません。Networkの「JS」には stock.js が200で並んでいますが、「Fetch/XHR」には何も増えません。どこから調べますか。"
             options={[
               [
-                'stock.js の fetch の書き方を調べる',
-                'fetchが失敗したのなら、「Fetch/XHR」に失敗したリクエストが並ぶか、Consoleにエラーが出ます。どちらもないので、fetchの行まで進んでいません。',
-              ],
-              [
                 'application.js に import があるかを調べる',
                 'pinだけを書いてimportを忘れると、ファイルは取得されますが、中の処理は実行されません。importがあれば、stock.jsの1行目に console.log を書き、実行されているかを確認します。',
+                true,
+              ],
+              [
+                'stock.js の fetch の書き方を調べる',
+                'fetchが失敗したのなら、「Fetch/XHR」に失敗したリクエストが並ぶか、Consoleにエラーが出ます。どちらもないので、fetchの行まで進んでいません。',
+                false,
               ],
             ]}
           />
@@ -284,7 +290,8 @@ export function PageScript({ tab }: ChapterProps) {
           {show('期限が切れた後に申し込む', () => setSend({ ...send, topic: 'send', code: 'v2', state: 'expired' }))}
           <p>
             <code>response.ok</code> は <code>true</code> です。第13章の <code>require_account</code>{' '}
-            は401だけを返していましたが、今はログイン画面へ302でリダイレクトするように変えてあります。<code>fetch</code>{' '}
+            は401だけを返していましたが、今は <code>ApplicationController</code>{' '}
+            に移し、ログイン画面へ302でリダイレクトするように変えてあります。<code>fetch</code>{' '}
             はリダイレクトを自動でたどり、ログイン画面のHTMLを200で受け取りました。それをJSONとして読もうとして例外が発生し、画面には何も表示されません。
           </p>
           <p>JSONを求めるリクエストには、リダイレクトの代わりに401とメッセージを返します。</p>
@@ -293,6 +300,11 @@ export function PageScript({ tab }: ChapterProps) {
             lang="rb"
             code={extractRegion(login, 'require')}
           />
+          <p>
+            <code>format.any</code> は、上に書いた形式のほかをすべて受け取ります。<code>format.html</code>{' '}
+            と書くと、期限が切れた人が <code>.csv</code>{' '}
+            で終わるダウンロードのURLを開いたとき、どちらにも当てはまらないので406のエラー画面になります。
+          </p>
           <p>
             JavaScriptでは、<code>Accept: application/json</code>{' '}
             を付けてJSONを求め、結果によって表示するメッセージを変えます。
@@ -351,10 +363,12 @@ export function PageScript({ tab }: ChapterProps) {
               [
                 '期限切れのときは401のJSONを返し、ログインし直すように表示する',
                 '作業者は、出荷がまだ記録されていないことと、次に何をすればよいかを画面で確認できます。',
+                true,
               ],
               [
                 'response.ok が true なら、出荷済みと表示する',
                 'ログイン画面のHTMLも200で届くので、trueになります。出荷を記録していないのに、画面には出荷済みと表示されます。',
+                false,
               ],
             ]}
           />
@@ -440,10 +454,12 @@ export function PageScript({ tab }: ChapterProps) {
               [
                 '学校のオリジンから、蔵書を検索するGETだけを許可する',
                 '頼まれた用途に必要な分だけを許可できます。検索はcurlからも呼び出せるので、回数を制限したいときは、第49章のレート制限を別に設定します。',
+                true,
               ],
               [
                 'すべてのパスを、どのオリジンからでも許可する',
                 '貸し出しの記録や、これから追加するAPIも対象になります。別のサイトが使い始めた後で範囲を狭めると、そのサイトの画面が動かなくなります。',
+                false,
               ],
             ]}
           />
@@ -544,12 +560,14 @@ export function PageScript({ tab }: ChapterProps) {
             hint="病院の待合室にある12台の画面に、次に呼び出す番号を表示します。番号は1分に1回ほど変わり、5秒以内に反映したいという要望です。Pumaのスレッドは全部で5本です。どの方法を使いますか。"
             options={[
               [
-                '12台の画面からSSEで接続し、変わった番号を送る',
-                '1台の画面がスレッドを1本ずつ使うので、5台目で5本を使い切ります。残りの画面だけでなく、受付の画面も表示できなくなります。',
-              ],
-              [
                 '12台の画面から、5秒ごとにポーリングする',
                 'リクエストは1秒に2.4件です。画面が増えても件数から負荷を計算でき、サーバーの設定も変わりません。1秒以内の反映を求められたら、WebSocketを検討します。',
+                true,
+              ],
+              [
+                '12台の画面からSSEで接続し、変わった番号を送る',
+                '1台の画面がスレッドを1本ずつ使うので、5台目で5本を使い切ります。残りの画面だけでなく、受付の画面も表示できなくなります。',
+                false,
               ],
             ]}
           />
@@ -603,12 +621,14 @@ export function PageScript({ tab }: ChapterProps) {
             hint="ホテルの予約サイトに、客室を紹介するページと、担当者が100室の予約を並べ替える部屋割りの画面があります。どの画面をSPAにしますか。"
             options={[
               [
-                '部屋割りの画面だけをSPAにする',
-                '並べ替えの途中の状態を画面の中で扱えます。客室を紹介するページは表示が中心なので、HTMLのままなら、文や写真を変えるときに直す場所も増えません。',
-              ],
-              [
                 '作り方をそろえるため、両方をSPAにする',
                 '客室の説明を1項目増やすだけでも、JSONとJavaScriptの両方を変更します。JavaScriptを取得できなかった人には、客室の写真も料金も表示されません。',
+                false,
+              ],
+              [
+                '部屋割りの画面だけをSPAにする',
+                '並べ替えの途中の状態を画面の中で扱えます。客室を紹介するページは表示が中心なので、HTMLのままなら、文や写真を変えるときに直す場所も増えません。',
+                true,
               ],
             ]}
           />

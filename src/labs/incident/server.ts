@@ -40,7 +40,7 @@ const listing = (host: Host) =>
   ].join('\n')
 const free = (host: Host) => (host === 'app02' ? '20K' : size(total - usedMb(host)))
 const failed = momentOf('full').at
-const cpu = { app02: ['0.04, 0.22, 0.61', ' 0.7', '98.9'], app01: ['0.38, 0.41, 0.72', ' 9.6', '87.4'] }
+const cpu = { app02: ['0.04, 0.22, 0.61', ' 0.7', '98.9'], app01: ['0.38, 0.41, 0.72', '12.2', '87.4'] }
 
 export const consoleOf = (host: Host): Command[] => {
   const full = host === 'app02'
@@ -49,20 +49,20 @@ export const consoleOf = (host: Host): Command[] => {
       cmd: 'top -b -n 1 | head -n 8',
       output: `top - 12:26:08 up 64 days,  3:12,  1 user,  load average: ${cpu[host][0]}
 Tasks: 118 total,   1 running, 117 sleeping,   0 stopped,   0 zombie
-%Cpu(s): ${cpu[host][1]} us,  0.8 sy,  0.0 ni, ${cpu[host][2]} id,  0.0 wa,  0.0 hi,  0.1 si,  0.0 st
+%Cpu(s): ${cpu[host][1]} us,  0.3 sy,  0.0 ni, ${cpu[host][2]} id,  0.0 wa,  0.0 hi,  0.1 si,  0.0 st
 MiB Mem :   3895.1 total,    412.6 free,   1508.3 used,   1974.2 buff/cache
 MiB Swap:      0.0 total,      0.0 free,      0.0 used.   2142.7 avail Mem
 
     PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
    2431 deploy    20   0  892164 331520  14208 S   0.7   8.3  41:12.66 ruby`,
-      note: `top は、CPUやメモリを使っているプロセスを表示します。-b -n 1 を付けると、1回だけ表示して終わります。%Cpu(s) の id は、CPUが何もしていない時間の割合です。${cpu[host][2]}%なので、CPUには余裕があります。`,
+      note: `top はCPUやメモリを使っているプロセスを表示します。-b -n 1 を付けると、1回だけ表示して終わります。%Cpu(s) の id は、CPUが何もしていない時間の割合です。${cpu[host][2]}%なので、CPUには余裕があります。`,
     },
     {
       cmd: 'free -m',
       output: `               total        used        free      shared  buff/cache   available
 Mem:            3895        1508         412          12        1974        2142
 Swap:              0           0           0`,
-      note: 'free は、メモリの使用量を表示します。-m を付けるとMB単位になります。free の列は412MBですが、新しく使える量を表すのは available です。2,142MBあるので、メモリも足りています。',
+      note: 'free はメモリの使用量を表示します。-m を付けるとMB単位になります。free の列は412MBですが、新しく使える量を表すのは available です。2,142MBあるので、メモリも足りています。',
     },
     {
       cmd: 'ss -ltn',
@@ -97,14 +97,14 @@ Jul 10 12:20:41 app02 env[2417]: log writing failed. No space left on device @ r
 /dev/nvme0n1p1   30G   11G   20G  36% /
 /dev/nvme1n1    ${size(total)}  ${size(usedMb(host))} ${pad(free(host), 5)} ${pad(String(Math.ceil((100 * usedMb(host)) / total)), 3)}% /srv`,
       note: full
-        ? 'df は、ディスクごとの使用量を表示します。-h を付けると、GBなどの読みやすい単位になります。/srv の使用率は100%で、/ には20GBの空きがあります。'
+        ? 'df はディスクごとの使用量を表示します。-h を付けると、GBなどの読みやすい単位になります。/srv の使用率は100%で、/ には20GBの空きがあります。'
         : '/srv の使用率は85%です。app02より少ないものの、余裕は多くありません。',
     },
     {
       cmd: 'df -i /srv',
       output: `Filesystem      Inodes IUsed  IFree IUse% Mounted on
 /dev/nvme1n1    327680 48213 279467   15% /srv`,
-      note: '-i を付けると、容量の代わりにinodeの数を表示します。inodeは、ファイルごとの情報を保存するデータです。使用率は15%なので、余裕があります。',
+      note: '-i を付けると、容量の代わりにinodeの数を表示します。inodeはファイルごとの情報を保存するデータです。使用率は15%なので、余裕があります。',
     },
     {
       cmd: 'du -h --max-depth=1 /srv/events/shared | sort -h',
@@ -118,13 +118,13 @@ Jul 10 12:20:41 app02 env[2417]: log writing failed. No space left on device @ r
       ]
         .map(([n, name]) => `${n}\t/srv/events/shared${name}`)
         .join('\n'),
-      note: `du は、ディレクトリごとの使用量を表示します。--max-depth=1 は1つ下のディレクトリまでに絞る指定で、sort -h は小さい順に並べます。log が${size(logSize(host))}Bで、一番多く使っています。`,
+      note: `du はディレクトリごとの使用量を表示します。--max-depth=1 は1つ下のディレクトリまでに絞る指定で、sort -h は小さい順に並べます。log が${size(logSize(host))}Bで、一番多く使っています。`,
     },
     {
       cmd: 'ls -lht /srv/events/shared/log | head -n 6',
       output: listing(host),
       note: full
-        ? '-t を付けて、更新した時刻の新しい順に並べました。.1 が7月9日分、.2 が7月8日分です。どちらも、7月6日分の .4 より3倍以上大きくなっています。'
+        ? '-t を付けて、更新した時刻の新しい順に並べました。.1 が7月9日分、.2 が7月8日分です。どちらも7月6日分の .4 より3倍以上大きくなっています。'
         : '.1 から .4 まで、どの日のログも120MBです。',
     },
   ]
@@ -234,8 +234,8 @@ export function readCheck(cause: Cause, check: Cause): { ok: boolean; text: stri
             ok: false,
             text: {
               6: 'curl の (6) は、ホスト名のIPアドレスが見つからなかったことを表します。接続までは進んでいません。',
-              7: 'curl の (7) は、接続できなかったことを表します。IPアドレスは分かりましたが、443番ポートで待ち受けているサーバーがありません。',
-              60: 'curl の (60) は接続した相手の証明書を確認できなかったことを表します。理由は、証明書の期限切れです。',
+              7: 'curl の (7) は接続できなかったことを表します。IPアドレスは分かりましたが、443番ポートで待ち受けているサーバーがありません。',
+              60: 'curl の (60) は接続した相手の証明書を確認できなかったことを表します。理由は証明書の期限切れです。',
             }[exit as 6 | 7 | 60],
           }
     default:

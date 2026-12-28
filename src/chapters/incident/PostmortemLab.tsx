@@ -247,7 +247,7 @@ export function LuckLab({ view, select }: { view: LuckView; select: (v: LuckView
       result={`何も直さなかった100チームのうち、${label}の間に1回も起きないのは${lucky}チームです。`}
     >
       <p className="assumption">
-        仮定　どの日も同じ確率で障害が起きます。マス1つが1チームで、青いマスは、待つ間に1回も起きなかったチームです。
+        仮定　どの日も同じ確率で障害が起きます。マス1つが1チームで、青いマスは待つ間に1回も起きなかったチームです。
       </p>
       <div className="crowd teams" role="img" aria-label={`100チームのうち、1回も起きないのは${lucky}チーム`}>
         {Array.from({ length: 100 }, (_, i) => (

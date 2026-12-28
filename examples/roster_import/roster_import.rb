@@ -25,12 +25,14 @@ class RosterImport < ActiveRecord::Base
 
   def read_rows!
     csv = CSV.new(text, headers: true)
-    csv.each do |row|
-      missing = %w[email name] - csv.headers
-      raise Unreadable, "email と name の列が必要です" if missing.any?
-      next if row.fields.compact.empty?
-      rows.create!(line: csv.lineno, email: row["email"].to_s.strip,
-                   name: row["name"].to_s.strip)
+    transaction do
+      csv.each do |row|
+        missing = %w[email name] - csv.headers
+        raise Unreadable, "email と name の列が必要です" if missing.any?
+        next if row.fields.compact.empty?
+        rows.create!(line: csv.lineno, email: row["email"].to_s.strip,
+                     name: row["name"].to_s.strip)
+      end
     end
   rescue CSV::MalformedCSVError, EncodingError
     raise Unreadable, "CSVとして読めません"
@@ -51,7 +53,9 @@ class RosterImport < ActiveRecord::Base
   #region each
   def register_each!
     rows.where(state: "pending").each do |row|
-      event.with_lock { row.update!(row.book) }
+      event.with_lock do
+        row.update!(row.book) if row.reload.state == "pending"
+      end
     end
     update!(state: "finished")
   end
@@ -61,6 +65,8 @@ class RosterImport < ActiveRecord::Base
   def register_all!
     refused = []
     event.with_lock do
+      next if reload.state == "finished"
+
       results = rows.map { |row| [row, row.book] }
       refused = results.select { |_, result| result[:state] == "refused" }
       raise ActiveRecord::Rollback if refused.any?

@@ -26,7 +26,7 @@ module TinySpec
     def match_array(items) = contain_exactly(*items)
     def have_attributes(pairs) = Matcher.new(pairs.inspect) { |actual| pairs.all? { |name, value| actual.public_send(name) == value } }
     def be(*value) = value.empty? ? Comparison.new : Matcher.new(value[0].inspect) { |actual| actual.equal?(value[0]) }
-    def raise_error(type = StandardError, text = nil) = RaiseError.new(type, text)
+    def raise_error(type = StandardError, text = nil) = type.is_a?(Class) ? RaiseError.new(type, text) : RaiseError.new(StandardError, type)
     def change(object = nil, name = nil, &value) = Change.new(value || -> { object.public_send(name) })
 
     # be_empty は empty? が true になることを確認する。be_nil、be_overlapping なども同じ。

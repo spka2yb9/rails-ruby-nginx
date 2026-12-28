@@ -79,7 +79,7 @@ export function describePage(way: PageWay, word: PageWord): Said {
   const { found, rows, seventh } = pageOf(way, word)
   if (!found)
     return rows
-      ? [`「${word}」を含むイベントは見つかりません。それを調べるために、${num(rows)}行をすべて読みました。`, 'bad']
+      ? [`${way === 'name' ? 'イベント名に' : ''}「${word}」を含むイベントは見つかりません。それを調べるために、${num(rows)}行をすべて読みました。`, 'bad']
       : [`「${word}」を含むイベントがないことは、イベントを1行も読まずに分かりました。`, 'good']
   const list = `「${word}」を含むイベントは${num(found)}件です。最初の20件を表示するために、${num(rows)}行を読みました。`
   return [list + (seventh && word === '土星' ? '夜の天体観測会も見つかっています。' : ''), rows > found ? undefined : rows > 10_000 ? 'bad' : 'good']
@@ -156,7 +156,7 @@ export function describeTitles(input: Input, shape: Shape, kind: Kind): Said {
   const quote = (titles: string[]) => titles.map((t) => `「${t}」`).join('、')
   const text = [
     missed.length && `${quote(missed)}が見つかりません。`,
-    extra.length && `${quote(extra)}も見つかりました。`,
+    extra.length && `${quote(extra)}${hits.length ? 'も' : 'が'}見つかりました。`,
     !missed.length && !extra.length && (hits.length ? `${quote(hits)}だけが見つかりました。` : '1件も見つかりませんでした。'),
   ]
     .filter(Boolean)
@@ -205,7 +205,11 @@ export function describeSpelling(rule: Rule, comparison: Comparison): Said {
   if (!missed && !mixed) return [`同じ語として見つけたい${same.length}組がすべて見つかり、別の語の${other.length}組は見つかりません。`, 'good']
   return [
     [
-      missed ? `見つけたい${same.length}組のうち${missed}組が見つかりません。` : `見つけたい${same.length}組はすべて見つかりました。`,
+      !missed
+        ? `見つけたい${same.length}組はすべて見つかりました。`
+        : missed === same.length
+          ? `見つけたい${same.length}組が1組も見つかりません。`
+          : `見つけたい${same.length}組のうち${missed}組が見つかりません。`,
       mixed === other.length
         ? `別の語の${other.length}組も見つかりました。`
         : mixed

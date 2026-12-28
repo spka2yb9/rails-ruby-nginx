@@ -18,11 +18,12 @@ class WaitlistEntry < ApplicationRecord
   #endregion
 
   #region accept
-  # 予約できたら true を返す。期限を過ぎていれば何もしない。
+  # 予約できたら true を返す。期限を過ぎたか、中止されていれば何もしない。
   def accept!
     event.with_lock do
       reload
       next false unless state == "offered" && offered_until.future?
+      next false unless event.open_for_changes?
       next pass_to_next if event.reservations.holding_seat.exists?(account:)
 
       update!(state: "accepted")

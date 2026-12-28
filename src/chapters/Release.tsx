@@ -196,7 +196,7 @@ export function Release({ tab }: ChapterProps) {
           <p>
             <code>web01</code> からリポジトリを読む方法は2つあります。デプロイキーは1つのリポジトリにだけ使うSSHの鍵です。
             <code>web01</code> の <code>deploy</code> で <code>ssh-keygen</code>{' '}
-            を実行し、できた公開鍵をGitHubなどのリポジトリの設定に登録します。
+            を実行し、できた公開鍵をGitHubなどのリポジトリの設定に登録します。デプロイの途中では入力できないので、パスフレーズは付けません。
           </p>
           <p>
             エージェント転送はSSHの機能の1つで、ローカルにある自分の鍵を、接続している間だけ <code>web01</code>{' '}
@@ -222,7 +222,8 @@ export function Release({ tab }: ChapterProps) {
           </p>
           <Hint>
             エージェント転送を使うアプリでは、前の日まで成功していたデプロイが、同じ <code>Permission denied</code>{' '}
-            で止まることがあります。ローカルで <code>ssh-add -l</code> を実行し、<code>The agent has no identities.</code>{' '}
+            で止まることがあります。パソコンの再起動などで、エージェントから鍵がなくなるからです。ローカルで <code>ssh-add -l</code>{' '}
+            を実行し、<code>The agent has no identities.</code>{' '}
             と表示されたら、エージェントに鍵が登録されていません。<code>ssh-add</code> で登録し直します。
           </Hint>
         </>
@@ -281,6 +282,14 @@ export function Release({ tab }: ChapterProps) {
             <p>
               <code>primary(:db)</code> は、<code>db</code>{' '}
               ロールのサーバーから代表の1台を選ぶ指定です。サーバーが複数あっても、同じデータベースの準備を重複して実行しないようにします。
+            </p>
+            <p>
+              SSHで実行するこれらのコマンドには、<code>web01</code> の <code>.bashrc</code>{' '}
+              などで設定した環境変数が渡りません。<code>RAILS_ENV</code> がないと、Railsは <code>development</code>{' '}
+              の設定で動きます。<code>config/deploy/staging.rb</code> に{' '}
+              <code>{'set :default_env, {"RAILS_ENV" => "staging"}'}</code>{' '}
+              と書くと、Capistranoが実行するすべてのコマンドに渡ります。<code>DB_PASSWORD</code>{' '}
+              のような値はリポジトリに書かず、第59章のスクリプトと同じように、サーバーに置いたファイルから読み込みます。
             </p>
           </details>
           <p>
@@ -355,14 +364,17 @@ export function Release({ tab }: ChapterProps) {
               [
                 'CSSが200なので、募集ページも使えると伝える',
                 'NginxはPumaが停止していてもCSSを返せます。実習の6番目で、2つのURLのレスポンスを比べてください。',
+                false,
               ],
               [
                 '募集ページを開き、レスポンスのバージョンとイベント名を確認する',
                 '主催者と同じ経路で、デプロイしたアプリが目的の画面を返すところまで確認できます。予約の保存は次の章で試します。',
+                true,
               ],
               [
                 'もう一度 deploy を実行する',
                 'この設定でデプロイを繰り返すと、ディレクトリがもう1つ増えます。先に、現在のリンク先とPumaの状態を確認してください。',
+                false,
               ],
             ]}
           />

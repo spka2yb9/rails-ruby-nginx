@@ -71,6 +71,7 @@ describe('第31章　リクエストがアクションに届くまでを追う',
         const result = routeResult({ order: value, target })
         expect(routeMeaning(result).length).toBeGreaterThan(10)
         expect(result.verdicts.filter((v) => v === '一致')).toHaveLength(result.params ? 1 : 0)
+        result.checks.forEach((c, i) => expect(result.verdicts[i] === 'パスが違う').toBe(!c.path))
         return result.verb + ' ' + result.path + ' ' + (result.params?.action ?? '404')
       }),
     )

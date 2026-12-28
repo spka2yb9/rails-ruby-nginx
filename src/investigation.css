@@ -8,14 +8,6 @@
 .definition-lab .panel-head {
   padding: 15px var(--lab-pad);
 }
-.incident .badge {
-  background: #f1edfc;
-  color: #6742a5;
-}
-.definition-lab .badge {
-  background: #e0f5ee;
-  color: #146151;
-}
 .incident-controls,
 .incident-url,
 .incident-bottom,
@@ -236,7 +228,7 @@
   min-height: 39px;
 }
 .method-edits .plain {
-  margin-left: auto;
+  margin: 0 0 0 auto;
 }
 .pluck-route {
   margin: 14px 0;

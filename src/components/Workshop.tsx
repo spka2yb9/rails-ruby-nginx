@@ -1,28 +1,64 @@
-import { useState, type ReactNode } from 'react'
-import { FlaskConical, FileClock, Play, Square } from 'lucide-react'
+import { Fragment, useState, type ReactNode } from 'react'
+import { CircleCheck, CircleX, FlaskConical, FileClock, Play, Square } from 'lucide-react'
 import type { useRunner } from '../labs/useRunner'
 
+/**
+ * 選択肢を選ぶ問い。right は、問いの状況に合う案なら true にする。選ぶと、正解かどうかと理由を表示する。
+ * 状況しだいでどれも選べる問いは、すべて true にして、何で決めるかを depends に書く。
+ */
 export function Decision({
   label,
   options,
   hint,
+  depends,
 }: {
   label: string
-  options: ReadonlyArray<readonly [answer: string, feedback: string]>
+  options: ReadonlyArray<readonly [answer: string, feedback: string, right: boolean]>
   hint: string
+  depends?: string
 }) {
   const [choice, answer] = useState<number>()
+  // 選んだ案の後に、選ばなかった正解の理由も続けて見せる。
+  const shown = choice === undefined ? [] : [choice, ...options.flatMap(([, , right], i) => (right && i !== choice ? [i] : []))]
   return (
     <div className="decision decision-card">
       <p>{hint}</p>
       <div role="group" aria-label={label}>
-        {options.map(([text], i) => (
-          <button key={text} aria-pressed={choice === i} onClick={() => answer(i)}>
-            {text}
-          </button>
-        ))}
+        {options.map(([text, , right], i) => {
+          const verdict = choice === undefined || depends ? undefined : right ? 'right' : i === choice ? 'wrong' : undefined
+          return (
+            <button key={text} aria-pressed={choice === i} data-verdict={verdict} onClick={() => answer(i)}>
+              {verdict === 'right' && <CircleCheck size={18} />}
+              {verdict === 'wrong' && <CircleX size={18} />}
+              {text}
+            </button>
+          )
+        })}
       </div>
-      <p role="status">{choice !== undefined && options[choice][1]}</p>
+      <div role="status">
+        {choice !== undefined && depends && (
+          <>
+            <b>正解は1つに決まりません。どちらも選べます</b>
+            <p>{depends}</p>
+          </>
+        )}
+        {shown.map((i) => {
+          const [text, feedback, right] = options[i]
+          return (
+            <Fragment key={i}>
+              {depends ? (
+                <b>「{text}」を選ぶ場合</b>
+              ) : (
+                <b data-verdict={right ? 'right' : 'wrong'}>
+                  {right ? <CircleCheck size={18} /> : <CircleX size={18} />}
+                  {i === choice ? (right ? '正解' : '不正解') : options[choice!][2] ? `「${text}」も正解` : `正解は「${text}」`}
+                </b>
+              )}
+              <p>{feedback}</p>
+            </Fragment>
+          )
+        })}
+      </div>
     </div>
   )
 }

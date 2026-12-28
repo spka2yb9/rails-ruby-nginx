@@ -5,7 +5,8 @@
 require "sidekiq/web"
 
 operator = lambda do |request|
-  login = Login.where("expires_at > ?", Time.current).find_by(id: request.session[:login_id])
+  login = Login.where("expires_at > ?", Time.current)
+               .find_by(id: request.session[:login_id])
   login&.account&.operator?
 end
 

@@ -37,7 +37,7 @@ describe('第75章　アプリをコンテナで動かす', () => {
     expect(ran('gems_first', 'view')).toEqual(['COPY . .'])
     expect(ran('two_stages', 'view')).toEqual(['COPY . .', 'COPY --from=build --chown=rails:rails /app /app'])
     for (const { value } of files) expect(ran(value, 'gem')).toContain('RUN bundle install')
-    expect(describeBuild('gems_first', 'view')).toContain('bundle installは実行していません')
+    expect(describeBuild('gems_first', 'view')).toContain('1行を実行し、1秒未満で終わりました。bundle installは実行していません')
     expect([sizeOf('all_first'), sizeOf('two_stages')]).toEqual([610, 230])
     says('610MBから230MB')
     // 行と秒数の対応がずれていない
@@ -99,7 +99,8 @@ describe('第75章　アプリをコンテナで動かす', () => {
       for (const { value: way } of ways) {
         const rows = workRows(trouble, way)
         expect(rows.length).toBeGreaterThan(2)
-        expect(describeWork(trouble, way)).toMatch(/減る作業は\d+つ、残る作業は\d+つ、増える作業は\d+つ/)
+        // 0の作業は「0つ」と数えず、「ありません」にまとめる
+        expect(describeWork(trouble, way)).toMatch(/^(?:(?:減る|残る|増える)作業は[1-9]つ[、で]){1,3}す。(?:.+はありません。)?$/)
         for (const r of rows) expect(r.now === 'なし' || r.now.startsWith('なし。')).toBe(r.change === '増える')
       }
   })

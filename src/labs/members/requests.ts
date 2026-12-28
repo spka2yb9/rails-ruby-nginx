@@ -78,8 +78,8 @@ export function summaryOf(view: View, way: Way, source: Source) {
   if (view === 'file')
     return source === 'raw'
       ? 'ほかの人の情報と、社内で使う値が入っています。'
-      : '残った確認は、予約番号8のメモを渡してよいかの1つです。'
+      : '残った確認は予約番号8のメモを渡してよいかの1つです。'
   const left = placesOf(way).filter((row) => row.left).length
   const history = historyOf(way)
-  return `${left}か所に残っています。変更履歴は4件のうち${history}件を読めます。`
+  return `${left}か所に残っています。変更履歴は${history === 4 ? '4件とも読めます' : history ? `4件のうち${history}件を読めます` : '4件とも読めません'}。`
 }

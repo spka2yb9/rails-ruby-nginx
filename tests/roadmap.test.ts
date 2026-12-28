@@ -72,6 +72,12 @@ describe('第103章　半年間の開発計画を立てる', () => {
     expect(explain('all', 'say').tone).toBe('bad')
     expect(explain('terms', 'say').tone).toBe('good')
     expect(explain('terms', 'hide').result).toContain('質問が届いています')
+    // 届いた連絡は日付の順に並べる
+    for (const dates of ['all', 'terms'] as const)
+      for (const skipped of ['hide', 'say'] as const) {
+        const days = explain(dates, skipped).posts.map((p) => /（(\d+)月(\d+)日）/.exec(p.who)!).map((m) => Number(m[1]) * 100 + Number(m[2]))
+        expect(days).toEqual(days.toSorted((a, b) => a - b))
+      }
     says('23件のうち9件は半年の計画に入れませんでした')
     expect(candidates.length - plan('180', 'usual', 'first').count).toBe(9)
     const graph = candidates.find((c) => c.name === '集計のグラフ')!

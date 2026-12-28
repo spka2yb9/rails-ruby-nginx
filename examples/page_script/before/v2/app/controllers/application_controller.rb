@@ -6,7 +6,8 @@ class ApplicationController < ActionController::Base
 
   #region require
   def require_account
-    redirect_to login_path unless current_account
+    @account = current_login&.account
+    redirect_to login_path unless @account
   end
   #endregion
 end

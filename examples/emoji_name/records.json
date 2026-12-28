@@ -120,16 +120,25 @@
   "compare": {
     "utf8mb4_0900_ai_ci": {
       "kana": true,
+      "katakana": true,
       "emoji": false,
       "letters": true
     },
     "utf8mb4_general_ci": {
       "kana": false,
+      "katakana": false,
       "emoji": true,
       "letters": true
     },
     "utf8mb4_ja_0900_as_cs": {
       "kana": false,
+      "katakana": true,
+      "emoji": false,
+      "letters": false
+    },
+    "utf8mb4_ja_0900_as_cs_ks": {
+      "kana": false,
+      "katakana": false,
       "emoji": false,
       "letters": false
     }
@@ -149,7 +158,7 @@
     "rows": 20000,
     "mixed": {
       "type": "index",
-      "rows": 19762
+      "rows": 20273
     },
     "same": {
       "type": "ref",

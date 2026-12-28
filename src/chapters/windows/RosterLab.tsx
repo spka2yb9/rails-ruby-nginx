@@ -182,8 +182,8 @@ export function AgainLab({ view, select }: { view: AgainView; select: (v: AgainV
       }
       tone={lacks.length ? 'bad' : 'good'}
       result={
-        `2回目の後の予約は${second.booked.length}件です。` +
-        (lacks.length ? `${lacks.join('、')}さんの予約がありません。` : '5人とも1件ずつ予約があります。')
+        `${resume ? '再開した後' : '2回目の後'}の予約は${second.booked.length}件です。` +
+        (!lacks.length ? '5人とも1件ずつ予約があります。' : second.booked.length ? `${lacks.join('、')}さんの予約がありません。` : '5人とも予約がありません。')
       }
     >
       <div className="again-pair">

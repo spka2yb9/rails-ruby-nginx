@@ -26,7 +26,7 @@ export async function check({ click, choose, goto, text, page, assert }) {
   await result('NOT IN だけ')
   await choose('予約中の人がいないイベント')
   await text('.verdicts tr.unfit', 'Event.where.missing(:reservations)')
-  await choose('予約が1件もない')
+  await choose('星図を読む会は予約なし')
   await result('3つの書き方の結果は同じ')
 
   await goto('46/3')

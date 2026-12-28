@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { chapterName, glossary, readRoute } from '../book'
-import { collect, find, has, split, type Section } from '../finder'
+import { collect, excerpt, find, has, split, type Section } from '../finder'
 import { requests, type Entry } from '../skills'
 
 /** 一致した語に印を付ける。 */
@@ -39,8 +39,8 @@ function SearchBox({ text, change, hint }: { text: string; change: (v: string) =
   )
 }
 
-/** 症状と依頼ごとに、読む節を順に並べる。found は表示する項目で、並んでいる順に表示する。 */
-function Requests({ found, words, close }: { found: Entry[]; words: string[]; close: () => void }) {
+/** 症状と依頼ごとに、読む節を順に並べる。found は表示する項目で、並んでいる順に表示する。alone は、ほかに検索結果がなく、最初から開いておくとき。 */
+function Requests({ found, words, alone, close }: { found: Entry[]; words: string[]; alone: boolean; close: () => void }) {
   const hits = requests
     .map((r) => ({ ...r, items: found.filter((entry) => r.items.includes(entry)) }))
     .filter((r) => r.items.length)
@@ -60,6 +60,7 @@ function Requests({ found, words, close }: { found: Entry[]; words: string[]; cl
                     key={r.title}
                     name="requests"
                     className="request"
+                    open={alone}
                     // 1つを開くと前に開いていた項目が閉じ、押した項目の位置が動く。
                     onToggle={(e) => e.currentTarget.open && e.currentTarget.scrollIntoView({ block: 'nearest' })}
                   >
@@ -91,18 +92,6 @@ function Requests({ found, words, close }: { found: Entry[]; words: string[]; cl
   )
 }
 
-/** 語の前後を抜き書きする。本文になければコードの枠から、どちらにもなければ章の題を返す。 */
-function excerpt({ body, code, lesson }: Section, words: string[]) {
-  for (const word of words)
-    for (const source of [body, code]) {
-      const at = source.toLowerCase().indexOf(word)
-      if (at < 0) continue
-      const from = Math.max(0, at - 18)
-      return (from ? '…' : '') + source.slice(from, from + 68) + '…'
-    }
-  return lesson.title
-}
-
 export function Finder({ close }: { close: () => void }) {
   const [text, setText] = useState('')
   const [sections, setSections] = useState<Section[]>()
@@ -119,7 +108,7 @@ export function Finder({ close }: { close: () => void }) {
     <div onKeyDown={walk(close)}>
       <SearchBox text={text} change={setText} hint="用語、症状、エラーメッセージを検索" />
       <div className="hits">
-        <Requests found={asked} words={words} close={close} />
+        <Requests found={asked} words={words} alone={!!sections && asked.length === 1 && !hits.length} close={close} />
         {text.trim() && (
           <p role="status">
             {!sections

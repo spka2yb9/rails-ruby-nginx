@@ -78,10 +78,13 @@
 .log-key {
   margin-bottom: 4px;
 }
+.log-block {
+  margin-top: 12px;
+}
 .log-block h3 {
   display: flex;
   justify-content: space-between;
-  margin: 12px 0 5px;
+  margin: 0 0 5px;
   font-size: 14px;
 }
 .log-block h3 small {

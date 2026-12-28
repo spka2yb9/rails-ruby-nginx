@@ -105,6 +105,7 @@ export const rollout: RubyTask = {
     @rules = rules
   end
 
+  # 表示するなら true、しないなら false を返す
   def show?(name, patient, department)
     rule = @rules.fetch(name)
     patient.id % 100 < rule[:percentage]
@@ -200,6 +201,7 @@ end`,
     @rules = rules
   end
 
+  # 表示するなら true、しないなら false を返す
   def show?(name, patient, department)
     rule = @rules[name]
     return false if rule.nil?

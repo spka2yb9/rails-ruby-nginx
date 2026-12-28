@@ -172,7 +172,7 @@ export function restart(fix: Fix) {
       row('返金するはずが、まだ返金していない', owed),
       row('支払いの結果が分からないまま', unknown),
     ],
-    text: (left.join('') || '3つの項目は、どれも0人です。') + `流星群の観測会の予約中は${confirmed}件です。`,
+    text: (left.join('') || '3つの項目はどれも0人です。') + `流星群の観測会の予約中は${confirmed}件です。`,
   }
 }
 /** 補正の記録。変更と理由が同じものを1行にまとめる。この記録では、決済のIDは予約番号から5000を引いた値になる。 */
@@ -242,7 +242,7 @@ export const recipients: Record<Person, { id: number; what: string; facts: Answe
     facts: { seat: '有効', money: '支払い済み', todo: 'なし' },
     lines: {
       seat: `予約番号${callers.mori}のご予約は有効です。`,
-      money: '資料代の500円は、お支払い済みのままです。',
+      money: '資料代の500円はお支払い済みのままです。',
       todo: 'お手続きは必要ありません。',
     },
   },
@@ -271,7 +271,7 @@ export const recipients: Record<Person, { id: number; what: string; facts: Answe
     what: '7月10日の13時20分にお電話で承ったキャンセルについて、返金の処理が漏れていました。',
     facts: { seat: 'キャンセル済み', money: '返金済み', todo: 'なし' },
     lines: {
-      seat: '予約番号5167のご予約は、キャンセル済みです。',
+      seat: '予約番号5167のご予約はキャンセル済みです。',
       money: '資料代の500円は、17時30分に返金しました。',
       todo: 'お手続きは必要ありません。',
     },

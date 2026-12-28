@@ -113,7 +113,10 @@ module Notify
       DeliverEventsJob.perform_now
       before = sent.call
       #region backfill
-      DomainEvent.where(name: "reservation_confirmed").find_each do |event|
+      upcoming = Event.where(closes_at: Time.current..)
+      booked = Reservation.confirmed.where(event: upcoming)
+      events = DomainEvent.where(name: "reservation_confirmed", reservation: booked)
+      events.find_each do |event|
         event.deliveries.find_or_create_by!(receiver: "NotifyGuides")
       end
       #endregion

@@ -10,7 +10,7 @@ export const chapter: ChapterInfo = {
   sections: ['自分で書くか', 'gemの調査', '公開直後のバージョン', '配布されたファイルの確認', 'ライセンス', '外部サービス', 'gemをやめる手順'],
   terms: [
     'iCalendar ics カレンダー登録 予定の追加 RFC5545 RFC7986 UID SEQUENCE DTSTAMP UTC タイムゾーン 時間帯 uuid_v5 bytesize 75バイト 折り返し 標準ライブラリ 自作 車輪の再発明 VTIMEZONE',
-    'RubyGems.org API 最終リリース 更新頻度 メンテナンス 保守 ダウンロード数 依存関係 owners CHANGELOG 変更履歴 Issue bundle lock bundle show gemの選び方 ライブラリの選定 技術選定 似た名前のgem タイポスクワッティング typosquatting',
+    'RubyGems.org API 最終リリース 更新頻度 メンテナンス 保守 ダウンロード数 依存関係 owners CHANGELOG 変更履歴 Issue bundle lock bundle show gemの選び方 ライブラリの選定 技術選定 似た名前のgem タイポスクワッティング typosquatting フォーク 後継のgem paperclip kt-paperclip 開発終了',
     'サプライチェーン攻撃 乗っ取り 悪意のあるgem 不正なgem cooldown クールダウン Dependabot extconf.rb native extensions gem fetch gem unpack rest-client 社内のgem プライベートgem source ブロック dependency confusion 依存関係かく乱',
     'CHECKSUMS チェックサム add-checksums mismatched checksums disable_checksum_validation SHA-256 改ざん SBOM 多要素認証 MFA rubygems_mfa_required',
     'ライセンス MIT BSD Apache-2.0 GPL LGPL AGPL OSS オープンソース 著作権 LICENSE NOTICE 配布 法務 Redis licenses Bundler.load.specs',
@@ -21,6 +21,7 @@ export const chapter: ChapterInfo = {
     ['RFC 5545　iCalendar', 'https://www.rfc-editor.org/rfc/rfc5545'],
     ['RFC 7986　iCalendarの追加の仕様', 'https://www.rfc-editor.org/rfc/rfc7986'],
     ['RubyGems.org　icalendar', 'https://rubygems.org/gems/icalendar'],
+    ['RubyGems.org　kt-paperclip', 'https://rubygems.org/gems/kt-paperclip'],
     ['RubyGemsガイド　セキュリティ', 'https://guides.rubygems.org/security/'],
     ['RubyGemsガイド　cooldown', 'https://guides.rubygems.org/cooldown/'],
     ['RubyGems　4.0.13のリリースノート', 'https://blog.rubygems.org/2026/06/03/4.0.13-released.html'],
@@ -45,7 +46,7 @@ export const chapter: ChapterInfo = {
   ],
   review: ['36/2', '41/1', '58/5', '67/4', '89/1', '91/1', '95/3', '96/3'],
   environment:
-    'Ruby 3.4.8、Rails 8.1.2、MySQL 8.4.13、icalendar 2.14.0、Draper 4.0.6、ActiveDecorator 1.6.1、ViewComponent 4.25.0で実行した記録です。カレンダーアプリの代わりに、仕様に合わせて予定を読み取るコードを使いました。更新の記録は、Bundler 4.1.2（待つ設定が無視される例だけ2.6.9）とローカルの配布サーバーで取っています。生成AIのレスポンスと20件の要約は、用意したものです。gemの公開情報とライセンスは2026年12月25日に確認しました。name_badge、event_badge、event_feed、貸し出しのアプリ、AIの単価は架空のものです。',
+    'Ruby 3.4.8、Rails 8.1.2、MySQL 8.4.13、icalendar 2.14.0、Draper 4.0.6、ActiveDecorator 1.6.1、ViewComponent 4.25.0で実行した記録です。カレンダーアプリの代わりに、仕様に合わせて予定を読み取るコードを使いました。更新の記録は、Bundler 4.1.2（待つ設定が無視される例だけ2.6.9）とローカルの配布サーバーで取っています。生成AIのレスポンスと20件の要約は、用意したものです。gemの公開情報とライセンスは2026年12月25日に、paperclipとkt-paperclipだけは12月27日に確認しました。name_badge、event_badge、event_feed、貸し出しのアプリ、AIの単価は架空のものです。',
   glossary: [
     ['iCalendar', 'カレンダーの予定をファイルに書くときの仕様です。ファイルの名前は .ics で終わります。', '97/0'],
     ['サプライチェーン攻撃', '使っているライブラリや配布の途中に不正なコードを入れ、それを使う多くのアプリで実行させる攻撃です。', '97/2'],

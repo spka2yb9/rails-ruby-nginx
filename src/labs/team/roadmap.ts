@@ -131,7 +131,7 @@ export function plan(promised: Promised, cut: Cut, place: Place) {
     spare: Math.max(0, upTo[5] - spent),
     tone: left.length || !on ? ('bad' as const) : ('good' as const),
     result:
-      (left.length ? `${items.length}件のうち${left.length}件が、3月までに終わりません。` : `${items.length}件が、3月までにすべて終わります。`) +
+      (left.length ? `${items.length}件のうち${left.length}件が3月までに終わりません。` : `${items.length}件が3月までにすべて終わります。`) +
       (on
         ? `Railsのアップグレードは${dateName(on)}に終わります。`
         : last.month < 0
@@ -224,7 +224,7 @@ const reads: Record<Dates, { plan: string[]; posts: { who: string; text: string 
       { who: '経営の担当者（9月10日）', text: '3月までに、14件すべてができるのですね。' },
       {
         who: '主催者（10月1日）',
-        text: '前回の参加者への案内は、2月25日から使えるのですね。3月のイベントはこの機能で案内することにして、チラシの印刷をやめました。',
+        text: '前回の参加者への案内は2月25日から使えるのですね。3月のイベントはこの機能で案内することにして、チラシの印刷をやめました。',
       },
     ],
   },
@@ -235,14 +235,14 @@ const reads: Record<Dates, { plan: string[]; posts: { who: string; text: string 
       '4月以降（調べてから決める）　友人の分の申し込み、コンビニでの支払い、英語の募集ページ',
     ],
     posts: [
-      { who: '経営の担当者（9月10日）', text: '1月からの順番は、いつ決まりますか。' },
+      { who: '経営の担当者（9月10日）', text: '1月からの順番はいつ決まりますか。' },
       { who: '先輩（9月10日）', text: '12月24日に見直し、変わった所をその日のうちに伝えます。' },
-      { who: '主催者（10月1日）', text: '前回の参加者への案内は、3月に間に合わないかもしれないのですね。チラシも印刷しておきます。' },
+      { who: '主催者（10月1日）', text: '前回の参加者への案内は3月に間に合わないかもしれないのですね。チラシも印刷しておきます。' },
     ],
   },
 }
 const graph: Record<Skipped, { text?: string; post: { who: string; text: string } }> = {
-  hide: { post: { who: 'グラフを頼んだ主催者（9月24日）', text: '7月にお願いした集計のグラフは、いつできますか。' } },
+  hide: { post: { who: 'グラフを頼んだ主催者（9月24日）', text: '7月にお願いした集計のグラフはいつできますか。' } },
   say: {
     text: '集計のグラフ　失っている時間は全員で1か月に3時間、作業は20人日。12月24日にもう一度考える',
     post: { who: 'グラフを頼んだ主催者（9月13日）', text: '今回は作らないのですね。CSVから自分で作る方法を教えてください。' },
@@ -254,10 +254,11 @@ export function explain(dates: Dates, skipped: Skipped) {
   return {
     plan: reads[dates].plan,
     skip: graph[skipped].text,
-    posts: [...reads[dates].posts, graph[skipped].post],
+    // 主催者の10月1日の連絡の前に入れて、日付の順に並べる
+    posts: reads[dates].posts.toSpliced(-1, 0, graph[skipped].post),
     tone: promised ? ('bad' as const) : silent ? undefined : ('good' as const),
     result:
-      (promised ? '見込みの日付が、約束として受け取られました。' : '順番が変わることもあると伝わりました。') +
+      (promised ? '見込みの日付が約束として受け取られました。' : '順番が変わることもあると伝わりました。') +
       (silent ? '作らないものについて、質問が届いています。' : '作らない理由も伝わりました。'),
   }
 }

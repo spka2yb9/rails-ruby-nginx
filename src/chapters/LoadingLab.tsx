@@ -71,7 +71,7 @@ export function LoadingLab({ view, move }: { view: LoadingView; move: (v: Loadin
           <FileClock />
           名簿の見出しが変わるタイミングを調べる
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="load-options">
         <Choice

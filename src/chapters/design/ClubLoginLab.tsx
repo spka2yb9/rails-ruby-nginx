@@ -137,7 +137,7 @@ export function WayLab({ way, select }: { way: Way; select: (v: Way) => void }) 
     >
       <Verdicts
         label="場面ごとの結果"
-        columns={['ツドイでログインした人', 'ログインした会員', '開ける名簿']}
+        columns={['場面', 'ログインした会員', '開ける名簿']}
         rows={rows.map(({ id, name, person, rosters, state }) => ({
           fit: state === 'fine',
           cells: [

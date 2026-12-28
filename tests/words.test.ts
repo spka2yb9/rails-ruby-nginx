@@ -62,7 +62,7 @@ it('検索語と書き方、インデックスの設定で、見つかるイベ�
   expect(said('(天体', 'plain', 'all')).toBe('「夜の天体観測会」が見つかりません。')
   expect(said('(天体', 'quoted', 'all')).toBe('「夜の天体観測会」だけが見つかりました。')
   expect(said('C++', 'quoted', 'all')).toBe('「C++勉強会」が見つかりません。')
-  expect(said('京都', 'quoted', 'all')).toBe('「東京都の歴史を歩く」も見つかりました。')
+  expect(said('京都', 'quoted', 'all')).toBe('「東京都の歴史を歩く」が見つかりました。')
   // 設定を変えても作成済みのインデックスは変わらず、作成した後の行にも作成したときの設定が使われる
   expect(stopword.default).toEqual({ now: 'OFF', found: [] })
   expect(stopword.all.found).toContain('AI相談会')
@@ -102,6 +102,7 @@ it('照合順序だけでは7組すべてを期待どおりにできず、表記
   expect(hits('utf8mb4_0900_ai_ci', 'equal')).toContain('ガイド')
   expect(hits('utf8mb4_ja_0900_as_cs', 'like')).toEqual(['ばら', 'カメラ', 'AI'])
   expect(hits('utf8mb4_bin', 'like')).toEqual([])
+  expect(w.describeSpelling('utf8mb4_bin', 'like')[0]).toContain('見つけたい5組が1組も見つかりません')
   const { found, bypassed, missing, changed } = w.spellingData
   expect(found['天文　望遠鏡']).toEqual(['夜の天体観測会'])
   expect(bypassed).toEqual({ 昼の: [], 夜の: ['昼の天体観測会'] })

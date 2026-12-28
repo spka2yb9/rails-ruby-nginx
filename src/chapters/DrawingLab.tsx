@@ -187,7 +187,7 @@ export function PageLab({ view, select }: { view: PageView; select: (v: PageView
           <ListOrdered />
           SQLを発行した行
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="draw-options">
         <Choice
@@ -287,7 +287,7 @@ export function CastLab({ input, select }: { input: string; select: (v: string) 
           <Database />
           検索に渡した値と作られたSQL
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="cast-inputs" role="group" aria-label="検索に渡す値">
         {drawingData.casts.map((c) => (
@@ -333,7 +333,7 @@ export function TemplateLab({ view, select }: { view: TemplateView; select: (v: 
           <FileSearch />
           使われるビュー
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="template-grid">
         <div>

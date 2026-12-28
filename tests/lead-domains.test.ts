@@ -46,6 +46,8 @@ describe('第104章の在庫と承認', () => {
     expect(approve('like_booking', 'later').rows).toEqual([['12,000円', '12,000円', '48,000円']])
     expect(approve('like_booking', 'overdue').rows).toEqual([['誰も開いていない', 'なし', '12,000円']])
     expect(approve('adapted', 'edited').rows).toEqual([['12,000円', 'なし', 'まだ支払っていない']])
+    // 承認された後で金額を変えた後の状態
+    expect(ways.map((way) => approve(way, 'later').stops[3].lines[1])).toEqual(['状態は承認済みのまま', '状態は承認待ち'])
     // 本文の時刻
     expect(approve('like_booking', 'edited').stops.map((s) => s.lines[0])).toEqual(['9月6日9時', '9月6日10時', '9月6日10時5分', '9月6日10時10分', '9月6日15時'])
     // 期限切れの処理は、続けて2回実行しても、同時に2つ動いても、代理承認者（会員ID 3）への連絡を1件だけ登録する
@@ -93,6 +95,7 @@ describe('第104章の在庫と承認', () => {
     ]
     expect(texts.filter((t) => !t || /undefined|NaN|null/.test(t))).toEqual([])
     expect(plan([]).picked).toEqual([])
+    expect(plan(['limit']).result).toBe('調べることは「上限を超えた行を数える」の1つです。')
     expect(plan(['schema', 'limit']).result).toBe('調べることは2つです。「上限を超えた行を数える」から始めます。')
   })
 })

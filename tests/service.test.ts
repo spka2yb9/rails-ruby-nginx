@@ -64,6 +64,9 @@ describe('第23章　Pumaをsystemdで管理する', () => {
     expect((await guide('systemctl status puma')).step).toBe(2)
     expect((await guide('journalctl -u puma')).step).toBe(3)
     expect((await guide(cmd.reload)).step).toBe(3)
+    // 起動に失敗したサービスは、stop を指示しても failed のまま変わらない。
+    expect(await guide(cmd.stop)).toMatchObject({ step: 2 })
+    expect(lab.snapshot().service?.status).toBe('failed')
     lab.change('fix')
     expect((await guide('sudo systemctl start puma')).note).toContain('NeedDaemonReload')
     expect((await guide(cmd.reload)).step).toBe(7)

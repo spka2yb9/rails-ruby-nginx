@@ -42,6 +42,7 @@ import {
   arriving,
   CONNECTION_LIMIT,
   connections,
+  describePeople,
   detects,
   loadData,
   lockLimit,
@@ -168,6 +169,8 @@ describe('第77章のSLOとアラート', () => {
     const rates = [countLines('balancer', 'booking', 'done').rate, countLines('rails', 'all', 'answered').rate]
     expect(rates).toEqual([0.5, 15 / 16])
     expect(countLines('balancer', 'booking', 'answered').rows.filter((r) => r.verdict === 'bad').map((r) => r.status)).toEqual([500, 502, 504])
+    // 504を返した後も続いた処理は、Railsのログの方が長い
+    expect((['balancer', 'rails'] as const).map((p) => countLines(p, 'booking', 'done').rows.find((r) => r.status === 504)!.ms)).toEqual([60000, 63200])
     expect(spend(10000, '995', 'noon', 1)).toEqual({ allowed: 50, failed: 120, left: -80 })
     expect(spend(10000, '995', 'night', 30)).toMatchObject({ failed: 6, left: 34 })
     expect(spend(10000, '999', 'night', 30)).toMatchObject({ allowed: 10, left: -6 })
@@ -565,6 +568,8 @@ describe('第84章　負荷試験と台数の見積もり', () => {
     expect(needed(2400, 'seconds')).toBe(6)
     expect(connections(4)).toBeLessThanOrEqual(CONNECTION_LIMIT)
     expect(connections(5)).toBeGreaterThan(CONNECTION_LIMIT)
+    expect(describePeople(2400, 'seconds')).toContain('6台必要です。ただし、MySQLの接続数が上限を超えます。')
+    expect(describePeople(1200, 'seconds')).not.toContain('接続数')
     const work = arriving(1200, 'seconds', 0) * (model.booking + model.pages * model.page)
     expect(work).toBeCloseTo(33, 6)
     expect(at(1200, 3).worst).toBeCloseTo(1 + model.booking, 6)

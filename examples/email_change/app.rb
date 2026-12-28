@@ -96,7 +96,7 @@ class NewEmailsController < MemberController
   def create
     @account.confirm_new_email!
     redirect_to edit_email_path, notice: "メールアドレスを変更しました"
-  rescue ActiveRecord::RecordNotUnique
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
     redirect_to edit_email_path, alert: "変更できませんでした。もう一度申し込んでください"
   end
 end

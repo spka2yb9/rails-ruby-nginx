@@ -23,7 +23,10 @@ export function describeStop(kind: Together, blank: boolean, at: number) {
     return kind === 'loose'
       ? '予約の変更をコミットした後で、理由が空の変更履歴がバリデーションエラーになりました。理由のないキャンセルが残ります。'
       : '理由が空の変更履歴がバリデーションエラーになり、予約の変更もロールバックしました。'
-  if (verb === 'BEGIN') return 'トランザクションを開始しました。行はまだ変わっていません。'
+  if (verb === 'BEGIN')
+    return at > 1
+      ? '変更履歴を追加するトランザクションを開始しました。'
+      : 'トランザクションを開始しました。行はまだ変わっていません。'
   if (verb === 'UPDATE') return '予約のステータスを更新しました。コミットする前に中断すると、変更は残りません。'
   if (verb === 'INSERT')
     return kind === 'loose'

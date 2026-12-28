@@ -9,7 +9,7 @@ class TransferBooking
     return unless payment.state == "paid"
 
     from.change!(actor: account, action: "cancelled")
-    from.outbound_messages.create!(kind: "transferred")
+    payment.reservation.outbound_messages.create!(kind: "transferred")
   end
   #endregion
 end

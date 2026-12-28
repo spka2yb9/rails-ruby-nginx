@@ -53,7 +53,7 @@ export async function check({ click, choose, goto, text, page, assert }) {
   await text('.race-result', 'どちらも3日')
   await click('レビューの時間を見る')
   await click('200行以上の変更だけを見る')
-  await text('.race-result', '2回から7回')
+  await text('.race-result', 'マージ後の修正は7回です')
   await click('200行未満の変更だけを見る')
   await text('.race-result', '3日から2日に減りました')
   await choose('マージした件数')

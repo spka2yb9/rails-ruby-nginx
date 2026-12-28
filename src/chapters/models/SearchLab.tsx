@@ -169,7 +169,7 @@ export function MissingLab({ view, select }: { view: MissingView; select: (v: Mi
         <p className="lab-note">
           {guides
             ? `担当が決まっていない行　${open.map((title) => `${title}（guide_id は NULL）`).join('、') || 'なし'}`
-            : '「表示されない」は、条件に合うのに見つからなかったイベントです。'}
+            : '「表示されない」は条件に合うのに見つからなかったイベントです。'}
         </p>
         <Verdicts
           label="書き方と発行されたSQL"

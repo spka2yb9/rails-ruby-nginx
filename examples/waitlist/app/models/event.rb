@@ -61,7 +61,7 @@ class Event < ApplicationRecord
   def offer_free_seats!
     with_lock do
       waitlist_entries.overdue.update_all(state: "expired")
-      next unless waitlist_enabled? && open_for_changes?
+      next unless waitlist_enabled? && open_for_changes? && !paused?
 
       seats = [seats_left, 0].max
       waitlist_entries.waiting.order(:id).limit(seats).each(&:offer!)

@@ -197,12 +197,14 @@ export function Assignments({ tab }: ChapterProps) {
             hint="運送会社の荷物には集荷する倉庫と届ける倉庫が必ず1つずつあります。荷物と倉庫の関係を、どのように保存しますか。"
             options={[
               [
-                'shipments に origin_id と destination_id を追加する',
-                '数と役割が決まっているので、2つのカラムで表せます。どちらも NOT NULL にすれば、届け先のない荷物は保存できません。',
-              ],
-              [
                 '荷物と倉庫の中間テーブルを作る',
                 '倉庫が1つもない荷物や、届け先が2つある荷物も保存できてしまいます。途中で何か所も経由するようになったら、順番のカラムを持つ中間テーブルにします。',
+                false,
+              ],
+              [
+                'shipments に origin_id と destination_id を追加する',
+                '数と役割が決まっているので、2つのカラムで表せます。どちらも NOT NULL にすれば、届け先のない荷物は保存できません。',
+                true,
               ],
             ]}
           />
@@ -280,10 +282,12 @@ export function Assignments({ tab }: ChapterProps) {
               [
                 'save や update を呼んでいる行',
                 'この行がなくても、カテゴリーは変わることがあります。関連付けへの代入は save を呼ばなくても保存されるからです。',
+                false,
               ],
               [
                 'category_ids や categories に代入している行',
                 '代入した時点で中間テーブルの行が変わり、公開中のページにも反映されます。確認画面では代入せず、選ばれたIDのカテゴリーを検索して表示します。',
+                true,
               ],
             ]}
           />
@@ -375,7 +379,8 @@ export function Assignments({ tab }: ChapterProps) {
           <Shell lang="txt" title="外部キー制約を追加したときのエラー（途中で改行した）" code={orphan} />
           <p>
             削除したイベントを指す写真が残っていたからです。関連する行がないレコードは <code>Photo.where.missing(:event)</code>{' '}
-            で探せます。使っていない写真だと確かめて削除すると、外部キー制約を追加できました。
+            で探せます。使っていない写真だと確かめて削除すると、外部キー制約を追加できました。追加が終わるまで、<code>photos</code>{' '}
+            への書き込みは待たされます。行の多いテーブルを本番環境で変更する方法は第70章と第83章で扱います。
           </p>
           <p>古いテーブルを参照する新しいテーブルを作るときにも、エラーになることがあります。</p>
           <Shell lang="txt" title="割り当てのテーブルを作ったときのエラー（途中で改行した）" code={mismatch} />
@@ -386,9 +391,10 @@ export function Assignments({ tab }: ChapterProps) {
           </p>
           <CodeBlock title="参照先と同じ型にする" lang="rb" code="t.references :event, type: :integer, null: false, foreign_key: true" />
           <Hint>
-            すでにあるテーブルに <code>add_reference</code>{' '}
-            でカラムを追加し、外部キー制約だけがエラーになった場合は、カラムとインデックスが残っています。<code>remove_reference</code>{' '}
-            で削除してから、もう一度マイグレーションを実行します。
+            すでにあるテーブルに <code>add_reference :photos, :guide, foreign_key: true</code>{' '}
+            のようにカラムを追加し、外部キー制約だけがエラーになった場合は、追加したカラムとインデックスが残っています。まだ値の入っていないカラムなので、Railsコンソールで{' '}
+            <code>ActiveRecord::Base.connection.remove_reference(:photos, :guide)</code>{' '}
+            を実行して削除してから、もう一度マイグレーションを実行します。
           </Hint>
           <h3>行の意味で選ぶ</h3>
           <p>外部キー制約は付けたままにし、親を削除したときに子の行をどうするかを、行の意味で決めます。</p>
@@ -422,12 +428,14 @@ export function Assignments({ tab }: ChapterProps) {
             hint="図書館のシステムに、退会した会員を削除する機能を作ります。会員には返却済みの記録と貸し出し中の記録があります。has_many :loans に何を指定しますか。"
             options={[
               [
-                'dependent: :destroy',
-                '貸し出し中の記録も消え、誰が本を持っているか分からなくなります。過去の貸し出しの統計も変わります。',
-              ],
-              [
                 'dependent: :restrict_with_error',
                 '貸し出しの記録がある会員は削除できず、理由を画面に表示できます。返却済みの記録だけが残っている会員は、記録を残す期間を決めてから別の処理で扱います。',
+                true,
+              ],
+              [
+                'dependent: :destroy',
+                '貸し出し中の記録も消え、誰が本を持っているか分からなくなります。過去の貸し出しの統計も変わります。',
+                false,
               ],
             ]}
           />
@@ -577,10 +585,12 @@ export function Assignments({ tab }: ChapterProps) {
               [
                 '会議室Aの deleted_at に日時を入れる',
                 'default_scope で除くと、過去の予約の画面から会議室の名前が消えます。いつまで使えないのかも記録に残りません。',
+                false,
               ],
               [
                 '使えない期間を、別のテーブルに保存する',
                 '予約の画面では、期間が重なる日だけ受け付けないようにします。過去の予約はそのまま表示でき、次の点検も同じ方法で登録できます。',
+                true,
               ],
             ]}
           />

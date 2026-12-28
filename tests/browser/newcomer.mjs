@@ -4,7 +4,7 @@ export async function check({ click, choose, goto, text, page, assert }) {
   assert.equal(await page.locator('.code-lines .on').count(), 0)
   await click('担当Cがその場で手順書を直す')
   await text('.code-lines .on', '環境変数')
-  await text('.request-lab .good', '次に加わる人は、この手順書で止まりません')
+  await text('.request-lab .good', '次に加わる人はこの手順書で止まりません')
   await choose('先輩が翌週に直す')
   await text('.race-result', '2回止まります')
   await goto('101/1')

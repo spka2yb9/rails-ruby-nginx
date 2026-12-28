@@ -46,7 +46,7 @@ export function CancelLab({ way, select }: { way: CancelWay; select: (v: CancelW
           <UserX />
           同じ予約を2人がキャンセルする
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="draw-options">
         <Choice label="予約中かどうかの確認方法" options={cancelWays} value={way} onChange={select} />
@@ -66,7 +66,7 @@ export function CancelLab({ way, select }: { way: CancelWay; select: (v: CancelW
               キャンセルの履歴は{changes.length}件です。
               {results[1] === 'ok'
                 ? '1つの予約を、2人ともキャンセルしたことになっています。'
-                : 'Bには、キャンセル済みであることを表示できます。'}
+                : 'Bにはキャンセル済みであることを表示できます。'}
             </p>
           )}
         </div>
@@ -198,7 +198,7 @@ export function ReadLab({ view, select }: { view: ReadView; select: (v: ReadView
           <Timer />
           予約を数えている間に、1件追加される
         </h2>
-        <span className="badge">MySQLの実行記録</span>
+        <span className="badge record">MySQLの実行記録</span>
       </div>
       <div className="draw-options">
         <Choice
@@ -326,7 +326,7 @@ export function VersionLab({ view, select }: { view: VersionView; select: (v: Ve
             ? `${waited ? '' : '最初のSELECTのタイミングに関係なく、'}コミット済みの最新の内容を読み取ります。`
             : index === 0
               ? '最初のSELECTの時点でコミットされていたので、テーブルにある行をそのまま読み取ります。'
-              : `新しいほうから${index}つ分の変更は、最初のSELECTの時点でコミットされていませんでした。その前の内容を、待たずに読み取ります。`}
+              : `新しいほうから${index}つ分の変更は最初のSELECTの時点でコミットされていませんでした。その前の内容を、待たずに読み取ります。`}
         </p>
       </div>
     </section>

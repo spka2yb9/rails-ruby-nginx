@@ -174,7 +174,7 @@ function Terminal({ scene, at, named, height = 232 }: View<SceneName> & { named?
           <div key={i}>
             {f.cmd && (
               <>
-                <b>{named && speaker(f)} $</b> {f.cmd}
+                <b>{named && speaker(f) + ' '}$</b> {f.cmd}
               </>
             )}
             {f.edited && <i># {f.edited} を編集</i>}
@@ -455,7 +455,7 @@ export function BisectLab({ view, select }: Props<OnError>) {
           : found
             ? '原因として表示されたのは、かっこを閉じ忘れたコミットです。並び順を変えたコミットではありません。'
             : hunt
-              ? `原因の候補は${hunt.suspects.length}つです。`
+              ? `原因の候補は、一番下の「壊れている」から一番上の「正常」の手前までの${hunt.suspects.length}つです。`
               : ''
       }
     >

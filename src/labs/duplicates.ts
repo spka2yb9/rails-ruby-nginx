@@ -106,7 +106,7 @@ export const repairPresets = [
   ['2をキャンセル', "UPDATE reservations\nSET status = 'cancelled'\nWHERE id = 2 AND status = 'confirmed';"],
   [
     'もう一度申し込む',
-    "INSERT INTO reservations\n  (id, event_id, account_id, name)\nVALUES\n  (5, 7, 2, '青木 葵');",
+    "INSERT INTO reservations\n  (event_id, account_id, name)\nVALUES\n  (7, 2, '青木 葵');",
   ],
 ] as const
 export const repairView =

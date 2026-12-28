@@ -6,7 +6,8 @@ PATHS = { "show" => "GET /events/12", "asset" => "GET /assets/guide.txt", "missi
 NAMES = { "show" => %w[5f3a91c2 e07b25d4], "asset" => %w[8be04d17 8be04d17], "missing" => %w[c27790ae 41d8a6f9],
           "create" => %w[1d64ef03 b3925c70] }.freeze
 modes = %w[pass none].map do |mode|
-  nginx = File.readlines("#{mode}/access.log", chomp: true)
+  # 先頭の日時と接続元は、実習に表示しないので取り除く。
+  nginx = File.readlines("#{mode}/access.log", chomp: true).map { |l| l.split(" ", 3).last }
   rails = File.readlines("#{mode}/rails.log", chomp: true).reject { |l| l.empty? || l.match?(/Parameters:/) }
   mysql = File.readlines("#{mode}/slow.log", chomp: true).grep(/\A(?:SELECT.* FROM|INSERT INTO) `(?:events|reservations)`/)
   ids = {}

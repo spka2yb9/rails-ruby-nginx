@@ -101,7 +101,7 @@ export type Written = 'none' | 'fix' | 'why'
 export type Naming = 'open' | 'must'
 const steps = { none: 'first', fix: 'only_hold', why: 'both' } as const
 const why =
-  '案内中の席に、ほかの人の仮予約が入ります。「ほかの人の仮予約を受け付けない」のテストが失敗しています。席を数えている場所は、試作のときと同じように grep -rn holding_seat app で検索できます。案内中の人を数えていない場所が残っていないか、確認してください。'
+  '案内中の席に、ほかの人の仮予約が入ります。「ほかの人の仮予約を受け付けない」のテストが失敗しています。席を数えている場所は試作のときと同じように grep -rn holding_seat app で検索できます。案内中の人を数えていない場所が残っていないか、確認してください。'
 export interface Post {
   who: string
   text: string
@@ -220,7 +220,7 @@ export function investigate(taught: Taught, caller: Caller): Study {
         queries: [second.booking],
         memo: '予約がない。メールの前で止まっているので、電話を受けた主催者に確認する。',
         reply: 'お申し込みの登録が終わっていませんでした。主催者に確認し、先ほど登録しました。確認メールをお送りしています。',
-        result: '最初の検索で、予約が登録されていないことが分かりました。締め切りの前に登録できます。',
+        result: '最初の検索で、予約が登録されていないことが分かりました。締め切りの前に登録できました。',
         good: true,
       }
 }
@@ -262,6 +262,8 @@ export function handOver(items: readonly Item[], tried: boolean) {
     result:
       can === rows.length
         ? `${rows.length}つの状況のすべてに、引き継ぎ文だけで対応できます。`
-        : `引き継ぎ文だけで対応できるのは、${rows.length}つの状況のうち${can}つです。`,
+        : can
+          ? `引き継ぎ文だけで対応できるのは、${rows.length}つの状況のうち${can}つです。`
+          : `${rows.length}つの状況のどれにも、引き継ぎ文だけでは対応できません。`,
   }
 }

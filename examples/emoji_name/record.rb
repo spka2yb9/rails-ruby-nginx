@@ -95,8 +95,8 @@ data[:general] = {error: attempt { DB.execute("ALTER TABLE labels #{CONVERT} utf
 Label.create!(name: "🍣")
 data[:general][:emoji] = attempt { Label.create!(name: "🍺") }
 
-PAIRS = {kana: %w[はは ぱぱ], emoji: %w[🍣 🍺], letters: %w[A a]}.freeze
-data[:compare] = %w[utf8mb4_0900_ai_ci utf8mb4_general_ci utf8mb4_ja_0900_as_cs].to_h do |collation|
+PAIRS = {kana: %w[はは ぱぱ], katakana: %w[すし スシ], emoji: %w[🍣 🍺], letters: %w[A a]}.freeze
+data[:compare] = %w[utf8mb4_0900_ai_ci utf8mb4_general_ci utf8mb4_ja_0900_as_cs utf8mb4_ja_0900_as_cs_ks].to_h do |collation|
   [collation, PAIRS.transform_values { |(a, b)| DB.select_value("SELECT '#{a}' = '#{b}' COLLATE #{collation}") == 1 }]
 end
 

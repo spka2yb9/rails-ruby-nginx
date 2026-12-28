@@ -136,8 +136,9 @@ const largest = Math.max(...pickCost(String(TOTAL)).map((r) => r.peak))
 export const scales = { time: longest, memory: largest }
 export function costResult(size: string): Result {
   const [all, , stream] = pickCost(size)
+  const gap = all.peak - stream.peak
   return {
-    text: `最初の1行が届くまで、eachは${all.first}秒、send_streamは${stream.first}秒です。メモリの差は${all.peak - stream.peak}MBでした。`,
+    text: `最初の1行が届くまで、eachは${all.first}秒、send_streamは${stream.first}秒です。${gap ? `メモリの差は${gap}MBでした。` : 'メモリの最大値は同じでした。'}`,
   }
 }
 export const brokenRows = (Object.keys(methods) as Method[]).map((way) => {
@@ -194,7 +195,7 @@ export function jobResult(outcome: Outcome): Result {
   const { state, written } = pickJob(outcome).states.at(-1)!
   if (state === 'finished') return { good: true, text: 'ファイルが完成し、メールで通知しました。' }
   if (state === 'failed') return { good: false, text: '作成に失敗したことが、画面とデータベースに残りました。' }
-  return { good: false, text: `「作成中」のまま、${comma(written)}件から進みません。キューにもジョブがありません。` }
+  return { good: false, text: `「作成しています」のまま、${comma(written)}件から進みません。キューにもジョブがありません。` }
 }
 
 /* 途中からの再開 */

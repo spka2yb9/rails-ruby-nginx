@@ -132,7 +132,7 @@ export function StopLab({ view, select }: { view: StopView; select: (v: StopView
       result={describeStop(scene, code)}
     >
       {scene === 'cache' ? (
-        <Bars label="止めた後も、チェックボックスを表示していた時間" unit="秒" max={60} rows={cacheRows(code)} />
+        <Bars label="止めた後もチェックボックスを表示していた時間" unit="秒" max={60} rows={cacheRows(code)} />
       ) : (
         <Journey
           id={scene + code}

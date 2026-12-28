@@ -4,6 +4,12 @@
 class AddPublicIdToReservations < ActiveRecord::Migration[8.1]
   def change
     add_column :reservations, :public_id, :string, limit: 36
+  end
+end
+
+# 次のマイグレーション（別のファイル）
+class AddPublicIdIndexToReservations < ActiveRecord::Migration[8.1]
+  def change
     add_index :reservations, :public_id, unique: true
   end
 end

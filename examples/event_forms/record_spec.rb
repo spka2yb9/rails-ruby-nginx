@@ -249,6 +249,52 @@ RSpec.describe "1つの画面で複数のモデルを保存する", order: :defi
     end
   end
 
+  # 残り1席のイベントに森さんが申し込んでいる間に、高橋さんの会員登録と申し込みが届く。
+  # 森さんの処理がイベントの行をロックしてから、高橋さんの処理を始める。
+  def overlap
+    seed(booked: [1, 2])
+    locked, started = Queue.new, Queue.new
+    mori = Thread.new do
+      Event.transaction do
+        event = Event.lock.find(7)
+        locked << true
+        started.pop
+        sleep 0.5
+        event.reserve!(Account.find(3), "森")
+      end
+    end
+    locked.pop
+    takahashi = Thread.new do
+      event = Event.find(7)
+      started << true
+      yield event, {email: "takahashi@example.com", password: PASSWORD}
+    rescue Reservation::Conflict
+      false
+    end
+    [mori, takahashi].each(&:join)
+    Reservation.confirmed.where(event_id: 7).count
+  end
+
+  it "最後の1席への申し込みと、会員登録が重なった場合を調べる" do
+    data[:facts][:last_seat] = {
+      transaction: overlap { |event, input| Account.transaction { event.reserve!(Account.create!(input), "高橋") } },
+      form: overlap { |event, input| SignupForm.new(event:, name: "高橋", **input).save }
+    }
+    expect(data[:facts][:last_seat]).to eq(transaction: 4, form: 3)
+  end
+
+  it "同じメールアドレスで、2つのイベントから同時に登録した場合を調べる" do
+    seed
+    raised = []
+    listen = ->(*, payload) { raised << payload[:exception].first if payload[:exception] }
+    forms = [7, 8].map { |id| SignupForm.new(event: Event.find(id), email: "takahashi@example.com", password: PASSWORD, name: "高橋") }
+    ActiveSupport::Notifications.subscribed(listen, "sql.active_record") do
+      Turns.new(quiet: /SAVEPOINT/).run(%w[A B].zip(forms.map { |form| -> { form.save } }).to_h)
+    end
+    data[:facts][:two_events] = {raised:, errors: forms.map { |form| form.errors.full_messages }}
+    expect(raised).to eq(["ActiveRecord::RecordNotUnique"])
+  end
+
   it "フォームの確認になく、予約のモデルにだけあるルールに違反した場合を調べる" do
     seed
     Reservation.validates :name, length: {maximum: 10}

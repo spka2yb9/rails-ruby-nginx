@@ -3,7 +3,9 @@
 #region file
 class PersonalDataFile
   STATUSES = {"confirmed" => "予約中", "cancelled" => "キャンセル済み"}.freeze
-  ACTIONS = {"booked" => "申し込み", "cancelled" => "キャンセル"}.freeze
+  ACTIONS = {
+    "booked" => "申し込み", "renamed" => "名前の変更", "cancelled" => "キャンセル"
+  }.freeze
 
   def initialize(account)
     @account = account

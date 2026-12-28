@@ -89,7 +89,7 @@ export function flowBeats(flow: Flow): { beats: Beat[]; holders: string[] } {
 }
 export function describeFlow(flow: Flow) {
   const { holders } = flowBeats(flow)
-  if (holders.includes('events')) return 'クラブのパスワードが、予約サービスとツドイの両方のサーバーに届きました。'
+  if (holders.includes('events')) return 'クラブのパスワードが予約サービスとツドイの両方のサーバーに届きました。'
   if (flow === 'cancel') return '認可コードの代わりにエラーの名前が届き、ログインの画面に戻りました。'
   return holders.length
     ? 'クラブのパスワードはツドイだけに届きました。予約サービスが受け取ったのは、認可コードとIDトークンです。'
@@ -235,8 +235,8 @@ export function match(way: Way) {
       name,
       person: account ? people[account] : undefined,
       rosters: organizations.join('、'),
-      /** taken は、別の人の画面を開けた場合。stopped は、本人なのにログインできない場合。 */
-      state: account === want ? 'fine' : account ? 'taken' : want ? 'stopped' : 'fine',
+      /** taken は、別の人の画面を開けた場合。stopped は、担当者が本人なのにログインできない場合。 */
+      state: account === want ? 'fine' : account ? 'taken' : want === 5 ? 'stopped' : 'fine',
     } as const
   })
 }
@@ -272,8 +272,8 @@ export function timeline(on: readonly StopId[]) {
 }
 export function describeStops(on: readonly StopId[]) {
   const last = timeline(on).findLast((r) => r.open)
-  if (!last) return '退会した後は、1回も名簿を開けませんでした。'
-  if (last.time === times.next) return '退会した翌日も、名簿を開けました。'
+  if (!last) return '退会した後は1回も名簿を開けませんでした。'
+  if (last.time === times.next) return '退会した翌日も名簿を開けました。'
   return `最後に名簿を開けたのは、退会した後の${last.time}です。その後は開けません。`
 }
 
@@ -317,7 +317,7 @@ export function reuse(recorded: boolean) {
 }
 export const describeReuse = (recorded: boolean) =>
   recorded
-    ? '1回使ったコードは、30秒以内でも受け付けません。'
+    ? '1回使ったコードは30秒以内でも受け付けません。'
     : '主催者が使ったコードで、別の人もログインできました。'
 
 export const methods = [
@@ -369,13 +369,13 @@ export const jobs = [
       ['リカバリーコード', own, own, set],
       ['スマートフォンをなくした人の本人確認', '手順を決める', '手順を決める', '手順を決める'],
     ],
-    choice: 'ふだんは、認証ジェネレーターで作ったログインにrotpを加えます。',
+    choice: 'ふだんは認証ジェネレーターで作ったログインにrotpを加えます。',
   },
   {
     value: 'club',
     label: '写真クラブだけが使う',
     tasks: [['ツドイへのリダイレクトと、IDトークンの確認', own, 'OmniAuthの設定', set], ...linked],
-    choice: 'ふだんは、OmniAuthを加えます。連携、権限、停止は、どの方法でも自分で書きます。',
+    choice: 'ふだんはOmniAuthを加えます。連携、権限、停止はどの方法でも自分で書きます。',
   },
   {
     value: 'clubs',

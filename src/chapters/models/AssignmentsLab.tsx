@@ -250,6 +250,9 @@ export function KeepingLab({ view, select }: { view: KeepingView; select: (v: Ke
         <p className="lab-note">
           戻り値　<code>{JSON.stringify(run.value)}</code>
         </p>
+        {view.screen === 'again' && (
+          <p className="lab-note">テーブルの行は登録する前のものです。SQLは SELECT 文だけを表示しています。</p>
+        )}
       </div>
     </Lab>
   )

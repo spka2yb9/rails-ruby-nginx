@@ -155,8 +155,8 @@ export const rests: Record<Target, { value: Rest; label: string }[]> = {
     { value: 'none', label: '受付は三浦さんが担当' },
   ],
   events: [
-    { value: 'left', label: 'キャンセル済みの予約がある' },
-    { value: 'none', label: '予約が1件もない' },
+    { value: 'left', label: '星図を読む会はキャンセル済みだけ' },
+    { value: 'none', label: '星図を読む会は予約なし' },
   ],
 }
 const cases = { guides: { left: 'undecided', none: 'decided' }, events: { left: 'cancelled', none: 'never' } }

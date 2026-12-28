@@ -221,6 +221,8 @@ describe('第70章のテーブルの変更', () => {
       '成功',
     ])
     expect(cellResult('v6plain', 'item')).toContain('再起動すると成功します')
+    expect(cellResult('v6', 'note')).toBe('v6は、変更前のテーブルでは申し込みと名簿の表示が失敗します。')
+    expect(cellResult('v4', 'must')).toContain('借りない申し込みが失敗します')
     expect(cellRows('v3', 'must')[1][1]).toContain('NotNullViolation')
   })
 

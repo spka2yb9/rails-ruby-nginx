@@ -101,7 +101,7 @@ export function RouteLab({ route, fixed, select }: { route: Route; fixed: boolea
       tone={got.crossed ? 'bad' : 'good'}
       result={
         got.crossed
-          ? `${got.lines.length}行のうち${got.crossed}行が、星空クラブのデータです。`
+          ? `${got.lines.length}行${got.crossed === got.lines.length ? 'とも' : `のうち${got.crossed}行が`}、星空クラブのデータです。`
           : '写真クラブのデータだけを表示しました。'
       }
     >
@@ -129,9 +129,11 @@ export function GuardLab({ value, select }: { value: Guard; select: (v: Guard) =
         rows={got.rows.map((r) => ({ cells: [r.name, <code key="code">{r.code}</code>, r.text], fit: r.fit }))}
       />
       <p className="lab-note">
-        {got.distinct
-          ? '条件の付いた検索とは書き方が違うので、条件の付かない検索をコードから探し出せます。'
-          : '条件の付いた検索も Event. から始まるので、条件の付かない検索だけをコードから探し出すことはできません。'}
+        {!got.distinct
+          ? '条件の付いた検索も Event. から始まるので、条件の付かない検索だけをコードから探し出すことはできません。'
+          : value === 'default_scope'
+            ? '条件を外す検索には unscoped と書くので、条件の付かない検索をコードから探し出せます。'
+            : '条件の付いた検索とは書き方が違うので、条件の付かない検索をコードから探し出せます。'}
       </p>
     </Lab>
   )
@@ -163,7 +165,7 @@ export function MoveLab({ value, select }: { value: Plan; select: (v: Plan) => v
       result={
         got.wrong.map((r) => `「${r.title}」を、主催者ではない団体に割り当てました。`).join('') +
         (got.undecided.length
-          ? `${got.undecided.length}件の団体が決まらないので、カラムをNOT NULLに変更できません。`
+          ? `団体の決まらないイベントが${got.undecided.length}件あるので、カラムをNOT NULLに変更できません。`
           : '残ったすべてのイベントの団体が決まり、カラムをNOT NULLに変更できました。')
       }
     >

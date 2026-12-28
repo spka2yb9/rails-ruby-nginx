@@ -40,6 +40,6 @@ export const describeMoment: Record<Moment, string> = {
   changed: '変わったのはSecrets Managerの値だけです。',
   phased: 'ワーカーは入れ替わりましたが、Pumaは前の値を使っています。',
   restarted: '起動する前に取り出したので、3か所とも新しい値になりました。',
-  offline: 'Pumaは起動しましたが、残っていたファイルの前の値を使っています。',
+  offline: '値を変えてから、まだ起動し直していなかったサーバーです。Pumaは起動しましたが、残っていたファイルの前の値を使っています。',
   blocked: '値を取り出せず、前のファイルもないので、Pumaは起動しません。',
 }

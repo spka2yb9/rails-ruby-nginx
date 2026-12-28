@@ -1,3 +1,4 @@
+import { breakable } from '../../components/breakable'
 import type { Letter } from '../../labs/notices/mail'
 
 /** メールソフトで開いたときの表示。 */
@@ -36,7 +37,7 @@ export function Trail({ stops, label }: { stops: TrailStop[]; label: string }) {
       {stops.map((s) => (
         <li key={s.name} className={s.lines ? s.tone : 'unseen'}>
           <b>{s.name}</b>
-          {s.lines ? s.lines.map((l, i) => <span key={i}>{l}</span>) : <span>まだ調べていない</span>}
+          {s.lines ? s.lines.map((l, i) => <span key={i}>{l.includes('::') ? breakable(l) : l}</span>) : <span>まだ調べていない</span>}
         </li>
       ))}
     </ol>

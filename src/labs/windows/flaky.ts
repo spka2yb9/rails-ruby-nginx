@@ -119,7 +119,7 @@ export const terminal = (c: Condition) =>
     .join('\n\n')
 export function describeRun(c: Condition) {
   const n = failedIn(c).length
-  return n ? `この4件のうち${n}件が失敗しました。` : 'この4件はすべて成功しました。'
+  return n === 4 ? 'この4件はすべて失敗しました。' : n ? `この4件のうち${n}件が失敗しました。` : 'この4件はすべて成功しました。'
 }
 const base: Condition = { scope: 'alone', clock: 'morning', other: false }
 const fails = (id: string, c: Partial<Condition>) => failedIn({ ...base, ...c }).some((t) => t.id === id)

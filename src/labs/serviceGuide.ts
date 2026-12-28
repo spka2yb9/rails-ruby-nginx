@@ -123,7 +123,7 @@ export function guideService(step: number, s: ServiceState, e?: VisitEntry) {
     return next(
       pending ? (s.file.retry === 'on-failure' ? 13 : 6) : s.pid ? 9 : 7,
       pending
-        ? 'yes は、ユニットファイルの変更をまだ読み込んでいないという意味です。'
+        ? 'yes はユニットファイルの変更をまだ読み込んでいないという意味です。'
         : 'no なら、保存したユニットファイルは読み込み済みです。',
     )
   if (cmd === commands.reload && !e?.code)
@@ -146,7 +146,7 @@ export function guideService(step: number, s: ServiceState, e?: VisitEntry) {
     if (s.status === 'failed')
       return next(
         s.loaded.cwd === '/srv/event' ? 2 : 11,
-        'failed は、直前の起動や実行に失敗したことを表します。ログで原因を調べます。',
+        'failed は直前の起動や実行に失敗したことを表します。ログで原因を調べます。',
       )
     return next(
       auto ? 15 : 11,
@@ -159,7 +159,7 @@ export function guideService(step: number, s: ServiceState, e?: VisitEntry) {
     if (s.loaded.cwd === '/srv/event')
       return next(
         pending ? 5 : 3,
-        'CHDIR は、作業ディレクトリに移動できなかったことを表します。Pumaを起動する前に失敗しています。',
+        'CHDIR は作業ディレクトリに移動できなかったことを表します。Pumaを起動する前に失敗しています。',
       )
     if (s.pid)
       return next(
@@ -208,6 +208,11 @@ export function guideService(step: number, s: ServiceState, e?: VisitEntry) {
     )
   if (cmd === commands.start || cmd === 'sudo systemctl restart puma.service')
     return next(auto ? 16 : 8, '起動を指示しました。出力がなくても、サービスの状態とレスポンスを確認します。')
+  if (cmd === commands.stop && s.status === 'failed')
+    return next(
+      pending ? 5 : s.loaded.cwd === '/srv/event' ? 2 : 11,
+      'Pumaは動いていないので、停止を指示しても failed のまま変わりません。ログで原因を調べます。',
+    )
   if (cmd === commands.stop)
     return next(
       auto ? 21 : 11,

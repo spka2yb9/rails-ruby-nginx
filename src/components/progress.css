@@ -1,0 +1,170 @@
+/* 上の帯の「進捗」で開く画面 */
+.progress progress {
+  appearance: none;
+  height: 8px;
+  border: none;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #e6ebf5;
+}
+.progress progress::-webkit-progress-bar {
+  background: #e6ebf5;
+}
+.progress progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.progress progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.progress > h3 {
+  margin-top: 26px;
+}
+.progress-total progress {
+  display: block;
+  width: 100%;
+}
+.sync {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--code-bg);
+}
+.sync > :last-child,
+.sync form > :last-child,
+.sync .row p {
+  margin-bottom: 0;
+}
+.sync .row {
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.sync .row p {
+  margin-top: 0;
+  font-weight: 550;
+}
+.sync a {
+  font-size: 14px;
+}
+.sync form a {
+  text-decoration: underline;
+}
+.sync a svg {
+  margin-left: 3px;
+  vertical-align: -1px;
+}
+.sync .field input {
+  width: min(460px, 100%);
+  margin: 6px 0 0;
+  padding: 8px 12px;
+}
+.sync fieldset {
+  margin: 0 0 16px;
+  padding: 0;
+  border: none;
+  font-size: 14px;
+}
+.sync legend {
+  padding: 0;
+  font-weight: 600;
+}
+.sync fieldset label {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+.sync fieldset input {
+  width: auto;
+  margin: 0;
+}
+.progress details {
+  border-top: 1px solid var(--line);
+}
+.progress details + button {
+  margin-top: 20px;
+}
+.progress summary {
+  gap: 14px;
+  padding: 11px 4px;
+  font-size: 14px;
+}
+.progress summary span {
+  width: 3.8em;
+  color: var(--fg-muted);
+}
+.progress summary b {
+  flex: 1;
+  font-weight: 600;
+}
+.progress summary progress {
+  width: 180px;
+}
+.progress summary small {
+  width: 5.5em;
+  font-size: 13px;
+  text-align: right;
+  color: var(--fg-muted);
+}
+.progress ul {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.progress li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 5px 4px;
+  font-size: 14px;
+}
+.progress li > a {
+  display: flex;
+  gap: 12px;
+  color: var(--fg);
+}
+.progress li > a span {
+  flex: none;
+  width: 6.4em;
+  color: var(--fg-muted);
+}
+.progress li > a:hover {
+  color: var(--accent);
+}
+.progress li div {
+  display: flex;
+  gap: 6px;
+}
+.progress li div a {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.progress li div a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.progress li div a[data-read] {
+  border-color: #b9e0d3;
+  background: #e5f5ef;
+  color: #146551;
+}
+.progress li button {
+  min-height: 30px;
+  padding: 3px 11px;
+  font-size: 13px;
+}
+.tools .sync-failed {
+  width: 9px;
+  height: 9px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #c53b3b;
+}

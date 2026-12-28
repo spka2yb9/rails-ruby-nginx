@@ -31,7 +31,7 @@ export function addressResult(view: AddressView) {
   if (view.scene === 'typo')
     return later
       ? { good: true, text: '伊藤さんは今までのメールアドレスでログインし、入力し直せます。' }
-      : { good: false, text: '伊藤さんはログインできません。再設定のリンクも、間違えた宛先に届きます。' }
+      : { good: false, text: '伊藤さんはログインできません。再設定のリンクも間違えた宛先に届きます。' }
   if (view.scene === 'taken')
     return later
       ? { good: true, text: '登録されていないアドレスを入力した場合と同じ表示です。青木さんが会員かどうかは分かりません。' }

@@ -51,7 +51,7 @@ export function InvoicePdf({ show, select }: { show: (label: string, action: () 
         label="PDFを作る方法"
         columns={['方法', '選ぶ場面', '注意すること']}
         rows={[
-          ['ブラウザで印刷する', '画面を開いた人が「PDFに保存」を選べば足りる', 'サーバーにファイルが残らないので、メールに添付することも、控えを保存することもできない'],
+          ['ブラウザで印刷する', '画面を開いた人が「PDFに保存」を選べば足りる', 'サーバーにファイルが残らないので、アプリからメールに添付することも、控えを保存することもできない'],
           [
             <span key="n">
               Chromeで変換する（<code>ferrum_pdf</code>、<code>grover</code>）
@@ -78,7 +78,7 @@ export function InvoicePdf({ show, select }: { show: (label: string, action: () 
       <h3>PDFをジョブで作って保存する</h3>
       <p>
         <code>grover</code> を使うにはNode.jsも必要なので、<code>ferrum_pdf</code>{' '}
-        を選びました。PDFを作る時間は、Chromeを起動する1回目が{data.noto.times[0]}秒、2回目からは約0.1秒でした。起動したChromeは終了せず、次のPDFにも使います。Rubyのプロセスごとに1つのChromeが動くので、PumaとSidekiqの両方でPDFを作ると、約300MBのChromeが2つになります。PDFを作る処理は第55章のジョブにまとめました。
+        を選びました。PDFを作る時間は、Chromeを起動する1回目が{data.noto.times[0]}秒、2回目からは約0.1秒でした。起動したChromeは終了せず、次のPDFにも使います。Rubyのプロセスごとに1つのChromeが動くので、PumaとSidekiqの両方でPDFを作ると、約300MBのChromeが2つになります。PDFを作る処理は第55章と同じようにジョブで実行します。
       </p>
       <p>
         できたPDFは第48章のActive Storageで保存します。発行した請求書は変更できないようにしたので、<code>Invoice</code>{' '}
@@ -168,10 +168,12 @@ export function InvoicePdf({ show, select }: { show: (label: string, action: () 
           [
             '新しいテンプレートで作り直して送る',
             '8月の日付の領収書に、8月にはまだなかった住所が載ります。なくした領収書が見つかると、同じ注文の領収書が2種類になり、受け取った会社の経理の担当者は、どちらが正しいかを問い合わせることになります。',
+            false,
           ],
           [
             '保存してある8月のPDFを送る',
             '8月に渡したものと同じ内容なので、2枚目が見つかっても食い違いません。同じ領収書が2回使われないように「再発行」と書き加えるかどうかは、経理の担当者と決めておきます。',
+            true,
           ],
         ]}
       />

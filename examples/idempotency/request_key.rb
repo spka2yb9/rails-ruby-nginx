@@ -5,7 +5,7 @@ class ApplicationRecord < ActiveRecord::Base
 end
 
 ActiveRecord::Schema.define do
-  create_table(:api_clients) { |t| t.string :name, null: false; t.string :token_digest, null: false }
+  create_table(:api_clients) { |t| t.string :name, null: false; t.string :token_digest, null: false; t.bigint :organizer_id, null: false }
   #region table
   create_table :request_keys do |t|
     t.references :api_client, foreign_key: true, null: false
@@ -20,6 +20,7 @@ ActiveRecord::Schema.define do
 end
 
 class ApiClient < ApplicationRecord
+  belongs_to :organizer, class_name: "Account"
   def self.digest(token) = OpenSSL::Digest::SHA256.hexdigest(token)
 end
 

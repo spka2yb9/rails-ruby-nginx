@@ -174,7 +174,7 @@ export function CountLab({ view, select }: { view: CountView; select: (v: CountV
           <Table2 />
           書き方ごとに発行されるSQLを比べる
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="draw-options">
         <Choice
@@ -238,7 +238,7 @@ export function JudgeLab({ operator, select }: { operator: Operator; select: (v:
           <Armchair />
           申し込みを受け付けるか判定する
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="draw-options">
         <Choice

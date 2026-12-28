@@ -363,7 +363,8 @@ async function systemctl(rt: LinuxRuntime, ctx: Ctx): Promise<number> {
     case 'stop':
       for (const u of units) {
         if (!rt.services().has(u)) { code = fail(ctx, `Failed to stop ${u}.service: Unit ${u}.service not loaded.`, 5); continue; }
-        stopService(rt, u);
+        /* failed のサービスは動いていないので、stop を指示しても failed のまま変わらない（消すのは reset-failed） */
+        if (state(rt, u) !== 'failed') stopService(rt, u);
         rt.sys.nRestarts.delete(u);
         if (stale(rt, u)) ctx.stderr.write(staleWarning(u));
       }

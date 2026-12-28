@@ -36,9 +36,10 @@ class Transfer < ApplicationRecord
   private
 
   def complete
+    from.payments.where(state: "paid").update_all(state: "refund_pending")
     from.update!(status: "cancelled")
     from.changes_log.create!(action: "cancelled", actor: from.account)
-    from.outbound_messages.create!(kind: "transferred")
+    payment.reservation.outbound_messages.create!(kind: "transferred")
     update!(step: "done")
   end
 
@@ -52,7 +53,9 @@ end
 #region job
 class FinishTransfersJob < ApplicationJob
   def perform
-    Transfer.where(step: "charging").find_each(&:finish)
+    Transfer.where(step: "charging").find_each do |transfer|
+      Rails.error.handle { transfer.finish }
+    end
   end
 end
 #endregion

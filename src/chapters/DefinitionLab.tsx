@@ -63,7 +63,7 @@ function MethodOutput({
       <p className="method-summary">
         {stopped
           ? enter.at(-1)?.owner + ' の title が super を呼ばないので、その先の定義は呼び出されません。'
-          : '最後に呼ばれたPageの title が、最初に「名簿」を返しました。呼び出し元は、この戻り値を受け取って処理を続けます。'}
+          : '最後に呼ばれたPageの title が、最初に「名簿」を返しました。呼び出し元はこの戻り値を受け取って処理を続けます。'}
       </p>
     </div>
   )
@@ -88,7 +88,7 @@ export function DefinitionLab({ initial }: { initial: Script }) {
           <FileCode2 />
           名簿の見出しを作る
         </h2>
-        <span className="badge">ブラウザで実行</span>
+        <span className="badge actual">ブラウザで実行</span>
       </div>
       <div className="method-controls">
         <div role="group" aria-label="Countの組み込み方">

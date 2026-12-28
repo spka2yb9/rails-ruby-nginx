@@ -161,7 +161,7 @@ export const members = [
       '開示と削除の依頼',
     ],
     environment:
-      'ログのフィルター、レート制限、暗号化、情報の検索と削除は、Ruby 3.4.8、Rails 8.1.2、MySQL 8.4で実行した記録です。ログのテストにはrspec-rails 8.0.2を使いました。暗号化の記録では、取り直しても同じ値になるように、毎回変わる iv だけを固定しました。個人情報保護法の条文と、個人情報保護委員会のガイドラインとQ&Aは、2026年12月に確認しました。',
+      'ログのフィルター、レート制限、暗号化、情報の検索と削除は、Ruby 3.4.8、Rails 8.1.2、MySQL 8.4で実行した記録です。ログのテストにはrspec-rails 8.0.2を、会員の情報を置き換える記録にはDevise 5.0.4も使いました。暗号化の記録では、取り直しても同じ値になるように、毎回変わる iv だけを固定しました。個人情報保護法の条文と、個人情報保護委員会のガイドラインとQ&Aは、2026年12月に確認しました。',
     terms: [
       'ログ フィルター filter_parameters マスキング 個人情報 監査',
       'SQLインジェクション XSS クロスサイトスクリプティング CSRF エスケープ SQL プレースホルダー',
@@ -186,6 +186,7 @@ export const members = [
       ['個人情報保護法のQ&A（1-56、9-7〜9-26）', 'https://www.ppc.go.jp/personalinfo/faq/APPI_QA/'],
       ['令和8年改正個人情報保護法（個人情報保護委員会）', 'https://www.ppc.go.jp/personalinfo/legal/r8kaiseihogohou/'],
       ['使われないことが決まっているドメイン（RFC 2606）', 'https://www.rfc-editor.org/rfc/rfc2606.html'],
+      ['Deviseの :confirmable', 'https://www.rubydoc.info/gems/devise/Devise/Models/Confirmable'],
     ],
   },
   {

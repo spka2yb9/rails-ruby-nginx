@@ -118,7 +118,17 @@ import_group() {
   sed -E 's/(vpc|sg)-[0-9a-f]{17}/\1-00000000000000001/' generated.tf | jq -Rs 'split("\n")[:-1]' >"$work/generated.lines"
 }
 
-# 8　app03の作り方ごとに、2MBの名簿と、名前を含む申し込みを3台に送る
+# 8　アクセスが増えて台数が増え、デプロイで新しいタスク定義に変わったECSのサービス
+outside() {
+  world outside tf; sed '/^  lifecycle {/,/^  }/d' "$here/changes/ecs.tf" >ecs.tf; apply
+  aws ecs register-task-definition --family events --container-definitions '[{"name":"app","image":"events:2","memory":512,"essential":true}]' >/dev/null
+  # AWSはタスク定義をARNで返す。Motoは渡した値をそのまま返すので、ARNで渡す
+  aws ecs update-service --cluster events --service events --desired-count 4 --task-definition arn:aws:ecs:ap-northeast-1:123456789012:task-definition/events:2 >/dev/null
+  plan scaled
+  cp "$here/changes/ecs.tf" ecs.tf; plan ignored
+}
+
+# 9　app03の作り方ごとに、2MBの名簿と、名前を含む申し込みを3台に送る
 node() { # node <組> <名前> <設定ファイル>
   local name="rails-lab-infra-$run-$1-$2"
   docker create --name "$name" --label rails-lab=dev --label "rails-lab-run=$run" nginx:1.30.6 \
@@ -154,7 +164,7 @@ by_hand() {
     done | jq -cs . >"$work/$way.servers"
   done
 }
-# 9　設定ファイルを3台に配布する。実行する前と後に、2MBと12MBの名簿を各サーバーに直接送る
+# 10　設定ファイルを3台に配布する。実行する前と後に、2MBと12MBの名簿を各サーバーに直接送る
 sizes() {
   local server size
   for server in app01 app02 app03; do
@@ -181,7 +191,7 @@ distribute() {
 mkdir "$work/init"; cp "$here/tf/versions.tf" "$here/tf/.terraform.lock.hcl" "$work/init/" 2>/dev/null || cp "$here/tf/versions.tf" "$work/init/"
 (cd "$work/init" && terraform init >init.txt 2>&1) || { tail -20 "$work/init/init.txt" >&2; exit 1; }
 # - は、先に始めた部分が終わるのを待つ印。terraform を同時に実行する数を4つまでにする
-parts="db write_only grow drift by_hand - replace lock import_group distribute"
+parts="db write_only grow drift by_hand - replace lock import_group distribute - outside"
 for part in ${PARTS:-$parts}; do
   if [[ $part == - ]]; then finish; else "$part" & fi
 done

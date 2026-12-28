@@ -16,7 +16,7 @@ export function ProxyLab({ scene, select }: { scene: Scene; select: (value: Scen
           <FileClock />
           リクエストがどこまで届いたかを調べる
         </h2>
-        <span className="badge">
+        <span className={'badge' + (condition === 'dns' ? '' : ' record')}>
           {condition === 'dns' ? '名前解決のシミュレーション' : '実行記録から再現'}
         </span>
       </div>

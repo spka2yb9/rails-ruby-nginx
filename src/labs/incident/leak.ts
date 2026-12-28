@@ -46,7 +46,7 @@ export function orderResult(way: Order) {
     rows: steps.map((s) => [clock(s.at), ...events[s.key](s, logins)]),
     text:
       (leaked ? `止めるまでに届いた${leaked}件のリクエストに、会員や参加者の情報を返しました。` : '2件のリクエストを拒否しました。') +
-      (kept ? `ログイン記録${logins}件とハッシュ値も残っています。` : 'ログイン記録もハッシュ値も残っていません。'),
+      (kept ? `ログイン記録${logins}件とハッシュ値${leaked ? 'は' : 'も'}残っています。` : 'ログイン記録もハッシュ値も残っていません。'),
   }
 }
 
@@ -68,10 +68,10 @@ const uses = [
 ] as const
 const changeTexts: Record<Change, string> = {
   none: '漏れたトークン、パスワードと、ログイン済みのCookieのどれも使えます。',
-  token: '漏れたトークンは使えなくなりました。主催者のアカウントは、まだ使えます。',
-  password: '漏れたパスワードは使えなくなりました。ログイン済みのCookieでは、まだ名簿を開けます。',
+  token: '漏れたトークンは使えなくなりました。主催者のアカウントはまだ使えます。',
+  password: '漏れたパスワードは使えなくなりました。ログイン済みのCookieではまだ名簿を開けます。',
   logins: 'トークン、パスワード、Cookieのどれも使えなくなりました。森さんはログインしたままです。',
-  secret: '森さんもログアウトしました。ほかの参加者も、全員ログインし直すことになります。',
+  secret: '森さんもログアウトしました。ほかの参加者も全員ログインし直すことになります。',
 }
 export function changeResult(change: Change) {
   const found = record.rotation.find((r) => r.step === change)!
@@ -129,8 +129,8 @@ export function scopeResult(credential: Credential, look: Look) {
   })
   const texts: Record<Credential, Record<Look, string>> = {
     token: {
-      scope: '2つのイベントに申し込めます。実際に使われたかは、まだ分かりません。',
-      both: '予約は1件も登録していません。409を返した1人については、会員だと伝わりました。',
+      scope: '2つのイベントに申し込めます。実際に使われたかはまだ分かりません。',
+      both: '予約は1件も登録していません。409を返した1人については会員だと伝わりました。',
     },
     host: {
       scope: `2つの名簿を開けます。7月12日の夜の時点で、合わせて${record.people.scope}人の予約番号と名前が載っていました。`,

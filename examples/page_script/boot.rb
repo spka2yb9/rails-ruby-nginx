@@ -54,15 +54,16 @@ EVENTS = {
 Ticket = Struct.new(:id, :name)
 Account = Struct.new(:id)
 # 第13章の logins テーブルの代わり。期限が切れたログインは、記録の合間に取り除く。
+Login = Struct.new(:account)
 LOGINS = {}
 module Logins
   private
 
-  def current_account = LOGINS[session[:login_id]]
+  def current_login = LOGINS[session[:login_id]]
 
   def sign_in(account)
     session[:login_id] = LOGINS.size + 1
-    LOGINS[session[:login_id]] = account
+    LOGINS[session[:login_id]] = Login.new(account)
   end
 end
 module BookingIntake

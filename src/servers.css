@@ -323,7 +323,7 @@
 }
 
 .hint + button {
-  margin-top: 14px;
+  margin-top: 18px;
 }
 .service-replay {
   margin-top: 10px;
@@ -358,8 +358,45 @@
   border-radius: 12px;
 }
 .decision-card > p:first-child,
-.decision-card [role='status'] {
+.decision-card [role='status'] p {
   margin: 0;
+}
+.decision-card [role='status'] b {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-weight: 650;
+}
+.decision-card [role='status'] p + b {
+  margin-top: 14px;
+}
+.decision-card svg {
+  flex: none;
+  margin-top: 0.37em;
+}
+.decision-card button svg {
+  margin-top: 0;
+}
+.decision-card b[data-verdict='right'] {
+  color: #116d55;
+}
+.decision-card b[data-verdict='wrong'] {
+  color: #ad3434;
+}
+.decision-card button[data-verdict='right'] {
+  border-color: #7cc3ab;
+  background: #e9f7f1;
+  color: #0f5f4a;
+}
+.decision-card button[data-verdict='wrong'] {
+  border-color: #e0a5a0;
+  background: #fdf1f0;
+  color: #a02f2f;
+}
+/* 正解か不正解かは下の見出しで伝えるので、結果の欄は色を付けない。 */
+.decision-card [role='status'] {
+  background: #f6f8fc;
+  color: var(--fg);
 }
 .decision-card [role='status']:empty {
   padding: 0;
@@ -375,10 +412,6 @@
 }
 .proxy-lab .panel-head {
   padding: 17px var(--gutter);
-}
-.proxy-lab .badge {
-  background: #f1edfc;
-  color: #6742a5;
 }
 .proxy-targets {
   padding: 14px var(--gutter);

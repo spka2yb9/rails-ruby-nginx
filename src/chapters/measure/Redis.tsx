@@ -34,7 +34,19 @@ export function Redis({ show, select }: { show: (label: string, action: () => vo
       <p>
         どちらを選んでも、キャッシュかジョブの一方に問題が起きます。Redisを2つに分け、キャッシュ用は <code>allkeys-lru</code>{' '}
         など、ジョブ用は <code>noeviction</code>{' '}
-        に設定します。すでに同じRedisを使っているなら、キャッシュのほうを新しいRedisに移します。失われてもよい値なので、接続先を変えてデプロイするだけで済みます。
+        に設定します。すでに同じRedisを使っているなら、キャッシュの接続先を新しいRedisに変えます。失われてもよい値なので、コピーは不要です。
+      </p>
+      <p>
+        前の節の設定では、キャッシュもSidekiqも <code>REDIS_URL</code>{' '}
+        のRedisに接続します。この値を書き換えるとジョブの接続先まで変わるので、キャッシュ用に <code>CACHE_REDIS_URL</code>{' '}
+        という環境変数を加えます。第76章のように先に全部のサーバーへ渡してから、アクセスの少ない時間に、<code>production.rb</code> の{' '}
+        <code>url:</code> をこの変数に変えてデプロイします。ただし、セッションの保存先が <code>:cache_store</code>{' '}
+        のアプリ（第71章）では、接続先を変えると全員がログアウトします。接続先を変える前に、保存先を調べておきます。
+      </p>
+      <p>
+        ジョブに使い続ける前のRedisには、それまでのキャッシュが残っています。<code>redis-cli --scan</code>{' '}
+        で探してキャッシュのキーだけを削除してから、<code>noeviction</code>{' '}
+        に変えます。メモリの上限に達したまま変えると、<code>OOM command not allowed</code> というエラーになり、ジョブを追加できません。
       </p>
       <h3>ElastiCacheを作るときの設定</h3>
       <p>
@@ -48,7 +60,7 @@ export function Redis({ show, select }: { show: (label: string, action: () => vo
         です。削除されるのは有効期限を付けた値だけなので、有効期限のないキャッシュが増えると、メモリが空かなくなります。設定をまとめたパラメータグループを、キャッシュ用とジョブ用に1つずつ作り、ElastiCacheを作るときに指定します。最初からあるパラメータグループの値は変えられません。
       </p>
       <p>
-        ジョブ用では、クラスターモードを無効にします。クラスターモードは、キーを複数のサーバーに分けて保存する設定です。この設定のRedisにSidekiqをつなぐと、ジョブを追加できても取り出せませんでした。
+        ジョブ用では、クラスターモードを無効にします。クラスターモードはキーを複数のサーバーに分けて保存する設定です。この設定のRedisにSidekiqをつなぐと、ジョブを追加できても取り出せませんでした。
       </p>
       <CodeBlock title="クラスターモードのRedisにつないだSidekiqのログ" lang="txt" code={moveData.cluster.error} />
       <p>
@@ -65,7 +77,7 @@ export function Redis({ show, select }: { show: (label: string, action: () => vo
       </p>
       {show('前のRedisにつないだSidekiqも動かす', () => select('both'))}
       <p>
-        今度は6件とも実行されました。ところが、定期実行のジョブが同じ時刻に2回ずつ動いています。sidekiq-cron（第59章）は、同じ時刻のジョブを1回だけ入れるための記録をRedisに保存します。Redisが2つあると、それぞれで1回ずつ入れます。第59章のように重複を防いでいない処理では、同じメールが2通届きます。
+        今度は6件とも実行されました。ところが、定期実行のジョブが同じ時刻に2回ずつ動いています。sidekiq-cron（第59章）は同じ時刻のジョブを1回だけ入れるための記録をRedisに保存します。Redisが2つあると、それぞれで1回ずつ入れます。第59章のように重複を防いでいない処理では、同じメールが2通届きます。
       </p>
       {show('前のSidekiqの定期実行を止める', () => select('ordered'))}
       <p>6件が実行され、定期実行も1回ずつになりました。次の順番で移します。</p>
@@ -84,12 +96,19 @@ export function Redis({ show, select }: { show: (label: string, action: () => vo
       </p>
       <CodeBlock title="config/initializers/sidekiq_cron.rb" lang="rb" code={extractRegion(app, 'cron')} />
       <p>
-        <code>cron_poll_interval</code> は、予定の時刻を過ぎたかを確認する間隔です。0にすると定期実行を始めません。前のRedisにつなぐSidekiqだけ、ユニットファイルに{' '}
+        <code>cron_poll_interval</code> は予定の時刻を過ぎたかを確認する間隔です。0にすると定期実行を始めません。前のRedisにつなぐSidekiqだけ、ユニットファイルに{' '}
         <code>Environment=CRON_POLL_INTERVAL=0</code> を追加します。
+      </p>
+      <p>
+        接続先は <code>Environment=</code> で変えられないことがあります。<code>EnvironmentFile=</code>{' '}
+        のファイルにも <code>REDIS_URL</code>{' '}
+        があると、ファイルの値が使われるからです。2つのSidekiqの接続先は別々のファイルに書き、<code>EnvironmentFile=</code>{' '}
+        の行をユニットファイルの最後に加えて読み込みます。起動したときのログに接続先が表示されるので、確認してから3番に進みます。
       </p>
       <CodeBlock title="前のRedisに残った件数を数える（前のREDIS_URLを指定したRailsコンソール）" lang="rb" code={extractRegion(count, 'count')} />
       <p>
-        結果は順に、待っているジョブ、時刻を指定したジョブ、リトライを待つジョブ、実行中のジョブの件数です。第55章の管理画面には、Pumaがつないでいる新しいRedisの件数が表示されます。前のRedisの件数は、このようにコンソールで数えます。
+        結果は順に、待っているジョブ、時刻を指定したジョブ、リトライを待つジョブ、実行中のジョブの件数です。第55章の管理画面には、Pumaがつないでいる新しいRedisの件数が表示されます。前のRedisの件数はこのようにコンソールで数えます。リトライの上限に達してデッドセット（第57章）に移ったジョブは、この4つに入りません。<code>stats.dead_size</code>{' '}
+        で数え、前のRedisを消す前に内容を調べます。
       </p>
       <p>
         何日も先の時刻を指定したジョブがあると、0件になるまで待てません。第55章で別のキューに移したときと同じように、前のRedisから削除できたジョブだけを新しいRedisに入れます。切り替えた後で前のRedisに戻すときも、新しいRedisのジョブを処理し終えるまで、そちらのSidekiqを止めません。
@@ -142,10 +161,12 @@ export function Redis({ show, select }: { show: (label: string, action: () => vo
           [
             'allkeys-lru に設定し、使われていないキーから削除する',
             '検索結果だけでなく、セッションも削除されます。しばらく操作していなかった作業者は、検品の途中でもログインし直すことになります。',
+            false,
           ],
           [
             'セッション用のRedisを分け、noeviction に設定する',
             '検索結果が増えても、セッションは削除されません。セッション用のRedisでも使用量を監視し、上限に達する前にメモリを増やします。',
+            true,
           ],
         ]}
       />

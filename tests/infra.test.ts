@@ -81,6 +81,11 @@ describe('第76章　サーバーの構成をコードで管理する', () => {
     expect(describeDrift('state_lost')).toContain('もう3台作ります')
   })
 
+  it('ignore_changesに書いた値は、ほかの仕組みが変えてもplanに出ない', () => {
+    expect(plans.scaled.items[0].diff).toMatchObject({ desired_count: [4, 2], task_definition: [expect.stringMatching(/^arn.*events:2$/), expect.stringMatching(/^arn.*events:1$/)] })
+    expect(plans.ignored).toMatchObject({ code: 0, items: [] })
+  })
+
   it('stateにはパスワードが残り、password_woなら残らない。ロックは先に実行した人を表示する', () => {
     expect(infraData.texts.state_plain).toContain('"password": "dummy-password-8d1e"')
     expect(infraData.texts.state_write_only).toEqual(['"password": null', '"password_wo": null', '"username": "admin"'])

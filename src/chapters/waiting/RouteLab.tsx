@@ -272,7 +272,7 @@ export function GrantLab({ view, select }: { view: GrantView; select: (v: GrantV
             onChange={(grant) => select({ ...view, grant })}
           />
           <Check
-            label="削除を拒否するステートメントも書く"
+            label="DBの削除を拒否するステートメントも書く"
             checked={view.deny}
             onChange={(deny) => select({ ...view, deny })}
           />
@@ -349,7 +349,7 @@ export function TraceLab({ view, select }: { view: TraceView; select: (v: TraceV
       tone={view.ask === 'asset' ? undefined : view.mode === 'pass' ? 'good' : 'bad'}
       result={
         view.ask === 'asset'
-          ? 'Nginxがファイルを返したので、RailsとMySQLのログには何も出力されていません。'
+          ? 'Nginxがファイルを返したので、RailsとMySQLのログに、このリクエストの行はありません。'
           : view.mode === 'pass'
             ? `${id} で検索すると、Nginx、Rails、MySQLの${found}つのログで同じリクエストの行が見つかります。レスポンスヘッダーにも同じIDが入ります。`
             : `Railsは別のリクエストID ${railsId} を作成しました。Nginxの ${id} で検索しても、Railsのログの行は見つかりません。`
@@ -375,7 +375,7 @@ export function TimeLab({ name, select }: { name: Measure; select: (v: Measure) 
       icon={Timer}
       badge="実行記録"
       options={<Choice label="測る対象" options={measures} value={name} onChange={select} />}
-      result={`最も長い区間は「${longest.name}」の${longest.value}ミリ秒です。`}
+      result={`最も長い区間は「${longest.name}」の${longest.value.toLocaleString('ja-JP')}ミリ秒です。`}
     >
       <Bars
         label="開始から受信が終わるまで"

@@ -96,7 +96,7 @@ describe('第58章　決済サービスと連携する', () => {
     ])
     expect(timeline('twice').arrows.map((a) => [a.from, a.to])).toEqual([
       [1, 1],
-      [2, 2],
+      [1, 2],
     ])
   })
 

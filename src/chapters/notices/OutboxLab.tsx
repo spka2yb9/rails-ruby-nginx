@@ -60,7 +60,11 @@ export function TimingLab({ view, select }: { view: TimingView; select: (v: Timi
         id={view.version + view.event}
         names={['予約の受付処理', 'キュー', 'ワーカー']}
         beats={timingBeats(view.version, view.event)}
-        start="伊藤さんの申し込みを受け付けます。"
+        start={
+          view.event === 'rollback'
+            ? '名簿のインポートを始めます。1行でも誤りがあれば、全員の予約をロールバックします。'
+            : '伊藤さんの申し込みを受け付けます。'
+        }
       >
         {(_, end) => (
           <Rows

@@ -3494,6 +3494,21 @@
         "同じ開始時刻の行があります"
       ]
     },
+    "last_seat": {
+      "transaction": 4,
+      "form": 3
+    },
+    "two_events": {
+      "raised": [
+        "ActiveRecord::RecordNotUnique"
+      ],
+      "errors": [
+        [],
+        [
+          "メールアドレスはすでに存在します"
+        ]
+      ]
+    },
     "model_rule": {
       "saved": false,
       "errors": [

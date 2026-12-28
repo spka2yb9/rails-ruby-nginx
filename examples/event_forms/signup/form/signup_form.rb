@@ -18,7 +18,8 @@ class SignupForm
   def save
     return false if invalid?
 
-    Account.transaction do
+    # 会員を検索する前に、イベントの行をロックする
+    event.with_lock do
       account.save!
       event.reserve!(account, name)
     end

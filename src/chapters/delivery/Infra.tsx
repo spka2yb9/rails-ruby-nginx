@@ -5,7 +5,7 @@ import { CodeBlock, extractRegion, Shell } from '../../components/code'
 import { Panel, usePanel } from '../../components/Lab'
 import { Decision, Rows } from '../../components/Workshop'
 import { accessData, type List } from '../../labs/delivery/access'
-import { block, infraData, plans, type Change, type Drift, type Scene, type Target, type Way } from '../../labs/delivery/infra'
+import { block, infraData, outsideLines, plans, type Change, type Drift, type Scene, type Target, type Way } from '../../labs/delivery/infra'
 import type { Moment } from '../../labs/delivery/secrets'
 import { AccessLab, ChangeLab, DriftLab, SceneLab, TargetLab, WayLab } from './InfraLab'
 import { Secrets } from './Secrets'
@@ -19,6 +19,7 @@ import db from '../../../examples/infra/db/db.tf?raw'
 import writeOnly from '../../../examples/infra/changes/db_write_only.tf?raw'
 import moved from '../../../examples/infra/changes/moved.tf?raw'
 import backend from '../../../examples/infra/changes/backend.tf?raw'
+import ecs from '../../../examples/infra/changes/ecs.tf?raw'
 import importing from '../../../examples/infra/changes/import.tf?raw'
 import userData from '../../../examples/server_access/user_data.yaml?raw'
 import sudoers from '../../../examples/server_access/deploy_sudo?raw'
@@ -133,14 +134,17 @@ export function Infra({ tab }: ChapterProps) {
           <Decision
             label="1台だけ9時間ずれている"
             hint="社員の勤怠を集計するアプリを4台のサーバーで動かしています。夜間の集計が1台だけ9時間ずれた時刻に動いていました。調べると、そのサーバーだけタイムゾーンがUTCです。4台とも同じ手順書で別々の年に作っています。最初に何をしますか。"
+            depends="今夜の集計までに残っている時間で決めます。4台を比べ終えられないなら、先に1台を直し、翌日に4台を比べます。"
             options={[
               [
                 'そのサーバーのタイムゾーンを直し、今夜の集計に間に合わせる',
                 '今夜の集計は正しい時刻に動きます。手順書が間違っているのか、作業を抜かしたのかが分からないままだと、次に作るサーバーでも同じことが起こります。直した内容を記録し、翌日に原因を調べます。',
+                true,
               ],
               [
                 '4台の設定を比べ、違うものをすべて書き出す',
                 'タイムゾーンのほかにも違う設定があるかもしれません。一覧にすれば、手順書の誤りと作業の抜けを分けられます。今夜の集計までに終わらないなら、先に1台を直します。',
+                true,
               ],
             ]}
           />
@@ -163,7 +167,13 @@ export function Infra({ tab }: ChapterProps) {
           <p>
             <code>cidr_ipv4</code> は接続を許可するIPアドレスの範囲、<code>from_port</code> と <code>to_port</code>{' '}
             は許可するポートの最初と最後の番号です。このルールは、ロードバランサーを配置したサブネットの <code>10.0.0.0/24</code>{' '}
-            から80番ポートへの接続を許可します。
+            から80番ポートへの接続を許可します。本番環境のALBは2つ以上のサブネットに置くので、サブネットごとにルールを書くか、
+            <code>cidr_ipv4</code> の代わりに <code>referenced_security_group_id</code>{' '}
+            でロードバランサーのセキュリティグループを指定します。
+          </p>
+          <p>
+            Terraformで新しく作ったセキュリティグループには、外への通信を許可するルールがありません。この例では省きましたが、DBやS3に接続するサーバーには{' '}
+            <code>aws_vpc_security_group_egress_rule</code> も書きます。
           </p>
           <p>
             <code>aws_security_group.app.id</code>{' '}
@@ -332,12 +342,14 @@ export function Infra({ tab }: ChapterProps) {
             hint="通販サイトで、DBの設定を整理するプルリクエストのplanが「Plan: 1 to add, 2 to change, 1 to destroy.」でした。-/+ が付いているのは注文を保存しているDBです。削除する前にスナップショット（その時点のDB全体のコピー）を取る設定はあります。どうしますか。"
             options={[
               [
-                'スナップショットから戻せるので、夜間にapplyする',
-                'データは戻せますが、新しいDBは空の状態で作られます。スナップショットから別のDBを作り、接続先を変えるまで、注文を受け付けられません。止める時間と手順を決めていないなら、始められません。',
-              ],
-              [
                 'applyせず、作り直しの原因になった行を調べる',
                 'planで # forces replacement と表示された行を探します。整理のつもりで変えた1行が原因なら、その行だけを元に戻し、残りの変更を適用できます。作り直しが必要な変更なら、データを移す手順を別に作ります。',
+                true,
+              ],
+              [
+                'スナップショットから戻せるので、夜間にapplyする',
+                'データは戻せますが、新しいDBは空の状態で作られます。スナップショットから別のDBを作り、接続先を変えるまで、注文を受け付けられません。止める時間と手順を決めていないなら、始められません。',
+                false,
               ],
             ]}
           />
@@ -404,6 +416,18 @@ export function Infra({ tab }: ChapterProps) {
             <li>変更が今も必要なら、コードを直して実物に合わせ、planが「No changes」になることを確認する</li>
           </ul>
           <p>
+            どちらにも合わせない値もあります。ECS（第75章）では、アクセスが増えるとタスクの数を自動で増やせます。デプロイするたびに、タスク定義も新しくなります。タスクが4つに増え、新しいバージョンをデプロイした後でplanを実行しました。
+          </p>
+          <CodeBlock title="terraform planの出力（変わる値。1行を途中で改行した）" lang="txt" code={outsideLines} />
+          <p>
+            このままapplyすると、アクセスの多い時間にタスクが2つ減り、アプリも前のバージョンに戻ります。ほかの仕組みが変える値は{' '}
+            <code>ignore_changes</code> に書き、Terraformに変更させません。
+          </p>
+          <CodeBlock title="ecs.tf（一部）" lang="tf" code={extractRegion(ecs, 'service')} />
+          <p>
+            planは「No changes」になりました。ここに書いた値は、誰かが管理画面で変えたときもplanに表示されません。ほかの仕組みが変えると分かっている値だけを書きます。
+          </p>
+          <p>
             時間がたつほど、変えた理由は分からなくなります。第74章でフラグの期限を調べたときと同じように、
             <code>on: schedule</code> と書いたワークフローで毎朝planを実行し、早く気づけるようにします。
             <code>-detailed-exitcode</code>{' '}
@@ -419,7 +443,7 @@ export function Infra({ tab }: ChapterProps) {
             はバケットのあるリージョンです。
           </p>
           <p>
-            2人が同時にapplyすると、stateの内容と実物が合わなくなることがあります。<code>use_lockfile</code>{' '}
+            2人が同時にapplyすると、stateの内容と実物が合わなくなることがあります。Terraform 1.10で追加された <code>use_lockfile</code>{' '}
             を指定すると、実行している間は同じバケットにロックのファイルが置かれ、ほかの人が実行してもエラーで終わります。1人がapplyの確認の画面を開いたまま、別の人がplanを実行した結果です。
           </p>
           <CodeBlock title="2人目のterraform planの出力（一部）" lang="txt" code={lock.text} />
@@ -447,7 +471,7 @@ export function Infra({ tab }: ChapterProps) {
           </p>
           <CodeBlock title="terraform.tfstate（DBの部分から3行）" lang="json" code={texts.state_plain.join('\n')} />
           <p>
-            stateを読める人はDBのパスワードも読めます。stateはGitに入れず、バケットを読める人を限ります。新しく作るDBでは値をstateに残さない書き方を使います。
+            stateを読める人はDBのパスワードも読めます。stateはGitに入れず、バケットを読める人を限ります。Terraform 1.11からは値をstateに残さない書き方もあるので、新しく作るDBではこちらを使います。
           </p>
           <CodeBlock
             title="db.tf（変えた行）"
@@ -467,12 +491,14 @@ export function Infra({ tab }: ChapterProps) {
             hint="病院の予約システムで、障害の夜に、DBのセキュリティグループの接続元を管理画面で1つ変え、調査用のサーバーから接続できるようにしました。翌週のplanに、その変更を元に戻すと表示されています。調査は終わったと聞いています。どうしますか。"
             options={[
               [
-                'ほかの変更と一緒に、そのままapplyする',
-                '不要になった接続は拒否されます。調査用のサーバーから定期的に集計を実行するようになっていれば、applyした日から失敗します。調査した人に、今も使っていないかを確認してからにします。',
-              ],
-              [
                 '調査した人に確認し、この変更だけを先に元に戻す',
                 '今も使っているなら、接続元と理由をコードに書いて残します。使っていないなら、この1件だけのplanであることを確認してapplyします。ほかの変更と分けておくと、問題が起きたときに原因を絞れます。',
+                true,
+              ],
+              [
+                'ほかの変更と一緒に、そのままapplyする',
+                '不要になった接続は拒否されます。調査用のサーバーから定期的に集計を実行するようになっていれば、applyした日から失敗します。ほかの変更も同時に反映されるので、原因を絞るのにも時間がかかります。今も使っていないかを、先に調査した人に確認します。',
+                false,
               ],
             ]}
           />
@@ -605,12 +631,14 @@ export function Infra({ tab }: ChapterProps) {
             hint="社内の申請システムで、ユーザーデータに書いたNginxのタイムアウトを60秒から120秒に変え、applyしました。Terraformは成功しましたが、申請の画面は60秒でエラーになります。最初に何を確認しますか。"
             options={[
               [
-                'もう一度applyする',
-                'stateには新しいユーザーデータが記録されているので、planは「No changes」になり、何も実行しません。',
-              ],
-              [
                 'サーバーで nginx -T を実行し、今の値を調べる',
                 '60秒のままなら、ユーザーデータが実行されていません。最初の起動のときだけ実行されるものだからです。今のサーバーには設定ファイルを配布し、ユーザーデータは、次に作るサーバーのために残します。',
+                true,
+              ],
+              [
+                'もう一度applyする',
+                'stateには新しいユーザーデータが記録されているので、planは「No changes」になり、何も実行しません。',
+                false,
               ],
             ]}
           />
@@ -780,7 +808,7 @@ export function Infra({ tab }: ChapterProps) {
             第73章で使ったSession
             Managerなら、SSHの鍵がなくてもサーバーのシェルを開けます。開ける人はIAMの権限で決まります。チームを離れた人の権限を1か所で消せば、どのサーバーにも接続できません。踏み台サーバーも、受信を許可するポートも不要です。
           </p>
-          <p>使うには、サーバーごとに次の3つを準備します。1つでも欠けていると、接続先の一覧にそのサーバーが表示されません。</p>
+          <p>使うには、サーバーごとに次の3つを準備します。接続先の一覧にサーバーが表示されないときは、この3つを確認します。</p>
           <ul>
             <li>
               SSM Agentというプログラムを動かす。UbuntuやAmazon LinuxのAMIには、最初から入っているものが多い
@@ -794,7 +822,7 @@ export function Infra({ tab }: ChapterProps) {
             </li>
           </ul>
           <p>
-            AWSにログインできる人が、サーバーも操作できるようになります。パスワードを盗まれただけでは入れないように、AWSのログインには多要素認証（第13章）を必須にします。
+            この権限がある人のAWSのパスワードを盗まれると、サーバーも操作されます。パスワードだけでは入れないように、AWSのログインには多要素認証（第13章）を必須にします。
           </p>
           <p>
             誰がいつシェルを開いたかはCloudTrailで調べられます。シェルで実行したコマンドと出力は、保存先にCloudWatch
@@ -809,21 +837,23 @@ export function Infra({ tab }: ChapterProps) {
             にはデプロイ用の鍵だけを残します。こうすれば、人が加わっても離れても、一覧を変えずに済みます。
           </p>
           <p>
-            踏み台サーバーを消すのは、全員がSession
-            Managerで作業できるようになった後です。SSM
-            Agentが止まったサーバーには、この方法でも接続できません。そのサーバーを作り直すのか、ネットワークを使わずにログインできるEC2のシリアルコンソールで調べるのかを決め、踏み台サーバーがあるうちに1回試しておきます。シリアルコンソールには、パスワードを設定したユーザーも必要です。
+            踏み台サーバーを消すのは、全員の作業とCapistranoのデプロイを、Session
+            Managerの経由に切り替えた後です。SSM
+            Agentが止まったサーバーには、この方法でも接続できません。そのサーバーを作り直すのか、ネットワークを使わずにログインできるEC2のシリアルコンソールで調べるのかを決め、踏み台サーバーがあるうちに1回試しておきます。シリアルコンソールはAWSアカウントの設定で有効にするまで使えません。ログインにはパスワードを設定したユーザーも必要です。
           </p>
           <Decision
             label="毎朝6時に使われている、離れた人の鍵"
             hint="物流会社の配車アプリで、3台のサーバーに、去年チームを離れた人の公開鍵が残っていました。この1週間のログを調べると、その鍵で毎朝6時に1回だけ接続があります。接続元は社内の集計用のサーバーです。どうしますか。"
             options={[
               [
-                '見つけた今日のうちに、3台から消す',
-                '接続できる人はすぐに減りますが、翌朝の集計が失敗します。ログに見覚えのない接続元や、毎朝6時のほかの接続があれば、集計が止まっても先に消します。',
-              ],
-              [
                 '集計専用の鍵を登録し、翌朝の集計を確認してから消す',
                 '集計を止めずに消せます。新しい鍵の行は restrict,command="…" で始め、実行できるコマンドを集計の1つに限ります。それまでは離れた人の鍵でも接続できるので、消す日を決めておきます。',
+                true,
+              ],
+              [
+                '見つけた今日のうちに、3台から消す',
+                '接続できる人はすぐに減りますが、翌朝の集計が失敗します。ログに見覚えのない接続元や、毎朝6時のほかの接続があれば、集計が止まっても先に消します。',
+                false,
               ],
             ]}
           />
@@ -907,12 +937,14 @@ export function Infra({ tab }: ChapterProps) {
             hint="社員40人が使う備品管理アプリをEC2の1台で動かしています。設定を最後に変えたのは2年前です。作った担当者は異動し、手順書はありません。この構成をTerraformのコードにしますか。"
             options={[
               [
-                'コードにする',
-                '1台でも、故障したときに同じものを作れます。取り込んだ後は、プロバイダーの更新とplanの確認を続けられる人が必要です。担当者が決まっているなら、復旧の練習を兼ねて、コードから別の1台を作ってみます。',
-              ],
-              [
                 '設定の一覧とバックアップを残し、復旧の手順書を作る',
                 '2年間変えていないので、コードにしても使う機会はほとんどありません。パッケージの一覧、設定ファイル、DBのバックアップを保存し、別のサーバーで一度復旧できるかを試します。次に大きな変更をするときに、コードにするかをもう一度決めます。',
+                true,
+              ],
+              [
+                'コードにする',
+                '故障したときに同じものを作れます。ただし、取り込んだ後もプロバイダーの更新とplanの確認を続ける人が必要です。作った担当者は異動し、続ける人が決まっていません。2年間変えていない設定のために続ける作業としては、手間が大きすぎます。',
+                false,
               ],
             ]}
           />

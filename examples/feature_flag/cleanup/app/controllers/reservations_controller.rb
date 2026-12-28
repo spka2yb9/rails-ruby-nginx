@@ -14,7 +14,7 @@ class ReservationsController < ApplicationController
     form = params.expect(reservation: %i[name car_visit])
     @reservation = @event.reservations.new(form)
 
-    ticket = BookingIntake.call(event: @event, account: current_account,
+    ticket = BookingIntake.call(event: @event, account: @account,
                                 name: @reservation.name, source: "web",
                                 car_visit: @reservation.car_visit)
     ParkingGuideJob.perform_later(ticket) if ticket.car_visit?

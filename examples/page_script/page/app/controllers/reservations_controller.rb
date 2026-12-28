@@ -2,7 +2,7 @@ class ReservationsController < ApplicationController
   #region create
   def create
     event = Event.find(params[:event_id])
-    ticket = BookingIntake.call(event:, account: current_account,
+    ticket = BookingIntake.call(event:, account: @account,
                                 name: params.expect(:name), source: "web")
     respond_to do |format|
       format.json { render json: {id: ticket.id}, status: :created }

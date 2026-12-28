@@ -126,7 +126,7 @@ export function RubyMethodLab({ closure }: { closure: boolean }) {
                   <p>
                     {fixed
                       ? 'ラムダの中に "受付" と直接書いたので、prefix を変えても結果は同じです。'
-                      : 'ラムダは呼び出されるたびに、その時点の prefix を参照します。second と event.heading では、7行目で代入した値を使います。'}
+                      : 'ラムダは呼び出されるたびに、その時点の prefix を参照します。second と event.heading では7行目で代入した値を使います。'}
                   </p>
                 </>
               ) : (
@@ -192,7 +192,7 @@ export function DeclarationsLab({ view, select }: { view: View; select: (v: View
           <Code2 />
           モデルの宣言と呼び出しの結果
         </h2>
-        <span className="badge">Active Recordの実行記録</span>
+        <span className="badge record">Active Recordの実行記録</span>
       </div>
       <div className="declare-grid">
         <div>
@@ -256,7 +256,9 @@ export function DeclarationsLab({ view, select }: { view: View; select: (v: View
           {selected.missing ? (
             <div className="probe-failure">NoMethodError　{selected.missing}</div>
           ) : (
-            <div className="probe-value">{view.call === 'access' ? selected.value : summary(selected)}</div>
+            <div className="probe-value">
+              {Array.isArray(selected.value) ? summary(selected) : selected.value}
+            </div>
           )}
           <p>{explainCall(data, view.call)}</p>
         </div>

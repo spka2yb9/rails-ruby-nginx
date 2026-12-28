@@ -79,7 +79,7 @@ puts seconds / 3600`,
     },
     checked: {
       label: '作るときに確認',
-      ask: '最後の行では、開始と終了を逆に渡しています。何が表示されるでしょうか。',
+      ask: '最後の行では開始と終了を逆に渡しています。何が表示されるでしょうか。',
       code: `Period = Data.define(:starts_at, :ends_at) do
   def initialize(starts_at:, ends_at:)
     if ends_at <= starts_at

@@ -13,7 +13,7 @@ export function ReleaseLab({ step, open }: { step: number; open: (step: number) 
           <FileClock />
           初回のデプロイを1段階ずつ確認する
         </h2>
-        <span className="badge">実行記録と操作の再現</span>
+        <span className="badge record">実行記録と操作の再現</span>
       </div>
       <div className="release-map">
         <section>

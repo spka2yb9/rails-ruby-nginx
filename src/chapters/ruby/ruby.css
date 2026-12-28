@@ -43,8 +43,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
-  padding: 11px 14px 13px;
+  padding: 11px var(--pad) 13px;
   border-top: 1px solid var(--line);
+}
+.rb-run .plain {
+  margin: 0;
 }
 .rb-run .run-action {
   margin: 0;
@@ -119,10 +122,6 @@
   font-size: 12.5px;
   line-height: 1.55;
   overflow-wrap: anywhere;
-}
-.rb-lab .badge {
-  background: #e5f5ef;
-  color: #146551;
 }
 /* 記録の実習　コードの1行が入るように、左の列を広げる */
 .journey.rb-record {

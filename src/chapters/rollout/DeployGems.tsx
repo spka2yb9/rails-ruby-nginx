@@ -62,10 +62,14 @@ export function DeployGems({ show, select }: Props) {
         ]}
       />
       <CodeBlock
-        title="config/deploy.rb（環境変数とロール）"
+        title="config/deploy/staging.rb（環境変数とロール）"
         lang="rb"
         code={'set :service_unit_env_files, ["/etc/events/staging.env"]\nset :sidekiq_roles, :job'}
       />
+      <p>
+        環境変数のファイルは環境ごとに違うので、<code>config/deploy.rb</code>{' '}
+        には書きません。書くと、本番環境のPumaにもステージング用のファイルが渡ります。
+      </p>
       <p>
         gemのサービスは <code>deploy</code>{' '}
         ユーザーの権限で動きます。環境変数のファイルをこのユーザーが読めるようにしておかないと、起動に失敗して502が続きます。
@@ -163,10 +167,12 @@ export function DeployGems({ show, select }: Props) {
           [
             '1行だけの変更なので、マージしてデプロイする',
             'プリロードが有効なら、phased restartではなくhot restartになります。デプロイは成功と表示されても、前のバージョンが残ることや、起動に時間がかかって強制終了されることがあります。',
+            false,
           ],
           [
             'Pumaの設定も読み、ステージング環境で試してからマージする',
             'preload_app!、prune_bundler、directory の3つがそろっているかを確認できます。足りなければ、先に config/puma.rb だけをデプロイします。その後、求人ページを開き続けながらデプロイし、502が返らないことと、新しいバージョンに変わることを確かめます。',
+            true,
           ],
         ]}
       />
@@ -188,8 +194,8 @@ export function GemService({ show, select }: Props) {
         使うのは、第68章で触れたsystemdのソケットユニットです。<code>puma_bind</code> には <code>config/puma.rb</code> の{' '}
         <code>bind</code> と同じ値を書きます。Pumaが待ち受ける場所は <code>config/puma.rb</code> で決まり、
         <code>puma_bind</code>{' '}
-        はソケットユニットやNginxの設定を作るときに使われます。書かないと、第63章で調べたソケットのファイルを使う設定になり、
-        <code>bind</code> と一致しません。
+        はソケットユニットやNginxの設定を作るときに使われます。書かないと、第63章で調べたソケットのファイルで待ち受ける設定になります。
+        <code>bind</code> と一致しないので、Pumaは自分でポートを開き、再起動中の502を防げません。
       </p>
       <CodeBlock
         title="config/deploy.rb"
@@ -297,7 +303,7 @@ systemctl --user status events_puma_staging
           <code>sidekiq_concurrency</code> などの値を <code>config/sidekiq.yml</code> に移す
         </li>
         <li>
-          <code>config/deploy.rb</code> に <code>service_unit_env_files</code>、<code>puma_role</code>、
+          環境ごとの設定ファイルに <code>service_unit_env_files</code>、<code>puma_role</code>、
           <code>sidekiq_roles</code> を書く。ロールのデフォルトは <code>app</code> から、Pumaは <code>web</code>
           、Sidekiqは <code>worker</code> に変わる
         </li>
@@ -339,10 +345,12 @@ systemctl --user status events_puma_staging
           [
             'サービスが消えたと考え、ユニットファイルを作り直す',
             'ユーザーのサービスは --user を付けないと表示されません。すでにあるサービスとは別に2つ目のPumaを起動すると、同じポートで待ち受けられず、起動に失敗します。',
+            false,
           ],
           [
             'デプロイに使うユーザーで systemctl --user を実行する',
             'サービスの状態と、ユニットファイルに書かれたログの場所が分かります。起動に失敗した理由は shared/log の puma.log に、例外の詳しい内容は puma_error.log に残っています。',
+            true,
           ],
         ]}
       />

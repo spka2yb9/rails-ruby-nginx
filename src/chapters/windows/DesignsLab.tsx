@@ -151,7 +151,9 @@ export function PlanLab({ plan, select }: { plan: Plan; select: (v: Plan) => voi
       result={
         none
           ? '仕様変更がなければ、どの案でも変更する行はありません。'
-          : `変更するファイルが最も少ないのは${least.files.join('と')}、行が最も少ないのは${least.lines.join('と')}です。`
+          : least.files.join() === least.lines.join()
+            ? `変更するファイルも行も、最も少ないのは${least.files.join('と')}です。`
+            : `変更するファイルが最も少ないのは${least.files.join('と')}、行が最も少ないのは${least.lines.join('と')}です。`
       }
     >
       {(['files', 'lines'] as const).map((key) => (

@@ -105,7 +105,8 @@ export function callBeats(from: Caller, scene: Scene): Beat[] {
     from === 'console'
       ? { lane: 0, text: refused ? '例外のクラス名とメッセージがターミナルに表示されました。' : '戻り値として予約が返りました。', state: refused ? 'refused' : 'done' }
       : { lane: 1, code: String(result), text: statuses[String(result)], state: refused ? 'refused' : 'done' }
-  return [request, ...beats, answer, reply]
+  // 例外は with_lock の中で発生し、その後でロールバックされる。
+  return [request, ...(refused ? beats.toSpliced(-1, 0, answer) : [...beats, answer]), reply]
 }
 
 /* 仕様変更ごとに、2つの書き方で修正した場所を比べる */
@@ -130,7 +131,7 @@ export const pickTrial = (request: Request, design: Design) =>
 export function describeTrial(request: Request, design: Design) {
   const { files, examples } = pickTrial(request, design)
   const passed = examples.length - failures(examples).length
-  return `${files.length}個のファイルで${lineCount(files)}行を変更しました。RSpecは${examples.length}件のうち${passed}件が成功しました。`
+  return `${files.length}個のファイルで${lineCount(files)}行を変更しました。RSpecは${examples.length}件${passed === examples.length ? 'とも' : `のうち${passed}件が`}成功しました。`
 }
 
 /* ルールを書く場所 */

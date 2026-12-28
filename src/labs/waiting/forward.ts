@@ -141,7 +141,7 @@ export function headerRows(setting: Setting, way: Way) {
     { name: 'Nginxが記録した接続元', value: r.nginx, ok: r.nginx === visitor },
     { name: 'request.remote_ip', value: r.rails.ip, ok: r.rails.ip === visitor },
     { name: 'request.host', value: r.rails.host, ok: r.rails.host === 'events.example.com' },
-    { name: 'request.ssl?', value: String(r.rails.https), ok: direct || r.rails.https },
+    { name: 'request.ssl?', value: r.rails.https + (direct ? '（HTTPで直接送ったので、正しい値）' : ''), ok: direct || r.rails.https },
     { name: '完了画面のURL', value: r.to, ok: direct || r.to === site },
   ]
 }
@@ -211,6 +211,7 @@ export function reloadBeats(edit: Edit): ReloadBeat[] {
       out: reload.out,
       state: reload.code ? ('refused' as const) : undefined,
       live,
+      ...(reload.code ? {} : { answer: 'まだ送っていない' }),
     },
     {
       lane: 1,

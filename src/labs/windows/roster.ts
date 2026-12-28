@@ -20,7 +20,7 @@ export const sheetNotes: Record<Sheet, string> = {
   plain: 'UTF-8で保存されています。',
   quoted: 'UTF-8で保存されています。コンマを含む名前は " で囲まれています。',
   bom: 'UTF-8で保存されています。email の前にBOMというデータがありますが、画面には表示されません。',
-  cp932: 'CP932で保存されています。下の表示は、読めるようにUTF-8に変換したものです。',
+  cp932: 'CP932で保存されています。下の表示は読めるようにUTF-8に変換したものです。',
 }
 export const pickReading = (sheet: Sheet, way: Way) => records.readings.find((r) => r.file === sheet && r.way === way)!
 const cell = (v: string | null | undefined) => v ?? 'nil'
@@ -112,7 +112,7 @@ export function report(rows: Line[]) {
   const reason = (particle: string) => refused.map((r) => `${r.line}行目${particle}「${reasons[r.reason!]}」`).join('、')
   if (refused.length && !count('booked')) return reason('が') + `のため、${rows.length}行とも登録していません。`
   const head = `${rows.length}行のうち${count('booked')}行を登録しました。`
-  if (!refused.length) return count('pending') ? head + `${count('pending')}行はまだ登録していません。` : head
+  if (!refused.length) return count('pending') ? head + `${count('pending')}行はまだ登録していません。` : `${rows.length}行とも登録しました。`
   return head + reason('は') + 'のため登録できませんでした。'
 }
 

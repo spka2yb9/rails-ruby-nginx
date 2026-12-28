@@ -27,7 +27,7 @@ export function stopRows(scene: Scene, code: Code) {
 const notes: Record<Scene, Record<Code, string>> = {
   gone: {
     before: '届かない宛先に送信を続けるので、バウンスした割合が高くなります。',
-    after: '同じ宛先には、どちらのメールも送信しません。',
+    after: '同じ宛先にはどちらのメールも送信しません。',
   },
   full: {
     before: '時間を置けば届くことがあるので、送信を続けます。',
@@ -35,7 +35,7 @@ const notes: Record<Scene, Record<Code, string>> = {
   },
   complaint: {
     before: '迷惑メールとして報告した人に、同じ差出人からのメールを送信し続けます。',
-    after: '報告した人には、どちらのメールも送信しません。',
+    after: '報告した人にはどちらのメールも送信しません。',
   },
   asked: {
     before: 'お知らせだけが停止し、予約確認メールは届きます。',

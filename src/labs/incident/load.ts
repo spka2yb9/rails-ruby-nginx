@@ -1,6 +1,6 @@
 import records from '../../../examples/server_load/records.json'
 
-/* 第86章　CPUとディスクの待ち。CPUが2つの使い捨ての仮想マシンで取った記録を使う。 */
+/* 第86章 CPUとディスクの待ち。CPUが2つの使い捨ての仮想マシンで取った記録を使う。 */
 export const states = [
   { value: 'idle', label: 'コピーする前' },
   { value: 'disk', label: '4つのログを同時にコピー' },
@@ -47,11 +47,13 @@ export function pickState(state: State) {
     { cells: ['wa', `${wait}%`, 'CPUは空いていて、読み書きを待っていた時間'], fit: wait < 20 },
     { cells: ['st', `${stolen}%`, 'ほかの仮想マシンなどにCPUを使われた時間'], fit: stolen < 10 },
   ]
+  // steal のロードアベレージには、直前に動かしていた4つのプロセスの分が残っているので表示しない。
+  const load = state === 'steal' ? `計算に使えたのは${used}%だけです。` : `${cpus}つのCPUに対し、直前の1分のロードアベレージは${loadOf(state)[0]}です。`
   return {
     vmstat: vmstat.join('\n'),
     processes: processes.join('\n'),
     rows,
     ok: rows.every((x) => x.fit),
-    result: `${cpus}つのCPUに対し、直前の1分のロードアベレージは${loadOf(state)[0]}です。${results[state]}`,
+    result: load + results[state],
   }
 }

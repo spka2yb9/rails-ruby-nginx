@@ -39,6 +39,8 @@ npm run dev
 
 「/」キーを押すと、全章の本文とコマンドを検索できます。検索画面には、よくある症状と依頼ごとに、読む節を順に並べています。エラーメッセージを貼り付けたときは、すべての語を含む節がなくても、近い節を表示します。用語集では、用語の意味と、その用語を初めて説明した節を確認できます。スキル一覧では、できるようになったことを記録し、その仕事を学ぶ節を開けます。業務のアプリのRailsが8.1より古いときは、「使い方」の一覧で、まだ使えない書き方と代わりの書き方を確認できます。
 
+節の最後には、別の業務での判断を尋ねる問いがあります。選択肢を選ぶと、正解かどうかと理由が表示されます。状況しだいでどちらも選べる問いでは、何で決めるかを説明します。
+
 各部の最後の演習では、テストが通るようにコードを直す、SQLを書く、依頼に返信する、差分をレビューするといった課題に取り組みます。採点はしません。ヒントと解答例はいつでも開けます。
 
 実習には4つの種類があり、右上の札で見分けられます。
@@ -48,7 +50,23 @@ npm run dev
 - シミュレーション: 画面の操作に合わせて、動作を再現したものです。
 - 架空の事例: 教材用に作った依頼文、会話、記録です。
 
-何を実際に動かし、何をシミュレーションにしたかは、各章の最後の「参考資料と動作環境」に書いてあります。実習の操作で、実際のサーバー、データベース、PCのプロセスが変わることはありません。入力した内容は外部に送信しません。最後に読んだ位置、読み終えた節、スキル一覧のチェック、演習に書いたコードと文章は、使っているブラウザの中にだけ保存します。
+何を実際に動かし、何をシミュレーションにしたかは、各章の最後の「参考資料と動作環境」に書いてあります。実習の操作で、実際のサーバー、データベース、PCのプロセスが変わることはありません。演習に書いたコードと文章は、使っているブラウザの中にだけ保存します。
+
+## 進捗と同期
+
+上の帯の「進捗」を押すと、読み終えた節の数と、部と章ごとの進み具合を確認できます。節の終わりまで読むと、読了として記録します。読み直すときは、章ごとに読了の記録を消せます。
+
+進捗はブラウザに保存します。ほかの端末でも続きから読むときは、同じ画面でGitHub Gistに接続してください。
+
+1. 「gist 権限だけを付けたトークンを作成」のリンクを開き、GitHubでトークンを作ります。
+2. トークンを貼り付けて、「接続する」を押します。
+3. ほかの端末でも、同じGitHubアカウントのトークンで接続します。前に作ったGistを自動で見つけて、進捗を合わせます。
+
+同期するのは、読み終えた節、スキル一覧のチェック、最後に読んだ節の3つです。変更の1秒後、1分ごと、画面に戻ったときに自動で同期します。演習に書いた内容と、節の中で読んでいた位置は送信しません。
+
+- 進捗はシークレットGistに保存します。検索や一覧には表示されませんが、URLを知っている人は誰でも閲覧できます。
+- トークンはブラウザのlocalStorageに保存し、GitHubのAPIにだけ送信します。同じオリジンのほかのページからも読み取れるので、`gist` 以外の権限を付けないでください。
+- 「接続を解除」を押すと、その端末からトークンを消します。Gistと、ブラウザに保存した進捗は残ります。
 
 第4部と第12部の仮想ターミナルは、別の教材 `linux-learning` のエンジンをライセンスごと [src/linux](src/linux) にコピーしたものです。[ライセンス](src/linux/lifo/LICENSE) と [由来](src/linux/lifo/README.md) も同梱しています。
 
@@ -59,6 +77,7 @@ npm run dev
 | `src/*.ts` | 章題、節の名前、検索語、出典、用語集。部ごとに1ファイル |
 | `src/chapters/` | 各章の本文と実習の画面。`*.info.ts` に章題などを書いた章は、自動で目次に加わる |
 | `src/chapters/practice/` | 各部の最後の演習。課題のデータは `*.task.ts` |
+| `src/progress.ts`、`src/sync.ts` | 進捗の記録と、GitHub Gistとの同期 |
 | `src/labs/` | 実習のデータと計算 |
 | `src/components/` | 実習とコード表示の共通部品 |
 | `examples/` | 本文に載せるコードと、実行記録を取るスクリプト |
@@ -111,7 +130,7 @@ bash record.sh members  # 第13〜18章
 
 | 部 | 引数と章 |
 |---|---|
-| 第1〜3部 | 引数なし（3〜11、40）、`boot`（2）、`first_commands`（5〜7）、`event_editor`（12）、`members`（13〜18）、`existing_auth` と `club_site`（13）、`roster_policy`（14）、`clock_zones`（15）、`note_encryption` と `personal_data` と `devise_email`（17）、`review_history`（18）、`merge`（19） |
+| 第1〜3部 | 引数なし（3〜11、40）、`boot`（2）、`first_commands`（5〜7）、`event_editor`（12）、`members`（13〜18）、`existing_auth` と `club_site`（13）、`member_tables`（13、16。マイグレーションの確認だけで、記録は作らない）、`roster_policy`（14）、`clock_zones`（15）、`note_encryption` と `personal_data` と `devise_email`（17）、`review_history`（18）、`merge`（19） |
 | 第4部 | `server`（21・22）、`proxy`（21・22・24）、`certificate_renewal`（24）、`release`（25・26）、`repo_access`（25） |
 | 第5部 | `investigation`（27・28）、`methods`（29）、`request`（31）、`drawing`（32） |
 | 第6部 | `roster_count`（33）、`period`（34）、`outcomes`（35）、`fee` と `unit_prices`（36） |
@@ -122,13 +141,14 @@ bash record.sh members  # 第13〜18章
 | 第11部 | `route`（61）、`forward`（62）、`gateway` と `ports` と `reuse` と `unix_socket`（63、67）、`threads` と `queue_time`（64）、`preload` と `allocator` と `retained_objects` と `low_memory`（65）、`pool` と `query_limit` と `connection_limit` と `connection_errors`（66）、`status` と `weather`（67） |
 | 第12部 | `cutover` と `release_dirs` と `job_stop` と `deploy_gems`（69）、`columns` と `stuck_ddl`（70）、`fleet`（71）、`aftermath`（72） |
 | 第13部 | `pipeline`（73）、`feature_flag`（74）、`container`（75）、`infra` と `server_access` と `server_secrets`（76） |
-| 第14部 | `goals` と `structured_log`（77）、`spans` と `page_speed`（78）、`associations`（79）、`indexes` と `unused_index` と `bulk_write` と `statement_digest` と `plan_change`（80）、`event_words` と `event_spelling` と `event_index` と `event_growth`（81）、`stale_seats` と `shared_form` と `cdn_assets` と `fragment_cache` と `cache_store` と `redis_memory` と `redis_move`（82）、`primary_keys` と `read_replica` と `partitions` と `table_swap` と `emoji_name` と `shards`（83）、`load` と `quiet_log`（84）、`order_indexes`（演習） |
+| 第14部 | `goals` と `structured_log`（77）、`spans` と `page_speed`（78）、`associations`（79）、`indexes` と `unused_index` と `bulk_write` と `statement_digest` と `plan_change`（80）、`event_words` と `event_spelling` と `event_index` と `event_growth`（81）、`stale_seats` と `shared_form` と `cdn_assets` と `fragment_cache` と `cache_store` と `redis_memory` と `redis_move`（82）、`primary_keys` と `read_replica` と `partitions` と `table_swap` と `emoji_name` と `shards`（83）、`load` と `quiet_log` と `crawlers`（84）、`order_indexes`（演習） |
 | 第15部 | `alb_log`（85）、`full_disk` と `log_rotation` と `server_load` と `same_error` と `old_server`（86）、`restore_point`（87）、`repair_records`（88）、`leak_check` と `dual_password` と `security_sheet`（89）、`prevention` と `error_report` と `failover`（90） |
-| 第16部 | `event_report` と `takeover`（91）、`tenants` と `legacy_import` と `old_urls` と `closed_staging`（92）、`club_login`（93）、`reservation_split`（94）、`boundaries`（95）、`upgrade` と `gem_override` と `gem_update` と `ruby_version_audit` と `server_update` と `mysql_upgrade`（96）、`gem_facts` と `calendar_file` と `gem_removal` と `gem_release` と `inquiry_summary`（97） |
+| 第16部 | `event_report` と `takeover`（91）、`tenants` と `legacy_import` と `old_passwords` と `old_urls` と `closed_staging`（92）、`club_login`（93）、`reservation_split`（94）、`boundaries`（95）、`upgrade` と `gem_override` と `gem_update` と `ruby_version_audit` と `server_update` と `mysql_upgrade`（96）、`gem_facts` と `calendar_file` と `gem_removal` と `gem_release` と `inquiry_summary`（97） |
 | 第17部 | `spike`（98）、`design_review` と `large_change`（99）、`ai_change`（100）、`onboarding`（101）、`waitlist`（102）、`three_domains`（104） |
 
 第30章は `bundle exec rspec runtime/loading_spec.rb` で取り直します。第23章のユニットファイルは `systemd-analyze verify "$PWD/puma.service"` で構文を確認できます。
 
+- `booking_app`、`measure_app`、`notices`、`rollout`、`virtual_machine`、`waiting_tools` には、複数の記録が一緒に使うアプリやスクリプトを入れています。単独では実行しません。`views` には、本文に表示するビューがあります。
 - 8443番や9292番などのポートを使う記録があります。ほかのプロセスが使っているときは、番号を表示して終了し、JSONは更新しません。
 - `forward`、`threads`、`preload`、`status` と第12部の記録は、Linuxの `unshare` コマンドで専用のネットワークを作って実行します。
 - `proxy` と `release` にはTLSに対応したNginxも必要です。場所は環境変数 `NGINX_BIN` で指定できます。
@@ -141,7 +161,7 @@ bash record.sh members  # 第13〜18章
 - `system_spec` と、同じアプリを使う `accessibility` ではGoogle Chromeを使います。同じバージョンのChromeDriverは、`selenium-webdriver` が自動でダウンロードします。
 - `container` は、Dockerイメージをビルドして動かします。`infra` には `terraform`、`aws`、`jq` のコマンドが必要です。AWSには接続せず、APIの代わりをするMotoをDockerで起動します。`server_secrets` も `aws` のコマンドとMotoを使い、`bash server_secrets/record.sh` で直接実行します。
 - `takeover` と `connection_limit` は、MySQLのコンテナを自分で起動します。`bash takeover/record.sh` のように直接実行します。`security_sheet` も、Motoを自分で起動するので直接実行します。
-- `repo_access` は、2つのコンテナでSSHのサーバーを動かします。`closed_staging` はNginxだけを使います。どちらも `bash repo_access/record.sh` のように直接実行します。
+- `repo_access` は、2つのコンテナでSSHのサーバーを動かします。`closed_staging` と `crawlers` はNginxだけを使います。どれも `bash repo_access/record.sh` のように直接実行します。
 - `ruby_version_audit` は、バージョンの違うRubyのDockerイメージを3つ使います。`bash ruby_version_audit/record.sh` のように直接実行します。
 - `gem_update` や `slow_regexp` のようにMySQLを使わない記録は、`bash gem_update/record.sh` のように直接実行できます。必要なものと実行方法は、各ディレクトリの `record.sh` の先頭に書いてあります。`gem_update` の結果は、rubygems.orgに公開されているバージョンによって変わります。
 - `allocator` にはjemallocのライブラリが必要です。場所は環境変数 `JEMALLOC` で指定できます。

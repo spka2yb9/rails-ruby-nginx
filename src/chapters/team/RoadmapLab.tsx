@@ -75,7 +75,7 @@ export function RankLab({ order, select }: { order: Order; select: (order: Order
         <summary>9位から23位までを見る</summary>
         <Candidates label="9位から23位" list={got.rest} from={9} />
       </details>
-      <p className="lab-note">色の付いた行は、期限や法律に関係する作業です。作業量に幅がある候補は、真ん中の値で計算しています。</p>
+      <p className="lab-note">色の付いた行は期限や法律に関係する作業です。作業量に幅がある候補は、真ん中の値で計算しています。</p>
     </Lab>
   )
 }

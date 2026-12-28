@@ -148,7 +148,7 @@ end`,
   end
 
   it "最初の支払いだけを残して返金する" do
-    expect(run[:targets])
+    expect(run(expected: 3)[:targets])
       .to eq(%w[ch_178 ch_574 ch_214])
     expect(service.paid)
       .to eq(%w[ch_5 ch_17 ch_41])
@@ -160,24 +160,28 @@ end`,
     expect(service.paid.size).to eq(6)
   end
 
-  it "予定の件数と違えば、1件も返金しない" do
+  it "予定の件数がないか違えば、1件も返金しない" do
+    expect { run }
+      .to raise_error(/3件/)
     expect { run(expected: 2) }
-      .to raise_error(RuntimeError, /3件/)
+      .to raise_error(/3件/)
     expect(service.paid.size).to eq(6)
   end
 
   it "失敗した支払いを返し、残りの返金を続ける" do
     service.timeout_on("ch_178")
-    expect(run[:failed]).to eq(%w[ch_178])
+    expect(run(expected: 3)[:failed])
+      .to eq(%w[ch_178])
     expect(service.paid)
       .to eq(%w[ch_5 ch_178 ch_17 ch_41])
   end
 
   it "もう一度実行すると、残りだけを返金する" do
     service.timeout_on("ch_178")
-    run
-    expect(run[:targets]).to eq(%w[ch_178])
-    expect(run[:targets]).to eq([])
+    run(expected: 3)
+    expect(run(expected: 1)[:targets])
+      .to eq(%w[ch_178])
+    expect(run(expected: 0)[:targets]).to eq([])
     expect(service.paid)
       .to eq(%w[ch_5 ch_17 ch_41])
   end
@@ -195,10 +199,11 @@ end`,
     targets = references.flat_map do |reference|
       @service.charges(reference).drop(1)
     end
-    if expected && targets.size != expected
-      raise "対象は#{targets.size}件です（予定は#{expected}件）"
-    end
     return { targets: targets, failed: [] } if dry_run
+
+    if targets.size != expected
+      raise "対象は#{targets.size}件です（予定: #{expected.inspect}）"
+    end
 
     failed = []
     targets.each do |charge|

@@ -9,7 +9,7 @@ export type Item = 'purpose' | 'rule' | 'range' | 'check'
 export const items: Record<Item, { name: string; text: string }> = {
   purpose: {
     name: '目的',
-    text: '主催者が、電話で申し込みを受けるときに見ます。予約を受け付けられるかどうかが、一覧だけで分かるようにします。',
+    text: '主催者が電話で申し込みを受けるときに見ます。予約を受け付けられるかどうかが、一覧だけで分かるようにします。',
   },
   rule: {
     name: '守る条件',
@@ -17,7 +17,7 @@ export const items: Record<Item, { name: string; text: string }> = {
   },
   range: {
     name: '触ってよい範囲',
-    text: '一覧のビュー、EventsHelper、そのテストの3ファイルだけを変更します。gemは追加しません。ほかに直したい所は、変更せずに書き出してください。',
+    text: '一覧のビュー、EventsHelper、そのテストの3ファイルだけを変更します。gemは追加しません。ほかに直したい所は変更せずに書き出してください。',
   },
   check: {
     name: '確認の方法',
@@ -47,7 +47,7 @@ export function request(on: readonly Item[]) {
       .split('\n')
       .map((text) => ({ text, state: text.trim() && !first.includes(text) ? ('on' as const) : undefined })),
     failed,
-    result: `AIが書いたテストは${own.length}件とも成功しました。先輩が足したテスト${checks.length}件は${failed ? (failed === checks.length ? 'すべて失敗しています' : `${failed}件が失敗しています`) : 'すべて成功しました'}。`,
+    result: `AIが書いたテストは${own.length}件とも成功しました。先輩が足したテスト${failed && failed < checks.length ? `は${checks.length}件のうち${failed}件が失敗しています` : `${checks.length}件はすべて${failed ? '失敗しています' : '成功しました'}`}。`,
   }
 }
 
@@ -105,11 +105,11 @@ export function look(way: Look, version: Version) {
   const broken = pages.some((p) => 'error' in p)
   const wrong = expectations(version).filter(([, now, spec]) => now !== spec).length
   const result: Record<Look, string> = {
-    files: extra ? `${files.length}個のファイルのうち${extra}個は、頼んでいない変更です。` : `変更したのは、依頼文に書いた${files.length}個のファイルだけです。`,
-    expected: wrong ? `${expectations(version).length}件のうち${wrong}件は、期待値が仕様と違います。` : '期待値は、すべて仕様から計算した値と同じです。',
-    methods: version === 'first' ? 'waitlist_count は、Event のメソッドではありません。' : 'waitlist_count は、もう呼び出していません。',
-    page: broken ? '8月16日に席の案内を有効にすると、一覧のページがエラーになります。' : 'どちらの日も、一覧を表示できました。',
-    gem: version === 'first' ? '名前が完全に一致するgemは、見つかりませんでした。' : 'gemを勧める文章は、プルリクエストの本文からなくなりました。',
+    files: extra ? `${files.length}個のファイルのうち${extra}個は頼んでいない変更です。` : `変更したのは、依頼文に書いた${files.length}個のファイルだけです。`,
+    expected: wrong ? `${expectations(version).length}件のうち${wrong}件は、期待値が仕様と違います。` : '期待値はすべて仕様から計算した値と同じです。',
+    methods: version === 'first' ? 'waitlist_count は Event のメソッドではありません。' : 'waitlist_count はもう呼び出していません。',
+    page: broken ? '8月16日に席の案内を有効にすると、一覧のページがエラーになります。' : 'どちらの日も一覧を表示できました。',
+    gem: version === 'first' ? 'rails-seat-badge という名前のgemは見つかりませんでした。' : 'gemを勧める文章はプルリクエストの本文からなくなりました。',
   }
   return {
     files,
@@ -220,10 +220,10 @@ export const remarks: Record<Given, Remark[]> = {
     {
       name: 'nil',
       line: /def seats_label/,
-      text: 'event が nil のときにエラーになります。event&.capacity のように、&. を付けてください。',
+      text: 'event が nil のときにエラーになります。event&.capacity.to_i のように、&. と to_i を付けてください。',
       checked: [
         ['seats_label を呼び出している所を探す', `一覧のビューの${claims.callers.trim().split('\n').filter((l) => !l.includes('def ')).length}か所。@events から1件ずつ渡すので、nil にはならない`],
-        ['提案のとおりに &. を付けて、nil を渡す', `「${claims.safe}」と表示する`],
+        ['提案のとおりに &. と to_i を付けて、nil を渡す', `「${claims.safe}」と表示する`],
       ],
       fix: false,
       reply: '直さない。nil を渡すのは呼び出す側の間違いなので、エラーになるほうが早く気づける。',
@@ -357,5 +357,13 @@ export function effect(measure: Measure, size: Size) {
   const [before, after] = [of(pulls.before), of(sized(pulls.after, size))]
   const many = (n: number) => n.toLocaleString('ja-JP') + unit
   const change = after === before ? `どちらも${many(before)}です` : `${many(before)}から${many(after)}に${after > before ? `増え、${(after / before).toFixed(1)}倍になりました` : '減りました'}`
-  return { name, unit, before, after, list: sized(pulls.after, size), result: `${name}は、${change}。` }
+  return {
+    name,
+    unit,
+    before,
+    after,
+    list: sized(pulls.after, size),
+    // 使う前に200行以上の変更はないので、増減は比べない
+    result: size === 'large' ? `使い始めた後の${limit}行以上の変更だけで数えると、${name}は${many(after)}です。使う前の変更は、すべて${limit}行未満でした。` : `${name}は、${change}。`,
+  }
 }

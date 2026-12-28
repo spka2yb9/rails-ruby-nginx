@@ -157,7 +157,7 @@ export const capacity = [
       'デッドロック Deadlocked 1213 ロックの順序 順番 予約先の変更 振替 入れ替え 500 FOR UPDATE',
       '外部キー 共有ロック 排他ロック counter_cache INSERT FOR SHARE with_lock カウンターキャッシュ',
       'ギャップロック gap lock ネクストキーロック next-key lock ファントムリード 0件 INSERT 待ち data_locks READ COMMITTED upsert ON DUPLICATE KEY UPDATE create_or_find_by',
-      'LockWaitTimeout 1205 時間切れ タイムアウト ロック待ち innodb_lock_wait_timeout sys.innodb_lock_waits PROCESSLIST Sleep KILL INNODB STATUS ERROR ERROR 1213 Mysql2::Error::TimeoutError Lock wait timeout exceeded; try restarting transaction Deadlock found when trying to get lock',
+      'LockWaitTimeout 1205 時間切れ タイムアウト ロック待ち innodb_lock_wait_timeout sys.innodb_lock_waits PROCESSLIST Sleep KILL INNODB STATUS ERROR ERROR 1213 Mysql2::Error::TimeoutError Lock wait timeout exceeded; try restarting transaction Deadlock found when trying to get lock innodb_print_all_deadlocks エラーログ',
       '再試行 リトライ retry 回数 間隔 use_transactional_tests 別接続 コネクション スレッド RSpec メール 2通',
     ],
     sources: [

@@ -81,7 +81,7 @@ export function ReceiptLab({ by, select }: { by: Matcher; select: (v: Matcher) =
         </div>
         <p role="status" className={wrong ? 'bad' : 'good'}>
           {wrong
-            ? `5回のうち${wrong}回は、主催者のルールと違う結果になりました。`
+            ? `5回のうち${wrong}回は主催者のルールと違う結果になりました。`
             : '5回とも、主催者のルールどおりになりました。'}
         </p>
       </div>
@@ -102,7 +102,7 @@ export function IndexLab({ view, select }: { view: LookupView; select: (v: Looku
           <SearchCheck />
           1万件の予約を検索する
         </h2>
-        <span className="badge">MySQLの実行記録</span>
+        <span className="badge record">MySQLの実行記録</span>
       </div>
       <div className="draw-options">
         <Choice
@@ -156,7 +156,7 @@ export function RaceLab({ view, select }: { view: RaceView; select: (v: RaceView
           <Users />
           続けて届いた2つの申し込み
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="draw-options">
         <Choice
@@ -184,7 +184,7 @@ export function RaceLab({ view, select }: { view: RaceView; select: (v: RaceView
           names={['先に届いた申し込み', '後から届いた申し込み']}
           moments={steps}
           at={at}
-          start="まだSQLを発行していません。どちらも会員ID 2の青木 葵さんが、イベント7に申し込みます。"
+          start="まだSQLを発行していません。どちらも会員ID 2の青木 葵さんがイベント7に申し込みます。"
           describe={(m, i) =>
             describeMoment(
               m,
@@ -274,11 +274,11 @@ export function UniqueLab({
               <>
                 <ol className="trial-steps">
                   {trial.steps.map((s, i) => {
-                    const done = !steps[i].error
+                    const { error, changed } = steps[i]
                     return (
                       <li key={i} className={odd.includes(i + 1) ? 'mismatch' : ''}>
                         <span>{s.label}</span>
-                        <b>{done ? '成功' : 'エラー'}</b>
+                        <b>{error ? 'エラー' : changed ? '成功' : '対象の行なし'}</b>
                         {odd.includes(i + 1) && (
                           <small>{s.expected ? '成功するはずの操作です。' : 'エラーにしたい申し込みです。'}</small>
                         )}
@@ -288,7 +288,7 @@ export function UniqueLab({
                 </ol>
                 <p className={odd.length ? 'bad' : 'good'}>
                   {odd.length
-                    ? `9回のうち${odd.length}回が、主催者のルールと違いました。`
+                    ? `9回のうち${odd.length}回が主催者のルールと違いました。`
                     : '9回とも、主催者のルールどおりになりました。'}
                 </p>
               </>

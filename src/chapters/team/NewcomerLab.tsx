@@ -39,7 +39,7 @@ export function ManualLab({ fix, select }: { fix: Fix; select: (fix: Fix) => voi
       badge="シミュレーション"
       options={<Choice label="手順書を直す人" options={choices(fixes)} value={fix} onChange={select} />}
       tone={next === 3 ? 'bad' : next ? undefined : 'good'}
-      result={`次に加わる人は、この手順書で${next ? `${next}回止まります。` : '止まりません。'}`}
+      result={`次に加わる人はこの手順書で${next ? `${next}回止まります。` : '止まりません。'}`}
     >
       <CodeLines label="次に加わる人が使う手順書（色の付いた行は、書き足した手順）" lines={manual(fix)} />
       <Bars label="環境の用意に使う時間" rows={rows} unit="時間" max={11} />
@@ -104,7 +104,7 @@ export function HandOverLab({ way, select }: { way: Way; select: (way: Way) => v
       <div className="fourth-column">
         <Rows label="最初のプルリクエストで出力したCSV" columns={head} rows={[row]} />
       </div>
-      <p className="lab-note">表は、最初のプルリクエストで出力したCSVの1件目です。色の付いた列を、印刷会社が名前として読み取ります。</p>
+      <p className="lab-note">表は最初のプルリクエストで出力したCSVの1件目です。色の付いた列を、印刷会社が名前として読み取ります。</p>
     </Lab>
   )
 }

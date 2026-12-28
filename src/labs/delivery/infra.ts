@@ -78,8 +78,8 @@ export const edited: Record<Change, string> = {
 }
 const applied: Record<Change, string> = {
   add: 'app01とapp02のIDは変わりません。',
-  resize: 'IDは同じですが、大きさを変える間は3台とも停止しました。',
-  ami: '3台を同時に削除してから作り直したので、動いているサーバーが0台になりました。',
+  resize: 'applyすると、IDは同じままですが、大きさを変える間は3台とも停止しました。',
+  ami: 'applyすると、3台を同時に削除してから作り直し、その間は動いているサーバーが0台になりました。',
   rename: 'AWSの設定は同じなのに、3台を削除して作り直します。',
   moved: '今のサーバーのまま、名前だけが変わります。',
   encrypt: '今のDBを削除し、空のDBを作ります。',
@@ -107,6 +107,11 @@ const compared: Record<Drift, string> = {
   resized: 'applyすると、app02を停止して元の大きさに戻します。',
   state_lost: 'app01〜app03は動いているのに、もう3台作ります。',
 }
+/** ECSのサービスで、ほかの仕組みが変えた2つの値。空きを詰め、長い行は途中で改行する */
+export const outsideLines = plans.scaled.lines
+  .filter((line) => line.startsWith('      ~ '))
+  .map((line) => line.trim().replace(/ +=/, ' =').replace(' -> "', '\n    -> "'))
+  .join('\n')
 export const describeDrift = (drift: Drift) => counts(plans[drift]) + compared[drift]
 export const ruleRows = () =>
   records.rules.map(({ port, from, description }) => [String(port), from, description, port === 80 ? 'ある' : 'ない'])
@@ -155,7 +160,10 @@ export const targetRows = (picked: readonly Target[]) =>
 export function describeTargets(picked: readonly Target[]) {
   const { changed, days } = total(picked)
   const all = total(targets.map((t) => t.id)).changed
+  const kept = !changed
+    ? 'のうち、コードの変更として残るものはありません'
+    : `${changed === all ? 'すべて' : `のうち${changed}回`}がコードの変更として残ります`
   return picked.length
-    ? `半年間の変更${all}回のうち${changed}回が、コードの変更として残ります。取り込みに${days}日かかります。`
+    ? `半年間の変更${all}回${kept}。取り込みに${days}日かかります。`
     : `半年間の変更${all}回はすべて手作業のままです。`
 }

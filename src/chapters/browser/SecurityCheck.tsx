@@ -159,7 +159,7 @@ export function SecurityCheck({ tab }: ChapterProps) {
           <p>
             ログインしていない人が予約の詳細を開くと、ログイン画面へリダイレクトします。ログインした後に元のページを開けるように、そのパスを <code>return_to</code>{' '}
             というパラメータで渡しています。<code>request.fullpath</code> は開こうとしたパスを、<code>?</code>{' '}
-            の後ろも含めて返すメソッドです。第50章で足したJSONの分岐は、次のコードでは省略しています。
+            の後ろも含めて返すメソッドです。フォームの送信先は、ログインした後にGETで開くと404になることがあるので渡しません。第50章で足したJSONの分岐は、次のコードでは省略しています。
           </p>
           <CodeBlock title="app/controllers/application_controller.rb（一部）" lang="rb" code={extractRegion(base, 'require')} />
           <p>
@@ -241,12 +241,14 @@ export function SecurityCheck({ tab }: ChapterProps) {
             label="IPアドレスを確認する時期"
             options={[
               [
-                '登録するときに1回',
-                '登録した後でも、ホスト名が指すIPアドレスは変えられます。登録のときは外部のサーバーを指し、通知を送るときには社内のサーバーを指しているかもしれません。',
-              ],
-              [
                 '通知を送るたび',
                 '接続する直前に確認し、確認したIPアドレスに接続します。登録のときの確認は入力の間違いを知らせるために使えます。',
+                true,
+              ],
+              [
+                '登録するときに1回',
+                '登録した後でも、ホスト名が指すIPアドレスは変えられます。登録のときは外部のサーバーを指し、通知を送るときには社内のサーバーを指しているかもしれません。',
+                false,
               ],
             ]}
             hint="相手のサーバーへ通知を送る機能では、URLを受け取るしかありません。申し込みがあるたびに、案内サイトが登録したURLへ通知します。登録されたURLのIPアドレスを、いつ確認しますか。"
@@ -323,7 +325,7 @@ export function SecurityCheck({ tab }: ChapterProps) {
           <CodeBlock title="app/controllers/events_controller.rb（一部）" lang="rb" code={extractRegion(partner, 'frame')} />
           <p>
             <code>frame_ancestors</code>{' '}
-            はこの画面を枠の中に表示してよいサイトを指定するCSPの項目です。対応しているブラウザはX-Frame-Optionsよりもこちらを優先します。青木さんが予約アプリにログインしているChromeで、案内サイトの枠の中に2つの画面を開くと、次の表の結果になりました。
+            はこの画面を枠の中に表示してよいサイトを指定するCSPの項目です。対応しているブラウザはX-Frame-Optionsよりもこちらを優先します。報告だけを受け取っている間は使われないので、CSPを有効にするまでは表示されません。青木さんが予約アプリにログインしているChromeで、案内サイトの枠の中に2つの画面を開くと、次の表の結果になりました。
           </p>
           <Rows label="枠の中に表示された画面" columns={['設定', '募集ページ', '予約の取り消しを確認する画面']} rows={frameRows} />
           <p>
@@ -568,6 +570,10 @@ export function SecurityCheck({ tab }: ChapterProps) {
           <p>
             Turnstileに接続できないときは、{bots.silent.seconds}秒であきらめて登録を受け付けます。その間は自動の送信も登録されますが、本物の参加者が1人も登録できなくなるよりよいと判断しました。<code>captcha:</code>{' '}
             のログが増えたら原因を調べます。
+          </p>
+          <p>
+            秘密鍵を間違えて設定すると、本物の参加者のトークンも無効と判定され、全員が422になります。原因が分かるように、レスポンスの <code>error-codes</code> に入っている理由もログに出力しました。
+            <code>invalid-input-secret</code> が出ていれば、秘密鍵を設定し直します。
           </p>
           <p>
             前に設定したCSPの <code>script-src</code> と <code>frame-src</code>{' '}

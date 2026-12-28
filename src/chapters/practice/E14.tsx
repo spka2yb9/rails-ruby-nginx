@@ -117,7 +117,9 @@ export function Practice({ tab }: ChapterProps) {
             2つ目のインデックスを <code>(status, deliver_on, ordered_at)</code>{' '}
             の順にしても、調理場の一覧が読むのは300行です。ところが、日ごとの件数はステータスを条件にしていないので、日付の範囲を絞り込めません。MySQLで試すと、20万行分のインデックスをすべて読みました。
           </p>
-          <p>本番環境のMySQLでは次の順に実行します。</p>
+          <p>
+            本番環境のMySQLでは第70章のように <code>lock_wait_timeout</code> を短くしてから、次の順に実行します。
+          </p>
           <CodeBlock title="新しいインデックスを追加してから、古いインデックスを削除する" lang="sql" code={rebuild.trim()} />
           <p>
             <code>company_id</code> は会社のテーブルを参照する外部キーです。<code>company_id</code>{' '}

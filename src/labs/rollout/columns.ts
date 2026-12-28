@@ -11,7 +11,7 @@ const count = (n: number) => n.toLocaleString('ja-JP')
 const consoleNotes: Record<string, string> = {
   table: 'SHOW CREATE TABLE はテーブルの定義を表示します。末尾の \\G は結果を縦に並べる指定です。note は NULL を許可する文字列のカラムで、loan_item はまだありません。',
   note: '「双眼鏡」を含む値は3種類ありますが、「双眼鏡は不要です」は借りない人の回答です。「車いすを使います」に当たる選択肢はありません。',
-  long: 'innodb_trx は、まだ終わっていないトランザクションの一覧です。IDが41のコネクションにトランザクションが残っています。query が NULL なので、今はSQLを実行していません。',
+  long: 'innodb_trx はまだ終わっていないトランザクションの一覧です。IDが41のコネクションにトランザクションが残っています。query が NULL なので、今はSQLを実行していません。',
   wait: '左はテーブルの定義を変更するとき、右は行を更新するときのロック待ちのタイムアウトです。単位は秒で、31536000秒は1年です。',
 }
 export const checks: Command[] = records.console.map((c) => ({ cmd: c.cmd, output: c.output, note: consoleNotes[c.key] }))
@@ -59,9 +59,11 @@ export function cellResult(version: Version, state: TableShape) {
   if (works(version, state)) return `${name}は、このテーブルで申し込みも名簿の表示もできます。`
   const { running, restarted } = pickCell(version, state)
   const bad = [
-    ...(running.borrow.ok && running.none.ok ? [] : ['申し込み']),
+    ...(running.none.ok ? [] : [running.borrow.ok ? '借りない申し込み' : '申し込み']),
     ...(running.read.ok ? [] : ['名簿の表示']),
   ].join('と')
+  // v4以降にとって「note だけ」は、変更前のテーブル。
+  if (state === 'note') return `${name}は、変更前のテーブルでは${bad}が失敗します。`
   return `${name}が動いている間にカラムをこのように変更すると、${bad}が失敗します。${restarted.ok && !running.borrow.ok ? '再起動すると成功します。' : ''}`
 }
 /** あるバージョンが保存した予約を、別のバージョンの名簿に表示したときの文字。 */

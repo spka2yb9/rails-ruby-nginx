@@ -63,7 +63,7 @@ export function momentsOf(photo: Photo, opening: Opening): Moment[] {
       spaced: !moved,
     },
     ...(moved ? [{ at: moved[0], label: '「申し込む」が下に動いた', shown: true, received: received(moved[0]), spaced: true }] : []),
-    ...waiting.map((at) => ({ at, label: '写真を受信している', shown: true, received: received(at), spaced: true })),
+    ...waiting.map((at) => ({ at, label: '写真の受信が続いている', shown: true, received: received(at), spaced: true })),
     ...(received(shown) < 1 ? [{ at: end, label: '写真の表示が終わった', shown: true, received: 1, spaced: true }] : []),
   ]
 }

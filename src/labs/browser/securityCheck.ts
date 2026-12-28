@@ -54,9 +54,9 @@ export const reports: Report[] = [
     title: 'ログイン後に外部サイトへ移れる',
     grade: '中',
     days: 0.5,
-    evidence: [['return_toに外部のURLを付けてログイン', `${redirect.status}　Location: ${redirect.location}`]],
+    evidence: [['return_toに外部のURLを付けてログイン', `${redirect.status}。${new URL(redirect.location).host}へ移動した`]],
     effects: {
-      before: 'ログインの後は、許可したサイトだけに移動する。',
+      before: 'ログインの後は許可したサイトだけに移動する。',
       after: '参加者が本物のログインの後に、偽の画面へ移される。',
       never: '参加者が本物のログインの後に、偽の画面へ移される。',
     },
@@ -150,8 +150,8 @@ export function judgePlan(plan: Plan) {
 }
 export function describePlan(plan: Plan) {
   const { days, fits, harms } = judgePlan(plan)
-  const load = `公開前の作業は${days}日です。${fits ? `${workdays}営業日に収まります。` : `${workdays}営業日に収まりません。`}`
-  if (!harms.length) return `${load}再現した被害は、公開した後には起きません。`
+  const load = days ? `公開前の作業は${days}日です。${fits ? `${workdays}営業日に収まります。` : `${workdays}営業日に収まりません。`}` : '公開前の作業はありません。'
+  if (!harms.length) return `${load}再現した被害は公開した後には起きません。`
   return `${load}公開した後に困る報告は${harms.length}件です（報告${harms.map((r) => reports.indexOf(r) + 1).join('、')}）。`
 }
 
@@ -207,7 +207,9 @@ interface Fetched {
 }
 export function pickFetch(fetcher: Fetcher, photo: Photo) {
   const { url, body, refused, hits } = records.fetch[fetcher][photo] as Fetched
-  return { url, hits, received: body ?? '', refused: refused ?? '', leaked: photo !== 'public' && body !== undefined }
+  /** 「メタデータ」という名前は本文に出てこないので、接続したアドレスで表示する。 */
+  const servers = hits.map((h) => (h.name === 'メタデータ' ? { ...h, name: '169.254.169.254' } : h))
+  return { url, hits: servers, received: body ?? '', refused: refused ?? '', leaked: photo !== 'public' && body !== undefined }
 }
 export function describeFetch(fetcher: Fetcher, photo: Photo) {
   const { hits, refused, leaked } = pickFetch(fetcher, photo)

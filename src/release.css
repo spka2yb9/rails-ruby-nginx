@@ -7,11 +7,6 @@
 .inspect-lab .panel-head {
   padding: 17px var(--pad);
 }
-.release-lab .badge,
-.inspect-lab .badge {
-  background: #f1edfc;
-  color: #6742a5;
-}
 .release-map {
   display: grid;
   grid-template-columns: minmax(220px, 1.22fr) auto minmax(152px, 0.85fr) auto minmax(196px, 1fr);

@@ -9,7 +9,7 @@ class Order < ApplicationRecord
       order = create!(account:, request_key: key)
       items.sort.each do |product_id, quantity|
         product = Product.lock.find(product_id)
-        raise Conflict, "out_of_stock" if product.sellable < quantity
+        raise Conflict, "out_of_stock" unless quantity.between?(1, product.sellable)
 
         product.update!(allocated: product.allocated + quantity)
         order.allocations.create!(product:, account:, quantity:)

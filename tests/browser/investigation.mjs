@@ -157,7 +157,7 @@ export async function check({ page, click, goto, text }) {
   await probeButtons.nth(2).click()
   await text('.probe-failure', 'event')
   await page.getByRole('checkbox', { name: 'belongs_to :event' }).check()
-  await text('.probe-value', 'イベント7')
+  await text('.probe-value', /^7$/)
   await click('イベント7の予約番号をすべて調べる')
   await text('.probe-value', '[1, 2, 3]')
   await probeButtons.last().click()

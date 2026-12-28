@@ -17,6 +17,13 @@ import 'prismjs/components/prism-hcl'
 // 127.0.0.1 の「127.0」だけに色が付いて読みにくいので、シェルの数字には色を付けない。
 delete Prism.languages.bash.number
 
+// names.include?(x) や Event.new の include と new はメソッドなので、キーワードの色を付けない。
+const { ruby, sql } = Prism.languages
+const words = (ruby.keyword as RegExp).source.replace('|new|', '|')
+ruby.keyword = new RegExp(`(?<!(?:^|[^.])\\.)(?:\\bdefined\\?|${words}(?![?!]))`)
+// SQLのキーワードは大文字で書いている。小文字の status や user は列の名前なので、色を付けない。
+sql.keyword = new RegExp((sql.keyword as RegExp).source)
+
 /*
  * コード表示。言語を足すときは上の prismjs/components/prism-<言語> の import と LANGS に1行ずつ追加する。
  *

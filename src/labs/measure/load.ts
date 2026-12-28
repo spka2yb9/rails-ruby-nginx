@@ -128,7 +128,8 @@ export function describePeople(people: number, rush: Rush) {
   const least = needed(people, rush)
   const peak = arriving(people, rush, 0)
   const speed = `1秒に最大${count(peak)}件の申し込みと${count(peak * model.pages)}回の募集ページの表示が届きます。`
-  return speed + (least ? `目標を守るには${least}台必要です。` : '6台でも目標を守れません。')
+  if (!least) return speed + '6台でも目標を守れません。'
+  return `${speed}目標を守るには${least}台必要です。${connections(least) > CONNECTION_LIMIT ? 'ただし、MySQLの接続数が上限を超えます。' : ''}`
 }
 
 /* 1台停止時の余裕 */

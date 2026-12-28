@@ -94,7 +94,13 @@ export function resendResult(key: KeyUse, scene: Scene): { good: boolean; text: 
   if (key === 'none')
     return scene === 'cancelled'
       ? { good: false, text: 'キャンセルしたはずの伊藤さんに、新しい予約が追加されました。' }
-      : { good: false, text: `予約は1件ですが、${second[1]} のエラーが返り、1回目が成功していたかどうかは分かりません。` }
+      : {
+          good: false,
+          text:
+            scene === 'twice'
+              ? `予約は1件ですが、2つ目には ${second[1]} のエラーが返り、1つ目と同じ申し込みかどうかは分かりません。`
+              : `予約は1件ですが、${second[1]} のエラーが返り、1回目が成功していたかどうかは分かりません。`,
+        }
   return scene === 'cancelled'
     ? { good: true, text: '新しい予約は追加せず、予約番号1が今はキャンセル済みであることを返しました。' }
     : { good: true, text: '予約は1件のままで、どちらにも同じ予約番号を返します。' }
@@ -177,7 +183,7 @@ export function deliveryStops(scene: Trouble, action: Action): TrailStop[] {
   ]
 }
 export function deliveryResult(scene: Trouble, action: Action): { tone?: 'good' | 'bad'; text: string } {
-  const { sent, state } = pickDelivery(scene, action)
+  const { first, sent, state } = pickDelivery(scene, action)
   if (scene === 'refused')
     return {
       tone: 'bad',
@@ -189,5 +195,5 @@ export function deliveryResult(scene: Trouble, action: Action): { tone?: 'good' 
       tone: 'good',
       text: action === 'ask' ? '再送せずに、受け付けられていたことを確認できました。' : 'メールは1通で、予約サービスの記録も sent になりました。',
     }
-  return { text: '受け付けられていないと分かりました。pending に戻したので、次に実行されるジョブで送信します。' }
+  return { text: `受け付けられていないと分かりました。pending ${first === state ? 'のままな' : 'に戻した'}ので、次に実行されるジョブで送信します。` }
 }

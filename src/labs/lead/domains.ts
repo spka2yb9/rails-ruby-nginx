@@ -39,7 +39,7 @@ const describeStock = (scene: Order) => (turns: Turn[], { who, sql, state }: Tur
     return state === 'refused' ? '会員IDと冪等キーが同じ注文があるので、重複エラーになりました。' : '注文の行を追加しました。'
   }
   if (sql.startsWith('INSERT INTO allocations'))
-    return state === 'refused' ? '同じ会員が、この商品をすでに注文しています。ユニークインデックスの重複エラーになりました。' : '注文した1個の引き当てを記録しました。'
+    return state === 'refused' ? '同じ会員がこの商品をすでに注文しています。ユニークインデックスの重複エラーになりました。' : '注文した1個の引き当てを記録しました。'
   if (sql.includes('SET on_hand')) return `倉庫にある個数を、数えた${numberIn(sql, 'on_hand')}個に変えました。`
   if (sql.includes('SET allocated')) return `引き当て済みの個数を${numberIn(sql, 'allocated')}個に変えました。`
   if (sql.includes('backordered')) return '最後に受け付けた注文を、入荷待ちに変えました。'
@@ -53,10 +53,10 @@ const stockLanes: Record<Order, string[]> = {
   count: ['倉庫の担当者が個数を入力する処理'],
 }
 const stockStarts: Record<Order, string> = {
-  last: '倉庫にある星座早見盤は1個です。2件の注文は、まだ始まっていません。',
-  cross: '倉庫には2つの商品が5個ずつあります。2件の注文は、まだ始まっていません。',
-  again: '倉庫にあるヘッドライトは5個です。注文は、まだ始まっていません。',
-  twice: '倉庫にあるヘッドライトは5個です。2つのリクエストは、まだ始まっていません。',
+  last: '倉庫にある星座早見盤は1個です。2件の注文はまだ始まっていません。',
+  cross: '倉庫には2つの商品が5個ずつあります。2件の注文はまだ始まっていません。',
+  again: '倉庫にあるヘッドライトは5個です。注文はまだ始まっていません。',
+  twice: '倉庫にあるヘッドライトは5個です。2つのリクエストはまだ始まっていません。',
   count: 'データベースには、ヘッドライトが倉庫に3個あり、3件の注文に1個ずつ引き当て済みと保存されています。倉庫で数えると2個でした。',
 }
 const stockResults: Record<Way, Record<Order, string>> = {
@@ -65,14 +65,14 @@ const stockResults: Record<Way, Record<Order, string>> = {
     cross: '在庫は5個ずつあるのに、2件目の注文がデッドロックのエラーになりました。',
     again: '在庫は4個残っているのに、翌日の注文が重複エラーになりました。',
     twice: '注文は1件です。ただし、2回目のリクエストは重複エラーになり、受け付けた注文番号を返せません。',
-    count: '入力した個数は保存されず、データベースの個数は3個のままです。倉庫には、3件目の注文に発送するヘッドライトがありません。',
+    count: '入力した個数は保存されず、データベースの個数は3個のままです。倉庫には3件目の注文に発送するヘッドライトがありません。',
   },
   adapted: {
     last: '2件目の注文は、1件目がコミットされてから個数を調べました。在庫切れのエラーを返し、1個を2人に販売していません。',
     cross: 'どちらも商品IDの順にロックしたので、2件目の注文は待った後に受け付けられました。',
     again: '翌日の注文は冪等キーが違うので、別の注文として受け付けました。',
     twice: '2回目のリクエストは1回目がコミットされるまで待ち、同じ注文番号1を返しました。注文は1件です。',
-    count: '数えた2個を保存し、最後に受け付けた注文を入荷待ちにしました。引き当て済みの個数は、倉庫にある個数と同じです。',
+    count: '数えた2個を保存し、最後に受け付けた注文を入荷待ちにしました。引き当て済みの個数は倉庫にある個数と同じです。',
   },
 }
 export function order(way: Way, scene: Order) {
@@ -123,9 +123,9 @@ function describeStep({ who, act, said, state, amount }: Step): [string, string]
     case 'return':
       return [`${actor}が差し戻す`, said === 'reviewed' ? 'エラー。すでに承認されている' : 'エラー。画面を開いた後で変更されている']
     case 'change':
-      return [`${actor}が${yen(amount)}に変更する`, `状態は ${state}`]
+      return [`${actor}が${yen(amount)}に変更する`, `状態は${state === 'submitted' ? '承認待ち' : '承認済みのまま'}`]
     case 'overdue':
-      return ['期限切れの処理が、返事のない申請を調べる', state === 'reviewed' ? '状態を reviewed に変えた' : '代理承認者に送る連絡を登録した']
+      return ['期限切れの処理が、返事のない申請を調べる', state === 'reviewed' ? '状態を承認済みに変えた' : '代理承認者に送る連絡を登録した']
     default:
       return [`${actor}が支払いの処理をする`, ok ? `${yen(amount)}を支払った` : 'エラー。承認されていない']
   }
@@ -140,7 +140,7 @@ const approvalResults: Record<Way, Record<Request, string>> = {
   adapted: {
     race: '先に保存した承認だけが残り、差し戻しはエラーになりました。課長が画面で見た12,000円を支払っています。',
     edited: '課長の承認はエラーになりました。変更後の48,000円を誰かが承認するまで、支払いません。',
-    later: '金額を変更した申請は、承認する前の状態に戻りました。もう一度承認されるまで、支払いません。',
+    later: '金額を変更した申請は承認する前の状態に戻りました。もう一度承認されるまで、支払いません。',
     overdue: '期限が過ぎても承認済みにはしません。代理承認者が9月10日に承認した後で、12,000円を支払いました。',
   },
 }
@@ -176,9 +176,9 @@ const guardLanes: Record<Domain, string[]> = {
   approval: ['課長の承認', '申請者による金額の変更'],
 }
 const guardStarts: Record<Domain, string> = {
-  booking: '定員3人のイベントに、予約が2件入っています。2件の申し込みは、まだ始まっていません。',
-  stock: '倉庫にあるヘッドライトは5個で、引き当て済みは0個です。2件の注文は、まだ始まっていません。',
-  approval: '申請者が、12,000円の経費を申請しました。課長は、まだ画面を開いていません。',
+  booking: '定員3人のイベントに、予約が2件入っています。2件の申し込みはまだ始まっていません。',
+  stock: '倉庫にあるヘッドライトは5個で、引き当て済みは0個です。2件の注文はまだ始まっていません。',
+  approval: '申請者が12,000円の経費を申請しました。課長はまだ画面を開いていません。',
 }
 const describeGuard = (domain: Domain, way: Guard) => (turns: Turn[], { who, sql, state }: Turn, i: number) => {
   const before = turns.slice(0, i)
@@ -213,8 +213,8 @@ const describeGuard = (domain: Domain, way: Guard) => (turns: Turn[], { who, sql
   return sql.includes('FOR UPDATE') ? '申請の行をロックしました。金額は48,000円、状態は submitted です。' : '課長が承認のボタンを押しました。読み取った行の金額は48,000円です。'
 }
 const guardResults: Record<Guard, string> = {
-  none: '3つの業務のどれも、条件を守れませんでした。',
-  lock: '予約と在庫は条件を守れました。課長は、画面で見ていない48,000円を承認しています。',
+  none: '3つの業務のどれも条件を守れませんでした。',
+  lock: '予約と在庫は条件を守れました。課長は画面で見ていない48,000円を承認しています。',
   version: '3つとも条件は守れましたが、在庫では残りが4個あるのに、2件目の注文がエラーになりました。',
 }
 export const domains = Object.keys(domainNames) as Domain[]
@@ -320,6 +320,6 @@ export function plan(chosen: Trait[]) {
   const picked = traits.filter((t) => chosen.includes(t)).map((t) => inspections[t])
   return {
     picked,
-    result: picked.length ? `調べることは${picked.length}つです。「${picked[0].look}」から始めます。` : '機能に当てはまる性質を選ぶと、調べることと、読み直す節が表示されます。',
+    result: picked.length === 1 ? `調べることは「${picked[0].look}」の1つです。` : picked.length ? `調べることは${picked.length}つです。「${picked[0].look}」から始めます。` : '機能に当てはまる性質を選ぶと、調べることと、読み直す節が表示されます。',
   }
 }

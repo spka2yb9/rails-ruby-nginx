@@ -27,7 +27,7 @@ sql = []
 watch = ActiveSupport::Notifications.subscribe("sql.active_record") { |event| sql << event.payload[:sql] }
 #region encrypt_all
 Migrating::Reservation.where.not(note: nil).find_each do |reservation|
-  reservation.encrypt
+  reservation.with_lock { reservation.encrypt }
 end
 #endregion
 ActiveSupport::Notifications.unsubscribe(watch)
@@ -89,4 +89,4 @@ rescue ActiveRecord::Encryption::Errors::Configuration => error
   error.message
 end
 
-puts JSON.generate({states:, encrypt_sql: sql.grep(/UPDATE/), reverted:, keys:, unnoticed:, rotated:, scheme:, fixed_key:, missing_key:, column:})
+puts JSON.generate({states:, encrypt_sql: sql.grep(/\AUPDATE/), reverted:, keys:, unnoticed:, rotated:, scheme:, fixed_key:, missing_key:, column:})

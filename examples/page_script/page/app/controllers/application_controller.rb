@@ -6,11 +6,12 @@ class ApplicationController < ActionController::Base
 
   #region require
   def require_account
-    return if current_account
+    @account = current_login&.account
+    return if @account
 
     respond_to do |format|
-      format.html { redirect_to login_path }
       format.json { render json: {message: "ログインし直してください"}, status: :unauthorized }
+      format.any { redirect_to login_path }
     end
   end
   #endregion

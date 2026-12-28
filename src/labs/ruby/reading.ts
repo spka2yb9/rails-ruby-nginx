@@ -25,5 +25,5 @@ export function describeRead(view: ReadView) {
     )
   if (view.way === 'load')
     return `${total}数を表示するだけの画面のために、Reservationのオブジェクトを${count(models)}個作っています。`
-  return `${total}Reservationのオブジェクトは作りません。データの量は、予約をすべて読み込む場合の約${(bytes / base.bytes) * 100 < 1 ? ((bytes / base.bytes) * 100).toFixed(1) : Math.round((bytes / base.bytes) * 100)}%です。`
+  return `${total}Reservationのオブジェクトは作りません。データの量は予約をすべて読み込む場合の約${(bytes / base.bytes) * 100 < 1 ? ((bytes / base.bytes) * 100).toFixed(1) : Math.round((bytes / base.bytes) * 100)}%です。`
 }

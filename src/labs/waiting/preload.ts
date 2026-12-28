@@ -104,7 +104,7 @@ export function pickStart(place: Place) {
     ok: r.wrong === 0 && alive,
     rows: [
       {
-        cells: ['在庫サーバーへの接続', `${r.asked}件のうち${r.wrong}件で、別の品のレスポンスを受け取った`],
+        cells: ['在庫サーバーへの接続', r.wrong ? `${r.asked}件のうち${r.wrong}件で、別の品のレスポンスを受け取った` : `${r.asked}件とも、問い合わせた品のレスポンスを受け取った`],
         fit: r.wrong === 0,
       },
       {

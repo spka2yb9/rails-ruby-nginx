@@ -177,7 +177,7 @@ export const incident: LessonInfo[] = [
       '権限の範囲 アクセスログ 閲覧記録 IPアドレス 送信元 照合 名簿 不正アクセス 影響範囲 監査',
       '個人情報保護委員会 個人情報保護法 速報 確報 報告期限 通知 法務 引き継ぎ 影響人数 変更履歴 二次被害',
       '再開 許可リスト allowed_addresses remote_ip 403 監査ログ roster_views アカウントの共有',
-      'セキュリティチェックシート 質問票 アンケート 取引先 ISMS ISO 27001 SOC 2 SOC 3 責任共有モデル AWS Artifact Pマーク 認証 監査 暗号化 StorageEncrypted 退職者 アカウントの棚卸し',
+      'セキュリティチェックシート 質問票 アンケート 取引先 ISMS ISO 27001 SOC 2 SOC 3 責任共有モデル AWS Artifact Pマーク 認証 監査 暗号化 StorageEncrypted 退職者 退職した人 異動 アカウントの棚卸し 棚卸し 権限の一覧 generate-credential-report get-credential-report 認証情報レポート mfa_active 多要素認証',
     ],
     sources: [
       ['個人情報保護委員会の漏えい等の対応', ppc + 'leakAction/'],
@@ -190,6 +190,7 @@ export const incident: LessonInfo[] = [
         'https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository',
       ],
       ['Railsガイドのセッションと secret_key_base', 'https://guides.rubyonrails.org/security.html#session-storage'],
+      ['MySQLの2つのパスワード', mysql + 'password-management.html#dual-passwords'],
       ['アクセスキーの入れ替えと無効化（AWS）', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html'],
       ['アクセスキーが漏れたときにAWSが付けるポリシー', 'https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSCompromisedKeyQuarantineV3.html'],
       ['不正な操作が疑われるときの対応（AWS）', 'https://repost.aws/knowledge-center/potential-account-compromise'],
@@ -205,6 +206,7 @@ export const incident: LessonInfo[] = [
       ['AWSのSOC報告書', 'https://aws.amazon.com/compliance/soc-faqs/'],
       ['AWSのISO/IEC 27001の認証', 'https://aws.amazon.com/jp/compliance/iso-27001-faqs/'],
       ['ISMSとは（情報マネジメントシステム認定センター）', 'https://isms.jp/isms/'],
+      ['IAMユーザーの認証情報のレポート', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html'],
     ],
     review: ['13/2', '14/1', '17/0', '49/1', '85/1'],
     environment:
@@ -222,7 +224,7 @@ export const incident: LessonInfo[] = [
       'TTD TTR MTTD MTTR 検知 復旧 平均復旧時間 所要時間 対応の記録 比較',
       'ポストモーテム 振り返り 事後検証 blameless 個人を責めない 原因 根本原因 経緯 うまくいったこと 運がよかったこと 報告書 障害報告書 取引先への報告 お客様への説明',
       '改善策 再発防止 再生 手順書 ランブック 訓練 遅延レプリカ --safe-updates トランザクション ROLLBACK 件数の確認 ERROR 1175',
-      '使用率 アラート しきい値 ディスク CloudWatch disk_used_percent 再現テスト 回帰テスト allow and_raise atomic_write Rails.error.handle エラーレポーター InquirePaymentsJob Sentry エラー監視 エラー通知 例外の通知 before_send data_collection register_error_subscriber 個人情報 filter_parameters',
+      '使用率 アラート しきい値 ディスク CloudWatch disk_used_percent 再現テスト 回帰テスト allow and_raise atomic_write Rails.error.handle エラーレポーター InquirePaymentsJob Sentry エラー監視 エラー通知 例外の通知 before_send data_collection register_error_subscriber 個人情報 filter_parameters breaching treat-missing-data データ不足 INSUFFICIENT_DATA',
       '担当者 期限 完了条件 効果の確認 障害訓練 確率 平均 見送り',
       'フェイルオーバー 切り替え 自動 マルチAZ Aurora クラスターエンドポイント DNS TTL 名前解決 読み取り専用 --read-only super_read_only ERROR 1290 StatementInvalid DatabaseConnectionError AdapterTimeout connect_timeout read_timeout max_age tcp_retries2 RDS Proxy reboot-db-instance --force-failover failover-db-cluster 訓練 describe-events RDSのイベント Lost connection to MySQL server MySQL server has gone away ConnectionFailed',
     ],

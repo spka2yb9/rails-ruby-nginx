@@ -156,7 +156,7 @@ export async function check({ click, choose, goto, text }) {
   await goto('89/1')
   await text('.request-lab .bad', 'どれも使えます')
   await click('APIトークンを再発行する')
-  await text('.request-lab .bad', '主催者のアカウントは、まだ使えます')
+  await text('.request-lab .bad', '主催者のアカウントはまだ使えます')
   await click('主催者のパスワードも変更する')
   await text('.request-lab .bad', 'まだ名簿を開けます')
   await click('ログイン記録も削除する')

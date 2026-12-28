@@ -1,4 +1,5 @@
 {
   "db": "\"StorageEncrypted\": false,",
-  "bucket": "\"SSEAlgorithm\": \"AES256\""
+  "bucket": "\"SSEAlgorithm\": \"AES256\"",
+  "users": "user,password_enabled,mfa_active,access_key_1_active,access_key_2_active\nkato,true,true,false,false\nmatsumoto,true,true,false,false\nishii,true,false,true,false"
 }

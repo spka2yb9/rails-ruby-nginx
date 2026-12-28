@@ -105,8 +105,8 @@ describe('第61章のリクエストの経路と権限', () => {
         .filter((o) => o.ok)
         .map((o) => o.action)
     expect(able('all', false)).toHaveLength(5)
-    expect(able('all', true)).toEqual(['s3:PutObject', 's3:GetObject', 's3:GetObject'])
-    expect(able('roster', false)).toEqual(['s3:PutObject', 's3:GetObject'])
+    expect(able('all', true)).toEqual(['s3:PutObject', 's3:GetObject', 's3:DeleteObject', 's3:GetObject'])
+    expect(able('roster', false)).toEqual(['s3:PutObject', 's3:GetObject', 's3:DeleteObject'])
     expect(able('read', false)).toEqual(['s3:GetObject'])
   })
   it('リクエストIDをRailsに渡すと3つのログで見つかり、渡さないとNginxのログだけで見つかる', () => {
@@ -198,6 +198,8 @@ describe('第62章のリバースプロキシ', () => {
 describe('第63章のレスポンスの遅れとエラー', () => {
   it('バッファリングを有効にすると、Pumaが書き出す時間とほかのユーザーの待ち時間が短くなる', () => {
     const [on, off] = [bufferPick('on'), bufferPick('off')]
+    // どの設定でも、募集ページの処理はレスポンスが届く前に始まる
+    expect(gatewayData.buffers.filter((b) => b.page < b.served)).toHaveLength(3)
     expect(on.held * 3).toBeLessThan(off.held)
     expect(on.wait * 3).toBeLessThan(off.wait)
     expect(Math.abs(on.rows[0].spans[0].to - off.rows[0].spans[0].to)).toBeLessThan(200)
@@ -544,5 +546,7 @@ describe('第67章のPumaの状態', () => {
     expect(breaker.booking.longest).toBeLessThan(1000)
     expect(breaker.page.got).toBe(48)
     expect(breaker.called).toBeLessThan(10)
+    // 10秒の時点で待っていた呼び出しも数える。
+    expect([none, limited].map((r) => r.called)).toEqual([10, 48])
   })
 })

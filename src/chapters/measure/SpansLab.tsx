@@ -97,7 +97,7 @@ export function EventLab({ scope, select }: { scope: Scope; select: (v: Scope) =
       icon={ScanSearch}
       badge="実行記録"
       options={<Choice label="記録する計測イベント" options={scopes} value={scope} onChange={select} />}
-      result={`${Math.round(total)}ミリ秒のうち${Math.round(unknown)}ミリ秒は、何の処理に使ったのか分かりません。`}
+      result={`${Math.round(total)}ミリ秒のうち${Math.round(unknown)}ミリ秒は何の処理に使ったのか分かりません。`}
     >
       <Bars
         label="処理時間の内訳"
@@ -126,7 +126,7 @@ export function CostLab({ measure, select }: { measure: Measure; select: (v: Mea
   const result = {
     time: `総当たりで比較する処理は、${Math.round(costs.pairwise.wall)}ミリ秒のうち${Math.round(costs.pairwise.cpu)}ミリ秒がCPU時間です。`,
     objects: `総当たりで比較する処理は${costs.pairwise.objects.toLocaleString('ja-JP')}個、先に件数を集計する処理は${costs.tallied.objects.toLocaleString('ja-JP')}個のオブジェクトを割り当てました。`,
-    lines: `${total}回のサンプルのうち${top}回は、名前を正規化する行を実行中でした。`,
+    lines: `${total}回のサンプルのうち${top}回は名前を正規化する行を実行中でした。`,
   }[measure]
   return (
     <Lab

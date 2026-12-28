@@ -68,7 +68,8 @@ export const search: RubyTask = {
 end`,
   support: {
     file: 'Petの代わりのコード',
-    code: `Pet = Struct.new(:card_number, :name, :owner)
+    code: `# Struct.new は、並べた名前の値を持つクラスを作る
+Pet = Struct.new(:card_number, :name, :owner)
 
 PETS = [
   Pet.new("00103", "ポチ", "田中"),
@@ -193,7 +194,7 @@ export const allergy: ReviewTask = {
     {
       line: 18,
       label: '必ず直す',
-      text: '薬の名前を登録したペットで押し間違えると、その名前が「なし」に変わり、元の名前は残りません。アレルギーの欄が空のときだけ表示してください。',
+      text: '薬の名前を登録したペットで押し間違えると、その名前が「なし」に変わり、元の名前は残りません。アレルギーの欄が空のときだけ表示してください。獣医師が薬の名前を登録する前に開いた画面からも押せるので、no_allergy でも空のときだけ更新してください。',
     },
     {
       line: 23,

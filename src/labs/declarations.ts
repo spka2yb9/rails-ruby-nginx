@@ -37,9 +37,9 @@ export function explainCall(readings: RecordSet, call: Call) {
   }
   switch (call) {
     case 'access':
-      return 'イベント7の予約を扱うオブジェクトが返りました。この時点では、まだ予約を読み込んでいません。'
+      return 'イベント7の予約を扱うオブジェクトが返りました。この時点ではまだ予約を読み込んでいません。'
     case 'ids':
-      return 'イベント7の予約番号です。キャンセル済みの1番も、このイベントの予約として残っています。'
+      return 'イベント7の予約番号です。キャンセル済みの1番もこのイベントの予約として残っています。'
     case 'parent':
       return '2番の予約の event_id は7です。この値を使って、イベント7を検索しました。'
     case 'all':

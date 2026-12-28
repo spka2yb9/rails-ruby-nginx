@@ -150,6 +150,10 @@ end`,
     @status = ROWS.fetch(@id)[:status]
     yield
   end
+
+  def update!(changes)
+    ROWS.fetch(@id).update(changes)
+  end
 end
 
 class Unit::Scope
@@ -228,8 +232,7 @@ end`,
     unit.with_lock do
       raise Unavailable if unit.status != "available"
 
-      Unit.where(id: unit_id)
-          .update_all(status: "lent")
+      unit.update!(status: "lent")
       Loan.create!(unit_id:, member_id:)
     end
   end

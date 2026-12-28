@@ -12,7 +12,7 @@ export const visitSteps = [
   ['hostname', 'ローカルのターミナルでホスト名を確認します。'],
   [connect, 'ステージングサーバー web01 に、deploy ユーザーで接続します。'],
   ['whoami', 'どのユーザーでコマンドを実行しているかを確認します。'],
-  ['hostname', '接続先が、チームから聞いた web01 と一致するかを確認します。'],
+  ['hostname', '接続先がチームから聞いた web01 と一致するかを確認します。'],
   ['pwd', '今いるディレクトリを確認します。'],
   ['ls -l /srv/events', '教えてもらった場所に Gemfile や app があるかを調べます。'],
   [move, 'アプリのディレクトリに移動します。'],
@@ -39,7 +39,7 @@ export function guideVisit(step: number, s: VisitState) {
     if (!s.remote)
       return report(
         1,
-        '今はローカルのターミナルです。ステージングサーバーのファイルは、接続してから調べます。',
+        '今はローカルのターミナルです。ステージングサーバーのファイルは接続してから調べます。',
       )
     if (!atApp)
       return report(6, '作業ディレクトリは ' + s.cwd + ' です。アプリのディレクトリに移動してください。')
@@ -57,11 +57,11 @@ export function guideVisit(step: number, s: VisitState) {
     )
   }
   if (cmd === connect || !step || step === 1)
-    return report(2, 'web01 に接続しました。ローカルの作業ディレクトリは、接続する前のままです。')
+    return report(2, 'web01 に接続しました。ローカルの作業ディレクトリは接続する前のままです。')
   if (!atApp && step >= 7)
     return report(
       6,
-      '作業ディレクトリは ' + s.cwd + ' です。ログを調べるには、アプリのディレクトリに戻ります。',
+      '作業ディレクトリは ' + s.cwd + ' です。ログを調べるにはアプリのディレクトリに戻ります。',
     )
   if (cmd === 'whoami')
     return report(
@@ -75,7 +75,7 @@ export function guideVisit(step: number, s: VisitState) {
       atApp ? (cmd === 'pwd' ? 8 : 7) : 5,
       atApp
         ? 'ここから log/staging.log と指定すれば、アプリのログを読めます。'
-        : '接続した直後は、ユーザーのホームディレクトリにいます。',
+        : '接続した直後はユーザーのホームディレクトリにいます。',
     )
   if (cmd === 'ls -l /srv/events')
     return report(6, 'Gemfile、app、config、log が見つかりました。作業ディレクトリはまだ変わっていません。')

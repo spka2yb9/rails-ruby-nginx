@@ -66,6 +66,10 @@
 .race-body {
   padding: 15px var(--pad);
 }
+/* 本体の余白があるので、最初の部品の上は空けない。 */
+.request-lab .race-body > :first-child {
+  margin-top: 0;
+}
 .receipts > p {
   margin-top: 11px;
 }
@@ -369,6 +373,9 @@ article .ways-lab {
 .edit-screens > div + div {
   border-left: 1px solid var(--line);
 }
+.edit-screens .bar {
+  margin-bottom: 7px;
+}
 .edit-screens .field + .field {
   margin-top: 9px;
 }
@@ -425,6 +432,6 @@ article .ways-lab {
 .request-lab p + button {
   margin-top: 10px;
 }
-article h3 + ol {
-  margin-top: 9px;
+article h3 + :is(ol, ul) {
+  margin-top: 10px;
 }

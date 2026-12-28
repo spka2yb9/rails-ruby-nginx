@@ -128,7 +128,7 @@ export function sendResult(answer: Answer, errors: Errors) {
   const { status, received, reservations } = pickSend(answer, errors)
   const screen = status === 303 ? '伊藤さんには完了画面が表示されました。' : `伊藤さんには${status}のエラーページが表示されました。予約は${reservations}件保存されています。`
   const mail = received ? '' : 'メールは受け付けられていません。'
-  return { good: answer === 'accepted', text: screen + (answer === 'silent' ? 'アプリでは、メールを送信できたかどうか分かりません。' : mail) }
+  return { good: answer === 'accepted', text: screen + (answer === 'silent' ? 'アプリではメールを送信できたかどうか分かりません。' : mail) }
 }
 
 export const fateOptions = [
@@ -174,7 +174,7 @@ export function knownNow(fate: Fate, depth: Depth): { known: string; unknown: st
   const { history } = pickFate(fate)
   if (depth === '2')
     return history.includes('bounced')
-      ? { known: 'メールは届いていません。', unknown: '届くメールアドレスは、本人に確認します。' }
+      ? { known: 'メールは届いていません。', unknown: '届くメールアドレスは本人に確認します。' }
       : {
           known: history.length > 1 ? '2回目の送信で、宛先のメールサーバーが受信しました。' : '宛先のメールサーバーが受信しました。',
           unknown: '本人がメールに気づいたかどうかは分かりません。',

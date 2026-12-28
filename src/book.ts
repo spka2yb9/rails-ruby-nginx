@@ -62,6 +62,7 @@ const written: LessonInfo[] = [
 
 /** 演習の番号は e6 のように書き、部の最後の章の次に置く。 */
 export const practice = (l: LessonInfo) => l.id.startsWith('e')
+export const pathsOf = (l: LessonInfo) => l.sections.map((_, j) => l.id + '/' + j)
 export const chapterName = (l: LessonInfo) => (practice(l) ? `第${l.id.slice(1)}部の演習` : `第${l.id}章`)
 
 const numbered = [...written, ...added.filter((l) => !practice(l))].sort((a, b) => Number(a.id) - Number(b.id))

@@ -5,6 +5,9 @@
   --pad: clamp(15px, 1.65vw, 26px);
   font-size: 14px;
 }
+.method-ruby .panel-head {
+  padding-inline: var(--pad);
+}
 .method-ruby .experiment > div {
   padding: var(--pad);
 }
@@ -98,11 +101,6 @@
 .declaration-lab .panel-head,
 .load-lab .panel-head {
   padding: 15px var(--pad);
-}
-.declaration-lab .badge,
-.load-lab .badge {
-  background: #f1edfc;
-  color: #6742a5;
 }
 .declare-grid,
 .probe-output,

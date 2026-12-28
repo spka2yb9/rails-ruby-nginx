@@ -11,7 +11,7 @@ export const chapter: ChapterInfo = {
   terms: [
     '手順書 構成ドリフト IaC Infrastructure as Code AMI 複製 nginx -T sha256sum diff log_format $request_body 413',
     'Terraform terraform plan terraform apply terraform init resource VPC for_each toset locals forces replacement moved prevent_destroy deletion_protection 作り直し プロバイダー',
-    'state tfstate ドリフト terraform state list detailed-exitcode S3バックエンド use_lockfile ロック force-unlock sensitive ephemeral password_wo CloudTrail',
+    'state tfstate ドリフト terraform state list detailed-exitcode S3バックエンド use_lockfile ロック force-unlock sensitive ephemeral password_wo CloudTrail ignore_changes desired_count task_definition ECS オートスケーリング 毎回差分が出る',
     'cloud-init ユーザーデータ user_data Ansible playbook handler notify validate --check --diff serial 冪等性 nginx -t リロード 配布',
     'authorized_keys 公開鍵 SSH Permission denied (publickey) 退職 異動 離任 入れる人の整理 deploy ubuntu sudo sudoers visudo NOPASSWD ssh-keygen フィンガープリント 踏み台サーバー Session Manager 権限 SSM Agent AmazonSSMManagedInstanceCore ssm-user Run As CloudWatch Logs CloudTrail 操作の記録 操作ログ 多要素認証 シリアルコンソール 退職者 本番サーバーに入る',
     'AWS Secrets Manager Parameter Store SecureString シークレット 秘密情報 DB_PASSWORD RAILS_MASTER_KEY master.key production.env .env 環境変数 置き場所 平文 ExecStartPre EnvironmentFile drop-in ドロップイン systemctl edit /run tmpfs jq get-secret-value GetSecretValue 値を変えたのに反映されない パスワードの変更 定期的な変更 ローテーション 引き継ぎ',

@@ -70,7 +70,7 @@ function Prices({ look }: { look: Look }) {
           </tbody>
         </table>
       </div>
-      <p>{wrong ? `${wrong}通りの金額が、決めた金額と違います。` : '12通りとも、決めた金額と同じです。'}</p>
+      <p>{wrong ? `${wrong}通りの金額が決めた金額と違います。` : '12通りとも、決めた金額と同じです。'}</p>
     </div>
   )
 }

@@ -316,7 +316,11 @@ export function AccessLab({ view, select }: { view: AccessView; select: (v: Acce
         id={view.delivery + view.opener}
         names={['開く人', 'app01', 'ストレージ']}
         beats={accessBeats(view.delivery, view.opener)}
-        start="CSVのファイルは、ストレージに保存してあります。"
+        start={
+          view.delivery === 'page' && view.opener === 'late'
+            ? '依頼から7日を過ぎたので、CSVのファイルは削除してあります。'
+            : 'CSVのファイルはストレージに保存してあります。'
+        }
       />
     </Lab>
   )

@@ -45,7 +45,14 @@ export function timingBeats(version: Version, event: Happening): Beat[] {
 export function timingResult(version: Version, event: Happening) {
   const { retried, mails, error } = pickTiming(version, event)
   if (retried) return { good: false, text: 'メールは送信されましたが、ジョブの1回目の実行は失敗しました。' }
-  if (mails) return { good: true, text: 'コミットされた予約を読み込み、メールを1通送信しました。' }
+  if (mails)
+    return {
+      good: true,
+      text:
+        event === 'race'
+          ? 'コミットの前にはジョブがないので、ワーカーはコミットの後に実行し、メールを1通送信しました。'
+          : 'コミットされた予約を読み込み、メールを1通送信しました。',
+    }
   return error
     ? { good: false, text: '予約は残っていないのに、メールを送信するジョブが残りました。' }
     : { good: true, text: '予約もジョブも残っていません。ロールバックした予約の確認メールは送信されません。' }
@@ -78,7 +85,7 @@ export function cutSteps(when: keyof typeof orders, cut: Cut) {
 }
 export function cutResult(when: When, cut: Cut) {
   const { reservations, mails, left } = pickCut(when, cut)
-  if (mails > 1) return { good: false, text: `同じメールを${mails}通送信しました。` }
+  if (mails > 1) return { good: false, text: `残っていたジョブをもう一度実行したので、同じメールを${mails}通送信しました。` }
   if (reservations && !mails) return { good: false, text: '予約は確定していますが、メールを送信するジョブは残っていません。' }
   if (!reservations && left) return { good: false, text: '予約は残っていないのに、メールを送信するジョブが残りました。' }
   return reservations
@@ -103,7 +110,7 @@ export function storeResult(store: Store, cut: Cut) {
   const { reservations, left, failed, mails } = pickStore(store, cut)
   if (failed) return { good: false, text: 'メールは送信していませんが、失敗したジョブとして残っています。' }
   if (reservations && !left) return { good: false, text: '予約は確定していますが、ジョブはどこにも残っていません。' }
-  if (mails > 1) return { good: false, text: `同じメールを${mails}通送信しました。` }
+  if (mails > 1) return { good: false, text: `残っていたジョブをもう一度実行したので、同じメールを${mails}通送信しました。` }
   return reservations
     ? { good: true, text: 'ワーカーを再起動すると、残っていたジョブがメールを1通送信しました。' }
     : { good: true, text: '予約もジョブも残っていません。もう一度申し込めます。' }

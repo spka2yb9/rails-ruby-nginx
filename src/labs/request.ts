@@ -114,12 +114,14 @@ export function narrate(mark: Mark | undefined, name: RequestName) {
   if (mark.at === 'raise') return `${layer} で ${plain(mark.error)} が発生しました。`
   if (mark.at === 'enter')
     return mark.layer === 'router' ? 'ルーターが一致するルートを探します。' : `${layer} が呼び出されました。`
+  if (mark.layer === 'router' && mark.error) return `例外 ${plain(mark.error)} がルーターから呼び出し元に伝わります。`
   if (mark.error) return `例外 ${plain(mark.error)} が ${layer} から呼び出し元に伝わります。`
   if (!mark.status) return `${layer} が終わりました。レスポンスはまだ設定されていないので、次の処理に進みます。`
   if (mark.layer === 'router')
     return name === 'route'
       ? '一致するルートがないので、ルーターが404を返しました。'
       : `ルーターが ${mark.status} を返しました。`
+  if (mark.layer === 'note_view') return 'note_view が閲覧を記録しました。レスポンスは 200 のままです。'
   if (mark.layer === 'ActionDispatch::ShowExceptions' && (name === 'route' || name === 'error'))
     return `${layer} が例外を受け取り、${mark.status} のエラーページを返しました。`
   return `${layer} が ${mark.status} を返しました。`
@@ -182,8 +184,8 @@ export function routeResult({ order, target }: RouteView) {
   const result = found.results[target]
   const verdicts = result.checks.map((check, i) => {
     if (result.line === i) return '一致'
-    if (result.line !== null && i > result.line) return '上の行が優先される'
-    return !check.path ? 'パスが違う' : 'HTTPメソッドが違う'
+    if (!check.path) return 'パスが違う'
+    return check.verb ? '上の行が優先される' : 'HTTPメソッドが違う'
   })
   return { ...result, lines: found.lines, verdicts }
 }
@@ -196,5 +198,5 @@ export function routeMeaning({ params, path, verb }: ReturnType<typeof routeResu
   if (params.action === 'past') return '過去のイベントの一覧を返すアクションが呼び出されます。'
   return path === '/events/past'
     ? 'show が呼び出され、IDが "past" のイベントを検索します。一覧のアクションは呼び出されません。'
-    : 'show に文字列の "7" が渡ります。第27章で調べた予約番号も、同じように文字列で渡されていました。'
+    : 'show に文字列の "7" が渡ります。第27章で調べた予約番号も同じように文字列で渡されていました。'
 }

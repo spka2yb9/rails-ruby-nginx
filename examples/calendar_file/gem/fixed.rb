@@ -13,7 +13,7 @@ class EventCalendar
       item.dtstart = utc(@event.starts_at)
       item.dtend = utc(@event.ends_at)
       item.summary = @event.title
-      item.description = @event.announcement.body
+      item.description = @event.announcement&.body
     end
     calendar.to_ical
   end

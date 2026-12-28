@@ -3,6 +3,8 @@ class AnnounceOneJob < ApplicationJob
 
   #region one
   def perform(reservation)
+    return unless reservation.status == "confirmed"
+
     Announcement.deliver(reservation)
   end
   #endregion

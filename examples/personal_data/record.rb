@@ -136,8 +136,8 @@ end
 # 開発環境へコピーする前に変える。名前とメールアドレスだけを変えた場合と、メモもNULLにした場合に、佐々木さんの名前が残る場所
 copy = {}
 with_backup do
-  Account.find_each { |account| account.update!(email: "member-#{account.id}@example.invalid") }
-  Reservation.find_each { |ticket| ticket.update!(name: "参加者#{ticket.id}") }
+  Account.find_each { |account| account.update_columns(email: "member-#{account.id}@example.invalid") }
+  Reservation.find_each { |ticket| ticket.update_columns(name: "参加者#{ticket.id}") }
   copy[:names] = found
 end
 # 本文のコードは接続先の名前を確かめてから実行する。記録では、その名前だけを置き換える

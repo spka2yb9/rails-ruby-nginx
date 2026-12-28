@@ -116,7 +116,7 @@ export function AssetLab({ view, select }: { view: AssetView; select: (v: AssetV
       result={
         broken.length
           ? `${broken.map((p) => p.label).join('と')}で、CSSのリクエストが${broken[0].status}になりました。`
-          : 'どちらの画面も、CSSを取得できました。'
+          : 'どちらの画面もCSSを取得できました。'
       }
     >
       <div className="page-pair">
@@ -206,7 +206,7 @@ export function SignalLab({ way, select }: { way: Signal; select: (v: Signal) =>
         id={way}
         names={['job01に送ったシグナル', '動作中のSidekiq（v2）', '再起動後のSidekiq（v3）']}
         beats={steps.map((s) => s.beat)}
-        start="青木さん、伊藤さん、森さんに、集合時刻の案内メールを順番に送信するジョブを開始します。"
+        start="青木さん、伊藤さん、森さんの順に、集合時刻の案内メールを送信します。"
       >
         {(at) => (
           <Rows

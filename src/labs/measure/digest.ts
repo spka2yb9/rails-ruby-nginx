@@ -43,11 +43,13 @@ export const cells = (row: ReturnType<typeof ranking>[number]) => [
   count(Math.round(row.sent / row.times)) + '行',
 ]
 export function describe(fix: Fix, sort: Sort) {
-  const [top] = ranking(fix, sort)
+  const rows = ranking(fix, sort)
+  const [top] = rows
+  const most = rows.filter((row) => row.times === top.times).map((row) => `「${kinds[row.kind]}」`)
   const first = {
     average: `1回の平均が一番長いのは「${kinds[top.kind]}」の${ms(top.average)}ミリ秒です。`,
     total: `10分間の合計が一番長いのは「${kinds[top.kind]}」の${seconds(top.total)}秒です。`,
-    times: `回数が一番多いのは「${kinds[top.kind]}」の${count(top.times)}回です。`,
+    times: `回数が一番多いのは${most.join('と')}の${count(top.times)}回です。`,
   }[sort]
   const all = load(fix).toFixed(1)
   return first + (fix === 'none' ? `5種類の合計は${all}秒でした。` : `5種類の合計は、${load('none').toFixed(1)}秒から${all}秒に減りました。`)

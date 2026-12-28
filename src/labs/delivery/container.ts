@@ -33,7 +33,12 @@ export function describeBuild(file: File, edit: Edit) {
   const seconds = ran.reduce((n, r) => n + r.seconds, 0)
   if (!ran.length) return `どの行も実行せず、前の結果を使いました。イメージは${sizeOf(file)}MBです。`
   const gems = ran.some((r) => r.line.includes('bundle install'))
-  return `${ran.length}行を実行し、${Math.max(1, seconds)}秒かかりました。${gems ? 'bundle installも実行しています' : 'bundle installは実行していません'}。イメージは${sizeOf(file)}MBです。`
+  return [
+    `${ran.length}行を実行し、${seconds ? `${seconds}秒かかりました` : '1秒未満で終わりました'}。`,
+    gems ? 'bundle installも実行しています。' : 'bundle installは実行していません。',
+    edit === 'gem' ? '同じgemでも、インストールにかかる秒数は毎回変わります。' : '',
+    `イメージは${sizeOf(file)}MBです。`,
+  ].join('')
 }
 
 /* 処理に5秒かかるリクエストを、docker stop の1秒前と8秒後に送った */
@@ -256,5 +261,11 @@ export const workRows = (trouble: Trouble, way: Way) =>
   works[trouble].map(({ name, now, ...after }) => ({ name, now, change: after[way][0], after: after[way][1] }))
 export function describeWork(trouble: Trouble, way: Way) {
   const count = (change: Change) => workRows(trouble, way).filter((r) => r.change === change).length
-  return `減る作業は${count('減る')}つ、残る作業は${count('残る')}つ、増える作業は${count('増える')}つです。`
+  const all = ['減る', '残る', '増える'] as const
+  const none = all.filter((change) => !count(change))
+  return (
+    all.flatMap((change) => (count(change) ? [`${change}作業は${count(change)}つ`] : [])).join('、') +
+    'です。' +
+    (none.length ? `${none.map((change) => change + '作業').join('と')}はありません。` : '')
+  )
 }

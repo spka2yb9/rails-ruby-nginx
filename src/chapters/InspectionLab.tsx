@@ -18,7 +18,7 @@ export function InspectionLab({ state, select }: { state: Inspection; select: (s
           <FileClock />
           デプロイの結果を確認して次の対応を決める
         </h2>
-        <span className="badge">実行記録を使った演習</span>
+        <span className="badge record">実行記録を使った演習</span>
       </div>
       <div className="inspect-switch">
         <div role="group" aria-label="使う実行記録">
@@ -61,7 +61,13 @@ export function InspectionLab({ state, select }: { state: Inspection; select: (s
           <pre>{card.log}</pre>
           {card.diagnostic && (
             <>
-              <span>{phase === 'complete' ? 'Railsのログ' : 'Railsのログとテストの結果'}</span>
+              <span>
+                {phase === 'complete'
+                  ? 'Railsのログ'
+                  : phase === 'saved'
+                    ? 'Railsのログとcurlの所要時間'
+                    : 'Railsのログとテストの結果'}
+              </span>
               <pre>{card.diagnostic}</pre>
             </>
           )}

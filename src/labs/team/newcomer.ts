@@ -86,7 +86,7 @@ export function week(ask: Ask, first: First) {
     ready: finish(ready).text,
     released: `${dateName(released)} 10時`,
     tone: inTime ? ('good' as const) : ('bad' as const),
-    result: inTime ? `最初の変更は、${dateName(released)}に本番へ出ました。` : '最初の変更は、最初の週に本番へ出せませんでした。',
+    result: inTime ? `最初の変更は、${dateName(released)}に本番へ出ました。` : '最初の変更は最初の週に本番へ出せませんでした。',
   }
 }
 
@@ -111,7 +111,7 @@ interface Job {
   result: string
 }
 const what = '予約一覧のCSVに、申し込み経路の列を足してください。'
-const why = '主催者が、次の案内をどこに出すかを決めるために使います。印刷会社が左から4列目を名前として読み取るので、今ある6つの列の位置は変えないでください。'
+const why = '主催者が次の案内をどこに出すかを決めるために使います。印刷会社が左から4列目を名前として読み取るので、今ある6つの列の位置は変えないでください。'
 const C = '担当C'
 const lead = '先輩'
 export const jobs: Record<Way, Job> = {
@@ -122,7 +122,7 @@ export const jobs: Record<Way, Job> = {
     posts: [
       { who: `${C}（24日）`, text: 'プルリクエストを出しました。申し込みの情報なので、予約番号の隣に置きました。' },
       { who: `${lead}（25日）`, text: '印刷会社が4列目を名前として読み取るので、最後の列にしてください。' },
-      { who: `${lead}（27日）`, text: 'api では、主催者に伝わりません。表示する名前に変えてください。' },
+      { who: `${lead}（27日）`, text: 'api では主催者に伝わりません。表示する名前に変えてください。' },
       { who: `${C}（31日）`, text: '直しました。' },
     ],
     at: 1,
@@ -231,7 +231,7 @@ export const questions: Record<Question, { label: string; ask: string; reply: st
   next: {
     label: 'やってみたい作業',
     ask: '次にやってみたい作業はありますか。',
-    reply: 'デプロイを自分でやってみたいです。見ているだけでは、何を確認しているのか分かりませんでした。',
+    reply: 'デプロイを自分でやってみたいです。見ているだけでは何を確認しているのか分かりませんでした。',
     action: '9月8日のデプロイは担当Cが操作し、先輩が隣で見る',
     keep: 'デプロイの日と、操作する人',
     leave: 'なし',
@@ -316,6 +316,6 @@ export function compare(interview: Interview, scoring: Scoring) {
     tone: !ready ? ('bad' as const) : scoring === 'alone' ? ('good' as const) : undefined,
     result: !ready
       ? '2人の応募者を同じ観点で比べられる所は、1つもありません。'
-      : `4つの観点で、2人の応募者を比べられます。面接官の評価が分かれた所は${split}か所です。`,
+      : `4つの観点で、2人の応募者を比べられます。面接官の評価が分かれた所は${split ? `${split}か所です` : 'ありません'}。`,
   }
 }

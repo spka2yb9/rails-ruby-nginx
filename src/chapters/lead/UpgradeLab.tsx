@@ -116,7 +116,7 @@ export function SupportLab({ view, select }: { view: Support; select: (view: Par
         <>
           <CodeBlock title="bundle-audit check の出力" lang="txt" code={auditOf(version)} />
           <Rows label="予約サービスが対象になるか" columns={['脆弱性', '対象になるアプリ', '修正されたバージョン', '予約サービス']} rows={got.rows} empty="用意した2件に当てはまるgemはありません" />
-          <p className="lab-note">照合した脆弱性のデータは、実習用に用意した2件だけです。写真のアップロードは、判定の違いを調べるための仮の条件です。</p>
+          <p className="lab-note">照合した脆弱性のデータは実習用に用意した2件だけです。写真のアップロードは判定の違いを調べるための仮の条件です。</p>
         </>
       )}
     </Lab>

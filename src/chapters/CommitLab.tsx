@@ -65,7 +65,7 @@ export function StopLab({ view, select }: { view: StopView; select: (v: StopView
           <OctagonX />
           キャンセルの処理を途中で中断する
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="draw-options">
         <Choice
@@ -185,7 +185,7 @@ export function TxLab() {
         <div aria-live="polite">
           <div className="bar">
             <h3>実行したSQL</h3>
-            <small>{open ? 'コミットしていないトランザクションがあります' : 'トランザクションは開始していません'}</small>
+            <small>{open ? '進行中のトランザクションがあります' : '進行中のトランザクションはありません'}</small>
           </div>
           {log.length ? (
             <ol className="sent-steps">
@@ -274,7 +274,7 @@ export function ScopeLab({ view, select }: { view: ScopeView; select: (v: ScopeV
           <CalendarX2 />
           イベントを中止して3人の予約をキャンセルする
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="draw-options">
         <Choice
@@ -310,7 +310,7 @@ export function ScopeLab({ view, select }: { view: ScopeView; select: (v: ScopeV
               ? left
                 ? `中止したイベントに、予約中の人が${left}人残りました。`
                 : 'イベントが中止になり、全員の予約もキャンセルされました。'
-              : 'イベントも予約も、実行前と同じ状態です。'}
+              : 'イベントも予約も実行前と同じ状態です。'}
           </p>
           {record.again && (
             <button onClick={() => retry(second ? undefined : view)}>
@@ -352,7 +352,7 @@ export function NoticeLab({ view, select }: { view: NoticeView; select: (v: Noti
           <BellRing />
           キャンセルをメールで通知する
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="draw-options">
         <Choice
@@ -433,7 +433,7 @@ export function HistoryLab({ way, select }: { way: Trail; select: (way: Trail) =
           <History />
           予約番号3の取り消し方を変える
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="draw-options">
         <Choice label="取り消し方" options={trails} value={way} onChange={select} />

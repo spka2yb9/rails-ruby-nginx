@@ -203,7 +203,7 @@ export function HeaderLab({ view, select }: { view: HeaderView; select: (v: Head
       tone={bad.length ? 'bad' : 'good'}
       result={
         bad.length
-          ? `実際と違う項目は、${bad.join('、')}です。`
+          ? `実際と違う項目は、${bad.join('、')}です。${view.setting === 'none' && view.way === 'direct' ? '完了画面のURLは、Nginxが http://puma/ を実際のホスト名に書き換えた後のものです。' : ''}`
           : '接続元、ホスト名、URLは実際と一致しています。'
       }
     >

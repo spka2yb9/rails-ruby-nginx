@@ -142,7 +142,7 @@ export function trace(name: Incident, source: Source): { fits: boolean; why: str
       ? {
           fits: true,
           why: nginx.length
-            ? 'Nginxからレスポンスを受け取る前に、ロードバランサーがタイムアウトしました。Nginxのアクセスログは499です。'
+            ? 'Nginxからレスポンスを受け取る前に、ロードバランサーがタイムアウトしました。Nginxのアクセスログは499です。サンプルでは、ロードバランサーのタイムアウトを0.4秒に短くしています。'
             : 'Nginxに接続できなかったので、ロードバランサーが502を返しました。Nginxのログには行がありません。',
         }
       : {
@@ -154,14 +154,14 @@ export function trace(name: Incident, source: Source): { fits: boolean; why: str
   if (source === 'lb')
     return {
       fits: false,
-      why: 'ログの2つ目は、Nginxから受け取ったステータスコードです。ロードバランサーは、それをそのまま返しました。',
+      why: 'ログの2つ目はNginxから受け取ったステータスコードです。ロードバランサーはそれをそのまま返しました。',
     }
   return nginx.length > 1
     ? {
         fits: true,
         why: nginx[1].includes('refused')
           ? 'エラーログに、Pumaへの接続エラーが出力されています。'
-          : 'エラーログに、Pumaのレスポンスを待っている間のタイムアウトが出力されています。Railsはその後も処理を続けました。',
+          : 'エラーログに、Pumaのレスポンスを待っている間のタイムアウトが出力されています。Railsはその後も処理を続けました。サンプルでは、Nginxのタイムアウトを1秒に短くしています。',
       }
     : { fits: false, why: 'Nginxのエラーログに行がありません。Pumaから受け取った502を、そのまま返しました。' }
 }

@@ -72,7 +72,9 @@ export const stopped = {
       .filter((line) => told.test(line) || line === reason)
       .map((line) => line.replace(/ =+$/, '').replace('later migrations', 'later\n         migrations').replace('exceeded; ', 'exceeded;\n         ')),
     '（中略）',
-    ...screen.aborted.map((line) => line.replace('deploy@app01: ', 'deploy@app01:\n')),
+    ...screen.aborted.slice(0, 2).map((line) => line.replace('deploy@app01: ', 'deploy@app01:\n')),
+    '（中略）',
+    ...screen.aborted.slice(2),
   ].join('\n'),
 }
 
@@ -193,7 +195,8 @@ export const readers = [
   { value: 'host', label: '主催者' },
 ] as const
 export type Reader = (typeof readers)[number]['value']
-export const letters: Record<Reader, { why: string; subject: string } & Record<Part, string>> = {
+/** lack には、項目が抜けたときに困ることのうち、送信先によって parts の without と違うものを書く。 */
+export const letters: Record<Reader, { why: string; subject: string; lack?: Partial<Record<Part, string>> } & Record<Part, string>> = {
   aoki: {
     why: '誤った締め切りのメールを受け取った',
     subject: '【訂正】「夜の天体観測会」予約変更の締め切り',
@@ -202,6 +205,7 @@ export const letters: Record<Reader, { why: string; subject: string } & Record<P
     now: 'ご予約と受付番号A002は有効です。',
     ask: '予約を変更する場合は、8月20日18時までに予約の画面からお手続きください。もう一度申し込む必要はありません。',
     next: 'この件についてのご連絡は、このメールで最後です。',
+    lack: { who: '正しい締め切りが分かりません。', next: 'この件の連絡がまだ続くのかが分かりません。' },
   },
   mori: {
     why: '受付番号のメールが届いていない',
@@ -220,5 +224,10 @@ export const letters: Record<Reader, { why: string; subject: string } & Record<P
     now: '15時に更新前の状態へ戻しました。申し込みは受け付けています。受付番号の発行はしばらく停止します。',
     ask: '締め切りについて質問を受けたら、8月20日18時とお答えください。',
     next: '7月9日12時までに、受付番号の発行を再開する予定をご連絡します。',
+    lack: {
+      who: '影響を受けた人数と、連絡が済んでいるかどうかが分かりません。',
+      now: '今も申し込みを受け付けているのかが分かりません。',
+      ask: '参加者からの質問に、どう答えればよいかが分かりません。',
+    },
   },
 }

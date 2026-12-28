@@ -116,7 +116,7 @@ export function WayLab({ view, select }: { view: WayView; select: (v: WayView) =
       <Rows
         label="300人のイベントで実行されたSQL"
         columns={['SQL', '本数', '取得した行']}
-        rows={large.queries.map((q) => [shorten(q.sql), `${q.count}本`, `${q.rows}行`])}
+        rows={large.queries.map((q) => [shorten(q.sql), `${q.count}本`, `${q.rows.toLocaleString('ja-JP')}行`])}
       />
       {!large.error && (
         <p className="assumption">
@@ -134,8 +134,8 @@ export interface NeedView {
 export function NeedLab({ view, select }: { view: NeedView; select: (v: NeedView) => void }) {
   const ways = needWays(view.need)
   const values = ways.map((w) => w.value[view.scale])
-  const most = ways[values.indexOf(Math.max(...values))]
-  const least = Math.min(...values)
+  const [most, least] = [Math.max(...values), Math.min(...values)]
+  const top = ways.filter((w) => w.value[view.scale] === most).map((w) => `「${w.name}」`)
   const n = (v: number) => v.toLocaleString('ja-JP') + units[view.scale]
   return (
     <Lab
@@ -151,7 +151,7 @@ export function NeedLab({ view, select }: { view: NeedView; select: (v: NeedView
       result={
         new Set(values).size === 1
           ? `3つの書き方とも${n(least)}で、差はありません。`
-          : `最も多いのは「${most.name}」の${n(most.value[view.scale])}、最も少ない書き方は${n(least)}でした。求めた結果はどれも同じです。`
+          : `最も多いのは${top.join('と')}の${n(most)}、最も少ない書き方は${n(least)}でした。求めた結果はどれも同じです。`
       }
     >
       <Bars

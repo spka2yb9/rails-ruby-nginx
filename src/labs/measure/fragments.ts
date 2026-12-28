@@ -99,7 +99,7 @@ export const deployResults: Record<DeployWay, { ok: boolean; text: string }> = {
   shape: { ok: false, text: '相手のバージョンが保存した値を読み取ると、どちらのサーバーも500を返しました。' },
   versioned: { ok: true, text: 'キーが違うので、どちらのサーバーも、自分のバージョンが保存した値だけを読み取りました。' },
   template: { ok: true, text: 'ビューが違うとキーも変わります。app01は60枚を描画し直し、どちらのサーバーも自分のバージョンのカードを表示しました。' },
-  helper: { ok: false, text: 'app01は、変更前に保存されたHTMLを使いました。曜日を足したのに、表示されていません。' },
+  helper: { ok: false, text: 'app01は変更前に保存されたHTMLを使いました。曜日を足したのに、表示されていません。' },
   noted: { ok: true, text: 'ビューも変えるとキーが変わるので、app01は曜日の付いた日時を表示しました。' },
 }
 export const turnMarks = (way: DeployWay) => turnsOf(way).map((t) => (t.status === 200 && !old(way, t) ? 'good' : 'bad'))

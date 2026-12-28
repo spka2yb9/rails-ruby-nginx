@@ -41,7 +41,7 @@ const trace = (steps: { step: string; fields: boolean[] }[], move: Record<string
 })
 export const switchTrace = (way: Switch) => trace(records[way], moves[way])
 export const describeSwitch: Record<Switch, string> = {
-  none: '更新したサーバーから順に表示されました。やめるときも、前のバージョンに戻すデプロイが必要です。',
+  none: '更新したサーバーから順に表示されました。やめるときも前のバージョンに戻すデプロイが必要です。',
   env: 'デプロイしただけでは表示されません。公開と停止のたびに再起動が必要で、その間はサーバーによって画面が違います。',
   table: '1行を更新すると、3台とも次のリクエストから変わりました。デプロイも再起動もしていません。',
 }
@@ -150,7 +150,7 @@ export function describeStop(scene: Scene, code: Code) {
       : '案内を受け付けていないことを伝え、森さんが選び直してから予約を保存しました。'
   return before
     ? '完了画面に「地図をメールで送ります」と表示したのに、送ったメールは0通です。'
-    : '止める前に申し込んだ森さんには、完了画面のとおりに地図を送りました。'
+    : '止める前に申し込んだ森さんには完了画面のとおりに地図を送りました。'
 }
 
 /* 全員に公開した後、フラグを削除する順番 */

@@ -15,8 +15,12 @@ class Captcha
     result = Net::HTTP.start(URL.host, URL.port, **options) do |http|
       http.post(URL.path, form)
     end
-    JSON.parse(result.body)["success"]
-  rescue Timeout::Error, SystemCallError, SocketError, JSON::ParserError => e
+    body = JSON.parse(result.body)
+    codes = body["error-codes"]
+    Rails.logger.warn("captcha: #{codes}") unless body["success"]
+    body["success"]
+  rescue Timeout::Error, SystemCallError, SocketError, EOFError,
+         OpenSSL::SSL::SSLError, JSON::ParserError => e
     Rails.logger.warn("captcha: #{e.class}")
     true # 確認できない間も登録を受け付ける
   end

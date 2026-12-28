@@ -14,7 +14,7 @@ export function Cdn({ show, open }: { show: (label: string, action: () => void) 
         受付開始の日は、募集ページを開く人が一度に増えます。1人が開くたびに、CSS、写真、フォント、JavaScriptのリクエストも届きます。これらのファイルをCDNから返せば、Nginxに届くリクエストを減らせます。
       </p>
       <p>
-        CDNには、ファイルの取得元として予約アプリを設定します。CDNはまだ保存していないファイルを予約アプリから取得し、次からは保存したファイルを返します。Railsでは{' '}
+        CDNにはファイルの取得元として予約アプリを設定します。CDNはまだ保存していないファイルを予約アプリから取得し、次からは保存したファイルを返します。Railsでは{' '}
         <code>config.asset_host</code> にCDNのURLを書きます。
       </p>
       <CodeBlock title="config/environments/staging.rb" lang="rb" code={'config.asset_host = "https://cdn.example.net"'} />
@@ -27,7 +27,7 @@ export function Cdn({ show, open }: { show: (label: string, action: () => void) 
       <p>
         開発者ツールのConsoleには、CSPの <code>default-src 'self'</code> に違反したと表示されています。第53章で設定した{' '}
         <code>:self</code>{' '}
-        は、予約アプリ自身のファイルだけを許可する指定です。CDNは予約アプリとホスト名が違うので、CSSも写真も止まりました。<code>default_src</code>{' '}
+        は予約アプリ自身のファイルだけを許可する指定です。CDNは予約アプリとホスト名が違うので、CSSも写真も止まりました。<code>default_src</code>{' '}
         にCDNのURLを加えます。
       </p>
       <CodeBlock title="config/initializers/content_security_policy.rb（変更する2行）" lang="rb" code={extractRegion(csp, 'cdn')} />
@@ -65,8 +65,8 @@ export function Cdn({ show, open }: { show: (label: string, action: () => void) 
         第25章で見たように、Railsが用意するこれらのファイル名には、内容から計算したダイジェストが入っています。内容が変わればURLも変わるので、CDNに保存された前のファイルを消す作業がいりません。
       </p>
       <p>
-        主催者がActive Storageで登録した写真のURLは、<code>config.asset_host</code>{' '}
-        では変わりません。写真もCDNから返すときは、Railsガイドの「Putting a CDN in Front of Active Storage」の方法で、CDNのURLを出力します。
+        主催者がActive Storageで登録した写真は、<code>config.asset_host</code>{' '}
+        を設定してもCDNから返りません。写真も返すときは、Railsガイドの「Putting a CDN in Front of Active Storage」の方法で、CDNのURLを出力します。
       </p>
       <h3>HTMLもCDNに保存するとき</h3>
       <p>
@@ -91,7 +91,12 @@ export function Cdn({ show, open }: { show: (label: string, action: () => void) 
             'HTTPS',
             'CloudFrontはX-Forwarded-Protoを削除する。HTTPで接続すると、force_sslのリダイレクトが終わらない',
           ],
-          ['レスポンスを待つ時間', 'デフォルトは30秒。それより長くかかる処理があれば延ばす', '過ぎるとユーザーに504が返る'],
+          [
+            'Nginxの圧縮',
+            'gzip_proxied any',
+            'CloudFrontはViaヘッダーを付けて転送する。Viaがあると、第78章のgzipの設定だけでは圧縮しない',
+          ],
+          ['レスポンスを待つ時間', 'デフォルトは30秒。それより長くかかる処理があれば、最大120秒まで延ばす', '過ぎるとユーザーに504が返る'],
         ]}
       />
       <p>
@@ -104,7 +109,7 @@ export function Cdn({ show, open }: { show: (label: string, action: () => void) 
         ヘッダーも転送するように設定できます。ただし、ロードバランサーに直接接続できる状態では、偽の値を付けたリクエストも届きます。このヘッダーを使うなら、セキュリティグループも変更し、CloudFrontからの接続だけを許可します。
       </p>
       <p>
-        CloudFrontのIPアドレスはほかの会社も使っているので、これだけでは別の会社のCloudFrontを経由したリクエストも届きます。AWSの資料では、推測されない長い値を入れたヘッダーをCloudFrontに付けさせ、ロードバランサーのルールで確認する方法を案内しています。ロードバランサーをプライベートサブネットに移し、CloudFrontのVPCオリジンで接続すれば、インターネットからは直接接続できなくなります。
+        CloudFrontのIPアドレスはほかの会社も使っているので、これだけでは別の会社のCloudFrontを経由したリクエストも届きます。AWSの資料では、推測されない長い値を入れたヘッダーをCloudFrontに付けさせ、ロードバランサーのルールで確認する方法を案内しています。ロードバランサーをプライベートサブネットに作り直し、CloudFrontのVPCオリジンで接続すれば、インターネットからは直接接続できなくなります。
       </p>
       <p>
         DNSを変える前に、自分のPCだけで試します。PCの <code>/etc/hosts</code>{' '}
@@ -118,12 +123,14 @@ export function Cdn({ show, open }: { show: (label: string, action: () => void) 
         hint="通販サイトのリクエストを、今朝からすべてCloudFrontに通しています。注文は届いていますが、終わるまでに40秒ほどかかる在庫の一括更新だけが504になります。セキュリティグループは、CloudFrontからの接続だけを許可するように変えた後です。どうしますか。"
         options={[
           [
-            'DNSをロードバランサーに戻す',
-            'ロードバランサーがCloudFrontからの接続しか受け付けないので、一括更新だけでなく注文もできなくなります。戻すなら、先にセキュリティグループを元の設定に変えます。',
-          ],
-          [
             'CloudFrontが待つ時間を延ばし、一括更新はジョブに変える',
             '注文を受け付けたまま、今日の一括更新も使えるようになります。第60章のようにジョブに変えれば、更新する商品が増えても画面は待たされません。',
+            true,
+          ],
+          [
+            'DNSをロードバランサーに戻す',
+            'ロードバランサーがCloudFrontからの接続しか受け付けないので、一括更新だけでなく注文もできなくなります。戻すなら、先にセキュリティグループを元の設定に変えます。',
+            false,
           ],
         ]}
       />

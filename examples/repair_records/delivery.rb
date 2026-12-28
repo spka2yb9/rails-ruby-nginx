@@ -33,6 +33,7 @@ end
 
 module DeliveryService
   #region history
+  # 予約確認メールが送信済みかどうかを調べる。
   def self.find_sent(message)
     query = {to: message.reservation.account.email}.to_query
     response = Call.json(port, "get", "/v1/messages?#{query}")

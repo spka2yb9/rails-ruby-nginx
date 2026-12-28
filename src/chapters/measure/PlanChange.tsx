@@ -89,7 +89,10 @@ export function PlanChange({ open }: { open: (label: string, view: PlanChangeVie
       </p>
       <CodeBlock title="EXPLAIN ANALYZE の結果（一部）" lang="txt" code={scan} />
       <h3>先に元の速さへ戻し、その後で原因を直す</h3>
-      <p>急ぐときは、選ばれたインデックスを使わないようにヒントで指定します。</p>
+      <p>
+        急ぐときは、選ばれたインデックスを使わないようにヒントで指定します。<code>NO_INDEX</code>{' '}
+        はMySQL 8.0.20で追加されたヒントで、それより前のバージョンでは無視されます。
+      </p>
       <CodeBlock title="app/models/reservation.rb" lang="rb" code={extractRegion(latest, 'hint')} />
       {open('ヒントを付けて実行する', { count: '1600', way: 'hint' })}
       <p>
@@ -118,9 +121,14 @@ export function PlanChange({ open }: { open: (label: string, view: PlanChangeVie
         テーブルの行の10%を超える変更があると、MySQLは統計情報を自動で作り直し、選ばれるインデックスが変わることもあります。よく使う画面のSQLは、速いときの <code>key</code> と <code>rows</code>{' '}
         を記録しておくと、遅くなったときに何が変わったかを比べられます。
       </p>
+      <p>
+        1つのイベントや会社だけが遅いときは、そのIDと、件数の少ないIDの両方で <code>EXPLAIN ANALYZE</code>{' '}
+        を実行します。選ばれたインデックスや読んだ行数が違えば、件数の偏りが原因と考えられます。件数が同じくらいの会社では速いなら、その会社だけの設定や、極端に長い値が入った行を調べます。直した後は件数の多い順に並べ、次に遅くなりそうなイベントや会社を調べます。
+      </p>
+      <CodeBlock title="予約の多いイベントを調べる" lang="rb" code="Reservation.group(:event_id).order(count_all: :desc).limit(10).count" />
       <Hint>
         <code>ANALYZE TABLE</code>{' '}
-        で統計情報を作り直すときは、MySQLのバージョンに注意します。8.0.24より前では、時間のかかるSQLの実行中に作り直すと、後から届いたSQLも、そのSQLが終わるまで待たされます。
+        で統計情報を作り直すときは、MySQLのバージョンに注意します。8.0.24より前では、そのテーブルを使う時間のかかるSQLの実行中に作り直すと、後から届いたSQLも、先のSQLが終わるまで待たされます。
       </Hint>
       <Decision
         label="検査結果の画面が遅い"
@@ -129,10 +137,12 @@ export function PlanChange({ open }: { open: (label: string, view: PlanChangeVie
           [
             '遅い患者のSQLをEXPLAIN ANALYZEで調べる',
             '検査した日時のインデックスを新しい順に読み、その患者の結果が見つかるまで30万件を読んでいました。患者と日時の複合インデックスを追加すると、10件で済みます。',
+            true,
           ],
           [
             'DBのサーバーを、CPUとメモリが2倍のものに変える',
             '30万件を読むことは変わりません。ほかの患者の画面は速いままなので、サーバーの性能が足りないとは考えにくい状況です。',
+            false,
           ],
         ]}
       />

@@ -1,4 +1,4 @@
-// 起動中のサーバーに対し、指定した章の選択肢をすべて切り替え、はみ出しと例外を調べる。
+// 起動中のサーバーに対し、指定した章の選択ボタン、チェックボックス、スライダー、実習の中のボタンを動かし、はみ出しと例外を調べる。
 // LAB_URL=http://127.0.0.1:5187/ node tests/browser/sweep.mjs 36 37
 import { launch } from './helpers.mjs'
 
@@ -36,8 +36,13 @@ const inspect = (view) =>
     const cut = [...document.querySelectorAll(':is(.server-panel, article:not([hidden])) :is(.scroll, .diff)')]
       .filter((el) => el.clientWidth && el.scrollWidth > el.clientWidth + 1)
       .map((el) => '切れる ' + (el.querySelector('table')?.getAttribute('aria-label') ?? el.className) + ' ' + el.scrollWidth + '>' + el.clientWidth)
+    // 続いた空白が1つに縮み、見えるとおりに打つと結果が変わるコマンドやコード
+    const shrunk = [...document.querySelectorAll(':is(.server-panel, article:not([hidden])) :is(code, pre, .screen, .screen *)')]
+      .filter((el) => el.offsetWidth && getComputedStyle(el).whiteSpaceCollapse === 'collapse')
+      .flatMap((el) => [...el.childNodes].filter((n) => n.nodeType === 3 && / {2,}/.test(n.data.trim())))
+      .map((n) => '空白が縮む ' + n.data.trim().slice(0, 40))
     const page = document.documentElement.scrollWidth - document.documentElement.clientWidth
-    return [...(page > 0 ? ['page +' + page] : []), ...bad.slice(0, 4), ...thin.slice(0, 2), ...cut.slice(0, 2)]
+    return [...(page > 0 ? ['page +' + page] : []), ...bad.slice(0, 4), ...thin.slice(0, 2), ...cut.slice(0, 2), ...shrunk.slice(0, 4)]
   })
 
 async function sweep(chapter, width) {
@@ -59,17 +64,29 @@ async function sweep(chapter, width) {
     await look(tab)
     const groups = page.locator('.server-panel fieldset, article:visible fieldset')
     // 選択肢の組み合わせ。多すぎるときは一つずつ切り替える。
-    const counts = await groups.evaluateAll((els) => els.map((el) => el.querySelectorAll('input[type=radio]').length))
+    const boxes = page.locator('.server-panel input[type=checkbox]')
+    const sizes = () => groups.evaluateAll((els) => els.map((el) => el.querySelectorAll('input[type=radio]').length))
+    const radios = await sizes()
+    const counts = [...radios, ...Array(await boxes.count()).fill(2)]
     const total = counts.reduce((n, c) => n * Math.max(1, c), 1)
     let combos = [[]]
     if (total <= 48) for (const c of counts) combos = combos.flatMap((x) => Array.from({ length: Math.max(1, c) }, (_, i) => [...x, i]))
     else combos = counts.flatMap((c, g) => Array.from({ length: c }, (_, i) => counts.map((_, k) => (k === g ? i : 0))))
     for (const combo of combos) {
       for (const [g, i] of combo.entries()) {
-        const input = groups.nth(g).locator('input[type=radio]').nth(i)
-        if ((await input.count()) && (await input.isEnabled())) await input.check()
+        const box = g >= radios.length
+        const input = box ? boxes.nth(g - radios.length) : groups.nth(g).locator('input[type=radio]').nth(i)
+        if ((await input.count()) && (await input.isEnabled())) await input.setChecked(!box || i === 1)
       }
       await look(tab + ' ' + combo.join('-'))
+      // ほかの選択をした後にだけ出る選択肢
+      for (const [g, n] of (await sizes()).entries())
+        for (let i = 0; n !== radios[g] && i < n; i++) {
+          const input = groups.nth(g).locator('input[type=radio]').nth(i)
+          if (!(await input.count()) || !(await input.isEnabled())) continue
+          await input.check()
+          await look(`${tab} ${combo.join('-')} 後から出る${g}-${i}`)
+        }
       if (width !== widths[1]) continue
       for (const nav of await page.locator('.journey-nav:visible').all()) {
         const b = (name) => nav.getByRole('button', { name, exact: true })
@@ -79,6 +96,22 @@ async function sweep(chapter, width) {
           await b('次へ').click()
         }
       }
+    }
+    for (const range of await page.locator('.server-panel input[type=range]:visible').all())
+      for (const end of ['max', 'min']) {
+        await range.fill(await range.getAttribute(end))
+        await look(`${tab} ${await range.evaluate((el) => el.labels[0]?.textContent)} ${end}`)
+      }
+    // 図や表の中のボタンと、申し込みフォームなどのボタン。「次へ」と実行のボタンは、ここでは押さない
+    const inner = page.locator('.server-panel button:visible')
+    for (let i = 0; i < Math.min(await inner.count(), 40); i++) {
+      const button = inner.nth(i)
+      const name = await button.evaluate((el) =>
+        el.disabled || el.closest('.journey-nav, .replay-console, .panel-head, .editor-bar') ? '' : (el.ariaLabel ?? el.innerText).trim().slice(0, 14),
+      )
+      if (!name || /実行|最初|広げ|拡大/.test(name)) continue
+      await button.click()
+      await look(tab + ' ' + name)
     }
     for (const button of await page.locator('article:visible > button, article:visible > .row > button, .decision:visible button').all()) {
       await button.click()

@@ -3,9 +3,11 @@ import { splitPatch, type Example } from '../../labs/windows/trial'
 
 /** 変更したファイルごとのdiffを、読者のアプリでのパスを付けて並べる。 */
 export function PatchView({ patch, paths }: { patch: string; paths: Record<string, string> }) {
+  const files = splitPatch(patch)
+  if (!files.length) return null
   return (
     <div className="patches">
-      {splitPatch(patch).map(({ file, fresh, gone, lines }) => (
+      {files.map(({ file, fresh, gone, lines }) => (
         <figure key={file}>
           <figcaption>
             <code>{paths[file] ?? file}</code>

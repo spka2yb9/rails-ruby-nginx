@@ -75,4 +75,4 @@ export function describeConvert(way: SwapWay, collation: Collation): Said {
 
 /** 照合順序ごとに、同じ文字として扱うか */
 export const compareRows = () =>
-  Object.entries(emoji.compare).map(([collation, same]) => [collation, ...[same.kana, same.emoji, same.letters].map((v) => (v ? '同じ' : '違う'))])
+  Object.entries(emoji.compare).map(([collation, same]) => [collation, ...[same.kana, same.katakana, same.emoji, same.letters].map((v) => (v ? '同じ' : '違う'))])

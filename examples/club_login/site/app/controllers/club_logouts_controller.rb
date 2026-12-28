@@ -6,7 +6,7 @@ class ClubLogoutsController < ApplicationController
   def create
     claims = ClubLogin.verify_logout(params[:logout_token])
     identity = Identity.find_by(issuer: claims["iss"], subject: claims["sub"])
-    identity&.logins&.delete_all
+    Login.where(identity:).delete_all if identity
     head :ok
   rescue ClubLogin::Refused
     head :bad_request

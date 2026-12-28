@@ -98,12 +98,14 @@ export function Route({ tab }: ChapterProps) {
             hint="予約を申し込んだ参加者から「完了画面が500になった」と連絡がありました。どのログから調べますか。"
             options={[
               [
-                'app01のRailsのログ',
-                'app02に転送されていた場合、app01のログには何も残っていません。先にロードバランサーのアクセスログで転送先を確認すれば、1台分のログを読むだけで済みます。',
-              ],
-              [
                 'ロードバランサーのアクセスログ',
                 '時刻とURLでリクエストを探すと、転送先のサーバーと、返ってきたステータスコードが分かります。次に、そのサーバーのNginxとRailsのログを調べます。',
+                true,
+              ],
+              [
+                'app01のRailsのログ',
+                'app02に転送されていた場合、app01のログには何も残っていません。先にロードバランサーのアクセスログで転送先を確認すれば、1台分のログを読むだけで済みます。',
+                false,
               ],
             ]}
           />
@@ -179,10 +181,12 @@ export function Route({ tab }: ChapterProps) {
               [
                 '担当者の自宅のIPアドレスから、db01への接続を許可する',
                 'インターネットから接続できる場所にDBを移すことになります。IPアドレスが変わるたびにルールが増え、削除し忘れたルールも残ります。',
+                false,
               ],
               [
                 '踏み台サーバーにログインし、読み取り専用のDBユーザーで接続する',
                 '踏み台サーバーは、外部から直接接続できないサーバーにログインするときに経由するサーバーです。追加で許可する接続元は踏み台サーバーだけで済み、誰がいつログインしたかも記録できます。',
+                true,
               ],
             ]}
           />
@@ -208,22 +212,27 @@ export function Route({ tab }: ChapterProps) {
           <p>
             名簿の読み書きに加えて、DBのバックアップの読み取りや、本番環境のDBの削除もできます。アプリのコードにそのような処理がなくても、アプリを乗っ取った人は同じ権限で操作できます。
           </p>
-          {show('名簿の読み書きだけを許可する', () => setGrant({ grant: 'roster', deny: false }))}
+          {show('名簿の読み書きと削除だけを許可する', () => setGrant({ grant: 'roster', deny: false }))}
           <p>
             業務に必要な操作と対象だけを許可する考え方を、最小権限と呼びます。名簿のインポートで使うのは{' '}
-            <code>s3:PutObject</code> と <code>s3:GetObject</code>{' '}
-            の2つの操作で、対象は名簿を保存するバケットだけです。<code>arn:aws:s3:::events-rosters/*</code> は、
+            <code>s3:PutObject</code>、<code>s3:GetObject</code>、<code>s3:DeleteObject</code>{' '}
+            の3つの操作で、対象は名簿を保存するバケットだけです。<code>arn:aws:s3:::events-rosters/*</code> は、
             <code>events-rosters</code> というバケットのすべてのファイルを表します。<code>arn:</code>{' '}
             で始まる文字列はAWSの対象を指定するための名前です。
+          </p>
+          <p>
+            <code>s3:DeleteObject</code> は第48章でファイルの削除に使った <code>purge</code>{' '}
+            のために許可します。<code>purge</code>{' '}
+            はデータベースの記録を先に削除するので、この権限がないと例外が発生し、名簿のファイルだけがS3に残ります。
           </p>
           <h3>書いていない操作と、Denyを指定した操作</h3>
           <p>
             ポリシーに書いていない操作はデフォルトで拒否されます。ほかのステートメントで許可していても、その操作を禁止したいときは{' '}
             <code>Deny</code> のステートメントを書きます。
           </p>
-          {show('すべて許可し、削除だけを拒否する', () => setGrant({ grant: 'all', deny: true }))}
+          {show('すべて許可し、DBの削除だけを拒否する', () => setGrant({ grant: 'all', deny: true }))}
           <p>
-            2つの削除はどちらも拒否されましたが、バックアップは読み取れるままです。危険な操作を1つずつ拒否する方法では、書き忘れた操作が許可されたまま残ります。必要な操作だけを許可するところから始めます。
+            DBの削除は拒否されましたが、バックアップは読み取れるままです。危険な操作を1つずつ拒否する方法では、書き忘れた操作が許可されたまま残ります。必要な操作だけを許可するところから始めます。
           </p>
           <h3>操作によって権限を設定する場所が違う</h3>
           <p>
@@ -247,10 +256,12 @@ export function Route({ tab }: ChapterProps) {
               [
                 'いったん、すべての操作を許可する',
                 'インポートは成功します。しかし、どの権限が足りなかったかは分からないままです。後で元に戻すのを忘れると、不要な権限が本番環境に残ります。',
+                false,
               ],
               [
                 '拒否された操作と対象をエラーメッセージで調べ、その権限だけを追加する',
                 'エラーメッセージには、拒否された操作の名前が含まれます。たとえば s3:GetObject なら、名簿のバケットの読み取りだけを許可します。',
+                true,
               ],
             ]}
           />
@@ -289,6 +300,10 @@ export function Route({ tab }: ChapterProps) {
             lang="nginx"
             code={extractRegion(nginx, 'log').replace('logs/', '/var/log/nginx/')}
           />
+          <p>
+            先頭の <code>$time_iso8601</code> は日時、<code>$remote_addr</code>{' '}
+            は接続元のIPアドレスです。実習のログではこの2つを省いて表示しています。
+          </p>
           {show('NginxのIDをRailsに渡した場合のログを検索する', () =>
             setTrace({ ask: 'create', mode: 'pass' }),
           )}
@@ -349,12 +364,14 @@ export function Route({ tab }: ChapterProps) {
             hint="ユーザーが自分で X-Request-Id ヘッダーを付けて、リクエストを送ることもできます。NginxはどのIDをRailsに渡しますか。"
             options={[
               [
-                '送られてきたIDがあれば、そのまま渡す',
-                '同じIDのリクエストを何千件も送られると、ログから1件のリクエストを特定できなくなります。社内のほかのサービスから届く場合に限るなど、信頼する送信元を決めてから使います。',
-              ],
-              [
                 'Nginxが作成したIDで上書きする',
                 'この章の設定がこの方法です。リクエストごとに違うIDになります。外部のIDも調査に使うなら、別の名前のヘッダーに入れてログに出力します。',
+                true,
+              ],
+              [
+                '送られてきたIDがあれば、そのまま渡す',
+                '同じIDのリクエストを何千件も送られると、ログから1件のリクエストを特定できなくなります。社内のほかのサービスから届く場合に限るなど、信頼する送信元を決めてから使います。',
+                false,
               ],
             ]}
           />
@@ -408,13 +425,15 @@ export function Route({ tab }: ChapterProps) {
           <Shell
             title="app01で、Pumaに直接リクエストを送る"
             code={
-              "curl -sS -o /dev/null -H 'X-Forwarded-Proto: https' \\\n  -w '%{time_connect} %{time_starttransfer} %{time_total}\\n' \\\n  http://127.0.0.1:9292/events/12"
+              "curl -sS -o /dev/null \\\n  -H 'Host: events.example.com' -H 'X-Forwarded-Proto: https' \\\n  -w '%{time_connect} %{time_starttransfer} %{time_total}\\n' \\\n  http://127.0.0.1:9292/events/12"
             }
           />
           <p>
             第53章の <code>config.force_ssl</code> を設定したアプリは、HTTPのリクエストに <code>https://</code>{' '}
-            のURLへのリダイレクトだけを返します。募集ページの時間を測れるように、ロードバランサーが付けるのと同じ{' '}
-            <code>X-Forwarded-Proto</code> ヘッダーを付けました。
+            のURLへのリダイレクトだけを返します。第31章の <code>config.hosts</code> を設定したアプリは、
+            <code>127.0.0.1</code>{' '}
+            へのリクエストに403を返します。募集ページの時間を測れるように、ロードバランサーを経由したリクエストと同じ{' '}
+            <code>Host</code> と <code>X-Forwarded-Proto</code> のヘッダーを付けました。
           </p>
           {show('app01からPumaに直接リクエストを送る', () => setTime('puma'))}
           <p>
@@ -430,12 +449,14 @@ export function Route({ tab }: ChapterProps) {
             hint="図書館の蔵書検索をローカルから測ると、接続まで0.1秒、最初の1バイトまで2.8秒、受信の完了まで2.9秒でした。どこから調べますか。"
             options={[
               [
-                'ユーザーの回線の速度を調べる',
-                '受信にかかったのは0.1秒です。回線が速くなっても、最初の1バイトまでの約2.7秒は残ります。',
-              ],
-              [
                 '同じリクエストIDの行を、NginxとRailsのログで探す',
                 'サーバーがレスポンスを返し始めるまでに、2.7秒ほどかかっています。Railsのログの時間が短ければ、Railsが処理を始める前に待っていた可能性があります。',
+                true,
+              ],
+              [
+                'ユーザーの回線の速度を調べる',
+                '受信にかかったのは0.1秒です。回線が速くなっても、最初の1バイトまでの約2.7秒は残ります。',
+                false,
               ],
             ]}
           />

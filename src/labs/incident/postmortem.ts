@@ -133,7 +133,7 @@ const planOf: Record<Trouble, Record<string, Plan>> = {
     watch: {
       label: '完了画面も監視する',
       minutes: { [detect]: between('open', 'watch') },
-      assume: '12時2分に監視の担当者が見た画面に、完了画面の成功率も表示します。気づいた後の作業時間は、実際と同じです。',
+      assume: '12時2分に監視の担当者が見た画面に、完了画面の成功率も表示します。気づいた後の作業時間は実際と同じです。',
     },
     runbook: {
       label: '外す条件を手順書に書く',
@@ -219,7 +219,7 @@ export function replay(trouble: Trouble, plan: string) {
       ? changed('TTD', was.ttd, now.ttd) + changed('TTR', was.ttr, now.ttr)
       : trouble === 'page'
         ? '参加者は500を受け取りません。'
-        : '300件の予約は、予約中のまま変わりません。',
+        : '300件の予約は予約中のまま変わりません。',
   }
 }
 const ways: Record<string, string> = {

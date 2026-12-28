@@ -3,7 +3,7 @@ article:has(> .task) {
   max-width: none;
 }
 article:has(> .task) > :not(.task) {
-  max-width: 804px;
+  max-width: 808px;
   margin-inline: auto;
 }
 .task {
@@ -11,8 +11,12 @@ article:has(> .task) > :not(.task) {
   margin: 22px auto 26px;
   overflow: clip;
 }
+article > .task {
+  container-type: inline-size;
+}
 .task .panel-head {
   gap: 12px;
+  padding: 14px var(--gutter, 22px);
 }
 .task .panel-head .badge {
   margin-left: auto;
@@ -29,7 +33,7 @@ article:has(> .task) > :not(.task) {
   min-width: 0;
 }
 /* テストが長くても、書いているコードと実行ボタンを画面に残す。結果が画面より長いときは、左の欄の中をスクロールする。 */
-@media (min-width: 1001px) {
+@container (width >= 890px) {
   .task-sides > div:first-child {
     position: sticky;
     top: var(--nav-height);
@@ -42,6 +46,17 @@ article:has(> .task) > :not(.task) {
   border-left: 1px solid var(--line);
   background: #fbfcff;
 }
+/* 言語名のない左の枠と、右の枠の高さをそろえる。 */
+.task-sides .code-head {
+  min-height: 34px;
+}
+.task-sides .code-head,
+.task > .code-head {
+  padding-inline: var(--gutter, 22px) 14px;
+}
+.task-sides .code-path:only-child {
+  align-self: center;
+}
 .task-sides .code-block {
   margin: 0;
   border: none;
@@ -51,6 +66,7 @@ article:has(> .task) > :not(.task) {
   border-top: 1px solid var(--line);
 }
 .task-sides .code-pre {
+  padding-inline: var(--gutter, 22px) 14px;
   font-size: 13px;
 }
 .task .support {
@@ -58,7 +74,7 @@ article:has(> .task) > :not(.task) {
   border-top: 1px solid var(--line);
 }
 .task .support summary {
-  padding: 11px 14px;
+  padding: 11px var(--gutter, 22px);
   color: var(--accent);
   font-size: 13.5px;
   font-weight: 600;
@@ -77,7 +93,7 @@ article:has(> .task) > :not(.task) {
   grid-area: 1 / 1;
   margin: 0;
   min-height: 200px;
-  padding: 12px 14px;
+  padding: 12px 14px 12px var(--gutter, 22px);
   border: none;
   border-radius: 0;
   background: none;
@@ -103,14 +119,11 @@ article:has(> .task) > :not(.task) {
   outline-offset: -2px;
 }
 .task-run {
-  padding: 4px 22px 18px;
+  padding: 4px var(--gutter, 22px) 18px;
   border-top: 1px solid var(--line);
 }
 .diff + .task-run {
   padding-top: 16px;
-}
-.task-sides .task-run {
-  padding-inline: 14px;
 }
 .task-run p {
   margin: 12px 0 8px;
@@ -165,7 +178,7 @@ article:has(> .task) > :not(.task) {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 26px;
-  padding: 4px 22px 18px;
+  padding: 4px var(--gutter, 22px) 18px;
 }
 .task-tables > div {
   flex: 1 1 260px;
@@ -182,7 +195,7 @@ article:has(> .task) > :not(.task) {
   border-top: 1px solid var(--line);
 }
 .task-write {
-  padding: 18px 22px 16px;
+  padding: 18px var(--gutter, 22px) 16px;
 }
 .task-write textarea {
   width: 100%;
@@ -197,7 +210,10 @@ article:has(> .task) > :not(.task) {
 .clue,
 .answer {
   border-top: 1px solid var(--line);
-  padding: 13px 22px;
+  padding: 13px var(--gutter, 22px);
+}
+.answer {
+  margin: 0;
 }
 .clue {
   border-bottom: 1px solid var(--line);
@@ -224,7 +240,7 @@ article:has(> .task) {
   cursor: pointer;
 }
 .answer > div {
-  max-width: 804px;
+  max-width: 808px;
   margin: 10px auto 4px;
 }
 .answer .ctl-check {
@@ -331,7 +347,13 @@ article:has(> .task) {
 .answer-note p + p {
   margin-top: 9px;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1260px) {
+  article:has(> .task) {
+    --gutter: 16px;
+  }
+}
+/* 左右に並べるとコードの行が切れる幅では、上下に並べる。 */
+@container (width < 890px) {
   .task-sides {
     display: block;
   }

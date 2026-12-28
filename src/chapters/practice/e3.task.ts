@@ -9,14 +9,14 @@ export const policy: RubyTask = {
     @child = contact.child
   end
 
-  # 連絡を読めるか
+  # 連絡を読めるかを、true か false で返す
   def read?
     return false if @person.role == "reception"
 
     true
   end
 
-  # 連絡を取り消せるか
+  # 連絡を取り消せるかを、true か false で返す
   def cancel?
     read?
   end
@@ -94,12 +94,12 @@ end`,
     @child = contact.child
   end
 
-  # 連絡を読めるか
+  # 連絡を読めるかを、true か false で返す
   def read?
     guardian? || homeroom_teacher?
   end
 
-  # 連絡を取り消せるか
+  # 連絡を取り消せるかを、true か false で返す
   def cancel?
     guardian?
   end

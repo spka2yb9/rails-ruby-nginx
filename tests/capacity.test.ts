@@ -71,7 +71,7 @@ describe('第37章の残席数', () => {
   it('ボタンで選べるSQLは、SQLiteとMySQLで同じ結果になる', () => {
     expect(seatData.queries).toHaveLength(seatQueries.length)
     for (const { label, columns, rows } of seatData.queries)
-      expect(run(label)).toEqual({ tables: [{ columns, values: text(rows) }] })
+      expect(run(label).tables).toEqual([{ columns, values: text(rows) }])
   })
 
   it('予約のステータスをどう変えても、正しい2つのSQLだけが名簿と一致する', () => {
@@ -124,6 +124,8 @@ describe('第38章の二重予約', () => {
     for (const { columns, results, rows } of duplicateData.keys) {
       const steps = runSteps(SQL, trialSetup(columns), trialSteps)
       expect(steps.slice(0, -1).map((s) => !s.error), columns.join()).toEqual(results)
+      // 申し込み直しがエラーになると、次のキャンセルには対象の行がない。
+      expect(steps[7].changed === 0, columns.join()).toBe(!steps[7].error && !!steps[6].error)
       expect(steps.at(-1)!.tables[0].values.map((r) => [r[0], r[4]])).toEqual(text(rows))
     }
     const wrong = (...columns: string[]) => surprises(runSteps(SQL, trialSetup(columns), trialSteps))

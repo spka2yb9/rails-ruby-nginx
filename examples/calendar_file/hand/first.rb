@@ -14,7 +14,7 @@ class EventCalendar
       DTSTART:#{time(@event.starts_at)}
       DTEND:#{time(@event.ends_at)}
       SUMMARY:#{@event.title}
-      DESCRIPTION:#{@event.announcement.body}
+      DESCRIPTION:#{@event.announcement&.body}
       END:VEVENT
       END:VCALENDAR
     ICS

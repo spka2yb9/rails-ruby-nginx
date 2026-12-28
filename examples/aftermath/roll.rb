@@ -10,7 +10,9 @@ namespace :puma do
           sleep 1
           lines = capture(:bundle, :exec, :pumactl, "-S", state, "stats").lines
           stats = JSON.parse(lines.last)
-          head = capture(:curl, "-sI", "http://127.0.0.1:9292/events/7")
+          head = capture(:curl, "-sI", "-H", "Host:events.example.com",
+                         "-H", "X-Forwarded-Proto:https",
+                         "http://127.0.0.1:9292/events/7")
           stats["booted_workers"] == stats["workers"] &&
             stats["old_workers"].zero? && head.include?(want)
         end

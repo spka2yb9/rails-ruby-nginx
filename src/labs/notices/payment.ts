@@ -70,11 +70,11 @@ export function lossStops(scene: Loss, action: Answer): TrailStop[] {
 export function lossResult(scene: Loss, action: Answer): Result {
   const total = charged(scene, action)
   const { state } = pickLoss(scene, action)
-  if (total > 500) return { good: false, text: `伊藤さんに${yen(total)}を請求しています。` }
+  if (total > 500) return { good: false, text: `${scene === 'slow' ? '2回目の請求の後に1回目の請求も処理され、' : ''}伊藤さんに${yen(total)}を請求しています。` }
   if (state === 'paid') return { good: true, text: '請求は1回で、予約サービスの記録も支払い済みになりました。' }
   return total
     ? { good: false, text: '予約サービスの決済は failed ですが、問い合わせた後に500円が請求されました。' }
-    : { good: true, text: '請求されていないことを確認し、予約サービスの決済も failed にしました。' }
+    : { good: true, text: '請求されていないことを確認し、予約サービスの決済を failed にしました。' }
 }
 
 export const checkOptions = [
@@ -160,7 +160,7 @@ export function timeline(scene: Arrival): { rows: Row[]; arrows: Arrow[] } {
     }
   })
   const row = (minute: number) => minutes.indexOf(minute)
-  const arrows = draft.filter((s) => s.id).map((s) => ({ id: s.id!, from: scene === 'twice' ? row(s.minute) : row(s.occurred!), to: row(s.minute) }))
+  const arrows = draft.filter((s) => s.id).map((s) => ({ id: s.id!, from: row(s.occurred!), to: row(s.minute) }))
   return { rows, arrows }
 }
 export function arrivalResult(scene: Arrival): Result {
@@ -173,7 +173,7 @@ export function arrivalResult(scene: Arrival): Result {
     case 'reversed':
       return { good: false, text: `届いた順に上書きすると、返金した後に ${end.payment} に戻り、予約も確定します。記録して問い合わせると refunded のままです。` }
     case 'late':
-      return { good: false, text: `届いた順に上書きすると、定員1人に対して予約が${end.seats}件確定します。記録して問い合わせると、予約は確定せず、決済は返金待ちの refund_pending になります。` }
+      return { good: false, text: `届いた順に上書きすると、定員1人に対して予約が${end.seats}件確定します。記録して問い合わせると、伊藤さんの予約は確定せず、決済は返金待ちの refund_pending になります。` }
   }
 }
 
@@ -250,7 +250,7 @@ const notes: Record<Tested, Record<Exclude<Tool, 'reconcile'>, string>> = {
   renamed: {
     stub: 'スタブは今も paid を返すので、ミナト決済の変更に気づけません。',
     http: '登録したレスポンスも paid のままなので、ミナト決済の変更に気づけません。',
-    contract: 'テスト環境のレスポンスが、スタブのレスポンスと違います。',
+    contract: 'テスト環境のレスポンスがスタブのレスポンスと違います。',
   },
   added: { stub: '', http: '', contract: '' },
 }

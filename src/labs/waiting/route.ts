@@ -106,13 +106,13 @@ export function hops(visit: Visit, app01: ServerState): Hop[] {
       {
         from: 'job',
         to: 'redis',
-        text: 'レスポンスとは別に、job01のSidekiqが、1分ごとに追加されるジョブをキューから取り出します。',
+        text: 'レスポンスとは別に、job01のSidekiqが1分ごとに追加されるジョブをキューから取り出します。',
         log: ['job01　Sidekiq', 'ジョブのログ（ジョブID、開始と終了、失敗した理由）'],
       },
       {
         from: 'job',
         to: 'db',
-        text: 'job01のSidekiqが、未送信のメールの情報を読み込み、メールを送信します。',
+        text: 'job01のSidekiqが未送信のメールの情報を読み込み、メールを送信します。',
       },
     )
   return list
@@ -180,7 +180,7 @@ export interface Statement {
 const bucket = 'arn:aws:s3:::events-rosters/*'
 export const grants = [
   { value: 'all', label: 'すべての操作' },
-  { value: 'roster', label: '名簿の読み書き' },
+  { value: 'roster', label: '名簿の読み書きと削除' },
   { value: 'read', label: '名簿の読み取り' },
 ] as const
 export type Grant = (typeof grants)[number]['value']
@@ -189,12 +189,10 @@ export const statements = (grant: Grant, deny: boolean): Statement[] => [
     ? { Effect: 'Allow', Action: '*', Resource: '*' }
     : {
         Effect: 'Allow',
-        Action: grant === 'roster' ? ['s3:GetObject', 's3:PutObject'] : ['s3:GetObject'],
+        Action: grant === 'roster' ? ['s3:GetObject', 's3:PutObject', 's3:DeleteObject'] : ['s3:GetObject'],
         Resource: bucket,
       },
-  ...(deny
-    ? [{ Effect: 'Deny' as const, Action: ['s3:DeleteObject', 'rds:DeleteDBInstance'], Resource: '*' }]
-    : []),
+  ...(deny ? [{ Effect: 'Deny' as const, Action: 'rds:DeleteDBInstance', Resource: '*' }] : []),
 ]
 export const operations = [
   {
@@ -213,7 +211,7 @@ export const operations = [
     name: '名簿のCSVを削除する',
     action: 's3:DeleteObject',
     resource: 'arn:aws:s3:::events-rosters/12.csv',
-    need: false,
+    need: true,
   },
   {
     name: 'DBのバックアップを読み取る',

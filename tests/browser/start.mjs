@@ -273,6 +273,9 @@ export async function check({ page, btn, click, goto, text }) {
   // 症状も、一致した語の多い順に並べる。
   await page.getByRole('searchbox').fill('Lost connection to MySQL server during query (Mysql2::Error::ConnectionError)')
   await text('.request >> nth=0', 'MySQLに接続できない')
+  // 見つかったのが1つの症状だけなら、押さなくても読む節が見える。
+  await page.getByRole('searchbox').fill('502が出る')
+  await text('.request[open] li >> nth=0', '502と504の発生元')
   await page.getByRole('searchbox').fill('travel_to')
   assert.equal(await page.locator('.request').count(), 0)
   await page.locator('.hits a[href="#/15/2"]').click()

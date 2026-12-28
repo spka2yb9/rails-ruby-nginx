@@ -79,7 +79,7 @@ export function RubyLab<K extends string>({
           <Icon />
           {title}
         </h2>
-        <span className="badge">ブラウザで実行</span>
+        <span className="badge actual">ブラウザで実行</span>
       </div>
       <div className="draw-options">
         <Choice

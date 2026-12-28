@@ -70,7 +70,7 @@ export const waiting: LessonInfo[] = [
     terms: [
       'location 正規表現 前方一致 ^~ = server_name default_server 優先順位 404 try_files ヘルスチェック /up',
       'リバースプロキシ upstream proxy_pass 末尾のスラッシュ 転送先 max_fails fail_timeout proxy_next_upstream upstream_status 再送 no live upstreams while connecting to upstream connect() failed (111: Connection refused) 502 全台停止',
-      'X-Forwarded-For X-Forwarded-Proto Host real_ip set_real_ip_from remote_ip 偽装 ヘッダー http https リダイレクト force_ssl assume_ssl ssl_options 301 リダイレクトが繰り返し行われました config.hosts host_authorization 403 ERR_TOO_MANY_REDIRECTS リダイレクトの繰り返し',
+      'X-Forwarded-For X-Forwarded-Proto Host real_ip set_real_ip_from remote_ip 偽装 ヘッダー http https リダイレクト force_ssl assume_ssl ssl_options 301 リダイレクトが繰り返し行われました config.hosts host_authorization 403 ERR_TOO_MANY_REDIRECTS リダイレクトの繰り返し Blocked hosts',
       'nginx -t nginx -T nginx -s reload リロード 再読み込み 構文チェック 検査 ワーカー host not found in upstream 502',
     ],
     sources: [
@@ -118,7 +118,7 @@ export const waiting: LessonInfo[] = [
     ],
     terms: [
       'バッファリング proxy_buffering proxy_request_buffering X-Accel-Buffering 遅い回線 ダウンロード アップロード 一時ファイル X-Accel-Redirect internal ファイルの送信 会員だけのファイル 期限付きURL',
-      '413 Request Entity Too Large client_max_body_size アップロード タイムアウト proxy_read_timeout proxy_connect_timeout idle timeout 60秒 direct_upload ダイレクトアップロード S3 CORS client intended to send too large body',
+      '413 Request Entity Too Large client_max_body_size 403 Forbidden AWS WAF マネージドルール AWSManagedRulesCommonRuleSet SizeRestrictions_BODY CrossSiteScripting_BODY actions_executed 誤検知 アップロード タイムアウト proxy_read_timeout proxy_connect_timeout idle timeout 60秒 direct_upload ダイレクトアップロード S3 CORS client intended to send too large body',
       '504 502 499 Connection refused timed out upstream prematurely closed 二重予約 再送 Broken pipe EPIPE',
       '502 Bad Gateway 504 Gateway Timeout elb_status_code target_status_code upstream_status error.log 原因 切り分け UNIXドメインソケット Unixソケット ソケットファイル puma.sock unix: bind No such file or directory Connection refused Permission denied Resource temporarily unavailable ss -lx',
       'keep-alive キープアライブ keepalive_timeout persistent_timeout idle timeout ときどき 502 worker_connections are not enough worker_rlimit_nofile LimitNOFILE Too many open files ファイルディスクリプター 接続数 HTTP/2 http2 TIME_WAIT EADDRNOTAVAIL Cannot assign requested address エフェメラルポート ip_local_port_range ポート番号 枯渇 ss -s',
@@ -141,6 +141,10 @@ export const waiting: LessonInfo[] = [
         'リクエストの本文のサイズの上限 client_max_body_size',
         nginx + 'http/ngx_http_core_module.html#client_max_body_size',
       ],
+      ['AWS WAFのSizeRestrictions_BODY', aws + 'waf/latest/developerguide/aws-managed-rule-groups-baseline.html'],
+      ['AWS WAFのラベルとCount', aws + 'waf/latest/developerguide/waf-labels.html'],
+      ['AWS WAFのサンプル', aws + 'waf/latest/developerguide/web-acl-testing-view-sample.html'],
+      ['WAFが遮断したリクエストの記録（ALBのアクセスログ）', aws + 'elasticloadbalancing/latest/application/load-balancer-access-logs.html'],
       [
         'レスポンスを待つ時間の上限 proxy_read_timeout',
         nginx + 'http/ngx_http_proxy_module.html#proxy_read_timeout',
@@ -204,7 +208,7 @@ export const waiting: LessonInfo[] = [
       'Railsの処理は0.3秒なのに、ユーザーは0.9秒待っていました。プロセスとスレッドの数、同時に送る件数、処理の内容を変えながら、リクエストがどこで待っているかを調べます。',
     sections: ['マスタープロセスとワーカー', 'スレッドとキュー', 'GVLとI/O待ち', '接続からレスポンスまで'],
     terms: [
-      'Puma workers クラスタモード シングルモード マスタープロセス 親プロセス 子プロセス ワーカー booted PID kill CPU コア WEB_CONCURRENCY ワーカーの数',
+      'Puma workers クラスターモード クラスタモード シングルモード マスタープロセス 親プロセス 子プロセス ワーカー booted PID kill CPU コア WEB_CONCURRENCY ワーカーの数',
       'threads スレッド 待ち行列 キュー 同時 並行 待ち時間 スループット Little 本数',
       'GVL GIL Global VM Lock CPU I/O 入出力 mysql2 計算 並列 Fiber ファイバー Ractor Falcon IsolationError',
       'Reactor queue_requests accept ソケット backlog キュー 待ち行列 urt Completed keep-alive 遅いクライアント X-Request-Start $msec キューで待った時間',
@@ -451,6 +455,7 @@ export const waitingTerms: Term[] = [
   ['最小権限', '業務に必要な操作と対象だけを許可する考え方です。', '61/2'],
   ['location', 'Nginxで、パスごとに処理を指定する設定です。', '62/0'],
   ['バッファリング', '送る側と受け取る側の速さが違うときに、データを一時的にためておくことです。', '63/0'],
+  ['WAF', 'サーバーに届く前のリクエストを調べ、攻撃の特徴などのルールに一致したものを遮断する仕組みです。AWSでは、AWS WAFをALBやCloudFrontに付けて使います。', '63/1'],
   [
     '502と504',
     'リクエストを転送するプロキシが返すステータスコードです。502は接続の失敗や不正なレスポンス、504はタイムアウトを表します。',
@@ -503,7 +508,7 @@ export const waitingTerms: Term[] = [
   ['スワップ', 'メモリに入りきらない内容を、一時的に保存するディスクの領域です。', '65/4'],
   [
     'コネクションプール',
-    '作ったDBコネクションを保持しておき、必要なスレッドに貸し出す仕組みです。プロセスごとに1つあります。',
+    '作ったDBコネクションを保持しておき、必要なスレッドに貸し出す仕組みです。プロセスごとに、接続先のデータベースの数だけあります。',
     '66/0',
   ],
   ['pumactl', '稼働中のPumaの状態を取得し、停止や再起動を指示するコマンドです。', '67/0'],

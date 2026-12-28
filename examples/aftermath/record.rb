@@ -130,7 +130,7 @@ settle = lambda do |want|
   next if retries.().empty?
   count = retries.().first["retry_count"]
   redis.zadd("retry", 0, redis.zrange("retry", 0, 0).first)
-  Lab.wait("リトライ", limit: 40) { retries.().empty? || retries.().first["retry_count"] != count }
+  Lab.wait("リトライ", limit: 40) { retries.().first&.fetch("retry_count") != count }
 end
 
 POINTS = {

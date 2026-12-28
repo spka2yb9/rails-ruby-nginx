@@ -16,7 +16,7 @@
     {"method": "POST", "path": "/events/7/reservations", "status": 502, "rails": null, "ms": 12},
     {"method": "GET", "path": "/up", "status": 200, "rails": 200, "ms": 3},
     {"method": "POST", "path": "/events/7/reservations", "status": 303, "rails": 303, "ms": 710},
-    {"method": "POST", "path": "/events/7/reservations", "status": 504, "rails": 303, "ms": 60000},
+    {"method": "POST", "path": "/events/7/reservations", "status": 504, "rails": 303, "ms": 60000, "rails_ms": 63200},
     {"method": "GET", "path": "/events/7", "status": 200, "rails": 200, "ms": 120},
     {"method": "POST", "path": "/events/7/reservations", "status": 303, "rails": 303, "ms": 2600},
     {"method": "GET", "path": "/up", "status": 200, "rails": 200, "ms": 2},

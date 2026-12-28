@@ -71,8 +71,10 @@ class RefundPaymentsJob < ApplicationJob
     Payment.where(state: "refund_pending").find_each do |payment|
       key = "refund-#{payment.id}"
       payment.apply(Minato.refund(payment.provider_id, key:))
-    rescue Net::ReadTimeout, EOFError
+    rescue Net::ReadTimeout, EOFError, Minato::Error => error
       # refund_pending のまま残し、次の実行で同じキーを使ってリトライする
+      id = payment.reservation_id
+      Rails.logger.error("予約番号#{id}の返金を確認できません #{error.message}")
     end
   end
 end

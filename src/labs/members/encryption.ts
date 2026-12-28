@@ -85,7 +85,7 @@ export function summaryOf(code: Code, stage: Stage) {
   const rows = readNotes(code, stage)
   const count = (outcome: Outcome) => rows.filter((row) => row.outcome === outcome).length
   if (count('error')) return count('error') + '件のメモを復号できず、例外が発生しました。'
-  if (count('cipher')) return count('cipher') + '件のメモが、暗号文のまま画面に表示されました。'
+  if (count('cipher')) return count('cipher') + '件のメモが暗号文のまま画面に表示されました。'
   const { left } = migration.states[stage]
   return 'すべてのメモを読めました。' + (left ? 'テーブルには平文のメモが' + left + '件残っています。' : 'テーブルに平文のメモは残っていません。')
 }

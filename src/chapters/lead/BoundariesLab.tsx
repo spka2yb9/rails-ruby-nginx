@@ -78,13 +78,15 @@ export function LinkLab({ link, trouble, select }: { link: Link; trouble: Troubl
       result={got.result}
     >
       <Journey id={link + trouble} names={got.names} beats={got.beats} start="伊藤さんが予約番号1をキャンセルします。500円は支払い済みです。">
-        {(at, end) => (
-          <Verdicts
-            label="予約と決済の状態"
-            columns={['いつ', '予約', '決済', '返金した金額']}
-            rows={got.rows.slice(0, end ? 2 : at >= got.early ? 1 : 0).map((cells, i) => ({ cells, fit: i === 0 || got.fit }))}
-          />
-        )}
+        {(at, end) =>
+          (end || at >= got.early) && (
+            <Verdicts
+              label="予約と決済の状態"
+              columns={['いつ', '予約', '決済', '返金した金額']}
+              rows={got.rows.slice(0, end ? 2 : 1).map((cells, i) => ({ cells, fit: i === 0 || got.fit }))}
+            />
+          )
+        }
       </Journey>
     </Lab>
   )
@@ -119,8 +121,8 @@ export function CostLab({ plan, minutes, select }: { plan: Plan; minutes: number
       <Bars label="28日間のうち、使えない時間" rows={got.stopped} unit="分" max={480} />
       <Rows label="動かすサーバー" columns={['サーバー', '台数', '1か月の料金']} rows={got.servers} />
       <p className="lab-note">
-        合計は1か月に{got.monthly.toLocaleString('ja-JP')}円です。デプロイするアプリは{got.apps}つ、マイグレーションとバックアップの対象になるデータベースは
-        {got.databases}つです。
+        合計は1か月に{got.monthly.toLocaleString('ja-JP')}円です。デプロイするアプリは{got.apps}個、マイグレーションとバックアップの対象になるデータベースは
+        {got.databases}個です。
       </p>
       <p className="lab-note">
         仮定　停止する時間は互いに重ならず、停止中のリクエストはすべて失敗します。目標の{Math.floor(allowed)}分は、28日間の0.5%です。料金はアプリが1台1時間120円、データベースが1台1時間240円で、停止する時間と同じく架空の値です。
@@ -146,7 +148,7 @@ export function AdrLab({ known, select }: { known: readonly Fact[]; select: (kno
       ))}
       result={got.result}
     >
-      <article className="adr" aria-label="ADR">
+      <div className="adr" role="group" aria-label="ADR">
         <p>
           <code>docs/adr/0012-billing-and-tenant-data.md</code>
         </p>
@@ -162,7 +164,7 @@ export function AdrLab({ known, select }: { known: readonly Fact[]; select: (kno
             </ul>
           </section>
         ))}
-      </article>
+      </div>
     </Lab>
   )
 }

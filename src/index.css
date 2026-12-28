@@ -446,10 +446,14 @@ kbd {
   min-width: 0;
   padding: 26px 32px;
 }
+.duo > div {
+  padding-inline: 28px;
+}
 .book-form {
   border-right: 1px solid var(--line);
 }
 .panel-title {
+  margin: 0;
   font-size: 17px;
   letter-spacing: 0.01em;
   gap: 10px;
@@ -469,6 +473,15 @@ kbd {
   background: #f1f4f9;
   font-weight: 500;
   white-space: nowrap;
+}
+/* 実際に動かした記録、ブラウザの中で動く実習、それ以外（再現や事例）を、色でも見分けられるようにする。 */
+.badge.record {
+  background: #f1edfc;
+  color: #6742a5;
+}
+.badge.actual {
+  background: #e5f5ef;
+  color: #146551;
 }
 .poster {
   margin: 23px 0 21px;
@@ -703,9 +716,9 @@ th code {
   gap: 9px;
 }
 article {
-  max-width: 840px;
+  max-width: 808px;
   margin: auto;
-  padding: 32px 18px 24px;
+  padding-block: 28px;
   line-height: 1.95;
 }
 article h2 {
@@ -720,6 +733,8 @@ article p {
   margin: 10px 0 18px;
 }
 article p code,
+article > :is(ol, ul) code,
+.answer li code,
 .hint code {
   background: #e8edf6;
   border-radius: 4px;
@@ -766,7 +781,7 @@ article details {
   color: var(--accent);
 }
 .sources {
-  max-width: 804px;
+  max-width: 808px;
   margin: 8px auto 28px;
   border-block: 1px solid var(--line);
   color: var(--fg-muted);
@@ -816,6 +831,26 @@ dialog::backdrop {
 .modal p {
   font-size: 14px;
   margin: 14px 0;
+}
+/* ×の印を、下の欄の右端にそろえる。 */
+.modal > .bar .icon {
+  margin-right: -15px;
+}
+/* 使い方の画面にある、実習の種類の一覧 */
+.kinds {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px 14px;
+  margin: 14px 0;
+}
+.kinds dt {
+  justify-content: center;
+}
+.kinds dd {
+  margin: 0;
+  font-size: 14px;
+  color: #3f4c64;
 }
 .modal input {
   margin: 16px 0;
@@ -1368,12 +1403,6 @@ dialog::backdrop {
     padding: 11px 4px;
     border-bottom: 1px solid var(--line);
     font-size: 13px;
-  }
-  article {
-    padding: 24px 4px;
-  }
-  article h2 {
-    font-size: 20px;
   }
   .replay,
   .editor,

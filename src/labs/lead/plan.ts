@@ -70,10 +70,10 @@ export function compareProposals(asked: readonly Question[]) {
     rows,
     left: left.length,
     result: !asked.length
-      ? '5つの案が残っています。依頼文だけでは、どの案を選べばよいか決まりません。'
+      ? '5つの案が残っています。依頼文だけではどの案を選べばよいか決まりません。'
       : left.length > 1
         ? `主催者の答えに合う案は${left.length}つです。`
-        : `主催者の答えにすべて合う案は「${left[0].name}」です。何日で作れるかは、まだ調べていません。`,
+        : `主催者の答えにすべて合う案は「${left[0].name}」です。何日で作れるかはまだ調べていません。`,
   }
 }
 

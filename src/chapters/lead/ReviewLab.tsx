@@ -130,7 +130,7 @@ export function CommentLab({ written, naming, select }: { written: Written; nami
         />
       )}
       <SpecBoard label="RSpecの結果" groups={[{ title: '案内中の席', examples: got.tests }]} />
-      <p className="lab-note">やり取りは架空の事例です。差分は、それぞれ同じテストで実行しました。コメントと修正の1往復に1営業日かかると仮定しています。</p>
+      <p className="lab-note">やり取りは架空の事例です。差分はそれぞれ同じテストで実行しました。コメントと修正の1往復に1営業日かかると仮定しています。</p>
     </Lab>
   )
 }
@@ -205,7 +205,7 @@ export function HandoverLab({ items, tried, select }: { items: readonly Item[]; 
         <p>app01 の /srv/events/current で実行する。新しい案内だけが止まり、すでに送った案内は承諾できる。</p>
       </>
     ),
-    manual: <p>9月に自動の処理を追加するまで、返事の期限を過ぎても次の人には案内されない。受付担当が、主催者の画面のボタンで次の人に案内する。</p>,
+    manual: <p>9月に自動の処理を追加するまで、返事の期限を過ぎても次の人には案内されない。受付担当が主催者の画面のボタンで次の人に案内する。</p>,
     call: <p>定員を超えた予約が1件でもあれば、案内を止めてから、決済の担当者と主催者に電話する。</p>,
   }
   return (
@@ -239,7 +239,7 @@ export function HandoverLab({ items, tried, select }: { items: readonly Item[]; 
       {tried && items.includes('look') && (
         <>
           <p className="lab-note">
-            最初に実行したSQLは <code>{wrongError}</code> になりました。次の表は、カラム名を直して実行した結果です。データは、8月16日の18時に青木さんへ案内した想定で用意しました。
+            最初に実行したSQLは <code>{wrongError}</code> になりました。次の表はカラム名を直して実行した結果です。データは8月16日の18時に青木さんへ案内した想定で用意しました。
           </p>
           <Rows label="ステージング環境で実行した結果" columns={offers.columns} rows={offers.rows} />
         </>

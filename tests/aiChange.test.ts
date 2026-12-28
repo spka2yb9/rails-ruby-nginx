@@ -60,7 +60,7 @@ describe('第100章　AIが書いた変更をレビューして取り込む', ()
 
   it('AIの指摘は、確かめた結果で直すかどうかが決まり、依頼文を渡すと直す指摘が増える', () => {
     const { claims } = aiData
-    // 予約が定員を超えても「満席」で、nil を渡すとエラーになり、&. を付けると「満席」になる
+    // 予約が定員を超えても「満席」で、nil を渡すとエラーになり、&. と to_i を付けると「満席」になる
     expect([claims.over, claims.absent, claims.safe]).toEqual(['満席', "undefined method 'capacity' for nil", '満席'])
     expect(claims.callers.trim().split('\n').map((l) => l.split(':')[0])).toEqual(['app/helpers/events_helper.rb', 'app/views/host/events/index.html.erb'])
     // 書き換える前と同じく、AIのテスト4件だけが成功する
@@ -83,6 +83,9 @@ describe('第100章　AIが書いた変更をレビューして取り込む', ()
     expect(sized(pulls.after, 'small').length + sized(pulls.after, 'large').length).toBe(pulls.after.length)
     expect(effect('review', 'all').result).toContain('3.1倍')
     expect(effect('lines', 'all').result).toContain('3.3倍')
+    // 使う前の変更はすべて200行未満なので、200行以上だけを数えたときは増減を書かない
+    expect(sized(pulls.before, 'large')).toEqual([])
+    expect(effect('count', 'large').result).toBe('使い始めた後の200行以上の変更だけで数えると、マージした件数は4件です。使う前の変更は、すべて200行未満でした。')
     says('550行から1,830行に増えました', 'レビューの時間は3.1倍', '2回から8回に増えました', '修正8回のうち、7回は200行以上', '依頼からマージまでの日数は2日')
   })
 

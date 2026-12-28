@@ -19,7 +19,7 @@ class ReservationsController < ApplicationController
       return render :new, status: :unprocessable_content
     end
 
-    ticket = BookingIntake.call(event: @event, account: current_account,
+    ticket = BookingIntake.call(event: @event, account: @account,
                                 name: @reservation.name, source: "web",
                                 car_visit: @reservation.car_visit)
     ParkingGuideJob.perform_later(ticket) if ticket.car_visit?

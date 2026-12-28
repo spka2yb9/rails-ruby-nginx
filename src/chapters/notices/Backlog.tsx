@@ -103,7 +103,8 @@ export function Backlog({ show, select }: { show: (label: string, action?: () =>
         の最後に追加されます。お知らせを送り終えるまで、同じコードを繰り返し実行します。何時間も続くときは、
         <code>ConfirmationJob</code> の <code>queue_as</code> を <code>:urgent</code>{' '}
         に変えてデプロイし、その前に追加されたジョブを移します。追加したプロセスは、<code>urgent</code>{' '}
-        が空になってから停止します。先に停止すると、残ったジョブは実行されません。
+        が空になってから停止します。<code>queue_as</code>{' '}
+        を変えていたら、先に元へ戻してデプロイします。戻さずに停止すると、その後に申し込んだ人の確認メールは送信されません。
       </p>
       <p>
         第57章で説明する <code>retry_on</code> を書いたジョブは、リトライするときに元の <code>mailers</code>{' '}
@@ -127,8 +128,9 @@ export function Backlog({ show, select }: { show: (label: string, action?: () =>
       {show('10本のスレッドで、上限が1秒に14通の場合を計算する', use({ threads: 10, cap: '14' }))}
       <h3>お知らせのキューを分けておく</h3>
       <p>
-        次に送るときに備えて、お知らせを <code>bulk</code> キューに追加するように変更しました。<code>NewsJob</code> の{' '}
-        <code>queue_as</code> を <code>:bulk</code> に変え、Sidekiqを起動するコマンドの最後に <code>-q bulk</code> を加えます。
+        次に送るときに備えて、お知らせを <code>bulk</code> キューに追加するように変更しました。先に、Sidekiqを起動するコマンドの最後に{' '}
+        <code>-q bulk</code> を加えて再起動します。その後で <code>NewsJob</code> の <code>queue_as</code> を <code>:bulk</code>{' '}
+        に変えてデプロイします。
       </p>
       <CodeBlock
         title="/etc/systemd/system/sidekiq.service（変更した行）"
@@ -154,16 +156,19 @@ export function Backlog({ show, select }: { show: (label: string, action?: () =>
         hint="通販サイトでセールのお知らせを20万件エンキューしたところ、注文の確認メールが届かなくなりました。Sidekiqは1秒に48通を送信しています。配信サービスの上限は1秒に50通です。どのように対応しますか。"
         options={[
           [
+            '注文の確認メールのジョブを別のキューに移し、先に送信する',
+            'お知らせを続けながら、注文の確認メールを先に届けられます。合計が1秒に50通を超えないように、お知らせに使うスレッドを減らします。',
+            true,
+          ],
+          [
             'スレッドを4倍に増やす',
             '1秒に50通を超えた分は拒否されます。お知らせが早く終わらないうえに、注文の確認メールも拒否されることがあります。',
+            false,
           ],
           [
             'キューを空にして、注文の確認メールだけを送り直す',
             '注文の確認メールのジョブも消えるので、届いていない注文を探す作業が必要です。お知らせも、誰に送信済みかを調べないと再開できません。',
-          ],
-          [
-            '注文の確認メールのジョブを別のキューに移し、先に送信する',
-            'お知らせを続けながら、注文の確認メールを先に届けられます。合計が1秒に50通を超えないように、お知らせに使うスレッドを減らします。',
+            false,
           ],
         ]}
       />

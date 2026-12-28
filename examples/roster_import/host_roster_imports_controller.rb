@@ -4,7 +4,7 @@ class Host::RosterImportsController < MemberController
   #region create
   def create
     event = @account.hosted_events.find(params[:event_id])
-    input = params.expect(roster_import: [:file])
+    input = params.fetch(:roster_import, {}).permit(:file)
     import = event.roster_imports.create!(uploaded_by: @account, **input)
     import.read_rows!
     redirect_to host_event_roster_import_path(event, import), status: :see_other

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Play, Pause, ChevronLeft, ChevronRight, RotateCcw, Lightbulb } from 'lucide-react'
 import records from '../../examples/records.json'
 import { lessons } from '../book'
-import { keep, markRead, recall } from '../progress'
+import { keep, markLast, markRead, recall } from '../progress'
 import { makeCode } from './code'
 import { beside, readingEdge } from './Lab'
 
@@ -34,7 +34,7 @@ export function Reading({ id, tab, children }: { id: string; tab: number; childr
     const remember = () => {
       if (location.hash !== hash) return
       keep('at:' + path, String(Math.max(0, Math.round(passed()))))
-      keep('last', path)
+      markLast(path)
     }
     const end = new IntersectionObserver(([e]) => e.isIntersecting && markRead(path))
     end.observe(body.current!.lastElementChild!)

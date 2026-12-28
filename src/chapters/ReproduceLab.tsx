@@ -41,7 +41,7 @@ export function RequestLab({ position, move }: { position: Position; move: (p: P
           <FileClock />
           天体観測会（イベントID 7）の名簿検索
         </h2>
-        <span className="badge">Railsの実行記録</span>
+        <span className="badge record">Railsの実行記録</span>
       </div>
       <div className="incident-controls">
         <Choice
@@ -114,7 +114,7 @@ export function RequestLab({ position, move }: { position: Position; move: (p: P
             </>
           ) : (
             <>
-              <h3>主催者に返ったレスポンス</h3>
+              <h3>{query.role === 'host' ? '主催者' : '別の主催者'}に返ったレスポンス</h3>
               <pre className="incident-result">{response}</pre>
               {item.error && (
                 <div className="incident-code">

@@ -7,32 +7,32 @@
     {
       "mode": "on",
       "start": 0,
-      "asked": 505,
-      "served": 523,
-      "received": 2518,
-      "download": 15,
-      "written": 175,
-      "page": 518
+      "asked": 502,
+      "served": 509,
+      "received": 2469,
+      "download": 8,
+      "written": 69,
+      "page": 507
     },
     {
       "mode": "off",
       "start": 0,
-      "asked": 503,
-      "served": 1392,
-      "received": 2512,
-      "download": 10,
-      "written": 1351,
-      "page": 1359
+      "asked": 506,
+      "served": 2002,
+      "received": 2493,
+      "download": 8,
+      "written": 1998,
+      "page": 2000
     },
     {
       "mode": "accel",
       "start": 0,
-      "asked": 502,
-      "served": 511,
-      "received": 2516,
-      "download": 9,
-      "written": 12,
-      "page": 508
+      "asked": 506,
+      "served": 517,
+      "received": 2380,
+      "download": 8,
+      "written": 10,
+      "page": 515
     }
   ],
   "guard": [
@@ -95,27 +95,27 @@
         },
         {
           "name": "start",
-          "ms": 8
+          "ms": 6
         },
         {
           "name": "saved",
-          "ms": 102
+          "ms": 70
         },
         {
           "name": "log",
-          "ms": 109
+          "ms": 72
         },
         {
           "name": "got",
-          "ms": 111
+          "ms": 75
         }
       ],
-      "access": "6be2f04d POST /events/12/reservations 201 upstream=127.0.0.1:9292 upstream_status=201 rt=0.104 urt=0.103",
+      "access": "6be2f04d POST /events/12/reservations 201 upstream=127.0.0.1:9292 upstream_status=201 rt=0.069 urt=0.069",
       "error": [],
       "rails": [
         "[6be2f04d] Started POST \"/events/12/reservations\"",
         "[6be2f04d] Processing by ReservationsController#create as */*",
-        "[6be2f04d] Completed 201 Created in 98ms"
+        "[6be2f04d] Completed 201 Created in 64ms"
       ],
       "puma": []
     },
@@ -130,11 +130,11 @@
         },
         {
           "name": "start",
-          "ms": 11
+          "ms": 28
         },
         {
           "name": "log",
-          "ms": 1007
+          "ms": 1004
         },
         {
           "name": "got",
@@ -142,7 +142,7 @@
         },
         {
           "name": "saved",
-          "ms": 2141
+          "ms": 2099
         }
       ],
       "access": "6be2f04d POST /events/12/reservations 504 upstream=127.0.0.1:9292 upstream_status=504 rt=1.001 urt=1.001",
@@ -152,7 +152,7 @@
       "rails": [
         "[6be2f04d] Started POST \"/events/12/reservations?wait=2\"",
         "[6be2f04d] Processing by ReservationsController#create as */*",
-        "[6be2f04d] Completed 201 Created in 2132ms"
+        "[6be2f04d] Completed 201 Created in 2072ms"
       ],
       "puma": []
     },
@@ -167,18 +167,18 @@
         },
         {
           "name": "start",
-          "ms": 8
+          "ms": 13
         },
         {
           "name": "log",
-          "ms": 10
+          "ms": 15
         },
         {
           "name": "got",
-          "ms": 13
+          "ms": 17
         }
       ],
-      "access": "6be2f04d POST /events/12/reservations 502 upstream=127.0.0.1:9292 upstream_status=502 rt=0.006 urt=0.006",
+      "access": "6be2f04d POST /events/12/reservations 502 upstream=127.0.0.1:9292 upstream_status=502 rt=0.012 urt=0.012",
       "error": [
         "[error] upstream prematurely closed connection while reading response header from upstream"
       ],
@@ -187,7 +187,7 @@
         "[6be2f04d] Processing by ReservationsController#create as */*"
       ],
       "puma": [
-        "- Worker 1 (PID: 4321) booted in 0.0s, phase: 0"
+        "- Worker 0 (PID: 4321) booted in 0.0s, phase: 0"
       ]
     },
     {
@@ -205,14 +205,14 @@
         },
         {
           "name": "log",
-          "ms": 9
+          "ms": 10
         },
         {
           "name": "got",
-          "ms": 13
+          "ms": 12
         }
       ],
-      "access": "6be2f04d POST /events/12/reservations 502 upstream=127.0.0.1:9292 upstream_status=502 rt=0.005 urt=0.005",
+      "access": "6be2f04d POST /events/12/reservations 502 upstream=127.0.0.1:9292 upstream_status=502 rt=0.006 urt=0.007",
       "error": [],
       "rails": [
         "[6be2f04d] Started POST \"/events/12/reservations?pay=1\"",
@@ -232,27 +232,27 @@
         },
         {
           "name": "start",
-          "ms": 30
-        },
-        {
-          "name": "log",
-          "ms": 407
+          "ms": 12
         },
         {
           "name": "got",
-          "ms": 430
+          "ms": 401
+        },
+        {
+          "name": "log",
+          "ms": 404
         },
         {
           "name": "saved",
-          "ms": 913
+          "ms": 883
         }
       ],
-      "access": "6be2f04d POST /events/12/reservations 499 upstream=127.0.0.1:9292 upstream_status=- rt=0.401 urt=0.402",
+      "access": "6be2f04d POST /events/12/reservations 499 upstream=127.0.0.1:9292 upstream_status=- rt=0.401 urt=0.401",
       "error": [],
       "rails": [
         "[6be2f04d] Started POST \"/events/12/reservations?wait=0.8\"",
         "[6be2f04d] Processing by ReservationsController#create as */*",
-        "[6be2f04d] Completed 201 Created in 888ms"
+        "[6be2f04d] Completed 201 Created in 872ms"
       ],
       "puma": []
     },
@@ -267,14 +267,14 @@
         },
         {
           "name": "log",
-          "ms": 6
+          "ms": 3
         },
         {
           "name": "got",
-          "ms": 9
+          "ms": 5
         }
       ],
-      "access": "6be2f04d POST /events/12/reservations 502 upstream=127.0.0.1:9292 upstream_status=502 rt=0.000 urt=0.001",
+      "access": "6be2f04d POST /events/12/reservations 502 upstream=127.0.0.1:9292 upstream_status=502 rt=0.000 urt=0.000",
       "error": [
         "[error] connect() failed (111: Connection refused) while connecting to upstream"
       ],
@@ -292,14 +292,14 @@
         },
         {
           "name": "log",
-          "ms": 1005
+          "ms": 1004
         },
         {
           "name": "got",
-          "ms": 1010
+          "ms": 1008
         }
       ],
-      "access": "6be2f04d POST /events/12/reservations 504 upstream=127.0.0.1:9294 upstream_status=504 rt=1.000 urt=1.001",
+      "access": "6be2f04d POST /events/12/reservations 504 upstream=127.0.0.1:9294 upstream_status=504 rt=1.001 urt=1.001",
       "error": [
         "[error] upstream timed out (110: Connection timed out) while connecting to upstream"
       ],

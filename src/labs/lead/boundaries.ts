@@ -94,7 +94,7 @@ const lanesOf: Record<Link, [name: string, keys: string[]][]> = {
 const words: [RegExp, string, Beat['state']?][] = [
   [/^BEGIN/, 'トランザクションを開始する', 'quiet'],
   [/^COMMIT/, '変更を確定する'],
-  [/^ROLLBACK/, '変更を取り消す', 'refused'],
+  [/^ROLLBACK/, '決済のデータベースに接続できないので、変更を取り消す', 'refused'],
   [/^UPDATE reservations/, '予約をキャンセル済みにする'],
   [/^INSERT INTO booking_changes/, '変更履歴を保存する'],
   [/^INSERT INTO refund_requests/, '返金の依頼を保存する'],
@@ -105,7 +105,7 @@ const words: [RegExp, string, Beat['state']?][] = [
   [/^201/, '受け付けたことを返す'],
   [/^SIGKILL/, 'ここでプロセスが停止した', 'refused'],
   [/^Errno::ECONNREFUSED/, '決済サービスに接続できない', 'refused'],
-  [/^ActiveRecord::DatabaseConnectionError/, '決済のデータベースに接続できない', 'refused'],
+  [/^ActiveRecord::DatabaseConnectionError/, 'キャンセルの処理が例外で終わる', 'refused'],
   [/^SendRefundRequestsJob/, '未送信の依頼を送るジョブを実行する'],
   [/^RefundPaymentsJob/, '返金のジョブを実行する'],
 ]
@@ -234,7 +234,7 @@ export function writeAdr(known: readonly Fact[]) {
     ? '同じチームが2つのアプリを変更することになり、返金額の変更ではデプロイが2回必要になる。'
     : !gathered
       ? '決済のテーブルを直接参照しているコードが残っているので、先に分けるとそのコードが動かなくなる。'
-      : '決済サービスが夜間に停止したときに、対応できる人がいない。'
+      : '夜間のオンコール担当が1人しかいないので、決済サービスの停止には対応できない。'
   return {
     split,
     contract,
@@ -259,8 +259,8 @@ export function writeAdr(known: readonly Fact[]) {
           split
             ? '決済を別のサービスに分ける。返金の依頼は予約のデータベースに保存し、ジョブで送信する。'
             : gathered
-              ? '決済はBillingのまま続ける。サービスとデータベースは分けない。'
-              : '決済のコードをBillingに集める。サービスとデータベースは分けない。',
+              ? '決済はBillingのまま続け、別のサービスやデータベースには分けない。'
+              : '決済のコードをBillingに集め、別のサービスやデータベースには分けない。',
           contract
             ? '写真クラブのデータを、別のデータベースサーバーに移す。'
             : '写真クラブのデータは今のデータベースに保存し、団体をまたぐ検索を見つけるテストの結果を写真クラブに説明する。',
@@ -288,7 +288,7 @@ export function writeAdr(known: readonly Fact[]) {
         '見直す条件',
         [
           split
-            ? '10分以上送信できない依頼が、1か月に2回発生した場合。'
+            ? '10分以上送信できない依頼が1か月に2回発生した場合。'
             : !team
               ? '決済だけを担当するチームができた場合。'
               : !gathered

@@ -105,7 +105,7 @@ export function ImpactLab({ view, select }: { view: ImpactView; select: (v: Impa
       result={text}
     >
       <p className="assumption">
-        1マスは予約1件です。{clock(timeAfter(view.minutes))}までに、{name}は
+        1マスは予約1件です。{clock(timeAfter(view.minutes))}の時点で、{name}は
         <strong>
           {value}
           {unit}

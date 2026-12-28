@@ -64,7 +64,7 @@ export function duesResult({ scene, limit }: DuesView) {
     },
     cancelled: {
       strict: '8月分を支払っているのに、解約した後の3週間は申し込めません。',
-      grace: '解約した後も、支払い済みの8月の終わりまで申し込めます。',
+      grace: '解約した後も支払い済みの8月の終わりまで申し込めます。',
     },
   }
   return { good: limit === 'grace', text: texts[scene][limit] }

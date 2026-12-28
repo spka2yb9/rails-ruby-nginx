@@ -9,11 +9,13 @@ export const versions: { since: string; items: [name: string, before: string, pa
       ['`max_connections`', '`pool` と書く', '66/0'],
       ['`max_age`', 'DBが切り替わった後に、PumaとSidekiqを再起動する', '90/5'],
       ['`bin/ci`', 'CIと同じコマンドを1つずつ実行する', '73/1'],
+      ['`UnknownJobClassError`', '`NameError` が発生する', '72/2'],
       ['`Rails.event`', 'logrageというgemで、1件のリクエストを1行のJSONにまとめる', '77/4'],
       ['関連付けの `deprecated: true`', '関連付けの名前でコードを検索する', '96/3'],
       ['`rescue_from handled` のログ', '`rescue_from` に書いた処理の中で、例外のクラス名とメッセージをログに出力する', '31/4'],
       ['`disable_index`', '`ALTER TABLE` で `INVISIBLE` を指定するSQLを `execute` で実行する', '80/4'],
       ['`SilenceRequest` の `path` に書く正規表現', '`Rails.logger.silence` を呼び出すミドルウェアを自分で書く', '84/5'],
+      ['モデルに書く `support_unencrypted_data: true`', '`config.active_record.encryption.support_unencrypted_data` を `true` にする', '17/5'],
     ],
   },
   {
@@ -50,6 +52,8 @@ export const versions: { since: string; items: [name: string, before: string, pa
   {
     since: '7.1',
     items: [
+      ['空のデータベースでの `db:prepare` による初期データの登録', '続けて `bin/rails db:seed` を実行する', '21/2'],
+      ['404のレスポンスを確認するテスト', '例外が発生することを `raise_error` で確認する', '5/2'],
       ['`authenticate_by`', '`find_by` と `authenticate` で照合する。アカウントがないときの計算は自分で書く', '13/0'],
       ['`password_challenge`', '`authenticate` で今のパスワードを確認する', '54/6'],
       ['`enum` の `validate: true`', '一覧にない値を代入すると `ArgumentError` が発生する', '44/0'],
@@ -58,9 +62,11 @@ export const versions: { since: string; items: [name: string, before: string, pa
       ['`generates_token_for`', '`signed_id` を使う', '54/5'],
       ['`before_deliver`', '`register_interceptor` で登録したクラスの `delivering_email` で止める', '54/5'],
       ['`:polynomially_longer`', '`:exponentially_longer` と書く', '57/2'],
+      ['`enable_reloading`', '`config.cache_classes` に逆の値を書く', '30/2'],
       ['`/up`', 'ヘルスチェック用のルーティングとコントローラーを自分で書く', '62/0'],
       ['`config.assume_ssl`', '`X-Forwarded-Proto` ヘッダーで判定する', '62/2'],
       ['`perform_all_later`', '`perform_later` を1件ずつ呼び出す', '69/3'],
+      ['`preprocessed: true`', '書かない。最初に表示した人のリクエストの中で画像を作る', '78/4'],
       ['`redis_cache_store` のコネクションプール', '`pool_size` を指定する', '66/1'],
       ['`insert_all` に空の配列を渡したときの動作', '`ArgumentError` が発生するので、空かどうかを先に確認する', '59/0'],
       ['`explain(:analyze)`', 'SQLの前に `EXPLAIN ANALYZE` を付けて、MySQLのクライアントで実行する', '80/1'],
@@ -68,6 +74,7 @@ export const versions: { since: string; items: [name: string, before: string, pa
       ['`find_or_create_by!` の重複エラーの後の検索', '`RecordNotUnique` を `rescue` で受け取って検索する', '104/1'],
       ['`Rails.error` の `source`', '引数から外し、例外のクラスで判定する', '82/9'],
       ['`RAILS_LOG_LEVEL`', '`config/environments/production.rb` の `config.log_level` に値を直接書く', '86/0'],
+      ['`broadcast_to`', '`Rails.logger.extend(ActiveSupport::Logger.broadcast(logger))` と書く', '17/6'],
     ],
   },
   {

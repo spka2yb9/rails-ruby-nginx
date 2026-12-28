@@ -357,10 +357,12 @@ export function Definition({ tab }: ChapterProps) {
               [
                 'Active Recordの pluck がすべてのカラムを指定したと報告する',
                 'この呼び出しで使われるのは Enumerable#pluck です。すべてのカラムを読み込むSQLは、この行より前に発行されています。',
+                false,
               ],
               [
                 'orders が配列になった場所と、その直前のSQLを調べる',
                 'orders を配列にした場所をバックトレースからたどります。必要なカラムだけを取得できるかは、その場所と一覧で使う項目を確認してから判断します。',
+                true,
               ],
             ]}
           />

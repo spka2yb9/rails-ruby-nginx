@@ -38,7 +38,7 @@ export function LooksLab({ view, select }: { view: LookView; select: (v: LookVie
         </div>
         <Verdicts label="テストの結果と、画面を見て分かること" columns={['確認すること', '結果']} rows={rows} />
       </div>
-      <p className="lab-note">2つのテストは実行した記録です。フォームは、実行したアプリと同じ色と文字で再現しています。</p>
+      <p className="lab-note">2つのテストは実行した記録です。フォームは実行したアプリと同じ色と文字で再現しています。</p>
     </Lab>
   )
 }

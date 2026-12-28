@@ -98,7 +98,8 @@ class ApplicationController < ActionController::Base
 end
 RUBY
 cat > config/initializers/release.rb <<'RUBY'
-Rails.configuration.x.release = Rails.root.join("REVISION").read.strip
+revision = Rails.root.join("REVISION")
+Rails.configuration.x.release = revision.exist? ? revision.read.strip : "-"
 RUBY
 cat > app/controllers/events_controller.rb <<'RUBY'
 class EventsController < ApplicationController

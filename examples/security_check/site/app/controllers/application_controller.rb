@@ -7,7 +7,10 @@ class ApplicationController < ActionController::Base
   #region require
   def require_account
     @account = current_login&.account
-    redirect_to login_path(return_to: request.fullpath) unless @account
+    return if @account
+
+    back = request.fullpath if request.get?
+    redirect_to login_path(return_to: back)
   end
   #endregion
 

@@ -37,6 +37,6 @@ export function pickCdn({ policy, permit }: CdnView) {
 export function describeCdn(view: CdnView) {
   const stopped = pickCdn(view).files.filter((f) => !f.loaded)
   if (!stopped.length) return { ok: true, text: '5つのファイルがすべて読み込まれました。' }
-  const names = stopped.length === files.length ? '5つのファイルがすべて' : `${stopped.map((f) => f.name).join('、')} が`
+  const names = stopped.length === files.length ? '5つのファイルは1つも' : `${stopped.map((f) => f.name).join('、')} が`
   return { ok: false, text: `${names}読み込まれませんでした。` }
 }

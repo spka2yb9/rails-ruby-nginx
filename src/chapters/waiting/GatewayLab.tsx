@@ -42,7 +42,7 @@ export function BufferLab({ mode, select }: { mode: Buffer; select: (v: Buffer) 
       result={`Pumaのスレッドは、${mode === 'accel' ? 'ファイルの場所を返すの' : '写真の書き出し'}に${r.held.toLocaleString('ja-JP')}ミリ秒かかりました。募集ページを開いた人は${r.wait.toLocaleString('ja-JP')}ミリ秒待ちました。`}
     >
       <Spans label="写真のダウンロード中に募集ページを開く" rows={r.rows} end={r.end} />
-      <p>1人が、約105MBの写真を毎秒40MBの速さでダウンロードしています。Pumaのスレッドは1本です。</p>
+      <p>1人が約105MBの写真を毎秒40MBの速さでダウンロードしています。Pumaのスレッドは1本です。</p>
     </Lab>
   )
 }
@@ -185,7 +185,7 @@ export function ReuseLab({ view, select }: { view: ReuseView; select: (v: ReuseV
       result={
         r.second
           ? `2件目は${r.reused ? '1件目と同じ' : '新しい'}接続で送り、${r.second}が返りました。`
-          : '2件目のレスポンスは返りませんでした。このときロードバランサーは、ユーザーに502を返します。'
+          : '2件目のレスポンスは返りませんでした。このときロードバランサーはユーザーに502を返します。'
       }
     >
       <Spans

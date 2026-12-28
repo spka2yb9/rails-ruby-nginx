@@ -88,7 +88,7 @@ export async function check({ page, click, choose, goto, text }) {
   await text('.request-lab .bad', '通知は届かず')
   await goto('51/3')
   await click('申し込み経路を4回増やす')
-  await text('.race-result', '変更するファイルが最も少ないのは案C')
+  await text('.race-result', '変更するファイルも行も、最も少ないのは案C')
   console.log('第51章　状態の保存方法、3つの設計案、通知の送信先、仕様変更の回数')
 
   await goto('52')
@@ -102,7 +102,7 @@ export async function check({ page, click, choose, goto, text }) {
   await click('本文を入れ忘れる')
   await text('.request-lab .bad', '通知が正しく届きません')
   await goto('52/2')
-  await text('.request-lab .bad', '4件が失敗しました')
+  await text('.request-lab .bad', '4件はすべて失敗しました')
   await click('翌朝、1件ずつ実行する')
   await text('.request-lab .good', 'すべて成功しました')
   await click('朝に1件ずつ、別のテストと同時に実行する')

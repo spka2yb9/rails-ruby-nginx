@@ -157,7 +157,7 @@ export function PermitLab({ view, select }: { view: PermitView; select: (v: Perm
           <RowChanges columns={run.columns} before={run.before} after={run.after} />
         </div>
       </div>
-      <p className="lab-note">取り消し線の値は、許可されていないため取り除かれました。画面の最後にある、新しい行のための空の入力欄は省いています。</p>
+      <p className="lab-note">取り消し線の値は許可されていないため取り除かれました。画面の最後にある、新しい行のための空の入力欄は省いています。</p>
     </Lab>
   )
 }
@@ -240,7 +240,7 @@ export function SignupLab({ view, select }: { view: SignupView; select: (v: Sign
           </section>
         ))}
       </div>
-      <p className="lab-note">変わった行だけを表示しています。見出しの行数は、テーブル全体の行数です。</p>
+      <p className="lab-note">変わった行だけを表示しています。見出しの行数はテーブル全体の行数です。</p>
     </Lab>
   )
 }

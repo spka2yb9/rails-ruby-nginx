@@ -69,7 +69,7 @@ export function DisplayLab({ view, select }: { view: DisplayView; select: (view:
         <div>
           <p className="page-now" role="status">
             {seconds(now.at)}　{now.label}
-            {now.shown && now.received < 1 && now.received > 0 && `（${Math.round(now.received * 100)}%）`}
+            {now.shown && now.received < 1 && now.received > 0 && `（写真は${Math.round(now.received * 100)}%まで受信）`}
           </p>
           <StepNav at={step} last={moments.length - 1} move={(to) => select({ ...view, step: to })} />
           <Spans

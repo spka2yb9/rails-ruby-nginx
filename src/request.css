@@ -6,10 +6,6 @@
 .request-lab .panel-head {
   padding: 15px var(--pad);
 }
-.request-lab .badge {
-  background: #f1edfc;
-  color: #6742a5;
-}
 .request-lab h3,
 .rack-lab .method-observe h3 {
   font-size: 14px;
@@ -551,7 +547,12 @@ article h3 + button {
 .search-lab .experiment {
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
 }
-article > section > .scroll,
-article > .scroll {
+article > section > .scroll {
   margin-block: 12px 14px;
+}
+article > .scroll {
+  margin-block: 18px;
+}
+article > h3 + .scroll {
+  margin-top: 12px;
 }

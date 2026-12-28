@@ -60,7 +60,7 @@ export function AskLab({ on, select }: { on: readonly Item[]; select: (on: Item[
             ))}
         </div>
         <div>
-          <CodeLines label="出力された app/helpers/events_helper.rb" lines={got.code} />
+          <CodeLines label={`出力された app/helpers/events_helper.rb${got.code.some((l) => l.state) ? '（色の付いた行は、項目を足して変わった行）' : ''}`} lines={got.code} />
         </div>
       </div>
       <SpecBoard
@@ -120,7 +120,7 @@ export function LookLab({ way, version, select }: { way: Look; version: Version;
           <Verdicts
             label="メソッドの有無"
             columns={['Railsコンソールで実行した式', '結果']}
-            rows={got.methods.map(([name, has]) => ({ cells: [<code key="call">{`Event.new.respond_to?(:${name})`}</code>, <code key="value">{String(has)}</code>], fit: has }))}
+            rows={got.methods.map(([name, has]) => ({ cells: [<code key="call">{`Event.new.respond_to?(:${name})`}</code>, <code key="value">{String(has)}</code>], fit: has || version === 'last' }))}
           />
         </div>
       ) : way === 'page' ? (
@@ -189,7 +189,7 @@ export function AgentLab({ allow, secrets, reach, select }: { allow: Allow; secr
       tone={got.tone}
       result={got.result}
     >
-      <Journey id={[allow, secrets, reach].join()} names={['担当A', 'エージェント（担当AのPC）', '外部のサーバー']} beats={got.beats} start="担当Aが、エージェントに作業を頼みます。">
+      <Journey id={[allow, secrets, reach].join()} names={['担当A', 'エージェント（担当AのPC）', '外部のサーバー']} beats={got.beats} start="担当Aがエージェントに作業を頼みます。">
         {(_, end) => end && <Verdicts label="外部へ送信される値" columns={['コマンドを実行する前', '外部へ送信される値', '送信された後にすること']} rows={got.rows} />}
       </Journey>
       <p className="lab-note">特定の製品の動作ではなく、実行の権限を比べるための架空の事例です。</p>
@@ -244,7 +244,7 @@ export function ReviewLab({ given, at, select }: { given: Given; at: number; sel
           </tbody>
         </table>
       </div>
-      <p className="lab-note">指摘と担当Aの判断は、説明のために教材で作った例です。生成AIの出力ではありません。確かめた結果は、実行した記録です。</p>
+      <p className="lab-note">指摘と担当Aの判断は、説明のために教材で作った例です。生成AIの出力ではありません。確かめた結果は実行した記録です。</p>
     </Lab>
   )
 }
@@ -279,7 +279,7 @@ export function EffectLab({ measure, size, select }: { measure: Measure; size: S
         columns={['使い始めた後の変更', '行数', '依頼からマージまで', 'レビュー', 'マージ後の修正']}
         rows={got.list.map((p) => [p.name, `${p.lines}行`, `${p.days}日`, `${p.review}分`, `${p.fixes}回`])}
       />
-      <p className="lab-note">数字は架空の例です。日数は営業日で数え、件数の真ん中に来る値（中央値）を使います。</p>
+      <p className="lab-note">数字は架空の例です。日数は営業日で数え、短い順に並べたときの真ん中の値（中央値）を使います。</p>
     </Lab>
   )
 }

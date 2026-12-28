@@ -12,20 +12,23 @@ import {
   BookOpenText,
   Library,
   ListChecks,
+  ChartNoAxesColumnIncreasing,
   Menu,
   ChevronRight,
   ChevronLeft,
   BookMarked,
 } from 'lucide-react'
-import { chapterName, lessons, parts, practice, readRoute, reviewSections } from './book'
+import { chapterName, lessons, parts, pathsOf, practice, readRoute, reviewSections } from './book'
 import type { LessonInfo } from './lesson'
 import { type ChapterProps, freshDesk } from './desk'
 import { chapterLoaders } from './chapters'
 import { Finder, Glossary } from './components/Finder'
+import { Progress, Resume } from './components/Progress'
 import { SkillList } from './components/SkillList'
 import { TermNotes } from './components/TermNotes'
 import { memberPart } from './members'
-import { clearRead, recall, useRead } from './progress'
+import { useRead } from './progress'
+import { useSync } from './sync'
 import { versions } from './versions'
 import memberRecords from '../examples/member_records.json'
 import foundationRecords from '../examples/records.json'
@@ -39,6 +42,7 @@ import './runtime.css'
 import './request.css'
 import './capacity.css'
 import './components/lab.css'
+import './components/progress.css'
 import './windows.css'
 import './notices.css'
 import './waiting.css'
@@ -47,10 +51,8 @@ import './measure.css'
 import './incident.css'
 import './lead.css'
 
-type Mode = '教材を検索' | '目次' | 'スキル一覧' | '用語集' | '使い方'
+type Mode = '教材を検索' | '目次' | '進捗' | 'スキル一覧' | '用語集' | '使い方'
 type Lesson = LessonInfo
-
-const pathsOf = (l: Lesson) => l.sections.map((_, j) => l.id + '/' + j)
 
 function Contents({ current, close }: { current: Lesson; close?: () => void }) {
   const here = useRef<HTMLAnchorElement>(null)
@@ -134,8 +136,6 @@ function SectionTabs({ lesson, tab }: { lesson: Lesson; tab: number }) {
 const withCode = (text: string) => text.split('`').map((s, i) => (i % 2 ? <code key={i}>{s}</code> : s))
 
 function Guide({ close }: { close: () => void }) {
-  const read = useRead()
-  const [cleared, clear] = useState(false)
   return (
     <>
       <p>
@@ -145,12 +145,25 @@ function Guide({ close }: { close: () => void }) {
       <p>
         本文のボタンを押すと、実習の条件が変わり、読んでいる場所の上に実習が固定されます。実習が画面の外にあるときは、画面の上に出る「実習を表示」を押してください。「実習を閉じる」か「Esc」キーで、元の表示に戻ります。
       </p>
-      <p>
-        「シミュレーション」は、教材用に動作を再現したものです。「実行記録」は、RailsやMySQLなどを実際に動かした結果です。「ブラウザで実行」と書かれた実習では、RubyやSQLを編集して、このブラウザの中で実行できます。「架空の事例」は、教材用に作った依頼文、会話、記録です。
-      </p>
+      <h3>実習の種類を見分ける</h3>
+      <p>実習の右上に、実習の種類を表示しています。</p>
+      <dl className="kinds">
+        <dt className="badge record">実行記録</dt>
+        <dd>RailsやMySQLなどを実際に動かした結果です。</dd>
+        <dt className="badge actual">ブラウザで実行</dt>
+        <dd>RubyやSQLを編集して、このブラウザの中で実行できます。</dd>
+        <dt className="badge">シミュレーション</dt>
+        <dd>教材用に動作を再現したものです。</dd>
+        <dt className="badge">架空の事例</dt>
+        <dd>教材用に作った依頼文、会話、記録です。</dd>
+      </dl>
       <h3>分からない用語を調べる</h3>
       <p>
         点線の付いた用語を指すと、意味が表示されます。各節の終わりにある「この節に出てくる用語」でも、まとめて確認できます。
+      </p>
+      <h3>症状や依頼、エラーメッセージから探す</h3>
+      <p>
+        「/」キーで検索画面を開きます。症状や依頼の一覧から選ぶことも、エラーメッセージを貼り付けて探すこともできます。
       </p>
       <h3>演習で自分のコードや答えを書く</h3>
       <p>
@@ -166,7 +179,7 @@ function Guide({ close }: { close: () => void }) {
       </p>
       <h3>途中の章から読む</h3>
       <p>
-        第20章からは、途中の章だけを開いても実習を試せます。検索画面は「/」キーで開きます。依頼や症状の一覧から選ぶことも、エラーメッセージを貼り付けて探すこともできます。
+        第20章からは、途中の章だけを開いても実習を試せます。
       </p>
       <h3>業務のアプリのRailsが8.1より古いとき</h3>
       <p>
@@ -194,18 +207,8 @@ function Guide({ close }: { close: () => void }) {
       ))}
       <h3>ブラウザに保存する内容</h3>
       <p>
-        読んだ節と位置、「スキル一覧」のチェック、演習に書いた回答を、このブラウザだけに保存します。外部には送信しません。
+        読んだ節と位置、「スキル一覧」のチェック、演習に書いた回答を、このブラウザに保存します。「進捗」の画面でGitHub Gistに接続しなければ、外部には送信しません。接続した場合も、演習に書いた回答と、節の中で読んでいた位置は送信しません。
       </p>
-      <button
-        disabled={!read.size}
-        onClick={() => {
-          clearRead()
-          clear(true)
-        }}
-      >
-        読了の記録を消す（{read.size}節）
-      </button>
-      <p role="status">{cleared && '読了の記録を消しました。'}</p>
     </>
   )
 }
@@ -221,7 +224,7 @@ function Dialog({ mode, current, close }: { mode: Mode; current: Lesson; close: 
   return (
     <dialog
       ref={dialog}
-      className={mode === 'スキル一覧' || mode === '教材を検索' ? 'broad' : undefined}
+      className={mode === 'スキル一覧' || mode === '教材を検索' || mode === '進捗' ? 'broad' : undefined}
       onCancel={close}
       onClick={(e) => {
         if (e.target === dialog.current) close()
@@ -239,6 +242,8 @@ function Dialog({ mode, current, close }: { mode: Mode; current: Lesson; close: 
           <Contents current={current} close={close} />
         ) : mode === '使い方' ? (
           <Guide close={close} />
+        ) : mode === '進捗' ? (
+          <Progress current={current} close={close} />
         ) : mode === 'スキル一覧' ? (
           <SkillList close={close} />
         ) : mode === '用語集' ? (
@@ -251,16 +256,16 @@ function Dialog({ mode, current, close }: { mode: Mode; current: Lesson; close: 
   )
 }
 
-function Resume() {
-  const [path] = useState(() => recall('last'))
-  if (!path) return null
-  const { lesson, tab } = readRoute('#/' + path)
-  if (path !== lesson.id + '/' + tab) return null
+/** 同期に失敗しているときは、開かなくても分かるように印を付ける。 */
+function ProgressButton({ open }: { open: () => void }) {
+  const { gistId, status } = useSync()
+  const failed = gistId && status === 'error'
   return (
-    <a className="resume" href={'#/' + path}>
-      <BookMarked size={16} />
-      前回の続き　{chapterName(lesson)}「{lesson.sections[tab]}」<ArrowRight size={16} />
-    </a>
+    <button onClick={open} aria-label={failed ? '進捗（同期に失敗しました）' : '進捗'}>
+      <ChartNoAxesColumnIncreasing size={18} />
+      <span>進捗</span>
+      {failed && <i className="sync-failed" />}
+    </button>
   )
 }
 
@@ -437,6 +442,7 @@ export default function App() {
               <span>教材を検索</span>
               <kbd>/</kbd>
             </button>
+            <ProgressButton open={() => setMode('進捗')} />
             <button onClick={() => setMode('スキル一覧')} aria-label="スキル一覧">
               <ListChecks size={18} />
               <span>スキル一覧</span>

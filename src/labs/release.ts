@@ -21,7 +21,7 @@ export const stages = [
     title: '接続先とユーザーを確認する',
     place: 'ローカルの設定を確認',
     code: 'server "web01", user: "deploy", roles: %w[app web db]\nset :deploy_to, "/srv/events"',
-    note: 'staging のデプロイ先は、ステージングサーバーの web01 です。第20章と同じ deploy ユーザーで接続します。',
+    note: 'staging のデプロイ先はステージングサーバーの web01 です。第20章と同じ deploy ユーザーで接続します。',
     next: 'デプロイ先の準備を確認する',
   },
   {

@@ -207,7 +207,7 @@ export function ViewerLab({ view, select }: { view: ViewerView; select: (v: View
       tone={r.ok ? 'good' : 'bad'}
       result={
         r.ok
-          ? 'どちらの画面も、開いた人に合った正しい表示になりました。'
+          ? 'どちらの画面も開いた人に合った正しい表示になりました。'
           : '別の人の名前が画面に表示されました。'
       }
     >

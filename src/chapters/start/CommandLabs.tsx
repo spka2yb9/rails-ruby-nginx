@@ -119,7 +119,7 @@ export function RepairLab({ way, select }: { way: Repair; select: (v: Repair) =>
 }
 
 const notes: Record<string, string> = {
-  'Event.count': '=> の後が、入力した式の戻り値です。eventsテーブルには2件のイベントがあります。',
+  'Event.count': '=> の後が入力した式の戻り値です。eventsテーブルには2件のイベントがあります。',
   'Event.find(8)': '主キーが8の行を取得し、Eventクラスのオブジェクトを返しました。',
   'Event.find(8).title': '取得したイベントから、名前だけを取り出しました。',
   'Event.find(99)': 'IDが99の行はないので、例外が発生しました。値は返らないので、=> の行もありません。',

@@ -14,7 +14,7 @@ export const measure: LessonInfo[] = [
       'パーセンタイル p50 p95 p99 平均 中央値 レスポンスタイム 応答時間 レイテンシー 外れ値 分布 遅い',
       'SLI SLO SLA 成功率 可用性 分母 409 422 500 502 504 ロードバランサー アクセスログ ヘルスチェック 指標 目標',
       'エラーバジェット 許容 稼働率 99.9% 停止時間 デプロイを止める 残り 優先順位 SLOの見直し 問い合わせの件数',
-      'アラート 監視 通知 バーンレート 当番 オンコール 夜中 しきい値 エラー率 外形監視 Prometheus CloudWatch',
+      'アラート 監視 通知 バーンレート 当番 オンコール 夜中 しきい値 エラー率 外形監視 Prometheus CloudWatch 多すぎるアラート アラートが多い 誤報 set-alarm-state',
       '構造化ログ JSON Rails.event notify subscribe emit set_context EventReporter jq uniq 集計 理由 lograge 監視 カーディナリティ メトリクス filter_parameters',
     ],
     sources: [
@@ -24,6 +24,8 @@ export const measure: LessonInfo[] = [
       ['エラーバジェットを使い切ったときのルールの例', 'https://sre.google/workbook/error-budget-policy/'],
       ['SLOの見直し方', 'https://sre.google/workbook/implementing-slos/#continuous-improvement-of-slo-targets'],
       ['バーンレートを使ったアラート', 'https://sre.google/workbook/alerting-on-slos/'],
+      ['通知するアラートの決め方（Google SRE Book）', 'https://sre.google/sre-book/monitoring-distributed-systems/'],
+      ['アラームの状態を一時的に変えるコマンド（CloudWatch）', 'https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/set-alarm-state.html'],
       ['リクエストが少ないサービスを監視する方法', 'https://sre.google/workbook/alerting-on-slos/#generating-artificial-traffic'],
       ['Rails.event（EventReporter）', 'https://api.rubyonrails.org/classes/ActiveSupport/EventReporter.html'],
       ['メトリクスに付ける項目の注意（Prometheus）', 'https://prometheus.io/docs/practices/naming/#labels'],
@@ -31,7 +33,7 @@ export const measure: LessonInfo[] = [
     ],
     review: ['61/3', '63/2', '63/3', '71/0'],
     environment:
-      'レスポンスタイムとアクセスログは、違いが見えるように作った架空のデータです。成功率とパーセンタイルは、教材に載せたRubyのコード（Ruby 3.4.8）でも計算し、画面と同じ値になることを確認しました。停止時間とアラートのグラフは、画面に書いた仮定から計算したシミュレーションです。構造化ログの節は、Rails 8.1.2とMySQL 8.4で44件の申し込みを送信した記録です。日時は教材用に変えました。',
+      'レスポンスタイムとアクセスログは、違いが見えるように作った架空のデータです。成功率とパーセンタイルは、教材に載せたRubyのコード（Ruby 3.4.8）でも計算し、画面と同じ値になることを確認しました。停止時間とアラートのグラフは、画面に書いた仮定から計算したシミュレーションです。引き継いだアプリに届いたアラートの件数は架空の事例です。構造化ログの節は、Rails 8.1.2とMySQL 8.4で44件の申し込みを送信した記録です。日時は教材用に変えました。',
   },
   {
     id: '78',
@@ -115,7 +117,7 @@ export const measure: LessonInfo[] = [
       '書き込み redoログ 重複したインデックス schema_redundant_indexes INVISIBLE disable_index enable_index 外部キー add_index algorithm',
       'in_batches find_each find_in_batches pluck バッチ処理 大量 書き出し CSV Scoped order is ignored cursor start finish insert_all upsert_all update_only 一括登録 まとめて保存 バルクインサート bulk insert activerecord-import max_allowed_packet Got a packet bigger than',
       'スロークエリログ slow_query_log long_query_time performance_schema events_statements_summary_by_digest sys.statement_analysis ダイジェスト CPU使用率 DBの負荷 遅いSQL 優先順位 Database Insights Performance Insights pt-query-digest ロック待ち 合計時間 パラメータグループ',
-      '急に遅くなった 昨日から遅い 一部だけ遅い 実行計画が変わった 並び順のインデックス ORDER BY LIMIT Backward index scan prefer_ordering_index NO_INDEX optimizer_hints 統計情報 innodb_stats_auto_recalc ANALYZE TABLE 見積もり 実際の件数 EXPLAIN ANALYZE インポートの後',
+      '急に遅くなった 昨日から遅い 一部だけ遅い 実行計画が変わった 並び順のインデックス ORDER BY LIMIT Backward index scan prefer_ordering_index NO_INDEX optimizer_hints 統計情報 innodb_stats_auto_recalc ANALYZE TABLE 見積もり 実際の件数 EXPLAIN ANALYZE インポートの後 1社だけ遅い 特定の会社だけ 件数の偏り 件数の多い順',
     ],
     sources: [
       ['複合インデックス', 'https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html'],
@@ -166,7 +168,7 @@ export const measure: LessonInfo[] = [
       "CDN CloudFront asset_host 静的ファイル 画像 CSS フォント 配信 CORS Access-Control-Allow-Origin has been blocked by CORS policy CSP violates the following Content Security Policy directive default_src invalidation 削除の依頼 X-Cache Hit from cloudfront Miss from cloudfront オリジン オリジンリクエストポリシー AllViewer CachingDisabled ACM us-east-1 証明書 VPCオリジン 504 ログインできない CloudFront-Viewer-Address remote_ip X-Forwarded-For X-Forwarded-Proto trusted_proxies /etc/hosts Active Storage",
       'Rails.cache fetch キー 有効期限 expires_in バージョン cache_version touch after_commit delete 会員ごとのキー Redis redis_cache_store 無効化',
       '書き戻し 競合 順序 古い値 削除 無効化 コミット 受付の判定 定員 BookingIntake with_lock 最新の値',
-      'キャッシュスタンピード thundering herd race_condition_ttl 集中 定期実行 ジッター ウォームアップ 有効期限をずらす',
+      'キャッシュスタンピード thundering herd race_condition_ttl 集中 定期実行 ジッター ウォームアップ 有効期限をずらす 毎日同じ時刻 0時ちょうど 日付が変わる時刻 サイトが開かない',
       'フラグメントキャッシュ cacheヘルパー cached: true コレクションキャッシュ MGET read_multi ロシアンドールキャッシュ 入れ子 ビューの一部 カード 部分テンプレート 描画 ダイジェスト 一覧が遅い かえって遅い',
       '更新漏れ 古いHTML touch_all touch 関連データ 現在時刻 受付中 締め切り 会員の名前 ほかの人の情報 個人情報 uncacheable! UncacheableFragmentError 3分前',
       'デプロイ ローリングデプロイ 新旧 値の形 キー v2 バージョン テンプレートのダイジェスト ヘルパー Helper Dependency Rails.cache.clear モデルのオブジェクト MissingAttributeError in_order_of ID',
@@ -247,15 +249,16 @@ export const measure: LessonInfo[] = [
     part: measurePart,
     title: '次の募集に必要なサーバー台数を見積もる',
     intro:
-      '7月10日の受付開始に必要なサーバーの台数を決めます。1台で処理できる申し込みの件数を負荷試験で調べ、必要な台数を計算します。1台停止した場合と、予想より多くの人が申し込んだ場合の対策も、効果とコストで比べます。最後に、AWSの請求を3割下げる案を作ります。',
-    sections: ['負荷試験', '台数の計算', '1台停止時の余裕', 'レート制限と縮退運転', '対策の比較', '請求の見直し'],
+      '7月10日の受付開始に必要なサーバーの台数を決めます。1台で処理できる申し込みの件数を負荷試験で調べ、必要な台数を計算します。1台停止した場合と、予想より多くの人が申し込んだ場合の対策も、効果とコストで比べます。AWSの請求を3割下げる案も作ります。最後に、検索エンジンのクローラーから大量に届いたアクセスを減らします。',
+    sections: ['負荷試験', '台数の計算', '1台停止時の余裕', 'レート制限と縮退運転', '対策の比較', '請求の見直し', 'クローラーの大量アクセス'],
     terms: [
       '負荷試験 ロードテスト 性能試験 アクセス集中 スループット キャパシティ 処理能力 オープンモデル クローズドモデル k6 JMeter 上限 ボトルネック CPU スレッド 行ロック',
       '台数 見積もり キャパシティプランニング ピーク 集中 アクセスログ uniq 接続数 max_connections 最初の10秒 リトルの法則',
-      '冗長化 N+1構成 故障 停止 ヘルスチェック Auto Scaling オートスケーリング スケジュール スケールアウト 過負荷 カスケード障害 ALBの容量の予約 LCU',
+      '冗長化 N+1構成 故障 停止 ヘルスチェック Auto Scaling オートスケーリング スケジュール スケールアウト 過負荷 カスケード障害 ALBの容量の予約 LCU Aurora Serverless v2 ACU 最小容量 最大容量 ServerlessDatabaseCapacity ACUUtilization max_connections',
       'レート制限 流量制限 limit_req limit_req_zone burst 429 Retry-After 縮退運転 機能縮小 優先度 共有キャッシュ proxy_cache_use_stale proxy_cache_lock 待合室 先着順 Nginx AWS WAF DDoS',
       'コスト 費用 料金 比較 増設 スケールアウト 構成 作業時間 リハーサル セール Savings Plans 割引',
       '請求 コスト削減 費用 節約 急に増えた 使用タイプ Cost Anomaly Detection AWS Cost Explorer コスト配分タグ default_tags ステージング 停止 ログの量 CloudWatch Logs 保存期間 silence_healthcheck_path SilenceRequest Compute Optimizer ライトサイジング リザーブドインスタンス Savings Plans FinOps Graviton ARM aarch64',
+      'クローラー クロール ボット bot Googlebot bingbot GPTBot スクレイピング 大量アクセス アクセス数 急に増えた User-Agent ユーザーエージェント 逆引き host robots.txt Disallow map limit_req 429 403 検索結果から外れる 検索エンジン 生成AI AWS WAF Count Block レートベースのルール CloudFront 送信元',
     ],
     sources: [
       ['オープンモデルとクローズドモデル（k6）', 'https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/'],
@@ -284,6 +287,14 @@ export const measure: LessonInfo[] = [
         'https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html',
       ],
       ['ALBの容量の予約', 'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/capacity-unit-reservation.html'],
+      [
+        'Aurora Serverless v2の容量の決め方と接続数の上限',
+        'https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.setting-capacity.html',
+      ],
+      [
+        'Aurora Serverless v2の容量が増減する仕組み',
+        'https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.how-it-works.html',
+      ],
       ['コスト配分タグ', 'https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html'],
       ['Cost Explorerで料金を絞り込む項目', 'https://docs.aws.amazon.com/cost-management/latest/userguide/ce-filtering.html'],
       ['料金の増え方を監視するCost Anomaly Detection', 'https://docs.aws.amazon.com/cost-management/latest/userguide/getting-started-ad.html'],
@@ -295,10 +306,18 @@ export const measure: LessonInfo[] = [
         'RailsのSilenceRequest',
         'https://api.rubyonrails.org/v8.1/classes/Rails/Rack/SilenceRequest.html',
       ],
+      ['Googleのクローラーのアクセスを減らす方法', 'https://developers.google.com/search/docs/crawling-indexing/reduce-crawl-rate'],
+      ['Googleのクローラーかどうかの確認', 'https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot'],
+      ['ステータスコードごとのGoogleの扱い', 'https://developers.google.com/crawling/docs/troubleshooting/http-status-codes'],
+      ['絞り込みのURLとrobots.txt（Google）', 'https://developers.google.com/crawling/docs/faceted-navigation'],
+      ['OpenAIのクローラーの種類', 'https://developers.openai.com/api/docs/bots'],
+      ['Nginxのmap', 'https://nginx.org/en/docs/http/ngx_http_map_module.html'],
+      ['AWS WAFのルールをCountで試す', 'https://docs.aws.amazon.com/waf/latest/developerguide/web-acl-testing-activities.html'],
+      ['CloudFrontを通したリクエストの送信元（AWS WAF）', 'https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-forwarded-ip-address.html'],
     ],
     review: ['64/1', '66/3', '71/0', '77/2', '82/1'],
     environment:
-      'Rails 8.1.2、Puma 7.2.0、MySQL 8.4、Nginx 1.30.6を4コアのPCで動かし、1回測定しました。会員サービスの代わりに、0.24秒後にレスポンスを返すサーバーを使い、途中で満員にならないように定員を増やしています。実際の値は、PCの性能や同時に動いているプログラムによって変わります。ログの量は、同じ4種類のリクエストを1つずつ順番に送って数えました。台数、コスト、請求の計算はシミュレーションで、申し込みの届き方、処理時間、料金、作業時間は仮定した値です。AWSの操作は、公式の資料だけで確認しています。',
+      'Rails 8.1.2、Puma 7.2.0、MySQL 8.4、Nginx 1.30.6を4コアのPCで動かし、1回測定しました。会員サービスの代わりに、0.24秒後にレスポンスを返すサーバーを使い、途中で満員にならないように定員を増やしています。実際の値は、PCの性能や同時に動いているプログラムによって変わります。ログの量は、同じ4種類のリクエストを1つずつ順番に送って数えました。クローラーの節では、100件を同時にNginxへ送り、ステータスコードを数えています。アクセスログは教材用に作ったもので、Googleの扱いは公式の資料で確認しました。台数、コスト、請求の計算はシミュレーションで、申し込みの届き方、処理時間、料金、作業時間は仮定した値です。AWSの操作は、公式の資料だけで確認しています。',
   },
 ]
 
@@ -337,7 +356,7 @@ export const measureTerms: Term[] = [
     '82/5',
   ],
   ['共有キャッシュ', 'NginxやCDNに保存したレスポンスを、複数の人に返すキャッシュです。', '82/1'],
-  ['CDN', '世界の各地にあるサーバーにファイルを保存し、開いた人に近いサーバーから返すサービスです。AWSではCloudFrontです。', '82/2'],
+  ['CDN', '世界の各地にあるサーバーにファイルを保存し、開いた人に近いサーバーから返すサービスです。AWSではCloudFrontを使います。', '82/2'],
   [
     'フラグメントキャッシュ',
     'ビューの一部から作ったHTMLを保存し、次に表示するときに、描画せずに使う仕組みです。',
@@ -362,4 +381,6 @@ export const measureTerms: Term[] = [
     '負荷が高い間だけ一部の機能を止めたり表示の更新を減らしたりして、重要な処理を続けることです。',
     '84/3',
   ],
+  ['クローラー', '検索結果を作るためなどに、多くのページを自動で読み続けるプログラムです。', '84/6'],
+  ['User-Agent', 'ブラウザやプログラムが、自分の名前を書いて送るヘッダーです。送る側が自由に書けます。', '84/6'],
 ]

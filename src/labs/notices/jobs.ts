@@ -129,7 +129,7 @@ export function changeStops(kind: Kind, change: Change) {
   return [
     { name: 'エンキューしたジョブの引数', lines: [argumentsOf(kind)] },
     { name: 'ジョブを実行するときの予約', lines: [nowIn[change]] },
-    { name: '送信したメールの宛名', lines: [mails[0] ?? error ?? '送信なし'], tone: good ? ('good' as const) : ('bad' as const) },
+    { name: '送信したメールの宛名', lines: mails[0] ? [mails[0]] : ['送信なし', ...(error ? [error] : [])], tone: good ? ('good' as const) : ('bad' as const) },
   ]
 }
 export const argumentsOf = (kind: keyof typeof records.arguments) =>

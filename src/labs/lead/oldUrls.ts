@@ -41,11 +41,14 @@ export function openOld(way: Way, page: OldPage) {
   }
 }
 
-const search = '申し込むには、予約サービスを開いて観察会を探し直します。'
+const search = '申し込むには予約サービスを開いて観察会を探し直します。'
 const list = 'ほかの団体のイベントも並ぶ一覧から、観察会を探し直します。'
+/** 予約サービスの一覧に並ぶのは、受付中のイベントだけ。 */
+const missing = 'この観察会は、予約サービスの一覧で探しても見つかりません。'
+const absent = '開いた一覧に、この観察会は載っていません。'
 const notes: Record<Way, Record<OldPage, string>> = {
-  notice: { coming: search, over: search, undecided: search, top: search },
-  top: { coming: list, over: list, undecided: list, top: list },
+  notice: { coming: search, over: missing, undecided: missing, top: search },
+  top: { coming: list, over: absent, undecided: absent, top: list },
   page: {
     coming: 'そのまま申し込めます。',
     over: '受付が終わったことと、観察会の内容が分かります。',

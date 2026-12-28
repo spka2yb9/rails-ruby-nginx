@@ -62,7 +62,10 @@ export function AnswerLab({ scene, select }: { scene: Scene; select: (v: Scene) 
       icon={Braces}
       badge="実行記録"
       options={<Choice label="申し込みの場面" options={scenes} value={scene} onChange={select} />}
-      result={`画面には${web.status}、APIには${api.status}を返しました。森さんの予約は、どちらから送った場合も${api.saved.length}件です。`}
+      result={
+        (web.status === api.status ? `画面にもAPIにも${web.status}を返しました。` : `画面には${web.status}、APIには${api.status}を返しました。`) +
+        `森さんの予約は、どちらから送った場合も${api.saved.length}件です。`
+      }
     >
       <div className="http-pair">
         {(['web', 'api'] as const).map((from) => (
@@ -141,7 +144,7 @@ export function ChangeLab({ view, select }: { view: ChangeView; select: (v: Chan
         </>
       }
       tone={bad.length ? 'bad' : 'good'}
-      result={bad.length ? `案内サイトは「${bad.join('」「')}」の画面を正しく表示できませんでした。` : '案内サイトは、どちらの画面も正しく表示できました。'}
+      result={bad.length ? `案内サイトは「${bad.join('」「')}」の画面を正しく表示できませんでした。` : '案内サイトはどちらの画面も正しく表示できました。'}
     >
       <div className="http-pair">
         {['予約できたとき', 'エラーになったとき'].map((title, i) => {

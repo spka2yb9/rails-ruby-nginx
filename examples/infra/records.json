@@ -507,6 +507,14 @@
       ],
       "plan": "Plan: 9 to add, 0 to change, 0 to destroy."
     },
+    "ignored": {
+      "code": 0,
+      "items": [],
+      "lines": [
+        "No changes. Your infrastructure matches the configuration."
+      ],
+      "plan": "No changes. Your infrastructure matches the configuration."
+    },
     "import_generate": {
       "code": 1,
       "error": "Error: Value for unconfigurable attribute\n\n  with aws_security_group.db,\n  on generated.tf line 1:\n  (source code not available)\n\nCan't configure a value for \"arn\": its value will be decided automatically\nbased on the result of applying this configuration.\n\nError: Invalid or unknown key\n\n  with aws_security_group.db,\n  on generated.tf line 14:\n  (source code not available)\n\n\nError: Conflicting configuration arguments\n\n  with aws_security_group.db,\n  on generated.tf line 16:\n  (source code not available)\n\n\"name\": conflicts with name_prefix\n\nError: Conflicting configuration arguments\n\n  with aws_security_group.db,\n  on generated.tf line 17:\n  (source code not available)\n\n\"name_prefix\": conflicts with name\n\nError: Value for unconfigurable attribute\n\n  with aws_security_group.db,\n  on generated.tf line 18:\n  (source code not available)\n\nCan't configure a value for \"owner_id\": its value will be decided\nautomatically based on the result of applying this configuration.",
@@ -835,6 +843,35 @@
         "  ~ resource \"aws_vpc_security_group_ingress_rule\" \"app_http\" {",
         "      ~ cidr_ipv4              = \"0.0.0.0/0\" -> \"10.0.0.0/24\"",
         "        id                     = \"sgr-00000000000000001\"",
+        "Plan: 0 to add, 1 to change, 0 to destroy."
+      ],
+      "plan": "Plan: 0 to add, 1 to change, 0 to destroy."
+    },
+    "scaled": {
+      "code": 2,
+      "items": [
+        {
+          "address": "aws_ecs_service.app",
+          "because": [],
+          "diff": {
+            "desired_count": [
+              4,
+              2
+            ],
+            "task_definition": [
+              "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/events:2",
+              "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/events:1"
+            ]
+          },
+          "symbol": "~"
+        }
+      ],
+      "lines": [
+        "  # aws_ecs_service.app will be updated in-place",
+        "  ~ resource \"aws_ecs_service\" \"app\" {",
+        "      ~ desired_count                      = 4 -> 2",
+        "        id                                 = \"arn:aws:ecs:ap-northeast-1:123456789012:service/events/events\"",
+        "      ~ task_definition                    = \"arn:aws:ecs:ap-northeast-1:123456789012:task-definition/events:2\" -> \"arn:aws:ecs:ap-northeast-1:123456789012:task-definition/events:1\"",
         "Plan: 0 to add, 1 to change, 0 to destroy."
       ],
       "plan": "Plan: 0 to add, 1 to change, 0 to destroy."

@@ -132,7 +132,7 @@ export function describeRounds(pair: Pair, size: Size, times: number) {
   const ratio = slow / fast
   const faster = a > b ? names[1] : names[0]
   const gap = ratio >= 2 ? `${faster}は${ratio.toFixed(0)}倍速い結果です` : `${faster}が${Math.round((1 - fast / slow) * 100)}%短い結果です`
-  return `${times}回の中央値は、${names[0]}が${milli(a)}、${names[1]}が${milli(b)}です。${a === b ? '差はありません' : gap}。`
+  return `${times === 1 ? '1回計測した時間は' : `${times}回の中央値は`}、${names[0]}が${milli(a)}、${names[1]}が${milli(b)}です。${a === b ? '差はありません' : gap}。`
 }
 /** 指定した名前のスパンの長さ */
 export const spanOf = (id: string, label: string) => {

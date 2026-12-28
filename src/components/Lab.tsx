@@ -160,7 +160,7 @@ export function Lab({
           <Icon />
           {title}
         </h2>
-        <span className="badge">{badge}</span>
+        <span className={'badge' + (badge === '実行記録' ? ' record' : badge === 'ブラウザで実行' ? ' actual' : '')}>{badge}</span>
       </div>
       {options && <div className="draw-options">{options}</div>}
       <div className="race-body">
@@ -391,7 +391,7 @@ export function Bars({
               {unit}
               {r.parts.length > 1 && (
                 <small className="visually-hidden">
-                  内訳　{r.parts.map((p) => `${p.name} ${p.value}${unit}`).join('、')}
+                  内訳　{r.parts.map((p) => `${p.name} ${p.value.toLocaleString('ja-JP')}${unit}`).join('、')}
                 </small>
               )}
             </span>

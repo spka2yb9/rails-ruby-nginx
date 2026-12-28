@@ -60,7 +60,7 @@ export function StockLab({ way, scene, select }: { way: Way; scene: Order; selec
         {(_, end) =>
           end && (
             <>
-              <Rows label="終わった後の在庫" columns={['商品', '倉庫にある個数', '引き当て済みの個数', '販売できる個数']} rows={got.products} />
+              <Rows label="終わった後の在庫" columns={['商品', '倉庫にある個数（on_hand）', '引き当て済みの個数（allocated）', '販売できる個数']} rows={got.products} />
               <Rows label="終わった後の注文" columns={['注文', '注文した人', '商品', '状態']} rows={got.orders} />
             </>
           )

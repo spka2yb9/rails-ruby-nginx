@@ -18,7 +18,7 @@ export async function check({ page, click, choose, goto, text }) {
   await click('最初から')
   for (let i = 0; i < 14; i++) await click('次へ')
   await text('.race-steps .waiting', 'レスポンスを返しません')
-  await text('.request-lab .bad', 'アプリでは、メールを送信できたかどうか分かりません')
+  await text('.request-lab .bad', 'アプリではメールを送信できたかどうか分かりません')
   await goto('54/3')
   await click('SMTPサーバーのログまで調べる')
   await text('.trail', '550 5.1.1 User unknown')

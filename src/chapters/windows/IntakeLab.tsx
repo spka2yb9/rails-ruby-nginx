@@ -44,7 +44,7 @@ export function PauseLab({ spot, select }: { spot: PauseSpot; select: (v: PauseS
       tone={open.length ? 'bad' : 'good'}
       result={
         open.length
-          ? `受付を停止しても、${open.join('と')}では予約を登録できました。`
+          ? `受付を停止しても、${open.length === 3 ? '3つの申し込み経路のどれでも' : open.join('と') + 'では'}予約を登録できました。`
           : '受付を停止すると、3つの申し込み経路のどれからも申し込めなくなりました。'
       }
     >

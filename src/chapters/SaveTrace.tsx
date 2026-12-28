@@ -134,6 +134,9 @@ export function SaveTrace() {
           caption="上の図を作るのに使ったRubyのコード。定義がある間は while の中を繰り返し、見つけた定義を definitions に1件ずつ追加します。"
         />
         <p>
+          <code>source_location</code> はファイル名と行番号の配列を返します。<code>file, line =</code> と書くと、先頭の値が <code>file</code>、次の値が <code>line</code> に代入されます。
+        </p>
+        <p>
           この方法で分かるのは呼び出し先の候補です。実際にその定義まで処理が進んだかを確認するには、入力を決めて実行し、そのときの記録と見比べます。
         </p>
       </details>

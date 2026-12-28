@@ -41,8 +41,10 @@ export function countLines(place: Place, target: Target, good: Good) {
     const inside = status !== null && (target === 'all' || l.method === 'POST')
     const fine =
       [200, 303].includes(status ?? 0) || (good !== 'done' && [409, 422].includes(status ?? 0))
-    const verdict: Verdict = !inside ? 'out' : fine && (good !== 'soon' || l.ms <= 2000) ? 'good' : 'bad'
-    return { ...l, shown: status, verdict }
+    /** Nginxが504を返した後も、Railsは処理を続けた */
+    const ms = (place === 'rails' && l.rails_ms) || l.ms
+    const verdict: Verdict = !inside ? 'out' : fine && (good !== 'soon' || ms <= 2000) ? 'good' : 'bad'
+    return { ...l, ms, shown: status, verdict }
   })
   const total = rows.filter((r) => r.verdict !== 'out').length
   const fine = rows.filter((r) => r.verdict === 'good').length

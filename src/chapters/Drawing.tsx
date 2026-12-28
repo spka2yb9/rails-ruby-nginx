@@ -96,7 +96,7 @@ export function Drawing({ tab }: ChapterProps) {
           <CodeBlock
             title="inspect が発行したSQL"
             lang="sql"
-            code={drawingData.inspect[0].replace(/ (?=FROM|WHERE|ORDER)/g, '\n')}
+            code={drawingData.inspect[0].replace(/ (?=FROM|WHERE|ORDER|\/\*)/g, '\n')}
           />
           <p>
             <code>/* loading for inspect */</code>{' '}
@@ -157,10 +157,12 @@ export function Drawing({ tab }: ChapterProps) {
               [
                 'ビューの size を count に変える',
                 'count はいつも件数を取得するSQLを発行するので、2本のままです。実習で確認できます。',
+                false,
               ],
               [
                 'コントローラーで load を呼び出し、ビューで size を使う',
                 '先に読み込むので、人数も一覧も読み込み済みの予約から表示できます。全員を表示する画面なので、読み込む量は増えません。',
+                true,
               ],
             ]}
           />
@@ -231,10 +233,12 @@ export function Drawing({ tab }: ChapterProps) {
               [
                 '検索の前に、数字だけの入力かどうかを調べる',
                 '型変換では後ろの文字が無視されるので、検索結果を見ても入力ミスに気づけません。リクエストを受け取った時点で調べ、入力し直してもらいます。',
+                true,
               ],
               [
                 '結果が0件だったら、入力エラーを表示する',
                 '105番が見つかるので0件にはなりません。別の出荷を正しい結果だと思って作業を進めるおそれがあります。',
+                false,
               ],
             ]}
           />
@@ -371,12 +375,14 @@ export function Drawing({ tab }: ChapterProps) {
             hint="通販サイトの出荷一覧は20件ずつ表示していて、今は条件に合う出荷が300件あります。一覧の上に「全300件」と表示するには、どうしますか。"
             options={[
               [
-                '表示する20件に対して size を使う',
-                'SQLは増えませんが、表示されるのは20です。読み込んだ20件からは、全件数は分かりません。',
-              ],
-              [
                 '件数を制限する前の検索条件に count を使う',
                 'SQLは1本増えますが、全件数を取得するために必要な1本です。280件を余分に読み込まずに済みます。',
+                true,
+              ],
+              [
+                '表示する20件に対して size を使う',
+                'SQLは増えませんが、表示されるのは20です。読み込んだ20件からは、全件数は分かりません。',
+                false,
               ],
             ]}
           />

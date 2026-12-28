@@ -54,7 +54,7 @@ export async function check({ click, choose, goto, text, page, assert }) {
   await click('発行者とsubで会員を探す')
   await text('.request-lab .good', '最初に1回だけ連携の操作が必要です')
   await goto('93/5')
-  await text('.request-lab .bad', '退会した翌日も、名簿を開けました')
+  await text('.request-lab .bad', '退会した翌日も名簿を開けました')
   await click('ツドイでのログインを必須にする')
   await text('.request-lab .good', '退会した後の11:40です')
   await click('期限も15分にする')

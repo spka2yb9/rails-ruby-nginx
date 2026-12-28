@@ -46,7 +46,7 @@ export const looks: Record<Look, { name: string; tests: { title: string; example
   access: {
     name: '回答を見られる人',
     tests: [{ title: 'レビューで足したテスト', examples: [arrived.checks[2]] }],
-    result: `ほかの主催者も、回答を開けました。回答が20件のとき、この画面が発行したSQLは${arrived.queries.length}本です。`,
+    result: `ほかの主催者も回答を開けました。回答が20件のとき、この画面が発行したSQLは${arrived.queries.length}本です。`,
   },
   tests: {
     name: 'テスト',

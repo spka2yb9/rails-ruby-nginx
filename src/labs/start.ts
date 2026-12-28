@@ -7,7 +7,7 @@ interface Run {
   ok: boolean
 }
 
-// 第5章　1つのspecファイルを、コマンドとアプリのコードを変えて実行する。
+// 第5章 1つのspecファイルを、コマンドとアプリのコードを変えて実行する。
 export const appCodes = [
   { value: 'complete', label: 'そのまま' },
   { value: 'missing', label: '日時を代入する行を消す' },
@@ -39,7 +39,7 @@ export const specRun = (code: AppCode, command: SpecCommand): Run & { results: (
   }
 }
 
-// 第6章　カラム名の打ち間違いを、3通りの方法で直す。
+// 第6章 カラム名の打ち間違いを、3通りの方法で直す。
 export const repairs = [
   { value: 'edit', label: 'ファイルだけを書き換える' },
   { value: 'rollback', label: '取り消してから適用し直す' },
@@ -77,7 +77,7 @@ export const guarded = rebuilt.production.reset.output
   .replace(' run a destructive', ' run\n  a destructive')
   .replace('database. (', 'database.\n  (')
 
-// 第7章　Railsコンソールに入力した式と、その出力。
+// 第7章 Railsコンソールに入力した式と、その出力。
 export const consoleResults: Record<string, string> = records.console.results
 export const consoleOpening = records.console.opening
 export const changed = records.changes

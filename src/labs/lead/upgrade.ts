@@ -22,8 +22,8 @@ export function planUpgrade(wait: number, weeks: number) {
     exposed,
     fit: exposed === 0,
     result: exposed
-      ? `${dateName(from)}に始めると、終わるのは${dateName(to)}です。10月11日からの${exposed}日間は、新しい脆弱性が見つかっても修正が公開されません。`
-      : `${dateName(from)}に始めると、${dateName(to)}に終わります。セキュリティ修正が終わる日まで${spare}日あります。`,
+      ? `${dateName(from)}に始めると、終わるのは${dateName(to)}です。10月11日${exposed > 1 ? `からの${exposed}日間` : ''}は、新しい脆弱性が見つかっても修正が公開されません。`
+      : `${dateName(from)}に始めると、${dateName(to)}に終わります。${spare ? `セキュリティ修正が終わる日まで${spare}日あります` : 'セキュリティ修正が終わるのと同じ日です'}。`,
   }
 }
 
@@ -44,8 +44,8 @@ export function judge(version: Version, photos: boolean) {
     result: hit
       ? 'CVE-2026-66066の条件に当てはまります。予定していたデプロイを待たずに、修正されたバージョンへ更新します。'
       : found.length
-        ? `${found.length}件見つかりました。今の予約サービスは、どの条件にも当てはまりません。理由を記録し、次のデプロイで更新します。`
-        : '用意した2件の脆弱性は、どちらも修正されています。',
+        ? `${found.length}件見つかりました。今の予約サービスは対象になりません。理由を記録し、次のデプロイで更新します。`
+        : '用意した2件の脆弱性はどちらも修正されています。',
   }
 }
 
@@ -101,7 +101,7 @@ export function runBadges(ruby: Ruby, gemfile: Gemfile) {
     result: got.status
       ? 'csvを読み込めず、LoadErrorで終了しました。名札は1枚も作られていません。'
       : warned
-        ? '名札のデータを出力しました。1行目は、Ruby 3.4でcsvの扱いが変わることを知らせる警告です。'
+        ? '名札のデータを出力しました。1行目はRuby 3.4でcsvの扱いが変わることを知らせる警告です。'
         : '名札のデータを出力しました。警告はありません。',
   }
 }
@@ -133,7 +133,7 @@ export function compare(on: readonly Operation[]) {
     lines: data.options.map((text, i) => ({ text: (index.includes(i) ? '' : '# ') + text, state: index.includes(i) ? ('on' as const) : undefined })),
     rows,
     changed,
-    result: changed ? `有効にした設定は${index.length}つ、結果が変わった操作は${changed}つです。` : 'まだどの設定も有効にしていません。3つの操作の結果は、7.0のデフォルト値と同じです。',
+    result: changed ? `有効にした設定は${index.length}つ、結果が変わった操作は${changed}つです。` : 'まだどの設定も有効にしていません。3つの操作の結果は7.0のデフォルト値と同じです。',
   }
 }
 
@@ -170,7 +170,7 @@ export function signedIn(plan: Plan, stage: Stage) {
     rows,
     fit: !lost.length,
     result: lost.length
-      ? `${lost.map((r) => r.name.slice(0, 4)).join('と')}のCookieを読めないサーバーがあります。そのサーバーに届くと、ログインし直すことになります。`
+      ? `${lost.map((r) => r.name.slice(0, 4)).join('と')}のCookie${stage === 'one' ? 'を読めないサーバーがあります。そのサーバーに届くと、' : 'は、どのサーバーでも読めません。'}ログインし直すことになります。`
       : 'どのサーバーに届いても、2人ともログインしたままです。',
   }
 }

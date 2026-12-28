@@ -15,7 +15,7 @@ export function BacklogLab({ pile, select }: { pile: Pile; select: (v: Pile) => 
       badge="シミュレーション"
       options={
         <>
-          {range('たまっているお知らせ', 'stack', 0, 300_000, 5_000, (v) => count(v) + '件')}
+          {range('たまっているお知らせ', 'stack', 5_000, 300_000, 5_000, (v) => count(v) + '件')}
           {range('スレッド', 'threads', 5, 50, 5, (v) => v + '本')}
           {range('1件にかかる時間', 'seconds', 0.05, 1, 0.05, (v) => v.toFixed(2) + '秒')}
           {range('1秒に追加される件数', 'arriving', 0, 40, 5, (v) => v + '件')}

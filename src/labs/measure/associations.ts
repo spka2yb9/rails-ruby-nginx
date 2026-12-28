@@ -79,7 +79,7 @@ export function judge(scope: Scope, way: Way): { ok: boolean; text: string } {
   const [name] = tickets[0]
   const times = tickets.filter(([n]) => n === name).length
   const lacking = right.find(([n]) => n === name)![1].length - tickets[0][1].length
-  if (times > 1) return { ok: false, text: `${name}さんが${times}回表示されました。変更履歴も、予約の行ごとに取得しています。` }
+  if (times > 1) return { ok: false, text: `${name}さんが${times}回表示されました。変更履歴も予約の行ごとに取得しています。` }
   if (lacking) return { ok: false, text: `エラーは出ませんが、${name}さんの変更履歴から「予約」が抜けています。` }
   return { ok: true, text: `名簿は正しく表示されました。300人のイベントでは${sum(readOf(scope, way, 300).queries, 'count')}本のSQLが実行されます。` }
 }

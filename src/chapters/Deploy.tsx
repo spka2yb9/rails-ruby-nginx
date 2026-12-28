@@ -429,7 +429,7 @@ export default function Deploy({ tab }: { tab: number }) {
             マスタープロセスを残したまま、古いワーカーを1つ停止します。新しいワーカーが起動したら、次のワーカーも同じように入れ替えます。その間は新旧のコードが同時に動くので、どちらのコードでも予約データを読み込める必要があります。
           </p>
           <p>
-            この方法でアプリを更新するには、ワーカーを使う構成（クラスタモード）で、<code>config/puma.rb</code> に{' '}
+            この方法でアプリを更新するには、ワーカーを使う構成（クラスターモード）で、<code>config/puma.rb</code> に{' '}
             <code>preload_app! false</code> と <code>prune_bundler</code> を書きます。<code>preload_app! false</code>{' '}
             は第65章のプリロードを無効にする指定です。<code>prune_bundler</code>{' '}
             は、マスタープロセスをBundlerの環境から切り離し、ワーカーが起動するたびに新しいリリースのgemを読み込めるようにする設定です。
@@ -474,14 +474,17 @@ export default function Deploy({ tab }: { tab: number }) {
               [
                 'phased restart',
                 'マスタープロセスは再起動しないので、マスタープロセスが読み込んだPuma本体は古いままです。アプリのコードだけを更新するときに向いています。',
+                false,
               ],
               [
                 'hot restart',
                 'Puma本体も新しくなり、再起動の間に届いた接続も待たせて処理できます。待つ時間はワーカーの起動にかかる時間で決まるので、先にステージング環境で測ります。',
+                true,
               ],
               [
                 'systemctl restart',
                 'サービスが停止してから起動するまでの間は、Nginxが502を返します。診療時間外に行うなら選べる方法です。',
+                false,
               ],
             ]}
           />

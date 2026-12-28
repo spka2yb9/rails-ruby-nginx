@@ -10,7 +10,7 @@ export const ways = [
 ] as const
 export type Way = (typeof ways)[number]['value']
 export const speeds = [
-  { value: 'fast', label: '待たせない' },
+  { value: 'fast', label: '遅らせない' },
   { value: 'busy', label: '0.5〜1.5秒' },
   { value: 'slow', label: '2.5秒' },
 ] as const

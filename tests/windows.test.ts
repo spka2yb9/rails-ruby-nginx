@@ -98,7 +98,7 @@ describe('第47章の受付処理の置き場所', () => {
         t.files.map((f) => [f.file, f.added, f.removed]),
       )
     }
-    expect(describeTrial('pause', 'gathered')).toBe('1個のファイルで1行を変更しました。RSpecは9件のうち9件が成功しました。')
+    expect(describeTrial('pause', 'gathered')).toBe('1個のファイルで1行を変更しました。RSpecは9件とも成功しました。')
   })
 
   it('定員を確認する行は、経路ごとに書いたコードで3か所、共通化したコードで1か所にある', () => {

@@ -62,7 +62,12 @@ export function Places({ show, select }: { show: Show; select: (way: Way) => voi
           はアプリのクラスをすべて読み込むメソッドです。開発環境では、まだ使っていないモデルが読み込まれていないので、先に実行します。
         </li>
         <li>
-          <code>descendants</code> は <code>ApplicationRecord</code> を継承したモデルをすべて返します。
+          <code>descendants</code> は <code>ActiveRecord::Base</code>{' '}
+          を継承したクラスをすべて返します。<code>ApplicationRecord</code>{' '}
+          から探すと、gemが用意したモデルを調べません。テーブルのないクラスと、主キーのない中間テーブルは除きます。
+        </li>
+        <li>
+          <code>unscoped</code> は、削除済みの行を検索から除くような条件がモデルに付いていても、すべての行を取得します。
         </li>
         <li>
           <code>attributes</code> は1行分のカラム名と値を返します。
@@ -71,7 +76,7 @@ export function Places({ show, select }: { show: Show; select: (way: Way) => voi
           <code>any?</code> はブロックの条件に当てはまる値が1つでもあれば <code>true</code> を返します。
         </li>
         <li>
-          <code>next unless</code> は後に書いた条件に当てはまらなければ、残りの行を実行せずに次の値へ進みます。
+          <code>next unless</code> は後に書いた条件に当てはまらなければ、残りの行を実行せずに次へ進みます。
         </li>
       </ul>
       <p>
@@ -109,7 +114,8 @@ export function Places({ show, select }: { show: Show; select: (way: Way) => voi
       <CodeBlock title="コピーする前に、復元したデータベースで実行する" lang="rb" code={extractRegion(anonymize, 'anonymize')} />
       <p>
         最初の2行で、接続しているデータベースの名前を調べます。間違えて本番環境のデータベースで実行すると全員の名前が失われるので、復元したデータベース <code>events_restore</code>{' '}
-        でなければ例外で止めます。
+        でなければ例外で止めます。クラウドのデータベースを復元したときのように、名前が本番環境と同じままなら、代わりに{' '}
+        <code>connection_db_config.host</code> で接続先のサーバーを比べます。
       </p>
       <p>
         値を変える処理は、最初は名前とメールアドレスだけでした。もう一度「佐々木」を探すと、林さんのメモに残っています。文章を自由に書けるカラムには、ほかの人の名前も書かれているからです。メモも <code>NULL</code>{' '}
@@ -128,14 +134,14 @@ export function Places({ show, select }: { show: Show; select: (way: Way) => voi
         </li>
       </ul>
       <p>
-        第13章で調べたDeviseに <code>:confirmable</code>{' '}
-        を加えたアプリでは、このコードを使うと本物のアドレスが残ります。<code>update!</code>{' '}
-        で変えた値は、確認を待つカラムの <code>unconfirmed_email</code> に入り、<code>email</code>{' '}
-        は変わらないからです。例外も発生しません。
+        <code>update_columns</code>{' '}
+        はカラムの値だけを変えるメソッドです。バリデーションや、保存に合わせて動く処理（第39章のコールバック）は実行しません。<code>update!</code>{' '}
+        を使うと、メールアドレスの変更を知らせるメールが本物のアドレスに送信されたり、外部サービスに登録した会員の情報まで架空の値に変わったりするおそれがあります。
       </p>
       <p>
-        この場合は、カラムの値だけを変える <code>update_columns</code> を使います。<code>email</code>{' '}
-        を架空の値に、<code>unconfirmed_email</code> を <code>nil</code> にし、<code>@example.invalid</code>{' '}
+        第13章で調べたDeviseに <code>:confirmable</code>{' '}
+        を加えたアプリでは、確認を待つアドレスを保存する <code>unconfirmed_email</code> も <code>nil</code>{' '}
+        にします。<code>@example.invalid</code>{' '}
         で終わらない行が0件になったことを確かめてからコピーします。
       </p>
       <h3>カラムを追加したとき</h3>
@@ -144,7 +150,7 @@ export function Places({ show, select }: { show: Show; select: (way: Way) => voi
       </p>
       <CodeBlock title="spec/personal_data_spec.rb" lang="rb" code={extractRegion(spec, 'spec')} />
       <p>
-        <code>columns</code> はテーブルのカラムの名前や型を返すメソッドです。<code>reservations</code> に <code>phone</code>{' '}
+        <code>select(&amp;:table_exists?)</code> は <code>{'select { |model| model.table_exists? }'}</code> の短い書き方で、テーブルのあるモデルだけを選びます。<code>columns</code> はテーブルのカラムの名前や型を返すメソッドです。<code>reservations</code> に <code>phone</code>{' '}
         を追加するマイグレーションだけを実行すると、テストは失敗しました。
       </p>
       <CodeBlock title="一覧に書き忘れたときの結果" lang="txt" code={failure.join('\n').replaceAll('", "', '",\n  "').replace('["', '[\n  "').replace('"] to', '"\n] to')} />
@@ -164,6 +170,9 @@ export function Places({ show, select }: { show: Show; select: (way: Way) => voi
         <code>broadcast_to</code> は同じログを別の場所にも出力するメソッドで、Rails 7.1から使えます。ここでは、後から文字列として読める{' '}
         <code>StringIO</code> に出力しました。ログレベルは本番環境と同じ <code>info</code> にします。<code>debug</code>{' '}
         では、名前の入った <code>INSERT</code> も出力されるからです。
+      </p>
+      <p>
+        <code>/佐々木|双眼鏡/</code> は文字の並び方を表す正規表現で、「佐々木」か「双眼鏡」を含む文字列に一致します。
       </p>
       <CodeBlock title="名前とメモがないはずのログに見つかった行" lang="txt" code={logged} />
       <p>名前を書くのをやめ、予約番号だけを出力するように直すと、テストは成功しました。</p>
@@ -197,6 +206,9 @@ export function Requests({ show, select }: { show: Show; select: (request: Parti
       </p>
       {show('項目を選んで作ったデータを見る', () => select({ view: 'file', source: 'chosen' }))}
       <CodeBlock title="app/models/personal_data_file.rb" lang="rb" code={extractRegion(file, 'file')} />
+      <p>
+        大文字で始まる <code>STATUSES</code> と <code>ACTIONS</code> は定数です。保存してある値と、それに対応する日本語をハッシュに書きました。<code>freeze</code> を付けたハッシュには、後から項目を追加したり、値を入れ替えたりできません。
+      </p>
       <p>
         ハッシュの <code>fetch</code>{' '}
         は、キーがなければ例外を発生させるメソッドです。後から予約の状態を増やし、日本語を決め忘れていると、データを渡す前にエラーで気づけます。
@@ -236,9 +248,12 @@ export function Requests({ show, select }: { show: Show; select: (request: Parti
       <p>
         Deviseの <code>:confirmable</code> を使うアプリでは、<code>update!</code> の前に <code>skip_reconfirmation!</code>{' '}
         を呼び出し、<code>unconfirmed_email</code> も <code>nil</code>{' '}
-        にします。呼び出さないと、前の節と同じように本物のアドレスが残ります。
+        にします。呼び出さないと、Deviseの最初の設定では新しい値が <code>unconfirmed_email</code> に入り、<code>email</code>{' '}
+        には本物のアドレスが残ります。例外も発生しません。
       </p>
-      <p>この操作は取り消せません。実行する前に、別の担当者が会員IDと本人からの依頼を照合します。</p>
+      <p>
+        この操作は取り消せません。実行する前に、別の担当者が会員IDと本人からの依頼を照合し、これから参加する予約が残っていないことも確認します。残っていると、名前のない予約が席を使い続けます。
+      </p>
       {show('決めたとおりに処理した後に探す', () => select({ view: 'places', way: 'list' }))}
       <p>
         変更履歴の4件を残したまま、会員と予約から名前がなくなりました。ログとバックアップのファイルは書き換えません。ログは障害や不正な操作を調べるときに、バックアップは復元するときに使うので、途中を変えると元の記録のままかを確かめられなくなるからです。保存期間が過ぎるまで残してよいかを法務の担当者に確認し、なくなる時期を本人に伝えます。ログに名前を出力していたコードは、予約番号だけを出力するように直しました。
@@ -290,12 +305,14 @@ export function Requests({ show, select }: { show: Show; select: (request: Parti
         hint="レンタサイクルの会員から「私の情報をすべて消してほしい」と頼まれました。調べると、まだ返却されていない自転車が1台あります。いつ消しますか。"
         options={[
           [
-            '頼まれた日に、すべて消す',
-            '返却をお願いする連絡先がなくなり、事故の連絡が来ても誰が借りていたのかを調べられません。使う必要がなくなった情報かどうかを、保存している目的ごとに確かめます。',
-          ],
-          [
             '返却と支払いが終わるまで残し、終わったら消す',
             '残す情報、理由、消す時期を本人に伝えます。お知らせのメールのように返却に使わないものは、頼まれた時点で止められます。残してよいかは法務の担当者に確認します。',
+            true,
+          ],
+          [
+            '頼まれた日に、すべて消す',
+            '返却をお願いする連絡先がなくなり、事故の連絡が来ても誰が借りていたのかを調べられません。使う必要がなくなった情報かどうかを、保存している目的ごとに確かめます。',
+            false,
           ],
         ]}
       />

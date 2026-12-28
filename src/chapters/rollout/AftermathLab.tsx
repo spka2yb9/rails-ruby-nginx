@@ -106,7 +106,7 @@ export function LeftLab({ point, select }: { point: LeftPoint; select: (v: LeftP
       badge="実行記録"
       options={<Choice label="失敗したタイミング" options={leftPoints} value={point} onChange={select} />}
       tone="bad"
-      result={`${rows.length}項目のうち${rows.length - left}項目が戻りました。残りの${left}項目は、別に対応を決めます。`}
+      result={`${rows.length}項目のうち${rows.length - left}項目が戻りました。残りの${left}項目は別に対応を決めます。`}
     >
       <div className="left-rows">
         <Rows label="ロールバックの前後" columns={['確認した項目', 'ロールバック前', 'ロールバック後', '変化']} rows={rows} />
@@ -158,7 +158,11 @@ export function LetterLab({ view, select }: { view: LetterView; select: (v: Lett
         </>
       }
       tone={missing.length ? 'bad' : 'good'}
-      result={missing.length ? `「${missing[0].label}」がないと、${missing[0].without}` : '次に何をすればよいかまで伝わります。'}
+      result={
+        missing.length
+          ? `「${missing[0].label}」がないと、${letter.lack?.[missing[0].key] ?? missing[0].without}`
+          : '次に何をすればよいかまで伝わります。'
+      }
     >
       <div className="letter" role="group" aria-label="連絡メール">
         <p className="small">送信する理由　{letter.why}</p>

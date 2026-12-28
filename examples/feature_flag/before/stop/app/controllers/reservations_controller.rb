@@ -15,7 +15,7 @@ class ReservationsController < ApplicationController
     fields << :car_visit if feature?(:car_visit)
     @reservation = @event.reservations.new(params.expect(reservation: fields))
 
-    ticket = BookingIntake.call(event: @event, account: current_account,
+    ticket = BookingIntake.call(event: @event, account: @account,
                                 name: @reservation.name, source: "web",
                                 car_visit: @reservation.car_visit)
     ParkingGuideJob.perform_later(ticket) if ticket.car_visit?

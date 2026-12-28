@@ -46,7 +46,7 @@ export function CdnLab({ view, select }: { view: CdnView; select: (view: CdnView
           <Verdicts
             label="CDNから読み込んだファイル"
             columns={['CDNのファイル', '種類', '結果']}
-            rows={got.files.map(({ kind, name, loaded }) => ({ cells: [<code>{name}</code>, kind, loaded ? '読み込んだ' : '読み込まれない'], fit: loaded }))}
+            rows={got.files.map(({ kind, name, loaded }) => ({ cells: [<code key="name">{name}</code>, kind, loaded ? '読み込んだ' : '読み込まれない'], fit: loaded }))}
           />
           <h3>開発者ツールのConsole（一部）</h3>
           <pre className={ok ? 'console-text' : 'console-text error'} tabIndex={0}>

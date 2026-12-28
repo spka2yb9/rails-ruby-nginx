@@ -106,7 +106,7 @@ export async function check({ page, click, goto, text }) {
   const status = (title) => page.getByRole('table', { name: title + '　予約' }).locator('tr').last().innerText()
   for (const label of ['BEGIN', 'ステータスを更新', '理由がNULLの履歴を追加']) await send(label)
   await text('.workshop .refused', 'NOT NULL')
-  await text('.workshop', 'コミットしていないトランザクションがあります')
+  await text('.workshop', '進行中のトランザクションがあります')
   assert.match(await status('このコネクションで読み取れる行'), /cancelled/)
   assert.match(await status('ここでROLLBACKした場合に残る行'), /confirmed/)
   await send('COMMIT')

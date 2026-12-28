@@ -42,6 +42,8 @@
 }
 .race-body > * + .scroll,
 .race-body > * + .bars,
+.race-body > * + .verdicts,
+.race-body > * + .replay-console,
 .race-body > * + .held-pair,
 .race-body > * + h3 {
   margin-top: 14px;
@@ -54,6 +56,7 @@
   background: #19243b;
   color: #d8e0f0;
   font: 12.5px/1.7 var(--mono);
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .replay-console .screen b {
@@ -102,6 +105,7 @@
   text-align: left;
 }
 .replay-console li code {
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .bars {

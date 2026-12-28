@@ -199,7 +199,9 @@ export function Practice({ tab }: ChapterProps) {
             <code>dry_run</code> が真なら、対象の支払いのIDを返すだけで返金しない
           </li>
           <li>
-            対象の件数が <code>expected</code> と違えば例外を発生させ、1件も返金しない
+            返金する件数が <code>expected</code>{' '}
+            と違えば、その件数をメッセージに入れた例外を発生させ、1件も返金しない。<code>expected</code>{' '}
+            を渡し忘れたときも同じようにする
           </li>
           <li>
             1件がタイムアウトしても残りの返金を続け、失敗した支払いのIDを <code>failed</code> に入れて返す
@@ -231,7 +233,7 @@ export function Practice({ tab }: ChapterProps) {
           </p>
           <p>
             実行するときはまず <code>dry_run</code> の結果を別の担当者に確認してもらい、その件数を <code>expected</code>{' '}
-            に渡します。返金した支払いごとに、変更前と変更後の値、理由、実行した人、確認した人を保存すれば、後から問い合わせがあっても説明できます。
+            に渡します。渡さなければ例外になるので、件数を確認しないまま返金することはありません。返金した支払いごとに、変更前と変更後の値、理由、実行した人、確認した人を保存すれば、後から問い合わせがあっても説明できます。
           </p>
         </RubyPractice>
       </>

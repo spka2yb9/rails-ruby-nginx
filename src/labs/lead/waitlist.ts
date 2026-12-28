@@ -31,7 +31,7 @@ const operations: Record<string, string> = {
   'other/book': 'キャンセル待ちに登録していない参加者が、募集ページから申し込む',
   'staff/next': '受付担当が「次の人に案内する」ボタンを押す',
   '森/accept': '森さんが案内を承諾する',
-  'holder/hold': '別の参加者が仮予約する。支払いの期限は12時15分',
+  'holder/hold': 'ある参加者が仮予約する。支払いの期限は12時15分',
   '青木/join': '青木さんがキャンセル待ちに登録する',
   '青木/accept': '青木さんが案内を承諾する',
 }
@@ -139,7 +139,7 @@ const describe = (turns: Turn[]) => (t: Turn, i: number) => {
     const again = turns.slice(0, i).some((p) => p.who === t.who && p.sql === sql && p.state !== 'waiting')
     return wait ? '相手がイベントの行をロックしているので、解放されるまで待ちます。' : again ? 'イベントの行は、すでにこの処理がロックしています。' : 'イベントの行をロックしました。'
   }
-  if (has('FROM reservations', 'FOR UPDATE')) return `予約番号${idOf(sql)}の行をロックしました。`
+  if (has('FROM reservations', 'FOR UPDATE')) return `予約番号${idOf(sql)}の行をロックしました。キャンセルする予約の行は、どの条件でもロックします。`
   if (sql.startsWith('UPDATE reservations')) return `予約番号${idOf(sql)}をキャンセル済みに変えました。`
   if (has("SET state = 'accepted'")) return wait ? '青木さんの行は相手がロックしているので、解放されるまで待ちます。' : '青木さんの案内を accepted に変えました。'
   if (has("SET state = 'offered'")) return `${waiter(idOf(sql))}を案内中に変え、返事の期限を保存しました。`
@@ -176,7 +176,7 @@ const overlapResults: Record<Overlap, Record<RowLock, string>> = {
   booking: {
     none: '定員1人のイベントに、予約が2件できました。',
     entry: '申し込みの処理は、青木さんの承諾がコミットされるのを待たずに空席を数えました。定員1人のイベントに、予約が2件できています。',
-    event: '申し込みの処理は、青木さんの承諾がコミットされてから空席を数えました。別の参加者には、満席のエラーを返します。',
+    event: '申し込みの処理は、青木さんの承諾がコミットされてから空席を数えました。別の参加者には満席のエラーを返します。',
   },
   cancels: {
     none: '2つの処理がどちらも青木さんを選びました。後の処理は案内メールの重複エラーになり、キャンセルもロールバックされました。',
@@ -316,7 +316,7 @@ export function measure(days: Days, auto: boolean) {
           : `${hoursOf(o.to) >= CLOSE ? '締め切りまで返事がない' : `${timeName(o.to)}に期限切れ`}${o.late ? `。返事には${span(o.late / 60)}かかる` : ''}`,
       ]),
     ),
-    result: `空いた${got.seats.length}席のうち、${got.booked}席に予約が入りました。誰にも案内していなかった時間は、合計${span(idle)}です。${
+    result: `空いた${got.seats.length}席${got.booked === got.seats.length ? 'すべて' : `のうち、${got.booked}席`}に予約が入りました。誰にも案内していなかった時間は合計${span(idle)}です。${
       late.some((o) => o.who === 2) ? '森さんの返事は、期限に間に合いませんでした。' : ''
     }`,
   }

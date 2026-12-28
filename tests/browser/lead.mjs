@@ -304,7 +304,7 @@ export async function check({ page, click, choose, goto, text }) {
   await click('期限を1日にして、ボタンで案内した場合を見る')
   await text('.race-result', '1席に予約が入りました')
   await click('期限を1日にして、自動で案内した場合を見る')
-  await text('.race-result', '3席に予約が入りました')
+  await text('.race-result', '空いた3席すべてに予約が入りました')
   await text('.mail-view', '9月3日の17時までにお返事をください')
   console.log('第102章　順番と返事の期限、同時の操作、段階的なデプロイ、障害と復旧、効果の確認')
 
